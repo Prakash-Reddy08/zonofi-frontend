@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, ViewStyle } from 'react-native';
 import { SVGS } from '../../assets';
 import { Text } from '../../common';
-import { FunnelMetrics } from '../../types';
+import { CampaignFunnelDataState } from '../../types';
 import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
@@ -11,10 +11,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { Strings } from '../../locales';
 
 interface CampaignFunnelCardProps {
-  campaignFunnelData: {
-    customerCount: number;
-    funnelMetrics: FunnelMetrics[];
-  };
+  campaignFunnelData: CampaignFunnelDataState;
   isLoading?: boolean;
 }
 
@@ -148,10 +145,7 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
             return (
               <View
                 key={index}
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  !item?.islast && globalStyles.mB6,
-                ]}
+                style={[globalStyles.flexRowAlCenterJcSpaceBetn]}
               >
                 <View
                   style={[

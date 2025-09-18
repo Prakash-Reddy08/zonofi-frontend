@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
@@ -13,18 +13,21 @@ export const CampaignScheduleCard: React.FC<CampaignScheduleCardProps> = ({
   startDate,
   endDate,
 }) => {
-  const scheduleData = [
-    {
-      key: 0,
-      label: 'Schedule From',
-      value: startDate,
-    },
-    {
-      key: 1,
-      label: 'Schedule To',
-      value: endDate,
-    },
-  ];
+  const scheduleData = useMemo(
+    () => [
+      {
+        key: 0,
+        label: 'Schedule From',
+        value: startDate,
+      },
+      {
+        key: 1,
+        label: 'Schedule To',
+        value: endDate,
+      },
+    ],
+    [startDate, endDate]
+  );
 
   return (
     <View>

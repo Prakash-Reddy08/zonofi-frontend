@@ -1,42 +1,42 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../locales';
+import { CampaignInfoData } from '../../types';
 
 interface CampaignInfoCardProps {
-  infoData: {
-    audienceType: string;
-    assignTo: string;
-    publishedDate: string;
-    updatedDate: string;
-  };
+  infoData: CampaignInfoData;
 }
+
 export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
   infoData,
 }) => {
-  const inforCardData = [
-    {
-      key: 0,
-      label: 'Audience Type',
-      value: infoData.audienceType,
-    },
-    {
-      key: 1,
-      label: 'Assign To',
-      value: infoData.assignTo,
-    },
-    {
-      key: 2,
-      label: 'Published Date',
-      value: infoData.publishedDate,
-    },
-    {
-      key: 3,
-      label: 'Updated Date',
-      value: infoData.updatedDate,
-    },
-  ];
+  const inforCardData = useMemo(
+    () => [
+      {
+        key: 0,
+        label: 'Audience Type',
+        value: infoData.audienceType,
+      },
+      {
+        key: 1,
+        label: 'Assign To',
+        value: infoData.assignTo,
+      },
+      {
+        key: 2,
+        label: 'Published Date',
+        value: infoData.publishedDate,
+      },
+      {
+        key: 3,
+        label: 'Updated Date',
+        value: infoData.updatedDate,
+      },
+    ],
+    [infoData]
+  );
 
   return (
     <View>

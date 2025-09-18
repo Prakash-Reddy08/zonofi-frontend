@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ViewStyle } from 'react-native';
 import { SVGS } from '../../assets';
 import { Text } from '../../common';
-import { MediaFile } from '../../types';
+import { CampaignData, MediaFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
@@ -15,12 +15,7 @@ import { CampaignTemplateMessageBody } from '../select-campaign-template';
 
 interface CampaignPublishedCardProps {
   mediafile: MediaFile | null;
-  campaignData: {
-    campaignName: string;
-    publishedDate: string;
-    customerCount: number;
-    productCount: number;
-  } | null;
+  campaignData: CampaignData | null;
   template: TemplateComponent[];
   isLoading?: boolean;
 }
