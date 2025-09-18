@@ -97,35 +97,37 @@ export const useMobileWhatsappSimulator = () => {
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
     const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
-    axios
-      .post(url, { message: message }, { withCredentials: true })
-      .then((response) => {
-        if (response?.data) {
-          dispatch(updateShowTypingIndicator(false));
-          typingTimeoutRef.current = null;
-          if (response?.data?.chatId) {
-            dispatch(updateChatId(response.data.chatId));
-          }
-          if (response?.data?.data) {
-            console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
-            const incomingMessage: MessageEnvelope = {
-              channel: chatId ?? response.data.chatId ?? '',
-              timetoken: Date.now() + '0000',
-              message: {
-                sId: workspaceId ?? '',
-                _id: uuidv4(),
-                type: response?.data?.data?.[0].type ?? MessageType.TEXT,
-                text: response?.data?.data?.[0].text?.body ?? '',
-              },
-            };
-            console.log('test: incomingMessage: ', incomingMessage);
-            dispatch(upsertMessage(incomingMessage));
-          }
+    axios.post(url, { message: message }).then((response) => {
+      if (response?.data) {
+        dispatch(updateShowTypingIndicator(false));
+        typingTimeoutRef.current = null;
+        if (response?.data?.chatId) {
+          dispatch(updateChatId(response.data.chatId));
         }
-        console.log('test: response: ', response);
-        console.log('test: init chat cookie: ', document.cookie);
-        console.log('test: init chat response: ', response.data);
-      });
+        if (response?.data?.data) {
+          console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
+          const incomingMessage: MessageEnvelope = {
+            channel: chatId ?? response.data.chatId ?? '',
+            timetoken: Date.now() + '0000',
+            message: {
+              sId: workspaceId ?? '',
+              _id: uuidv4(),
+              type: response?.data?.data?.[0].type ?? MessageType.TEXT,
+              text: response?.data?.data?.[0].text?.body ?? '',
+            },
+          };
+          console.log('test: incomingMessage: ', incomingMessage);
+          dispatch(upsertMessage(incomingMessage));
+        }
+        if (response?.data?.customer) {
+          // dispatch(updateGotCustomerDetails(true));
+          // dispatch(updateCustomer(response?.data?.customer));
+        }
+      }
+      console.log('test: response: ', response);
+      console.log('test: init chat cookie: ', document.cookie);
+      console.log('test: init chat response: ', response.data);
+    });
   };
 
   const chatApiCall = (message: string) => {
