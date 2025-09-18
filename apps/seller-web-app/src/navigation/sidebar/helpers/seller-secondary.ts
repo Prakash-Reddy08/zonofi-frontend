@@ -219,6 +219,16 @@ export const SecondarySidebar: Record<
       activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS],
     },
     {
+      key: 'salesTeamClockInReport',
+      displayText: 'Sales Team ClockIn Report',
+      permissions: [],
+      icon: 'SalesTeam',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT,
+      activePaths: [
+        PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT,
+      ],
+    },
+    {
       key: 'checkins',
       displayText: 'Checkins',
       permissions: [],
