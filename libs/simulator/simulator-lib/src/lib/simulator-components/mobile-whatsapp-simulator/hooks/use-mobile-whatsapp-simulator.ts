@@ -100,9 +100,9 @@ export const useMobileWhatsappSimulator = () => {
     }
     const queryParams = params.toString() ? `?${params.toString()}` : '';
     const baseUrl = localhostPort
-      ? `http://localhost:${localhostPort}`
-      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
-    const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
+      ? `http://localhost:${localhostPort}/`
+      : `${getConfigValue('API_ENDPOINT')}`;
+    const url = `${baseUrl}bot/api/v1/chat/init/${workspaceId}${queryParams}`;
     axios.post(url, { message: message }).then((response) => {
       if (response?.data) {
         dispatch(updateShowTypingIndicator(false));
