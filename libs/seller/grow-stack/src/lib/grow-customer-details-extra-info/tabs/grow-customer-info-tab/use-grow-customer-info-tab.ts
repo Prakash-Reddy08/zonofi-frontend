@@ -102,7 +102,7 @@ export const useGrowCustomerInfoTab = ({
       },
       {
         label: 'State',
-        value: customerData?.stateCode || '',
+        value: customerData?.stateDetails?.stateCode || '',
         name: 'stateCode',
         disabled: false,
       },

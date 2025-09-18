@@ -97,6 +97,7 @@ export const useGrowCustomerDetailsScreen = () => {
             ? physicalAddress
             : undefined,
         stateDetails: customerData?.stateDetails,
+        stateCode: customerData?.stateCode,
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
