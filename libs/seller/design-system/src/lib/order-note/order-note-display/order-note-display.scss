@@ -36,6 +36,9 @@
       gap: 12px;
       align-items: center;
       justify-content: flex-start;
+      min-width: 160px;
+      width: auto;
+      max-width: 100%;
 
       &-input {
         border: none;
@@ -45,6 +48,13 @@
         line-height: 16px;
         color: #262626;
         background-color: transparent;
+        flex: 1;
+        min-width: 0;
+
+        outline: none !important;
+        overflow: visible !important;
+        overflow-clip-margin: initial !important;
+        box-sizing: border-box;
 
         &.error {
           border-bottom-color: var(--secondary-red-p-r6);

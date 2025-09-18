@@ -81,8 +81,17 @@ export const GrowDashboardMarketingView: React.FC<
 
   console.log('funnelId : ', id);
 
-  if (!items.length) {
-    return null;
+  if (getGroupAPIResponse?.isFetching) {
+    return (
+      <div
+        style={{
+          alignSelf: 'center',
+          justifySelf: 'center',
+        }}
+      >
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
   }
 
   return (

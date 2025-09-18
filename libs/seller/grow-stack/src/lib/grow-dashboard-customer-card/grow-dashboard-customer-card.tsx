@@ -68,6 +68,8 @@ export const GrowDashboardCustomerCard: React.FC<
     );
   };
 
+  console.log('data?.conversations?.data?.length', data?.conversations?.data);
+
   return (
     <Draggable
       draggableId={draggableId}
@@ -139,7 +141,10 @@ export const GrowDashboardCustomerCard: React.FC<
             </div>
             <div
               className={`grow-dashboard-customer-card-bottom ${
-                data?.conversations?.data?.length === 0 ? 'data-exists' : ''
+                data?.conversations?.data?.length === 0 ||
+                data?.conversations?.data === undefined
+                  ? 'no-data'
+                  : ''
               }`}
               onClick={goToDetails}
             >
