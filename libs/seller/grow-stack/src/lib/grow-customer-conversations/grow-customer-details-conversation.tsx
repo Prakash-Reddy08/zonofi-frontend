@@ -20,13 +20,17 @@ import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
-  lastMessage?: string;
   onBackClick?: () => void;
+  updateConversations?: (item: ConversationData) => void;
 }
 
 export const GrowCustomerDetailsConversation: React.FC<
   GrowCustomerDetailsConversationProps
-> = ({ conversationId = '', onBackClick = () => {}, lastMessage = '' }) => {
+> = ({
+  conversationId = '',
+  onBackClick = () => {},
+  updateConversations = () => {},
+}) => {
   const currentConversation = useAppSelector(
     getCurrentConversation
   ) as ConversationData;
@@ -40,12 +44,8 @@ export const GrowCustomerDetailsConversation: React.FC<
     useGetConversationMessageList({
       conversationId,
     });
-  const {
-    findStatusCategory,
-    onActionPress,
-    modalState,
-    updateSelectedConversation,
-  } = useGetCommonConverationFunctions();
+  const { onActionPress, modalState, updateSelectedConversation } =
+    useGetCommonConverationFunctions();
 
   const [open, setOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<ToastMessageProps>({
@@ -75,7 +75,8 @@ export const GrowCustomerDetailsConversation: React.FC<
       <div className="grow-customer-details-conversation-body">
         {currentConversation && (
           <ConversationSummary
-            findStatusCategory={findStatusCategory}
+            key={currentConversation.status}
+            updateConversations={updateConversations}
             onAssignTeamMember={() => {
               onActionPress({
                 action: 'assign',

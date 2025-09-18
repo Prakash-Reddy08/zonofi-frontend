@@ -1,7 +1,9 @@
 import {
   ConversationData,
   ConversationStatusGroup,
+  dispatch,
   getWorkspaceId,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -157,6 +159,9 @@ export const useGetConversationList = ({
   });
 
   const updateConversations = (data: ConversationData) => {
+    console.log('called updateConversations');
+    dispatch(updateCurrentConversation(data));
+
     const updated = conversations.map((item) =>
       item.conversationId === data.conversationId ? data : item
     );
