@@ -199,13 +199,13 @@ export const useErpOrderInboundView = (
         taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       });
       try {
-        (item?.lines || [])?.forEach((product) => {
+        (item?.orderItems || [])?.forEach((product) => {
           tableList?.push({
             rowType: 'child',
             customerName: '',
-            sku: product?.sku,
-            title: product?.title,
-            qty: product?.qty,
+            sku: product?.productSku || '-',
+            title: product?.productName || '-',
+            qty: product?.quantity || '-',
             reason: '',
             taskStatus: '',
           });

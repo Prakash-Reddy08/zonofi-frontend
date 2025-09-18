@@ -292,7 +292,24 @@ export interface BulkImportDataRecord {
   closingBalance?: number;
 
   customerId?: string;
-  lines?: any[];
+  orderItems?: {
+    id: string;
+    productSku: string;
+    productVariantId: number;
+    quantity: number;
+    unitPrice: string;
+    discount: any;
+    productName: any;
+    operator: string;
+    orderInboundId: string;
+    erpOrderNumber: any;
+    mapping_status: any;
+    mapping_criteria: any;
+    mapping_suggested: any;
+    mapping_selected: any;
+    toBeProcessed: number;
+    upload_status: string;
+  }[];
 }
 
 export interface ERPMappingSuggested {
