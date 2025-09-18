@@ -946,7 +946,8 @@ export const mastersToCode = {
   BEATPLAN_MASTER: 'BeatPlan',
   DIVISION_MASTER: 'Division',
   TRIALBALANCE_MASTER: 'TrialBalance',
-  CART_INBOUND: 'Order',
+  CART_INBOUND: 'Cart',
+  ORDER_INBOUND: 'Order',
 };
 
 export interface ListData {

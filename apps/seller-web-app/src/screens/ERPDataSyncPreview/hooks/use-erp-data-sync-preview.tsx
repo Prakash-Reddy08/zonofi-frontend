@@ -108,7 +108,7 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
-      case 'Orders':
+      case 'Cart Inbound':
         return (
           <Orders
             onContinue={onContinue}

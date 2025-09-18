@@ -56,6 +56,7 @@ export const Orders: React.FC<OrdersProps> = ({
     progressBar,
     onClickFirstButton,
   } = useErpOrderView(onContinue, uploadBatchId, isLastPage);
+
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
     if (
@@ -68,12 +69,13 @@ export const Orders: React.FC<OrdersProps> = ({
     }
     return items;
   }, [erpBatchStatus]);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header">
         <CustomHeader
           customHeight={50}
-          heading={{ text: 'Orders', fontSize: 16 }}
+          heading={{ text: 'Cart Inbound', fontSize: 16 }}
           subHeading={{
             text: 'Below are the orders from the file.',
             textColor: '#44546F',
