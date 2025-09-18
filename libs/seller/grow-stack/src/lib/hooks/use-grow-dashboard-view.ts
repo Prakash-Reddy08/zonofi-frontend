@@ -15,6 +15,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
+import { triggerToast } from '@zonofi/seller-design-system';
+import { TypeOptions } from 'react-toastify';
+import { triggerToastMessage } from '../utils/toast-utils';
 
 export enum FunnelTypeEnum {
   MARKETING = 'MARKETING',
@@ -25,13 +28,6 @@ interface UseGrowDashboardViewProps {
   funnelId: string;
   funnelType: FunnelTypeEnum;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
 }
 
 interface GroupMembersData {
@@ -91,7 +87,6 @@ export const useGrowDashboardView = ({
   funnelId,
   funnelType,
   funnelsData,
-  setToastState,
 }: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getGroupAPI, getGroupAPIResponse] =
@@ -401,25 +396,22 @@ export const useGrowDashboardView = ({
         if (!data.success) {
           setItems(tempItems);
           setItems(tempItems);
-          setToastState({
-            isOpen: true,
-            message: 'Failed to rearranged tabs',
-            type: 'failure',
+          triggerToastMessage({
+            message: 'Failed to rearranged groups',
+            type: 'error',
           });
           return;
         }
-        setToastState({
-          isOpen: true,
-          message: 'Tabs rearranged successfully',
+        triggerToastMessage({
+          message: 'Groups rearranged successfully',
           type: 'success',
         });
       } catch (error) {
         console.error('Failed to update group order:', error);
         setItems(tempItems);
-        setToastState({
-          isOpen: true,
-          message: 'Failed to rearranged tabs',
-          type: 'failure',
+        triggerToastMessage({
+          message: 'Failed to rearranged Groups',
+          type: 'error',
         });
       }
     },
@@ -483,8 +475,7 @@ export const useGrowDashboardView = ({
           },
           sellerWorkspaceId: workspaceId,
         }).unwrap();
-        setToastState({
-          isOpen: true,
+        triggerToastMessage({
           message: `Customer ${itemToMove.companyName} moved successfully`,
           type: 'success',
         });
@@ -499,12 +490,11 @@ export const useGrowDashboardView = ({
           [sourceGroupId]: sourceGroupCustomerMetadata,
           [destinationGroupId]: destinationGroupCustomerMetadata,
         }));
-        setToastState({
-          isOpen: true,
+        triggerToastMessage({
           message:
             (error as any)?.data?.message ??
             `Failed to move Customer ${itemToMove.companyName}`,
-          type: 'failure',
+          type: 'error',
         });
       }
     }
@@ -629,8 +619,7 @@ export const useGrowDashboardView = ({
         sellerWorkspaceId: workspaceId,
       }).unwrap();
 
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: `Customer ${
           customerData?.companyName ?? customerId
         } moved successfully`,
@@ -648,12 +637,11 @@ export const useGrowDashboardView = ({
         [sourceGroupId]: sourceGroupCustomerMetadata,
         [destinationGroupId]: destinationGroupCustomerMetadata,
       }));
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message:
           (error as any)?.data?.message ??
           `Failed to move Customer ${customerData?.companyName ?? customerId}`,
-        type: 'failure',
+        type: 'error',
       });
     }
   };
@@ -749,8 +737,7 @@ export const useGrowDashboardView = ({
           sellerWorkspaceId: workspaceId,
         },
       });
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group added successfully',
         type: 'success',
       });

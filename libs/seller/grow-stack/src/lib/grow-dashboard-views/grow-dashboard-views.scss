@@ -7,6 +7,10 @@
   color: #32a7e8;
   font-size: 12px;
   background-color: #fff;
-  border-radius: 4px;
-  padding: 6px 12px;
+  border-radius: 6px;
+  padding: 10px 12px;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
 }

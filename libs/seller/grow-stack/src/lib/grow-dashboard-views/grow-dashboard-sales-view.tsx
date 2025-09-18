@@ -27,19 +27,11 @@ interface GrowDashboardSalesViewProps {
   id: string;
   currentTab?: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
   currentTab,
   funnelsData,
-  setToastState,
 }) => {
   const {
     getGroupAPIResponse,
@@ -63,7 +55,6 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
     funnelsData,
-    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -87,7 +78,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     funnelType: FunnelTypeEnum.SALES,
     funnelsData,
     fetchGroups,
-    setToastState,
+    addNewGroupAPIResponse,
   });
   if (getGroupAPIResponse?.isFetching) {
     return (
@@ -217,16 +208,16 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                         groupMetadata[data.id]?.pageNo <
                           (groupMetadata[data.id]?.totalPages || 0) && (
                           <div
-                            className="grow-dashboard-load-more-btn"
+                            className="grow-dashboard-load-more-btn seller-font-size-semibold primary-font-semibold"
                             onClick={() => loadMoreGroupMembers(data.id)}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
                             ) : (
-                              `Load more... (${
+                              `Load ${
                                 (groupMetadata[data.id]?.totalCount || 0) -
                                 (groupMetadata[data.id]?.endRecord || 0)
-                              } remaining)`
+                              } more`
                             )}
                           </div>
                         )}

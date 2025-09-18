@@ -1,4 +1,7 @@
-import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
+import {
+  CustomerSearchResponse,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
 import { key } from 'localforage';
 import { camelCase, startCase } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,6 +13,14 @@ export const useGrowCustomerInfoTab = ({
   customerData: CustomerSearchResponse;
   updateCustomerDetails: (key: string, val: any, key2?: string) => void;
 }) => {
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+  const [stateLookup, setStateLookup] = useState<Record<string, string>>({});
   const [showShippingAddress, setShowShippingAddress] =
     useState<boolean>(false);
 
@@ -91,8 +102,8 @@ export const useGrowCustomerInfoTab = ({
       },
       {
         label: 'State',
-        value: customerData?.stateDetails?.name || '',
-        name: 'name',
+        value: customerData?.stateCode || '',
+        name: 'stateCode',
         disabled: false,
       },
       {
@@ -167,6 +178,32 @@ export const useGrowCustomerInfoTab = ({
     }
   }, [customerData?.shippingAddress]);
 
+  useEffect(() => {
+    getStatesAPI();
+  }, []);
+
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      const stateListLookup: Record<string, string> = {};
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+          stateListLookup[state.stateCode] = state.name;
+          stateListLookup[state.name] = state.stateCode;
+        }
+      });
+      setStateLookup(stateListLookup);
+      setStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
+
   return {
     otherDetails1,
     otherDetails2,
@@ -175,5 +212,7 @@ export const useGrowCustomerInfoTab = ({
     shippingAddress,
     showShippingAddress,
     setShowShippingAddress,
+    stateOptions,
+    stateLookup,
   };
 };

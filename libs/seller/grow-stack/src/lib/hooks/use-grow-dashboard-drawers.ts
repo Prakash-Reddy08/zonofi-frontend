@@ -16,6 +16,7 @@ import { FunnelTypeEnum } from './use-grow-dashboard-view';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
 import _ from 'lodash';
+import { triggerToastMessage } from '../utils/toast-utils';
 
 export interface CreateGroupDrawerState {
   open: boolean;
@@ -28,13 +29,6 @@ interface UseGrowDashboardDrawersProps {
   funnelType: FunnelTypeEnum;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
   fetchGroups?: () => void;
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
   addNewGroupAPIResponse?: any;
 }
 export const useGrowDashboardDrawers = ({
@@ -42,7 +36,6 @@ export const useGrowDashboardDrawers = ({
   funnelType,
   funnelsData,
   fetchGroups,
-  setToastState,
   addNewGroupAPIResponse,
 }: UseGrowDashboardDrawersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -299,24 +292,21 @@ export const useGrowDashboardDrawers = ({
   }, []);
   useEffect(() => {
     if (moveGroupToDifferentFunnelAPIResponse.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group moved successfully',
         type: 'success',
       });
       fetchGroups?.();
     } else if (moveGroupToDifferentFunnelAPIResponse.isError) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to move group',
-        type: 'failure',
+        type: 'error',
       });
     }
   }, [moveGroupToDifferentFunnelAPIResponse]);
   useEffect(() => {
     if (updateGroupResponse.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group Updated successfully',
         type: 'success',
       });
@@ -328,26 +318,23 @@ export const useGrowDashboardDrawers = ({
       });
       fetchGroups?.();
     } else if (updateGroupResponse.isError) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to update group',
-        type: 'failure',
+        type: 'error',
       });
     }
   }, [updateGroupResponse]);
   useEffect(() => {
     if (removeGroupRes.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group Removed successfully',
         type: 'success',
       });
       fetchGroups?.();
     } else if (removeGroupRes.isError) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to remove group',
-        type: 'failure',
+        type: 'error',
       });
     }
   }, [removeGroupRes]);
@@ -360,8 +347,7 @@ export const useGrowDashboardDrawers = ({
   }, [addNewGroupAPIResponse]);
   useEffect(() => {
     if (createGroupResponse.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: `Group Created successfully`,
         type: 'success',
       });

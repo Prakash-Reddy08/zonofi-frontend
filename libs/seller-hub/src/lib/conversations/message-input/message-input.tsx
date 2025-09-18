@@ -172,7 +172,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           }}
         >
           <textarea
-            placeholder={`${ selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES ? "Send Notes" : "Add a comment"}`}
+            placeholder={`${
+              selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
+                ? 'Send Notes'
+                : 'Add a comment'
+            }`}
             className={`message-input-container-input-text-area ${
               selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
                 ? 'notes'

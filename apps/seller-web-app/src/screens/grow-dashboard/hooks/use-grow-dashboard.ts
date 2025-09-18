@@ -1,5 +1,5 @@
 import { DropResult } from '@hello-pangea/dnd';
-import { GrowDashboardTabs } from '@zonofi/grow-stack';
+import { GrowDashboardTabs, triggerToastMessage } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -19,6 +19,7 @@ export const useGrowDashboard = () => {
   const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
     useInitialzeFunnelMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
+  const [isListView, setIsListView] = useState(false);
   const [toastState, setToastState] = useState<{
     isOpen: boolean;
     message: string;
@@ -65,23 +66,6 @@ export const useGrowDashboard = () => {
     });
   }, []);
 
-  useEffect(() => {
-    let timer: any;
-    if (toastState.isOpen) {
-      timer = setTimeout(() => {
-        setToastState({
-          isOpen: false,
-          message: '',
-          type: 'success',
-        });
-      }, 3200);
-    }
-    return () => {
-      if (timer) {
-        clearTimeout(timer);
-      }
-    };
-  }, [toastState]);
   const initalizeFunnels = () => {
     initalizeFunnelsAPI({
       params: {
@@ -128,17 +112,15 @@ export const useGrowDashboard = () => {
           sellerWorkspaceId: workspaceId,
         },
       });
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Funnel sequence updated successfully',
         type: 'success',
       });
     } catch (error) {
       setTabs(tempTabs);
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to update funnel sequence',
-        type: 'failure',
+        type: 'error',
       });
     }
   };
@@ -159,11 +141,11 @@ export const useGrowDashboard = () => {
     getCustomerFunnelAPIResponse,
     tabs,
     setTabs,
-    toastState,
-    setToastState,
     onDragEnd,
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
+    isListView,
+    setIsListView,
   };
 };
