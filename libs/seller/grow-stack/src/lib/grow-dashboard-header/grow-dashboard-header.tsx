@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './grow-dashboard-header.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles, CustomSvg } from '@zonofi/shared';
 import {
   DragDropContext,
   Droppable,
@@ -18,6 +18,9 @@ interface GrowDashboardHeaderProps {
   setActiveTabId: (val: string) => void;
   tabs: GrowDashboardTabs[];
   onDragEnd: (result: DropResult) => void;
+  setIsListView: (val: boolean) => void;
+  isListView: boolean;
+  showViewType: boolean;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
@@ -25,6 +28,9 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   setActiveTabId,
   tabs,
   onDragEnd,
+  isListView,
+  setIsListView,
+  showViewType,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
 
@@ -116,6 +122,55 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
           )}
         </div>
       </div>
+
+      {showViewType && (
+        <>
+          <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
+            <div
+              style={{
+                width: '50%',
+                height: '100%',
+                borderRadius: '6px 0px 0px 6px',
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                border: '1px solid #D9D9D9',
+                backgroundColor: !isListView ? '#32A7E8' : 'transparent',
+              }}
+              onClick={() => setIsListView && setIsListView(false)}
+            >
+              <img
+                src={
+                  !isListView
+                    ? SHARED_SVGS.GridViewWhite
+                    : SHARED_SVGS.GridViewBlack
+                }
+                alt={''}
+              />
+            </div>
+            <div
+              style={{
+                width: '50%',
+                height: '100%',
+                borderRadius: '0px 6px 6px 0px',
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                border: '1px solid #D9D9D9',
+                backgroundColor: isListView ? '#32A7E8' : 'transparent',
+              }}
+              onClick={() => setIsListView && setIsListView(true)}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.ListViewComp}
+                colors={{
+                  fill: isListView ? '#fff' : '#000',
+                }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

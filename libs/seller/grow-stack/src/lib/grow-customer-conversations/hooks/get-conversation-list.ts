@@ -5,7 +5,9 @@ import {
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
+  getConversationStatusMap,
 } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   useCustomDateRange,
@@ -33,12 +35,17 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
   },
   { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
 ];
+interface GetConversationListProps {
+  isListView?: boolean;
+}
 
-export const useGetConversationList = ({
-  customerId,
-}: {
-  customerId: string;
-}) => {
+export const useGetConversationList = (props: GetConversationListProps) => {
+  const { isListView } = props;
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
+
+  const statusMap = useAppSelector(getConversationStatusMap);
+
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
@@ -75,11 +82,12 @@ export const useGetConversationList = ({
           : appliedStatus === 'assigned'
           ? { assignedToMe: true }
           : { category: appliedStatus }),
-        customerId: customerId,
+        ...(customerId ? { customerId } : {}),
       });
     },
-    [appliedStatus, appliedDateRange, customerId]
+    [appliedStatus, appliedDateRange, customerId, isListView]
   );
+
   const getClosedConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
       fetchClosedConversations({
@@ -95,7 +103,7 @@ export const useGetConversationList = ({
           .toISOString(),
 
         category: 'Close',
-        customerId: customerId,
+        ...(customerId ? { customerId } : {}),
       });
     },
     [appliedDateRange, customerId]
@@ -213,6 +221,7 @@ export const useGetConversationList = ({
     showFilter,
     setShowFilter,
     loadMoreData,
+    statusMap,
     hasMoreData:
       conversationsResponse?.data?.pagination?.nextCursor?.lastMessageAt !==
         currentToken && (conversationsResponse?.data?.data || [])?.length >= 20,

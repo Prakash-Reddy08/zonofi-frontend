@@ -18,6 +18,7 @@ export const useGrowDashboard = () => {
   const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
     useInitialzeFunnelMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
+  const [isListView, setIsListView] = useState(false);
   const [toastState, setToastState] = useState<{
     isOpen: boolean;
     message: string;
@@ -154,5 +155,7 @@ export const useGrowDashboard = () => {
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
+    isListView,
+    setIsListView,
   };
 };

@@ -27,6 +27,8 @@ export const GrowDashboard: React.FC = () => {
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
+    isListView,
+    setIsListView,
   } = useGrowDashboard();
 
   if (getCustomerFunnelAPIResponse.isFetching) {
@@ -49,6 +51,9 @@ export const GrowDashboard: React.FC = () => {
             setActiveTabId={setActiveTabId}
             tabs={tabs}
             onDragEnd={onDragEnd}
+            setIsListView={setIsListView}
+            isListView={isListView}
+            showViewType={true}
           />
           <div className="divider" />
           {activeTabId === salesId ? (
@@ -71,6 +76,7 @@ export const GrowDashboard: React.FC = () => {
             <GrowDashboardConversationView
               id={conversationId}
               setToastState={setToastState}
+              isListView={isListView}
             />
           )}
         </>

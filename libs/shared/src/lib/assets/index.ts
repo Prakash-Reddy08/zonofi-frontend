@@ -766,6 +766,8 @@ import { ReactComponent as Search } from './svgs/search.svg';
 import SynchronizeBlue from './svgs/synchronize-blue.svg';
 import MappingArrow from './svgs/mapping-arrow.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
+import GridViewBlack from './svgs/grid-view-black.svg';
+import GridViewWhite from './svgs/grid-view-white.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
@@ -1157,6 +1159,8 @@ export const SHARED_SVGS = {
   CampaginSuccessSvg,
   superAdminUpdateIcon,
   superAdminRewindIcon,
+  GridViewBlack,
+  GridViewWhite,
   Sms,
   ThreadIcon,
   closeBlackIcon,
