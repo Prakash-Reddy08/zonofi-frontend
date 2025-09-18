@@ -24,7 +24,11 @@ import { useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import { getTaskTag } from './getTaskStatus';
 
-export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
+export const useErpCartInboundView = (
+  onContinue,
+  uploadBatchId,
+  isLastPage
+) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
