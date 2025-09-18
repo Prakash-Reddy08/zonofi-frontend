@@ -392,7 +392,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                 <MessageBotSettingContainer
                   title="Start Bot Condition"
                   description="Enter the text for your message in the language that you’ve selected."
-                  showSwitchButton={true}
+                  showSwitchButton={isPlatForm === 'true' ? false : true}
                   switchButtonCurrentState={enableSettings}
                   onToggleSwitchButton={handleEnableSettings}
                   handleLogicalOperatorChange={handleLogicalOperatorChange}
