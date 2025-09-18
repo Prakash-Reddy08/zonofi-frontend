@@ -258,19 +258,18 @@ export const useAssignSegmentsAndRoutes = ({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
       });
-      addMembersAndCustomers(channelIds, selectedCustomerIds);
-      console.log('add customers to channel called');
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: `Successfully assigned ${selectedRouteSegments.length} routes and ${selectedCustomerSegments.length} segments to ${selectedCustomerIds.length} customers.`,
-          type: MultiToastType.SUCCESS,
-        })
-      );
-      console.log('add customers after call to onSave?.()');
-      onSave?.();
-      refreshCustomerScreen?.();
+      addMembersAndCustomers(channelIds, selectedCustomerIds)?.then((res) => {
+        console.log('all customers added to channels successfully !!');
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: `Successfully assigned ${selectedRouteSegments.length} routes and ${selectedCustomerSegments.length} segments to ${selectedCustomerIds.length} customers.`,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+        refreshCustomerScreen?.();
+      });
     } catch (error) {
       console.log(error);
     } finally {
