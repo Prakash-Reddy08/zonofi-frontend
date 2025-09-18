@@ -3,13 +3,13 @@ import {
   persistor,
   store,
   updateWorkspaceId,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/simulator-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { MobileWhatsappSimulator } from '@zonofi/simulator';
 import './app.scss';
 import React, { useEffect } from 'react';
@@ -58,6 +58,12 @@ const Simulator = () => {
     console.log('Theme:', theme);
   }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
+  // const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
+  const channelId = urlParams?.channelId;
+  const inviteId = urlParams?.inviteId;
+  const userId = urlParams?.userId;
+  const token = urlParams?.token;
+  const refreshToken = urlParams?.refreshToken;
   const workspaceId = urlParams?.workspaceId;
   const config = urlParams?.config;
 

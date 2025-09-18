@@ -133,7 +133,24 @@
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/shared/*": ["libs/shared/src/lib/*"],
-      "@zonofi/simulator": ["libs/simulator/src/index.ts"],
+      "@zonofi/simulator": ["libs/simulator/simulator-lib/src/index.ts"],
+      "@zonofi/simulator-store": [
+        "libs/simulator/simulator-store/src/index.ts"
+      ],
+      "@zonofi/simulator-common": ["libs/simulator/common/src/index.ts"],
+      "@zonofi/simulator-common/*": ["libs/simulator/common/src/lib/*"],
+      "@zonofi/simulator-store/*": ["libs/simulator/simulator-store/src/lib/*"],
+      "@zonofi/simulator-lib": ["libs/simulator/simulator-lib/src/index.ts"],
+      "@zonofi/simulator-lib/*": ["libs/simulator/simulator-lib/src/lib/*"],
+      "@zonofi/simulator-chats-common": [
+        "libs/simulator/chats/common/src/index.ts"
+      ],
+      "@zonofi/simulator-chats-common/*": [
+        "libs/simulator/chats/common/src/lib/*"
+      ],
+      "@zonofi/simulator-chats-web": ["libs/simulator/chats/web/src/index.ts"],
+      "@zonofi/simulator-chats-web/*": ["libs/simulator/chats/web/src/lib/*"],
+
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],
