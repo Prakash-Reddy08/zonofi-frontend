@@ -16,6 +16,7 @@ import {
   CampaignDetailsHeaderTabs,
   CampaignDetailsAnalytics,
   globalStyles,
+  CampaignCustomersStats,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
@@ -47,7 +48,8 @@ export const CampaignDetailsScreen: React.FC<
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
 
   // API Hooks
-  const { headerText, subHeaderText } = useGetCampaignDetailsApi(campaignId);
+  const { headerText, subHeaderText, isCTWAEnabled } =
+    useGetCampaignDetailsApi(campaignId);
 
   // Handlers
   const handleGoBack = () => {
@@ -82,7 +84,7 @@ export const CampaignDetailsScreen: React.FC<
       key: CampaignTabEnums.STATS,
       label: 'Customer Stats',
       icon: <SVGS.CampaignReports />,
-      component: <Text>Customer Component</Text>,
+      component: <CampaignCustomersStats />,
     },
     {
       key: CampaignTabEnums.AUDIENCE,
@@ -111,7 +113,11 @@ export const CampaignDetailsScreen: React.FC<
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={campaignWritePermitted && handleMenuToggle}
+        onMenuOptionClick={
+          campaignWritePermitted && !isCTWAEnabled && handleMenuToggle
+        }
+        extraHeaderTextAction={isCTWAEnabled && <SVGS.FacebookIcon />}
+        extraHeaderTextStyle={[globalStyles.flexRowAlCenter, globalStyles.gap2]}
       />
       <Divider
         style={{ backgroundColor: colors['lightTheme'].grey50Opacity }}

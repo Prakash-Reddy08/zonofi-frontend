@@ -23,10 +23,10 @@ const funnelColors: Record<string, string> = {
 };
 
 const widthLevels = [
-  ACTUAL_WIDTH * 0.5,
-  ACTUAL_WIDTH * 0.3667,
-  ACTUAL_WIDTH * 0.2333,
-  ACTUAL_WIDTH * 0.1,
+  ACTUAL_WIDTH * 0.45,
+  ACTUAL_WIDTH * 0.35,
+  ACTUAL_WIDTH * 0.25,
+  ACTUAL_WIDTH * 0.15,
 ];
 
 export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({

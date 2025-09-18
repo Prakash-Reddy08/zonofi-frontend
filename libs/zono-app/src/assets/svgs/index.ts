@@ -299,8 +299,10 @@ import DocBlueIcon from './doc-icon.svg';
 import CalendarWhite from './calendar_white.svg';
 import CalendarCircle from './calendar-circle.svg';
 import DownloadCircle from './download-circle.svg';
+import FacebookIcon from './facebook.svg';
 
 export const SVGS = {
+  FacebookIcon,
   CalendarCircle,
   DownloadCircle,
   CampaignProducts,

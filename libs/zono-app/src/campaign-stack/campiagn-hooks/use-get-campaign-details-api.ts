@@ -14,6 +14,7 @@ export const useGetCampaignDetailsApi = (campaignId: string) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [headerText, setHeaderText] = useState<string>('');
   const [subHeaderText, setSubHeaderText] = useState<string>('');
+  const [isCTWAEnabled, setIsCTWEnabled] = useState<boolean>(false);
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -50,8 +51,9 @@ export const useGetCampaignDetailsApi = (campaignId: string) => {
             )
           : '-'
       );
+      setIsCTWEnabled(data.isCTWAEnabled);
     }
   }, [campaignByIdResponse]);
 
-  return { headerText, subHeaderText };
+  return { headerText, subHeaderText, isCTWAEnabled };
 };
