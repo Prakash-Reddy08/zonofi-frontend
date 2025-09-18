@@ -41,9 +41,10 @@
         align-items: center;
         padding: 4px;
         box-sizing: border-box;
-        background-color: #ebf6fd;
+        background-color: none;
         border-radius: 6px;
 
+        &:hover,
         &.expanded {
           background-color: #ceeaf9;
         }
@@ -73,6 +74,11 @@
           white-space: nowrap;
           width: 100%;
           cursor: pointer;
+
+          &.selected {
+             background-color: #f0f0f0;
+             cursor: not-allowed
+          }
 
           &:hover {
             background-color: #ebf6fd;
