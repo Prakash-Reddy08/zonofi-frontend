@@ -1,5 +1,9 @@
+import { arrayMove } from '@dnd-kit/sortable';
 import {
   BotSettingsOptionInfo,
+  ComparisonOperators,
+  DefaultBotOperatorEnum,
+  DefaultBotSettingsOptionInfo,
   dispatch,
   ErrorVariants,
   getWorkspaceId,
@@ -66,6 +70,12 @@ export const useMessageBotWelcomeSetting = () => {
     | keyof BotSettingsOptionInfo['title']
     | keyof BotSettingsOptionInfo['description']
   >('en');
+  const [settingsOptions, setSettingsOptions] = useState<
+    DefaultBotSettingsOptionInfo[]
+  >([]);
+  const [enableSettings, setEnableSettings] = useState(false);
+  const [logicalOperator, setLogicalOperator] =
+    useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
   const [botDetails, setBotDetails] = useState<{
     name: string;
     message: {
@@ -248,6 +258,19 @@ export const useMessageBotWelcomeSetting = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
+        settings: {
+          whatsApp: {
+            ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
+              ?.whatsApp ?? {}),
+            isEnabled: enableSettings,
+            startCondition: {
+              ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
+                ?.whatsApp?.startCondition ?? {}),
+              logicalOperator,
+              comparisons: settingsOptions,
+            },
+          },
+        },
         ...(selectedIntent ? { intent: selectedIntent } : {}),
         additionalSettings: [
           {
@@ -309,6 +332,18 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
           ?.settings?.menuOptions ?? []
       );
+      const settingOptions =
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
+          ?.startCondition?.comparisons || [];
+      setSettingsOptions(settingOptions);
+      setEnableSettings(
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
+          ?.isEnabled || false
+      );
+      setLogicalOperator(
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
+      );
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
         message: {
@@ -355,6 +390,75 @@ export const useMessageBotWelcomeSetting = () => {
   }, [botDetails, selectedOptions]);
   console.log(botDetails);
 
+  const handleEnableSettings = (val: boolean) => {
+    setEnableSettings(val);
+  };
+
+  const conditionDragEnd = (event) => {
+    const { active, over } = event;
+    if (active.id !== over?.id) {
+      const oldIndex = settingsOptions?.findIndex(
+        (item) => item.id === active.id
+      );
+      const newIndex = settingsOptions?.findIndex(
+        (item) => item.id === over?.id
+      );
+      setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
+    }
+  };
+  const handleAddCondition = () => {
+    setSettingsOptions((prev) => {
+      return [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          comparisonOperator: ComparisonOperators['Contains'],
+          value: '',
+        },
+      ];
+    });
+  };
+
+  const handleRemoveCondition = (id: string) => {
+    setSettingsOptions((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+
+  const handleUpdateComparisonOperator = (
+    id: string,
+    condition: ComparisonOperators
+  ) => {
+    setSettingsOptions((prev) => {
+      return prev.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            comparisonOperator: condition,
+          };
+        }
+        return item;
+      });
+    });
+  };
+
+  const handleUpdateValue = (id: string, value: string) => {
+    setSettingsOptions((prev) => {
+      return prev.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            value,
+          };
+        }
+        return item;
+      });
+    });
+  };
+  const handleLogicalOperatorChange = (vale: DefaultBotOperatorEnum) => {
+    setLogicalOperator(vale);
+  };
+
   return {
     botDetails,
     updateValue,
@@ -377,5 +481,15 @@ export const useMessageBotWelcomeSetting = () => {
     isPlatForm,
     setSelectIntent,
     selectedIntent,
+    settingsOptions,
+    conditionDragEnd,
+    enableSettings,
+    handleEnableSettings,
+    logicalOperator,
+    handleLogicalOperatorChange,
+    handleAddCondition,
+    handleUpdateValue,
+    handleUpdateComparisonOperator,
+    handleRemoveCondition,
   };
 };
