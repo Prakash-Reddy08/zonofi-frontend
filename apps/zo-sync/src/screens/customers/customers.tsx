@@ -1,22 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import Pagination from '../helper/pagination';
 import { useNavigate } from 'react-router-dom';
-import {
-  getSelectedErpType,
-  getSettingsPreference,
-  getUserData,
-  getWorkspaceId,
-  ListErpUploadsStatus,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-  useLazyGetUploadBatchUploadQuery,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
+import { ListErpUploadsStatus } from '@zonofi/sync-store';
 import Popup from 'reactjs-popup';
 import { getStatusTag } from '../status-tag/status-tag';
+import { useCustomers } from '../../hooks/useCustomers';
 
 interface Customer {
   customerId: string;
@@ -29,211 +20,27 @@ interface Customer {
 }
 
 export const Customers: React.FC = () => {
-  const workspace = useAppSelector(getUserData);
-  const sellerWorkspaceId = workspace.workspaceId;
-  const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
-    useLazyGetUploadBatchUploadQuery();
-  const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [dropdownOptions, setDropdownOptions] = useState([]);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const erpSystemCode = useAppSelector(getSelectedErpType);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [loading, setLoading] = useState<boolean>(false);
-  const config = useAppSelector(getSettingsPreference);
-  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const navigate = useNavigate();
-  const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
-    const savedProducts = sessionStorage.getItem('customers');
-    return savedProducts ? JSON.parse(savedProducts) : [];
-  });
-  const popupRef = useRef<any>(null);
-
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [showFilter, setShowFilter] = useState(false);
-  const [tempStatusFilter, setTempStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
-  const applyFilter = () => {
-    setStatusFilter(tempStatusFilter);
-    setShowFilter(false);
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const clearFilter = () => {
-    setTempStatusFilter('all');
-    setStatusFilter('all');
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const filteredProductRecords = customerRecords.filter((ledger) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'failed')
-      return ledger.status === ListErpUploadsStatus.FAILED;
-    if (statusFilter === 'successful')
-      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
-    return true;
-  });
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
-
-  const fetchCustomerDetails = async () => {
-    setLoading(true);
-
-    try {
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'CUSTOMER_MASTER',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      const response = await getUploadBatchDetails({ params });
-
-      const customers: Customer[] =
-        response?.data?.records?.map((item: any) => {
-          const suggestedMapping = item?.mapping_suggested?.[0] || {};
-          return {
-            customerId: item?.id || '-',
-            name: item?.customerDetails_name || '-',
-            status: item?.upload_status || '-',
-            firmName: item?.customerDetails_companyName || '-',
-            gstNumber: suggestedMapping?.gstin || '-',
-            mobileNumber: item?.phone || '-',
-            customerCode: suggestedMapping?.distributorCode || '-',
-          };
-        }) || [];
-
-      setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setCustomerRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCustomerDetails();
-  }, [currentPage]);
-
-  const listCustomerCall = () => {
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: currentPage,
-        pageSize: 100,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    })
-      .unwrap()
-      .then((response: any) => {
-        const options =
-          response?.records?.map((record: any) => ({
-            fileName: record?.fileName,
-            id: record?.id,
-          })) || [];
-        setDropdownOptions(options);
-      })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
-        setDropdownOptions([]);
-      })
-      .finally(() => {});
-  };
-
-  const onDropdownClick = () => {
-    listCustomerCall();
-  };
-
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedId = e.target.value;
-    setSelectedId(selectedId);
-
-    setLoading(true);
-    try {
-      const response: any = await getUploadBatchDetails({
-        params: {
-          pageNo: currentPage,
-          pageSize: 10,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'CUSTOMER_MASTER',
-          erpSyncBatchId: selectedId,
-          sellerWorkspaceId,
-        },
-      });
-      const customers: Customer[] =
-        response?.data?.records?.map((item: any) => ({
-          customerId: item?.id || '-',
-          name: item?.customerDetails_name || '-',
-          status: item?.upload_status || '-',
-          firmName: item?.customerDetails_companyName || '-',
-          gstNumber: item?.mapping_suggested?.gstin || '-',
-          mobileNumber: item?.phone || '-',
-          customerCode: item?.mapping_suggested?.distributorCode || '-',
-        })) || [];
-      setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setCustomerRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (erpSystemCode !== 'CUSTOM') {
-      setIsCustomerMapped(true);
-    } else {
-      const handleCheckCustomerMapping = async () => {
-        try {
-          const response = await erpColumnMapping({
-            params: {
-              master: 'CUSTOMER_MASTER',
-              workspaceId,
-            },
-          }).unwrap();
-
-          setIsCustomerMapped(response?.isMapped === true);
-        } catch (error) {
-          console.error('Error fetching CUSTOMER_MASTER mapping:', error);
-        }
-      };
-
-      handleCheckCustomerMapping();
-    }
-  }, [workspaceId, erpSystemCode]);
-
-  useEffect(() => {
-    listCustomerCall();
-  }, []);
+  const {
+    config,
+    erpSystemCode,
+    isOnline,
+    isCustomerMapped,
+    loading,
+    selectedId,
+    dropdownOptions,
+    tempStatusFilter,
+    filteredCustomerRecords,
+    currentPage,
+    totalPages,
+    popupRef,
+    setTempStatusFilter,
+    applyFilter,
+    clearFilter,
+    onDropdownClick,
+    handleDropdownChange,
+    setCurrentPage,
+  } = useCustomers();
 
   const handleNavigation = () => {
     navigate('/home?screen=settings');
@@ -328,7 +135,7 @@ export const Customers: React.FC = () => {
       <div className="customer_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{filteredProductRecords.length} Customers Found</p>
+            <p>{filteredCustomerRecords.length} Customers Found</p>
           </div>
           <div className="customer-head-right-section">
             <div className="filter">
@@ -396,7 +203,7 @@ export const Customers: React.FC = () => {
                 id="syncFrequency"
                 value={selectedId}
                 onClick={onDropdownClick}
-                onChange={handleDropdownChange}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -445,14 +252,12 @@ export const Customers: React.FC = () => {
                 </tr>
               </tbody>
             )}
-            {!loading && filteredProductRecords.length > 0 && (
+            {!loading && filteredCustomerRecords.length > 0 && (
               <tbody>
-                {filteredProductRecords.map((customer, index) => {
-                  let sNo =
-                    getUploadBatchDetailsResponse?.data?.startRecord + index;
+                {filteredCustomerRecords.map((customer, index) => {
                   return (
                     <tr key={customer.customerId}>
-                      <td style={{ paddingLeft: '20px' }}>{sNo}</td>
+                      <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                       <td>{customer.customerId}</td>
                       <td style={{ fontWeight: 600 }}>{customer.name}</td>
                       <td>{customer.firmName}</td>
@@ -464,7 +269,7 @@ export const Customers: React.FC = () => {
                 })}
               </tbody>
             )}
-            {!loading && filteredProductRecords.length === 0 && (
+            {!loading && filteredCustomerRecords.length === 0 && (
               <tbody>
                 <tr>
                   <td className="nocustomer_found" colSpan={7}>

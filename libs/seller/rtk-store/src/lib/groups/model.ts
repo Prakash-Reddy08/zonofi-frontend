@@ -1,4 +1,4 @@
-import { ConversationPagination } from '../conversations';
+import { ConversationData, ConversationPagination } from '../conversations';
 
 export type CustomerGroupType =
   | 'ROUTE'
@@ -301,26 +301,7 @@ export interface CustomerGroupMember {
 }
 export interface CustomerGroupConversations {
   success: boolean;
-  data: {
-    conversationId: string;
-    customerId: string;
-    customerName: string;
-    customerPhone: string;
-    isAssigned: boolean;
-    lastMessage: string;
-    lastMessageAt: string;
-    metadata: {
-      assignedTo: {
-        teamMemberName: string;
-        teamMemberId: string;
-      }[];
-      tags: string[];
-      status: string;
-    };
-    status: string;
-    workspaceId: string;
-    createdAt: string;
-  }[];
+  data: ConversationData[];
   pagination: ConversationPagination;
   message: string;
 }
@@ -333,6 +314,8 @@ export interface GetGroupMembersRequest {
   cfaIds?: string[];
   divisionIds?: string[];
   isConversation?: boolean;
+  status?: string;
+  tag?: string;
 }
 
 export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}

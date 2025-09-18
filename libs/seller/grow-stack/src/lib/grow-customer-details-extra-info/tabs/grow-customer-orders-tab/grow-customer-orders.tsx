@@ -6,7 +6,11 @@ import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import moment from 'moment';
 import _ from 'lodash';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import './grow-customer-orders.scss';
 import { useGrowCustomerOrders } from './use-grow-customer-orders';
 
@@ -21,6 +25,11 @@ export const GrowCustomerOrders: React.FC = () => {
     pageSize,
     setPageNo,
     setPageSize,
+    setDateSelectionRange,
+    dateSelectionRange,
+    openCalender,
+    setOpenCalender,
+    fetchOrderList,
   } = useGrowCustomerOrders();
 
   const getRowCellDataMap = (orders: OrderData[]) => {
@@ -99,7 +108,7 @@ export const GrowCustomerOrders: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Orders' }}
           left={['heading']}
-          right={['filter', 'break', 'pagination']}
+          right={['search', 'filter', 'break', 'calendar', 'pagination']}
           filter={{
             listInputItemOptions: [
               ListInputItemOptions.cfa,
@@ -111,6 +120,23 @@ export const GrowCustomerOrders: React.FC = () => {
               ListInputItemOptions.sourceFilter,
             ],
             stringInputItemOptions: [],
+          }}
+          search={{
+            handleKeyEnter: () => fetchOrderList(true),
+            renderSearchCard: () => null,
+            searchData: ordersData?.order ?? [],
+            showSearchCard: false,
+            isLoading: isLoading,
+            onCancelSearch: () => fetchOrderList(false),
+            showEnterIcon: true,
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
           }}
           pagination={{
             startRecord: ordersData?.startRecord ?? 0,
@@ -124,6 +150,7 @@ export const GrowCustomerOrders: React.FC = () => {
           }}
         />
       </div>
+      <AppliedSmartFilterView />
       {isLoading ? (
         <TableSkeleton columnCount={4} />
       ) : ordersList?.length === 0 ? (

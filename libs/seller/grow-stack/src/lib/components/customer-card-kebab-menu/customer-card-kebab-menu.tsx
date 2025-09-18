@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import './customer-card-kebab-menu.scss';
 import Popup from 'reactjs-popup';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 import { CustomerFunnelGroups } from '@zonofi/seller-rtk-store';
 import { RemainingFunnelGroups } from '../../hooks/use-grow-dashboard-view';
+import { PopupPosition } from 'reactjs-popup/dist/types';
 interface CustomerCardSubMenuProps {
   type: 'funnel' | 'group';
   groupsData: CustomerFunnelGroups[];
@@ -120,17 +121,41 @@ interface CustomerCardKebabMenuProps {
   ) => void;
   currentGroupId?: string;
 }
+
 export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   groupsData,
   remainingFunnelGroups,
   onMoveCustomerToDifferentGroup,
   currentGroupId,
 }) => {
+  const parentPopup = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string>(SHARED_SVGS.KebabMenu);
+  const position = [
+    'left bottom',
+    'left top',
+    'right bottom',
+    'right top',
+  ] as PopupPosition[];
+
   return (
-    <div className="customer-card-kebab-container">
+    <div className="customer-card-kebab-container" ref={parentPopup}>
       <Popup
-        trigger={<button className="customer-card-kebab-button">⋮</button>}
-        position="bottom left"
+        trigger={
+          <div
+            className={`customer-card-kebab-trigger ${
+              src === SHARED_SVGS.kebabMenuBlueIcon ? 'active' : ''
+            }`}
+            onMouseEnter={() => {
+              setSrc(SHARED_SVGS.kebabMenuBlueIcon);
+            }}
+            onMouseLeave={() => {
+              setSrc(SHARED_SVGS.KebabMenu);
+            }}
+          >
+            <img src={src} alt="" width={20} height={20} />
+          </div>
+        }
+        position={position}
         on="click"
         closeOnDocumentClick
         arrow={false}
@@ -150,7 +175,7 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
                 />
               </div>
             }
-            position="right top"
+            position={position}
             arrow={false}
             on="hover"
             closeOnDocumentClick
@@ -175,7 +200,7 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
                 />
               </div>
             }
-            position="right top"
+            position={position}
             arrow={false}
             on="hover"
             closeOnDocumentClick

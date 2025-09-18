@@ -30,20 +30,6 @@ export const useGrowCustomerInfoTab = ({
         name: 'distributorCode',
         disabled: true,
       },
-      // {
-      //   label: 'Language',
-      //   value: customerData?.languageCode
-      //     ? customerData.languageCode === 'en'
-      //       ? 'English'
-      //       : 'Hindi'
-      //     : '-' || '',
-      //   name: 'languageCode',
-      // },
-      {
-        label: 'Source',
-        value: customerData?.importSource || '',
-        name: 'importSource',
-      },
       {
         label: 'GST Number',
         value: customerData?.gstin || '',
@@ -58,11 +44,13 @@ export const useGrowCustomerInfoTab = ({
         label: 'Credit Limit',
         value: customerData?.grossCreditLimit || '',
         name: 'grossCreditLimit',
+        type: 'number',
       },
       {
         label: 'Credit Days',
         value: customerData?.creditLimitPeriod || '',
         name: 'creditLimitPeriod',
+        type: 'number',
       },
     ],
     [customerData]
@@ -81,15 +69,14 @@ export const useGrowCustomerInfoTab = ({
 
   const physicalAddress = useMemo(
     () => [
-      ...(Object.entries(
-        customerData?.physicalAddress ??
-          ({} as { address1: string; address2: string })
-      )?.map(([key, value]) => ({
+      ...Object.entries(
+        customerData?.physicalAddress ?? { address1: '', address2: '' }
+      ).map(([key, value]) => ({
         label: startCase(camelCase(key)),
         value: value || '',
         name: key,
         disabled: false,
-      })) || []),
+      })),
       {
         label: 'Pincode',
         value: customerData?.postalCode || '',

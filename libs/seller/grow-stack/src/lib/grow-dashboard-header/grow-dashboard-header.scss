@@ -12,6 +12,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+
     &-tabs {
       display: flex;
       background-color: #fff;
@@ -21,7 +22,7 @@
 
     &-tab {
       padding: 6px 2px;
-      width: 100px;
+      width: 110px;
       font-size: 14px;
       text-align: center;
       display: flex;
@@ -73,25 +74,52 @@
       }
     }
   }
+
   .vertical-divider {
     width: 1px;
     align-self: stretch;
     background: #bfbfbf;
   }
+
   &-settings {
+    display: flex;
     position: relative;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    opacity: 0;
+
+    &.show {
+      opacity: 1;
+    }
+
+    &-button {
+      fill: black;
+      color: black;
+
+      &:hover,
+      &.selected {
+        fill: #32a7e8;
+        color: #32a7e8;
+      }
+    }
   }
+
   &-manage-tabs {
-    left: 0;
-    position: absolute;
     display: flex;
     flex-direction: column;
     border-radius: 8px;
     overflow: hidden;
     background-color: #fff;
     min-width: 255px;
-    z-index: 1;
+    position: absolute;
+    left: 0;
+    box-shadow: 0 10px 15px 0 rgba(0, 0, 0, 0.1),
+      0 4px 6px 0 rgba(0, 0, 0, 0.05);
+    z-index: 999;
+    top: 22px;
+    opacity: 1 !important;
+
     &-header {
       display: flex;
       align-items: center;
@@ -100,37 +128,51 @@
       background-color: #132c45;
       color: #fff;
       font-size: 14px;
+
       &-close-button {
         cursor: pointer;
       }
     }
+
     &-middle {
-      margin: 8px;
-      padding: 8px 4px;
       display: flex;
-      gap: 8px;
-      background-color: #e6f0ff;
-      border-radius: 8px;
+      gap: 4px;
+      color: #8c8c8c;
+      margin: 8px 8px 0 8px;
     }
+
     &-list {
       display: flex;
       flex-direction: column;
-      border-radius: 8px;
+      border-radius: 6px;
       overflow: hidden;
       margin: 8px;
+
       &-item {
         display: flex;
         align-items: center;
-        padding: 8px;
+        padding: 12px;
         background-color: #f5f5f5;
-        gap: 8px;
+        gap: 4px;
+        align-items: center;
+
         &.border-bottom {
           border-bottom: 1px solid #d9d9d9;
         }
+
         &-img {
           cursor: 'pointer';
         }
       }
     }
+  }
+
+  &-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99;
   }
 }

@@ -12,6 +12,7 @@ import {
 interface AddGroupDrawerProps {
   onCloseDrawer: () => void;
   funnelId: string;
+  funnelName?: string;
   onCreateGroup: () => void;
   onAddGroup: (groupIds: string[]) => void;
   addNewGroupAPIResponse: ReturnType<
@@ -21,6 +22,7 @@ interface AddGroupDrawerProps {
 export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
   onCloseDrawer,
   funnelId,
+  funnelName = '',
   onCreateGroup,
   onAddGroup,
   addNewGroupAPIResponse,
@@ -44,11 +46,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
       },
     });
   }, []);
-  useEffect(() => {
-    if (addNewGroupAPIResponse.isSuccess) {
-      onCloseDrawer();
-    }
-  }, [addNewGroupAPIResponse]);
+
   return (
     <Drawer
       open={true}
@@ -69,7 +67,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
     >
       <div className="grow-dashboard-add-group-header">
         <span className="grow-dashboard-add-group-header-title primary-font-semibold">
-          Add Group to Marketing
+          Add Group to {funnelName}
         </span>
         <img
           src={SHARED_SVGS.CloseIconNew}
@@ -100,6 +98,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
             <div className="grow-dashboard-add-group-body-list">
               {filteredGroups.map((group) => (
                 <div
+                  key={group.id}
                   className="grow-dashboard-add-group-body-list-item"
                   onClick={() => {
                     if (selectedGroups.includes(group.id)) {

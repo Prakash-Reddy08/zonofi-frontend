@@ -36,6 +36,10 @@ import CompanyDark from './company_sidebardark.svg';
 import Disconnected from './Disconnected.svg';
 import FilterNew from './FilterNew.svg';
 import ToolTip from './ToolTip.svg';
+import TrialBalanceDark from './TrialBalanceDark.svg';
+import TrialBalance from './TrialBalance.svg';
+import OrderInboundDark from './OrderInboundDark.svg';
+import OrderInbound from './OrderInbound.svg';
 import Calendar from './calendarIcon.svg';
 import CalendarFaded from './calender-faded.svg';
 import Pricelist from './Pricelist.svg';
@@ -102,6 +106,10 @@ export const ZO_SVGS = {
   ZotokLogo: ZotokLogo,
   Ledger: Ledger,
   LedgerDark: LedgerDark,
+  TrialBalanceDark: TrialBalanceDark,
+  TrialBalance: TrialBalance,
+  OrderInboundDark: OrderInboundDark,
+  OrderInbound: OrderInbound,
   CompanyDark: CompanyDark,
   Disconnected: Disconnected,
   FilterNew: FilterNew,

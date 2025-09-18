@@ -5,6 +5,7 @@ import './zo-avatar.scss';
 
 export enum AvatarSizeVariants {
   SMALL = 'small',
+  MEDIUM = 'medium',
   LARGE = 'large',
 }
 
@@ -78,7 +79,12 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
 
   const bgColor = getBackgroundColor(title);
 
-  const avatarSize = variant === AvatarSizeVariants.SMALL ? 20 : 32;
+  const avatarSize =
+    variant === AvatarSizeVariants.SMALL
+      ? 20
+      : variant === AvatarSizeVariants.MEDIUM
+      ? 28
+      : 32;
   const fontSize = variant === AvatarSizeVariants.SMALL ? 8 : 12;
 
   // Logic to determine the initials

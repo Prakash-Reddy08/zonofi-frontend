@@ -2,7 +2,7 @@ import React from 'react';
 import './pricelist.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
-import { usePricelist } from '../pricelist/usepricelist';
+import { usePriceList } from '../../hooks/usePriceList';
 import Pagination from '../helper/pagination';
 import { ListErpUploadsStatus } from '@zonofi/sync-store';
 // import { PriceListAssignedCustomerList } from '@zonofi/sync-components';
@@ -28,7 +28,7 @@ export const PriceList: React.FC = () => {
   const {
     erpSystemCode,
     isOnline,
-    filteredLedgerRecords,
+    filteredPriceListRecords,
     selectedId,
     onDropdownClick,
     handleDropdownChange,
@@ -39,7 +39,7 @@ export const PriceList: React.FC = () => {
     setCurrentPage,
     getStatusTag,
     config,
-  } = usePricelist();
+  } = usePriceList();
 
   return (
     <div className="masters">
@@ -103,7 +103,7 @@ export const PriceList: React.FC = () => {
       <div className="ledger_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{filteredLedgerRecords.length} PriceList Found</p>
+            <p>{filteredPriceListRecords.length} PriceList Found</p>
           </div>
           <div className="ledger-head-right-section">
             <div className="right">
@@ -111,7 +111,7 @@ export const PriceList: React.FC = () => {
                 id="syncFrequency"
                 value={selectedId}
                 onClick={onDropdownClick}
-                onChange={handleDropdownChange}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -162,10 +162,10 @@ export const PriceList: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ) : filteredLedgerRecords.length > 0 ? (
+              ) : filteredPriceListRecords.length > 0 ? (
                 (() => {
                   let serialNumber = 0;
-                  return filteredLedgerRecords.map(
+                  return filteredPriceListRecords.map(
                     (pricelist, index, array) => {
                       const isFirstOccurrence =
                         index === 0 ||
@@ -228,16 +228,16 @@ export const PriceList: React.FC = () => {
         </div>
       </div>
       {/* <PriceListAssignedCustomerList
-          open={customersListDrawer?.open}
-          onClose={() =>
-            setCustomersListDrawer({
-              open: false,
-              customerList: [],
-            })
-          }
-          customerList={customersListDrawer?.customerList}
-          headingText="View Customers"
-        /> */}
+					open={customersListDrawer?.open}
+					onClose={() =>
+						setCustomersListDrawer({
+							open: false,
+							customerList: [],
+						})
+					}
+					customerList={customersListDrawer?.customerList}
+					headingText="View Customers"
+				/> */}
     </div>
   );
 };
