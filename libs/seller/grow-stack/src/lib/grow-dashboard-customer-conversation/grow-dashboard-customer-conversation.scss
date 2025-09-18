@@ -5,15 +5,14 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: 4px;
+  padding: 10px 16px;
   box-sizing: border-box;
   background-color: #fff;
-  margin: 12px;
   flex: 1;
   cursor: pointer;
 
-  img {
+  & > img {
     align-self: flex-start;
   }
 
@@ -73,7 +72,7 @@
   }
 }
 .assignee-details {
-  gap: 4px;
+  gap: 2px;
   display: flex;
   align-items: center;
   color: #249f6c;

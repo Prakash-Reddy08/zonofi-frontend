@@ -491,6 +491,7 @@ export const useCatalogScreen = () => {
             categories: product?.categories,
             productId: product?.productId,
             facets: product?.facets,
+            segments: product?.segments,
             pvIds: item?.productVariants?.map((i) => i?.productVariantId),
             accQty: 0,
           };
@@ -843,6 +844,7 @@ export const useCatalogScreen = () => {
             categories: pv?.categories,
             productId: pv?.productId,
             facets: pv?.facets,
+            segments: pv?.segments,
             pvIds: item?.productVariants?.map((i) => i?.productVariantId),
             accQty: 0,
           };
@@ -940,6 +942,7 @@ export const useCatalogScreen = () => {
             categories: item?.categories,
             productId: item?.productId,
             facets: item?.facets,
+            segments: item?.segments,
             pvIds: [],
             accQty: 0,
           };

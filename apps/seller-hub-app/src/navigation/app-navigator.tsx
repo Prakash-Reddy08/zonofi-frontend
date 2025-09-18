@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   LoadingScreen,
+  NotificationToast,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -43,11 +44,6 @@ import {
   ViewSelectedInvoicesScreen,
   ViewSelectedProductsScreen,
 } from '../screens';
-import {
-  ToastMessageProps,
-  ZoToast,
-} from '@zonofi/zo-components/toast/zo-toast';
-import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
@@ -62,20 +58,8 @@ const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getSellerWorkspaceId);
-  const [toast, setToast] = useState<ToastMessageProps>({
-    toastMessage: '',
-    displayToast: false,
-    type: 'success',
-  });
 
-  const { isLoading } = useAppInitialization({
-    displayNotification: (msg) =>
-      setToast({
-        toastMessage: msg,
-        displayToast: msg.length !== 0,
-        type: 'success',
-      }),
-  });
+  const { isLoading } = useAppInitialization();
   const location = useLocation();
 
   if (isLoading) {
@@ -293,13 +277,8 @@ export const AppNavigator: React.FC = () => {
           </>
         )}
       </Routes>
-      <ZoToast
-        toastMessage={toast?.toastMessage}
-        displayToast={toast?.displayToast}
-        type={toast.type}
-        toastTime={2.2}
-        startAdornment={<InfoIcon color="#249f6c" width={16} height={16} />}
-      />
+
+      <NotificationToast />
     </>
   );
 };

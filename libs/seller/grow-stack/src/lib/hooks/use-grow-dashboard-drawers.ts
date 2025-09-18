@@ -1,4 +1,5 @@
 import {
+  CustomerFunnelResponse,
   CustomerGroupType,
   DynamicSegmentRule,
   getWorkspaceId,
@@ -7,6 +8,7 @@ import {
   useCreateGroupMutation,
   useDeleteGroupMutation,
   useLazyGetAllGroupsQuery,
+  useUpdateCustomerFunnelGroupMutation,
   useUpdateGroupMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -14,6 +16,7 @@ import { FunnelTypeEnum } from './use-grow-dashboard-view';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
 import _ from 'lodash';
+import { triggerToastMessage } from '../utils/toast-utils';
 
 export interface CreateGroupDrawerState {
   open: boolean;
@@ -24,10 +27,16 @@ export interface CreateGroupDrawerState {
 interface UseGrowDashboardDrawersProps {
   funnelId: string;
   funnelType: FunnelTypeEnum;
+  funnelsData?: CustomerFunnelResponse['data']['funnels'];
+  fetchGroups?: () => void;
+  addNewGroupAPIResponse?: any;
 }
 export const useGrowDashboardDrawers = ({
   funnelId,
   funnelType,
+  funnelsData,
+  fetchGroups,
+  addNewGroupAPIResponse,
 }: UseGrowDashboardDrawersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -35,7 +44,9 @@ export const useGrowDashboardDrawers = ({
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
   const [createGroup, createGroupResponse] = useCreateGroupMutation();
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
-  const [deleteGroup, deleteGroupRes] = useDeleteGroupMutation();
+  const [removeGroup, removeGroupRes] = useUpdateCustomerFunnelGroupMutation();
+  const [moveGroupToDifferentFunnelAPI, moveGroupToDifferentFunnelAPIResponse] =
+    useUpdateCustomerFunnelGroupMutation();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -119,11 +130,13 @@ export const useGrowDashboardDrawers = ({
         text: `Move Group To ${
           funnelType === FunnelTypeEnum.MARKETING ? 'Sales' : 'Marketing'
         }`,
-        onClick: () => {},
+        onClick: () => {
+          onMoveGroupToDifferentFunnel(groupId);
+        },
         icon: SHARED_SVGS.Move,
       },
       {
-        text: 'Delete Group',
+        text: 'Remove Group',
         onClick: () => {
           onDeleteGroup(groupId);
         },
@@ -131,6 +144,24 @@ export const useGrowDashboardDrawers = ({
         icon: SHARED_SVGS.TrashIconNew,
       },
     ];
+  };
+  const onMoveGroupToDifferentFunnel = (groupId: string) => {
+    moveGroupToDifferentFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        action: 'move_group',
+        data: {
+          groupId: groupId,
+          fromFunnelId: funnelId,
+          toFunnelId:
+            funnelType === FunnelTypeEnum.MARKETING
+              ? funnelsData?.find((funnel) => funnel.type === 'sales')?.id
+              : funnelsData?.find((funnel) => funnel.type === 'marketing')?.id,
+        },
+      },
+    });
   };
   const onCreateFolder = (payload: {
     name: string;
@@ -150,12 +181,22 @@ export const useGrowDashboardDrawers = ({
   const onDeleteGroup = (groupId: string) => {
     setWarningModal({
       open: true,
-      heading: `Delete CUSTOMER_LIFE_CYCLE`,
-      description: `Are you sure you want to delete this added CUSTOMER_LIFE_CYCLE'`,
+      heading: `Remove Group from ${
+        funnelType === FunnelTypeEnum.MARKETING ? 'Marketing' : 'Sales'
+      }`,
+      description: 'Are you sure you want to remove this group?',
       onClick: () => {
-        deleteGroup({
-          groupId: groupId,
-          sellerWorkspaceId: workspaceId,
+        removeGroup({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            action: 'remove_group',
+            data: {
+              funnelId: funnelId,
+              groupId: groupId,
+            },
+          },
         });
       },
       variant: 'delete',
@@ -208,11 +249,16 @@ export const useGrowDashboardDrawers = ({
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
+        emojiId: payload.emojiId,
+        parentId:
+          selectedParentFolderId && !_.isEmpty(selectedParentFolderId)
+            ? selectedParentFolderId
+            : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
             ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            metricPeriod: item?.metricPeriod || '',
+            metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -227,6 +273,10 @@ export const useGrowDashboardDrawers = ({
   };
   const onCreateNewGroup = () => {
     setSelectedParentFolderId(folders?.[0]?.id || '');
+    setAddGroupDrawerData((prev) => ({
+      open: false,
+      id: prev.id,
+    }));
     setCreateGroupDrawerState({
       open: true,
       type: 'CUSTOMER_LIFE_CYCLE',
@@ -240,6 +290,83 @@ export const useGrowDashboardDrawers = ({
       customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
     });
   }, []);
+  useEffect(() => {
+    if (moveGroupToDifferentFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: 'Group moved successfully',
+        type: 'success',
+      });
+      fetchGroups?.();
+    } else if (moveGroupToDifferentFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: 'Failed to move group',
+        type: 'error',
+      });
+    }
+  }, [moveGroupToDifferentFunnelAPIResponse]);
+  useEffect(() => {
+    if (updateGroupResponse.isSuccess) {
+      triggerToastMessage({
+        message: 'Group Updated successfully',
+        type: 'success',
+      });
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'CUSTOMER_LIFE_CYCLE',
+        groupId: '',
+        isEdit: false,
+      });
+      fetchGroups?.();
+    } else if (updateGroupResponse.isError) {
+      triggerToastMessage({
+        message: 'Failed to update group',
+        type: 'error',
+      });
+    }
+  }, [updateGroupResponse]);
+  useEffect(() => {
+    if (removeGroupRes.isSuccess) {
+      triggerToastMessage({
+        message: 'Group Removed successfully',
+        type: 'success',
+      });
+      fetchGroups?.();
+    } else if (removeGroupRes.isError) {
+      triggerToastMessage({
+        message: 'Failed to remove group',
+        type: 'error',
+      });
+    }
+  }, [removeGroupRes]);
+
+  useEffect(() => {
+    if (addNewGroupAPIResponse?.isSuccess) {
+      setAddGroupDrawerData({ open: false, id: '' });
+      fetchGroups?.();
+    }
+  }, [addNewGroupAPIResponse]);
+  useEffect(() => {
+    if (createGroupResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Group Created successfully`,
+        type: 'success',
+      });
+      setAddGroupDrawerData((prev) => ({
+        open: true,
+        id: prev.id,
+      }));
+      setCreateGroupDrawerState({
+        open: false,
+        groupId: '',
+        type: 'CUSTOMER_LIFE_CYCLE',
+        isEdit: false,
+      });
+      getAllGroups({
+        sellerWorkspaceId: workspaceId,
+        customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
+      });
+    }
+  }, [createGroupResponse]);
   return {
     createGroupDrawerState,
     setCreateGroupDrawerState,

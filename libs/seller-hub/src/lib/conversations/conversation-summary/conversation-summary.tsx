@@ -18,9 +18,11 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   onAssignTeamMember,
   findStatusCategory,
   status,
-  metadata: { assignedTo = [], tags = [] },
+  metadata,
   summary,
 }) => {
+  const { assignedTo = [], tags = [] } = metadata ?? {};
+
   const statusClassName = StatusClassMap[findStatusCategory(status)];
 
   return (

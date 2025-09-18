@@ -5,8 +5,66 @@
   margin: 8px 10px;
   overflow: hidden;
 
+  &-tab {
+    text-transform: none !important;
+    min-height: 60px !important;
+  }
+
+  &-flex-gap {
+    display: flex;
+  }
+
+  &-upper-case {
+    text-transform: uppercase;
+  }
+
+  &-receive {
+    color: #1e855a;
+  }
+
+  &-pay {
+    color: #d62b00;
+  }
+
   &-span-black {
     color: #000;
+  }
+
+  &-autocomplete-option {
+    display: flex;
+    align-items: center;
+
+    img {
+      margin-right: 4px;
+    }
+
+    &-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+  }
+
+  &-popup-trigger {
+    padding: 4px 8px;
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  &-popup {
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    margin: 4px;
+    gap: 4px;
+
+    div {
+      padding: 4px 8px;
+      background-color: #f0f0f0;
+      border-radius: 4px;
+    }
   }
 
   &-container {
@@ -34,7 +92,7 @@
     &-left {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow: scroll;
       flex: 0.65;
       gap: 10px;
     }
@@ -71,6 +129,10 @@
   &-ledger-details {
     display: flex;
     gap: 30px;
+
+    &-row {
+      display: flex;
+    }
 
     &-container {
       display: flex;
@@ -114,13 +176,22 @@
       gap: 10px;
       flex: 1;
 
-      div {
+      svg {
+        cursor: pointer;
+      }
+
+      &-container {
         display: flex;
         padding: 3px 0;
         align-items: center;
       }
 
-      input {
+      &-input:disabled {
+        border: none;
+        opacity: 0.8;
+      }
+
+      &-input {
         border: none;
         border-bottom: 1px solid #dfe0e0;
         background-color: inherit;
@@ -128,7 +199,20 @@
       }
 
       &-span {
-        width: 150px;
+        width: 125px;
+      }
+    }
+
+    &-row {
+      display: flex;
+      flex-direction: row;
+      padding: 3px 5px;
+      align-items: center;
+      gap: 10px;
+
+      &-span {
+        color: #000000;
+        white-space: nowrap;
       }
     }
   }
@@ -141,7 +225,8 @@
     display: flex;
     flex-direction: column;
     padding: 0;
-    overflow: hidden;
+    min-height: 80vh;
+    max-height: 80vh;
 
     &-tabs {
       display: flex;
@@ -151,6 +236,7 @@
   &-grey-color {
     color: #8c8c8c;
   }
+
   &-conversations {
     display: flex;
     flex-direction: column;
@@ -196,7 +282,7 @@
 
     &-group {
       background-color: #f0f0f0;
-      padding: 10px 35px;
+      padding: 10px 30px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -204,6 +290,7 @@
       position: relative;
       padding-right: 15px;
       cursor: pointer;
+      gap: 6px;
 
       &-active {
         background-color: #32a7e8;

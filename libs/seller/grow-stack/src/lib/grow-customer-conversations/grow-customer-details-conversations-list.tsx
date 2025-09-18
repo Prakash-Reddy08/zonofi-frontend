@@ -68,12 +68,11 @@ export const GrowCustomerDetailsConversationsList: React.FC<
     >
       <div className="grow-customer-details-conversations-container">
         {showFilters && <ChipFilters sections={chips} />}
-        {data?.length > 0 ? (
+        {data?.length > 0 || isLoading ? (
           data?.map((item, index, arr) => {
             return (
-              <>
+              <React.Fragment key={item?.conversationId}>
                 <div
-                  key={item?.conversationId}
                   className="grow-customer-details-conversations-container-item"
                   onClick={() => {
                     dispatch(updateCurrentConversation(item));
@@ -83,7 +82,7 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                   }}
                 >
                   <GrowDashboardCustomerConversation
-                    gist={item?.summary || ''}
+                    gist={item?.summary || item?.lastMessage || ''}
                     lastMessagedAt={item?.createdAt || ''}
                     assignedTo={item?.metadata?.assignedTo || []}
                     status={item?.status || ''}
@@ -92,12 +91,9 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                   <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
                 </div>
                 {arr?.length - 1 !== index && (
-                  <div
-                    key={item?.conversationId}
-                    className="grow-customer-details-conversations-container-divider"
-                  />
+                  <div className="grow-customer-details-conversations-container-divider" />
                 )}
-              </>
+              </React.Fragment>
             );
           })
         ) : (

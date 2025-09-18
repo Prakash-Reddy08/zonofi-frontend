@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './grow-customer-details-screen.scss';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
 import { useSearchParams } from 'react-router-dom';
 import {
   GrowCustomerDetailsConversation,
@@ -9,13 +9,18 @@ import {
   GrowCustomerDetailsLedger,
   EmptyConversation,
   useGetConversationList,
+  MoveLifecycleModal,
 } from '@zonofi/grow-stack';
 import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
+import {
+  AssignRouterCustomer,
+  CustomerData,
+  CustomerSearchResponse,
+} from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
-
   const {
     conversationsData,
     closedConversationsData,
@@ -26,7 +31,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     chips,
     loadMoreDataClosed,
     hasMoreDataClosed,
-  } = useGetConversationList({ customerId });
+  } = useGetConversationList({});
 
   const {
     onBack,
@@ -40,7 +45,19 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     onConversationBackClick,
     setShowCustomerConversations,
     setConversationId,
+    setShippingAddressSameAsPhysical,
+    refreshCustomerData,
+    tab,
+    segmentDrawerType,
+    onCloseSegmentDrawer,
+    onAddSegment,
+    onRemoveRoute,
+    onRemoveSegment,
+    onAddRoutes,
+    selectedRoutes,
+    selectedSegments,
   } = useGrowCustomerDetailsScreen();
+  console.log('tab : ', tab);
 
   return (
     <div className="grow-customer-details">
@@ -61,10 +78,15 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           <GrowCustomerDetailsLedger
             customerData={customerData}
             updateCustomerDetails={updateCustomerDetails}
+            refreshCustomerData={refreshCustomerData}
             isLoading={
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
             }
+            onAddSegment={onAddSegment}
+            onAddRoutes={onAddRoutes}
+            onRemoveRoute={onRemoveRoute}
+            onRemoveSegment={onRemoveSegment}
           />
           <GrowCustomerDetailsExtraInfo
             customerData={customerData}
@@ -75,6 +97,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
             }
+            setShippingAddressSameAsPhysical={setShippingAddressSameAsPhysical}
           />
         </div>
         <div className="grow-customer-details-body-right">
@@ -117,6 +140,28 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           )}
         </div>
       </div>
+      <CustomerSegmentDrawer
+        isOpen={segmentDrawerType !== null}
+        tab={tab}
+        onClose={() => {
+          onCloseSegmentDrawer();
+        }}
+        type={segmentDrawerType}
+        selectedCustomers={[
+          {
+            id: customerId,
+            customer_segment: customerData?.segments,
+            routes: customerData?.routes,
+          },
+        ]}
+        inviteId={customerId}
+        refreshCustomerScreen={() => {
+          refreshCustomerData();
+          onCloseSegmentDrawer();
+        }}
+        selectedRoutes={selectedRoutes}
+        selectedSegments={selectedSegments}
+      />
     </div>
   );
 };

@@ -61,6 +61,7 @@ export const useProductDetails = () => {
     itemInCart: undefined,
     productVariantId: 0,
     facets: [],
+    segments: [],
   });
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
@@ -231,13 +232,14 @@ export const useProductDetails = () => {
             activeProduct?.PTR / 100 -
             activeProduct?.price / 100
           ).toFixed(2)}`,
-          moq: activeProduct?.minOrderQty,
+          moq: activeProduct?.minOrderuse - conversation - list.tsQty,
         },
         // images: activeProduct?.assets?.map((i) => i?.redirectUrl),
         images:
           activeProduct?.assets?.map((asset) => asset?.redirectUrl || '') || [],
         productVariantId: activeProduct?.productVariantId,
         facets: activeProduct?.facets,
+        segments: activeProduct?.segments,
       });
 
       if (fromSource === 'order') {
