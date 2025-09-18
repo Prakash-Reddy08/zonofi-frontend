@@ -156,6 +156,8 @@
     "@types/react-date-range": "^1.4.4",
     "@types/react-native-vector-icons": "^6.4.12",
     "@uiw/react-md-editor": "^4.0.8",
+    "ag-grid-community": "^34.2.0",
+    "ag-grid-react": "^34.2.0",
     "auto-launch": "^5.0.6",
     "axios": "^0.27.2",
     "babel-plugin-import": "^1.13.8",
