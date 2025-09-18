@@ -41,11 +41,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const settingsRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.grow-dashboard-header-settings'))
-      return;
-    setShowManageTabs(false);
-  });
+
   return (
     <div className="grow-dashboard-header">
       <div
@@ -79,7 +75,6 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
           className={`grow-dashboard-header-settings ${
             showSettings ? 'show' : ''
           }`}
-          ref={settingsRef}
         >
           <SHARED_SVGS.SettingsIconComponent
             className={`grow-dashboard-header-settings-button ${
@@ -159,6 +154,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               <div
                 className="grow-dashboard-header-backdrop"
                 onClick={() => {
+                  setShowSettings(false);
                   setShowManageTabs(false);
                 }}
               />

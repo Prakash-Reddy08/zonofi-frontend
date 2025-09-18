@@ -33,6 +33,8 @@ export const GrowDashboard: React.FC = () => {
     return <LoadingSpinner size={'large'} />;
   }
 
+  console.log('activeTabId : ', activeTabId);
+
   return (
     <div className="grow-dashboard primary-font-regular">
       {(getCustomerFunnelAPIResponse?.data?.data?.funnels || []).length ===
