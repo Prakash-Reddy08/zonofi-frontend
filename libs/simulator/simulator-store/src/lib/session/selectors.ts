@@ -6,7 +6,7 @@ export const sessionAdapter = createEntityAdapter<any>({
 });
 
 export const sessionSelectors = sessionAdapter.getSelectors(
-  (state: RootState) => state.session
+  (state: RootState) => state.sessionData
 );
 
 export const getAllSessionData = () => {
