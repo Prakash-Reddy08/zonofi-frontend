@@ -16,8 +16,7 @@ import { camelCase, startCase } from 'lodash';
 import { TagsIcon } from '../grow-customer-conversations/constants';
 import './grow-dashboard-conversation-view.scss';
 import moment from 'moment';
-import { GetString, ZoCustomerDetails } from '@zonofi/zo-components';
-import '../grow-customer-conversations/_conversation-utils.scss';
+import { GetString, ZoCustomerDetails, ZoSpinner } from '@zonofi/zo-components';
 
 interface GrowDashboardConversationViewProps {
   id: string;
@@ -169,6 +168,17 @@ export const GrowDashboardConversationView: React.FC<
           groupRows={true}
           columnType={'companyName'}
         />
+        {isLoading ? (
+          <ZoSpinner size="small" />
+        ) : hasMoreData ? (
+          <button
+            type="button"
+            onClick={loadMoreData}
+            className="load-more-button seller-font-size-regular primary-font-semibold"
+          >
+            Load More
+          </button>
+        ) : null}
       </div>
       {/* {
         isListView ? (
