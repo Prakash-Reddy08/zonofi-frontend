@@ -51,7 +51,10 @@ export const GrowCustomerInfoTab: React.FC<{
         <div className="grow-customer-details-info-column">
           {otherDetails1?.map((i) => {
             return (
-              <div className="grow-customer-details-info-column-container">
+              <div
+                className="grow-customer-details-info-column-container"
+                key={i?.name}
+              >
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
@@ -72,7 +75,10 @@ export const GrowCustomerInfoTab: React.FC<{
           {otherDetails2?.map((i) => {
             if (i?.name === 'isActive' && isBoolean(i?.value)) {
               return (
-                <div className="grow-customer-details-info-column-container">
+                <div
+                  className="grow-customer-details-info-column-container"
+                  key={i?.name}
+                >
                   <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
                     {i?.label}
                   </span>
@@ -84,7 +90,7 @@ export const GrowCustomerInfoTab: React.FC<{
               );
             }
             return (
-              <div>
+              <div key={i?.name}>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
@@ -126,24 +132,28 @@ export const GrowCustomerInfoTab: React.FC<{
       </span>
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
-          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+          <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
             Physical Address
           </span>
           {physicalAddress?.map((i) => {
             return (
-              <div className="grow-customer-details-info-column-container">
+              <div
+                className="grow-customer-details-info-column-container"
+                key={i?.name}
+              >
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i.label}
                 </span>
-                {i?.name === 'stateCode' ? (
+                {i?.name === 'stateCode' && i?.value ? (
                   <Select
-                    onSelect={(key, val) => onBlur(key, val)}
+                    onSelect={(key, val) => {
+                      onBlur(key, val);
+                    }}
                     options={stateOptions}
-                    selectedField={
-                      i?.value
-                        ? { label: stateLookup[i?.value], value: i?.value }
-                        : { label: '', value: '' }
-                    }
+                    selectedField={{
+                      label: stateLookup[i?.value],
+                      value: i?.value,
+                    }}
                     disabled={false}
                     isLoading={isLoading}
                     callbackKey={i?.name}
@@ -170,12 +180,15 @@ export const GrowCustomerInfoTab: React.FC<{
         </div>
         {showShippingAddress && (
           <div className="grow-customer-details-info-column">
-            <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+            <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
               Shipping Address
             </span>
             {shippingAddress?.map((i) => {
               return (
-                <div className="grow-customer-details-info-column-container">
+                <div
+                  className="grow-customer-details-info-column-container"
+                  key={i.name}
+                >
                   <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                     {i.label}
                   </span>
@@ -199,7 +212,7 @@ export const GrowCustomerInfoTab: React.FC<{
                     <Input
                       inputVal={i?.value?.toString()}
                       name={i?.name}
-                      disabled={false}
+                      disabled={i?.disabled || false}
                       onBlur={(key, val) => onBlur(key, val, 'shippingAddress')}
                       isLoading={isLoading}
                     />
@@ -248,7 +261,7 @@ const Select = ({
     value: string;
   }>();
 
-  console.log('key : ', callbackKey);
+  console.log('key : ', callbackKey, selectedField);
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectElement = e.target;
@@ -270,7 +283,7 @@ const Select = ({
     if (selectedField) {
       setSelectedState(selectedField);
     }
-  }, [selectedField]);
+  }, []);
 
   if (isLoading) {
     return (
