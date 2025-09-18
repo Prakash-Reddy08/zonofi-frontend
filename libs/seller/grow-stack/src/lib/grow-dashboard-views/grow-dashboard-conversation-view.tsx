@@ -21,7 +21,7 @@ import '../grow-customer-conversations/_conversation-utils.scss';
 
 interface GrowDashboardConversationViewProps {
   id: string;
-  setToastState: React.Dispatch<
+  setToastState?: React.Dispatch<
     React.SetStateAction<{
       isOpen: boolean;
       message: string;
@@ -32,7 +32,7 @@ interface GrowDashboardConversationViewProps {
 }
 export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
-> = ({ id, setToastState, isListView }) => {
+> = ({ id, isListView }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -43,7 +43,6 @@ export const GrowDashboardConversationView: React.FC<
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.CONVERSATION,
-    setToastState,
   });
 
   const {
@@ -63,7 +62,6 @@ export const GrowDashboardConversationView: React.FC<
     useGrowDashboardDrawers({
       funnelId: id,
       funnelType: FunnelTypeEnum.MARKETING,
-      setToastState,
     });
 
   const getChip = (text: string, emoji: string, fontSize: string) => {

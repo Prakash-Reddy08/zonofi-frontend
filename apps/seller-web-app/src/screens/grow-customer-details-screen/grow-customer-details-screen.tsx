@@ -19,6 +19,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
   const {
     conversationsData,
     closedConversationsData,

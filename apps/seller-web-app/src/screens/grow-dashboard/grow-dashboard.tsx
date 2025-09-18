@@ -74,7 +74,6 @@ export const GrowDashboard: React.FC = () => {
           ) : (
             <GrowDashboardConversationView
               id={conversationId}
-              setToastState={setToastState}
               isListView={isListView}
             />
           )}
