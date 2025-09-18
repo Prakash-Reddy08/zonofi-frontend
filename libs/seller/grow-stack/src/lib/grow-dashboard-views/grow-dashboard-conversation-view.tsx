@@ -17,6 +17,7 @@ import { TagsIcon } from '../grow-customer-conversations/constants';
 import './grow-dashboard-conversation-view.scss';
 import moment from 'moment';
 import { GetString, ZoCustomerDetails } from '@zonofi/zo-components';
+import '../grow-customer-conversations/_conversation-utils.scss';
 
 interface GrowDashboardConversationViewProps {
   id: string;
