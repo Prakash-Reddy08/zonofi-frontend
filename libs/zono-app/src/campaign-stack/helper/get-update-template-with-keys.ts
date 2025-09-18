@@ -3,10 +3,10 @@ import { TemplateComponentTypeEnum } from './interface ';
 
 export function updateTemplateWithHighlightedKeys(
   template: WhatsappTemplateData,
-  highlightedKeysData: { key: string; label: string; value: string }[],
+  highlightedKeysData: { key: string; label: string; value: string }[]
 ) {
   const bodyTextArray = highlightedKeysData.map((item) => {
-    if (item.value === 'custom_message') return `${item.value}`;
+    if (item.value === 'custom_message') return `${item.label}`;
     return `{{${item.value}}}`;
   });
 
