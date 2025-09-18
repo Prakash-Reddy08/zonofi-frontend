@@ -7,7 +7,7 @@ import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 import './ag-grid-table.scss';
 
-// Register community modules once
+// Register all community modules
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 interface ColumnConfig {
@@ -34,15 +34,14 @@ interface AgGridTableProps {
   columnType?: string;
 }
 
-// Renderer: supports JSX or strings
 const ReactCellRenderer: React.FC<ICellRendererParams> = (params) => {
-  const field = params.colDef.field as string;
-  const rawValue = params.data?.[field];
-  if (React.isValidElement(rawValue)) return <>{rawValue}</>;
-  return <span>{rawValue ?? '-'}</span>;
+  const value = params.value;
+  if (React.isValidElement(value)) {
+    return <>{value}</>;
+  }
+  return <span>{value ?? '-'}</span>;
 };
 
-// Custom group renderer (Customer Name column)
 const CustomGroupRenderer: React.FC<ICellRendererParams> = (params) => {
   if (params.node.group) {
     return (
@@ -66,11 +65,12 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
 }) => {
   const gridRef = useRef<AgGridReact>(null);
 
-  // Build column defs dynamically
   const columnDefs: ColDef[] = useMemo(() => {
     return Object.entries(columnConfig)
       .filter(([_, config]) => config.isVisible !== false)
       .map(([key, config]) => {
+        const isGroupColumn = groupRows && columnType === key;
+        console.log('isGroupColumn', isGroupColumn);
         const colDef: ColDef = {
           headerName: config.name,
           field: key,
@@ -82,25 +82,24 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
             color: config.color ?? 'inherit',
           },
           headerClass: 'ag-custom-header',
-          cellRenderer: ReactCellRenderer,
+          sortable: true,
+          resizable: true,
+          filter: true,
+          enableRowGroup: true,
+          cellRenderer: isGroupColumn ? CustomGroupRenderer : ReactCellRenderer,
+          pinned: isGroupColumn ? 'left' : undefined,
         };
 
-        // Enable grouping for the selected column
-        if (groupRows && columnType === key) {
+        if (isGroupColumn) {
           colDef.rowGroup = true;
-          colDef.cellRenderer = CustomGroupRenderer;
-          colDef.showRowGroup = true; // ensures the group column shows
-          colDef.hide = false; // keep it visible
-          colDef.pinned = 'left'; // always first column
+          colDef.showRowGroup = true;
         }
-
         return colDef;
       });
   }, [columnConfig, groupRows, columnType]);
 
   const rowData = useMemo(() => data ?? [], [data]);
 
-  // Auto-fit on resize
   useEffect(() => {
     const resize = () => gridRef.current?.api?.sizeColumnsToFit();
     window.addEventListener('resize', resize);
@@ -114,15 +113,20 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         columnDefs={columnDefs}
         rowData={rowData}
         animateRows
+        groupDisplayType="multipleColumns" // <- enables group column separately
+        groupDefaultExpanded={0} // <- collapsed by default
+        suppressRowClickSelection
+        rowSelection="single"
         enableCellTextSelection
+        getRowHeight={() => 56}
         suppressDragLeaveHidesColumns
         defaultColDef={{
           sortable: true,
           resizable: true,
           filter: true,
         }}
-        groupDisplayType="groupRows"
-        groupDefaultExpanded={0} // collapsed by default
+        tooltipShowDelay={200}
+        tooltipHideDelay={500}
       />
     </div>
   );
