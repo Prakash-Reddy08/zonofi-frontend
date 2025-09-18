@@ -1,3 +1,20 @@
+const defaultConfig = {
+  branding: {
+    primaryColor: '#589981',
+    homeScreenLogo:
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    launcherLogo:
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    headerBackground: '#F5F1EB',
+  },
+  welcomeMessage: 'Hi, How can I help you today?',
+  launcher: {
+    position: 'right',
+    sideSpacing: 20,
+    bottomSpacing: 20,
+  },
+};
+
 // Extract parameters from the current script tag
 function getScriptParameters() {
   const scripts = document.getElementsByTagName('script');
@@ -12,8 +29,9 @@ function getScriptParameters() {
       params[key] = value;
     });
 
-    console.log('Script parameters extracted:', params);
-    return params;
+    const combinedParams = { ...params, config: defaultConfig };
+    console.log('Combined script parameters:', combinedParams);
+    return combinedParams;
   }
 
   return {};
@@ -94,9 +112,12 @@ function createChatWidget() {
   console.log('Iframe created:', iframe);
 
   // Set the source with parameters
-  const baseUrl = 'https://staging.d2kr5xikbjk2c2.amplifyapp.com/';
+  const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
   // const baseUrl = 'http://localhost:4209/';
-  iframe.src = buildIframeUrl(baseUrl, scriptParams);
+  iframe.src = buildIframeUrl(baseUrl, {
+    ...scriptParams,
+    config: encodeURIComponent(JSON.stringify(defaultConfig)),
+  });
 
   // Style the iframe (initially hidden)
   iframe.style.cssText = `

@@ -13,7 +13,28 @@ import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
 
-export const MobileWhatsappSimulator: React.FC = () => {
+interface MobileWhatsappSimulatorProps {
+  branding: {
+    primaryColor: string;
+    homeScreenLogo: string;
+    launcherLogo: string;
+    headerBackground: string;
+  };
+  welcomeMessage: string;
+  launcher: {
+    position: string;
+    sideSpacing: number;
+    bottomSpacing: number;
+  };
+}
+
+export const MobileWhatsappSimulator: React.FC<
+  MobileWhatsappSimulatorProps
+> = ({
+  branding: { primaryColor, homeScreenLogo, launcherLogo, headerBackground },
+  welcomeMessage,
+  launcher: { position, sideSpacing, bottomSpacing },
+}) => {
   const {
     changeToZonoMoneySimulator,
     chatContainerRef,
@@ -154,6 +175,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
           open={openMenu}
           onClose={onCloseMenu}
           maxHeight="80%"
+          height="80%"
         >
           <WhatsappChatMenu
             items={menuItems}
@@ -167,6 +189,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
         <CustomSwipeableDrawer
           open={openWelcomeMenu}
           onClose={onCloseWelcomeMenu}
+          height="70%"
           maxHeight="70%"
           showHandle={false}
         >

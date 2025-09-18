@@ -19,6 +19,8 @@ import {
   updateLocalhostPort,
   getSimulatorInviteId,
   SendWhatsappMessageRequest,
+  updateChatId,
+  getChatId,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,6 +30,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { axiosWithAuth } from '../../../common/axios-config';
+import axios from 'axios';
 
 interface PublishWhatsapp {
   name: string;
@@ -61,15 +64,15 @@ export const useMobileWhatsappSimulator = () => {
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
   );
+  const chatId = useAppSelector(getChatId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
-    getChannelMessages(channelId)
+    getChannelMessages(chatId || '')
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const simulatorInviteId = useAppSelector(getSimulatorInviteId);
-  const [getCustomerDetailsReq, getCustomerDetailsRes] =
-    useLazySearchCustomerQuery();
+  // const [getCustomerDetailsReq, getCustomerDetailsRes] =
+  //   useLazySearchCustomerQuery();
 
   useMessageListCore({ channelId });
   usePubnubListener();
@@ -82,6 +85,94 @@ export const useMobileWhatsappSimulator = () => {
     axiosWithAuth.post(url, req.body, {
       params: req.params,
     });
+  };
+
+  const initChatApiCall = (message: string) => {
+    const params = new URLSearchParams();
+    if (chatId) {
+      params.set('chatId', chatId);
+    }
+    if (workspaceId) {
+      params.set('sellerWorkspaceId', workspaceId);
+    }
+    const queryParams = params.toString() ? `?${params.toString()}` : '';
+    const baseUrl = localhostPort
+      ? `http://localhost:${localhostPort}`
+      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
+    const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
+    axios
+      .post(url, { message: message }, { withCredentials: true })
+      .then((response) => {
+        if (response?.data) {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
+          if (response?.data?.chatId) {
+            dispatch(updateChatId(response.data.chatId));
+          }
+          if (response?.data?.data) {
+            console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
+            const incomingMessage: MessageEnvelope = {
+              channel: chatId ?? response.data.chatId ?? '',
+              timetoken: Date.now() + '0000',
+              message: {
+                sId: workspaceId ?? '',
+                _id: uuidv4(),
+                type: response?.data?.data?.[0].type ?? MessageType.TEXT,
+                text: response?.data?.data?.[0].text?.body ?? '',
+              },
+            };
+            console.log('test: incomingMessage: ', incomingMessage);
+            dispatch(upsertMessage(incomingMessage));
+          }
+        }
+        console.log('test: response: ', response);
+        console.log('test: init chat cookie: ', document.cookie);
+        console.log('test: init chat response: ', response.data);
+      });
+  };
+
+  const chatApiCall = (message: string) => {
+    const params = new URLSearchParams();
+    if (workspaceId) {
+      params.set('sellerWorkspaceId', workspaceId);
+    }
+    if (chatId) {
+      params.set('chatId', chatId);
+    }
+    const queryParams = params.toString() ? `?${params.toString()}` : '';
+    const baseUrl = localhostPort
+      ? `http://localhost:${localhostPort}`
+      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
+    const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
+    axiosWithAuth.post(url, { message: message }).then((response) => {
+      if (response?.data) {
+        dispatch(updateShowTypingIndicator(false));
+        typingTimeoutRef.current = null;
+        if (response?.data?.chatId) {
+          dispatch(updateChatId(response.data.chatId));
+        }
+        if (response?.data?.data) {
+          const incomingMessage: MessageEnvelope = {
+            channel: chatId ?? '',
+            timetoken: Date.now() + '0000',
+            message: {
+              sId: workspaceId ?? '',
+              _id: uuidv4(),
+              type: response?.data?.data?.[0].type ?? MessageType.TEXT,
+              text: response?.data?.data?.[0].text?.body ?? '',
+            },
+          };
+          dispatch(upsertMessage(incomingMessage));
+        }
+      }
+      console.log('test: response: ', response);
+      console.log('test: init chat cookie: ', document.cookie);
+      console.log('test: init chat response: ', response.data);
+    });
+  };
+
+  const publishChatMessage = (message: string) => {
+    initChatApiCall(message);
   };
 
   const publishWhatsappMessage = async ({
@@ -159,11 +250,11 @@ export const useMobileWhatsappSimulator = () => {
     });
   };
 
-  const { getChannelDetailsByCustomer } = useGetChannelDetails({
-    onSuccess: (data) => {
-      // dispatch(updateCurrentChannel(data?.id || ''));
-    },
-  });
+  // const { getChannelDetailsByCustomer } = useGetChannelDetails({
+  //   onSuccess: (data) => {
+  //     // dispatch(updateCurrentChannel(data?.id || ''));
+  //   },
+  // });
 
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
@@ -226,35 +317,38 @@ export const useMobileWhatsappSimulator = () => {
   };
 
   const onSendMenuClick = () => {
-    publishWhatsappMessage({
-      name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
-      text: quickReply,
-      contextId: msgId,
-    });
+    // publishWhatsappMessage({
+    //   name: customer?.name || '',
+    //   customerPhone: customer?.telephone?.slice(1) || '',
+    //   text: quickReply,
+    //   contextId: msgId,
+    // });
+    publishChatMessage(quickReply);
     setMsgId('');
     setQuickReply('');
     onCloseMenu();
   };
 
   const onSendWelcomeMenuOption = () => {
-    publishWhatsappMessage({
-      name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
-      text: quickReply,
-      intent: 'trial',
-    });
+    // publishWhatsappMessage({
+    //   name: customer?.name || '',
+    //   customerPhone: customer?.telephone?.slice(1) || '',
+    //   text: quickReply,
+    //   intent: 'trial',
+    // });
+    publishChatMessage(quickReply);
     setQuickReply('');
     onCloseWelcomeMenu();
   };
 
   const publishQuickReply = (contextId: string, text: string) => {
-    publishWhatsappMessage({
-      name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
-      text: text,
-      contextId: contextId,
-    });
+    // publishWhatsappMessage({
+    //   name: customer?.name || '',
+    //   customerPhone: customer?.telephone?.slice(1) || '',
+    //   text: text,
+    //   contextId: contextId,
+    // });
+    publishChatMessage(text);
   };
 
   const changeToZonoMoneySimulator = (url: string) => {
@@ -288,7 +382,7 @@ export const useMobileWhatsappSimulator = () => {
   const updateReduxStateForMessage = (rFor?: string): string => {
     const msgUUID = uuidv4();
     const msg = {
-      channel: channelId,
+      channel: chatId,
       message: {
         waConfigId: 'zotok-mock',
         _id: msgUUID,
@@ -322,14 +416,15 @@ export const useMobileWhatsappSimulator = () => {
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
       const msgUUID = updateReduxStateForMessage(replyData && replyData?.msgId);
-      publishWhatsappMessage({
-        name: customer?.name || '',
-        customerPhone: customer?.telephone?.slice(1) || '',
-        text: msgText.trim(),
-        intent: 'trial',
-        _id: msgUUID,
-        ...(replyData ? { contextId: replyData?.msgId } : {}),
-      });
+      // publishWhatsappMessage({
+      //   name: customer?.name || '',
+      //   customerPhone: customer?.telephone?.slice(1) || '',
+      //   text: msgText.trim(),
+      //   intent: 'trial',
+      //   _id: msgUUID,
+      //   ...(replyData ? { contextId: replyData?.msgId } : {}),
+      // });
+      publishChatMessage(msgText.trim());
       setReplyData(null);
       setMsgText('');
       scrollToBottom();
@@ -422,28 +517,8 @@ export const useMobileWhatsappSimulator = () => {
   };
 
   useEffect(() => {
-    if (simulatorInviteId && workspaceId) {
-      getCustomerDetailsReq({
-        workspaceId: workspaceId,
-        inviteId: simulatorInviteId,
-        includeCFA: false,
-        includeInactive: false,
-      });
-    }
-  }, [simulatorInviteId, workspaceId]);
-
-  useEffect(() => {
-    if (getCustomerDetailsRes?.isSuccess) {
-      setCustomer(getCustomerDetailsRes?.data);
-      getChannelDetailsByCustomer(
-        getCustomerDetailsRes?.data?.inviteId ?? '',
-        'C'
-      );
-      if (localhostPort) {
-        dispatch(updateLocalhostPort(localhostPort));
-      }
-    }
-  }, [getCustomerDetailsRes, localhostPort]);
+    if (workspaceId) initChatApiCall('Hi');
+  }, [workspaceId]);
 
   useEffect(() => {
     scrollToBottom();
@@ -456,10 +531,6 @@ export const useMobileWhatsappSimulator = () => {
       }
     };
   }, []);
-
-  useEffect(() => {
-    console.log('test: replyData: ', replyData);
-  }, [replyData]);
 
   return {
     changeToZonoMoneySimulator,
