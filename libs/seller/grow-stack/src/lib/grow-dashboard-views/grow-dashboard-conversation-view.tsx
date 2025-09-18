@@ -1,19 +1,37 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
 import {
   FunnelTypeEnum,
   useGrowDashboardView,
 } from '../hooks/use-grow-dashboard-view';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, AgGridTable } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import { GrowFilters } from '../grow-filters/grow-filters';
+import { useGetConversationList } from '../grow-customer-conversations/hooks/get-conversation-list';
 import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
+import { conversationsConfig } from '../configs/conversations-config';
+import { ConversationStatusGroup } from '@zonofi/seller-rtk-store';
+import { findTagType, StatusClassMap } from '../helpers';
+import { camelCase, startCase } from 'lodash';
+import { TagsIcon } from '../grow-customer-conversations/constants';
+import './grow-dashboard-conversation-view.scss';
+import moment from 'moment';
+import { GetString, ZoCustomerDetails, ZoSpinner } from '@zonofi/zo-components';
+
 interface GrowDashboardConversationViewProps {
   id: string;
+  setToastState?: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
+  isListView: boolean;
 }
 export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
-> = ({ id }) => {
+> = ({ id, isListView }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -26,14 +44,99 @@ export const GrowDashboardConversationView: React.FC<
     funnelType: FunnelTypeEnum.CONVERSATION,
   });
 
+  const {
+    conversationsData,
+    closedConversationsData,
+    loadMoreData,
+    hasMoreData,
+    isLoading,
+    isLoadingClosed,
+    chips,
+    loadMoreDataClosed,
+    hasMoreDataClosed,
+    statusMap,
+  } = useGetConversationList({ isListView });
+
   const { setAddGroupDrawerData, setWorkFlowDrawerData } =
     useGrowDashboardDrawers({
       funnelId: id,
       funnelType: FunnelTypeEnum.MARKETING,
     });
-  if (!items.length) {
-    return null;
-  }
+
+  const getChip = (text: string, emoji: string, fontSize: string) => {
+    return (
+      <div className="group-workflow-chip">
+        <span className="emoji-char" style={{ fontSize: fontSize }}>
+          {emoji}
+        </span>
+        <GetString
+          text={text}
+          fontSize={fontSize}
+          style={{ width: 'max-content', maxWidth: '110px' }}
+        />
+      </div>
+    );
+  };
+
+  const getColumnData = () => {
+    return conversationsData?.length > 0
+      ? conversationsData?.map((item, index) => {
+          const findStatusCategory = (Object.entries(statusMap).find(
+            ([_, values]) => values.includes(item?.status)
+          )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
+          const statusClassName = StatusClassMap[findStatusCategory];
+          return {
+            companyName: (
+              <ZoCustomerDetails
+                customer={{
+                  id: item?.customerId,
+                  companyName: item?.customerName,
+                  customerName: '',
+                  mobileNumber: '',
+                  address: '',
+                  invitationNotSent: false,
+                  invitationSent: false,
+                  newEntry: false,
+                  isLocked: false,
+                }}
+                index={index}
+                onClick={() => {}}
+              />
+            ),
+            date: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm A'),
+            conversation: item?.lastMessage,
+            status: (
+              <div
+                className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
+              >
+                <div className={`marker ${statusClassName}`} />
+                {startCase(item?.status)}
+              </div>
+            ),
+            tags: (
+              <div className="grow-dashboard-customer-conversation-right-bottom">
+                {item?.metadata?.tags.map((x, idx) => {
+                  const tagKey = findTagType(x);
+                  return (
+                    <div
+                      className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
+                      key={idx}
+                    >
+                      {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                    </div>
+                  );
+                })}
+              </div>
+            ),
+            assignedTo:
+              item?.metadata?.assignedTo?.length > 0
+                ? item?.metadata?.assignedTo?.[0]?.teamMemberName
+                : '-',
+            groups: <div />,
+          };
+        })
+      : [];
+  };
 
   return (
     <>
@@ -58,48 +161,80 @@ export const GrowDashboardConversationView: React.FC<
           });
         }}
       />
-      <div className="grow-dashboard-categories-container">
-        {items.map((data, index) => (
-          <GrowDashboardGroupContainer
-            key={data.id}
-            id={data.id}
-            categoryName={data?.name}
-            emoji={data?.icon}
-            index={index}
-            onLoadMore={loadMoreGroupMembers}
-            isAutomatedGroup={data?.group_type === 'automatic'}
+      <div className="grow-dashboard-conversation-table-view">
+        <AgGridTable
+          columnConfig={conversationsConfig}
+          data={getColumnData()}
+          groupRows={true}
+          columnType={'companyName'}
+        />
+        {isLoading ? (
+          <ZoSpinner size="small" />
+        ) : hasMoreData ? (
+          <button
+            type="button"
+            onClick={loadMoreData}
+            className="load-more-button seller-font-size-regular primary-font-semibold"
           >
-            {getGroupAPIResponse?.isFetching ||
-            groupMetadata[data.id]?.isLoading ? (
-              <LoadingSpinner size={'small'} />
-            ) : (
-              <>
-                {(groupMembersData[data.id] || [])?.map((data, index) => (
-                  <GrowDashboardCustomerCard
-                    key={data.id}
-                    data={data}
-                    index={index}
-                  />
-                ))}
-                {(groupMembersData[data.id] || []).length > 0 &&
-                  groupMetadata[data.id]?.pageNo <
-                    (groupMetadata[data.id]?.totalPages || 0) && (
-                    <div
-                      className="grow-dashboard-load-more-btn seller-font-size-regular primary-font-semibold"
-                      onClick={() => loadMoreGroupMembers(data.id)}
-                    >
-                      {groupMetadata[data.id]?.isFetchingNew ? (
-                        <LoadingSpinner size={'small'} />
-                      ) : (
-                        'Load 20 more'
-                      )}
-                    </div>
-                  )}
-              </>
-            )}
-          </GrowDashboardGroupContainer>
-        ))}
+            Load More
+          </button>
+        ) : null}
       </div>
+      {/* {
+        isListView ? (
+          <div className="campaign-screen-container-view">
+            <AgGridTable 
+              columnConfig={conversationsConfig}
+              data={getColumnData()}
+              groupRows={false}
+              columnType={''}
+            />
+          </div>
+        ) : (
+          <div className="grow-dashboard-categories-container">
+          {items.map((data, index) => (
+            <GrowDashboardGroupContainer
+              key={data.id}
+              id={data.id}
+              categoryName={data?.name}
+              emoji={data?.icon}
+              index={index}
+              onLoadMore={loadMoreGroupMembers}
+              isAutomatedGroup={data?.group_type === 'automatic'}
+            >
+              {getGroupAPIResponse?.isFetching ||
+              groupMetadata[data.id]?.isLoading ? (
+                <LoadingSpinner size={'small'} />
+              ) : (
+                <>
+                  {(groupMembersData[data.id] || [])?.map((data, index) => (
+                    <GrowDashboardCustomerCard
+                      key={data.id}
+                      data={data}
+                      index={index}
+                    />
+                  ))}
+                  {(groupMembersData[data.id] || []).length > 0 &&
+                    groupMetadata[data.id]?.pageNo <
+                      (groupMetadata[data.id]?.totalPages || 0) && (
+                      <div
+                        className="grow-dashboard-load-more-btn"
+                        onClick={() => loadMoreGroupMembers(data.id)}
+                      >
+                        {groupMetadata[data.id]?.isFetchingNew ? (
+                          <LoadingSpinner size={'small'} />
+                        ) : (
+                          'Load more... (20 remaining)'
+                        )}
+                      </div>
+                    )}
+                </>
+              )}
+            </GrowDashboardGroupContainer>
+          ))}
+        </div>
+        )
+      } */}
     </>
   );
 };

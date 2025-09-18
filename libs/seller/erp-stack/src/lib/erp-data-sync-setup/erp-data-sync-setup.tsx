@@ -3,6 +3,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { CustomSvg, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from './hooks/use-erp-data-sync-setup';
 import { isEmpty, startCase } from 'lodash';
+import { SVGS } from '@zonofi/seller-components';
 
 interface ERPDataSyncSetupProps {
   goToList: () => any;
@@ -39,14 +40,23 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
   return (
     <div className="erp-data-sync-setup">
       <div className="erp-data-sync-setup-title-section">
-        <span style={{ ...theme.fontConfig.semiBold }}>ERP Data Sync</span>
-        <span
-          className="erp-setup-sub-heading"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          Select the ERP software you use and choose the sync type. This helps
-          you keep your data synced with your ERP and the platform.
-        </span>
+        <img
+          alt="back-btn"
+          src={SVGS.BackArrowLT}
+          height={14}
+          width={14}
+          onClick={goToList}
+        />
+        <div className="erp-data-sync-setup-title-section-span">
+          <span style={{ ...theme.fontConfig.semiBold }}>ERP Data Sync</span>
+          <span
+            className="erp-setup-sub-heading"
+            style={{ ...theme.fontConfig.regular }}
+          >
+            Select the ERP software you use and choose the sync type. This helps
+            you keep your data synced with your ERP and the platform.
+          </span>
+        </div>
       </div>
       <div className="erp-data-sync-body">
         <span style={theme.fontConfig.semiBold}>

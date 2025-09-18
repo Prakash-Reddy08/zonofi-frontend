@@ -27,6 +27,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { BotSettingsOptionInfo } from '@zonofi/seller-rtk-store';
 import { MarkdownEditor } from '../markdown-editor/markdown-editor';
 import { WelcomeBotWhatsappPreviewScreen } from './welcome-bot-whatsapp-preview-screen';
+import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 
 const DraggableMenuItem = ({
   item,
@@ -198,6 +199,16 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     isPlatForm,
     selectedIntent,
     setSelectIntent,
+    settingsOptions,
+    conditionDragEnd,
+    enableSettings,
+    handleEnableSettings,
+    logicalOperator,
+    handleLogicalOperatorChange,
+    handleAddCondition,
+    handleUpdateValue,
+    handleUpdateComparisonOperator,
+    handleRemoveCondition,
   } = useMessageBotWelcomeSetting();
   const [messageIsOpen, setMessageIsOpen] = React.useState(false);
   const messageDropDownRef = useOuterClick((event) => {
@@ -378,7 +389,57 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     )}
                   </div>
                 </MessageBotSettingContainer>
-
+                <MessageBotSettingContainer
+                  title="Start Bot Condition"
+                  description="Enter the text for your message in the language that you’ve selected."
+                  showSwitchButton={isPlatForm === 'true' ? false : true}
+                  switchButtonCurrentState={enableSettings}
+                  onToggleSwitchButton={handleEnableSettings}
+                  handleLogicalOperatorChange={handleLogicalOperatorChange}
+                  showLogicalConditionDropdown={true}
+                  currentLogicalCondition={logicalOperator}
+                >
+                  <div className="settings-wrapper">
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={conditionDragEnd}
+                    >
+                      <SortableContext
+                        items={settingsOptions}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {settingsOptions?.map((item, index) => (
+                          <BotDraggableMenuItem
+                            key={index}
+                            item={item}
+                            onRemove={() => {
+                              handleRemoveCondition(item.id);
+                            }}
+                            handleUpdateLogicalCondition={(condition) =>
+                              handleUpdateComparisonOperator(
+                                item.id,
+                                condition as any
+                              )
+                            }
+                            handleUpdateValue={(value) =>
+                              handleUpdateValue(item.id, value)
+                            }
+                          />
+                        ))}
+                      </SortableContext>
+                    </DndContext>
+                    <ZoButton
+                      onClick={handleAddCondition}
+                      label={'Add Condition'}
+                      variant="secondary"
+                      startIcon={
+                        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
+                      }
+                      className="message-bots-default-setting-body-add-condition-btn"
+                    />
+                  </div>
+                </MessageBotSettingContainer>
                 <div className="message-bots-welcome-setting-body-container-message">
                   <MarkdownEditor
                     text={botDetails?.message?.[selectedLanguage]}

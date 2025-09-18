@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './grow-customer-details-screen.scss';
 import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
 import { useSearchParams } from 'react-router-dom';
@@ -14,7 +14,6 @@ import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
-
   const {
     conversationsData,
     closedConversationsData,
