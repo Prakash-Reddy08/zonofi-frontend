@@ -1,7 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse, AxiosRequestConfig } from 'axios';
 import {
-  getToken,
-  getRefreshToken,
+  getCustomerToken,
   getWorkspaceId,
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
@@ -9,6 +8,7 @@ import {
   onRefreshToken,
   logOut,
   dispatch,
+  getCustomerRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 
@@ -22,7 +22,7 @@ const createAxiosWithAuth = (): AxiosInstance => {
 
   axiosInstance.interceptors.request.use(
     (config: AxiosRequestConfig) => {
-      const token = getToken(store.getState());
+      const token = getCustomerToken(store.getState());
       if (token && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -40,8 +40,8 @@ const createAxiosWithAuth = (): AxiosInstance => {
         originalRequest._retry = true;
 
         try {
-          const refreshToken = getRefreshToken(store.getState());
-          const accessToken = getToken(store.getState());
+          const refreshToken = getCustomerRefreshToken(store.getState());
+          const accessToken = getCustomerToken(store.getState());
           const workspaceId = getWorkspaceId(store.getState());
           const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
           const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(

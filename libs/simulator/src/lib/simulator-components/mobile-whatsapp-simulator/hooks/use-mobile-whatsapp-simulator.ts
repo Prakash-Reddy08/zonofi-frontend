@@ -11,16 +11,17 @@ import {
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
-  useLazySearchCustomerQuery,
   updateShowTypingIndicator,
   upsertMessage,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
   updateLocalhostPort,
-  getSimulatorInviteId,
   SendWhatsappMessageRequest,
   updateChatId,
   getChatId,
+  updateCustomer,
+  getGotCustomerDetails,
+  updateGotCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -71,6 +72,8 @@ export const useMobileWhatsappSimulator = () => {
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const gotCustomerDetails = useAppSelector(getGotCustomerDetails);
+
   // const [getCustomerDetailsReq, getCustomerDetailsRes] =
   //   useLazySearchCustomerQuery();
 
@@ -100,35 +103,37 @@ export const useMobileWhatsappSimulator = () => {
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
     const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
-    axios
-      .post(url, { message: message }, { withCredentials: true })
-      .then((response) => {
-        if (response?.data) {
-          dispatch(updateShowTypingIndicator(false));
-          typingTimeoutRef.current = null;
-          if (response?.data?.chatId) {
-            dispatch(updateChatId(response.data.chatId));
-          }
-          if (response?.data?.data) {
-            console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
-            const incomingMessage: MessageEnvelope = {
-              channel: chatId ?? response.data.chatId ?? '',
-              timetoken: Date.now() + '0000',
-              message: {
-                sId: workspaceId ?? '',
-                _id: uuidv4(),
-                type: response?.data?.data?.[0].type ?? MessageType.TEXT,
-                text: response?.data?.data?.[0].text?.body ?? '',
-              },
-            };
-            console.log('test: incomingMessage: ', incomingMessage);
-            dispatch(upsertMessage(incomingMessage));
-          }
+    axios.post(url, { message: message }).then((response) => {
+      if (response?.data) {
+        dispatch(updateShowTypingIndicator(false));
+        typingTimeoutRef.current = null;
+        if (response?.data?.chatId) {
+          dispatch(updateChatId(response.data.chatId));
         }
-        console.log('test: response: ', response);
-        console.log('test: init chat cookie: ', document.cookie);
-        console.log('test: init chat response: ', response.data);
-      });
+        if (response?.data?.data) {
+          console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
+          const incomingMessage: MessageEnvelope = {
+            channel: chatId ?? response.data.chatId ?? '',
+            timetoken: Date.now() + '0000',
+            message: {
+              sId: workspaceId ?? '',
+              _id: uuidv4(),
+              type: response?.data?.data?.[0].type ?? MessageType.TEXT,
+              text: response?.data?.data?.[0].text?.body ?? '',
+            },
+          };
+          console.log('test: incomingMessage: ', incomingMessage);
+          dispatch(upsertMessage(incomingMessage));
+        }
+        if (response?.data?.customer) {
+          dispatch(updateGotCustomerDetails(true));
+          dispatch(updateCustomer(response?.data?.customer));
+        }
+      }
+      console.log('test: response: ', response);
+      console.log('test: init chat cookie: ', document.cookie);
+      console.log('test: init chat response: ', response.data);
+    });
   };
 
   const chatApiCall = (message: string) => {
@@ -143,36 +148,42 @@ export const useMobileWhatsappSimulator = () => {
     const baseUrl = localhostPort
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
-    const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
-    axiosWithAuth.post(url, { message: message }).then((response) => {
-      if (response?.data) {
-        dispatch(updateShowTypingIndicator(false));
-        typingTimeoutRef.current = null;
-        if (response?.data?.chatId) {
-          dispatch(updateChatId(response.data.chatId));
+    const url = `${baseUrl}/bot/api/v1/chat${queryParams}`;
+    axiosWithAuth
+      .post(url, {
+        object: 'whatsapp_business_account',
+        entry: [
+          {
+            id: '518047538061874',
+            changes: [
+              {
+                field: 'messages',
+                value: {
+                  messages: [
+                    {
+                      id: uuidv4(),
+                      type: 'text',
+                      text: {
+                        body: message,
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      })
+      .then((response) => {
+        if (response?.data) {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
         }
-        if (response?.data?.data) {
-          const incomingMessage: MessageEnvelope = {
-            channel: chatId ?? '',
-            timetoken: Date.now() + '0000',
-            message: {
-              sId: workspaceId ?? '',
-              _id: uuidv4(),
-              type: response?.data?.data?.[0].type ?? MessageType.TEXT,
-              text: response?.data?.data?.[0].text?.body ?? '',
-            },
-          };
-          dispatch(upsertMessage(incomingMessage));
-        }
-      }
-      console.log('test: response: ', response);
-      console.log('test: init chat cookie: ', document.cookie);
-      console.log('test: init chat response: ', response.data);
-    });
+      });
   };
 
   const publishChatMessage = (message: string) => {
-    initChatApiCall(message);
+    gotCustomerDetails ? chatApiCall(message) : initChatApiCall(message);
   };
 
   const publishWhatsappMessage = async ({
