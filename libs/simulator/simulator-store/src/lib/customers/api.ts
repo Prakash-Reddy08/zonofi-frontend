@@ -78,7 +78,7 @@ import {
   mapDataToInputItems,
 } from '../filter';
 import { traverseFilterTree } from './helpers';
-import { getQueryParams } from '@zonofi/common';
+import { getQueryParams } from '@zonofi/simulator-common';
 
 let INVITE_ID: string;
 let USER_ID: string;

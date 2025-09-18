@@ -1,4 +1,4 @@
-import { areDatesEqual } from '@zonofi/common';
+import { areDatesEqual } from '@zonofi/simulator-common';
 import {
   AppliedDateRangeItem,
   AppliedFiltersData,

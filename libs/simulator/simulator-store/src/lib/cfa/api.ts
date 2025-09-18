@@ -15,7 +15,7 @@ import {
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import _ from 'lodash';
-import { getQueryParams } from '@zonofi/common';
+import { getQueryParams } from '@zonofi/simulator-common';
 
 export const cfaApi = Api.injectEndpoints({
   endpoints: (builder) => ({

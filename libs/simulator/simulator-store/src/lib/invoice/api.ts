@@ -54,7 +54,11 @@ import {
   mapDataToInputItems,
   updateMobileFiltersByScreen,
 } from '../filter';
-import { getConfigValue, getQueryParams, isWeb } from '@zonofi/common';
+import {
+  getConfigValue,
+  getQueryParams,
+  isWeb,
+} from '@zonofi/simulator-common';
 
 let INVITE_ID: string;
 

@@ -41,7 +41,11 @@ import {
 import { Api } from '../api/root-api';
 import _, { camelCase, startCase } from 'lodash';
 import { updateReceivedPaymentsData } from './slice';
-import { getConfigValue, getQueryParams, isWeb } from '@zonofi/common';
+import {
+  getConfigValue,
+  getQueryParams,
+  isWeb,
+} from '@zonofi/simulator-common';
 import {
   InputItem,
   ListFilterInput,

@@ -1,4 +1,4 @@
-import { DispatchNoteEnum } from '@zonofi/common';
+import { DispatchNoteEnum } from '@zonofi/simulator-common';
 
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId?: string;

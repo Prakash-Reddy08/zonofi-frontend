@@ -11,7 +11,7 @@ import {
   SortFilterInput,
 } from '../model';
 import { getStatusFilters } from './status-filters';
-import { areDatesEqual } from '@zonofi/common';
+import { areDatesEqual } from '@zonofi/simulator-common';
 
 export const createListFiltersData = <T>(
   data: T,

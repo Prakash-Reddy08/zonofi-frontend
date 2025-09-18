@@ -19,7 +19,7 @@ import {
   updateMobileFiltersByScreen,
 } from '../filter';
 import { updateDivisionData } from './slice';
-import { getQueryParams, isWeb } from '@zonofi/common';
+import { getQueryParams, isWeb } from '@zonofi/simulator-common';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({

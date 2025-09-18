@@ -25,7 +25,7 @@ import {
   upsertChannel,
   ChannelTypeEnum,
 } from '../channel';
-import { isWeb } from '@zonofi/common';
+import { isWeb } from '@zonofi/simulator-common';
 import {
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,

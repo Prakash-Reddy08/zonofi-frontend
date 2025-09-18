@@ -9,7 +9,7 @@ import {
 } from './components';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
-import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
+import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
 

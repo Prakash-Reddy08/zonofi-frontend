@@ -4,7 +4,7 @@ import {
   OrderStatusEnum,
   PnGcmMessageType,
 } from '../helpers';
-import { ChatActionType, MessageEnvelope } from '@zonofi/common';
+import { ChatActionType, MessageEnvelope } from '@zonofi/simulator-common';
 
 interface ImageParameter {
   type: 'image';

@@ -1,4 +1,4 @@
-import { getQueryParams } from '@zonofi/common';
+import { getQueryParams } from '@zonofi/simulator-common';
 import { Api } from '../api';
 import {
   ListInputItemOptions,

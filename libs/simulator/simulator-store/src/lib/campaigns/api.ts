@@ -68,7 +68,7 @@ import {
   DeleteCampaignAudienceResponse,
   DeleteCampaignAudienceRequest,
 } from './model';
-import { isWeb } from '@zonofi/common';
+import { isWeb } from '@zonofi/simulator-common';
 import { getIsTourActive } from '../tour';
 import { store } from '../root';
 

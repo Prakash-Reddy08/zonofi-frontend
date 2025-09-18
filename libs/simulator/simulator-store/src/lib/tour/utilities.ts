@@ -1,4 +1,4 @@
-import { FirebaseTourProgress } from '@zonofi/seller-rtk-store';
+import { FirebaseTourProgress } from '@zonofi/simulator-store';
 import { updateTourProgress } from './firebase-controller';
 
 export const getActiveItemIndex = (

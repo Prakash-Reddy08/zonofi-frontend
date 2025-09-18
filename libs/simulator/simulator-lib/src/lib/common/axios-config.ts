@@ -10,7 +10,7 @@ import {
   logOut,
   dispatch,
 } from '@zonofi/simulator-store';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/simulator-common';
 
 interface RefreshTokenResponse {
   refreshToken: string;

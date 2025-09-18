@@ -2,21 +2,14 @@ import {
   dispatch,
   persistor,
   store,
-  updateRefreshToken,
-  updateToken,
-  updateUser,
-  useLazyGetUserChannelGroupsQuery,
-  updateCurrentChannel,
-  useLazyGetWorkspaceQuery,
-  updateSimulatorInviteId,
-  // updateWorkspaceId,
+  updateWorkspaceId,
 } from '@zonofi/simulator-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { MobileWhatsappSimulator } from '@zonofi/simulator';
 import './app.scss';
 import React, { useEffect } from 'react';

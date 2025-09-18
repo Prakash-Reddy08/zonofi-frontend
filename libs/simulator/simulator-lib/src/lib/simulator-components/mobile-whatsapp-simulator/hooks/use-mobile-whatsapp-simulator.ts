@@ -1,8 +1,8 @@
 import { v4 as uuidv4 } from 'uuid';
-import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
-import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
-import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
-import { MessageType } from '@zonofi/common/schema/message/enum';
+import { groupMessagesByDay } from '@zonofi/simulator-chats-common/functions/group-messages-by-day';
+import { useGetChannelDetails } from '@zonofi/simulator-chats-common/hooks/get-channel-details';
+import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
 import {
   CustomerSearchResponse,
   dispatch,
@@ -11,24 +11,21 @@ import {
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
-  useLazySearchCustomerQuery,
   updateShowTypingIndicator,
   upsertMessage,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
-  updateLocalhostPort,
-  getSimulatorInviteId,
   SendWhatsappMessageRequest,
   updateChatId,
   getChatId,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
-import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+import { useMessageListCore } from '@zonofi/simulator-chats-common/components/message-list';
+import { usePubnubListener } from '@zonofi/simulator-chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
 import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
-import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { getConfigValue } from '@zonofi/simulator-common/functions/get-config-value/get-config-value';
 import { axiosWithAuth } from '../../../common/axios-config';
 import axios from 'axios';
 

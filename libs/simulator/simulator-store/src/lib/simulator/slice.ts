@@ -4,6 +4,7 @@ import { RootState } from '../root';
 export const SIMULATOR_FEATURE_KEY = 'simulator';
 
 interface SimulatorState {
+  chatId?: string;
   localhostPort?: string;
   simulatorInviteId: string;
 }
@@ -16,6 +17,9 @@ export const simulatorSlice = createSlice({
   name: SIMULATOR_FEATURE_KEY,
   initialState: initialSimulatorState,
   reducers: {
+    updateChatId(state, action: PayloadAction<string>) {
+      state.chatId = action.payload;
+    },
     updateLocalhostPort(state, action: PayloadAction<string>) {
       state.localhostPort = action.payload;
     },
@@ -25,11 +29,16 @@ export const simulatorSlice = createSlice({
   },
 });
 
-export const { updateLocalhostPort, updateSimulatorInviteId } =
+export const { updateChatId, updateLocalhostPort, updateSimulatorInviteId } =
   simulatorSlice.actions;
 
 export const simulatorSliceState = (rootState: RootState): SimulatorState =>
   rootState[SIMULATOR_FEATURE_KEY];
+
+export const getChatId = createSelector(
+  simulatorSliceState,
+  (state) => state.chatId
+);
 
 export const getLocalhostPort = createSelector(
   simulatorSliceState,

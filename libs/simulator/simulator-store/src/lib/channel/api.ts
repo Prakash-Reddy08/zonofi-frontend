@@ -53,7 +53,7 @@ import {
   updateZoaiChannel,
   upsertChannel,
 } from './slice';
-import { isWeb } from '@zonofi/common';
+import { isWeb } from '@zonofi/simulator-common';
 import { isNull } from 'lodash';
 
 export const communicationApi = Api.injectEndpoints({

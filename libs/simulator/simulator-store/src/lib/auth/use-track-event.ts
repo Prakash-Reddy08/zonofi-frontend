@@ -1,4 +1,4 @@
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/simulator-common';
 import { useAppSelector } from '../root';
 import { getToken, getUserData } from './slice';
 import { JTBDEventType } from './model';

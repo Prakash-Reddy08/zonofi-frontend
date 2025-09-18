@@ -6,7 +6,7 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/simulator-common';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import {
   getIsInvite,

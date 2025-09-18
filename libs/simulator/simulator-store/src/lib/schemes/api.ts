@@ -1,4 +1,4 @@
-import { isWeb } from '@zonofi/common';
+import { isWeb } from '@zonofi/simulator-common';
 import { Api } from '../api';
 import {
   addListInputItems,

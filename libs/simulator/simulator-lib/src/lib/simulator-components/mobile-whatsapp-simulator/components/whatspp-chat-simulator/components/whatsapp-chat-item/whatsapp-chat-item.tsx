@@ -1,12 +1,12 @@
 import { Button } from '@mui/material';
-import { chatStyles } from '@zonofi/chats-common/styles';
-import { useGetMessageData } from '@zonofi/chats-common/hooks/get-message-data';
-import { TemplateComponents } from '@zonofi/chats-web/message-template/template-components';
-import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
-import { MessageType } from '@zonofi/common/schema/message/enum';
-import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
-import { theme } from '@zonofi/common/theme/theme';
-import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
+import { chatStyles } from '@zonofi/simulator-chats-common/styles';
+import { useGetMessageData } from '@zonofi/simulator-chats-common/hooks/get-message-data';
+import { TemplateComponents } from '@zonofi/simulator-chats-web/message-template/template-components';
+import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
+import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/enum';
+import { theme } from '@zonofi/simulator-common/theme/theme';
+import { useRenderTemplateUi } from '@zonofi/simulator-common/hooks/render-template-ui';
 
 import React, { useState } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
@@ -19,8 +19,8 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/simulator-store';
-import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
-import { MessageLabel } from '@zonofi/chats-web/message-template/message-label';
+import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
+import { MessageLabel } from '@zonofi/simulator-chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
 
 interface WhatsappChatItemProps {

@@ -1,5 +1,5 @@
 import { Api } from '../api/root-api';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/simulator-common';
 import {
   CollectionByTeamMember,
   CollectionByTeamMemberRequest,

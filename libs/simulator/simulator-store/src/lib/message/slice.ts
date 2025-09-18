@@ -11,7 +11,7 @@ import {
   Media,
   MessageActionType,
   MessageEnvelope,
-} from '@zonofi/common';
+} from '@zonofi/simulator-common';
 import { GetWaGroupMessagesResponse } from '../waha/model';
 import { ChannelTypeEnum } from '../channel';
 export const MESSAGE_FEATURE_KEY = 'msgData';

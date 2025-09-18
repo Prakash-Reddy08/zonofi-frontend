@@ -76,7 +76,7 @@ import moment from 'moment';
 import _, { camelCase, startCase } from 'lodash';
 import { store } from '../root/store';
 import { Platform } from 'react-native';
-import { isWeb } from '@zonofi/common';
+import { isWeb } from '@zonofi/simulator-common';
 import { getOrderStatus } from './helper';
 
 export const ordersApi = Api.injectEndpoints({

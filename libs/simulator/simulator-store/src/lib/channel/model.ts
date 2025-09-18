@@ -1,4 +1,4 @@
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload } from '@zonofi/simulator-common';
 import { CustomerSearchResponse } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
