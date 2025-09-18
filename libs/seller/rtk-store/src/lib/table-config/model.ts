@@ -468,7 +468,6 @@ export type CFASchemesColumnKey =
 
 export type CustomerSchemesColumnKey =
   | 'schemeName'
-  | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
   | 'schemeTitle'
