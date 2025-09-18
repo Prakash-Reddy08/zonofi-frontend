@@ -22,6 +22,8 @@ import {
   updateSiftByScreen,
 } from '../filter/slice';
 import {
+  InputItem,
+  ListFilterInput,
   ListFilterKeys,
   ListInputItemOptions,
   Mappings,
@@ -419,7 +421,7 @@ export const campaginsApi = Api.injectEndpoints({
                 dataKey: 'status',
                 idKey: '',
                 valueKey: '',
-                filterKey: ListFilterKeys.CampaignStatus,
+                filterKey: ListFilterKeys.CampaignByStatus,
               },
               {
                 dataKey: 'type',
@@ -505,7 +507,6 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-    //
     getCampaignAudience: builder.query<
       CampaignAudienceResponse,
       CampaignAudienceRequest
@@ -550,81 +551,105 @@ export const campaginsApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         queryFulfilled.then((response) => {
-          const state = getState() as RootState;
-          const appliedFilters = getAppliedFilters(state);
           const { data } = response;
-          const campaignStatusArray =
-            data?.data?.filters?.campaignStatus.map((status) => ({
-              id: status.key,
-              name: status.formattedKey,
+          if (isWeb()) {
+            const state = getState() as RootState;
+            const appliedFilters = getAppliedFilters(state);
+
+            const campaignStatusArray =
+              data?.data?.filters?.campaignStatus.map((status) => ({
+                id: status.key,
+                name: status.formattedKey,
+                selected: false,
+              })) ?? [];
+
+            const dynamicSegmentsArray =
+              data?.data?.filters?.dynamicSegments.map((dynamic) => ({
+                id: dynamic.id,
+                name: dynamic.name,
+                selected: false,
+              }));
+
+            const routesArray = data?.data?.filters?.routes?.map((route) => ({
+              id: route?.id,
+              name: route?.name,
               selected: false,
-            })) ?? [];
+            }));
 
-          const dynamicSegmentsArray = data?.data?.filters?.dynamicSegments.map(
-            (dynamic) => ({
-              id: dynamic.id,
-              name: dynamic.name,
-              selected: false,
-            })
-          );
+            const segmentsArray = data?.data?.filters?.segments?.map(
+              (segment) => ({
+                id: segment?.id,
+                name: segment?.name,
+                selected: false,
+              })
+            );
 
-          const routesArray = data?.data?.filters?.routes?.map((route) => ({
-            id: route?.id,
-            name: route?.name,
-            selected: false,
-          }));
+            const campaignStatus = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              campaignStatusArray,
+              'id',
+              'name',
+              ListInputItemOptions.campaignStatus
+            )?.filter((x: any) => x.value);
 
-          const segmentsArray = data?.data?.filters?.segments?.map(
-            (segment) => ({
-              id: segment?.id,
-              name: segment?.name,
-              selected: false,
-            })
-          );
+            const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              dynamicSegmentsArray,
+              'id',
+              'name',
+              ListInputItemOptions.dynamicSegments
+            )?.filter((x: any) => x.value);
 
-          const campaignStatus = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            campaignStatusArray,
-            'id',
-            'name',
-            ListInputItemOptions.campaignStatus
-          )?.filter((x: any) => x.value);
+            const routes = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              routesArray,
+              'id',
+              'name',
+              ListInputItemOptions.routes
+            )?.filter((x: any) => x.value);
 
-          const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            dynamicSegmentsArray,
-            'id',
-            'name',
-            ListInputItemOptions.dynamicSegments
-          )?.filter((x: any) => x.value);
+            const segments = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              segmentsArray,
+              'id',
+              'name',
+              ListInputItemOptions.segments
+            )?.filter((x: any) => x.value);
 
-          const routes = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            routesArray,
-            'id',
-            'name',
-            ListInputItemOptions.routes
-          )?.filter((x: any) => x.value);
+            dispatch(
+              updateSiftByScreen({
+                screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+                filters: {
+                  campaignStatus,
+                  dynamicSegments,
+                  routes,
+                  segments,
+                },
+              })
+            );
+          } else {
+            const campaignStatus: InputItem[] =
+              data?.data?.filters?.campaignStatus.map((status) => ({
+                id: status.key,
+                value: status.formattedKey,
+                selected: false,
+              })) ?? [];
 
-          const segments = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            segmentsArray,
-            'id',
-            'name',
-            ListInputItemOptions.segments
-          )?.filter((x: any) => x.value);
-
-          dispatch(
-            updateSiftByScreen({
-              screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
-              filters: {
-                campaignStatus,
-                dynamicSegments,
-                routes,
-                segments,
+            const listFilter: Partial<ListFilterInput> = {
+              [ListFilterKeys.CampaignStatus]: {
+                multiSelect: false,
+                value: campaignStatus,
               },
-            })
-          );
+            };
+
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS,
+                filter: { listFilter },
+                loading: false,
+              })
+            );
+          }
         });
       },
     }),

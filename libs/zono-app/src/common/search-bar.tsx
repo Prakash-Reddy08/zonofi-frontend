@@ -241,9 +241,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                {
-                  color: colors['lightTheme'].black,
-                },
+                { color: colors['lightTheme'].black },
               ]}
             >
               {Strings.CANCEL}

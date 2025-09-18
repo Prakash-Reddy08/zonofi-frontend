@@ -424,7 +424,7 @@ export interface MappedPaymentDetailsState {
   mappedPaymentInvoice: Invoice[];
 }
 
-export type CampaignTabActions = 'search' | 'download';
+export type CampaignTabActions = 'search' | 'filter' | 'download';
 
 export interface CampaignAnalyticsState {
   funnelData: CampaignFunnelDataState | null;

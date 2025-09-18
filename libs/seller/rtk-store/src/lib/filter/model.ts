@@ -349,6 +349,7 @@ export enum MobileSiftScreen {
   CUSTOMERS = 'Customers',
   DAYBOOK = 'Daybook',
   CONVERSATIONS = 'Conversations',
+  CAMPAIGN_CUSTOMERS_STATS = 'Campaign Customers Stats',
 }
 
 export enum BooleanFilterKeys {
@@ -367,7 +368,7 @@ export enum ListFilterKeys {
   OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
-  CampaignStatus = 'By Status',
+  CampaignByStatus = 'By Status',
   CampaignMode = 'By Mode',
   CampaignType = 'By Type',
   LedgerTransaction = 'Ledger Transaction',
@@ -384,6 +385,7 @@ export enum ListFilterKeys {
   DispatchStatus = 'Dispatch Status',
   ConversationStatus = 'Conversation Status',
   ThreadStatus = 'Thread Status',
+  CampaignStatus = 'Campaign Status',
 }
 
 export enum SectionFilterKeys {

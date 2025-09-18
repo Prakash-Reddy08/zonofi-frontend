@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -17,13 +17,26 @@ import {
   CampaignDetailsAnalytics,
   globalStyles,
   CampaignCustomersStats,
+  SmartFilterRef,
+  SmartFilter,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
   getUserData,
+  MobileSiftScreen,
   useAppSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+
+const CAMPAIGN_FILTER_SCREEN = (): Record<
+  CampaignTabEnums,
+  MobileSiftScreen | undefined
+> => ({
+  [CampaignTabEnums.ANALYTICS]: undefined,
+  [CampaignTabEnums.STATS]: MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS,
+  [CampaignTabEnums.AUDIENCE]: undefined,
+  [CampaignTabEnums.PRODUCTS]: undefined,
+});
 
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
@@ -32,6 +45,8 @@ export const CampaignDetailsScreen: React.FC<
   const [activeTab, setActiveTab] = useState<CampaignTabEnums>(
     CampaignTabEnums.ANALYTICS
   );
+
+  const filterRef = useRef<SmartFilterRef>(null);
 
   // Redux Selectors
   const channel = useAppSelector(getCurrentChannel);
@@ -46,7 +61,7 @@ export const CampaignDetailsScreen: React.FC<
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
-
+  const [showSearchBar, setShowSearchBar] = useState(false);
   // API Hooks
   const { headerText, subHeaderText, isCTWAEnabled } =
     useGetCampaignDetailsApi(campaignId);
@@ -84,7 +99,7 @@ export const CampaignDetailsScreen: React.FC<
       key: CampaignTabEnums.STATS,
       label: 'Customer Stats',
       icon: <SVGS.CampaignReports />,
-      component: <CampaignCustomersStats />,
+      component: <CampaignCustomersStats campaignId={campaignId} />,
     },
     {
       key: CampaignTabEnums.AUDIENCE,
@@ -102,6 +117,12 @@ export const CampaignDetailsScreen: React.FC<
 
   const renderTabContent = useMemo(() => {
     return tabs.find((tab) => tab.key === activeTab)?.component ?? null;
+  }, [activeTab]);
+
+  const filterScreen: MobileSiftScreen | undefined = useMemo(() => {
+    const tab = tabs.find((t) => t.key === activeTab)?.key as CampaignTabEnums;
+    const screen = CAMPAIGN_FILTER_SCREEN()[tab];
+    return screen;
   }, [activeTab]);
 
   return (
@@ -128,11 +149,15 @@ export const CampaignDetailsScreen: React.FC<
         tabs={tabs}
         activeTab={activeTab}
         onTabPress={(tab) => setActiveTab(tab)}
-        onSearchPress={() => {}}
+        onSearchPress={() => setShowSearchBar((prev) => !prev)}
         onDownloadPress={() => {}}
+        onFilterPress={() => filterRef.current?.openFilterModal()}
+        placeholder={'Search'}
+        showSearch={showSearchBar}
       />
 
       <View style={[globalStyles.flex1]}>{renderTabContent}</View>
+      <SmartFilter ref={filterRef} screen={filterScreen as MobileSiftScreen} />
 
       <CampaignMenuModal
         menuOptionsOpen={menuOptionsOpen}
