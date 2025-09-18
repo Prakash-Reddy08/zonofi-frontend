@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, ScrollView, View } from 'react-native';
 import {
   ListFilterKeys,
   MobileSiftScreen,
@@ -12,34 +12,51 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { usePagination } from '../../../helpers';
-import { Avatar, Text } from '../../../common';
-import { isEmpty, uniqBy } from 'lodash';
+import { Text } from '../../../common';
+import { isEmpty, throttle, uniqBy } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { Dropdown } from 'react-native-element-dropdown';
 import moment from 'moment';
-import { ACTUAL_WIDTH } from 'libs/zono-app/src/constants';
+import { ACTUAL_WIDTH } from '../../../constants';
+import { CampaignCustomerWithStat } from '../../../types';
+import { CampaignCustomersStatsItem } from '../campaign-customers-stats-item';
 import { Strings } from 'libs/zono-app/src/locales';
+import { SVGS } from 'libs/zono-app/src/assets';
+import { CampaignCustomerLoader } from '../campiagn-customer-loader';
 
 interface CampaignCustomerStatsProps {
   campaignId: string;
 }
 
-interface CampaignCustomer {
-  id: string;
-  customerInfo: {
-    name: string;
-    firmName: string;
-    code: string;
-  };
-  sent: boolean;
-  impression: boolean;
-  engaged: boolean;
-  ordered: boolean;
-}
+const statsHeader = [
+  {
+    key: 0,
+    icon: <SVGS.BlueTick />,
+    label: Strings.SEEN,
+  },
+  {
+    key: 1,
+    icon: <SVGS.ImpressionBlue />,
+    label: Strings.IMPRESSION,
+  },
+  {
+    key: 2,
+    icon: <SVGS.EngagedPurple />,
+    label: Strings.ENGAGED,
+  },
+  {
+    key: 3,
+    icon: <SVGS.OrderedGreen />,
+    label: Strings.ORDERED,
+  },
+];
 
 export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   campaignId,
 }) => {
+  const headerScrollRef = useRef<ScrollView>(null);
+  const rowScrollRefs = useRef<Map<string, ScrollView>>(new Map());
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
@@ -58,12 +75,20 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     { label: string; value: string }[]
   >([]);
   const [campaignCustomers, setCampaignCustomers] = useState<
-    CampaignCustomer[]
+    CampaignCustomerWithStat[]
   >([]);
 
   useEffect(() => {
     resetPageNo();
   }, [searchKey]);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        resetPageNo();
+      };
+    }, [])
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -141,89 +166,35 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   useEffect(() => {
     paginate(
       campaignAttemptResponse,
-      campaignAttemptResponse?.data?.data,
+      campaignAttemptResponse?.data?.data?.attempts?.customers,
       () => {}
     );
   }, [campaignAttemptResponse]);
 
   const handleEndReached = () => {
-    if (!isEmpty(campaignAttemptResponse?.data?.data)) {
+    const attempts = campaignAttemptResponse?.data?.data?.attempts;
+    if (
+      attempts &&
+      !isEmpty(attempts.customers) &&
+      pageNo <= attempts.totalPages
+    ) {
       nextPage();
     }
   };
 
-  const CampaignCustomersStatsItem: React.FC<{
-    customer: CampaignCustomer;
-  }> = ({ customer }) => {
-    console.log('customer', customer);
-
-    return (
-      <View>
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.gap8,
-            globalStyles.mB16,
-          ]}
-        >
-          <Avatar
-            id={customer.id}
-            title={customer.customerInfo.name}
-            styles={{ marginHorizontal: 0 }}
-            size={32}
-            labelStyles={{ fontSize: 12 }}
-          />
-
-          {/* Text container */}
-          <View
-            style={{
-              flex: 1,
-              maxWidth: ACTUAL_WIDTH * 0.45,
-            }}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                { color: colors['lightTheme'].phantomBlack },
-              ]}
-              numberOfLines={1}
-            >
-              {customer.customerInfo.name}
-            </Text>
-
-            <View
-              style={[globalStyles.flexRowAlCenter, globalStyles.flexShrink1]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  globalStyles.flexShrink1,
-                  { color: colors['lightTheme'].dimGray },
-                ]}
-                numberOfLines={1}
-              >
-                {customer.customerInfo.firmName}
-              </Text>
-
-              {customer.customerInfo.code && (
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    globalStyles.flexShrink1,
-                    { color: colors['lightTheme'].dimGray },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {` ${Strings.DOT_SEPERATOR_M} ${customer.customerInfo.code}`}
-                </Text>
-              )}
-            </View>
-          </View>
-        </View>
-      </View>
-    );
-  };
-
+  const syncScroll = useCallback(
+    throttle((x: number, source: 'header' | string) => {
+      if (source !== 'header') {
+        headerScrollRef.current?.scrollTo({ x, animated: false });
+      }
+      rowScrollRefs.current.forEach((ref, key) => {
+        if (source !== key) {
+          ref?.scrollTo({ x, animated: false });
+        }
+      });
+    }, 30),
+    []
+  );
   return (
     <View style={[globalStyles.pV12, globalStyles.pH9]}>
       <View
@@ -239,7 +210,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             { color: colors['lightTheme'].black },
           ]}
         >
-          {'Published Date'}
+          {`Published Date`}
         </Text>
 
         <View
@@ -258,7 +229,10 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             labelField="label"
             valueField="value"
             value={attemptId}
-            onChange={(item) => setAttemptId(item.value)}
+            onChange={(item) => {
+              resetPageNo();
+              setAttemptId(item.value);
+            }}
             style={[globalStyles.pH8, { height: 36 }]}
             itemTextStyle={{
               fontFamily: globalStyles.ttHovesRegular14.fontFamily,
@@ -292,23 +266,79 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
           { backgroundColor: colors['lightTheme'].white, overflow: 'hidden' },
         ]}
       >
-        <FlatList
-          data={campaignCustomers}
-          renderItem={({ item }) => (
-            <CampaignCustomersStatsItem customer={item} />
-          )}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-          ListFooterComponent={
-            pageNo !== 1 && config.paginatedLoading ? (
-              <ActivityIndicator
-                size={'small'}
-                color={colors['lightTheme'].secondaryBlack}
-              />
-            ) : null
-          }
-          contentContainerStyle={{ ...globalStyles.pB40 }}
-        />
+        {pageNo === 1 && config.loading ? (
+          <CampaignCustomerLoader
+            length={8}
+            containerStyle={{ ...globalStyles.borderRdTop12 }}
+          />
+        ) : (
+          <>
+            <View style={[globalStyles.mB16, globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].black,
+                    width: ACTUAL_WIDTH * 0.55,
+                  },
+                ]}
+              >
+                {Strings.CUSTOMERS}
+              </Text>
+
+              <ScrollView
+                ref={headerScrollRef}
+                horizontal
+                contentContainerStyle={[globalStyles.gap16, globalStyles.pH12]}
+                showsHorizontalScrollIndicator={false}
+                scrollEventThrottle={16}
+                onScroll={(e) =>
+                  syncScroll(e.nativeEvent.contentOffset.x, 'header')
+                }
+              >
+                {statsHeader.map((stat) => (
+                  <View key={stat.key} style={[globalStyles.alCentJcCenter]}>
+                    {stat.icon}
+                    <Text
+                      style={[
+                        globalStyles.ttHovesRegular14,
+                        { color: colors['lightTheme'].dimGray },
+                      ]}
+                    >
+                      {stat.label}
+                    </Text>
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+            <FlatList
+              data={campaignCustomers}
+              renderItem={({ item }) => (
+                <CampaignCustomersStatsItem
+                  customer={item}
+                  rowScrollRefs={rowScrollRefs}
+                  onRowScroll={(x) => syncScroll(x, item.id)}
+                />
+              )}
+              keyExtractor={(item) => item.id}
+              showsVerticalScrollIndicator={false}
+              ListFooterComponent={
+                pageNo !== 1 && config.paginatedLoading ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].secondaryBlack}
+                    style={{ ...globalStyles.pV10 }}
+                  />
+                ) : null
+              }
+              contentContainerStyle={{
+                paddingBottom: campaignCustomers.length > 10 ? 50 : 0,
+              }}
+              onEndReachedThreshold={0.3}
+              onEndReached={handleEndReached}
+            />
+          </>
+        )}
       </View>
     </View>
   );

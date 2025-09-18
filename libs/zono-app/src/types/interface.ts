@@ -457,3 +457,16 @@ export interface SchedulePeriod {
   startDate: string;
   endDate: string;
 }
+
+export interface CampaignCustomerWithStat {
+  id: string;
+  customerInfo: {
+    name: string;
+    firmName: string;
+    code: string;
+  };
+  sent: boolean;
+  impression: boolean;
+  engaged: boolean;
+  ordered: boolean;
+}
