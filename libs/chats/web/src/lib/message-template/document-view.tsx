@@ -38,7 +38,7 @@ export const DocumentView: React.FC<FileParams> = ({
         description:
           'Unable to download media at the moment, please try after sometime',
         type: MultiToastType.ERROR,
-      })
+      }),
     );
 
   const { getMedia, isLoading } = useHandleMediaDownload({
@@ -55,7 +55,7 @@ export const DocumentView: React.FC<FileParams> = ({
   };
 
   const download = async (
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>
+    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
   ) => {
     event.stopPropagation();
     await getDocLink('download');
@@ -79,20 +79,18 @@ export const DocumentView: React.FC<FileParams> = ({
           <div style={chatStyles.fontRegular10Secondary}>{ext}</div>
         </div>
       </div>
-      {generateLinkParams &&
-        !isRedingtonMedia(generateLinkParams) &&
-        (loading || isLoading ? (
-          <ActivityIndicator size={20} color={theme.text.secondary} />
-        ) : (
-          <div onClick={download}>
-            <Icon
-              name="download"
-              type="material-community"
-              size={20}
-              color={theme.text.secondary}
-            />
-          </div>
-        ))}
+      {loading || isLoading ? (
+        <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : (
+        <div onClick={download}>
+          <Icon
+            name="download"
+            type="material-community"
+            size={20}
+            color={theme.text.secondary}
+          />
+        </div>
+      )}
     </div>
   );
 };
