@@ -106,16 +106,15 @@ export const CampaignCustomersStatsItem: React.FC<
             stat.value ? (
               <SVGS.TickBlack key={stat.key} width={20} height={20} />
             ) : (
-              <View
+              <Text
                 key={stat.key}
                 style={[
-                  globalStyles.height1,
-                  {
-                    width: 6,
-                    backgroundColor: colors['lightTheme'].black,
-                  },
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].jetBlack },
                 ]}
-              />
+              >
+                {'-'}
+              </Text>
             )
           )}
         </View>

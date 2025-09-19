@@ -23,6 +23,7 @@ import { CampaignCustomersStatsItem } from '../campaign-customers-stats-item';
 import { Strings } from 'libs/zono-app/src/locales';
 import { SVGS } from 'libs/zono-app/src/assets';
 import { CampaignCustomerLoader } from '../campiagn-customer-loader';
+import { StatsListHeader } from '../stats-list-header';
 
 interface CampaignCustomerStatsProps {
   campaignId: string;
@@ -303,50 +304,13 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
           />
         ) : (
           <>
-            <View style={[globalStyles.mB16, globalStyles.flexRowAlCenter]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].black,
-                    width: ACTUAL_WIDTH * 0.5,
-                  },
-                ]}
-              >
-                {Strings.CUSTOMERS}
-              </Text>
+            {/* stats header  */}
+            <StatsListHeader
+              ref={headerScrollRef}
+              statsHeader={statsHeader}
+              onScroll={(x) => syncScroll(x, 'header')}
+            />
 
-              <ScrollView
-                ref={headerScrollRef}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                scrollEventThrottle={16}
-                onScroll={(e) =>
-                  syncScroll(e.nativeEvent.contentOffset.x, 'header')
-                }
-                bounces={false}
-              >
-                {statsHeader.map((stat) => (
-                  <View
-                    key={stat.key}
-                    style={[
-                      globalStyles.alCentJcCenter,
-                      { width: ACTUAL_WIDTH * 0.18 },
-                    ]}
-                  >
-                    {stat.icon}
-                    <Text
-                      style={[
-                        globalStyles.ttHovesRegular14,
-                        { color: colors['lightTheme'].dimGray },
-                      ]}
-                    >
-                      {stat.label}
-                    </Text>
-                  </View>
-                ))}
-              </ScrollView>
-            </View>
             <FlatList
               data={campaignCustomers}
               renderItem={({ item }) => (
