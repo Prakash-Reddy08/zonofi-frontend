@@ -1,10 +1,5 @@
-import {
-  getUserId,
-  useAppSelector,
-  useGetMessageMediaUrlMutation,
-} from '@zonofi/seller-rtk-store';
-import { ConversationMessageCardProps } from '../conversation-message-card';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ConversationMessageCardProps } from '../conversation-message-card';
 import {
   displayDateTime,
   getButtonsFromTemplate,
@@ -23,14 +18,14 @@ import {
   textSchema,
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
+import { useGetPresignedUrl } from '@zonofi/chats-common';
 
 export const useGetConversationMessageData = ({
   message,
   timetoken,
-  stats,
+  channelId,
 }: ConversationMessageCardProps) => {
-  const [fetchMediaUrl] = useGetMessageMediaUrlMutation();
-  const currentUserId = useAppSelector(getUserId);
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   const {
     actionBy,
@@ -46,7 +41,6 @@ export const useGetConversationMessageData = ({
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
-    cId: channelId,
   } = message || {};
 
   const {
@@ -92,15 +86,13 @@ export const useGetConversationMessageData = ({
               provider = '',
             } = file;
             if (provider === 'redington' || path || cUrl) return file;
-            const presignedUrl = await fetchMediaUrl({
-              fileName: `/${name}`,
-              type: cntType,
-              contentType: cntType,
-              method: 'GET',
+            const presignedUrl = await getPresignedUrl({
+              name: `/${name}`,
+              cntType: cntType,
+              method: 'get',
               channelId,
               messageId: msgId,
-              userId: currentUserId,
-            }).unwrap();
+            });
             return { ...file, cUrl: presignedUrl };
           });
           const allFiles = await Promise.all(filePromises);

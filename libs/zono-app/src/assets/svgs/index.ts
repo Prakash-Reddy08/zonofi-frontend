@@ -293,8 +293,14 @@ import ConvoWhatsapp from './convo-whatsapp.svg';
 import SentMessage from './send-message.svg';
 import DocBlueIcon from './doc-icon.svg';
 import CalendarWhite from './calendar_white.svg';
+import Notepad from './notepad.svg';
+import UserSmall from './user-small.svg';
+import AttachClip from './attach-clip.svg';
 
 export const SVGS = {
+  AttachClip,
+  Notepad,
+  UserSmall,
   CalendarWhite,
   DocBlueIcon,
   SentMessage,

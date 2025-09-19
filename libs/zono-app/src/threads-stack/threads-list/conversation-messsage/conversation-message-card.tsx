@@ -14,13 +14,14 @@ export interface ConversationMessageCardProps {
   message: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
+  channelId?: string;
 }
 
 export const ConversationMessageCard: React.FC<
   ConversationMessageCardProps
-> = ({ message, timetoken, stats }) => {
+> = ({ message, timetoken, stats, channelId }) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessageData({ message, timetoken, stats });
+    useGetConversationMessageData({ message, timetoken, channelId });
 
   const renderedComponents = useRenderTemplateUi(
     template,

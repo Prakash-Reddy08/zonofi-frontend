@@ -215,21 +215,19 @@ export const CampaignDetailsScreen: React.FC<
         text: Strings.EDIT,
         icon: <SVGS.EditBlack />,
         onPress: () => {
-          timeoutRef.current = setTimeout(() => {
-            setMenuOptionsOpen(false);
-            dispatch(
-              updateHeaderSteps(
-                fromScreen === ZONOAPPROUTES.THREAD_SCREEN
-                  ? fromThreadsteps
-                  : fromPromotionsteps
-              )
-            );
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-              screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
-              params: { campaignId, isEdit: true },
-            });
-          }, 200);
+          setMenuOptionsOpen(false);
+          dispatch(
+            updateHeaderSteps(
+              fromScreen === ZONOAPPROUTES.THREAD_SCREEN
+                ? fromThreadsteps
+                : fromPromotionsteps
+            )
+          );
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
+            params: { campaignId, isEdit: true },
+          });
         },
       },
     ],

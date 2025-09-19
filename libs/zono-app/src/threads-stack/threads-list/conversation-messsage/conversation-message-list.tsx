@@ -8,11 +8,12 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 interface ConversationMessageListProps {
   messages: ConversationMessage[];
   loading?: boolean;
+  channelId?: string;
 }
 
 export const ConversationMessageList: React.FC<
   ConversationMessageListProps
-> = ({ messages, loading }) => {
+> = ({ messages, loading, channelId }) => {
   return (
     <View>
       {loading ? (
@@ -27,6 +28,7 @@ export const ConversationMessageList: React.FC<
             message={pubnubMessage}
             timetoken={timetoken}
             stats={stats}
+            channelId={channelId}
           />
         ))
       )}
