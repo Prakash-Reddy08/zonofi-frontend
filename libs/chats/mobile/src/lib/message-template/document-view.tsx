@@ -47,7 +47,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
         message: 'Error downloading media',
         responseStatus: 'Error',
         type: ErrorVariants.DANGER,
-      })
+      }),
     );
   };
 
@@ -82,20 +82,18 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
           <Text style={chatStyles.fontRegular10Secondary}>{ext}</Text>
         </View>
       </View>
-      {generateLinkParams &&
-        !isRedingtonMedia(generateLinkParams) &&
-        (loading || isLoading ? (
-          <ActivityIndicator size={20} color={theme.text.secondary} />
-        ) : !fileExists ? (
-          <TouchableOpacity onPress={download}>
-            <Icon
-              name="download"
-              type="material-community"
-              size={20}
-              color={theme.text.secondary}
-            />
-          </TouchableOpacity>
-        ) : null)}
+      {loading || isLoading ? (
+        <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : !fileExists ? (
+        <TouchableOpacity onPress={download}>
+          <Icon
+            name="download"
+            type="material-community"
+            size={20}
+            color={theme.text.secondary}
+          />
+        </TouchableOpacity>
+      ) : null}
     </TouchableOpacity>
   );
 };
