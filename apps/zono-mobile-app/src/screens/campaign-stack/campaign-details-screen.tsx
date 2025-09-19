@@ -61,7 +61,6 @@ export const CampaignDetailsScreen: React.FC<
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
-  const [showSearchBar, setShowSearchBar] = useState(false);
   // API Hooks
   const { headerText, subHeaderText, isCTWAEnabled } =
     useGetCampaignDetailsApi(campaignId);
@@ -149,11 +148,8 @@ export const CampaignDetailsScreen: React.FC<
         tabs={tabs}
         activeTab={activeTab}
         onTabPress={(tab) => setActiveTab(tab)}
-        onSearchPress={() => setShowSearchBar((prev) => !prev)}
         onDownloadPress={() => {}}
         onFilterPress={() => filterRef.current?.openFilterModal()}
-        placeholder={'Search'}
-        showSearch={showSearchBar}
       />
 
       <View style={[globalStyles.flex1]}>{renderTabContent}</View>

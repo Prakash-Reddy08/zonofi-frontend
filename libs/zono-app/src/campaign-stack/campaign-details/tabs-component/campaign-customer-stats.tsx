@@ -144,18 +144,24 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     ) {
       const { customers } = campaignAttemptResponse.data.data.attempts;
 
-      const mappedCustomers = customers.map((cust: any) => ({
-        id: cust.id,
-        customerInfo: {
-          name: cust?.firstName,
-          firmName: cust?.firmName,
-          code: cust?.customerCode,
-        },
-        sent: !!cust.stats?.MESSAGE_SENT,
-        impression: !!cust.stats?.MESSAGE_SEEN,
-        engaged: !!cust.stats?.engaged,
-        ordered: !!cust.stats?.orderedCount,
-      }));
+      const mappedCustomers = customers.map((cust: any) => {
+        const stats = [
+          { key: 'sent', value: !!cust.stats?.MESSAGE_SENT },
+          { key: 'impression', value: !!cust.stats?.MESSAGE_SEEN },
+          { key: 'engaged', value: !!cust.stats?.engaged },
+          { key: 'ordered', value: !!cust.stats?.orderedCount },
+        ];
+
+        return {
+          id: cust.id,
+          customerInfo: {
+            name: cust?.firstName,
+            firmName: cust?.firmName,
+            code: cust?.customerCode,
+          },
+          stats,
+        };
+      });
 
       setCampaignCustomers((prev) =>
         uniqBy([...prev, ...mappedCustomers], 'id')
@@ -195,6 +201,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     }, 30),
     []
   );
+
   return (
     <View style={[globalStyles.pV12, globalStyles.pH9]}>
       <View
@@ -244,7 +251,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             }}
             activeColor={colors['lightTheme'].snowColor}
             containerStyle={{
-              borderRadius: 8,
+              ...globalStyles.borderRd8,
               backgroundColor: colors['lightTheme'].white,
             }}
             placeholder={formattedAttempts?.[0]?.label}
@@ -279,7 +286,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
                   globalStyles.ttHovesMedium14,
                   {
                     color: colors['lightTheme'].black,
-                    width: ACTUAL_WIDTH * 0.55,
+                    width: ACTUAL_WIDTH * 0.5,
                   },
                 ]}
               >
@@ -289,15 +296,21 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
               <ScrollView
                 ref={headerScrollRef}
                 horizontal
-                contentContainerStyle={[globalStyles.gap16, globalStyles.pH12]}
                 showsHorizontalScrollIndicator={false}
                 scrollEventThrottle={16}
                 onScroll={(e) =>
                   syncScroll(e.nativeEvent.contentOffset.x, 'header')
                 }
+                bounces={false}
               >
                 {statsHeader.map((stat) => (
-                  <View key={stat.key} style={[globalStyles.alCentJcCenter]}>
+                  <View
+                    key={stat.key}
+                    style={[
+                      globalStyles.alCentJcCenter,
+                      { width: ACTUAL_WIDTH * 0.18 },
+                    ]}
+                  >
                     {stat.icon}
                     <Text
                       style={[

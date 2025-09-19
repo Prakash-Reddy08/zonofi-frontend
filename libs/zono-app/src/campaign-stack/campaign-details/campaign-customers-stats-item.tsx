@@ -34,7 +34,7 @@ export const CampaignCustomersStatsItem: React.FC<
           globalStyles.flexRowAlCenter,
           globalStyles.gap8,
           globalStyles.mB16,
-          { width: ACTUAL_WIDTH * 0.55 },
+          { width: ACTUAL_WIDTH * 0.5 },
         ]}
       >
         <Avatar
@@ -93,18 +93,31 @@ export const CampaignCustomersStatsItem: React.FC<
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={(e) => onRowScroll(e.nativeEvent.contentOffset.x)}
+        bounces={false}
       >
         <View
           style={[
             globalStyles.flexRowAlCenter,
-            globalStyles.gap60,
-            globalStyles.pH14,
+            globalStyles.pH26,
+            { gap: ACTUAL_WIDTH * 0.14 },
           ]}
         >
-          {customer.sent ? <SVGS.TickBlack /> : <Text>-</Text>}
-          {customer.impression ? <SVGS.TickBlack /> : <Text>-</Text>}
-          {customer.engaged ? <SVGS.TickBlack /> : <Text>-</Text>}
-          {customer.ordered ? <SVGS.TickBlack /> : <Text>-</Text>}
+          {customer.stats.map((stat) =>
+            stat.value ? (
+              <SVGS.TickBlack key={stat.key} width={20} height={20} />
+            ) : (
+              <View
+                key={stat.key}
+                style={[
+                  globalStyles.height1,
+                  {
+                    width: 6,
+                    backgroundColor: colors['lightTheme'].black,
+                  },
+                ]}
+              />
+            )
+          )}
         </View>
       </ScrollView>
     </View>

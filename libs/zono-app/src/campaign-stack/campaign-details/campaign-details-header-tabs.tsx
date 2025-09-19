@@ -38,9 +38,13 @@ export const CampaignDetailsHeaderTabs: React.FC<
   >(
     () => ({
       [CampaignTabEnums.ANALYTICS]: ['search', 'filter', 'download'],
+      [CampaignTabEnums.STATS]: ['search'],
+      [CampaignTabEnums.AUDIENCE]: ['search'],
+      [CampaignTabEnums.PRODUCTS]: ['search'],
     }),
     []
   );
+
   const isActionVisible = (tab: CampaignTabEnums, action: CampaignTabActions) =>
     !hiddenActions[tab]?.includes(action);
 

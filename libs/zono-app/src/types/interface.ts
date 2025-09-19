@@ -465,8 +465,8 @@ export interface CampaignCustomerWithStat {
     firmName: string;
     code: string;
   };
-  sent: boolean;
-  impression: boolean;
-  engaged: boolean;
-  ordered: boolean;
+  stats: {
+    key: string;
+    value: boolean;
+  }[];
 }
