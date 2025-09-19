@@ -14,6 +14,8 @@ import { ActivityIndicator } from 'react-native-paper';
 import { Strings } from '../../../locales';
 import { TouchableEvent, Text } from '../../../common';
 import Icon from 'react-native-easy-icon';
+import { MessageTypeModal } from './message-type-modal';
+import { MessageTypeData } from '../../../types';
 
 interface MessageInputBarProps extends TextInputProps {
   value: string;
@@ -53,7 +55,9 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   const textInputRef = useRef<TextInput | null>(null);
 
   const [inputHeight, setInputHeight] = useState<number>(DEFAULT_HEIGHT);
-  const [selectedType, setSelectedType] = useState(messageTypes?.[0]);
+  const [selectedType, setSelectedType] = useState<MessageTypeData>(
+    messageTypes?.[0]
+  );
   const [showMessageTypeModal, setShowMessageTypeModal] = useState(false);
 
   const handleContentSizeChange = (
@@ -174,56 +178,15 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
           )}
         </View>
       </View>
-      {showMessageTypeModal && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft12,
-            globalStyles.borderRd8,
-            globalStyles.pH16,
-            globalStyles.pV8,
-            {
-              bottom: 80,
-              backgroundColor: colors['lightTheme'].white,
-              shadowColor: colors['lightTheme'].jetBlack,
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.15,
-              shadowRadius: 4,
-              elevation: 5,
-              width: ACTUAL_WIDTH * 0.55,
-            },
-          ]}
-        >
-          {messageTypes?.map((item) => {
-            const isSelected = item.key === selectedType?.key;
-            return (
-              <TouchableEvent
-                key={item.key}
-                style={[
-                  globalStyles.flexRowAlCenter,
-                  globalStyles.pV8,
-                  globalStyles.gap12,
-                ]}
-                onPress={() => {
-                  setSelectedType(item);
-                  setShowMessageTypeModal(false);
-                }}
-              >
-                {item?.icon}
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].jetBlack, flex: 1 },
-                  ]}
-                >
-                  {item?.title}
-                </Text>
-                {isSelected && <SVGS.BlueTick />}
-              </TouchableEvent>
-            );
-          })}
-        </View>
-      )}
+      <MessageTypeModal
+        visible={showMessageTypeModal}
+        messageTypes={messageTypes}
+        selectedType={selectedType}
+        onSelect={(item) => {
+          setSelectedType(item);
+          setShowMessageTypeModal(false);
+        }}
+      />
     </>
   );
 };

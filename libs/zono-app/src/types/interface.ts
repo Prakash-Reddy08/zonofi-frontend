@@ -422,3 +422,9 @@ export interface MappedPaymentDetailsState {
   paymentMediaFiles: CollectMediaItem[];
   mappedPaymentInvoice: Invoice[];
 }
+
+export interface MessageTypeData {
+  key: string;
+  icon: React.ReactNode;
+  title: string;
+}
