@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Keyboard,
   Linking,
   Platform,
+  RefreshControl,
   ScrollView,
   View,
 } from 'react-native';
@@ -39,7 +40,6 @@ export const ConversationDetailsScreen: React.FC<
   const { conversationId = '', isNotification = false } = route?.params;
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const {
     currentConversation,
@@ -51,6 +51,10 @@ export const ConversationDetailsScreen: React.FC<
     listLoading,
     handleSortOrderChange,
     sortOrder,
+    channelId,
+    keyboardHeight,
+    onRefresh,
+    refreshing,
   } = useConversationDetails(conversationId, isNotification);
 
   const {
@@ -66,20 +70,6 @@ export const ConversationDetailsScreen: React.FC<
     );
 
     return () => backHandler.remove();
-  }, []);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
-      setKeyboardHeight(e.endCoordinates.height);
-    });
-    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardHeight(0);
-    });
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
   }, []);
 
   const handleGoBack = () => {
@@ -156,11 +146,15 @@ export const ConversationDetailsScreen: React.FC<
         </View>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.pB80]}
+          contentContainerStyle={[globalStyles.pB100]}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
         >
           <ConversationMessageList
             messages={messagesState}
             loading={listLoading}
+            channelId={channelId}
           />
         </ScrollView>
       </View>

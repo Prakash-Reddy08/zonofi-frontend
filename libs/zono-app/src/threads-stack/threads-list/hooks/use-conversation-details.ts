@@ -16,6 +16,7 @@ import { usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { MessagePayload, MessageType } from '@zonofi/common';
+import { Keyboard } from 'react-native';
 
 const POLL_INTERVAL = 1000;
 
@@ -32,6 +33,8 @@ export const useConversationDetails = (
   const [sendLoader, setSendLoader] = useState(false);
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
   const [channelId, setChannelId] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
@@ -188,6 +191,29 @@ export const useConversationDetails = (
     setSortOrder((prev) => (prev === 'latest' ? 'oldest' : 'latest'));
   };
 
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    getMessages();
+
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  }, []);
+
   return {
     currentConversation,
     messagesState,
@@ -202,5 +228,9 @@ export const useConversationDetails = (
         messagesApiResponse.isFetching),
     sortOrder,
     handleSortOrderChange,
+    channelId,
+    keyboardHeight,
+    onRefresh,
+    refreshing,
   };
 };
