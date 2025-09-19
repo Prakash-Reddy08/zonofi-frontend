@@ -1,6 +1,6 @@
 import React from 'react';
 import { ListInputItemOptions, OrderData } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_PNGS, TableSkeleton } from '@zonofi/shared';
 import { ZoAvatar } from '@zonofi/zo-components';
 import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-design-system';
 import './grow-customer-orders.scss';
 import { useGrowCustomerOrders } from './use-grow-customer-orders';
+import { GrowCustomerDetailsNoInfo } from '../../grow-customer-info-no-data';
 
 export const GrowCustomerOrders: React.FC = () => {
   const {
@@ -144,7 +145,7 @@ export const GrowCustomerOrders: React.FC = () => {
             totalRecords: ordersData?.totalRecords ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
-            lastPage: Math.ceil(ordersData?.totalRecords ?? 0 / pageSize),
+            lastPage: Math.ceil((ordersData?.totalRecords ?? 0) / pageSize),
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
@@ -154,7 +155,10 @@ export const GrowCustomerOrders: React.FC = () => {
       {isLoading ? (
         <TableSkeleton columnCount={4} />
       ) : ordersList?.length === 0 ? (
-        <EmptyView header="No Orders Found" image="" />
+        <GrowCustomerDetailsNoInfo
+          title="No Orders Found"
+          image={SHARED_PNGS.NoOrdersImage}
+        />
       ) : (
         <AllInclusiveTable
           wrapperClassName="order-data-table"

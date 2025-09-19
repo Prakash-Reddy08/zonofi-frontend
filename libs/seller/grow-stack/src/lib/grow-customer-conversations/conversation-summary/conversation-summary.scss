@@ -54,6 +54,7 @@
       flex-direction: row;
       gap: 2px;
       padding: 2px 4px;
+      border-radius: 2px;
       box-sizing: border-box;
       background-color: #ebf6fd;
       color: #32a7e8;
@@ -70,6 +71,7 @@
   &-status-dropdown {
     @include status-styles($statuses);
     position: relative;
+    cursor: pointer;
 
     &-container {
       display: flex;
@@ -85,17 +87,33 @@
       left: 0;
       z-index: 999;
 
+      &-header {
+        align-self: flex-start;
+        color: #595959;
+      }
+
       &-item {
         display: flex !important;
         flex-direction: row !important;
         gap: 12px !important;
         align-items: center !important;
-        justify-content: flex-start !important;
+        justify-content: space-between !important;
         padding: 8px 16px !important;
         box-sizing: border-box !important;
         white-space: nowrap;
-        cursor: pointer !important;
+        cursor: move !important;
         background-color: #ffffff !important;
+
+        &.selected {
+          cursor: not-allowed;
+        }
+
+        &-block {
+          display: flex !important;
+          flex-direction: row !important;
+          gap: 8px !important;
+          align-items: center !important;
+        }
 
         &:hover {
           background-color: #ebf6fd !important;

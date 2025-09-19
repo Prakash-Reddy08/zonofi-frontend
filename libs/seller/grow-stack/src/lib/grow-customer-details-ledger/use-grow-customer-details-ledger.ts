@@ -12,7 +12,7 @@ import {
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useGrowCustomerDetailsLedger = ({
@@ -131,18 +131,22 @@ export const useGrowCustomerDetailsLedger = ({
       workspaceId: workspaceId,
       isActive: true,
       includeDivisionData: true,
+      pageNo: 1,
+      pageSize: 100,
     });
   };
 
-  const onOpenTeamMembers = () => {
+  const onOpenTeamMembers = useCallback(() => {
     fetchTeamMembersAPI({
       workspaceId: workspaceId,
       includeInactive: false,
       includePendingInvites: false,
       includeTeamCustomersMapping: true,
+      page: 1,
+      pageSize: 100,
       userType: ['TeamOwner', 'CFA', 'M'],
     });
-  };
+  }, []);
 
   const isLoadingLedger = useMemo(
     () =>
@@ -156,7 +160,7 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'name',
         label: 'Contact Name',
-        value: customerData?.name || '-',
+        value: customerData?.name || '',
         disable: false,
       },
       {
@@ -165,13 +169,13 @@ export const useGrowCustomerDetailsLedger = ({
         value:
           (customerData?.invite?.phone &&
             `+91 ${customerData?.invite?.phone?.slice(3)}`) ||
-          '-',
+          '',
         disable: true,
       },
       {
         name: 'email',
         label: 'Email ID',
-        value: customerData?.email || '-',
+        value: customerData?.email || '',
         disable: false,
       },
     ],
@@ -230,6 +234,7 @@ export const useGrowCustomerDetailsLedger = ({
         name: 'teamMember',
         label: 'Team Members',
         onBlur: onSelectTeamMember,
+        onDelete: refreshCustomerData,
         onOpen: onOpenTeamMembers,
         isUpdatingVal:
           assignMemToCustomerAPIResponse?.isLoading ||

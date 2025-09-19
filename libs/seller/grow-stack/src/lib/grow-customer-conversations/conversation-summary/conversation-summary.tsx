@@ -12,7 +12,7 @@ import { camelCase, startCase } from 'lodash';
 import { SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
-import { findTagType, StatusClassMap } from '../../helpers';
+import { findTagType, StatusClassMap, StatusDisplayMap } from '../../helpers';
 import { TagsIcon } from '../constants';
 import { useAssignTeamMember, useUpdateStatus } from '../hooks';
 import { ConversationModalState, ModalContentItemData } from '../types';
@@ -62,16 +62,14 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
 
   const statuses: ModalContentItemData[] = useMemo(
     () =>
-      statusData
-        .map(({ title, image }) => ({
-          title,
-          icon: <img src={image} alt={title} />,
-          onPress: () => {
-            onUpdateStatus({ conversationId, status: title });
-          },
-          isSelected: title === status,
-        }))
-        ?.filter((status) => !status?.isSelected),
+      statusData.map(({ title, image }) => ({
+        title,
+        icon: <img src={image} alt={title} />,
+        onPress: () => {
+          onUpdateStatus({ conversationId, status: title });
+        },
+        isSelected: title === status,
+      })),
     [status, conversationId]
   );
 
@@ -128,7 +126,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           }}
         >
           <div className={`marker ${statusClassName}`} />
-          {startCase(status)}
+          {StatusDisplayMap[findStatusCategory(startCase(status))]}
           {changeStatusDropdownOpen ? (
             <ExpandLess className={`${statusClassName}`} />
           ) : (
@@ -137,19 +135,31 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           {changeStatusDropdownOpen && (
             <React.Fragment>
               <div className="conversation-summary-status-dropdown-container">
+                <span className="conversation-summary-status-dropdown-container-header primary-font-regular seller-font-size-regular">
+                  Change Status
+                </span>
                 {statuses?.map((status) => {
                   const statusClassName =
                     StatusClassMap[findStatusCategory(status?.title)];
                   return (
                     <div
                       key={status?.id}
-                      className={`status-details ${statusClassName} conversation-summary-status-dropdown-container-item primary-font-regular seller-font-size-medium`}
+                      className={`conversation-summary-status-dropdown-container-item ${
+                        status?.isSelected ? 'selected' : ''
+                      }`}
                       onClick={() => {
-                        status?.onPress();
+                        !status?.isSelected && status?.onPress();
                       }}
                     >
-                      <div className={`marker ${statusClassName}`} />
-                      {startCase(status?.title)}
+                      <div
+                        className={`status-details ${statusClassName} conversation-summary-status-dropdown-container-item-block primary-font-regular seller-font-size-medium`}
+                      >
+                        <div className={`marker ${statusClassName}`} />
+                        {StatusDisplayMap[findStatusCategory(status?.title)]}
+                      </div>
+                      {status?.isSelected && (
+                        <SHARED_SVGS.CheckComp width={20} height={20} />
+                      )}
                     </div>
                   );
                 })}

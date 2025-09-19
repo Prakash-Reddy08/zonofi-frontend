@@ -22,9 +22,9 @@ export interface ConversationSliceState {
 export const initialConversationDataState: ConversationSliceState = {
   conversationStatusMap: {
     [ConversationStatusGroup.OPEN]: [],
+    [ConversationStatusAssigned.ASSIGNED]: [],
     [ConversationStatusGroup.INPROGRESS]: [],
     [ConversationStatusGroup.CLOSED]: [],
-    [ConversationStatusAssigned.ASSIGNED]: [],
   },
   currentConversation: null,
   channel: {} as ChannelDetails,

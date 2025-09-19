@@ -28,7 +28,7 @@ export const StatusClassMap: Record<string, string> = {
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
-  { id: 'assigned', value: 'Assigned To Me', selected: false },
+  { id: 'assigned', value: 'Assigned', selected: false },
   { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
   {
     id: ConversationStatusGroup.INPROGRESS,
