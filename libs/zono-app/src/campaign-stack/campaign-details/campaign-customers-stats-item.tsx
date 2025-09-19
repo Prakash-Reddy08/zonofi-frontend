@@ -33,7 +33,6 @@ export const CampaignCustomersStatsItem: React.FC<
         style={[
           globalStyles.flexRowAlCenter,
           globalStyles.gap8,
-          globalStyles.mB16,
           { width: ACTUAL_WIDTH * 0.5 },
         ]}
       >
@@ -94,6 +93,7 @@ export const CampaignCustomersStatsItem: React.FC<
         scrollEventThrottle={16}
         onScroll={(e) => onRowScroll(e.nativeEvent.contentOffset.x)}
         bounces={false}
+        contentContainerStyle={[globalStyles.pV16]}
       >
         <View
           style={[
