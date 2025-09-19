@@ -46,7 +46,7 @@ export const CampaignCustomersStatsItem: React.FC<
         />
 
         {/* Text container */}
-        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.45 }]}>
+        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.4 }]}>
           <Text
             style={[
               globalStyles.ttHovesRegular14,

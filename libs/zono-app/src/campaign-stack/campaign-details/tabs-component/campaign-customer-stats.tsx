@@ -194,24 +194,27 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
       const rowContentWidth = ACTUAL_WIDTH * 0.14 * statsHeader.length + 2 * 26;
       const visibleWidth = ACTUAL_WIDTH * 0.5;
 
-      // Calculate max scrollable distance
-      const headerMaxX = headerContentWidth - (ACTUAL_WIDTH - visibleWidth);
-      const rowMaxX = rowContentWidth - (ACTUAL_WIDTH - visibleWidth);
-
-      let mappedX = x;
-      if (source !== 'header' && rowMaxX > 0) {
-        mappedX = (x / rowMaxX) * headerMaxX;
-      }
+      const headerMaxX = Math.max(
+        0,
+        headerContentWidth - (ACTUAL_WIDTH - visibleWidth)
+      );
+      const rowMaxX = Math.max(
+        0,
+        rowContentWidth - (ACTUAL_WIDTH - visibleWidth)
+      );
 
       if (source === 'header') {
-        // sync all rows
-        rowScrollRefs.current.forEach((ref, key) => {
-          ref?.scrollTo({ x, animated: false });
+        const ratio = headerMaxX > 0 ? x / headerMaxX : 0;
+        const mappedX = ratio * rowMaxX;
+
+        rowScrollRefs.current.forEach((ref) => {
+          ref?.scrollTo({ x: mappedX, animated: false });
         });
       } else {
-        // sync header
+        const ratio = rowMaxX > 0 ? x / rowMaxX : 0;
+        const mappedX = ratio * headerMaxX;
+
         headerScrollRef.current?.scrollTo({ x: mappedX, animated: false });
-        // sync other rows
         rowScrollRefs.current.forEach((ref, key) => {
           if (key !== source) {
             ref?.scrollTo({ x, animated: false });
