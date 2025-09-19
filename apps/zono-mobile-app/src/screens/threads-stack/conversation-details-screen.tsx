@@ -1,5 +1,12 @@
-import React, { useEffect, useRef } from 'react';
-import { BackHandler, Linking, ScrollView, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  BackHandler,
+  Keyboard,
+  Linking,
+  Platform,
+  ScrollView,
+  View,
+} from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
@@ -31,6 +38,7 @@ export const ConversationDetailsScreen: React.FC<
   const { conversationId = '', isNotification = false } = route?.params;
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const {
     currentConversation,
@@ -55,6 +63,20 @@ export const ConversationDetailsScreen: React.FC<
     );
 
     return () => backHandler.remove();
+  }, []);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
   }, []);
 
   const handleGoBack = () => {
@@ -126,20 +148,45 @@ export const ConversationDetailsScreen: React.FC<
             />
           </View>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.pB80]}
+        >
           <ConversationMessageList
             messages={messagesState}
             loading={listLoading}
           />
         </ScrollView>
       </View>
-      <MessageInputBar
-        value={messageInput}
-        onChangeText={(item) => setMessageInput(item)}
-        onSend={onSendMessagePress}
-        sendLoader={sendLoader}
-        sendDisable={sendLoader || isEmpty(messageInput)}
-      />
+      {Platform.OS === 'android' && Platform.Version > 34 ? (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            {
+              bottom: keyboardHeight,
+              backgroundColor: colors['lightTheme'].white,
+            },
+          ]}
+        >
+          <MessageInputBar
+            value={messageInput}
+            onChangeText={(item) => setMessageInput(item)}
+            onSend={onSendMessagePress}
+            sendLoader={sendLoader}
+            sendDisable={sendLoader || isEmpty(messageInput)}
+          />
+        </View>
+      ) : (
+        <MessageInputBar
+          value={messageInput}
+          onChangeText={(item) => setMessageInput(item)}
+          onSend={onSendMessagePress}
+          sendLoader={sendLoader}
+          sendDisable={sendLoader || isEmpty(messageInput)}
+        />
+      )}
 
       <AssignTeamMembersModal
         ref={assignMembersModalRef}
