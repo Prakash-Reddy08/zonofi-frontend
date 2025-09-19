@@ -1,6 +1,11 @@
 import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ColDef, ICellRendererParams, ModuleRegistry } from 'ag-grid-community';
+import {
+  ColDef,
+  GridReadyEvent,
+  ICellRendererParams,
+  ModuleRegistry,
+} from 'ag-grid-community';
 import { AllCommunityModule } from 'ag-grid-community';
 import { elementSignature } from '@zonofi/common';
 
@@ -99,37 +104,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     return <>{config?.enableGroup ? '' : params?.value ?? ''}</>;
   };
 
-  const columnDefs: ColDef[] = useMemo(() => {
-    return Object.entries(columnConfig)
-      .filter(([_, config]) => config.isVisible !== false)
-      .map(([key, config]) => {
-        const isGroupColumn = groupRows && columnType === key;
-
-        const colDef: ColDef = {
-          headerName: config.name,
-          field: key,
-          flex: 1,
-          cellStyle: {
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: config.alignment ?? 'flex-start',
-            color: config.color ?? 'inherit',
-          },
-          headerClass: 'ag-custom-header',
-          sortable: true,
-          resizable: true,
-          filter: true,
-          pinned: isGroupColumn ? 'left' : undefined,
-          cellRenderer: isGroupColumn
-            ? (params: ICellRendererParams<any, any, any>) =>
-                customGroupRenderer(params, config)
-            : (params: ICellRendererParams<any, any, any>) =>
-                cellRenderer(params, config),
-        };
-        return colDef;
-      });
-  }, [columnConfig, groupRows, columnType, extendedIds]);
-
   const rowData = useMemo(() => {
     if (groupRows && columnType) {
       const goupByAllProperties = data?.map((obj) => obj?.[columnType]);
@@ -176,6 +150,38 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
       );
     }
   }, [data, columnType, extendedIds]);
+
+  const columnDefs: ColDef[] = useMemo(() => {
+    return Object.entries(columnConfig)
+      .filter(([_, config]) => config.isVisible !== false)
+      .map(([key, config]) => {
+        const isGroupColumn = groupRows && columnType === key;
+
+        const colDef: ColDef = {
+          headerName: config.name,
+          field: key,
+          flex: 1,
+          cellStyle: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: config.alignment ?? 'flex-start',
+            color: config.color ?? 'inherit',
+          },
+          headerClass: 'ag-custom-header',
+          sortable: true,
+          resizable: true,
+          filter: true,
+          pinned: isGroupColumn ? 'left' : undefined,
+          suppressMovable: isGroupColumn ? true : undefined,
+          cellRenderer: isGroupColumn
+            ? (params: ICellRendererParams<any, any, any>) =>
+                customGroupRenderer(params, config)
+            : (params: ICellRendererParams<any, any, any>) =>
+                cellRenderer(params, config),
+        };
+        return colDef;
+      });
+  }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
 
   useEffect(() => {
     const resize = () => gridRef.current?.api?.sizeColumnsToFit();

@@ -341,8 +341,8 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                           padding: '0px',
                           color: `${
                             appliedFilters?.groupById === item?.id
-                              ? '#758195'
-                              : '#32A7E8'
+                              ? '#32A7E8'
+                              : '#758195'
                           }`,
                         }}
                       />
