@@ -95,6 +95,7 @@ export const useMobileWhatsappSimulator = () => {
     if (workspaceId) {
       params.set('sellerWorkspaceId', workspaceId);
     }
+    updateReduxStateForMessage();
     const queryParams = params.toString() ? `?${params.toString()}` : '';
     const baseUrl = localhostPort
       ? `http://localhost:${localhostPort}`
