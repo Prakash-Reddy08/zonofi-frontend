@@ -429,7 +429,6 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   onClick={() => {
                     onAddGroup();
                     setIsActionsOpen(false);
-                    toast('Hello', { position: 'top-center' });
                   }}
                 >
                   <img src={SHARED_SVGS.AddCircleIcon} alt="" />

@@ -4,6 +4,7 @@ import {
   ConversationListResponse,
   ConversationMessagesRequest,
   ConversationMessagesResponse,
+  ConversationStatusAssigned,
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
@@ -54,6 +55,19 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
+    removeAssignee: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationAssigneeRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { teamMemberId },
+        };
+      },
+    }),
     getConversationStatuses: build.query<
       ConversationStatusResponse,
       { sellerWorkspaceId: string }
@@ -69,13 +83,24 @@ export const conversationApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const statusMap: Record<ConversationStatusGroup, string[]> = {
+            const statusMap: Record<
+              ConversationStatusGroup | ConversationStatusAssigned,
+              string[]
+            > = {
               [ConversationStatusGroup.OPEN]: [],
               [ConversationStatusGroup.INPROGRESS]: [],
               [ConversationStatusGroup.CLOSED]: [],
+              [ConversationStatusAssigned.ASSIGNED]: [],
             };
             data.statuses.forEach(({ category, status }) => {
-              statusMap[category].push(status);
+              if (
+                category === ConversationStatusGroup.INPROGRESS &&
+                status === ConversationStatusAssigned.ASSIGNED
+              ) {
+                statusMap[ConversationStatusAssigned.ASSIGNED].push(status);
+              } else {
+                statusMap[category].push(status);
+              }
             });
             dispatch(loadConversationStatusMap(statusMap));
           })
@@ -129,6 +154,7 @@ export const conversationApi = Api.injectEndpoints({
 export const {
   useLazyGetConversationsQuery,
   useUpdateAssigneeMutation,
+  useRemoveAssigneeMutation,
   useUpdateStatusMutation,
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,

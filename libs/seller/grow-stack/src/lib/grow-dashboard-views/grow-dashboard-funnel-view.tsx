@@ -1,10 +1,7 @@
 import React from 'react';
-import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
-import {
-  FunnelTypeEnum,
-  useGrowDashboardView,
-} from '../hooks/use-grow-dashboard-view';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
+import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
+import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
 import {
   LoadingSpinner,
   SHARED_PNGS,
@@ -12,27 +9,24 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
-import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,
 } from '@zonofi/commerce-groups-stack';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
-import './grow-dashboard-views.scss';
 import { GrowFilters } from '../grow-filters/grow-filters';
 import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-interface GrowDashboardSalesViewProps {
+interface GrowDashboardFunnelViewProps {
   id: string;
-  currentTab?: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
 }
-export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
-  id,
-  currentTab,
-  funnelsData,
-}) => {
+
+export const GrowDashboardFunnelView: React.FC<
+  GrowDashboardFunnelViewProps
+> = ({ id, funnelsData }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -53,7 +47,6 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
-    funnelType: FunnelTypeEnum.SALES,
     funnelsData,
   });
   const {
@@ -71,15 +64,18 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     setWarningModal,
     warningModal,
     addGroupDrawerData,
-    onCreateNewGroup,
     setAddGroupDrawerData,
+    onCreateNewGroup,
+    currentFunnelData,
   } = useGrowDashboardDrawers({
     funnelId: id,
-    funnelType: FunnelTypeEnum.SALES,
-    funnelsData,
     fetchGroups,
+    funnelsData,
     addNewGroupAPIResponse,
   });
+
+  console.log('funnelId : ', id);
+
   if (getGroupAPIResponse?.isFetching) {
     return (
       <div
@@ -92,8 +88,6 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
       </div>
     );
   }
-
-  console.log('sales view : ', currentTab);
 
   return (
     <>
@@ -114,7 +108,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
         onEditWorkflow={() => {
           setWorkFlowDrawerData({
             open: true,
-            id,
+            id: '',
           });
         }}
         appliedFilters={appliedFilters}
@@ -128,14 +122,14 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
               ref={provided.innerRef}
               className="grow-dashboard-categories-container"
             >
-              {items.map((data, index) => (
+              {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.id}
+                  key={`${data.id}-container`}
                   id={data.id}
                   categoryName={data?.name}
                   index={index}
-                  onLoadMore={loadMoreGroupMembers}
                   emoji={data?.icon}
+                  onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
                   isAutomatedGroup={data?.group_type === 'automatic'}
                 >
@@ -150,6 +144,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                         ? data?.customer_group_rules?.map((rules, index) => (
                             <>
                               <GetString
+                                key={`${rules?.id}-info`}
                                 text={`Customers with ${
                                   metricOptions?.metricNames?.find(
                                     (x) => x?.value === rules?.metricId
@@ -172,6 +167,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
+                                  key={`${rules?.id}-groupOperator`}
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
                                   className="seller-font-size-medium"
@@ -187,7 +183,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                       {(groupMembersData[data.id] || [])?.map(
                         (customerData, index) => (
                           <GrowDashboardCustomerCard
-                            key={customerData.id}
+                            key={`${customerData.id}-card`}
                             data={customerData}
                             index={index}
                             groupsData={
@@ -210,6 +206,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                           <div
                             className="grow-dashboard-load-more-btn seller-font-size-semibold primary-font-semibold"
                             onClick={() => loadMoreGroupMembers(data.id)}
+                            key={`${data?.id}-pagination`}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
@@ -227,7 +224,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
               ))}
               {provided.placeholder}
               <div
-                className="grow-dashboard-categories-container-add-group"
+                className="grow-dashboard-categories-container-add-group primary-font-semibold seller-font-size-medium"
                 onClick={() => {
                   setAddGroupDrawerData({
                     open: true,
@@ -275,7 +272,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
           heading={warningModal?.heading}
           content={warningModal?.description}
           primaryButton={{
-            text: 'Delete',
+            text: 'Remove',
             onPress: () => {
               warningModal?.onClick && warningModal?.onClick();
               setWarningModal({ ...warningModal, open: false });
@@ -291,13 +288,10 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
       {addGroupDrawerData?.open && (
         <AddGroupDrawer
           onCloseDrawer={() => {
-            setAddGroupDrawerData({
-              open: false,
-              id: '',
-            });
+            setAddGroupDrawerData({ open: false, id: '' });
           }}
-          funnelName={currentTab}
           funnelId={id}
+          funnelName={currentFunnelData?.name || ''}
           onCreateGroup={onCreateNewGroup}
           onAddGroup={onAddGroup}
           addNewGroupAPIResponse={addNewGroupAPIResponse}

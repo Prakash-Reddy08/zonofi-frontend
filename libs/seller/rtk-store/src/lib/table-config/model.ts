@@ -444,12 +444,12 @@ export type CfaOrdersColumnKey =
 
 export type PrincipalSchemesColumnKey =
   | 'schemeName'
-  | 'schemeCode'
   | 'status'
   // | 'skuCode'
   | 'schemeTitle'
   // | 'schemeType'
   | 'pts'
+  | 'ptr'
   | 'minQty'
   | 'freeQty'
   | 'discount'
@@ -468,7 +468,6 @@ export type CFASchemesColumnKey =
 
 export type CustomerSchemesColumnKey =
   | 'schemeName'
-  | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
   | 'schemeTitle'

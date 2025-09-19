@@ -285,7 +285,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customers=${item?.customerId}`
                 );
             }}
             title={item?.totalOrders ?? '0'}
@@ -495,12 +495,12 @@ export const ReportList: React.FC<ReportListProps> = ({
               ) {
                 index - 1 !== reportsData.length &&
                   navigate(
-                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customers=${item?.customerId}`
                   );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
-                    value: { customer: [item?.customerId] },
+                    value: { customers: [item?.customerId] },
                   })
                 );
               } else if (
@@ -560,12 +560,12 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customers=${item?.customerId}`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
-                  value: { customer: [item?.customerId] },
+                  value: { customers: [item?.customerId] },
                 })
               );
             }}
@@ -587,13 +587,13 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customers=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
                   value: {
-                    customer: [item?.customerId],
+                    customers: [item?.customerId],
                     invoiceStatus: ['P', 'PP'],
                   },
                 })

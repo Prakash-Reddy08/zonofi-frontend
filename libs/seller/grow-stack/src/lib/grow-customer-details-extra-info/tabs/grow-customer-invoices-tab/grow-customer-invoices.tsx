@@ -28,7 +28,6 @@ export const GrowCustomerInvoices: React.FC = () => {
     fetchInvoicesAPIResponse,
     columnConfig,
     fetchInvoiceAPIFn,
-    loggedInUserType,
     dateSelectionRange,
     setDateSelectionRange,
     setOpenCalender,
@@ -116,15 +115,12 @@ export const GrowCustomerInvoices: React.FC = () => {
             setPageSize: setPageSize,
           }}
           filter={{
-            listInputItemOptions:
-              loggedInUserType === 'distributor'
-                ? [ListInputItemOptions.invoiceStatus]
-                : [ListInputItemOptions.invoiceStatus],
+            listInputItemOptions: [ListInputItemOptions.invoiceStatus],
             stringInputItemOptions: [],
           }}
           search={{
             handleKeyEnter: () => fetchInvoiceAPIFn(true),
-            renderSearchCard: () => null,
+            renderSearchCard: undefined,
             searchData: fetchInvoicesAPIResponse?.data?.invoices ?? [],
             showSearchCard: false,
             isLoading: fetchInvoicesAPIResponse?.isLoading,

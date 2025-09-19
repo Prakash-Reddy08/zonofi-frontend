@@ -101,6 +101,12 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 onChange={(e) => {
                   const inputVal = e.target.value;
 
+                  e.target.style.width = 'auto';
+                  e.target.style.width = `${Math.max(
+                    160,
+                    e.target.scrollWidth
+                  )}px`;
+
                   // always update UI value
                   setInputValues((prev) => ({
                     ...prev,

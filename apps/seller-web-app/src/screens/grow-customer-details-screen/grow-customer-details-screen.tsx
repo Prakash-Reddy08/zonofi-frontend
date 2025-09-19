@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './grow-customer-details-screen.scss';
 import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
 import { useSearchParams } from 'react-router-dom';
@@ -7,20 +7,14 @@ import {
   GrowCustomerDetailsConversationsList,
   GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
-  EmptyConversation,
   useGetConversationList,
-  MoveLifecycleModal,
 } from '@zonofi/grow-stack';
 import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
-import {
-  AssignRouterCustomer,
-  CustomerData,
-  CustomerSearchResponse,
-} from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
+
   const {
     conversationsData,
     closedConversationsData,
@@ -31,6 +25,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     chips,
     loadMoreDataClosed,
     hasMoreDataClosed,
+    updateConversations,
   } = useGetConversationList({});
 
   const {
@@ -105,6 +100,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
             <GrowCustomerDetailsConversation
               conversationId={conversationId}
               onBackClick={onConversationBackClick}
+              updateConversations={updateConversations}
             />
           ) : (
             <>
