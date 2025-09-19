@@ -9,3 +9,4 @@ export * from './sales-team-checkin-report-screen/sales-team-checkin-report-scre
 export * from './payment-report-screen/payment-report-screen';
 export * from './dynamic-segments-report-screen/dynamic-segments-report-screen';
 export * from './dynamic-segments-report-details/dynamic-segments-report-details';
+export * from './sales-leaderBoard-checkin-report-sceen/sales-leaderBoard-checkin-report-screen';
