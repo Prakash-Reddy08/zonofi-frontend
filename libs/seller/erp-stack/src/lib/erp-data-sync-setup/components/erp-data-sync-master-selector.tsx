@@ -45,7 +45,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
       <div
         className={`erp-data-sync-type-box erp-data-sync-type-box-upload`}
         onClick={(e) => {
-          setShowMasterList(!showMasterList);
+          // setShowMasterList(!showMasterList);
           handleOpenMenu(e);
         }}
       >
@@ -61,7 +61,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
           />
         )}
       </div>
-      {showMasterList && masters && (
+      {/* {showMasterList && masters && (
         <div
           className="erp-data-sync-master-list"
           style={theme.fontConfig.regular}
@@ -76,16 +76,28 @@ export const ERPDataSyncMasterSelector: React.FC<{
               );
             })}
         </div>
-      )}
+      )} */}
       {/* Main Menu */}
-      {/* <Menu
+      <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleCloseMenu}
         sx={{
-          width: '450px',
+          width: 500,
+          height: 430,
         }}
       >
+        <Typography
+          className="seller-font-size-small primary-font-semibold"
+          color="text.secondary"
+          sx={{
+            whiteSpace: 'normal',
+            wordBreak: 'break-word',
+            paddingInline: 1,
+          }}
+        >
+          MASTERS
+        </Typography>
         {masters.map((item) =>
           item.children ? (
             <MenuItem
@@ -148,10 +160,10 @@ export const ERPDataSyncMasterSelector: React.FC<{
             </MenuItem>
           )
         )}
-      </Menu> */}
+      </Menu>
 
       {/* Submenu (Cart Upload Options) */}
-      {/* <Menu
+      <Menu
         anchorEl={submenuAnchorEl}
         open={Boolean(submenuAnchorEl)}
         onClose={handleCloseSubmenu}
@@ -188,7 +200,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
               </Box>
             </MenuItem>
           ))}
-      </Menu> */}
+      </Menu>
     </div>
   );
 };

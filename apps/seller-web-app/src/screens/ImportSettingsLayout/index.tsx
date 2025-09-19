@@ -33,7 +33,7 @@ export const ImportSettingsLayout: React.FC = () => {
   const tab = location?.state;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(2);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
   const [integrations, setIntegrations] = useState<AvailableApps[]>(

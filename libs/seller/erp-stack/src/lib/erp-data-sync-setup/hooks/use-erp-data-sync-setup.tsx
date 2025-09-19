@@ -78,17 +78,17 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
   const masters = [
     {
       id: 'customer',
-      title: 'Customer Master',
-      icon: Z_SVGS.OrdersIcon,
+      title: 'Customer',
+      icon: Z_SVGS.CustomerIcon,
     },
     {
       id: 'product',
-      title: 'Product Master',
-      icon: Z_SVGS.OrdersIcon,
+      title: 'Product',
+      icon: Z_SVGS.ProductIcon,
     },
     {
       id: 'invoice',
-      title: 'Invoice Master',
+      title: 'Invoice',
       icon: Z_SVGS.InvoiceIcon,
     },
     {
@@ -99,27 +99,27 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
     {
       id: 'pricelist',
       title: 'Price List',
-      icon: Z_SVGS.OrdersIcon,
+      icon: Z_SVGS.PriceListIcon,
     },
     {
       id: 'cart',
       title: 'Cart Upload',
       description:
         'Upload SKU, Customer, and Quantity. Prices will be picked from catalogue and totals will be auto-calculated.',
-      icon: Z_SVGS.OrdersIcon,
+      icon: Z_SVGS.CartIcon,
       children: [
         {
-          id: 'cart-regular',
+          id: 'cart',
           title: 'Regular File',
           description: 'Simple rows with SKUs, Customer, and Quantity.',
-          image: '/regular-file.png', // placeholder, replace with your image
+          image: Z_SVGS.ExcelFile,
         },
         {
-          id: 'cart-pivot',
+          id: 'cart',
           title: 'Pivot File',
           description:
             'Customers in rows, SKUs in columns, quantities in the grid.',
-          image: '/pivot-file.png', // placeholder, replace with your image
+          image: Z_SVGS.PivotFile,
         },
       ],
     },
@@ -130,12 +130,12 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
         'Upload full order file with SKU, customer, price, tax, and quantity, etc. System uses values from the import directly.',
       icon: Z_SVGS.OrdersIcon,
     },
-    { id: 'cfa', title: 'CFA', icon: Z_SVGS.OrdersIcon },
-    { id: 'division', title: 'Divisions', icon: Z_SVGS.OrdersIcon },
+    { id: 'cfa', title: 'CFA', icon: Z_SVGS.CFAIcon },
+    { id: 'division', title: 'Divisions', icon: Z_SVGS.DivisionIcon },
     {
       id: 'customer beat plan',
       title: 'Customer Beat Plan',
-      icon: Z_SVGS.OrdersIcon,
+      icon: Z_SVGS.CustomerBeatPlanIcon,
     },
     {
       id: 'route beat plan',
