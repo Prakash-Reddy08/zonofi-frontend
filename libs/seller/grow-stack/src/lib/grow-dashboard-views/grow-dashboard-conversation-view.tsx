@@ -86,33 +86,41 @@ export const GrowDashboardConversationView: React.FC<
           )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
           const statusClassName = StatusClassMap[findStatusCategory];
           return {
-            companyName: (
-              <ZoCustomerDetails
-                customer={{
-                  id: item?.customerId,
-                  companyName: item?.customerName,
-                  customerName: '',
-                  mobileNumber: '',
-                  address: '',
-                  invitationNotSent: false,
-                  invitationSent: false,
-                  newEntry: false,
-                  isLocked: false,
-                }}
-                index={index}
-                onClick={() => {}}
-              />
-            ),
+            companyName: {
+              groupKey: item?.customerId,
+              groupLabel: (count: number) => ``,
+              value: (
+                <ZoCustomerDetails
+                  customer={{
+                    id: item?.customerId,
+                    companyName: item?.customerName ?? '-',
+                    customerName: '',
+                    mobileNumber: '',
+                    address: '',
+                    invitationNotSent: false,
+                    invitationSent: false,
+                    newEntry: false,
+                    isLocked: false,
+                  }}
+                  index={index}
+                  onClick={() => {}}
+                />
+              ),
+            },
             date: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm A'),
             conversation: item?.lastMessage,
-            status: (
-              <div
-                className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
-              >
-                <div className={`marker ${statusClassName}`} />
-                {startCase(item?.status)}
-              </div>
-            ),
+            status: {
+              groupKey: item?.status,
+              groupLabel: (count: number) => `${count} Customers`,
+              value: (
+                <div
+                  className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
+                >
+                  <div className={`marker ${statusClassName}`} />
+                  {startCase(item?.status)}
+                </div>
+              ),
+            },
             tags: (
               <div className="grow-dashboard-customer-conversation-right-bottom">
                 {item?.metadata?.tags.map((x, idx) => {
@@ -128,11 +136,19 @@ export const GrowDashboardConversationView: React.FC<
                 })}
               </div>
             ),
-            assignedTo:
-              item?.metadata?.assignedTo?.length > 0
-                ? item?.metadata?.assignedTo?.[0]?.teamMemberName
-                : '-',
-            groups: <div />,
+            assignedTo: {
+              groupKey: item?.metadata?.assignedTo ?? '',
+              groupLabel: (count: number) => `${count} Customers`,
+              value:
+                item?.metadata?.assignedTo?.length > 0
+                  ? item?.metadata?.assignedTo?.[0]?.teamMemberName
+                  : '-',
+            },
+            groups: {
+              groupLabel: (count: number) => `${count} Customers`,
+              groupKey: '',
+              value: <div />,
+            },
           };
         })
       : [];
@@ -165,8 +181,7 @@ export const GrowDashboardConversationView: React.FC<
         <AgGridTable
           columnConfig={conversationsConfig}
           data={getColumnData()}
-          groupRows={true}
-          columnType={'companyName'}
+          groupRows={false}
         />
         {isLoading ? (
           <ZoSpinner size="small" />
