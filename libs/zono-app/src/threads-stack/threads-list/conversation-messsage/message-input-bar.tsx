@@ -186,6 +186,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
           setSelectedType(item);
           setShowMessageTypeModal(false);
         }}
+        onClosePress={() => setShowMessageTypeModal(false)}
       />
     </>
   );
