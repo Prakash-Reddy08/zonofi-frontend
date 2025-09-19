@@ -757,6 +757,8 @@ import { ReactComponent as Search } from './svgs/search.svg';
 import SynchronizeBlue from './svgs/synchronize-blue.svg';
 import MappingArrow from './svgs/mapping-arrow.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
+import GridViewBlack from './svgs/grid-view-black.svg';
+import GridViewWhite from './svgs/grid-view-white.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
@@ -790,6 +792,7 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import ArrowRightBlack from './svgs/arrow-right-black.svg';
 import WhatsappIcon from './svgs/whatsapp.svg';
 import ErrorInfoIcon from './svgs/error-info.svg';
 import MessageInputRight from './svgs/message-input-right-icon.svg';
@@ -1153,6 +1156,8 @@ export const SHARED_SVGS = {
   CampaginSuccessSvg,
   superAdminUpdateIcon,
   superAdminRewindIcon,
+  GridViewBlack,
+  GridViewWhite,
   Sms,
   ThreadIcon,
   closeBlackIcon,
@@ -1603,6 +1608,7 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  ArrowRightBlack,
   WhatsappIcon,
   ErrorInfoIcon,
   MessageInputRight,

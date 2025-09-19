@@ -1,11 +1,11 @@
-@use './conversation-utils' as *;
+@use '../conversation-utils' as *;
 
 .grow-dashboard-customer-conversation {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   padding: 10px 16px;
   box-sizing: border-box;
   background-color: #fff;
@@ -72,7 +72,7 @@
   }
 }
 .assignee-details {
-  gap: 4px;
+  gap: 2px;
   display: flex;
   align-items: center;
   color: #249f6c;

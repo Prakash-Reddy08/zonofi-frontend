@@ -1,4 +1,7 @@
-import { ConversationStatusGroup } from '@zonofi/seller-rtk-store';
+import {
+  ConversationStatusAssigned,
+  ConversationStatusGroup,
+} from '@zonofi/seller-rtk-store';
 import {
   TAGS_MAP,
   TagsKey,
@@ -15,6 +18,7 @@ export const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
   [ConversationStatusGroup.INPROGRESS]: 'in-progress',
   [ConversationStatusGroup.CLOSED]: 'closed',
+  [ConversationStatusAssigned.ASSIGNED]: 'assigned',
 };
 export const timeAgo = (date: Date | string | number): string => {
   const now = new Date().getTime();

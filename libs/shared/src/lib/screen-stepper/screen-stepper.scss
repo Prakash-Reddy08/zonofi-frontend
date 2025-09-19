@@ -1,7 +1,7 @@
 .screen-stepper {
   display: flex;
   justify-content: center;
-  gap: 15px;
+  gap: 12px;
   align-items: center;
   min-width: 72%;
 }
@@ -32,7 +32,6 @@
 }
 
 .screen-stepper-step-text {
-  font-size: 0.875rem;
   white-space: nowrap;
 }
 

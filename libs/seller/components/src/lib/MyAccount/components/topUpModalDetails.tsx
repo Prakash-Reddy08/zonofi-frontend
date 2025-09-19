@@ -357,6 +357,18 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 />
               )}
             </div>
+            <div
+              className="primary-font-regular"
+              style={{ textAlign: 'center', margin: 'auto' }}
+            >
+              <a
+                target="_blank"
+                href="//www.zotok.ai/termsandconditions"
+                style={{ color: '#32a7e8', textDecoration: 'none' }}
+              >
+                Terms and Conditions
+              </a>
+            </div>
           </div>
         </div>
       </div>

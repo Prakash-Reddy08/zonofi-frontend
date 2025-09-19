@@ -64,37 +64,18 @@
         background-color: #ffffff;
         width: 100%;
         flex-shrink: 0;
-        
-        &-info {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-          align-items: flex-start;
-        }
 
-        &.empty {
-          color: #8c8c8c;
-        }
-      }
-
-      &-watcher {
-        display: flex;
-        flex-direction: row;
-        gap: 8px;
-        align-items: center;
-        padding: 8px 12px;
-        box-sizing: border-box;
-        border-radius: 6px;
-        border-bottom: 1px solid #f0f0f0;
-        background-color: #ffffff;
-        width: 100%;
-        flex-shrink: 0;
-        
         &-info {
           display: flex;
-          flex-direction: column;
-          gap: 2px;
-          align-items: flex-start;
+          flex-direction: row;
+          gap: 12px;
+          align-items: center;
+          justify-content: space-between;
+          flex: 1;
+
+          &-delete {
+            cursor: pointer;
+          }
         }
 
         &.empty {

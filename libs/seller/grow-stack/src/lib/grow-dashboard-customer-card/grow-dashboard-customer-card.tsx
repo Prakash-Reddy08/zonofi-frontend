@@ -14,6 +14,7 @@ import {
   GroupCustomerMetadata,
   RemainingFunnelGroups,
 } from '../hooks/use-grow-dashboard-view';
+import { camelCase, startCase } from 'lodash';
 
 interface GrowDashboardCustomerCardProps {
   data: FunnelCustomerGroupMembers;
@@ -67,6 +68,8 @@ export const GrowDashboardCustomerCard: React.FC<
     );
   };
 
+  console.log('data?.conversations?.data?.length', data?.conversations?.data);
+
   return (
     <Draggable
       draggableId={draggableId}
@@ -110,10 +113,10 @@ export const GrowDashboardCustomerCard: React.FC<
                 >
                   <ZoAvatar
                     title={data?.name || ''}
-                    variant={AvatarSizeVariants.LARGE}
+                    variant={AvatarSizeVariants.MEDIUM}
                   />
-                  <div className="grow-dashboard-customer-card-top-channel-details-left-name primary-font-semibold">
-                    {data?.name || ''}
+                  <div className="font-14-bold-tertiary grow-dashboard-customer-card-top-channel-details-left-name seller-font-size-regular">
+                    {startCase(camelCase(data?.name)) || ''}
                   </div>
                 </div>
                 {!isAutomatedGroup && (
@@ -137,11 +140,23 @@ export const GrowDashboardCustomerCard: React.FC<
               </div>
             </div>
             <div
-              className="grow-dashboard-customer-card-bottom"
+              className={`grow-dashboard-customer-card-bottom ${
+                data?.conversations?.data?.length === 0 ||
+                data?.conversations?.data === undefined
+                  ? 'no-data'
+                  : ''
+              }`}
               onClick={goToDetails}
             >
               {data?.conversations?.data?.map(
                 (conversation, conversationIndex) => {
+                  const isLast =
+                    conversationIndex === data?.conversations?.data?.length - 1;
+                  const metadata =
+                    groupCustomerMetadata?.[groupId || '']?.[data.customerId];
+                  const showDivider =
+                    !isLast ||
+                    (metadata?.hasMore && metadata?.nextCursor?.lastMessageAt);
                   return (
                     <>
                       <GrowDashboardCustomerConversation
@@ -160,8 +175,7 @@ export const GrowDashboardCustomerCard: React.FC<
                         assignedTo={conversation?.metadata?.assignedTo || []}
                         lastMessagedAt={conversation?.lastMessageAt || ''}
                       />
-                      {conversationIndex !==
-                        data?.conversations?.data?.length - 1 && (
+                      {showDivider && (
                         <div className="grow-dashboard-customer-card-bottom-divider" />
                       )}
                     </>
@@ -187,7 +201,7 @@ export const GrowDashboardCustomerCard: React.FC<
                     });
                   }}
                 >
-                  <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
+                  <img src={SHARED_SVGS.ArrowDownBlue} width={20} alt="" />
                   Show More
                 </div>
               ) : groupCustomerMetadata?.[groupId || ''][data.customerId]

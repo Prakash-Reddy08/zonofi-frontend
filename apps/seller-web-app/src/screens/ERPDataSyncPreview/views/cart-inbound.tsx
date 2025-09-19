@@ -14,12 +14,12 @@ import {
 } from '@zonofi/shared';
 import './views.scss';
 import Footer from './footer';
-import { useErpOrderView } from '../hooks/use-erp-order-view';
 import {
   BulkImportStatus,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import { useErpCartInboundView } from '../hooks/use-erp-cart-inbound-view';
 
 interface OrdersProps {
   onContinue: () => any;
@@ -27,7 +27,7 @@ interface OrdersProps {
   isLastPage: boolean;
 }
 
-export const Orders: React.FC<OrdersProps> = ({
+export const CartInbound: React.FC<OrdersProps> = ({
   uploadBatchId,
   onContinue,
   isLastPage,
@@ -55,7 +55,8 @@ export const Orders: React.FC<OrdersProps> = ({
     secondButtonText,
     progressBar,
     onClickFirstButton,
-  } = useErpOrderView(onContinue, uploadBatchId, isLastPage);
+  } = useErpCartInboundView(onContinue, uploadBatchId, isLastPage);
+
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
     if (
@@ -68,12 +69,13 @@ export const Orders: React.FC<OrdersProps> = ({
     }
     return items;
   }, [erpBatchStatus]);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header">
         <CustomHeader
           customHeight={50}
-          heading={{ text: 'Orders', fontSize: 16 }}
+          heading={{ text: 'Cart Inbound', fontSize: 16 }}
           subHeading={{
             text: 'Below are the orders from the file.',
             textColor: '#44546F',
@@ -153,7 +155,7 @@ export const Orders: React.FC<OrdersProps> = ({
               className="erp-confirmation-modal-title"
               style={theme.fontConfig.semiBold}
             >
-              Invoice sync confirmation!
+              Orders sync confirmation!
             </span>
             <ConfirmModalContent />
             <div
@@ -184,5 +186,3 @@ export const Orders: React.FC<OrdersProps> = ({
     </>
   );
 };
-
-export default Orders;

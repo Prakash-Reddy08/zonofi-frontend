@@ -38,9 +38,19 @@
 
 .erp-data-sync-setup-title-section {
   display: flex;
-  flex-direction: column;
   padding: 20px;
-  border-bottom: 1px solid #dfe0e0;
+  border-bottom: 1px solid #cfcfcf;
+  align-items: center;
+  gap: 10px;
+
+  img {
+    cursor: pointer;
+  }
+
+  &-span {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .erp-setup-sub-heading {

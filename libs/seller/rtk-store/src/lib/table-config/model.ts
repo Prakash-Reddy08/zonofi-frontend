@@ -444,12 +444,12 @@ export type CfaOrdersColumnKey =
 
 export type PrincipalSchemesColumnKey =
   | 'schemeName'
-  | 'schemeCode'
   | 'status'
   // | 'skuCode'
   | 'schemeTitle'
   // | 'schemeType'
   | 'pts'
+  | 'ptr'
   | 'minQty'
   | 'freeQty'
   | 'discount'
@@ -468,7 +468,6 @@ export type CFASchemesColumnKey =
 
 export type CustomerSchemesColumnKey =
   | 'schemeName'
-  | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
   | 'schemeTitle'
@@ -1022,7 +1021,10 @@ export type PaymentReportsColumnKey =
 
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
+  | 'orderDate'
   | 'salespersonName'
+  | 'clockIns'
+  | 'clockOuts'
   | 'customers'
   | 'checkIns'
   | 'noOfOrders'
@@ -1490,6 +1492,7 @@ export interface ColumnConfig {
     | 'space-around'
     | 'space-evenly';
   isHyperlink?: boolean;
+  enableGroup?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;

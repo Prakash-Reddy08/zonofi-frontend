@@ -7,6 +7,7 @@ import { camelCase, startCase } from 'lodash';
 import { AppliedCustomerFilters } from '../hooks/use-grow-dashboard-view';
 import { findTagType } from '../helpers';
 import { TagsIcon } from '../grow-customer-conversations';
+import { toast } from 'react-toastify';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
@@ -280,13 +281,13 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        {/* <ZoInputText
+        <ZoInputText
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
-          placeholder="Search"
+          placeholder="Search by customer name"
           name="search"
           onBlur={() => {}}
           inputFieldProps={{
-            placeholder: 'Search',
+            placeholder: 'Search by customer name',
             onChange: (e) => {
               setAppliedFilters?.((prev) => ({
                 ...prev,
@@ -297,18 +298,28 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           }}
           customZoInputContainerStyle={{
             backgroundColor: '#fff',
+            height: '28px',
           }}
-        /> */}
+          inputStyles={{
+            height: '28px',
+          }}
+        />
         <div className="groups-filter-vertical-line"></div>
         <div
           className="grow-dashboard-filters-right-actions-dropdown"
           ref={actionsRef}
         >
           <div
-            className="grow-dashboard-filters-right-actions-dropdown-text"
+            className="grow-dashboard-filters-right-actions-dropdown-text primary-font-semibold seller-font-size-regular"
             onClick={() => setIsActionsOpen((prev) => !prev)}
           >
-            Actions <img src={SHARED_SVGS.DownArrowBlue} alt="" width={16} />
+            Actions{' '}
+            <img
+              src={SHARED_SVGS.DownArrowBlue}
+              alt=""
+              width={16}
+              className={`${isActionsOpen ? 'expanded' : ''}`}
+            />
           </div>
           {isActionsOpen && (
             <>
@@ -318,6 +329,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   onClick={() => {
                     onAddGroup();
                     setIsActionsOpen(false);
+                    toast('Hello', { position: 'top-center' });
                   }}
                 >
                   <img src={SHARED_SVGS.AddCircleIcon} alt="" />
