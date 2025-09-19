@@ -23,6 +23,7 @@ import {
   updateCurrentConversation,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  useRemoveAssigneeMutation,
   UserType,
   useUpdateAssigneeMutation,
 } from '@zonofi/seller-rtk-store';
@@ -51,6 +52,8 @@ export const AssignTeamMembersModal = forwardRef(
       useLazyGetChannelMembersSentInviteQuery();
     const [updateAssigneeApi, updateAssigneeApiResponse] =
       useUpdateAssigneeMutation();
+    const [removeAssigneeApi, removeAssigneeApiResponse] =
+      useRemoveAssigneeMutation();
 
     const [assignTeamMembersData, setAssignTeamMembersData] = useState<
       TeamMember[]
@@ -166,6 +169,40 @@ export const AssignTeamMembersModal = forwardRef(
       }
     }, [updateAssigneeApiResponse]);
 
+    const onRemovePress = (item: TeamMember) => {
+      setLoadingMemberId(item.id);
+      removeAssigneeApi({
+        conversationId: id,
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: item?.id,
+      });
+    };
+
+    useEffect(() => {
+      if (
+        removeAssigneeApiResponse.isSuccess &&
+        removeAssigneeApiResponse.data?.data
+      ) {
+        dispatch(
+          updateCurrentConversation(removeAssigneeApiResponse.data?.data)
+        );
+        handleClose();
+        setTimeout(() => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: removeAssigneeApiResponse.data?.message,
+              responseStatus: 'Success',
+              type: ErrorVariants.SUCCESS,
+            })
+          );
+        }, 100);
+      }
+      if (removeAssigneeApiResponse.isError) {
+        setLoadingMemberId(null);
+      }
+    }, [removeAssigneeApiResponse]);
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -256,6 +293,9 @@ export const AssignTeamMembersModal = forwardRef(
                           item={item}
                           isDisable
                           isNotLast={index !== assignedMembers.length - 1}
+                          showRemove
+                          onRemovePress={onRemovePress}
+                          removeLoading={loadingMemberId === item?.id}
                         />
                       )}
                       contentContainerStyle={[
