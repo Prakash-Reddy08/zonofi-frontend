@@ -20,8 +20,7 @@ import './threads-list-screen.scss';
 import { useSearchParams } from 'react-router-dom';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
-
-import _ from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { ThreadsRight } from './threads-right';
 import { IdentificationConfirmationModal } from '@zonofi/comms-threads-stack/identify-customer';
 import { CustomerAddDrawerV2 } from '@zonofi/commerce-customers-stack';
@@ -57,7 +56,6 @@ export const ThreadsListScreen: React.FC = () => {
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
-
     dispatch(
       updateChatActionDrawer({
         open: false,
@@ -97,10 +95,10 @@ export const ThreadsListScreen: React.FC = () => {
 
   return (
     <div className="threads-root">
-      {((viewportWidth <= 766 && _.isUndefined(channelId)) ||
+      {((viewportWidth <= 766 && isUndefined(channelId)) ||
         viewportWidth > 766) && <ThreadsListLeftContainer />}
       {(viewportWidth > 766 ||
-        (!_.isEmpty(channelId) &&
+        (!isEmpty(channelId) &&
           actionDrawer?.type === ChatActionType.NONE)) && (
         <div className={`threads-conversation-container`}>
           <ConversationView
@@ -112,7 +110,6 @@ export const ThreadsListScreen: React.FC = () => {
           />
         </div>
       )}
-
       <ThreadsRight
         viewportWidth={viewportWidth}
         detailsDrawerState={detailsDrawerState}
@@ -121,7 +118,6 @@ export const ThreadsListScreen: React.FC = () => {
         listRefGroupMessages={listRefGroupMessages}
         onIdentifyPress={onIdentifyPress}
       />
-
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
