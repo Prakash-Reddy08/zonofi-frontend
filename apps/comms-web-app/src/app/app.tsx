@@ -11,7 +11,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { SafeRouterProvider } from '@zonofi/shared/safe-router-provider/safe-router-provider';
 
 const App: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -43,17 +42,15 @@ const App: React.FC = () => {
   }, [linkedWorkspace, loggedInUserType, selectedPrincipal, workspaceId]);
 
   return (
-    <SafeRouterProvider>
-      <div
-        style={{
-          height: '100%',
-          display: 'flex',
-        }}
-      >
-        <AppNavigator />
-        <ZoeyDrawer />
-      </div>
-    </SafeRouterProvider>
+    <div
+      style={{
+        height: '100%',
+        display: 'flex',
+      }}
+    >
+      <AppNavigator />
+      <ZoeyDrawer />
+    </div>
   );
 };
 

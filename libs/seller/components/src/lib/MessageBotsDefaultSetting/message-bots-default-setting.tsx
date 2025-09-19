@@ -10,7 +10,12 @@ import {
   ZoSelect,
   ZoTimePicker,
 } from '@zonofi/zo-components';
-import { ALL_ROUTES, globalStyles, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  globalStyles,
+  SHARED_SVGS,
+  useOuterClick,
+} from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-settings';

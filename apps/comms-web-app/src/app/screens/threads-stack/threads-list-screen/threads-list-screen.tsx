@@ -17,7 +17,7 @@ import {
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
-import { useSearchParams } from 'react-router-dom';
+// import { useSearchParams } from 'react-router-dom';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
 import { isEmpty, isUndefined } from 'lodash';
@@ -36,8 +36,8 @@ export const ThreadsListScreen: React.FC = () => {
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [searchParams] = useSearchParams();
-  const paramChannelId = searchParams.get('channelId');
+  // const [searchParams] = useSearchParams();
+  // const paramChannelId = searchParams.get('channelId');
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
   const [identifyModal, setIdentifyModal] = useState(false);
   const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
@@ -77,11 +77,11 @@ export const ThreadsListScreen: React.FC = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (paramChannelId) {
-      dispatch(updateCurrentChannel(paramChannelId));
-    }
-  }, [paramChannelId]);
+  // useEffect(() => {
+  //   if (paramChannelId) {
+  //     dispatch(updateCurrentChannel(paramChannelId));
+  //   }
+  // }, [paramChannelId]);
 
   useEffect(() => {
     const handleResize = () => {
