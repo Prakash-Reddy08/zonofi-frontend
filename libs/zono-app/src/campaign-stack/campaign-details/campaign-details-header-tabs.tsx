@@ -135,7 +135,7 @@ export const CampaignDetailsHeaderTabs: React.FC<
               );
             })}
           </ScrollView>
-          {isActionVisible(activeTab, 'search') && (
+          {isActionVisible(activeTab, 'filter') && (
             <TouchableEvent onPress={onFilterPress}>
               <SVGS.FilterCircle />
             </TouchableEvent>
