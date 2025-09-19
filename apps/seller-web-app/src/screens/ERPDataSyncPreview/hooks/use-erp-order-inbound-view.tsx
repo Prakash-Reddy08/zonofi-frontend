@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
   BulkImportStatus,
+  ColumnConfig,
   ErrorVariants,
+  MasterEnum,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -10,6 +12,7 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -45,31 +48,123 @@ export const useErpOrderInboundView = (
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
-
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+  const isBatchEditable = useMemo(() => {
+    if (
+      getOrdersPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getOrdersPreviewAPIResponse]);
 
+  const isAllChecked = useMemo(() => {
+    let res = true;
+    for (
+      let i = 0;
+      i < getOrdersPreviewAPIResponse?.data?.records?.length;
+      i++
+    ) {
+      const element = getOrdersPreviewAPIResponse?.data?.records?.[i];
+      let isEdited = editedRecords?.[element?.id];
+      if (isEdited) {
+        if (!isEdited?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      } else if (!element?.toBeProcessed) {
+        res = false;
+        break;
+      }
+    }
+    return res;
+  }, [getOrdersPreviewAPIResponse, editedRecords]);
+
+  const selectAll = () => {
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: true,
+    //   };
+    // });
+    // let tempEditedRecords = {};
+
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.TRIALBALANCE_MASTER,
+        selectAll: true,
+      },
+    });
+  };
+
+  const unselectAll = () => {
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: false,
+    //   };
+    // });
+    // let tempEditedRecords = {};
+
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.TRIALBALANCE_MASTER,
+        selectAll: false,
+      },
+    });
+  };
   const tempConfig = useMemo(() => {
+    let temp: Record<any, ColumnConfig> = {
+      ...ERPDataSyncOrderInboundConfig,
+      updateData: {
+        ...ERPDataSyncOrderInboundConfig.updateData,
+        headerExtra: {
+          type: 'checkbox',
+          onClick: isAllChecked ? unselectAll : selectAll,
+          disabled: !isBatchEditable,
+        },
+      },
+    };
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
       erpBatchStatus !== BulkImportStatus.FAILED &&
       erpBatchStatus !== BulkImportStatus.CONFIRMED &&
       erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = ERPDataSyncOrderInboundConfig;
+      const { taskStatus, reason, ...rest } = temp;
       return rest;
     }
-    return ERPDataSyncOrderInboundConfig;
-  }, [erpBatchStatus]);
+    return temp;
+  }, [erpBatchStatus, isBatchEditable, isAllChecked]);
 
   const columns = useReactTableCell(
     tempConfig,
     () => {},
     '',
     () => {},
-    ''
+    '',
+    () => {},
+    null,
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
 
   const onConfirm = () => {
@@ -183,11 +278,15 @@ export const useErpOrderInboundView = (
 
       tableList?.push({
         sNo: sNo,
+        updateData: renderCheckbox(item, false),
         rowType: 'parent',
         customerName: item?.customerName || item?.customerId || '-',
         sku: '',
         title: '',
         qty: '',
+        mappingStatus: (
+          <MappingStatusTag status={item?.mapping_status} entity="ORDER" />
+        ),
         reason: (
           <div
             style={{ maxWidth: 200 }}
@@ -202,12 +301,14 @@ export const useErpOrderInboundView = (
         (item?.orderItems || [])?.forEach((product) => {
           tableList?.push({
             rowType: 'child',
+            updateData: '',
             customerName: '',
             sku: product?.productSku || '-',
             title: product?.productName || '-',
             qty: product?.quantity || '-',
             reason: '',
             taskStatus: '',
+            mappingStatus: '',
           });
         });
       } catch (error) {
@@ -220,12 +321,14 @@ export const useErpOrderInboundView = (
     return tableList?.map((item, index) => {
       return {
         sNo: item?.rowType === 'parent' ? item?.sNo : '',
+        updateData: item?.rowType === 'parent' ? item?.updateData : '',
         customerName: item?.customerName,
         sku: item?.sku,
         title: item?.title,
         qty: item?.qty,
         reason: item?.reason,
         taskStatus: item?.taskStatus,
+        mappingStatus: item?.rowType === 'parent' ? item?.mappingStatus : '',
       };
     });
   };
@@ -323,15 +426,6 @@ export const useErpOrderInboundView = (
   const isModalBtnDisable = useMemo(() => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
-
-  const isBatchEditable = useMemo(() => {
-    if (
-      getOrdersPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
-    ) {
-      return true;
-    }
-    return false;
-  }, [getOrdersPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
     if (
@@ -434,6 +528,7 @@ export const useErpOrderInboundView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    updateProcessingStatusAPIResponse,
   ]);
 
   useEffect(() => {
