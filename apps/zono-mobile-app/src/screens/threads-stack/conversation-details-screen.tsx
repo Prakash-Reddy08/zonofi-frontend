@@ -148,7 +148,10 @@ export const ConversationDetailsScreen: React.FC<
             />
           </View>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.pB80]}
+        >
           <ConversationMessageList
             messages={messagesState}
             loading={listLoading}

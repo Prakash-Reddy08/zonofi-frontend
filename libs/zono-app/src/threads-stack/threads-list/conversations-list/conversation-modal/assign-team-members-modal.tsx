@@ -1,4 +1,4 @@
-import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
+import { forwardRef, Ref } from 'react';
 import { View } from 'react-native';
 import { BottomSheetModal, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
@@ -11,28 +11,11 @@ import { SVGS } from '../../../../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../../../../locales';
 import { ModalHeaderWithClose } from './modal-header-with-close';
-import {
-  dispatch,
-  ErrorVariants,
-  getAssignedMembers,
-  getSearchKey,
-  getWorkspaceId,
-  showToast,
-  TeamMember,
-  updateAlreadyAssignedMembers,
-  updateCurrentConversation,
-  useAppSelector,
-  useLazyGetChannelMembersSentInviteQuery,
-  useRemoveAssigneeMutation,
-  UserType,
-  useUpdateAssigneeMutation,
-} from '@zonofi/seller-rtk-store';
-import { usePagination } from '../../../../helpers';
-import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { TeamMemberCard } from './team-member-card';
 import { CampaignCustomerLoader } from '../../../../campaign-stack';
 import { ACTUAL_WIDTH } from '../../../../constants';
+import { useAssignTeamMembers } from '../../hooks';
 
 interface AssignTeamMembersModalProps {
   id: string;
@@ -43,165 +26,17 @@ interface AssignTeamMembersModalProps {
 export const AssignTeamMembersModal = forwardRef(
   (props: AssignTeamMembersModalProps, ref: Ref<BottomSheetModal>) => {
     const { id, name, onClose } = props;
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const searchKey = useAppSelector(getSearchKey);
-    const alreadyAssignedMembers = useAppSelector(getAssignedMembers);
-    const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-    const [fetchTeamMembers, fetchTeamMembersResponse] =
-      useLazyGetChannelMembersSentInviteQuery();
-    const [updateAssigneeApi, updateAssigneeApiResponse] =
-      useUpdateAssigneeMutation();
-    const [removeAssigneeApi, removeAssigneeApiResponse] =
-      useRemoveAssigneeMutation();
-
-    const [assignTeamMembersData, setAssignTeamMembersData] = useState<
-      TeamMember[]
-    >([]);
-    const [loadingMemberId, setLoadingMemberId] = useState<string | null>(null);
-
-    useEffect(() => {
-      if (id) {
-        fetchTeamMembers({
-          sellerWorkspaceId: workspaceId,
-          page: pageNo,
-          pageSize: 20,
-          includeInactive: true,
-          includePendingInvites: true,
-          includeTeamCustomersMapping: false,
-          userType: [UserType.CFA, UserType.MEMBER_S, UserType.OWNER],
-          ...(searchKey ? { searchKey } : {}),
-        });
-      }
-    }, [id, searchKey, pageNo]);
-
-    useEffect(() => {
-      if (
-        !config.loading &&
-        fetchTeamMembersResponse.isSuccess &&
-        fetchTeamMembersResponse.data?.data
-      ) {
-        const teamMembers = fetchTeamMembersResponse.data.data;
-
-        setAssignTeamMembersData((prev) => {
-          const merged = pageNo === 1 ? teamMembers : [...prev, ...teamMembers];
-          return uniqBy(merged, 'id');
-        });
-      }
-    }, [fetchTeamMembersResponse, pageNo, config]);
-
-    const { assignedMembers, suggestedMembers } = useMemo(() => {
-      const assigned: TeamMember[] = [];
-      const suggested: TeamMember[] = [];
-
-      assignTeamMembersData?.forEach((member) => {
-        if (alreadyAssignedMembers.some((a) => a.teamMemberId === member.id)) {
-          assigned.push(member);
-        } else {
-          suggested.push(member);
-        }
-      });
-
-      return { assignedMembers: assigned, suggestedMembers: suggested };
-    }, [assignTeamMembersData, alreadyAssignedMembers]);
-
-    useEffect(() => {
-      paginate(
-        fetchTeamMembersResponse,
-        fetchTeamMembersResponse?.data?.data,
-        () => {}
-      );
-    }, [fetchTeamMembersResponse]);
-
-    const handleClose = () => {
-      resetPageNo();
-      setAssignTeamMembersData([]);
-      dispatch(updateAlreadyAssignedMembers([]));
-      setLoadingMemberId(null);
-      onClose?.();
-    };
-
-    useEffect(() => {
-      resetPageNo();
-      setAssignTeamMembersData([]);
-    }, [searchKey]);
-
-    const handleEndReached = () => {
-      if (
-        !isEmpty(fetchTeamMembersResponse?.data?.data) &&
-        !config.paginatedLoading
-      ) {
-        nextPage();
-      }
-    };
-
-    const onTeamMemberPress = (item: TeamMember) => {
-      setLoadingMemberId(item.id);
-      updateAssigneeApi({
-        conversationId: id,
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: item?.id,
-      });
-    };
-
-    useEffect(() => {
-      if (
-        updateAssigneeApiResponse.isSuccess &&
-        updateAssigneeApiResponse.data?.data
-      ) {
-        dispatch(
-          updateCurrentConversation(updateAssigneeApiResponse.data?.data)
-        );
-        handleClose();
-        setTimeout(() => {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: updateAssigneeApiResponse.data?.message,
-              responseStatus: 'Success',
-              type: ErrorVariants.SUCCESS,
-            })
-          );
-        }, 100);
-      }
-      if (updateAssigneeApiResponse.isError) {
-        setLoadingMemberId(null);
-      }
-    }, [updateAssigneeApiResponse]);
-
-    const onRemovePress = (item: TeamMember) => {
-      setLoadingMemberId(item.id);
-      removeAssigneeApi({
-        conversationId: id,
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: item?.id,
-      });
-    };
-
-    useEffect(() => {
-      if (
-        removeAssigneeApiResponse.isSuccess &&
-        removeAssigneeApiResponse.data?.data
-      ) {
-        dispatch(
-          updateCurrentConversation(removeAssigneeApiResponse.data?.data)
-        );
-        handleClose();
-        setTimeout(() => {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: removeAssigneeApiResponse.data?.message,
-              responseStatus: 'Success',
-              type: ErrorVariants.SUCCESS,
-            })
-          );
-        }, 100);
-      }
-      if (removeAssigneeApiResponse.isError) {
-        setLoadingMemberId(null);
-      }
-    }, [removeAssigneeApiResponse]);
+    const {
+      assignedMembers,
+      suggestedMembers,
+      loadingMemberId,
+      handleEndReached,
+      handleClose,
+      onTeamMemberPress,
+      onRemovePress,
+      isLoading,
+      pageLoading,
+    } = useAssignTeamMembers({ conversationId: id, onClose });
 
     return (
       <BottomSheetModalWrapper
@@ -278,7 +113,7 @@ export const AssignTeamMembersModal = forwardRef(
                     },
                   ]}
                 >
-                  {pageNo === 1 && config.loading ? (
+                  {isLoading ? (
                     <CampaignCustomerLoader
                       length={3}
                       containerStyle={{ ...globalStyles.borderRdTop12 }}
@@ -359,7 +194,7 @@ export const AssignTeamMembersModal = forwardRef(
                   globalStyles.flex1,
                 ]}
               >
-                {pageNo === 1 && config.loading ? (
+                {isLoading ? (
                   <CampaignCustomerLoader
                     length={7}
                     containerStyle={{ ...globalStyles.borderRdTop12 }}
@@ -385,7 +220,7 @@ export const AssignTeamMembersModal = forwardRef(
                       globalStyles.pT16,
                     ]}
                     ListFooterComponent={
-                      config.paginatedLoading ? (
+                      pageLoading ? (
                         <ActivityIndicator
                           color={colors['lightTheme'].jetBlack}
                           size={'small'}
