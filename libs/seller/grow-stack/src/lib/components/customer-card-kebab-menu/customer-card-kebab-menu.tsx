@@ -141,10 +141,10 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
     'left bottom',
   ] as PopupPosition[];
   const subMenuPositions = [
-    'left bottom',
-    'right bottom',
-    'left top',
     'right top',
+    'left top',
+    'right bottom',
+    'left bottom',
     'bottom left',
     'bottom right',
     'top left',

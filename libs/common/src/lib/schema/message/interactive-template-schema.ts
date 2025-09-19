@@ -17,7 +17,7 @@ const imediaSchema = z
           name: z.string(),
         }),
       })
-      .or(mediaSchema),
+      .or(mediaSchema)
   );
 
 const headerSchema = z
@@ -29,19 +29,19 @@ const headerSchema = z
     z.object({
       type: z.literal('video'),
       video: imediaSchema,
-    }),
+    })
   )
   .or(
     z.object({
       type: z.literal('text'),
       text: z.string(),
-    }),
+    })
   )
   .or(
     z.object({
       type: z.literal('document'),
       document: imediaSchema,
-    }),
+    })
   );
 
 const bodySchema = z.object({
@@ -72,7 +72,7 @@ export const buttonsActionSchema = z.object({
     z.object({
       type: z.literal('reply'),
       reply: z.object({ id: z.string(), title: z.string() }),
-    }),
+    })
   ),
 });
 

@@ -19,6 +19,7 @@ import { GrowFilters } from '../grow-filters/grow-filters';
 import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
+import './grow-dashboard-funnel-view.scss';
 interface GrowDashboardFunnelViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];

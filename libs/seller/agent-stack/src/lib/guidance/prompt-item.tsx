@@ -2,7 +2,7 @@ import { AgentPrompt, GuidancePrompt } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoInputTextArea, ZoSwitch } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface PromptItemProps extends GuidancePrompt {
   updatePrompt: (key: keyof AgentPrompt, value: string | boolean) => void;
@@ -20,8 +20,13 @@ export const PromptItem: React.FC<PromptItemProps> = ({
   addNewPrompt,
   deletePrompt,
 }) => {
+  console.log('isNew : ', isNew);
   const [isEdit, setIsEdit] = useState(isNew);
   const [description, setDescription] = useState(prompt);
+
+  useEffect(() => {
+    if (isNew) setIsEdit(true);
+  }, [isNew]);
 
   return (
     <div className="guidance-container-item-section guidance-container-item-prompt">
