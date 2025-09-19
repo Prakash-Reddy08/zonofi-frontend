@@ -31,7 +31,6 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { currencyFormat, titleTruncate } from '@zonofi/common';
 
 interface PaymentFeedItemProps {
@@ -49,7 +48,6 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
   const { theme } = currentTheme;
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const dispatch = useDispatch();
-  const connectedPOD = useGetConnectedPOD();
   const loggedInUserType = useGetLoggedInUserType();
 
   const isOrderReadyToCheckout =
@@ -224,17 +222,14 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
               <View>
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
                   {titleTruncate(
-                    ` ${connectedPOD.pod === 'pharmConnect' ? 'Return # ' : 'Claim #'}${
+                    ` ${'Return # '}${
                       addInfo?.returnOrderNumber ?? ''
                     } - ${getReturnStatusText(addInfo?.status ?? '')}`,
                     45
                   )}
                 </Text>
               </View>
-              {getTag(
-                theme,
-                connectedPOD.pod === 'pharmConnect' ? 'Return' : 'Claim'
-              )}
+              {getTag(theme, 'Return')}
             </View>
           </View>
         </View>

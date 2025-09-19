@@ -53,7 +53,7 @@ interface CampaignMonthlyRecurrenceCardProps {
   onMonthlyRecurrenceType: (type: string) => void;
   onMonthlyRecurrenceDropDown: (
     key: string,
-    item: { label: string; value: string },
+    item: { label: string; value: string }
   ) => void;
   dropDownvalue: {
     weekNumber: string;

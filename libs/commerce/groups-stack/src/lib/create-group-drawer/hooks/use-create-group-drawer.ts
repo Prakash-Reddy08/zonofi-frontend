@@ -1,7 +1,6 @@
 import React, { useState, MouseEvent, useCallback, useRef } from 'react';
-
 import { v4 as uuidv4 } from 'uuid';
-import { useOuterClick } from './use-outer-click';
+import { useOuterClick } from '@zonofi/shared';
 import { DropResult } from 'react-beautiful-dnd';
 import {
   CustomerGroupType,

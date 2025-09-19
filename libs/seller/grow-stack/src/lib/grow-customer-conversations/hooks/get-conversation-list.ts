@@ -15,7 +15,7 @@ import {
   useCustomDateRange,
   useTokenizedPaginatedList,
   useUrlDateRange,
-} from '.';
+} from '../hooks';
 import { ChipDataItem, ChipFilterSection } from '../types';
 // import moment from 'moment';
 // import { getTextFromRange } from '../helpers';

@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import './creatable-folder-select.scss';
-import { useOuterClick } from '@zonofi/communication-chats-stack';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { CreateFolder } from '../../components/create-folder';
 import { Tooltip } from '@mui/material';
 

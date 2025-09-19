@@ -34,7 +34,7 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": true,
-          "webpackConfig": "apps/web-app/webpack.config.js"
+          "webpackConfig": "apps/web-app/webpack.config.ts"
         },
         "development": {
           "extractLicenses": false,
@@ -42,7 +42,7 @@
           "sourceMap": true,
           "vendorChunk": true,
           "outputHashing": "none",
-          "webpackConfig": "apps/web-app/webpack.config.dev.js"
+          "webpackConfig": "apps/web-app/webpack.config.dev.ts"
         }
       }
     },

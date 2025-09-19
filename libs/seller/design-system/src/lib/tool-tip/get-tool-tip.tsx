@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 
 export const getToolTipMap = (scheme: any) => {
@@ -10,10 +10,10 @@ export const getToolTipMap = (scheme: any) => {
   const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
   const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
   const image = isComingSoon
-    ? SVGS.CommingSoon
+    ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? SVGS.Expired
-      : SVGS.Active;
+      ? SHARED_SVGS.Expired
+      : SHARED_SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`

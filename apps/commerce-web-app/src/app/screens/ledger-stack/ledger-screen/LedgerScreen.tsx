@@ -42,7 +42,6 @@ import {
   getLedgerLastUpdatedDate,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
@@ -302,12 +301,7 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
-  const connectedPOD = useGetConnectedPOD();
-
-  const isZonoIndiaV1 = useMemo(
-    () => connectedPOD.pod === 'zono-india',
-    [connectedPOD]
-  );
+  const isZonoIndiaV1 = false;
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({

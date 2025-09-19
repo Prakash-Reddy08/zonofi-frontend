@@ -17,9 +17,10 @@ import {
   useEventTracking,
   useLazyGenerateEmbeddedSignupLinkQuery,
   updateIsWabaSetupDrawerOpen,
+  finService,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import { finService, updateTourProgress } from '@zonofi/seller-rtk-store';
 import EmbeddedLinkCard from './components/embedded-signup-link';
 
 interface WabaSetupDrawerProps {

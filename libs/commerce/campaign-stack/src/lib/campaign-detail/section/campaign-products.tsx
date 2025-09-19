@@ -6,19 +6,13 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
-import React, { useState } from 'react';
-import { useProductsList } from '../hooks/useProductsList';
+import React from 'react';
 import { CampaignProductList } from '../views/campaign-product-list';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 
 interface CampaignProductsProps {

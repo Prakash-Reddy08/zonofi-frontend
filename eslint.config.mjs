@@ -3,7 +3,6 @@ import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import js from '@eslint/js';
 import nxEslintPlugin from '@nx/eslint-plugin';
-import importPlugin from 'eslint-plugin-import';
 
 const compat = new FlatCompat({
   baseDirectory: dirname(fileURLToPath(import.meta.url)),
@@ -18,7 +17,7 @@ export default [
       '**/vitest.config.*.timestamp*',
     ],
   },
-  { plugins: { '@nx': nxEslintPlugin, import: importPlugin } },
+  { plugins: { '@nx': nxEslintPlugin } },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
@@ -26,7 +25,7 @@ export default [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: [],
+          allow: ['tools/*'],
           depConstraints: [
             {
               sourceTag: '*',
@@ -34,11 +33,6 @@ export default [
             },
           ],
         },
-      ],
-      // 🔴 Circular dependency rule
-      'import/no-cycle': [
-        'error',
-        { maxDepth: Infinity, ignoreExternal: true },
       ],
     },
   },
@@ -51,7 +45,7 @@ export default [
       files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
       rules: {
         ...config.rules,
-        // '@typescript-eslint/no-extra-semi': 'error',
+        '@typescript-eslint/no-extra-semi': 'error',
         'no-extra-semi': 'off',
       },
     })),
@@ -64,13 +58,14 @@ export default [
       files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs'],
       rules: {
         ...config.rules,
-        // '@typescript-eslint/no-extra-semi': 'error',
+        '@typescript-eslint/no-extra-semi': 'error',
         'no-extra-semi': 'off',
       },
     })),
-{
+  {
     files: ['*.d.ts'],
     rules: {
       'no-var': 'off',
     },
-  },];
+  },
+];

@@ -31,6 +31,12 @@ import {
   storeSupportUserTokens,
   updateUser,
   updateLogInTracked,
+  onSendOTPSuccess,
+  onResendOTPSuccess,
+  onAuthSuccess,
+  onRefreshToken,
+  updateUserPermissions,
+  updateMappingDataForSupportUser,
 } from './slice';
 
 export const userApi = Api.injectEndpoints({
@@ -43,6 +49,11 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(onSendOTPSuccess(response.data));
+        });
+      },
     }),
     resendOTP: build.mutation<ResendOTPResponse, ResendOTPRequest>({
       query: (ResendOTPRequest) => {
@@ -51,6 +62,11 @@ export const userApi = Api.injectEndpoints({
           body: ResendOTPRequest,
           method: 'POST',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(onResendOTPSuccess(response.data));
+        });
       },
     }),
     getMappedWorkspacesForSupportUser: build.mutation<
@@ -64,6 +80,11 @@ export const userApi = Api.injectEndpoints({
           url: `admin/user/${arg.supportUserId}`,
           method: 'GET',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(updateMappingDataForSupportUser(response.data));
+        });
       },
     }),
     getSupportUserWorkSpaceRole: build.query<any, any>({
@@ -83,8 +104,11 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
-      async onQueryStarted(request, { dispatch }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
         dispatch(updateOtpValue(request));
+        queryFulfilled.then((response) => {
+          dispatch(onAuthSuccess(response.data));
+        });
       },
     }),
     addMfaChannel: build.mutation<AddMFAChannelResponse, AddMFAChannelRequest>({
@@ -116,6 +140,11 @@ export const userApi = Api.injectEndpoints({
           params: args,
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(updateUser(response.data));
+        });
+      },
     }),
     getUserV2: build.query<User, any>({
       query: (args) => {
@@ -139,12 +168,15 @@ export const userApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      async onQueryStarted(_, { dispatch }) {
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
         dispatch(
           userApi.endpoints.trackEvent.initiate({
             eventType: TrackEventType.LOG_IN,
           })
         );
+        queryFulfilled.then((response) => {
+          dispatch(updateUserPermissions(response.data));
+        });
       },
     }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
@@ -224,6 +256,7 @@ export const userApi = Api.injectEndpoints({
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
+            dispatch(onRefreshToken(response.data));
             if (response?.data?.workspaceRoles)
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
           })

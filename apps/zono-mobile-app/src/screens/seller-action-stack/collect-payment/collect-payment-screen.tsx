@@ -84,13 +84,13 @@ export const CollectPaymentScreen: FC<
       'keyboardDidShow',
       () => {
         setKeyboardVisible(true);
-      },
+      }
     );
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
       () => {
         setKeyboardVisible(false);
-      },
+      }
     );
 
     return () => {
@@ -182,7 +182,7 @@ export const CollectPaymentScreen: FC<
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      onBackPress,
+      onBackPress
     );
 
     return () => backHandler.remove();
@@ -278,7 +278,7 @@ export const CollectPaymentScreen: FC<
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isUploadButtonDisabled(
             paymentDetails,
-            paymentDetails?.paymentMode as PaymentModeType,
+            paymentDetails?.paymentMode as PaymentModeType
           )}
           isLoading={paymentState.uploadPaymentLoader}
         />

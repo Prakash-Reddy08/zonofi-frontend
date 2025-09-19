@@ -61,7 +61,7 @@ export const CampaignAssignMemberModal = React.forwardRef<
     paginate(
       fetchTeamMembersResponse,
       fetchTeamMembersResponse?.data?.data ?? [],
-      () => {},
+      () => {}
     );
   }, [fetchTeamMembersResponse]);
 
