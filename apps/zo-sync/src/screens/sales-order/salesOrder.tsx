@@ -59,8 +59,8 @@ export const SalesOrder: React.FC = () => {
     const fetchMetaData = async () => {
       if (!erpSystemCode) return;
 
-      // @ts-ignore
       const metaData: string[] =
+        // @ts-ignore
         await window.electron.getMetaData(erpSystemCode);
       setTimestamps(metaData);
 
