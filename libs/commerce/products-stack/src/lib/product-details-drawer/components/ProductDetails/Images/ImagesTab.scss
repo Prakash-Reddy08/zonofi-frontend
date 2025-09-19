@@ -361,7 +361,7 @@ $white: #ffffff;
   cursor: pointer;
 
   &:hover {
-    background-color: color.adjust($color, $lightness: -5%);
+    background-color: color.adjust($primary-blue, $lightness: -5%);
   }
 }
 

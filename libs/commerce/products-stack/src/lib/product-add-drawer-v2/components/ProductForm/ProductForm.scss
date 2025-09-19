@@ -226,7 +226,7 @@ $font-family: 'Segoe-UI-VF';
       }
 
       &:hover {
-        border-color: color.adjust($color, $lightness: -10%);
+        border-color: color.adjust($border-color, $lightness: -10%);
       }
 
       &.open {
@@ -380,7 +380,7 @@ $font-family: 'Segoe-UI-VF';
       color: white;
       margin-right: 24px;
       &:hover {
-        background-color: color.adjust($color, $lightness: -5%);
+        background-color: color.adjust($primary-color, $lightness: -5%);
       }
     }
   }
@@ -404,7 +404,7 @@ $font-family: 'Segoe-UI-VF';
 
   &:hover {
     background-color: $background-color;
-    border-color: color.adjust($color, $lightness: -10%);
+    border-color: color.adjust($border-color, $lightness: -10%);
   }
 
   div {
