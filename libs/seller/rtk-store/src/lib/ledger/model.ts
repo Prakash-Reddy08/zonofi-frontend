@@ -30,6 +30,7 @@ export interface CustomerLedgerRequest {
   pageSize?: number;
   searchKey?: string;
   sortBy?: string;
+  filter?: any;
   sortDirection?: string;
   divisionId?: string;
 }

@@ -38,6 +38,7 @@ export const GrowDashboardConversationView: React.FC<
     useGrowDashboardDrawers({
       funnelId: id,
       funnelType: FunnelTypeEnum.MARKETING,
+      setToastState,
     });
   if (!items.length) {
     return null;
@@ -75,6 +76,7 @@ export const GrowDashboardConversationView: React.FC<
             emoji={data?.icon}
             index={index}
             onLoadMore={loadMoreGroupMembers}
+            isAutomatedGroup={data?.group_type === 'automatic'}
           >
             {getGroupAPIResponse?.isFetching ||
             groupMetadata[data.id]?.isLoading ? (

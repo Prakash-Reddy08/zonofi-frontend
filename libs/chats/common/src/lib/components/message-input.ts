@@ -22,8 +22,8 @@ import {
   FileUploadOutput,
   timeDiffIs24Hrs,
 } from '@zonofi/common';
-import { getMediaType, getPresignedUrl } from '../functions';
-import { usePublishMessage } from '../hooks';
+import { getMediaType } from '../functions';
+import { useGetPresignedUrl, usePublishMessage } from '../hooks';
 
 interface MessageInputCoreProps {
   channelId: string;
@@ -32,6 +32,7 @@ interface MessageInputCoreProps {
 export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const { publishMessage } = usePublishMessage();
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   const user = getUserData(store.getState());
   const userId = user?.id;
@@ -137,13 +138,14 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
                 cntType: file.type,
                 type: getMediaType(file.type),
               };
-
-              const presignedUrl = await getPresignedUrl(
+              const presignedUrl = await getPresignedUrl({
+                name: file.name,
+                cntType: file.type,
+                type: getMediaType(file.type),
+                method: 'put',
                 channelId,
-                message?._id,
-                fileInfo,
-                'put'
-              );
+                messageId,
+              });
               const uploadFile = { type: file.type, uri: f.uri as string };
               await UploadToS3(presignedUrl, uploadFile);
 

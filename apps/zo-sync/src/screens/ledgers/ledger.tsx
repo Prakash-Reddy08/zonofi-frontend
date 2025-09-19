@@ -1,23 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './ledger.scss'; // Update the stylesheet accordingly
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
-import {
-  getSelectedErpType,
-  getSettingsPreference,
-  getUserData,
-  getWorkspaceId,
-  ListErpUploadsStatus,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-  useLazyGetUploadBatchUploadQuery,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
+import { ListErpUploadsStatus } from '@zonofi/sync-store';
 import moment from 'moment';
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
 import Pagination from '../helper/pagination';
 import { getStatusTag } from '../status-tag/status-tag';
+import { useLedgers } from '../../hooks/useLedgers';
 
 interface Ledger {
   transactionRefNumber: string;
@@ -30,249 +21,27 @@ interface Ledger {
 }
 
 export const Ledger: React.FC = () => {
-  const workspace = useAppSelector(getUserData);
-  const sellerWorkspaceId = workspace.workspaceId;
-  const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
-    useLazyGetUploadBatchUploadQuery();
-  const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [dropdownOptions, setDropdownOptions] = useState([]);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const erpSystemCode = useAppSelector(getSelectedErpType);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
-  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
-  const [ledgerRecords, setLedgerRecords] = useState<Ledger[]>(() => {
-    const savedLedgers = sessionStorage.getItem('ledgers');
-    return savedLedgers ? JSON.parse(savedLedgers) : [];
-  });
-  const [loading, setLoading] = useState<boolean>(false);
-  const popupRef = useRef<any>(null);
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [showFilter, setShowFilter] = useState(false);
-  const [tempStatusFilter, setTempStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const navigate = useNavigate();
-  const config = useAppSelector(getSettingsPreference);
-
-  const applyFilter = () => {
-    setStatusFilter(tempStatusFilter);
-    setShowFilter(false);
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const clearFilter = () => {
-    setTempStatusFilter('all');
-    setStatusFilter('all');
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const filteredLedgerRecords = ledgerRecords.filter((ledger) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'failed')
-      return ledger.status === ListErpUploadsStatus.FAILED;
-    if (statusFilter === 'successful')
-      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
-    return true;
-  });
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
-
-  const fetchLedgerDetails = async () => {
-    setLoading(true);
-
-    try {
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'LEDGER_DETAILS',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      const response = await getUploadBatchDetails({ params });
-
-      const ledgers: Ledger[] =
-        response?.data?.records?.map((item: any) => ({
-          transactionRefNumber: item?.transactionReferenceCode || '-',
-          customerName: item?.customerFirmName || '-',
-          paymentDate:
-            moment(item?.transactionDate).format('DD/MM/YYYY, hh:mm a') || '-',
-          paymentId: item?.docNumber || '-',
-          amountPaid: item?.transactionAmount || '-',
-          transactionType: item?.transactionType || '-',
-          status: item?.upload_status || '-',
-        })) || [];
-
-      setLedgerRecords(ledgers);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setLedgerRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchLedgerDetails();
-  }, [currentPage]);
-
-  useEffect(() => {
-    const fetchLedgerDetails = () => {
-      setLoading(true);
-
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'LEDGER_DETAILS',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const ledgers: Ledger[] =
-            response?.data?.records?.map((item: any) => ({
-              transactionRefNumber: item?.transactionReferenceCode || '-',
-              customerName: item?.customerFirmName || '-',
-              paymentDate:
-                moment(item?.transactionDate).format('DD/MM/YYYY, hh:mm a') ||
-                '-',
-              paymentId: item?.docNumber || '-',
-              amountPaid: item?.transactionAmount || '-',
-              transactionType: item?.transactionType || '-',
-              status: item?.upload_status || '-',
-            })) || [];
-          setLedgerRecords(ledgers);
-        })
-        .catch((error) => {
-          console.error('Error fetching batch details:', error);
-          setLedgerRecords([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-
-    fetchLedgerDetails();
-  }, []);
-
-  const listLedgerCall = () => {
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: currentPage,
-        pageSize: 100,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    })
-      .unwrap()
-      .then((response: any) => {
-        const options =
-          response?.records?.map((record: any) => ({
-            id: record?.id,
-            fileName: record?.fileName,
-          })) || [];
-        setDropdownOptions(options);
-      })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
-        setDropdownOptions([]);
-      })
-      .finally(() => {});
-  };
-
-  const onDropdownClick = () => {
-    listLedgerCall();
-  };
-
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedId = e.target.value;
-    setSelectedId(selectedId);
-
-    setLoading(true);
-    try {
-      const response: any = await getUploadBatchDetails({
-        params: {
-          pageNo: currentPage,
-          pageSize: 10,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'LEDGER_DETAILS',
-          erpSyncBatchId: selectedId,
-          sellerWorkspaceId,
-        },
-      });
-      const ledgers: Ledger[] =
-        response?.data?.records?.map((item: any) => ({
-          transactionRefNumber: item?.transactionReferenceCode || '-',
-          customerName: item?.customerFirmName || '-',
-          paymentDate:
-            moment(item?.transactionDate).format('DD/MM/YYYY,  hh:mm a') || '-',
-          paymentId: item?.docNumber || '-',
-          amountPaid: item?.transactionAmount || '-',
-          transactionType: item?.transactionType || '-',
-          status: item?.upload_status || '-',
-        })) || [];
-      setLedgerRecords(ledgers);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setLedgerRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    listLedgerCall();
-  }, []);
-
-  useEffect(() => {
-    if (erpSystemCode !== 'CUSTOM') {
-      setIsLedgerMapped(true);
-    } else {
-      const handleCheckCustomerMapping = async () => {
-        try {
-          const response = await erpColumnMapping({
-            params: {
-              master: 'LEDGER_DETAILS',
-              workspaceId,
-            },
-          }).unwrap();
-
-          setIsLedgerMapped(response?.isMapped === true);
-        } catch (error) {
-          console.error('Error fetching CUSTOMER_MASTER mapping:', error);
-        }
-      };
-
-      handleCheckCustomerMapping();
-    }
-  }, [workspaceId, erpSystemCode]);
+  const {
+    config,
+    erpSystemCode,
+    isOnline,
+    isLedgerMapped,
+    loading,
+    selectedId,
+    dropdownOptions,
+    tempStatusFilter,
+    filteredLedgerRecords,
+    currentPage,
+    totalPages,
+    popupRef,
+    setTempStatusFilter,
+    applyFilter,
+    clearFilter,
+    onDropdownClick,
+    handleDropdownChange,
+    setCurrentPage,
+  } = useLedgers();
 
   const handleNavigation = () => {
     navigate('/home?screen=settings');
@@ -435,7 +204,7 @@ export const Ledger: React.FC = () => {
                 id="syncFrequency"
                 value={selectedId}
                 onClick={onDropdownClick}
-                onChange={handleDropdownChange}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -486,8 +255,6 @@ export const Ledger: React.FC = () => {
                 </tr>
               ) : filteredLedgerRecords.length > 0 ? (
                 filteredLedgerRecords.map((ledger, index) => {
-                  let sNo =
-                    getUploadBatchDetailsResponse?.data?.startRecord + index;
                   return (
                     <tr key={ledger.transactionRefNumber}>
                       <td style={{ paddingLeft: '20px' }}>{index + 1}</td>

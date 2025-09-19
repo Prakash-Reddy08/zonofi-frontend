@@ -1,5 +1,6 @@
 import React from 'react';
 import { fontConfig } from '../fonts/fonts';
+import Popup from 'reactjs-popup';
 import './status-tag.scss';
 
 interface StatusTagProps {
@@ -83,11 +84,42 @@ export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
         style={{
           color: '#fff',
           fontSize: 10,
+          width: 'max-content',
         }}
         className="font-primary"
       >
         {mainText}
       </div>
     </div>
+  );
+};
+
+export const SegmentTagsPopup: React.FC<{
+  tags: { segmentName: ProductSegmentMetric; segmentId: string }[];
+}> = ({ tags }) => {
+  return (
+    <Popup
+      trigger={
+        <div
+          className="more-chip-tags-count font-primary"
+          style={{ zIndex: 99999999 }}
+        >
+          {`+ ${tags.length}`}
+        </div>
+      }
+      on={['hover']}
+      closeOnEscape
+      arrow={false}
+      position="bottom left"
+    >
+      <div
+        className="more-chip-tags-popup"
+        style={{ width: 'auto', minWidth: '80px' }}
+      >
+        {tags.map((tag, index) => (
+          <SegmentTag key={index} mainText={tag.segmentName} />
+        ))}
+      </div>
+    </Popup>
   );
 };

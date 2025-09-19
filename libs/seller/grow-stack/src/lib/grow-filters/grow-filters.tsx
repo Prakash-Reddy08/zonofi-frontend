@@ -1,23 +1,35 @@
 import { CustomerFunnelGroupsResponse } from '@zonofi/seller-rtk-store';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './grow-filters.scss';
 import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { ZoAvatar, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { camelCase, startCase } from 'lodash';
+import { AppliedCustomerFilters } from '../hooks/use-grow-dashboard-view';
+import { findTagType } from '../helpers';
+import { TagsIcon } from '../grow-customer-conversations';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
   tags: CustomerFunnelGroupsResponse['data']['available_filters']['tags'];
   onAddGroup: () => void;
   onEditWorkflow: () => void;
+  appliedFilters?: AppliedCustomerFilters;
+  setAppliedFilters?: React.Dispatch<
+    React.SetStateAction<AppliedCustomerFilters>
+  >;
 }
 
 interface OptionsDropdownWithSearchProps {
   options: { label: string; value: string }[];
   selectedOptions: string[];
+  onApply: (selectedOptions: string[]) => void;
+  type: string;
 }
 const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
   options,
   selectedOptions,
+  onApply,
+  type,
 }) => {
   const [searchValue, setSearchValue] = useState('');
   const filteredOptions = useMemo(
@@ -27,6 +39,10 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
       ),
     [options, searchValue]
   );
+  const [selected, setSelected] = useState<string[]>(selectedOptions);
+  useEffect(() => {
+    setSelected(selectedOptions);
+  }, [selectedOptions]);
   return (
     <div className="grow-dashboard-options-dropdown">
       <div className="grow-dashboard-options-dropdown-top">
@@ -47,38 +63,56 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
         {filteredOptions.length === 0 ? (
           <div className="primary-font-regular">No Results Found</div>
         ) : (
-          filteredOptions?.map((option) => (
-            <div
-              className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
-            >
-              <img
-                src={
-                  selectedOptions?.includes(option?.value)
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.CheckBoxDefault
-                }
-                alt=""
-              />
-              <ZoAvatar title={option?.label} />
-              {option?.label}
-            </div>
-          ))
+          filteredOptions?.map((option) => {
+            const tagKey = findTagType(option?.label);
+            return (
+              <div
+                className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
+                onClick={() => {
+                  if (selected?.includes(option?.value)) {
+                    setSelected(
+                      selected?.filter((item) => item !== option?.value)
+                    );
+                  } else {
+                    setSelected([...selected, option?.value]);
+                  }
+                }}
+              >
+                <img
+                  src={
+                    selected?.includes(option?.value)
+                      ? SHARED_SVGS.CheckBoxZonoBlue
+                      : SHARED_SVGS.CheckBoxDefault
+                  }
+                  alt=""
+                />
+                {type === 'tags' ? (
+                  <div className="">{TagsIcon[tagKey]}</div>
+                ) : (
+                  <ZoAvatar title={option?.label} />
+                )}
+                {startCase(camelCase(option?.label))}
+              </div>
+            );
+          })
         )}
       </div>
       <div className="grow-dashboard-options-dropdown-footer">
         <ZoButton
           size="small"
-          label={`Apply ${
-            selectedOptions?.length > 0 ? `(${selectedOptions?.length})` : ''
-          }`}
-          onClick={() => {}}
+          label={`Apply ${selected?.length > 0 ? `(${selected?.length})` : ''}`}
+          onClick={() => {
+            onApply(selected);
+          }}
         />
         <ZoButton
           size="small"
           label={'Clear Selection'}
           variant="secondaryDanger"
-          onClick={() => {}}
-          disabled={selectedOptions?.length === 0}
+          onClick={() => {
+            setSelected([]);
+          }}
+          disabled={selected?.length === 0}
           style={{
             border: 'none',
           }}
@@ -93,6 +127,8 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   tags,
   onAddGroup,
   onEditWorkflow,
+  appliedFilters,
+  setAppliedFilters,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
@@ -107,13 +143,44 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
       return;
     setIsTagsFilterOpen(false);
   });
+  const actionsRef = useOuterClick((event) => {
+    if (
+      (event.target as Element).closest(
+        '.grow-dashboard-filters-right-actions-dropdown'
+      )
+    )
+      return;
+    setIsActionsOpen(false);
+  });
+  const areAnyFiltersApplied = useMemo(() => {
+    return (
+      appliedFilters?.status !== 'all' ||
+      appliedFilters?.teamMemberIds?.length > 0 ||
+      appliedFilters?.tagIds?.length > 0
+    );
+  }, [appliedFilters]);
   return (
     <div className="grow-dashboard-filters">
       <div className="grow-dashboard-filters-left">
         <div className="grow-dashboard-status-filters">
           {statuses?.map((status) => (
-            <div className="grow-dashboard-status-filters chip primary-font-regular">
-              {status?.value}
+            <div
+              className={`grow-dashboard-status-filters chip seller-font-size-regular primary-font-regular ${
+                appliedFilters?.status === status.value ? 'selected' : ''
+              }`}
+              key={status.value}
+              onClick={() => {
+                if (appliedFilters?.status === status.value) {
+                  return;
+                } else {
+                  setAppliedFilters?.((prev) => ({
+                    ...prev,
+                    status: status.value || 'all',
+                  }));
+                }
+              }}
+            >
+              {startCase(camelCase(status?.value))}
             </div>
           ))}
         </div>
@@ -121,14 +188,21 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         <div className="grow-dashboard-teams-filters">
           <div
             ref={teamMembersRef}
-            className="chip primary-font-regular"
+            className="chip primary-font-regular seller-font-size-regular"
             onClick={() => {
               setIsTeamFilterOpen(!isTeamFilterOpen);
               setIsTagsFilterOpen(false);
             }}
           >
             <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
-            Assign To <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            Assign To
+            {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
+              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                {appliedFilters?.teamMemberIds?.length}
+              </div>
+            ) : (
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            )}
           </div>
           {isTeamFilterOpen && (
             <OptionsDropdownWithSearch
@@ -138,13 +212,21 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   value: member.id,
                 };
               })}
-              selectedOptions={[]}
+              selectedOptions={appliedFilters?.teamMemberIds || []}
+              onApply={(selectedOptions) => {
+                setAppliedFilters?.((prev) => ({
+                  ...prev,
+                  teamMemberIds: selectedOptions,
+                }));
+                setIsTeamFilterOpen(false);
+              }}
+              type="team-members"
             />
           )}
         </div>
         <div className="grow-dashboard-tags-filters">
           <div
-            className="chip primary-font-regular"
+            className="chip primary-font-regular seller-font-size-regular"
             ref={tagsRef}
             onClick={() => {
               setIsTagsFilterOpen(!isTagsFilterOpen);
@@ -152,7 +234,14 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             }}
           >
             <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
-            Tags <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            Tags
+            {(appliedFilters?.tagIds?.length || 0) > 0 ? (
+              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                {appliedFilters?.tagIds?.length}
+              </div>
+            ) : (
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            )}
           </div>
           {isTagsFilterOpen && (
             <OptionsDropdownWithSearch
@@ -162,15 +251,59 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   value: tag.name,
                 };
               })}
-              selectedOptions={[]}
+              selectedOptions={appliedFilters?.tagIds || []}
+              onApply={(selectedOptions) => {
+                setAppliedFilters?.((prev) => ({
+                  ...prev,
+                  tagIds: selectedOptions,
+                }));
+                setIsTagsFilterOpen(false);
+              }}
+              type="tags"
             />
           )}
         </div>
+        {areAnyFiltersApplied && (
+          <div
+            className="grow-dashboard-filters-left-clear primary-font-regular seller-font-size-regular"
+            onClick={() =>
+              setAppliedFilters?.({
+                status: 'all',
+                teamMemberIds: [],
+                tagIds: [],
+                searchKey: '',
+              })
+            }
+          >
+            Clear Filter
+          </div>
+        )}
       </div>
       <div className="grow-dashboard-filters-right">
-        <img src={SHARED_SVGS.SearchIconNew} alt="" />
+        {/* <ZoInputText
+          startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
+          placeholder="Search"
+          name="search"
+          onBlur={() => {}}
+          inputFieldProps={{
+            placeholder: 'Search',
+            onChange: (e) => {
+              setAppliedFilters?.((prev) => ({
+                ...prev,
+                search: e.target.value,
+              }));
+            },
+            value: appliedFilters?.searchKey || '',
+          }}
+          customZoInputContainerStyle={{
+            backgroundColor: '#fff',
+          }}
+        /> */}
         <div className="groups-filter-vertical-line"></div>
-        <div className="grow-dashboard-filters-right-actions-dropdown">
+        <div
+          className="grow-dashboard-filters-right-actions-dropdown"
+          ref={actionsRef}
+        >
           <div
             className="grow-dashboard-filters-right-actions-dropdown-text"
             onClick={() => setIsActionsOpen((prev) => !prev)}
@@ -178,22 +311,36 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             Actions <img src={SHARED_SVGS.DownArrowBlue} alt="" width={16} />
           </div>
           {isActionsOpen && (
-            <div className="grow-dashboard-filters-right-actions-dropdown-content">
-              <div
-                className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                onClick={onAddGroup}
-              >
-                <img src={SHARED_SVGS.AddCircleIcon} alt="" />
-                Add Group
+            <>
+              <div className="grow-dashboard-filters-right-actions-dropdown-content">
+                <div
+                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                  onClick={() => {
+                    onAddGroup();
+                    setIsActionsOpen(false);
+                  }}
+                >
+                  <img src={SHARED_SVGS.AddCircleIcon} alt="" />
+                  Add Group
+                </div>
+                <div
+                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                  onClick={() => {
+                    onEditWorkflow();
+                    setIsActionsOpen(false);
+                  }}
+                >
+                  <img src={SHARED_SVGS.WorkFlow} alt="" />
+                  Edit Workflow
+                </div>
               </div>
               <div
-                className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                onClick={onEditWorkflow}
-              >
-                <img src={SHARED_SVGS.WorkFlow} alt="" />
-                Edit Workflow
-              </div>
-            </div>
+                className="grow-dashboard-filters-right-actions-dropdown-backdrop"
+                onClick={() => {
+                  setIsActionsOpen(false);
+                }}
+              />
+            </>
           )}
         </div>
       </div>

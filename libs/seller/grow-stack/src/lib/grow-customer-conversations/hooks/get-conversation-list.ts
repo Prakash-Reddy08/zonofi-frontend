@@ -13,8 +13,8 @@ import {
   useUrlDateRange,
 } from '.';
 import { ChipDataItem, ChipFilterSection } from '../types';
-import moment from 'moment';
-import { getTextFromRange } from '../helpers';
+// import moment from 'moment';
+// import { getTextFromRange } from '../helpers';
 
 export const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
@@ -31,7 +31,6 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
     value: 'In Progress',
     selected: false,
   },
-  { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
 ];
 
 export const useGetConversationList = ({
@@ -63,13 +62,13 @@ export const useGetConversationList = ({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
-        startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
-          .startOf('day')
-          .toISOString(),
-        endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
-          .add(1, 'days')
-          .startOf('day')
-          .toISOString(),
+        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+        //   .startOf('day')
+        //   .toISOString(),
+        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+        //   .add(1, 'days')
+        //   .startOf('day')
+        //   .toISOString(),
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
@@ -78,7 +77,7 @@ export const useGetConversationList = ({
         customerId: customerId,
       });
     },
-    [appliedStatus, appliedDateRange, customerId]
+    [appliedStatus, customerId]
   );
   const getClosedConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
@@ -86,13 +85,13 @@ export const useGetConversationList = ({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
-        startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
-          .startOf('day')
-          .toISOString(),
-        endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
-          .add(1, 'days')
-          .startOf('day')
-          .toISOString(),
+        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+        //   .startOf('day')
+        //   .toISOString(),
+        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+        //   .add(1, 'days')
+        //   .startOf('day')
+        //   .toISOString(),
 
         category: 'Close',
         customerId: customerId,

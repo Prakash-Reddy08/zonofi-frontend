@@ -146,9 +146,15 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     updateSelectedOptions,
     selectedLanguage,
     setSelectedLanguage,
+    intentOptions,
     languageOptions,
     isSaveDisabled,
+    isPlatForm,
+    selectedIntent,
+    setSelectIntent,
   } = useMessageBotWelcomeSetting();
+
+  console.log(isPlatForm, 'return the isPlatForm');
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -233,32 +239,55 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                   />
                   <div className="message-bot-welcome-setting-top-container-language">
                     <div className="message-bot-welcome-setting-top-container-language-top">
-                      <div className="primary-font-semibold seller-font-size-medium">
-                        Language
+                      <div className="message-bot-welcome-setting-top-container-language-top-container">
+                        <div className="primary-font-semibold seller-font-size-medium">
+                          Language
+                        </div>
+                        <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                          Choose language for your message template.
+                        </div>
                       </div>
-                      <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-description">
-                        Choose language for your message template.
-                      </div>
+                      <ZoSelect
+                        placeholder="Select Language"
+                        onBlur={() => {}}
+                        options={languageOptions}
+                        value={selectedLanguage}
+                        onSelectValue={(val) => {
+                          setSelectedLanguage(val);
+                        }}
+                        renderValue={(selected) => {
+                          const label = languageOptions?.find(
+                            (item) => item?.value === selected
+                          )?.label;
+                          return (
+                            <span className="primary-font-regular seller-font-size-medium">
+                              {label || selected}
+                            </span>
+                          );
+                        }}
+                      />
                     </div>
-                    <ZoSelect
-                      placeholder="Select Language"
-                      onBlur={() => {}}
-                      options={languageOptions}
-                      value={selectedLanguage}
-                      onSelectValue={(val) => {
-                        setSelectedLanguage(val);
-                      }}
-                      renderValue={(selected) => {
-                        const label = languageOptions?.find(
-                          (item) => item?.value === selected
-                        )?.label;
-                        return (
-                          <span className="primary-font-regular seller-font-size-medium">
-                            {label || selected}
-                          </span>
-                        );
-                      }}
-                    />
+                    {isPlatForm === 'false' && (
+                      <div className="message-bot-welcome-setting-top-container-language-top">
+                        <div className="message-bot-welcome-setting-top-container-language-top-container">
+                          <div className="primary-font-semibold seller-font-size-medium">
+                            Bot Intent
+                          </div>
+                          <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                            Choose a message intent type.
+                          </div>
+                        </div>
+                        <ZoSelect
+                          placeholder="Select Intent"
+                          onBlur={() => {}}
+                          options={intentOptions}
+                          value={selectedIntent}
+                          onSelectValue={(val) => {
+                            setSelectIntent(val);
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </MessageBotSettingContainer>
 

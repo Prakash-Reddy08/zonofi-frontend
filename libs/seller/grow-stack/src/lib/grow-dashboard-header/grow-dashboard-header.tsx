@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './grow-dashboard-header.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import {
   DragDropContext,
   Droppable,
@@ -16,34 +16,26 @@ export interface GrowDashboardTabs {
 interface GrowDashboardHeaderProps {
   activeTabId: string;
   setActiveTabId: (val: string) => void;
+  setActiveTabName: (val: string) => void;
   tabs: GrowDashboardTabs[];
-  setTabs: (tabs: GrowDashboardTabs[]) => void; // <-- added for reordering
+  onDragEnd: (result: DropResult) => void;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   activeTabId,
   setActiveTabId,
+  setActiveTabName,
   tabs,
-  setTabs,
+  onDragEnd,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
-
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
-
-    const newTabs = Array.from(tabs);
-    const [moved] = newTabs.splice(result.source.index, 1);
-    newTabs.splice(result.destination.index, 0, moved);
-
-    const reordered = newTabs.map((t, idx) => ({ ...t, sequence: idx + 1 }));
-    setTabs(reordered);
-  };
-
+  const settingsRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.grow-dashboard-header-settings'))
+      return;
+    setShowManageTabs(false);
+  });
   return (
     <div className="grow-dashboard-header">
-      <span className="grow-dashboard-header-title primary-font-semibold">
-        Grow Dashboard
-      </span>
       <div className="grow-dashboard-header-options">
         <div className="grow-dashboard-header-options-tabs">
           {tabs.map((tab) => (
@@ -53,14 +45,17 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                 activeTabId === tab.id &&
                 'grow-dashboard-header-options-tab-active primary-font-semibold'
               }`}
-              onClick={() => setActiveTabId(tab.id)}
+              onClick={() => {
+                setActiveTabId(tab.id);
+                setActiveTabName(tab?.name);
+              }}
             >
               {tab.name}
             </div>
           ))}
         </div>
 
-        <div className="grow-dashboard-header-settings">
+        <div className="grow-dashboard-header-settings" ref={settingsRef}>
           <img
             src={SHARED_SVGS.SettingsBlack}
             alt=""

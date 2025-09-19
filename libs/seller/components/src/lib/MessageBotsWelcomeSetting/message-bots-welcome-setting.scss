@@ -119,15 +119,22 @@
 
 .message-bot-welcome-setting-top-container-language {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-direction: row;
+  justify-content: space-between;
   margin-top: 24px;
+  gap: 16px;
   &-top {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    &-description {
-      color: #8c8c8c;
+    gap: 16px;
+    width: 100%;
+    &-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      &-description {
+        color: #8c8c8c;
+      }
     }
   }
 }

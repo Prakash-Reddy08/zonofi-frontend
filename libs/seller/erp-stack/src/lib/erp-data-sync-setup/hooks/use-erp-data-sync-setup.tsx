@@ -102,9 +102,14 @@ export const useERPDataSyncSetup = (goToList) => {
       onClick: () => onSelectAnyMaster('pricelist'),
     },
     {
-      id: 'order',
+      id: 'order_inbound',
       title: 'Order Master',
-      onClick: () => onSelectAnyMaster('order'),
+      onClick: () => onSelectAnyMaster('order_inbound'),
+    },
+    {
+      id: 'cart',
+      title: 'Cart Order Master',
+      onClick: () => onSelectAnyMaster('cart'),
     },
     {
       id: 'cfa',

@@ -1,4 +1,5 @@
 import {
+  ImageFileExtentions,
   Media,
   MessageEnvelope,
   MessageType,
@@ -28,9 +29,9 @@ import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData, getPresignedUrl } from '../functions';
-// import { useSetMessageStatus } from './set-message-status';
+import { formatChannelMetaData } from '../functions';
 import { ChannelMetaData } from '../types';
+import { useGetPresignedUrl } from './get-presigned-url';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
@@ -41,6 +42,7 @@ export const usePubnubListener = () => {
   const userId = useAppSelector(getUserId);
   const channelGroups = useAppSelector(getUserChannelGroups);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   // const { setMessageDelivered } = useSetMessageStatus();
 
@@ -62,18 +64,22 @@ export const usePubnubListener = () => {
   const processMediaFiles = useCallback(
     async (media: Media[], channelId: string, messageId: string) => {
       try {
-        return await Promise.all(
-          media.map(async (file) => {
-            const f = { name: file.name, cntType: file.cntType };
-            const presignedUrl = await getPresignedUrl(
-              channelId,
-              messageId,
-              f,
-              'get'
-            );
-            return { ...file, cUrl: presignedUrl };
-          })
-        );
+        const filePromises = media.map(async (file) => {
+          const { path, cUrl, cntType, name, provider } = file;
+          const isImage =
+            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+          if (provider === 'redington' || path || cUrl || !isImage) return file;
+          const presignedUrl = await getPresignedUrl({
+            name: name ?? '',
+            cntType,
+            messageId,
+            method: 'get',
+            channelId,
+          });
+          return { ...file, cUrl: presignedUrl };
+        });
+        const allFiles = await Promise.all(filePromises);
+        return allFiles;
       } catch (error) {
         console.error('Error processing media files:', error);
         return media;

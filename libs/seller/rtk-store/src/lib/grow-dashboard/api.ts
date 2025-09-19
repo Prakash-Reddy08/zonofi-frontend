@@ -5,8 +5,12 @@ import {
   CustomerFunnelGroupsRequest,
   CustomerFunnelGroupsResponse,
   UpdateCustomerFunnelGroupRequest,
-  FunnelGroupCustomerConversationsResponse,
-  FunnelGroupCustomerConversationsRequest,
+  UpdateCustomerFunnelGroupResponse,
+  GetAvailableGroupsResponse,
+  GetAvailableGroupsRequest,
+  InitalizeFunnelsRequest,
+  GetFunnelGroupMembersResponse,
+  GetFunnelGroupMembersRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -49,12 +53,46 @@ export const growDashboardApi = Api.injectEndpoints({
     //   },
     // }),
     updateCustomerFunnelGroup: builder.mutation<
-      any,
+      UpdateCustomerFunnelGroupResponse,
       UpdateCustomerFunnelGroupRequest
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/customer-funnel/${arg.funnelId}/groups`,
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels`,
+          method: 'PUT',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    getAvailableGroups: builder.query<
+      GetAvailableGroupsResponse,
+      GetAvailableGroupsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/${arg.funnelId}/available-groups`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    initialzeFunnel: builder.mutation<any, InitalizeFunnelsRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/initialize`,
+          method: 'POST',
+          params: arg.params,
+        };
+      },
+    }),
+    getFunnelGroupMembers: builder.mutation<
+      GetFunnelGroupMembersResponse,
+      GetFunnelGroupMembersRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/customer-group/conversations/${arg.groupId}`,
           method: 'POST',
           params: arg.params,
           body: arg.body,
@@ -68,5 +106,8 @@ export const {
   useLazyGetCustomerFunnelsQuery,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
+  useLazyGetAvailableGroupsQuery,
   // useLazyGetFunnelGroupCustomerConversationsQuery,
+  useInitialzeFunnelMutation,
+  useGetFunnelGroupMembersMutation,
 } = growDashboardApi;

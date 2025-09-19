@@ -13,7 +13,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   ...props
 }) => {
-  const { userId, userName, msgTime, isWhatsapp, template } =
+  const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
     useGetConversationMessage(props);
   const renderedComponents = useRenderTemplateUi(
     template,
@@ -36,9 +36,14 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
       </div>
       <div className="msg-contents">
         <div className="msg-contents-header">
-          <span className="msg-contents-header-name primary-font-semibold seller-font-size-regular">
+          <span
+            className={`msg-contents-header-name ${
+              isSeller ? 'seller' : ''
+            } primary-font-semibold seller-font-size-regular`}
+          >
             {userName}
             {isWhatsapp && <div className="customer-tag">Customer</div>}
+            {isSeller && '(You)'}
           </span>
           <span className="msg-contents-header-time primary-font-regular">
             {msgTime}

@@ -1,3 +1,5 @@
+import { ConversationListResponse } from '../conversations';
+
 export interface CustomerFunnelResponse {
   success: boolean;
   data: {
@@ -56,13 +58,29 @@ export interface CustomerFunnelGroups {
   sequence: number;
   color: string;
   icon: string;
-  group_type: string;
+  group_type: 'automatic' | 'manual';
   stats: {
     total_customers: number;
     total_conversations: number;
     open_conversations: number;
     closed_conversations: number;
   };
+  description?: string;
+  customer_group_rules: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    groupId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query: string;
+    metricName?: string;
+  }[];
 }
 export interface CustomerFunnelGroupsRequest {
   sellerWorkspaceId: string;
@@ -72,13 +90,32 @@ export interface CustomerFunnelGroupsRequest {
   };
 }
 export interface UpdateCustomerFunnelGroupRequest {
-  funnelId: string;
   body: {
-    sequence: number;
-    groupId: string;
+    action: string;
+    data:
+      | {
+          funnelId?: string;
+          groups?: {
+            groupId: string;
+            sequence: number;
+          }[];
+          groupIds?: string[];
+          groupId?: string;
+          fromFunnelId?: string;
+          toFunnelId?: string;
+        }
+      | { funnelId: string; sequence: number }[];
   };
   params: {
     sellerWorkspaceId: string;
+  };
+}
+export interface UpdateCustomerFunnelGroupResponse {
+  success: boolean;
+  message: string;
+  data: {
+    funnelId: string;
+    updatedAt: string;
   };
 }
 
@@ -171,4 +208,87 @@ export interface FunnelGroupCustomerConversationsRequest {
     sort_by?: string;
     sort_order?: string;
   };
+}
+export interface MoveCustomerToDifferentGroupResponse {}
+export interface MoveCustomerToDifferentGroupRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    fromGroupId: string;
+    toGroupId: string;
+    customerIds: string[];
+  };
+}
+
+export interface GetAvailableGroupsResponse {
+  success: boolean;
+  data: {
+    id: string;
+    name: string;
+    customerGroupType: string;
+    emojiId: string;
+    isAutomatic: boolean;
+    customerCount: number;
+  }[];
+}
+export interface GetAvailableGroupsRequest {
+  funnelId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface InitalizeFunnelsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetFunnelGroupMembersRequest {
+  groupId: string;
+  params: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+  body: {
+    pageNo: number;
+    pageSize: number;
+    tag: string[];
+    status: string[];
+  };
+}
+
+export interface FunnelCustomerGroupMembers {
+  id: string;
+  customerId: string;
+  workspaceId: string;
+  latestMessageTimeToken: string;
+  _id: string;
+  _score: any;
+  name: string;
+  companyName: string;
+  phone: string;
+  mobile: string;
+  address: string;
+  distributorCode: any;
+  email: string;
+  customerCode: string;
+  gstin: string;
+  languageCode: string;
+  inviteStatus: string;
+  isActive: number;
+  isArchive: number;
+  divisionIds: Array<string>;
+  cfaIds: Array<string>;
+  conversations: ConversationListResponse;
+}
+export interface GetFunnelGroupMembersResponse {
+  customerGroupMembers: FunnelCustomerGroupMembers[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
 }
