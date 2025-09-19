@@ -82,6 +82,7 @@ export interface AppliedCustomerFilters {
   tagIds: string[];
   teamMemberIds: string[];
   searchKey: string;
+  groupById?: string;
 }
 export const useGrowDashboardView = ({
   funnelId,
@@ -118,6 +119,7 @@ export const useGrowDashboardView = ({
     tagIds: [],
     teamMemberIds: [],
     searchKey: '',
+    groupById: 'default',
   });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(

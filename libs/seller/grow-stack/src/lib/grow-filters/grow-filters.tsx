@@ -1,13 +1,19 @@
 import { CustomerFunnelGroupsResponse } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import './grow-filters.scss';
-import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
-import { ZoAvatar, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { SHARED_SVGS, globalStyles, useOuterClick } from '@zonofi/shared';
+import {
+  GetString,
+  ZoAvatar,
+  ZoButton,
+  ZoInputText,
+} from '@zonofi/zo-components';
 import { camelCase, startCase } from 'lodash';
 import { AppliedCustomerFilters } from '../hooks/use-grow-dashboard-view';
 import { findTagType } from '../helpers';
 import { TagsIcon } from '../grow-customer-conversations';
 import { toast } from 'react-toastify';
+import { Radio } from '@mui/material';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
@@ -15,6 +21,7 @@ interface GrowFiltersProps {
   onAddGroup: () => void;
   onEditWorkflow: () => void;
   appliedFilters?: AppliedCustomerFilters;
+  fromConversation?: boolean;
   setAppliedFilters?: React.Dispatch<
     React.SetStateAction<AppliedCustomerFilters>
   >;
@@ -44,6 +51,7 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
   useEffect(() => {
     setSelected(selectedOptions);
   }, [selectedOptions]);
+
   return (
     <div className="grow-dashboard-options-dropdown">
       <div className="grow-dashboard-options-dropdown-top">
@@ -130,10 +138,12 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   onEditWorkflow,
   appliedFilters,
   setAppliedFilters,
+  fromConversation,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
   const [isActionsOpen, setIsActionsOpen] = useState(false);
+  const [isGroupByFiltersOpen, setIsGroupByFiltersOpen] = useState(false);
   const teamMembersRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.grow-dashboard-teams-filters'))
       return;
@@ -153,6 +163,13 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
       return;
     setIsActionsOpen(false);
   });
+
+  const groupByRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.grow-dashboard-group-by-filters'))
+      return;
+    setIsGroupByFiltersOpen(false);
+  });
+
   const areAnyFiltersApplied = useMemo(() => {
     return (
       appliedFilters?.status !== 'all' ||
@@ -160,6 +177,14 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
       appliedFilters?.tagIds?.length > 0
     );
   }, [appliedFilters]);
+
+  const groupByTypes = [
+    { id: 'default', label: 'Default' },
+    { id: 'companyName', label: 'Customer' },
+    { id: 'groups', label: 'Groups' },
+    { id: 'status', label: 'Status' },
+    { id: 'assignedTo', label: 'Assigned to' },
+  ];
   return (
     <div className="grow-dashboard-filters">
       <div className="grow-dashboard-filters-left">
@@ -264,6 +289,81 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             />
           )}
         </div>
+
+        {fromConversation && (
+          <div className="grow-dashboard-group-by-filters">
+            <div
+              className="chip primary-font-regular seller-font-size-regular"
+              ref={groupByRef}
+              onClick={() => {
+                setIsGroupByFiltersOpen(!isGroupByFiltersOpen);
+                setIsTeamFilterOpen(false);
+                setIsTagsFilterOpen(false);
+              }}
+            >
+              <img src={SHARED_SVGS.GroupByIcon} alt="" />
+              Group By
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            </div>
+            {isGroupByFiltersOpen && (
+              <div
+                className="grow-dashboard-options-dropdown"
+                style={{ minWidth: 200 }}
+              >
+                <div
+                  className="grow-dashboard-options-dropdown-content"
+                  style={{ maxHeight: '-webkit-fill-available' }}
+                >
+                  {groupByTypes?.map((item) => (
+                    <div
+                      className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
+                      onClick={() => {
+                        if (appliedFilters?.groupById === item.id) {
+                          return;
+                        } else {
+                          setAppliedFilters?.((prev) => ({
+                            ...prev,
+                            groupById: item.id,
+                          }));
+                        }
+                        setIsGroupByFiltersOpen(false);
+                      }}
+                      style={{
+                        gap: 16,
+                      }}
+                    >
+                      <Radio
+                        checked={appliedFilters?.groupById === item?.id}
+                        size="small"
+                        value={item?.id}
+                        onChange={() => {}}
+                        style={{
+                          padding: '0px',
+                          color: `${
+                            appliedFilters?.groupById === item?.id
+                              ? '#758195'
+                              : '#32A7E8'
+                          }`,
+                        }}
+                      />
+                      <GetString text={item?.label} />
+                    </div>
+                  ))}
+                </div>
+                {/* <div className="grow-dashboard-options-dropdown-footer">
+                <ZoButton
+                  size="small"
+                  label={`Apply`}
+                  onClick={() => {
+                    onApply(selected);
+                  }}
+                />
+              </div> */}
+              </div>
+            )}
+          </div>
+        )}
+
         {areAnyFiltersApplied && (
           <div
             className="grow-dashboard-filters-left-clear primary-font-regular seller-font-size-regular"
