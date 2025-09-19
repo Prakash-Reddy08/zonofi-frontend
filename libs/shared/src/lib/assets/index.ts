@@ -802,6 +802,7 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import ArrowRightBlack from './svgs/arrow-right-black.svg';
 import WhatsappIcon from './svgs/whatsapp.svg';
 import ErrorInfoIcon from './svgs/error-info.svg';
 import MessageInputRight from './svgs/message-input-right-icon.svg';
@@ -1621,6 +1622,7 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  ArrowRightBlack,
   WhatsappIcon,
   ErrorInfoIcon,
   MessageInputRight,

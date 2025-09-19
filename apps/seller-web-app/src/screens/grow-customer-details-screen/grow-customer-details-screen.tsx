@@ -14,6 +14,7 @@ import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
+
   const {
     conversationsData,
     closedConversationsData,
@@ -24,6 +25,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     chips,
     loadMoreDataClosed,
     hasMoreDataClosed,
+    updateConversations,
   } = useGetConversationList({});
 
   const {
@@ -98,6 +100,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
             <GrowCustomerDetailsConversation
               conversationId={conversationId}
               onBackClick={onConversationBackClick}
+              updateConversations={updateConversations}
             />
           ) : (
             <>

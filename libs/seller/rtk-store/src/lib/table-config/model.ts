@@ -1492,6 +1492,7 @@ export interface ColumnConfig {
     | 'space-around'
     | 'space-evenly';
   isHyperlink?: boolean;
+  enableGroup?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;

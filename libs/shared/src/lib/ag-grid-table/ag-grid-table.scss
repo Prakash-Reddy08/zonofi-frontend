@@ -83,11 +83,10 @@
 .ag-theme-alpine .ag-cell {
   padding: 8px 12px;
   line-height: 1.4;
-  height: 56px; // fixed row height
+  height: auto; 
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-  position: relative;
+  // text-overflow: ellipsis;
   font-size: 14px;
 }
 
@@ -95,25 +94,24 @@
   overflow: visible;
   white-space: normal;
   z-index: 999;
-  background-color: transparent;
 }
 
-.ag-theme-alpine .ag-cell::after {
-  content: attr(title);
-  display: none;
-  position: absolute;
-  background: transparent;
-  color: #fff;
-  font-size: 12px;
-  padding: 6px 8px;
-  border-radius: 4px;
-  white-space: normal;
-  max-width: 240px;
-  z-index: 9999;
-  top: 100%;
-  left: 0;
-}
+// .ag-theme-alpine .ag-cell::after {
+//   content: attr(title);
+//   display: none;
+//   position: absolute;
+//   background: transparent;
+//   color: #fff;
+//   font-size: 12px;
+//   padding: 6px 8px;
+//   border-radius: 4px;
+//   white-space: normal;
+//   max-width: 240px;
+//   z-index: 9999;
+//   top: 100%;
+//   left: 0;
+// }
 
-.ag-theme-alpine .ag-cell:hover::after {
-  display: block;
-}
+// .ag-theme-alpine .ag-cell:hover::after {
+//   display: block;
+// }
