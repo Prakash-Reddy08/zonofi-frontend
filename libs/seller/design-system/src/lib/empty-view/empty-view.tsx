@@ -7,7 +7,7 @@ import { TextStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
-  image: string;
+  image?: string;
   header: string;
   subHeader?: string | JSX.Element;
   action?: { text: string; function: () => void };

@@ -7,10 +7,10 @@ import {
   UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useOrderNote } from '../order-note-editor/use-order-note';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
 import { getShippingAddress } from '../helpers';
+import EmptyView from '../../empty-view/empty-view';
 
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;

@@ -372,10 +372,10 @@ export const getToolTipMap = (scheme: Scheme) => {
   const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
   const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
   const image = isComingSoon
-    ? COMMS_SVGS.ComingSoon
+    ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? COMMS_SVGS.Expired
-      : COMMS_SVGS.Active;
+      ? SHARED_SVGS.Expired
+      : SHARED_SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`

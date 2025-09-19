@@ -9,8 +9,7 @@ import { SellerDetails } from '@zonofi/zo-types';
 import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 import { isEmpty } from 'lodash';
-import { JTBDEventType } from '@zonofi/seller-rtk-store';
-import { useEventTracking } from '@zonofi/gandalf-utilities';
+import { JTBDEventType, useEventTracking } from '@zonofi/seller-rtk-store';
 
 interface WithoutGstinProps {
   goBack: () => void;

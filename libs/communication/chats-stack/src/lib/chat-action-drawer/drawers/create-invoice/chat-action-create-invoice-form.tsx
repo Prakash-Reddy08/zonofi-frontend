@@ -12,6 +12,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
+  useOuterClick,
 } from '@zonofi/shared';
 import {
   Autocomplete,
@@ -37,7 +38,6 @@ import {
 import GetString from '../create-dispatch-note/components/getString';
 import { borderColor } from '@mui/system';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
-import { useOuterClick } from '../../../helpers';
 
 interface OrderNumbers {
   refOrderNumber: string;

@@ -9,9 +9,8 @@ import React, {
 } from 'react';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
-import { useOuterClick } from '../helpers';
 import './text-input.scss';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, useOuterClick } from '@zonofi/shared';
 import { COMMS_SVGS } from '../assets';
 
 interface TextInputProps {

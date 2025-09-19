@@ -39,6 +39,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
+      gap: 8px;
 
       &-item {
         display: flex;
@@ -58,7 +59,6 @@
           color: #249f6c;
         }
       }
-      gap: 8px;
     }
     @include tags-styles($tag-bg, $tag-colors);
     @include status-styles($statuses);

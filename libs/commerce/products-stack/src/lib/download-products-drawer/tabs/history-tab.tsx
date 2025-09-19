@@ -11,7 +11,6 @@ import {
   LoadingSpinner,
   SHARED_PNGS,
   ThemeContext,
-  downloadFile,
 } from '@zonofi/shared';
 import './history-tab.scss';
 import { Linking } from 'react-native';

@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment';
-import { userApi } from './api';
 import {
   SendOTPResponse,
   UserTokens,
@@ -300,48 +299,6 @@ export const userSlice = createSlice({
       state.logInTracked = action.payload;
     },
   },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      userApi.endpoints.sendOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onSendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.resendOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onResendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.verifyOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onAuthSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.regenerateToken.matchFulfilled,
-      (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
-    );
-    builder.addMatcher(
-      userApi.endpoints.getUserPermissions.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.updateUserPermissions(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.getUser.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.updateUser(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.getMappedWorkspacesForSupportUser.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.updateMappingDataForSupportUser(state, action);
-      }
-    );
-  },
 });
 
 export const userAuthReducer = userSlice.reducer;
@@ -349,6 +306,9 @@ export const userAuthReducer = userSlice.reducer;
 export const {
   onAuthSuccess,
   onRefreshToken,
+  onSendOTPSuccess,
+  onResendOTPSuccess,
+  updateMappingDataForSupportUser,
   logOut,
   authenticate,
   updateFeedsScreenLastVisitedTime,

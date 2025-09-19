@@ -1,7 +1,6 @@
 import {
   ClockInRecord,
   VisitResponse,
-  VisitsRes,
   VisitsV2Res,
 } from '@zonofi/seller-rtk-store';
 

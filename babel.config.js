@@ -20,7 +20,8 @@ module.exports = function (api) {
           corejs: 3,
         },
       ],
-      '@babel/preset-react',
+      // Remove this line - it conflicts with @nx/react/babel
+      // '@babel/preset-react',
       '@babel/preset-flow',
     ],
     plugins: [
@@ -40,7 +41,8 @@ module.exports = function (api) {
       ['@babel/plugin-transform-private-methods', { loose: true }],
       ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
       ['@babel/plugin-proposal-class-properties', { loose: true }],
-      ['@babel/plugin-transform-react-jsx', { loose: true }],
+      // Remove this line - it conflicts with the automatic runtime
+      // ['@babel/plugin-transform-react-jsx', { loose: true }],
       ['@babel/plugin-proposal-export-default-from', { loose: true }],
       ['@babel/plugin-proposal-object-rest-spread'],
     ],
