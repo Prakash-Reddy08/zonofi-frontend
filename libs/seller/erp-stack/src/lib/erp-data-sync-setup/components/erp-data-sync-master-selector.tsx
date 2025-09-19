@@ -98,68 +98,70 @@ export const ERPDataSyncMasterSelector: React.FC<{
         >
           MASTERS
         </Typography>
-        {masters.map((item) =>
-          item.children ? (
-            <MenuItem
-              key={item.id}
-              onClick={handleOpenSubmenu}
-              sx={{ alignItems: 'flex-start', gap: 1 }}
-            >
-              <ListItemIcon>
-                <img src={item.icon} width={25} />
-              </ListItemIcon>
-              <Box>
-                <Typography
-                  className="seller-font-size-subheading primary-font-regular"
-                  sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
-                >
-                  {item.title}
-                </Typography>
-                {item.description && (
+        {masters
+          ?.filter((i) => !uploadedFiles?.[i?.id])
+          ?.map((item) =>
+            item.children ? (
+              <MenuItem
+                key={item.id}
+                onClick={handleOpenSubmenu}
+                sx={{ alignItems: 'flex-start', gap: 1 }}
+              >
+                <ListItemIcon>
+                  <img src={item.icon} width={25} />
+                </ListItemIcon>
+                <Box>
                   <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    className="seller-font-size-small primary-font-regular"
+                    className="seller-font-size-subheading primary-font-regular"
                     sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                   >
-                    {item.description}
+                    {item.title}
                   </Typography>
-                )}
-              </Box>
-              <ListItemIcon>
-                <img alt="right-btn" src={SVGS.RightArrowBlack} />
-              </ListItemIcon>
-            </MenuItem>
-          ) : (
-            <MenuItem
-              key={item.id}
-              onClick={() => {
-                onSelectAnyMaster(item.id);
-                handleCloseMenu();
-              }}
-              sx={{ alignItems: 'flex-start', gap: 1 }}
-            >
-              <ListItemIcon>
-                <img src={item.icon} width={25} />
-              </ListItemIcon>
-              <Box>
-                <Typography className="seller-font-size-subheading primary-font-regular">
-                  {item.title}
-                </Typography>
-                {item.description && (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    className="seller-font-size-small primary-font-regular"
-                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
-                  >
-                    {item.description}
+                  {item.description && (
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      className="seller-font-size-small primary-font-regular"
+                      sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                    >
+                      {item.description}
+                    </Typography>
+                  )}
+                </Box>
+                <ListItemIcon>
+                  <img alt="right-btn" src={SVGS.RightArrowBlack} />
+                </ListItemIcon>
+              </MenuItem>
+            ) : (
+              <MenuItem
+                key={item.id}
+                onClick={() => {
+                  onSelectAnyMaster(item.id);
+                  handleCloseMenu();
+                }}
+                sx={{ alignItems: 'flex-start', gap: 1 }}
+              >
+                <ListItemIcon>
+                  <img src={item.icon} width={25} />
+                </ListItemIcon>
+                <Box>
+                  <Typography className="seller-font-size-subheading primary-font-regular">
+                    {item.title}
                   </Typography>
-                )}
-              </Box>
-            </MenuItem>
-          )
-        )}
+                  {item.description && (
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      className="seller-font-size-small primary-font-regular"
+                      sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                    >
+                      {item.description}
+                    </Typography>
+                  )}
+                </Box>
+              </MenuItem>
+            )
+          )}
       </Menu>
 
       {/* Submenu (Cart Upload Options) */}
