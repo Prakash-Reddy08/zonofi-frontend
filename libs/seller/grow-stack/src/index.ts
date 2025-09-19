@@ -9,3 +9,4 @@ export * from './lib/grow-customer-details-extra-info/grow-customer-details-extr
 export * from './lib/grow-customer-conversations';
 export * from './lib/components';
 export * from './lib/grow-dashboard-views/grow-dashboard-init-view';
+export * from './lib/utils/toast-utils';

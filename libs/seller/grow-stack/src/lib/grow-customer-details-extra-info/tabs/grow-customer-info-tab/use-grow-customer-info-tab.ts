@@ -1,7 +1,14 @@
-import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
+import {
+  CustomerSearchResponse,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
 import { key } from 'localforage';
 import { camelCase, startCase } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  physicalAddressFieldOrderMap,
+  shippingAddressFieldOrderMap,
+} from '../../../constants';
 
 export const useGrowCustomerInfoTab = ({
   customerData,
@@ -10,8 +17,15 @@ export const useGrowCustomerInfoTab = ({
   customerData: CustomerSearchResponse;
   updateCustomerDetails: (key: string, val: any, key2?: string) => void;
 }) => {
-  const [showShippingAddress, setShowShippingAddress] =
-    useState<boolean>(false);
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+  const [stateLookup, setStateLookup] = useState<Record<string, string>>({});
+  const [showShippingAddress, setShowShippingAddress] = useState<boolean>(true);
 
   const otherDetails1 = useMemo(
     () => [
@@ -30,20 +44,6 @@ export const useGrowCustomerInfoTab = ({
         name: 'distributorCode',
         disabled: true,
       },
-      // {
-      //   label: 'Language',
-      //   value: customerData?.languageCode
-      //     ? customerData.languageCode === 'en'
-      //       ? 'English'
-      //       : 'Hindi'
-      //     : '-' || '',
-      //   name: 'languageCode',
-      // },
-      {
-        label: 'Source',
-        value: customerData?.importSource || '',
-        name: 'importSource',
-      },
       {
         label: 'GST Number',
         value: customerData?.gstin || '',
@@ -58,11 +58,13 @@ export const useGrowCustomerInfoTab = ({
         label: 'Credit Limit',
         value: customerData?.grossCreditLimit || '',
         name: 'grossCreditLimit',
+        type: 'number',
       },
       {
         label: 'Credit Days',
         value: customerData?.creditLimitPeriod || '',
         name: 'creditLimitPeriod',
+        type: 'number',
       },
     ],
     [customerData]
@@ -80,41 +82,46 @@ export const useGrowCustomerInfoTab = ({
   );
 
   const physicalAddress = useMemo(
-    () => [
-      ...(Object.entries(
-        customerData?.physicalAddress ??
-          ({} as { address1: string; address2: string })
-      )?.map(([key, value]) => ({
-        label: startCase(camelCase(key)),
-        value: value || '',
-        name: key,
-        disabled: false,
-      })) || []),
-      {
-        label: 'Pincode',
-        value: customerData?.postalCode || '',
-        name: 'postalCode',
-        disabled: false,
-      },
-      {
-        label: 'City',
-        value: customerData?.cityName || '',
-        name: 'city',
-        disabled: false,
-      },
-      {
-        label: 'State',
-        value: customerData?.stateDetails?.name || '',
-        name: 'name',
-        disabled: false,
-      },
-      {
-        label: 'Country Code',
-        value: customerData?.shippingAddress?.countryCode || '',
-        name: 'countryId',
-        disabled: true,
-      },
-    ],
+    () =>
+      [
+        ...Object.entries(
+          customerData?.physicalAddress ?? { address1: '', address2: '' }
+        ).map(([key, value]) => ({
+          label: startCase(camelCase(key)),
+          value: value || '',
+          name: key,
+          disabled: false,
+          order: physicalAddressFieldOrderMap[key],
+        })),
+        {
+          label: 'Pincode',
+          value: customerData?.postalCode || '',
+          name: 'postalCode',
+          disabled: false,
+          order: physicalAddressFieldOrderMap['postalCode'],
+        },
+        {
+          label: 'City',
+          value: customerData?.cityName || '',
+          name: 'city',
+          disabled: false,
+          order: physicalAddressFieldOrderMap['city'],
+        },
+        {
+          label: 'State',
+          value: customerData?.stateDetails?.stateCode || '',
+          name: 'stateCode',
+          disabled: false,
+          order: physicalAddressFieldOrderMap['stateCode'],
+        },
+        {
+          label: 'Country Code',
+          value: customerData?.shippingAddress?.countryCode || '',
+          name: 'countryId',
+          disabled: true,
+          order: physicalAddressFieldOrderMap['countryId'],
+        },
+      ].sort((a, b) => a.order - b.order),
     [customerData]
   );
   const shippingAddress = useMemo(
@@ -129,12 +136,15 @@ export const useGrowCustomerInfoTab = ({
             state: string;
             countryCode: string;
           })
-      )?.map(([key, value]) => ({
-        label: startCase(camelCase(key)),
-        value: value || '',
-        name: key,
-        ...(key?.includes('country') ? { disabled: true } : {}),
-      })),
+      )
+        ?.map(([key, value]) => ({
+          label: startCase(camelCase(key)),
+          value: value || '',
+          name: key,
+          order: shippingAddressFieldOrderMap[key],
+          ...(key?.includes('country') ? { disabled: true } : {}),
+        }))
+        .sort((a, b) => a.order - b.order),
     [customerData?.shippingAddress]
   );
 
@@ -180,6 +190,32 @@ export const useGrowCustomerInfoTab = ({
     }
   }, [customerData?.shippingAddress]);
 
+  useEffect(() => {
+    getStatesAPI();
+  }, []);
+
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      const stateListLookup: Record<string, string> = {};
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+          stateListLookup[state.stateCode] = state.name;
+          stateListLookup[state.name] = state.stateCode;
+        }
+      });
+      setStateLookup(stateListLookup);
+      setStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
+
   return {
     otherDetails1,
     otherDetails2,
@@ -188,5 +224,7 @@ export const useGrowCustomerInfoTab = ({
     shippingAddress,
     showShippingAddress,
     setShowShippingAddress,
+    stateOptions,
+    stateLookup,
   };
 };

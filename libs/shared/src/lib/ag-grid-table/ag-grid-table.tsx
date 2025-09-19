@@ -1,0 +1,191 @@
+import React, { useMemo, useEffect, useRef } from 'react';
+import { AgGridReact } from 'ag-grid-react';
+import { ColDef, ICellRendererParams, ModuleRegistry } from 'ag-grid-community';
+import { AllCommunityModule } from 'ag-grid-community';
+import { elementSignature } from '@zonofi/common';
+
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-alpine.css';
+import './ag-grid-table.scss';
+import { SHARED_SVGS } from '../assets';
+
+// Register all community modules
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+interface ColumnConfig {
+  name: string;
+  alignment?:
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
+  isVisible?: boolean;
+  color?: string;
+  headerColor?: string;
+  headerFontSize?: number;
+  enableGroup?: boolean;
+}
+
+interface AgGridTableProps {
+  columnConfig: Record<string, ColumnConfig>;
+  data: any[];
+  groupRows?: boolean;
+  columnType?: string;
+}
+
+const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
+  const value = config?.enableGroup
+    ? params?.value?.value
+    : params?.value ?? '';
+  if (React.isValidElement(value)) {
+    return <>{value}</>;
+  }
+  return <span>{value ?? '-'}</span>;
+};
+
+const customGroupRenderer = (
+  params: ICellRendererParams,
+  config: ColumnConfig
+) => {
+  console.log(params, config, 'check47');
+  if (params?.data?.isParent && config?.enableGroup) {
+    return (
+      <div className="custom-group-cell">
+        <img
+          className="group-toggle"
+          src={
+            params?.data?.expanded
+              ? SHARED_SVGS.ArrowDownDark
+              : SHARED_SVGS.ArrowRightBlack
+          }
+          alt=""
+        />
+        <span className="group-label">
+          {params?.value?.value ?? params?.value ?? '-'}
+        </span>
+        <span className="group-count">
+          {params?.value?.groupLabel ? params?.value?.groupLabel(12) : ''}
+        </span>
+      </div>
+    );
+  }
+  return <>{config?.enableGroup ? '' : params?.value ?? ''}</>;
+};
+
+export const AgGridTable: React.FC<AgGridTableProps> = ({
+  columnConfig,
+  data,
+  groupRows = false,
+  columnType,
+}) => {
+  const gridRef = useRef<AgGridReact>(null);
+
+  const columnDefs: ColDef[] = useMemo(() => {
+    return Object.entries(columnConfig)
+      .filter(([_, config]) => config.isVisible !== false)
+      .map(([key, config]) => {
+        const isGroupColumn = groupRows && columnType === key;
+
+        const colDef: ColDef = {
+          headerName: config.name,
+          field: key,
+          flex: 1,
+          cellStyle: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: config.alignment ?? 'flex-start',
+            color: config.color ?? 'inherit',
+          },
+          headerClass: 'ag-custom-header',
+          sortable: true,
+          resizable: true,
+          filter: true,
+          pinned: isGroupColumn ? 'left' : undefined,
+          cellRenderer: isGroupColumn
+            ? (params: ICellRendererParams<any, any, any>) =>
+                customGroupRenderer(params, config)
+            : (params: ICellRendererParams<any, any, any>) =>
+                cellRenderer(params, config),
+        };
+        return colDef;
+      });
+  }, [columnConfig, groupRows, columnType]);
+
+  const rowData = useMemo(() => {
+    if (groupRows && columnType) {
+      const goupByAllProperties = data?.map((obj) => obj?.[columnType]);
+
+      const groupBySpecificProperties = Array.from(
+        new Map(
+          goupByAllProperties?.map((item) => [item.groupKey, item])
+        ).values()
+      );
+      const parentGroups = groupBySpecificProperties?.map((data, index) => ({
+        __rowId: `group:${index}`,
+        [columnType]: data,
+        expanded: false,
+        isParent: true,
+      }));
+      let allGroups: any[] = [];
+      parentGroups?.map((obj) => {
+        const groupKey = obj?.[columnType]?.groupKey;
+        const childrenData = data
+          ?.filter((item) => item?.[columnType]?.groupKey === groupKey)
+          ?.map((data, index) => ({
+            ...data,
+            __rowId: `row: ${groupKey}-${index}`,
+            isParent: false,
+          }));
+        allGroups = [...allGroups, obj, ...(childrenData ?? [])];
+      });
+      console.log('allGroups', allGroups);
+      return allGroups;
+    } else {
+      return (
+        data.map((data, index) => ({
+          ...data,
+          __rowId: `row: ${index}`,
+        })) ?? []
+      );
+    }
+  }, [data, columnType]);
+
+  useEffect(() => {
+    const resize = () => gridRef.current?.api?.sizeColumnsToFit();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  console.log('rowData', rowData);
+
+  return (
+    <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
+      <AgGridReact
+        ref={gridRef}
+        columnDefs={columnDefs}
+        rowData={rowData}
+        animateRows
+        getRowId={(p) => p?.data?.__rowId}
+        groupDisplayType="custom"
+        groupDefaultExpanded={0}
+        rowSelection="multiple"
+        enableCellTextSelection
+        getRowHeight={() => 56}
+        defaultColDef={{
+          sortable: true,
+          resizable: true,
+          filter: true,
+        }}
+        suppressDragLeaveHidesColumns
+        tooltipShowDelay={200}
+        tooltipHideDelay={500}
+        rowBuffer={10}
+        suppressCellFocus
+      />
+    </div>
+  );
+};
+
+export default AgGridTable;

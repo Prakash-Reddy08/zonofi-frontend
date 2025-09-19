@@ -18,6 +18,7 @@ interface AssignTeamMemberDrawerProps {
   updateConversations: (item: ConversationData) => void;
   conversationId: string;
   setToast: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
+  setLoading?: (val: boolean) => void;
 }
 
 export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
@@ -27,6 +28,7 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
   updateConversations,
   conversationId,
   setToast,
+  setLoading = () => {},
 }) => {
   const {
     teamMemberData,
@@ -38,6 +40,7 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
     updateConversations,
     setToast,
     modalState,
+    setLoading,
   });
 
   const assignedData: ModalContentItemData[] = useMemo(

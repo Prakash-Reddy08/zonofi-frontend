@@ -4,7 +4,7 @@ import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { ALL_ROUTES, LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
-  CustomerGroupMember,
+  FunnelCustomerGroupMembers,
 } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
@@ -14,9 +14,10 @@ import {
   GroupCustomerMetadata,
   RemainingFunnelGroups,
 } from '../hooks/use-grow-dashboard-view';
+import { camelCase, startCase } from 'lodash';
 
 interface GrowDashboardCustomerCardProps {
-  data: CustomerGroupMember;
+  data: FunnelCustomerGroupMembers;
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
@@ -34,6 +35,15 @@ interface GrowDashboardCustomerCardProps {
     customerId: string;
     toDifferentFunnel?: boolean;
   }) => Promise<void>;
+  fetchMoreConversations?: ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => Promise<void>;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
@@ -47,6 +57,7 @@ export const GrowDashboardCustomerCard: React.FC<
   groupId,
   isAutomatedGroup = false,
   onMoveCustomerToDifferentGroup,
+  fetchMoreConversations,
 }) => {
   const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
@@ -56,6 +67,8 @@ export const GrowDashboardCustomerCard: React.FC<
       `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.customerId}`
     );
   };
+
+  console.log('data?.conversations?.data?.length', data?.conversations?.data);
 
   return (
     <Draggable
@@ -100,10 +113,10 @@ export const GrowDashboardCustomerCard: React.FC<
                 >
                   <ZoAvatar
                     title={data?.name || ''}
-                    variant={AvatarSizeVariants.LARGE}
+                    variant={AvatarSizeVariants.MEDIUM}
                   />
-                  <div className="grow-dashboard-customer-card-top-channel-details-left-name primary-font-semibold">
-                    {data?.name || ''}
+                  <div className="font-14-bold-tertiary grow-dashboard-customer-card-top-channel-details-left-name seller-font-size-regular">
+                    {startCase(camelCase(data?.name)) || ''}
                   </div>
                 </div>
                 {!isAutomatedGroup && (
@@ -127,40 +140,71 @@ export const GrowDashboardCustomerCard: React.FC<
               </div>
             </div>
             <div
-              className="grow-dashboard-customer-card-bottom"
+              className={`grow-dashboard-customer-card-bottom ${
+                data?.conversations?.data?.length === 0 ||
+                data?.conversations?.data === undefined
+                  ? 'no-data'
+                  : ''
+              }`}
               onClick={goToDetails}
             >
               {data?.conversations?.data?.map(
                 (conversation, conversationIndex) => {
+                  const isLast =
+                    conversationIndex === data?.conversations?.data?.length - 1;
+                  const metadata =
+                    groupCustomerMetadata?.[groupId || '']?.[data.customerId];
+                  const showDivider =
+                    !isLast ||
+                    (metadata?.hasMore && metadata?.nextCursor?.lastMessageAt);
                   return (
                     <>
                       <GrowDashboardCustomerConversation
                         key={conversationIndex}
-                        gist={conversation?.lastMessage || ''}
-                        status={conversation?.metadata?.status || ''}
+                        gist={
+                          conversation?.summary ||
+                          conversation?.lastMessage ||
+                          ''
+                        }
+                        status={
+                          conversation?.metadata?.status ||
+                          conversation?.status ||
+                          ''
+                        }
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}
                         lastMessagedAt={conversation?.lastMessageAt || ''}
                       />
-                      {conversationIndex !==
-                        data?.conversations?.data?.length - 1 && (
+                      {showDivider && (
                         <div className="grow-dashboard-customer-card-bottom-divider" />
                       )}
                     </>
                   );
                 }
               )}
-              {Boolean(
-                groupCustomerMetadata?.[groupId || ''][data.id]?.nextCursor
-                  ?.lastMessageAt
-              ) &&
-              !groupCustomerMetadata?.[groupId || ''][data.id]
+              {groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.hasMore &&
+              groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.nextCursor?.lastMessageAt &&
+              !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
-                <div className="grow-dashboard-customer-card-bottom-show-more">
-                  <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
+                <div
+                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-regular primary-font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fetchMoreConversations?.({
+                      customerId: data.customerId,
+                      groupId: groupId || '',
+                      lastMessageAt:
+                        groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.nextCursor?.lastMessageAt,
+                    });
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowDownBlue} width={20} alt="" />
                   Show More
                 </div>
-              ) : groupCustomerMetadata?.[groupId || ''][data.id]
+              ) : groupCustomerMetadata?.[groupId || ''][data.customerId]
                   ?.isFetchingNew ? (
                 <div className="grow-dashboard-customer-card-bottom-loading">
                   <LoadingSpinner size={'small'} color="#32A7E8" />

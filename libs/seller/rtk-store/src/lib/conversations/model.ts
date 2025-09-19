@@ -37,6 +37,7 @@ interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
   customerType?: 'new' | 'new_lead';
+  status?: string;
 }
 
 export interface ConversationPagination {
@@ -83,6 +84,10 @@ export enum ConversationStatusGroup {
   OPEN = 'Open',
   INPROGRESS = 'InProgress',
   CLOSED = 'Close',
+}
+
+export enum ConversationStatusAssigned {
+  ASSIGNED = 'Assigned',
 }
 
 interface Status {

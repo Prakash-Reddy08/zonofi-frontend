@@ -290,6 +290,26 @@ export interface BulkImportDataRecord {
   toDate?: string;
   openingBalance?: number;
   closingBalance?: number;
+
+  customerId?: string;
+  orderItems?: {
+    id: string;
+    productSku: string;
+    productVariantId: number;
+    quantity: number;
+    unitPrice: string;
+    discount: any;
+    productName: any;
+    operator: string;
+    orderInboundId: string;
+    erpOrderNumber: any;
+    mapping_status: any;
+    mapping_criteria: any;
+    mapping_suggested: any;
+    mapping_selected: any;
+    toBeProcessed: number;
+    upload_status: string;
+  }[];
 }
 
 export interface ERPMappingSuggested {
@@ -946,7 +966,8 @@ export const mastersToCode = {
   BEATPLAN_MASTER: 'BeatPlan',
   DIVISION_MASTER: 'Division',
   TRIALBALANCE_MASTER: 'TrialBalance',
-  CART_INBOUND: 'Order',
+  CART_INBOUND: 'Cart',
+  ORDER_INBOUND: 'Order',
 };
 
 export interface ListData {

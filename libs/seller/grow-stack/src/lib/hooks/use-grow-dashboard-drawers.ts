@@ -16,6 +16,7 @@ import { FunnelTypeEnum } from './use-grow-dashboard-view';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
 import _ from 'lodash';
+import { triggerToastMessage } from '../utils/toast-utils';
 
 export interface CreateGroupDrawerState {
   open: boolean;
@@ -28,20 +29,14 @@ interface UseGrowDashboardDrawersProps {
   funnelType: FunnelTypeEnum;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
   fetchGroups?: () => void;
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
+  addNewGroupAPIResponse?: any;
 }
 export const useGrowDashboardDrawers = ({
   funnelId,
   funnelType,
   funnelsData,
   fetchGroups,
-  setToastState,
+  addNewGroupAPIResponse,
 }: UseGrowDashboardDrawersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -254,11 +249,16 @@ export const useGrowDashboardDrawers = ({
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
+        emojiId: payload.emojiId,
+        parentId:
+          selectedParentFolderId && !_.isEmpty(selectedParentFolderId)
+            ? selectedParentFolderId
+            : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
             ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            metricPeriod: item?.metricPeriod || '',
+            metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -273,6 +273,10 @@ export const useGrowDashboardDrawers = ({
   };
   const onCreateNewGroup = () => {
     setSelectedParentFolderId(folders?.[0]?.id || '');
+    setAddGroupDrawerData((prev) => ({
+      open: false,
+      id: prev.id,
+    }));
     setCreateGroupDrawerState({
       open: true,
       type: 'CUSTOMER_LIFE_CYCLE',
@@ -288,52 +292,81 @@ export const useGrowDashboardDrawers = ({
   }, []);
   useEffect(() => {
     if (moveGroupToDifferentFunnelAPIResponse.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group moved successfully',
         type: 'success',
       });
       fetchGroups?.();
     } else if (moveGroupToDifferentFunnelAPIResponse.isError) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to move group',
-        type: 'failure',
+        type: 'error',
       });
     }
   }, [moveGroupToDifferentFunnelAPIResponse]);
   useEffect(() => {
     if (updateGroupResponse.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group Updated successfully',
         type: 'success',
       });
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'CUSTOMER_LIFE_CYCLE',
+        groupId: '',
+        isEdit: false,
+      });
       fetchGroups?.();
     } else if (updateGroupResponse.isError) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to update group',
-        type: 'failure',
+        type: 'error',
       });
     }
   }, [updateGroupResponse]);
   useEffect(() => {
     if (removeGroupRes.isSuccess) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group Removed successfully',
         type: 'success',
       });
       fetchGroups?.();
     } else if (removeGroupRes.isError) {
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Failed to remove group',
-        type: 'failure',
+        type: 'error',
       });
     }
   }, [removeGroupRes]);
+
+  useEffect(() => {
+    if (addNewGroupAPIResponse?.isSuccess) {
+      setAddGroupDrawerData({ open: false, id: '' });
+      fetchGroups?.();
+    }
+  }, [addNewGroupAPIResponse]);
+  useEffect(() => {
+    if (createGroupResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Group Created successfully`,
+        type: 'success',
+      });
+      setAddGroupDrawerData((prev) => ({
+        open: true,
+        id: prev.id,
+      }));
+      setCreateGroupDrawerState({
+        open: false,
+        groupId: '',
+        type: 'CUSTOMER_LIFE_CYCLE',
+        isEdit: false,
+      });
+      getAllGroups({
+        sellerWorkspaceId: workspaceId,
+        customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
+      });
+    }
+  }, [createGroupResponse]);
   return {
     createGroupDrawerState,
     setCreateGroupDrawerState,

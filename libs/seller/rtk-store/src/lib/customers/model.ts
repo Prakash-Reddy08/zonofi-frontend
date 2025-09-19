@@ -1080,16 +1080,28 @@ export interface CreateCustomerDetails {
   shippingAddress?: CreateCustomerShippingAddress;
   physicalAddress?: CreateCustomerPhysicalAddress;
   postalCode?: string;
+  stateDetails?: StateDetails;
   stateCode?: string;
   countryCode?: string;
   countryId?: string;
   cityName?: string;
+  city?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+}
+
+interface StateDetails {
+  id: string;
+  createdDate: string | null;
+  updatedDate: string;
+  name: string;
+  stateCode: string;
+  isoCode: string | null;
+  gstStateCode: string;
 }
 
 export interface CreateCustomerShippingAddress {

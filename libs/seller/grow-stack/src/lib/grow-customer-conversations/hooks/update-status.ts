@@ -33,6 +33,7 @@ export const useUpdateStatus = ({
     status: string;
     conversationId: string;
   }) => {
+    console.log('stttatus update : ', status);
     updateStatus({
       conversationId,
       sellerWorkspaceId: workspaceId,
