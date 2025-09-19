@@ -821,7 +821,7 @@ import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
 import AutomaticGroupIcon from './svgs/automatic-group.svg';
 import LocationPinCircle from './svgs/location-pin-circle.svg';
-
+import RemoveMinusRedIcon from './svgs/remove-minus-red.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1639,6 +1639,7 @@ export const SHARED_SVGS = {
   TeamMembers,
   AutomaticGroupIcon,
   LocationPinCircle,
+  RemoveMinusRedIcon,
 };
 
 export * from './svgs/sidebar-icons';

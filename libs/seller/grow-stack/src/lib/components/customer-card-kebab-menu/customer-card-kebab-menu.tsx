@@ -131,10 +131,11 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   const parentPopup = useRef<HTMLDivElement>(null);
   const [src, setSrc] = useState<string>(SHARED_SVGS.KebabMenu);
   const position = [
-    'left bottom',
+    'bottom right',
     'left top',
     'right bottom',
     'right top',
+    'left bottom',
   ] as PopupPosition[];
 
   return (

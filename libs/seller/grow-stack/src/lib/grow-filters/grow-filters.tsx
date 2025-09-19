@@ -7,7 +7,6 @@ import { camelCase, startCase } from 'lodash';
 import { AppliedCustomerFilters } from '../hooks/use-grow-dashboard-view';
 import { findTagType } from '../helpers';
 import { TagsIcon } from '../grow-customer-conversations';
-import { toast } from 'react-toastify';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
@@ -329,7 +328,6 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   onClick={() => {
                     onAddGroup();
                     setIsActionsOpen(false);
-                    toast('Hello', { position: 'top-center' });
                   }}
                 >
                   <img src={SHARED_SVGS.AddCircleIcon} alt="" />
