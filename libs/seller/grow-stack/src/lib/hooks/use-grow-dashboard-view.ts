@@ -339,20 +339,23 @@ export const useGrowDashboardView = ({
       }));
     }
   };
-  const onAddGroup = useCallback((groupIds: string[]) => {
-    addNewGroupAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        action: 'add_group',
-        data: {
-          funnelId,
-          groupIds,
+  const onAddGroup = useCallback(
+    (groupIds: string[]) => {
+      addNewGroupAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
         },
-      },
-    });
-  }, []);
+        body: {
+          action: 'add_group',
+          data: {
+            funnelId,
+            groupIds,
+          },
+        },
+      });
+    },
+    [funnelId]
+  );
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
