@@ -1,0 +1,28 @@
+<svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0.25H48C48.9665 0.25 49.75 1.0335 49.75 2V48C49.75 48.9665 48.9665 49.75 48 49.75H2C1.0335 49.75 0.25 48.9665 0.25 48V2C0.250001 1.0335 1.0335 0.25 2 0.25Z" fill="#F5F5F5"/>
+<path d="M2 0.25H48C48.9665 0.25 49.75 1.0335 49.75 2V48C49.75 48.9665 48.9665 49.75 48 49.75H2C1.0335 49.75 0.25 48.9665 0.25 48V2C0.250001 1.0335 1.0335 0.25 2 0.25Z" stroke="#D9D9D9" stroke-width="0.5"/>
+<rect x="3" y="3" width="14" height="3" rx="1" fill="#C2DBFF"/>
+<rect x="3" y="8" width="14" height="6.2" rx="1" fill="#5E9FFF"/>
+<rect x="3" y="16.1992" width="14" height="6.2" rx="1" fill="#5E9FFF"/>
+<rect x="3" y="24.4004" width="14" height="6.2" rx="1" fill="#5E9FFF"/>
+<rect x="3" y="32.5996" width="14" height="6.2" rx="1" fill="#5E9FFF"/>
+<rect x="3" y="40.8008" width="14" height="6.2" rx="1" fill="#5E9FFF"/>
+<path d="M19 4C19 3.44772 19.4477 3 20 3H26C26.5523 3 27 3.44772 27 4V5C27 5.55228 26.5523 6 26 6H20C19.4477 6 19 5.55228 19 5V4Z" fill="#50C796"/>
+<rect x="19" y="8" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="19" y="16.1992" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="19" y="24.4004" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="19" y="32.5996" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="19" y="40.8008" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<path d="M29 4C29 3.44772 29.4477 3 30 3H36C36.5523 3 37 3.44772 37 4V5C37 5.55228 36.5523 6 36 6H30C29.4477 6 29 5.55228 29 5V4Z" fill="#50C796"/>
+<rect x="29" y="8" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="29" y="16.1992" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="29" y="24.4004" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="29" y="32.5996" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="29" y="40.8008" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<path d="M39 4C39 3.44772 39.4477 3 40 3H46C46.5523 3 47 3.44772 47 4V5C47 5.55228 46.5523 6 46 6H40C39.4477 6 39 5.55228 39 5V4Z" fill="#50C796"/>
+<rect x="39" y="8" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="39" y="16.1992" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="39" y="24.4004" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="39" y="32.5996" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+<rect x="39" y="40.8008" width="8" height="6.2" rx="1" fill="#D9D9D9"/>
+</svg>
