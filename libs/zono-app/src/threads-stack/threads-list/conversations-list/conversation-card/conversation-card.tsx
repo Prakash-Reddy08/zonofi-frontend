@@ -171,12 +171,15 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
             <View
-              style={[globalStyles.WH8, { backgroundColor: statusClass.color }]}
+              style={[
+                globalStyles.WH8,
+                { backgroundColor: statusClass?.color },
+              ]}
             />
             <Text
               style={[
                 globalStyles.ttHovesDemiBold12,
-                { color: statusClass.color },
+                { color: statusClass?.color },
               ]}
             >
               {startCase(item.status)}

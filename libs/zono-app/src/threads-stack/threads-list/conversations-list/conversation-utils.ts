@@ -5,6 +5,7 @@ import {
   CustomerTypeKey,
   getConversationStatusMap,
   store,
+  ConversationStatusAssigned,
 } from '@zonofi/seller-rtk-store';
 import { colors } from '../../../styles';
 
@@ -18,6 +19,9 @@ export const StatusClassMap: Record<string, { color: string }> = {
   },
   [ConversationStatusGroup.CLOSED]: {
     color: colors['lightTheme'].tropicteal,
+  },
+  [ConversationStatusAssigned.ASSIGNED]: {
+    color: colors['lightTheme'].bronzeGold,
   },
 };
 

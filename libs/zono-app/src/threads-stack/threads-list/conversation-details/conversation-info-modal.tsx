@@ -34,7 +34,7 @@ export const ConversationInfoModal = forwardRef(
         key: 0,
         label: Strings.STATUS,
         value: startCase(status),
-        textColor: statusClass.color,
+        textColor: statusClass?.color,
       },
       ...(assignedTo.length > 0
         ? [

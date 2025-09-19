@@ -48,7 +48,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
       ]}
     >
       <Text
-        style={[globalStyles.ttHovesDemiBold12, { color: statusClass.color }]}
+        style={[globalStyles.ttHovesDemiBold12, { color: statusClass?.color }]}
       >
         {startCase(status)}
       </Text>
