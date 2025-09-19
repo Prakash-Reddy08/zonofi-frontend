@@ -190,14 +190,34 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
 
   const syncScroll = useCallback(
     throttle((x: number, source: 'header' | string) => {
-      if (source !== 'header') {
-        headerScrollRef.current?.scrollTo({ x, animated: false });
+      const headerContentWidth = ACTUAL_WIDTH * 0.18 * statsHeader.length;
+      const rowContentWidth = ACTUAL_WIDTH * 0.14 * statsHeader.length + 2 * 26;
+      const visibleWidth = ACTUAL_WIDTH * 0.5;
+
+      // Calculate max scrollable distance
+      const headerMaxX = headerContentWidth - (ACTUAL_WIDTH - visibleWidth);
+      const rowMaxX = rowContentWidth - (ACTUAL_WIDTH - visibleWidth);
+
+      let mappedX = x;
+      if (source !== 'header' && rowMaxX > 0) {
+        mappedX = (x / rowMaxX) * headerMaxX;
       }
-      rowScrollRefs.current.forEach((ref, key) => {
-        if (source !== key) {
+
+      if (source === 'header') {
+        // sync all rows
+        rowScrollRefs.current.forEach((ref, key) => {
           ref?.scrollTo({ x, animated: false });
-        }
-      });
+        });
+      } else {
+        // sync header
+        headerScrollRef.current?.scrollTo({ x: mappedX, animated: false });
+        // sync other rows
+        rowScrollRefs.current.forEach((ref, key) => {
+          if (key !== source) {
+            ref?.scrollTo({ x, animated: false });
+          }
+        });
+      }
     }, 30),
     []
   );
