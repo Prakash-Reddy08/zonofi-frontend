@@ -1,11 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
   BulkImportStatus,
   ErrorVariants,
   dispatch,
   getAppliedFilters,
-  getConfigByTableKey,
   getSearchKey,
   showToast,
   useAppSelector,
@@ -18,14 +17,18 @@ import {
   TextPair,
   confirmModalDataCustomer,
 } from '@zonofi/seller-erp-stack';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import { getTaskTag } from './getTaskStatus';
+import { ERPDataSyncOrderInboundConfig } from '../configs/order-inbound';
 
-export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
-  const { theme } = useContext(ThemeContext);
+export const useErpOrderInboundView = (
+  onContinue,
+  uploadBatchId,
+  isLastPage
+) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
   const searchKey = useAppSelector(getSearchKey);
@@ -37,6 +40,7 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
     Record<string, BulkImportDataRecord>
   >({});
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+
   const [getOrdersPreviewAPI, getOrdersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -46,7 +50,6 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const columnConfig = useAppSelector(getConfigByTableKey('bulkOrderUpload'));
 
   const tempConfig = useMemo(() => {
     if (
@@ -55,10 +58,10 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
       erpBatchStatus !== BulkImportStatus.CONFIRMED &&
       erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = columnConfig;
+      const { taskStatus, reason, ...rest } = ERPDataSyncOrderInboundConfig;
       return rest;
     }
-    return columnConfig;
+    return ERPDataSyncOrderInboundConfig;
   }, [erpBatchStatus]);
 
   const columns = useReactTableCell(
@@ -140,44 +143,89 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
   };
 
   const getColumnData = () => {
-    return getOrdersPreviewAPIResponse?.data?.records?.map((item, index) => {
+    // return getOrdersPreviewAPIResponse?.data?.records?.map((item, index) => {
+    //   const sNo = getOrdersPreviewAPIResponse?.data?.startRecord + index;
+    //   let skuCount = 0;
+    //   try {
+    //     skuCount = JSON.parse(item?.itemList)?.length;
+    //   } catch (error) {
+    //     console.log(error);
+    //   }
+    //   return {
+    //     sNo: sNo,
+    //     customerName: item?.customerName || item?.customerId || '-',
+    //     sku: '-',
+    //     title: '-',
+    //     qty: '-',
+    //     mappingStatus: (
+    //       <MappingStatusTag status={item?.mapping_status} entity="ORDER" />
+    //     ),
+    //     reason: (
+    //       <div
+    //         style={{ maxWidth: 200 }}
+    //         className="seller-font-size-small primary-font-regular"
+    //       >
+    //         {item?.mdmerror?.message ?? '-'}
+    //       </div>
+    //     ),
+    //     taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
+    //   };
+    // });
+    let tableList = [];
+
+    getOrdersPreviewAPIResponse?.data?.records?.forEach((item, index) => {
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
       const sNo = getOrdersPreviewAPIResponse?.data?.startRecord + index;
-      let skuCount = 0;
+
+      tableList?.push({
+        sNo: sNo,
+        rowType: 'parent',
+        customerName: item?.customerName || item?.customerId || '-',
+        sku: '',
+        title: '',
+        qty: '',
+        reason: (
+          <div
+            style={{ maxWidth: 200 }}
+            className="seller-font-size-small primary-font-regular"
+          >
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
+      });
       try {
-        skuCount = JSON.parse(item?.itemList)?.length;
+        (item?.orderItems || [])?.forEach((product) => {
+          tableList?.push({
+            rowType: 'child',
+            customerName: '',
+            sku: product?.productSku || '-',
+            title: product?.productName || '-',
+            qty: product?.quantity || '-',
+            reason: '',
+            taskStatus: '',
+          });
+        });
       } catch (error) {
         console.log(error);
       }
+    });
+
+    console.log('tableList: ', tableList);
+
+    return tableList?.map((item, index) => {
       return {
-        sNo: sNo,
-        orderedDate: item?.order_date
-          ? moment(item?.order_date).format('DD-MM-YYYY')
-          : '-',
-        orderNo: {
-          title: item?.refOrderNumber || '<Not Available>',
-          isHyperLink: false,
-          navigate: () => {},
-        },
-        customerName: {
-          companyName: item?.CompanyName || item?.customerName || '-',
-          profilePic: '',
-          name: item?.customerName || '-',
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 25,
-        },
-        skuCount: skuCount,
-        netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue / 100)
-          : '-',
-        tags: item?.tag
-          ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
-            ? 'Morning'
-            : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
-              ? 'Evening'
-              : item?.tag
-          : '-',
-        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
+        sNo: item?.rowType === 'parent' ? item?.sNo : '',
+        customerName: item?.customerName,
+        sku: item?.sku,
+        title: item?.title,
+        qty: item?.qty,
+        reason: item?.reason,
+        taskStatus: item?.taskStatus,
       };
     });
   };
@@ -366,7 +414,7 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
       getOrdersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
-          entity: 'CART_INBOUND',
+          entity: 'ORDER_INBOUND',
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,

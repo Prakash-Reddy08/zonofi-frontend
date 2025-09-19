@@ -26,18 +26,11 @@ interface GrowDashboardMarketingViewProps {
   id: string;
   currentTab: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
 }
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id, currentTab, funnelsData, setToastState }) => {
+> = ({ id, currentTab, funnelsData }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -60,7 +53,6 @@ export const GrowDashboardMarketingView: React.FC<
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     funnelsData,
-    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -83,15 +75,23 @@ export const GrowDashboardMarketingView: React.FC<
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     fetchGroups,
-    setToastState,
     funnelsData,
     addNewGroupAPIResponse,
   });
 
   console.log('funnelId : ', id);
 
-  if (!items.length) {
-    return null;
+  if (getGroupAPIResponse?.isFetching) {
+    return (
+      <div
+        style={{
+          alignSelf: 'center',
+          justifySelf: 'center',
+        }}
+      >
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
   }
 
   return (
@@ -209,17 +209,17 @@ export const GrowDashboardMarketingView: React.FC<
                         groupMetadata[data.id]?.pageNo <
                           (groupMetadata[data.id]?.totalPages || 0) && (
                           <div
-                            className="grow-dashboard-load-more-btn"
+                            className="grow-dashboard-load-more-btn seller-font-size-semibold primary-font-semibold"
                             onClick={() => loadMoreGroupMembers(data.id)}
                             key={`${data?.id}-pagination`}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
                             ) : (
-                              `Load more... (${
+                              `Load ${
                                 (groupMetadata[data.id]?.totalCount || 0) -
                                 (groupMetadata[data.id]?.endRecord || 0)
-                              } remaining)`
+                              } more`
                             )}
                           </div>
                         )}
@@ -229,7 +229,7 @@ export const GrowDashboardMarketingView: React.FC<
               ))}
               {provided.placeholder}
               <div
-                className="grow-dashboard-categories-container-add-group"
+                className="grow-dashboard-categories-container-add-group primary-font-semibold seller-font-size-medium"
                 onClick={() => {
                   setAddGroupDrawerData({
                     open: true,

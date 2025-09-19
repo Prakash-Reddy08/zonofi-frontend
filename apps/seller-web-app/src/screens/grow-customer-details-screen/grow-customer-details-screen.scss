@@ -188,6 +188,7 @@
 
       &-input:disabled {
         border: none;
+        border-bottom: 1px solid #dfe0e0;
         opacity: 0.8;
       }
 
@@ -196,10 +197,14 @@
         border-bottom: 1px solid #dfe0e0;
         background-color: inherit;
         min-width: 230px;
+        
+        &-options {
+          background-color: #ffffff;
+        }
       }
 
       &-span {
-        width: 125px;
+        width: 150px;
       }
     }
 

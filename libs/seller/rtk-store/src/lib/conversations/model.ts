@@ -88,6 +88,10 @@ export enum ConversationStatusGroup {
   CLOSED = 'Close',
 }
 
+export enum ConversationStatusAssigned {
+  ASSIGNED = 'Assigned',
+}
+
 interface Status {
   status: string;
   category: ConversationStatusGroup;

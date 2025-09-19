@@ -242,9 +242,41 @@ export const ReportList: React.FC<ReportListProps> = ({
         <span className="primary-font-regular">{item?.productname}</span>
       ),
       orderDate:
-        item?.orderdate && !_.isEmpty(item?.orderdate)
+        item?.date && !_.isEmpty(item?.date)
           ? moment(item?.orderdate).format('Do MMM, YYYY')
-          : item?.orderdate,
+          : item?.date,
+      // clockIns: item?.isFooter
+      //   ? ''
+      //   : item?.clockInTime
+      //     ? moment(item?.clockInTime).format('Do MMM YYYY, hh:mm A')
+      //     : '-',
+      clockIns: item?.isFooter ? (
+        ''
+      ) : item?.clockInTime ? (
+        <>
+          {moment(item?.clockInTime).format('Do MMM YYYY')}
+          <br />
+          <span style={{ fontSize: '14px' }}>
+            {moment(item?.clockInTime).format('hh:mm A')}
+          </span>
+        </>
+      ) : (
+        '-'
+      ),
+
+      clockOuts: item?.isFooter ? (
+        ''
+      ) : item?.clockOutTime ? (
+        <>
+          {moment(item?.clockOutTime).format('Do MMM YYYY')}
+          <br />
+          <span style={{ fontSize: '14px' }}>
+            {moment(item?.clockOutTime).format('hh:mm A')}
+          </span>
+        </>
+      ) : (
+        '-'
+      ),
       orderQty: item?.totalqty,
       orders:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
@@ -675,6 +707,10 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : (item?.checkInDate ?? '-'),
+      checkOutDate:
+        item?.checkOutDate && typeof item?.checkOutDate === 'string'
+          ? moment(item?.checkOutDate).format('Do MMM, YYYY')
+          : (item?.checkOutDate ?? '-'),
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))

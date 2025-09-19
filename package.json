@@ -141,6 +141,8 @@
     "@tanstack/react-table": "^8.9.2",
     "@tanstack/react-virtual": "^3.10.9",
     "@uiw/react-md-editor": "^4.0.8",
+    "ag-grid-community": "^34.2.0",
+    "ag-grid-react": "^34.2.0",
     "auto-launch": "^5.0.6",
     "axios": "1.8.1",
     "buffer": "6.0.3",
