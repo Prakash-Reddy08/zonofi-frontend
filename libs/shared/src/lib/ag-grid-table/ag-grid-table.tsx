@@ -62,7 +62,9 @@ const customGroupRenderer = (
           }
           alt=""
         />
-        <span className="group-label">{params.value.value}</span>
+        <span className="group-label">
+          {params?.value?.value ?? params?.value ?? '-'}
+        </span>
         <span className="group-count">
           {params?.value?.groupLabel ? params?.value?.groupLabel(12) : ''}
         </span>
@@ -100,6 +102,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
           sortable: true,
           resizable: true,
           filter: true,
+          pinned: isGroupColumn ? 'left' : undefined,
           cellRenderer: isGroupColumn
             ? (params: ICellRendererParams<any, any, any>) =>
                 customGroupRenderer(params, config)
@@ -139,7 +142,14 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
       });
       console.log('allGroups', allGroups);
       return allGroups;
-    } else return data ?? [];
+    } else {
+      return (
+        data.map((data, index) => ({
+          ...data,
+          __rowId: `row: ${index}`,
+        })) ?? []
+      );
+    }
   }, [data, columnType]);
 
   useEffect(() => {
@@ -147,6 +157,8 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
+
+  console.log('rowData', rowData);
 
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
@@ -156,8 +168,8 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         rowData={rowData}
         animateRows
         getRowId={(p) => p?.data?.__rowId}
-        // groupDisplayType="multipleColumns"
-        // groupDefaultExpanded={0}
+        groupDisplayType="custom"
+        groupDefaultExpanded={0}
         rowSelection="multiple"
         enableCellTextSelection
         getRowHeight={() => 56}

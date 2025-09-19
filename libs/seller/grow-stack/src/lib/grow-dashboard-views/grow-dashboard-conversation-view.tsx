@@ -181,8 +181,7 @@ export const GrowDashboardConversationView: React.FC<
         <AgGridTable
           columnConfig={conversationsConfig}
           data={getColumnData()}
-          groupRows={true}
-          columnType={'companyName'}
+          groupRows={false}
         />
         {isLoading ? (
           <ZoSpinner size="small" />
