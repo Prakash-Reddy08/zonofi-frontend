@@ -10,6 +10,7 @@ import {
   useLazyGetConversationsQuery,
   dispatch,
   ConversationMessage,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
@@ -30,11 +31,13 @@ export const useConversationDetails = (
   const [listLoader, setListLoader] = useState(true);
   const [sendLoader, setSendLoader] = useState(false);
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
+  const [channelId, setChannelId] = useState('');
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
+  const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
   const { publishMessage } = usePublishMessage();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -68,6 +71,22 @@ export const useConversationDetails = (
     }
   }, [conversationsApiResponse]);
 
+  useEffect(() => {
+    if (customerId) {
+      const payload = {
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        channelType: 'C',
+      };
+      channelDetailsApi(payload)?.then((res) => {
+        if (res?.data) {
+          setChannelId(res?.data?.id);
+        }
+      });
+    }
+  }, [customerId]);
+
   /** cleanup poll on unmount */
   useEffect(() => {
     return () => {
@@ -95,10 +114,10 @@ export const useConversationDetails = (
       const sortedMessages =
         sortOrder === 'latest'
           ? [...messages].sort(
-              (a, b) => Number(a.timetoken) - Number(b.timetoken)
+              (a, b) => Number(b.timetoken) - Number(a.timetoken)
             )
           : [...messages].sort(
-              (a, b) => Number(b.timetoken) - Number(a.timetoken)
+              (a, b) => Number(a.timetoken) - Number(b.timetoken)
             );
 
       setMessagesState(sortedMessages);
@@ -141,6 +160,7 @@ export const useConversationDetails = (
       type: MessageType.TEXT,
       source: 'system',
       sId: user?.id,
+      cId: channelId,
       cAt: moment().valueOf(),
       user: {
         firstName: user?.firstName ?? '',
@@ -156,7 +176,7 @@ export const useConversationDetails = (
 
     try {
       setListLoader(false);
-      await publishMessage('', message, [customerId], conversationId);
+      await publishMessage(channelId, message, [], conversationId);
       handleSendMsg();
     } finally {
       setMessageInput('');
