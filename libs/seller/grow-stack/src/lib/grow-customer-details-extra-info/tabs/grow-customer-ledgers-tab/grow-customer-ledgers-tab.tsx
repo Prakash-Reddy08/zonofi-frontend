@@ -5,7 +5,12 @@ import {
   CustomHeader,
   EmptyView,
 } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useGrowCustomerLedger } from './use-grow-customer-ledger';
 import {
@@ -13,6 +18,7 @@ import {
   ListInputItemOptions,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
+import { GrowCustomerDetailsNoInfo } from '../../grow-customer-info-no-data';
 
 export const GrowCustomerLedgers: React.FC = () => {
   const {
@@ -41,8 +47,8 @@ export const GrowCustomerLedgers: React.FC = () => {
   );
 
   return (
-    <div className="grow-customer-invoices">
-      <div className="grow-customer-invoices-header">
+    <div className="grow-customer-ledgers">
+      <div className="grow-customer-ledgers-header">
         <CustomHeader
           heading={{ text: 'Ledger' }}
           left={['heading']}
@@ -55,8 +61,8 @@ export const GrowCustomerLedgers: React.FC = () => {
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchLedgersAPIResponse?.data?.totalPartyAccountBook ??
-                0 / pageSize
+              (fetchLedgersAPIResponse?.data?.totalPartyAccountBook ?? 0) /
+                pageSize
             ),
             pageSize: pageSize,
             setPageSize: setPageSize,
@@ -89,8 +95,12 @@ export const GrowCustomerLedgers: React.FC = () => {
       <AppliedSmartFilterView />
       {fetchLedgersAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={4} />
-      ) : fetchLedgersAPIResponse?.data?.partyAccountBook?.length === 0 ? (
-        <EmptyView header="No Ledgers Found" image="" />
+      ) : fetchLedgersAPIResponse?.data?.partyAccountBook?.length === 0 ||
+        fetchLedgersAPIResponse?.data?.partyAccountBook === undefined ? (
+        <GrowCustomerDetailsNoInfo
+          title="No Ledgers Found"
+          image={SHARED_PNGS.NoLedgersImage}
+        />
       ) : (
         <AllInclusiveTable columns={columns} data={getRowCellDataMap() || []} />
       )}

@@ -85,7 +85,7 @@ export const useGrowCustomerInfoTab = ({
     () =>
       [
         ...Object.entries(
-          customerData?.physicalAddress ?? { address1: '', address2: '' }
+          customerData?.physicalAddress ?? { address1: '' }
         ).map(([key, value]) => ({
           label: startCase(camelCase(key)),
           value: value || '',
@@ -130,7 +130,6 @@ export const useGrowCustomerInfoTab = ({
         customerData?.shippingAddress ??
           ({} as {
             shippingAddress1: string;
-            shippingAddress2: string;
             pincode: string;
             city: string;
             state: string;

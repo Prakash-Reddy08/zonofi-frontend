@@ -6,7 +6,12 @@ import {
   EmptyView,
 } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import './grow-customer-invoices.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import moment from 'moment';
@@ -14,6 +19,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { isNull } from 'lodash';
 import { useGrowCustomerInvoices } from './use-grow-customer-invoices';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { GrowCustomerDetailsNoInfo } from '../../grow-customer-info-no-data';
 
 export const GrowCustomerInvoices: React.FC = () => {
   const {
@@ -110,7 +116,7 @@ export const GrowCustomerInvoices: React.FC = () => {
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchInvoicesAPIResponse?.data?.totalInvoices ?? 0 / pageSize
+              (fetchInvoicesAPIResponse?.data?.totalInvoices ?? 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: setPageSize,
@@ -146,7 +152,10 @@ export const GrowCustomerInvoices: React.FC = () => {
       fetchInvoicesAPIResponse?.isFetching ? (
         <TableSkeleton columnCount={4} />
       ) : fetchInvoicesAPIResponse?.data?.invoices?.length === 0 ? (
-        <EmptyView header="No Invoices Found" image="" />
+        <GrowCustomerDetailsNoInfo
+          title="No Invoices Found"
+          image={SHARED_PNGS.NoInvoicesImage}
+        />
       ) : (
         <AllInclusiveTable columns={columns} data={getRowCellDataMap() || []} />
       )}
