@@ -47,7 +47,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
         message: 'Error downloading media',
         responseStatus: 'Error',
         type: ErrorVariants.DANGER,
-      }),
+      })
     );
   };
 

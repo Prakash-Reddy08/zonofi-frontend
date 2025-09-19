@@ -36,6 +36,8 @@ export const GrowDashboardConversationView: React.FC<
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    appliedFilters,
+    setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
   });
@@ -171,12 +173,20 @@ export const GrowDashboardConversationView: React.FC<
             id,
           });
         }}
+        fromConversation={true}
+        appliedFilters={appliedFilters}
+        setAppliedFilters={setAppliedFilters}
       />
       <div className="grow-dashboard-conversation-table-view">
         <AgGridTable
           columnConfig={conversationsConfig}
           data={getColumnData()}
-          groupRows={false}
+          groupRows={appliedFilters?.groupById === 'default' ? false : true}
+          columnType={
+            appliedFilters?.groupById === 'default'
+              ? undefined
+              : appliedFilters?.groupById
+          }
         />
         {isLoading ? (
           <ZoSpinner size="small" />

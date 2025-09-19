@@ -25,7 +25,7 @@ export const useHandleMediaDownload = ({
   const getMedia = async (
     generateLinkParams: GenerateLinkParams,
     action: FileAction,
-    link?: string,
+    link?: string
   ) => {
     if (isDocumentRequest(generateLinkParams))
       await fetchDoc({ workspaceId, ...generateLinkParams })

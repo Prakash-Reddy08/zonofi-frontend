@@ -817,6 +817,7 @@ import ClockIcon from './svgs/clock-icon.svg';
 import RaisedByPerson from './svgs/raised-by-person.svg';
 import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
 import TeamMembers from './svgs/team-members.svg';
+import GroupByIcon from './svgs/group-by.svg';
 import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
 import AutomaticGroupIcon from './svgs/automatic-group.svg';
@@ -1000,6 +1001,7 @@ export const SHARED_SVGS = {
   Offer,
   DoubleTick,
   GroupIcon,
+  GroupByIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
