@@ -12,7 +12,6 @@ import {
   useUpdateGroupMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FunnelTypeEnum } from './use-grow-dashboard-view';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
 import _ from 'lodash';
@@ -26,14 +25,26 @@ export interface CreateGroupDrawerState {
 }
 interface UseGrowDashboardDrawersProps {
   funnelId: string;
-  funnelType: FunnelTypeEnum;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
   fetchGroups?: () => void;
   addNewGroupAPIResponse?: any;
 }
+export interface CustomerGroupKebabMenuOptions {
+  text: string;
+  onClick?: () => void;
+  icon: string;
+  fontColor?: string;
+  children?: {
+    text: string;
+    subText: string;
+    onClick: () => void;
+  }[];
+}
+export type GetCustomerGroupKebabMenuOptions = (
+  groupId: string
+) => CustomerGroupKebabMenuOptions[];
 export const useGrowDashboardDrawers = ({
   funnelId,
-  funnelType,
   funnelsData,
   fetchGroups,
   addNewGroupAPIResponse,
@@ -85,10 +96,12 @@ export const useGrowDashboardDrawers = ({
   const folders = useMemo(() => {
     return allGroupsResponse?.data?.[0]?.folders ?? [];
   }, [allGroupsResponse]);
-
-  const getKebabMenuOptions = (
+  const currentFunnelData = useMemo(() => {
+    return funnelsData?.find((funnel) => funnel.id === funnelId);
+  }, [funnelsData, funnelId]);
+  const getKebabMenuOptions: GetCustomerGroupKebabMenuOptions = (
     groupId: string
-  ): KebabMenuProps['options'] | KebabMenuCampaignProps['options'] => {
+  ): CustomerGroupKebabMenuOptions[] => {
     return [
       {
         text: 'View Group',
@@ -127,12 +140,21 @@ export const useGrowDashboardDrawers = ({
         icon: SHARED_SVGS.WorkFlow,
       },
       {
-        text: `Move Group To ${
-          funnelType === FunnelTypeEnum.MARKETING ? 'Sales' : 'Marketing'
-        }`,
-        onClick: () => {
-          onMoveGroupToDifferentFunnel(groupId);
-        },
+        text: `Move To`,
+        children:
+          funnelsData
+            ?.filter(
+              (funnel) =>
+                funnel.type !== 'conversation' && funnel.id !== funnelId
+            )
+            ?.map((funnel) => ({
+              text: funnel.name,
+              subText: `${funnel.group_count} groups`,
+              onClick: () => {
+                console.log('moved to different funnel');
+                onMoveGroupToDifferentFunnel(groupId, funnel.id);
+              },
+            })) || [],
         icon: SHARED_SVGS.Move,
       },
       {
@@ -141,11 +163,14 @@ export const useGrowDashboardDrawers = ({
           onDeleteGroup(groupId);
         },
         fontColor: '#DD360C',
-        icon: SHARED_SVGS.TrashIconNew,
+        icon: SHARED_SVGS.RemoveMinusRedIcon,
       },
     ];
   };
-  const onMoveGroupToDifferentFunnel = (groupId: string) => {
+  const onMoveGroupToDifferentFunnel = (
+    groupId: string,
+    toFunnelId: string
+  ) => {
     moveGroupToDifferentFunnelAPI({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -155,10 +180,7 @@ export const useGrowDashboardDrawers = ({
         data: {
           groupId: groupId,
           fromFunnelId: funnelId,
-          toFunnelId:
-            funnelType === FunnelTypeEnum.MARKETING
-              ? funnelsData?.find((funnel) => funnel.type === 'sales')?.id
-              : funnelsData?.find((funnel) => funnel.type === 'marketing')?.id,
+          toFunnelId,
         },
       },
     });
@@ -181,9 +203,7 @@ export const useGrowDashboardDrawers = ({
   const onDeleteGroup = (groupId: string) => {
     setWarningModal({
       open: true,
-      heading: `Remove Group from ${
-        funnelType === FunnelTypeEnum.MARKETING ? 'Marketing' : 'Sales'
-      }`,
+      heading: `Remove Group from ${currentFunnelData?.name}`,
       description: 'Are you sure you want to remove this group?',
       onClick: () => {
         removeGroup({
@@ -384,5 +404,6 @@ export const useGrowDashboardDrawers = ({
     addGroupDrawerData,
     setAddGroupDrawerData,
     onCreateNewGroup,
+    currentFunnelData,
   };
 };

@@ -2,9 +2,8 @@ import React from 'react';
 import './grow-dashboard.scss';
 import {
   GrowDashboardHeader,
-  GrowDashboardSalesView,
   GrowDashboardConversationView,
-  GrowDashboardMarketingView,
+  GrowDashboardFunnelView,
   GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
@@ -57,26 +56,17 @@ export const GrowDashboard: React.FC = () => {
             showViewType={true}
           />
           {/* <div className="divider" /> */}
-          {activeTabId === salesId ? (
-            <GrowDashboardSalesView
-              id={salesId}
-              currentTab={activeTabName}
-              funnelsData={
-                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
-              }
-            />
-          ) : activeTabId === marketingId ? (
-            <GrowDashboardMarketingView
-              id={marketingId}
-              currentTab={activeTabName}
-              funnelsData={
-                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
-              }
-            />
-          ) : (
+          {activeTabId === conversationId ? (
             <GrowDashboardConversationView
               id={conversationId}
               isListView={isListView}
+            />
+          ) : (
+            <GrowDashboardFunnelView
+              id={activeTabId}
+              funnelsData={
+                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
+              }
             />
           )}
         </>
