@@ -25,7 +25,7 @@ export const useSalesLeaderboardReport = () => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('salesLeaderboardReport')
+    getConfigByTableKey('salesTeamClockInReportConfig')
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
 
