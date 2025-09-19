@@ -1,7 +1,7 @@
 import { MessageEnvelope } from '@zonofi/simulator-common';
 import Pubnub from 'pubnub';
 import { updateChannelMetaData } from './update-channel-meta-data';
-import { getChannelMessages, store } from '@zonofi/simulator-store';
+import { getAllMessages, store } from '@zonofi/simulator-store';
 
 export const deleteMessage = (
   pubnub: Pubnub,
@@ -10,8 +10,7 @@ export const deleteMessage = (
   onError: () => void
 ) => {
   const { channel, timetoken } = envelope;
-  const channelMessagesSelector = getChannelMessages(channel);
-  const messages = channelMessagesSelector(store.getState());
+  const messages = getAllMessages(store.getState());
   try {
     pubnub.addMessageAction({
       channel: channel,

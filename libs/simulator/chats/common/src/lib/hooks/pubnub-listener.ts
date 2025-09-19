@@ -9,11 +9,10 @@ import {
   ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
-  getChannelMessages,
   getCurrentChannelId,
   getUnreadMesssageCount,
   getUserChannelGroups,
-  getUserId,
+  getSenderUserId,
   getWorkspaceId,
   removeChannel,
   store,
@@ -24,6 +23,8 @@ import {
   useGetLoggedInUserType,
   updateShowTypingIndicator,
   updateMessagesByChannelId,
+  getAllMessages,
+  getCustomerChannelId,
 } from '@zonofi/simulator-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
@@ -43,9 +44,10 @@ export const usePubnubListener = () => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
-  const userId = useAppSelector(getUserId);
+  const userId = useAppSelector(getSenderUserId);
   const channelGroups = useAppSelector(getUserChannelGroups);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const customerChannelId = useAppSelector(getCustomerChannelId);
 
   // const { setMessageDelivered } = useSetMessageStatus();
 
@@ -118,44 +120,20 @@ export const usePubnubListener = () => {
           data,
         } = message || {};
 
-        if (pn_gcm) {
-          const { messageType, addInfo } = pn_gcm.data;
-          const { channelName, emojiId } = addInfo as AddInfoChannelInfo;
-
-          if (messageType === PnGcmMessageType.CHANNEL_MEMBER_CREATED) {
-            dispatch(
-              upsertChannel({
-                [cId]: {
-                  id: cId,
-                  channelName,
-                  emojiId,
-                  channelType: chnType,
-                  latestMessage: channelName,
-                  latestMessageTimeToken: Date.now() + '0000',
-                  type: getChannelType(chnType),
-                },
-              })
-            );
-          } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
-            dispatch(removeChannel(cId));
-          }
-          return;
-        }
-
         // Process media if present
         if (media.length > 0) {
-          const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-            type
-          )
-            ? data?.channel
-            : channel;
-          const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-            type
-          )
-            ? data?.messageId
-            : msgId;
+          // const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+          //   type
+          // )
+          //   ? data?.channel
+          //   : channel;
+          // const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+          //   type
+          // )
+          //   ? data?.messageId
+          //   : msgId;
 
-          message.media = await processMediaFiles(media, channelId, messageId);
+          message.media = await processMediaFiles(media, channel, msgId);
         }
 
         message.text = isString(message.text) ? message.text : '';
@@ -165,33 +143,34 @@ export const usePubnubListener = () => {
         console.log('pubnub-listener Debug: message: ', message);
         const isMyMessage = isOwnMessage(message?.sId);
         // Update unread count and channel details
-        if (channel !== currentChannel) {
-          dispatch(
-            updateUnreadMessageCount({
-              [channel]: {
-                count: (unReadMessagesCount[channel]?.count || 0) + 1,
-              },
-            })
-          );
-        } else if (isMyMessage) {
+        // if (channel !== currentChannel) {
+        //   dispatch(
+        //     updateUnreadMessageCount({
+        //       [channel]: {
+        //         count: (unReadMessagesCount[channel]?.count || 0) + 1,
+        //       },
+        //     })
+        //   );
+        // } else
+        if (isMyMessage) {
           dispatch(updateShowTypingIndicator(false));
         }
 
-        const chnlDetails = allChannels?.[channel];
-        dispatch(
-          upsertChannel({
-            [channel]: {
-              latestMessage: text || type,
-              latestMessageTimeToken: timetoken as string,
-              ...(chnlDetails?.type === ChannelTypeEnum.ISSUETHREAD
-                ? {
-                    totalMessageCount:
-                      (chnlDetails?.totalMessageCount || 0) + 1,
-                  }
-                : {}),
-            },
-          })
-        );
+        // const chnlDetails = allChannels?.[channel];
+        // dispatch(
+        //   upsertChannel({
+        //     [channel]: {
+        //       latestMessage: text || type,
+        //       latestMessageTimeToken: timetoken as string,
+        //       ...(chnlDetails?.type === ChannelTypeEnum.ISSUETHREAD
+        //         ? {
+        //             totalMessageCount:
+        //               (chnlDetails?.totalMessageCount || 0) + 1,
+        //           }
+        //         : {}),
+        //     },
+        //   })
+        // );
       } catch (error) {
         console.error('Error handling message:', error);
       }
@@ -215,8 +194,7 @@ export const usePubnubListener = () => {
         const { channel, event, data } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } = data;
 
-        const channelMessagesSelector = getChannelMessages(channel);
-        const channelMessages = channelMessagesSelector(store.getState());
+        const channelMessages = getAllMessages(store.getState());
         const messagesClone = cloneDeep(channelMessages);
         const message = messagesClone?.find(
           (m) => m.timetoken === messageTimetoken
@@ -308,7 +286,7 @@ export const usePubnubListener = () => {
         >
       ) => handleMessage(m),
       messageAction: (m: MessageActionEvent) => handleAction(m),
-      objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
+      // objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
       // presence: (e: PresenceEvent) => handlePresenceEvent(e),
       // signal: (e: SignalEvent) => handleSignalEvent(e),
       // status: (e: StatusEvent) => handleStatusEvent(e),
@@ -324,12 +302,12 @@ export const usePubnubListener = () => {
       pubnub.setUUID(userId);
       pubnub.addListener(listener);
 
-      if (channelGroups.length > 0) {
-        pubnub.subscribe({
-          channels: [],
-          channelGroups,
-        });
-      }
+      // if (channelGroups.length > 0) {
+      pubnub.subscribe({
+        channels: customerChannelId ? [customerChannelId] : [],
+        channelGroups: [],
+      });
+      // }
 
       // Optional: You can log status when successfully connected
       // Make sure your listener has a status handler

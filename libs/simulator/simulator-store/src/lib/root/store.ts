@@ -5,12 +5,14 @@ import { localAppStorage } from './local-storage';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import appReducer from './appReducer';
+import { simulatorSlice } from '../simulator';
+import { msgSlice } from '../message';
 
 // ✅ Redux Persist Config
 const persistConfig = {
   key: 'simulator-root',
   storage: localAppStorage,
-  whitelist: [userSlice.name],
+  whitelist: [msgSlice.name, userSlice.name, simulatorSlice.name],
   blacklist: [Api.reducerPath],
   timeout: 10000,
 };
