@@ -4,7 +4,7 @@ import {
 } from '@zonofi/simulator-common/schema/message/inferface';
 import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
 import {
-  getChannelMessages,
+  getAllMessages,
   useAppSelector,
   getCurrentChannelPagination,
   updateMessagesByChannelId,
@@ -60,9 +60,7 @@ export const useMessageListCore = ({
 
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
-  const messages = useAppSelector(
-    getChannelMessages(channelId)
-  ) as MessageEnvelope[];
+  const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
 
   const workspaceId = useAppSelector(getWorkspaceId);
 

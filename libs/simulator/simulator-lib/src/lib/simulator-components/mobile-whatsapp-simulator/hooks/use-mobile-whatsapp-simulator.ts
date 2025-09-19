@@ -6,7 +6,6 @@ import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
 import {
   CustomerSearchResponse,
   dispatch,
-  getChannelMessages,
   getCurrentChannelId,
   getWorkspace,
   getWorkspaceId,
@@ -15,13 +14,13 @@ import {
   upsertMessage,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
-  updateLocalhostPort,
   SendWhatsappMessageRequest,
   updateChatId,
   getChatId,
   updateCustomer,
   getGotCustomerDetails,
   updateGotCustomerDetails,
+  getAllMessages,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -67,9 +66,7 @@ export const useMobileWhatsappSimulator = () => {
   );
   const chatId = useAppSelector(getChatId);
   const channelId = useAppSelector(getCurrentChannelId);
-  const messages = useAppSelector(
-    getChannelMessages(chatId || '')
-  ) as MessageEnvelope[];
+  const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const gotCustomerDetails = useAppSelector(getGotCustomerDetails);
@@ -140,6 +137,7 @@ export const useMobileWhatsappSimulator = () => {
 
   const chatApiCall = (message: string) => {
     const params = new URLSearchParams();
+    const msgUUID = updateReduxStateForMessage();
     if (workspaceId) {
       params.set('sellerWorkspaceId', workspaceId);
     }
@@ -151,37 +149,30 @@ export const useMobileWhatsappSimulator = () => {
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
     const url = `${baseUrl}/bot/api/v1/chat${queryParams}`;
-    axiosWithAuth
-      .post(url, {
-        object: 'whatsapp_business_account',
-        entry: [
-          {
-            id: '518047538061874',
-            changes: [
-              {
-                field: 'messages',
-                value: {
-                  messages: [
-                    {
-                      id: uuidv4(),
-                      type: 'text',
-                      text: {
-                        body: message,
-                      },
+    axiosWithAuth.post(url, {
+      object: 'whatsapp_business_account',
+      entry: [
+        {
+          id: '518047538061874',
+          changes: [
+            {
+              field: 'messages',
+              value: {
+                messages: [
+                  {
+                    id: msgUUID,
+                    type: 'text',
+                    text: {
+                      body: message,
                     },
-                  ],
-                },
+                  },
+                ],
               },
-            ],
-          },
-        ],
-      })
-      .then((response) => {
-        if (response?.data) {
-          dispatch(updateShowTypingIndicator(false));
-          typingTimeoutRef.current = null;
-        }
-      });
+            },
+          ],
+        },
+      ],
+    });
   };
 
   const publishChatMessage = (message: string) => {
@@ -428,7 +419,7 @@ export const useMobileWhatsappSimulator = () => {
 
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
-      const msgUUID = updateReduxStateForMessage(replyData && replyData?.msgId);
+      // const msgUUID = updateReduxStateForMessage(replyData && replyData?.msgId);
       // publishWhatsappMessage({
       //   name: customer?.name || '',
       //   customerPhone: customer?.telephone?.slice(1) || '',
@@ -530,8 +521,8 @@ export const useMobileWhatsappSimulator = () => {
   };
 
   useEffect(() => {
-    if (workspaceId) initChatApiCall('Hi');
-  }, [workspaceId]);
+    if (workspaceId && !chatId) initChatApiCall('Hi');
+  }, [chatId, workspaceId]);
 
   useEffect(() => {
     scrollToBottom();

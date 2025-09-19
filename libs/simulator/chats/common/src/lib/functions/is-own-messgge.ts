@@ -1,7 +1,7 @@
 import {
   ChannelDetails,
   ChannelTypeEnum,
-  getUserId,
+  getSenderUserId,
   getWorkspaceId,
   store,
 } from '@zonofi/simulator-store';
@@ -16,7 +16,7 @@ const ZonoBotUserIds = {
 };
 
 export const isOwnMessage = (uuid: string, channel?: ChannelDetails) => {
-  const userId = getUserId(store.getState());
+  const userId = getSenderUserId(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
   const memberIds: string[] = [];
   if (channel && channel.type === ChannelTypeEnum.CUSTOMERTHREAD) {

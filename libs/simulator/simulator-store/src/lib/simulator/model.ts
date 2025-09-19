@@ -1,12 +1,13 @@
 export interface Customer {
+  channelId?: string;
+  companyName?: string;
   id?: string;
-  token?: string;
-  refreshToken?: string;
   inviteDetails: {
     name?: string;
     companyName?: string;
   };
-  senderWorkspace?: {};
+  refreshToken?: string;
   senderUserId?: string;
-  companyName?: string;
+  senderWorkspace?: {};
+  token?: string;
 }

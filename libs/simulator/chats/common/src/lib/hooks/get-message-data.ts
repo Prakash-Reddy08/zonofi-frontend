@@ -1,6 +1,6 @@
 import {
   dispatch,
-  getChannelMessages,
+  getAllMessages,
   getAllIssueThreads,
   store,
   updateChatActionDrawer,
@@ -169,8 +169,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
   const { customerId } = useGetCurrentChannelData();
-  const channelMessagesSelector = getChannelMessages(channel);
-  const messages = channelMessagesSelector(store.getState());
+  const messages = getAllMessages(store.getState());
   const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
   ) as MessageEnvelope;

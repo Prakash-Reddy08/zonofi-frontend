@@ -64,6 +64,11 @@ export const getCustomer = createSelector(
   (state) => state.customer
 );
 
+export const getCustomerChannelId = createSelector(
+  simulatorSliceState,
+  (state) => state.customer?.channelId
+);
+
 export const getCustomerRefreshToken = createSelector(
   simulatorSliceState,
   (state) => state.customer?.refreshToken
@@ -82,6 +87,11 @@ export const getGotCustomerDetails = createSelector(
 export const getLocalhostPort = createSelector(
   simulatorSliceState,
   (state) => state.localhostPort
+);
+
+export const getRegisteredCustomerId = createSelector(
+  simulatorSliceState,
+  (state) => state.customer?.id
 );
 
 export const getSenderUserId = createSelector(
