@@ -7,7 +7,6 @@ import {
   InvoiceRequest,
   ListInputItemOptions,
   useAppSelector,
-  useGetLoggedInUserType,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -18,7 +17,6 @@ import { useSearchParams } from 'react-router-dom';
 export const useGrowCustomerInvoices = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
-  const loggedInUserType = useGetLoggedInUserType();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
@@ -98,9 +96,7 @@ export const useGrowCustomerInvoices = () => {
       sortDirection: sortDirection,
       ...(invoiceStatus ? { invoiceStatus } : []),
       workspaceId: workspaceId,
-      ...(loggedInUserType === 'distributor'
-        ? { inviteId: customerId ?? '' }
-        : []),
+      inviteId: customerId || '',
       dispatchFilter: _.isEmpty(invoiceStatus),
     };
 
@@ -138,7 +134,6 @@ export const useGrowCustomerInvoices = () => {
     fetchInvoicesAPIResponse,
     columnConfig,
     fetchInvoiceAPIFn,
-    loggedInUserType,
     dateSelectionRange,
     setDateSelectionRange,
     setOpenCalender,

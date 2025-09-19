@@ -1,9 +1,6 @@
 import React, { useCallback } from 'react';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
-import {
-  FunnelTypeEnum,
-  useGrowDashboardView,
-} from '../hooks/use-grow-dashboard-view';
+import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
 import { LoadingSpinner, AgGridTable } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import { GrowFilters } from '../grow-filters/grow-filters';
@@ -41,7 +38,6 @@ export const GrowDashboardConversationView: React.FC<
     loadMoreGroupMembers,
   } = useGrowDashboardView({
     funnelId: id,
-    funnelType: FunnelTypeEnum.CONVERSATION,
   });
 
   const {
@@ -60,7 +56,6 @@ export const GrowDashboardConversationView: React.FC<
   const { setAddGroupDrawerData, setWorkFlowDrawerData } =
     useGrowDashboardDrawers({
       funnelId: id,
-      funnelType: FunnelTypeEnum.MARKETING,
     });
 
   const getChip = (text: string, emoji: string, fontSize: string) => {

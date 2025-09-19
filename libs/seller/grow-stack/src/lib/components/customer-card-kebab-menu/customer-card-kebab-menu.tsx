@@ -131,12 +131,25 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   const parentPopup = useRef<HTMLDivElement>(null);
   const [src, setSrc] = useState<string>(SHARED_SVGS.KebabMenu);
   const position = [
-    'left bottom',
+    'bottom left',
+    'bottom right',
+    'top right',
+    'top left',
     'left top',
     'right bottom',
     'right top',
+    'left bottom',
   ] as PopupPosition[];
-
+  const subMenuPositions = [
+    'left bottom',
+    'right bottom',
+    'left top',
+    'right top',
+    'bottom left',
+    'bottom right',
+    'top left',
+    'top right',
+  ] as PopupPosition[];
   return (
     <div className="customer-card-kebab-container" ref={parentPopup}>
       <Popup
@@ -175,7 +188,7 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
                 />
               </div>
             }
-            position={position}
+            position={subMenuPositions}
             arrow={false}
             on="hover"
             closeOnDocumentClick
@@ -200,7 +213,7 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
                 />
               </div>
             }
-            position={position}
+            position={subMenuPositions}
             arrow={false}
             on="hover"
             closeOnDocumentClick

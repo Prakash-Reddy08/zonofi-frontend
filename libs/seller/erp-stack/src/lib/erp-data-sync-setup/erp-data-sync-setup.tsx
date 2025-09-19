@@ -1,9 +1,10 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { CustomSvg, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from './hooks/use-erp-data-sync-setup';
 import { isEmpty, startCase } from 'lodash';
 import { SVGS } from '@zonofi/seller-components';
+import { ERPDataSyncMasterSelector } from './components/erp-data-sync-master-selector';
 
 interface ERPDataSyncSetupProps {
   goToList: () => any;
@@ -155,7 +156,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 <div
                   className="erp-data-sync-upload-box"
                   onClick={
-                    !isEmpty(fileError) ? null : () => openFileSelector()
+                    !isEmpty(fileError) ? () => {} : () => openFileSelector()
                   }
                 >
                   {isFileUploaded ? (
@@ -273,46 +274,14 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 )}
                 {masters?.filter((i) => !uploadedFiles?.[i?.id])?.length !==
                   0 && (
-                  <div className="erp-data-sync-type-box-container">
-                    <div
-                      className={`erp-data-sync-type-box erp-data-sync-type-box-upload`}
-                      onClick={() => {
-                        setShowMasterList(!showMasterList);
-                      }}
-                    >
-                      <img src={Z_SVGS.UploadBlue} />
-                      <div className="erp-data-type-box-text">
-                        <span style={theme.fontConfig.semiBold}>
-                          Upload file
-                        </span>
-                        <span style={theme.fontConfig.regular}>
-                          csv, xls or xlxs
-                        </span>
-                      </div>
-                      {selectedType === 'upload' && (
-                        <img
-                          src={Z_SVGS.AcceptTick}
-                          className="erp-data-sync-selected-tick"
-                        />
-                      )}
-                    </div>
-                    {showMasterList && masters && (
-                      <div
-                        className="erp-data-sync-master-list"
-                        style={theme.fontConfig.regular}
-                      >
-                        {masters
-                          ?.filter((i) => !uploadedFiles?.[i?.id])
-                          ?.map((i) => {
-                            return (
-                              <span onClick={() => i?.onClick()} key={i?.id}>
-                                {i?.title}
-                              </span>
-                            );
-                          })}
-                      </div>
-                    )}
-                  </div>
+                  <ERPDataSyncMasterSelector
+                    selectedType={selectedType}
+                    onSelectAnyMaster={onSelectAnyMaster}
+                    masters={masters}
+                    setShowMasterList={setShowMasterList}
+                    showMasterList={showMasterList}
+                    uploadedFiles={uploadedFiles}
+                  />
                 )}
               </div>
             </div>

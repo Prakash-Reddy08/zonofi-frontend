@@ -8,15 +8,15 @@ import {
 import { Draggable, Droppable } from '@hello-pangea/dnd';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { camelCase, startCase } from 'lodash';
+import CustomerGroupKebabMenu from '../components/customer-group-kebab-menu/customer-group-kebab-menu';
+import { GetCustomerGroupKebabMenuOptions } from '../hooks/use-grow-dashboard-drawers';
 interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;
   id: string;
   index: number;
   onLoadMore?: (groupId: string) => void;
-  getKebabMenuOptions?: (
-    groupId: string
-  ) => KebabMenuProps['options'] | KebabMenuCampaignProps['options'];
+  getKebabMenuOptions?: GetCustomerGroupKebabMenuOptions;
   emoji: string;
   isAutomatedGroup?: boolean;
 }
@@ -87,7 +87,10 @@ export const GrowDashboardGroupContainer: React.FC<
                   <img alt="" src={SHARED_SVGS.AutomaticGroupIcon} />
                 )}
               </div>
-              <KebabMenu options={getKebabMenuOptions?.(id) || []} />
+              <CustomerGroupKebabMenu
+                groupId={id}
+                getKebabMenuOptions={getKebabMenuOptions}
+              />
             </div>
 
             <Droppable
