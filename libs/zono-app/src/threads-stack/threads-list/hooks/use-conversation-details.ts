@@ -29,6 +29,7 @@ export const useConversationDetails = (
   const [messageInput, setMessageInput] = useState('');
   const [listLoader, setListLoader] = useState(true);
   const [sendLoader, setSendLoader] = useState(false);
+  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
@@ -89,9 +90,20 @@ export const useConversationDetails = (
 
   useEffect(() => {
     if (messagesApiResponse.isSuccess && messagesApiResponse.data?.data) {
-      setMessagesState(messagesApiResponse.data.data ?? []);
+      const messages = messagesApiResponse.data.data ?? [];
+
+      const sortedMessages =
+        sortOrder === 'latest'
+          ? [...messages].sort(
+              (a, b) => Number(a.timetoken) - Number(b.timetoken)
+            )
+          : [...messages].sort(
+              (a, b) => Number(b.timetoken) - Number(a.timetoken)
+            );
+
+      setMessagesState(sortedMessages);
     }
-  }, [messagesApiResponse]);
+  }, [messagesApiResponse, sortOrder]);
 
   /** input validation */
   const isValidInputText = useCallback(() => {
@@ -152,6 +164,10 @@ export const useConversationDetails = (
     }
   }, [conversationId, messageInput, customerId]);
 
+  const handleSortOrderChange = () => {
+    setSortOrder((prev) => (prev === 'latest' ? 'oldest' : 'latest'));
+  };
+
   return {
     currentConversation,
     messagesState,
@@ -164,5 +180,7 @@ export const useConversationDetails = (
       (messagesApiResponse.isUninitialized ||
         messagesApiResponse.isLoading ||
         messagesApiResponse.isFetching),
+    sortOrder,
+    handleSortOrderChange,
   };
 };
