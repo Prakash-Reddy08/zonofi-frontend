@@ -5,6 +5,7 @@ export interface ConversationListRequest {
   lastMessageAt?: string;
   assigneeId?: string;
   category?: string;
+  tags?: string[];
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;

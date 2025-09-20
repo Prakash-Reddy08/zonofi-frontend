@@ -106,13 +106,18 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         //   .add(1, 'days')
         //   .startOf('day')
         //   .toISOString(),
+        ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
+          ? { tag: appliedFilters.tagIds }
+          : {}),
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
           ? { assignedToMe: true }
           : { category: appliedStatus }),
-        ...(appliedFilters && !_.isEmpty(getStatus(appliedFilters?.status))
-          ? { status: appliedFilters?.status }
+        ...(appliedFilters &&
+        !_.isEmpty(getStatus(appliedFilters?.status)) &&
+        getStatus(appliedFilters?.status) !== 'closed'
+          ? { status: getStatus(appliedFilters?.status) }
           : appliedFilters && getStatus(appliedFilters?.status) === 'closed'
           ? { category: 'Close' }
           : {}),
