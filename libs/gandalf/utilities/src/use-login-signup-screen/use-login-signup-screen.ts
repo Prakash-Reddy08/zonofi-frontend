@@ -178,6 +178,16 @@ export const useLoginSignupScreen = () => {
 
   const regenerateTokenAPIFn = async () => {
     try {
+      const mediumMap = {
+        email: 6,
+        google: 8,
+        facebook: 7,
+        banner: 4,
+        direct: 5,
+        linkedin: 11,
+      };
+
+      const mediumList = mediumMap[sellerDetails?.utmMedium] || 5;
       const response = await fetch(
         `https://script.google.com/macros/s/${googleScriptId}/exec`,
         {
@@ -213,7 +223,8 @@ export const useLoginSignupScreen = () => {
                 '',
               x_content: sellerDetails?.utmContent,
               x_term: sellerDetails?.utmTerm,
-              medium_id: '',
+              medium_id: sellerDetails?.utmMedium,
+              mediumList: mediumList,
               reference_link: sellerDetails?.referenceLink,
             },
           }),
