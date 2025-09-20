@@ -17,6 +17,7 @@ import {
   useUrlDateRange,
 } from '.';
 import { ChipDataItem, ChipFilterSection } from '../types';
+import _ from 'lodash';
 // import moment from 'moment';
 // import { getTextFromRange } from '../helpers';
 
@@ -36,12 +37,22 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
     selected: false,
   },
 ];
+
+export interface AppliedCustomerFilters {
+  status: string;
+  tagIds: string[];
+  teamMemberIds: string[];
+  searchKey: string;
+  groupById?: string;
+}
+
 interface GetConversationListProps {
   isListView?: boolean;
+  appliedFilters?: AppliedCustomerFilters;
 }
 
 export const useGetConversationList = (props: GetConversationListProps) => {
-  const { isListView } = props;
+  const { isListView, appliedFilters } = props;
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
@@ -65,6 +76,23 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const [filterPage, setFilterPage] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
 
+  console.log('appliedFilters', appliedFilters);
+
+  const getStatus = (status: string) => {
+    switch (status) {
+      case 'all':
+        return '';
+      case 'open':
+        return 'Open';
+      case 'assigned':
+        return 'Assigned';
+      case 'in_progress':
+        return 'InProgress';
+      default:
+        return status;
+    }
+  };
+
   const getConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
       fetchConversations({
@@ -83,10 +111,15 @@ export const useGetConversationList = (props: GetConversationListProps) => {
           : appliedStatus === 'assigned'
           ? { assignedToMe: true }
           : { category: appliedStatus }),
+        ...(appliedFilters && !_.isEmpty(getStatus(appliedFilters?.status))
+          ? { status: appliedFilters?.status }
+          : appliedFilters && getStatus(appliedFilters?.status) === 'closed'
+          ? { category: 'Close' }
+          : {}),
         ...(customerId ? { customerId } : {}),
       });
     },
-    [appliedStatus, appliedDateRange, customerId, isListView]
+    [appliedStatus, appliedFilters, appliedDateRange, customerId, isListView]
   );
 
   const getClosedConversations = useCallback(
@@ -136,6 +169,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       appliedStatus,
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      appliedFilters,
     ],
     isError: conversationsResponse.isError,
     nextToken: conversationsResponse.data?.pagination?.nextCursor
@@ -193,7 +227,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     ],
     [appliedStatus]
   );
-
+  console.log('appliedStatus', appliedStatus);
   console.log(
     'currentToken, nextToken',
     { currentToken, nextToken },

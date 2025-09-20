@@ -9,6 +9,7 @@ export interface ConversationListRequest {
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
   customerId?: string;
+  status?: string;
 }
 
 export interface ConversationListResponse {
