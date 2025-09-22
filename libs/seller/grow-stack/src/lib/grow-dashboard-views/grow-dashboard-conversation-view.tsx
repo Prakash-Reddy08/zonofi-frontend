@@ -53,7 +53,7 @@ export const GrowDashboardConversationView: React.FC<
     loadMoreDataClosed,
     hasMoreDataClosed,
     statusMap,
-  } = useGetConversationList({ isListView });
+  } = useGetConversationList({ isListView, appliedFilters });
 
   const { setAddGroupDrawerData, setWorkFlowDrawerData } =
     useGrowDashboardDrawers({
