@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle, TouchableOpacity } from 'react-native';
+import { StyleSheet, TextStyle, TouchableOpacity, View } from 'react-native';
 import { Text } from '../../common';
 import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
@@ -30,7 +30,7 @@ export const CampaignTemplateMessageBody: React.FC<
   const parts: string[] = cleanedText.split(/(\{\{.*?\}\})/);
 
   return (
-    <Text style={[styles.body]}>
+    <View style={styles.bodyContainer}>
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
           const matchingData = bodyPartKeysData?.find(
@@ -107,16 +107,15 @@ export const CampaignTemplateMessageBody: React.FC<
           );
         }
       })}
-    </Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  body: {
-    paddingHorizontal: 4,
-    lineHeight: 20,
+  bodyContainer: {
     flexWrap: 'wrap',
     flexShrink: 1,
+    paddingHorizontal: 4,
   },
   highlight: {
     ...globalStyles.ttHovesMedium12,
