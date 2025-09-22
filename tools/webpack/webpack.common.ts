@@ -74,7 +74,7 @@ export function applyCommonConfig(
         },
         {} as Record<string, string>
       ),
-      ENV_OBJECT: JSON.stringify(envObject),
+      __RUNTIME_CONFIG__: JSON.stringify(envObject),
     })
   );
 
