@@ -268,4 +268,6 @@ export const finService = {
 
     // Use the RTK Query API to track events
   },
+
+  trackNavigation({ location }) {},
 };
