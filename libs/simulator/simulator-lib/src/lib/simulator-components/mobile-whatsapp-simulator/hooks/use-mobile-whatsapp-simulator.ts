@@ -134,6 +134,19 @@ export const useMobileWhatsappSimulator = () => {
     scrollToBottom();
   }, [groupedMessages, scrollToBottom]);
 
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'BACK_TO_WHATSAPP_CLICKED') {
+        if (event.data?.payload?.goBackToWhatsapp) {
+          setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
   return {
     sendWhatsappMessage,
     handleKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
