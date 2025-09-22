@@ -91,9 +91,7 @@ export const GrowDashboardCustomerCard: React.FC<
             style={{
               ...provided.draggableProps.style,
               transform: customTransform,
-              border: snapshot.isDragging
-                ? '2px solid #32A7E8'
-                : '1px solid #D9D9D9',
+              ...(snapshot.isDragging ? { border: '2px solid #32A7E8' } : {}),
             }}
           >
             {!isAutomatedGroup && (
