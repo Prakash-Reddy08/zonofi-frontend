@@ -137,7 +137,6 @@
     &-container {
       display: flex;
       flex-direction: column;
-      gap: 3px;
     }
   }
 
@@ -170,11 +169,8 @@
     }
 
     &-column {
-      display: flex;
       flex-direction: column;
-      justify-content: space-between;
       padding: 0 5px;
-      gap: 10px;
       flex: 1;
 
       svg {
@@ -183,14 +179,18 @@
 
       &-container {
         display: flex;
-        padding: 3px 0;
+        padding: 8px 0;
         align-items: center;
       }
 
       &-input:disabled {
         border: none;
-        border-bottom: 1px solid #dfe0e0;
+        border-bottom: 1px solid #f0f0f0;
         opacity: 0.8;
+      }
+
+      &-input:focus {
+        border-bottom: 1px solid #32A7E8;
       }
 
       &-input {
@@ -272,7 +272,6 @@
     width: 100%;
     padding-bottom: 2px;
     flex-shrink: 0;
-    min-height: 30px;
     border-bottom: 1px solid #d9d9d9;
   }
 
@@ -316,7 +315,7 @@
 
     &-group {
       background-color: #f0f0f0;
-      padding: 10px 30px;
+      padding: 8px 30px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -344,8 +343,8 @@
   right: -20px;
   width: 0;
   height: 0;
-  border-top: 20px solid transparent;
-  border-bottom: 20px solid transparent;
+  border-top: 30px solid transparent;
+  border-bottom: 30px solid transparent;
   border-left: 20px solid #f0f0f0;
   z-index: 2;
 }
@@ -355,8 +354,8 @@
   right: -20px;
   width: 0;
   height: 0;
-  border-top: 20px solid transparent;
-  border-bottom: 20px solid transparent;
+  border-top: 30px solid transparent;
+  border-bottom: 30px solid transparent;
   border-left: 20px solid #32a7e8;
   z-index: 2;
 }
@@ -366,8 +365,8 @@
   left: 0px;
   width: 0;
   height: 0;
-  border-top: 20px solid transparent;
-  border-bottom: 20px solid transparent;
+  border-top: 30px solid transparent;
+  border-bottom: 30px solid transparent;
   border-left: 20px solid #ffffff;
   z-index: 1;
 }
@@ -377,8 +376,8 @@
   left: 0px;
   width: 0;
   height: 0;
-  border-top: 20px solid transparent;
-  border-bottom: 20px solid transparent;
+  border-top: 30px solid transparent;
+  border-bottom: 30px solid transparent;
   border-left: 20px solid #ffffff;
   z-index: 1;
 }
