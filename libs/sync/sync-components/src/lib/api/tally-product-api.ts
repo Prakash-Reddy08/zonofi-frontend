@@ -7,6 +7,7 @@ import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
   sanitizeCompanyName,
+  replaceSpecialCharacters,
 } from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
@@ -31,7 +32,12 @@ export const TallyProductAPI = async ({
   const pref = await window.electron?.getPreferences();
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
-
+  const excludeStockGroup = Array.isArray(pref?.settings?.excludeStockGroup)
+    ? replaceSpecialCharacters(pref.settings.excludeStockGroup).map((item) => {
+        return item.toLowerCase().includes('primary') ? `&#4; ${item}` : item;
+      })
+    : [];
+  console.log('exclude stock groups', excludeStockGroup);
   let productsResponse = null;
   if (
     PRODUCT_ALTERID &&
@@ -40,7 +46,8 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      replacedCompanyName
+      replacedCompanyName,
+      excludeStockGroup
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -58,7 +65,8 @@ export const TallyProductAPI = async ({
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      replacedCompanyNames
+      replacedCompanyNames,
+      excludeStockGroup
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
