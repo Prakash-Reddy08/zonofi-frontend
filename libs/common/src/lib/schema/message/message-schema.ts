@@ -13,6 +13,7 @@ import { invoiceListItemSchema } from './list-message-schema';
 import { campaignSchema } from './campaign-schema';
 import { interactiveSchema } from './interactive-template-schema';
 import { priceListMessageSchema } from './price-list-message-schema';
+import { contactTemplateSchema } from './contact-message-schema';
 
 export const actionSchema = z.object({
   uuid: z.string(),
@@ -88,7 +89,7 @@ const msgTemplateSchema = z
 
 const messagePayloadSchema = (
   dataSchema: z.ZodTypeAny,
-  template: z.ZodTypeAny = msgTemplateSchema
+  template: z.ZodTypeAny = msgTemplateSchema,
 ) =>
   z.object({
     medium: z.string().optional(),
@@ -199,6 +200,10 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(z.undefined(), interactiveSchema).extend({
     type: z.literal(MessageType.INTERACTIVE),
+    intent: messageTypeSchema.optional(),
+  }),
+  messagePayloadSchema(z.undefined(), contactTemplateSchema).extend({
+    type: z.literal(MessageType.CONTACTS),
     intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(z.undefined()).extend({
