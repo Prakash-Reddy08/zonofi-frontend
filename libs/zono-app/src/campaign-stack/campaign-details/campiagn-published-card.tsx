@@ -170,19 +170,21 @@ export const CampaignPublishedCard: React.FC<CampaignPublishedCardProps> = ({
               {campaignData?.campaignName}
             </Text>
 
-            <CampaignTemplateMessageBody
-              text={processTemplateText(templateBodyPart)}
-              customStyles={{
-                regular: {
-                  ...globalStyles.ttHovesRegular14,
-                },
-                highlight: {
-                  ...globalStyles.ttHovesRegular14,
-                  color: colors['lightTheme'].blueRibbon,
-                },
-              }}
-              onMessagePartPress={() => {}}
-            />
+            {templateBodyPart && (
+              <CampaignTemplateMessageBody
+                text={processTemplateText(templateBodyPart)}
+                customStyles={{
+                  regular: {
+                    ...globalStyles.ttHovesRegular14,
+                  },
+                  highlight: {
+                    ...globalStyles.ttHovesRegular14,
+                    color: colors['lightTheme'].blueRibbon,
+                  },
+                }}
+                onMessagePartPress={() => {}}
+              />
+            )}
 
             <Text
               style={[
