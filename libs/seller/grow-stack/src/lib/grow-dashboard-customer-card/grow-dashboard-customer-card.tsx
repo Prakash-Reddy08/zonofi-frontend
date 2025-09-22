@@ -33,11 +33,11 @@ interface GrowDashboardCustomerCardProps {
   fetchMoreConversations?: ({
     customerId,
     groupId,
-    lastMessageAt,
+    nextPageNo,
   }: {
     groupId: string;
     customerId: string;
-    lastMessageAt: string;
+    nextPageNo: number;
   }) => Promise<void>;
   currentFunnelId: string;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
@@ -151,7 +151,8 @@ export const GrowDashboardCustomerCard: React.FC<
                     groupCustomerMetadata?.[groupId || '']?.[data.customerId];
                   const showDivider =
                     !isLast ||
-                    (metadata?.hasMore && metadata?.nextCursor?.lastMessageAt);
+                    metadata?.currentPageNo !==
+                      metadata?.conversationTotalPages;
                   return (
                     <>
                       <GrowDashboardCustomerConversation
@@ -178,9 +179,9 @@ export const GrowDashboardCustomerCard: React.FC<
                 }
               )}
               {groupCustomerMetadata?.[groupId || ''][data.customerId]
-                ?.hasMore &&
-              groupCustomerMetadata?.[groupId || ''][data.customerId]
-                ?.nextCursor?.lastMessageAt &&
+                ?.conversationTotalPages !==
+                groupCustomerMetadata?.[groupId || ''][data.customerId]
+                  ?.currentPageNo &&
               !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
                 <div
@@ -190,9 +191,9 @@ export const GrowDashboardCustomerCard: React.FC<
                     fetchMoreConversations?.({
                       customerId: data.customerId,
                       groupId: groupId || '',
-                      lastMessageAt:
-                        groupCustomerMetadata?.[groupId || ''][data.customerId]
-                          ?.nextCursor?.lastMessageAt,
+                      nextPageNo:
+                        (groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.currentPageNo || 0) + 1,
                     });
                   }}
                 >
