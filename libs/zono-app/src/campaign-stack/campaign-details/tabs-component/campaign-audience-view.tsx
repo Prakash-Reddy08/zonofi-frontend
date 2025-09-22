@@ -15,7 +15,7 @@ import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { ActivityIndicator } from 'react-native-paper';
-import { CampaignAudienceItem } from '../campign-audience-item';
+import { CampaignAudienceItem } from '../campiagn-audience-item';
 
 interface CampaignAudienceViewProps {
   campaignId: string;
