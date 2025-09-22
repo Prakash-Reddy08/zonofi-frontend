@@ -1,7 +1,7 @@
 import { Scheme } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SchemeTypes } from '../types';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
 

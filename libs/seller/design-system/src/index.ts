@@ -75,3 +75,4 @@ export * from './lib/customer-segments-drawer/views/assign-segments-and-routes';
 export * from './lib/tool-tip/get-tool-tip';
 export * from './lib/border-dot-styles';
 export * from './lib/date-picker-with-defined-range';
+export * from './lib/order-note';

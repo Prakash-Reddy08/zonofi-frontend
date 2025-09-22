@@ -93,6 +93,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isDataLoading,
   isLinkWahaLoading,
   wabaColumns,
+  wabaCloudAccountCatalogColumn,
   wahaColumns,
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
@@ -367,7 +368,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           <div
             onClick={() =>
               navigate(
-                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.wabaId}`
+                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${
+                  item.wabaId
+                }&isCoexistence=${item.isCoexistence || false}`
               )
             }
             className="whataspp-manager-waba-id"

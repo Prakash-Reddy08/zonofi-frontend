@@ -15,6 +15,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  globalStyles,
 } from '@zonofi/shared';
 import {
   Criteria,
@@ -61,6 +62,7 @@ interface EditColumnData {
 
 export const EditPriceList = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [cfaNames, setCfaNames] = useState([]);
   const [segments, setSegments] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
@@ -120,6 +122,7 @@ export const EditPriceList = () => {
   }, [searchKey, tableData]);
 
   const priceListId = useLocation().state.id;
+  const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
     if (!selectedPrincipal && !priceListId) return;
@@ -375,13 +378,27 @@ export const EditPriceList = () => {
               onClick={() => {
                 !disableEdit &&
                   navigate(
-                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
+                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`,
+                    {
+                      state: {
+                        totalProducts: totalProducts,
+                      },
+                    }
                   );
                 removeSearchKey();
               }}
               style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              <SHARED_SVGS.EditIcon color="#33a7e8" height={24} width={24} />
+              <CustomSvg
+                svg={SHARED_SVGS.EditIcon}
+                colors={{
+                  fill: '#33A7E8',
+                }}
+                height={20}
+                width={20}
+                style={{ ...globalStyles.mR4 }}
+              />
+
               <span
                 style={{
                   ...theme.fontConfig.semiBold,

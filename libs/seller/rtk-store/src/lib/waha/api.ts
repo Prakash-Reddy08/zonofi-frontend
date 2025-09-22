@@ -214,6 +214,13 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         params: args.params,
       }),
     }),
+    apiLogsWhatsapp: builder.mutation<any, any>({
+      query: (args) => ({
+        url: `api/log`,
+        method: 'POST',
+        body: args,
+      }),
+    }),
     toggleWhatsappCatalogue: builder.mutation<
       any,
       ToggleWhatsappCatalogueRequest
@@ -244,4 +251,5 @@ export const {
   useEmbeddedSignupCallbackMutation,
   useReSyncWhatsappCatalogueMutation,
   useToggleWhatsappCatalogueMutation,
+  useApiLogsWhatsappMutation,
 } = getConnectedUsersDataApi;

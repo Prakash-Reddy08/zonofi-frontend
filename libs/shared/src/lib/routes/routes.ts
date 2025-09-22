@@ -353,6 +353,14 @@ export const ALL_ROUTES: any = {
     path: '/admin/customers/upload',
     permissions: [],
   },
+  CFA_UPLOAD: {
+    path: '/admin/cfa/upload',
+    permissions: [],
+  },
+  DIVISION_UPLOAD: {
+    path: '/admin/division/upload',
+    permissions: [],
+  },
   SYNC_CUSTOMERS: {
     path: '/admin/customers/sync',
     permissions: ['customer_read'],
@@ -402,6 +410,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_WORKFLOWS_RESPONSES: {
+    path: '/admin/ai-agent/workflows/response/:id',
+    permissions: [],
+    method: (id: string) => `/admin/ai-agent/workflows/response/${id}`,
+  },
   AI_AGENT_TASKS: { path: '/admin/ai-agent/tasks', permissions: [] },
   AI_AGENT_KNOWLEDGE: { path: '/admin/ai-agent/knowledge', permissions: [] },
   AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
@@ -446,6 +459,14 @@ export const ALL_ROUTES: any = {
   },
   CAMPAIGN_JTBD_CREATION: {
     path: '/admin/campaign/create',
+    permissions: [],
+  },
+  GROW_DASHBOARD: {
+    path: '/admin/grow-dashboard',
+    permissions: [],
+  },
+  GROW_DASHBOARD_CUSTOMER_DETAILS: {
+    path: '/admin/grow-dashboard/customer',
     permissions: [],
   },
 };

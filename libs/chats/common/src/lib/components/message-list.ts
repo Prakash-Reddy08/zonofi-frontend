@@ -1,8 +1,9 @@
 import {
+  ImageFileExtentions,
   MessageEnvelope,
   MessagePayload,
-} from '@zonofi/common/schema/message/inferface';
-import { MessageType } from '@zonofi/common/schema/message/enum';
+  MessageType,
+} from '@zonofi/common';
 import {
   getChannelMessages,
   useAppSelector,
@@ -23,8 +24,8 @@ import {
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-// import { getPresignedUrl, groupMessagesByDay } from '../functions';
-// import { usePrevious, useSetMessageStatus } from '../hooks';
+import { groupMessagesByDay } from '../functions';
+import { useGetPresignedUrl, usePrevious } from '../hooks';
 import { isEmpty } from 'lodash';
 import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
@@ -50,7 +51,6 @@ interface MessageListCoreProps {
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
-  listRefGroupMessages,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   // const { setMessageDelivered } = useSetMessageStatus();
@@ -65,7 +65,6 @@ export const useMessageListCore = ({
   ) as MessageEnvelope[];
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const { sessionId, messageId, timestamp } = useAppSelector(getWaGroupDetails);
   const { topMessageTimestamp, bottomMessageTimestamp } = useAppSelector(
     getWaGroupMessageBoundries
@@ -101,6 +100,7 @@ export const useMessageListCore = ({
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
@@ -143,13 +143,16 @@ export const useMessageListCore = ({
       try {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
-          if (provider === 'redington' || path || cUrl) return file;
-          const presignedUrl = await getPresignedUrl(
-            channelId,
+          const isImage =
+            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+          if (provider === 'redington' || path || cUrl || !isImage) return file;
+          const presignedUrl = await getPresignedUrl({
+            name: name ?? '',
+            cntType,
             messageId,
-            { name, cntType, type: file?.type, _id: file?._id },
-            'get'
-          );
+            method: 'get',
+            channelId,
+          });
           return { ...file, cUrl: presignedUrl };
         });
         const allFiles = await Promise.all(filePromises);
@@ -222,8 +225,6 @@ export const useMessageListCore = ({
         sellerWorkspaceId: workspaceId,
       };
 
-      console.log('params', params);
-
       const response = await getWaGroupMessages(params).unwrap();
 
       if (response?.messages?.length) {
@@ -244,19 +245,6 @@ export const useMessageListCore = ({
       setFetchingGroupMessages(false);
     }
   };
-
-  useEffect(() => {
-    getWaGroupMessagesResponse &&
-      getWaGroupMessagesResponse?.isSuccess &&
-      getWaGroupMessagesResponse?.data &&
-      console.log(
-        'Api called with new-timestamp and data :',
-        { messageId, sessionId, bottomMessageTimestamp, topMessageTimestamp },
-        `with new response result : ${JSON.stringify(
-          getWaGroupMessagesResponse?.data
-        )}`
-      );
-  }, [getWaGroupMessagesResponse]);
 
   useEffect(() => {
     if (!pubnub || !channelId) return;

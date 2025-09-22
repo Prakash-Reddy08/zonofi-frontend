@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Divider, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 
 interface MetricRowCardInterface {
   metricsData: { id: number; title: string; value: string | number }[];

@@ -2,7 +2,7 @@ import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SVGS } from '../../assets';
 import { ThreadActionModal } from '../../threads-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors } from '../../styles';
 import { useCreateOrderActions } from '../../hooks';
 

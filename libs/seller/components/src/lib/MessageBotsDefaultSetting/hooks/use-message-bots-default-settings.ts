@@ -44,6 +44,7 @@ interface useMessageBotsDefaultSettingsProps {}
 export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [params] = useSearchParams();
   const botId = params.get('id');
+  const intent = params.get('intent');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
@@ -166,6 +167,32 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
   };
+  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
+  const intentOptions = useMemo(
+    () => [
+      {
+        label: 'welcome',
+        value: 'welcome',
+      },
+      {
+        label: 'order',
+        value: 'order',
+      },
+      {
+        label: 'campaign',
+        value: 'campaign',
+      },
+      {
+        label: 'signup',
+        value: 'signup',
+      },
+      {
+        label: 'unknown',
+        value: 'unknown',
+      },
+    ],
+    []
+  );
 
   const handleEnableSettings = (val: boolean) => {
     setEnableSettings(val);
@@ -286,6 +313,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       selectedCustomers.length > 0;
     const body: UpdateMessageBotSettingRequest['body'] = {
       name: botName,
+      ...(selectedIntent ? { intent: selectedIntent } : {}),
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
@@ -758,5 +786,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     fetchData,
     removeWelcomeMenuSurveyFormItem,
     removeSupportMenuSurveyFormItem,
+    setSelectIntent,
+    selectedIntent,
+    intentOptions,
   };
 };

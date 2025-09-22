@@ -20,3 +20,4 @@ export * from './lib/fallback-screen/fallback-screen';
 export * from './lib/product-details-gallery-view/product-details-gallery-view';
 export * from './lib/utilities';
 export * from './lib/nested-categories/nested-categories';
+export * from './lib/order-details-other-tab/order-details-other-tab';

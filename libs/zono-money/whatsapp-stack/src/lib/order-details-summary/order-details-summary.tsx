@@ -1,16 +1,18 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { OrderData } from '@zonofi/zono-money-helpers';
+import { OrderData, OrderStatusEnum } from '@zonofi/zono-money-helpers';
 import React, { useMemo } from 'react';
 
 interface OrderDetailsSummaryProps {
   orderDetails: OrderData;
   showOrderEdit: boolean;
+  showPrice: boolean;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderDetails,
   showOrderEdit,
+  showPrice,
 }) => {
   let summary = [
     {
@@ -51,12 +53,31 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
   ];
 
+  const showPrices = useMemo(
+    () =>
+      [
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.ORDER_CREATED,
+        OrderStatusEnum.SUBMITTED_BY_SALES,
+        OrderStatusEnum.SUBMITTED_BY_CFA,
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        OrderStatusEnum.SUBMITTED,
+        OrderStatusEnum.ORDER_SUBMITTED,
+        OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+        OrderStatusEnum.SUBMITTED_2,
+      ].includes(orderDetails?.status as any)
+        ? showPrice
+        : true,
+    [orderDetails, showPrice]
+  );
+
   const summaryMemo = useMemo(() => {
-    if (showOrderEdit) {
+    if (showOrderEdit || !showPrices) {
       return summary?.splice(0, 2);
     }
     return summary;
-  }, [showOrderEdit, orderDetails]);
+  }, [showOrderEdit, orderDetails, showPrices]);
 
   return (
     <div className="order-details-summary">
@@ -65,9 +86,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <span>{showOrderEdit ? 'Requirement' : 'Bill Details'}</span>
       </div>
       <div className="order-details-summary-items font-primary">
-        {summaryMemo?.map((item) => {
+        {summaryMemo?.map((item, i) => {
           return (
-            <div className="order-details-summary-item">
+            <div className="order-details-summary-item" key={i}>
               <span>{item?.name}</span>
               <span>{item?.value}</span>
             </div>

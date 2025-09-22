@@ -40,6 +40,7 @@ interface ButtonProps {
   border?: string;
   borderRadius?: string;
   icon?: any;
+  endIcon?: any;
   styles?: React.CSSProperties;
   font?: 'regular' | 'semibold' | 'bold';
   isLoading?: boolean;
@@ -138,6 +139,7 @@ export const DualButton = (props: DualButtonProps) => {
           <>
             {primary.icon && primary.icon}
             {primary.text}
+            {primary.endIcon && primary.endIcon}
           </>
         )}
       </Button>

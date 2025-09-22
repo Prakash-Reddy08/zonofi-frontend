@@ -8,6 +8,7 @@ export interface ConversationListRequest {
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
+  conversationId?: string;
 }
 
 export interface ConversationListResponse {
@@ -139,7 +140,7 @@ export interface ConversationMessage {
 export interface MessageMediaRequest {
   fileName: string;
   type: string;
-  method: 'GET' | 'PUT';
+  method: 'GET' | 'PUT' | 'get';
   channelId?: string;
   messageId?: string;
   contentType: string;

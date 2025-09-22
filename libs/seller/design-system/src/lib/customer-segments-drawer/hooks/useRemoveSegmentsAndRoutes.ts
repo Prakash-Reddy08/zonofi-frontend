@@ -14,16 +14,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 interface UseRemoveSegmentsAndRoutesProps {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
+  inviteIdExt?: string;
+  onSave?: () => void;
+  tab?: number;
 }
 export const useRemoveSegmentsAndRoutes = ({
   selectedCustomers,
   refreshCustomerScreen,
+  inviteIdExt = '',
+  onSave = () => {},
+  tab = 0,
 }: UseRemoveSegmentsAndRoutesProps) => {
   const user = useAppSelector(getUserData);
   const userId = user.id;
   const inviteId = user.inviteId;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [selectedTab, setSelectedTab] = useState<number>(tab);
   const [routeChannels, setRouteChannels] = useState<CustomerData['routes']>(
     []
   );

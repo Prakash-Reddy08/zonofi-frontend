@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../assets';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import {
   dispatch,
@@ -10,6 +10,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
+import { Strings } from '../../locales';
 
 export const CustomerActionsComponent: React.FC = () => {
   const navigation = useNavigation();

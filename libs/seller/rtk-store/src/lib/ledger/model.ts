@@ -30,6 +30,7 @@ export interface CustomerLedgerRequest {
   pageSize?: number;
   searchKey?: string;
   sortBy?: string;
+  filter?: any;
   sortDirection?: string;
   divisionId?: string;
 }
@@ -259,4 +260,17 @@ export interface ActivitiesCount {
   totalActivities: number;
   teamActivities: number;
   claimedActivities: number;
+}
+
+export interface GetLedgerTrailBalanceSummaryRequest {
+  inviteId: string;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface GetLedgerTrailBalanceSummaryResponse {
+  closingBalance: number;
+  netBalance: number;
+  openingBalance: number;
 }

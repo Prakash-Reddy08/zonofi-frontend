@@ -15,8 +15,9 @@ import { colors, globalStyles } from '../../styles';
 import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from '../../bottom-navigation-stack';
 import { SVGS } from '../../assets';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { getCalculatedAmount } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface InvoiceSummaryProps {}
 

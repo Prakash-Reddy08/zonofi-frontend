@@ -8,10 +8,10 @@ import {
   getShowDivisionIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '../hooks';
-import { colors, globalStyles } from '../styles';
+import { globalStyles, colors } from '../styles';
 import { Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
+import { useGetIsUserPermitted } from '../hooks';
 import { SVGS } from '../assets';
 
 interface CFADivisonListItem {

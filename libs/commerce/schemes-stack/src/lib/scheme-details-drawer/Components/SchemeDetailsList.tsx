@@ -52,8 +52,8 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
     },
     {
       label: 'Buying Price',
-      value: schemeDetails?.ptr
-        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+      value: schemeDetails?.pts
+        ? `₹ ${(Number(schemeDetails?.pts) / 100).toFixed(2)}`
         : '-',
     },
   ];

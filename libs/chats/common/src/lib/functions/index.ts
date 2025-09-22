@@ -1,5 +1,4 @@
 export * from './group-messages-by-day';
-export * from './get-presigned-url';
 export * from './is-own-messgge';
 export * from './update-channel-meta-data';
 export * from './delete-message';

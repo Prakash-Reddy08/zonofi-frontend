@@ -52,19 +52,19 @@ const extractParameters = (
     if (text && text.trim().length > 0) {
       textParameters.push(text);
     }
-    if (image && image.link) {
+    if (image) {
       imageParameters.push({
         ...image,
         generateLinkParams: generateFileUrlPayload?.('image'),
       });
     }
-    if (document && document.link) {
+    if (document) {
       documentParameters.push({
         ...document,
         generateLinkParams: generateFileUrlPayload?.('document'),
       });
     }
-    if (video && video.link) {
+    if (video) {
       videoParameters.push({
         ...video,
         generateLinkParams: generateFileUrlPayload?.('document'),

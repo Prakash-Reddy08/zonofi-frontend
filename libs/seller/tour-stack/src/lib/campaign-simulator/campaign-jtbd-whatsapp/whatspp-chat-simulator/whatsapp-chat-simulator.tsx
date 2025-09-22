@@ -13,6 +13,8 @@ interface WhatsappChatSimulatorProps {
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   publishReaction: (contextId: string, text: string) => void;
+  onMenuClick: (val: MenuItem[], msgId: string) => void;
+  firmName: string;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
@@ -22,6 +24,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   onMenuClick,
   publishQuickReply,
   publishReaction,
+  firmName,
 }) => {
   const scrollToItem = useCallback(
     (key: string) => {
@@ -76,16 +79,16 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           );
         } else {
           return (
-            <></>
-            // <WhatsappChatItem
-            //   changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-            //   envelope={item}
-            //   key={index}
-            //   onMenuClick={onMenuClick}
-            //   publishQuickReply={publishQuickReply}
-            //   publishReaction={publishReaction}
-            //   scrollToItem={scrollToItem}
-            // />
+            <WhatsappChatItem
+              changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+              envelope={item}
+              key={index}
+              onMenuClick={onMenuClick}
+              publishQuickReply={publishQuickReply}
+              publishReaction={publishReaction}
+              scrollToItem={scrollToItem}
+              firmName={firmName}
+            />
           );
         }
       })}

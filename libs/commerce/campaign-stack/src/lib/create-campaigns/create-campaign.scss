@@ -258,6 +258,14 @@
   margin-right: 20px;
   border: 1px solid #d9d9d9;
   overflow: hidden;
+  .campaign-ctwa-video-content {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 8px;
+  }
 }
 
 .campaign-dynamic-segments-screen {
@@ -702,14 +710,14 @@
   }
 
   &-img {
-    border-radius: 8px;
-    margin-left: 8px;
-    margin-right: 8px;
-    margin-top: 10px;
-    background-color: #ebf6fd;
+    border-radius: 6px;
+    margin-left: 4px;
+    margin-right: 4px;
+    margin-top: 4px;
+    background-color: #F5F5F5;
     display: flex;
     align-items: center;
-    border: 1px dashed #cfd3d8;
+    border: 0px dashed #cfd3d8;
     justify-content: center;
     overflow: hidden;
   }

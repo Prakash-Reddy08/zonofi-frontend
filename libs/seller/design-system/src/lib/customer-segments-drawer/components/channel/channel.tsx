@@ -8,18 +8,26 @@ interface ChannelProps {
   name: string;
   isSelected: boolean;
   onClick: () => void;
+  disabled?: boolean;
 }
 export const Channel: React.FC<ChannelProps> = ({
   id,
   name,
   isSelected,
   onClick,
+  disabled = false,
 }) => {
   return (
-    <div className="channel primary-font-regular" onClick={onClick}>
+    <div
+      className={`channel ${disabled ? 'disabled' : ''} primary-font-regular`}
+      onClick={() => {
+        !disabled && onClick();
+      }}
+    >
       <CustomSvg
         svg={isSelected ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
         colors={{}}
+        className={`channel-checkbox ${disabled ? 'disabled' : ''}`}
         height={15}
         width={15}
       />

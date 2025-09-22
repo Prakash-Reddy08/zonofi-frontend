@@ -134,7 +134,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             <div className="campaign-type-selection-screen-body-cards">
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
-                  src={SHARED_PNGS.PublishOnWhatsapp}
+                  src={SHARED_SVGS.PublishOnWhatsappNew}
                   alt=""
                   className="card-image"
                 />
@@ -149,106 +149,106 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     new customers.
                   </span>
                 </div>
-                {campaignData?.isSubscribed ? (
-                  <CustomPopUp
-                    icon={
-                      <ZoButton
-                        label={'Publish on WhatsApp'}
-                        className="card-button whatsapp-btn"
-                        onClick={() => {}}
-                        startIcon={
-                          <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
-                        }
-                      />
-                    }
-                    open={isPopupOpen}
-                    event="click"
-                    onOpen={() => setIsPopupOpen(true)}
-                    onClose={() => setIsPopupOpen(false)}
-                    position={['bottom left', 'bottom right']}
-                    arrow={false}
-                    topContainerStyles={{
-                      alignSelf: 'flex-start',
-                      width: '100%',
-                    }}
-                    content={
-                      <div
-                        style={{
-                          borderRadius: 6,
-                          height: 'auto',
-                          boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
-                          paddingBottom: 4,
-                        }}
-                      >
+                <span
+                  style={{
+                    display: 'flex',
+                    width: '100%',
+                    ...globalStyles.flexColumnAlCenter,
+                    gap: 4,
+                  }}
+                >
+                  {campaignData?.isSubscribed ? (
+                    <CustomPopUp
+                      icon={
+                        <ZoButton
+                          label={'Publish on WhatsApp'}
+                          className="card-button whatsapp-btn"
+                          onClick={() => {}}
+                          startIcon={
+                            <img src={SHARED_SVGS.WhatsappWhiteIcon} alt="" />
+                          }
+                        />
+                      }
+                      open={isPopupOpen}
+                      event="click"
+                      onOpen={() => setIsPopupOpen(true)}
+                      onClose={() => setIsPopupOpen(false)}
+                      position={['bottom left', 'bottom right']}
+                      arrow={false}
+                      topContainerStyles={{
+                        alignSelf: 'flex-start',
+                        width: '100%',
+                      }}
+                      content={
                         <div
-                          className="select-customers-container"
-                          onClick={() => {
-                            setIsPopupOpen(false);
-                            setIsTrialCustomer(true);
-                            setDrawerOpen(true);
-                          }}
                           style={{
-                            ...globalStyles.flexColumnAlFlexStart,
-                            padding: '12px 12px 12px 16px',
+                            borderRadius: 6,
+                            height: 'auto',
+                            boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
+                            paddingBottom: 4,
                           }}
                         >
                           <div
-                            style={{
-                              fontSize: 14,
+                            className="select-customers-container"
+                            onClick={() => {
+                              setIsPopupOpen(false);
+                              setIsTrialCustomer(true);
+                              setDrawerOpen(true);
                             }}
-                            className="primary-font-regular"
+                            style={{
+                              ...globalStyles.flexColumnAlFlexStart,
+                              padding: '12px 12px 12px 16px',
+                            }}
                           >
-                            Publish to Trial Customers
+                            <div
+                              style={{
+                                fontSize: 14,
+                              }}
+                              className="primary-font-regular"
+                            >
+                              Publish to Trial Customers
+                            </div>
+                            <GetString
+                              text={
+                                'Try and experience the campaign journey with test customers.'
+                              }
+                              fontColor="#595959"
+                              fontSize="12px"
+                            />
                           </div>
-                          <GetString
-                            text={
-                              'Try and experience the campaign journey with test customers.'
-                            }
-                            fontColor="#595959"
-                            fontSize="12px"
-                          />
-                        </div>
 
-                        <div
-                          className="select-customers-container"
-                          onClick={() => {
-                            setIsTrialCustomer(false);
-                            setIsPopupOpen(false);
-                            setDrawerOpen(true);
-                          }}
-                          style={{
-                            ...globalStyles.flexColumnAlFlexStart,
-                            padding: '12px 12px 12px 16px',
-                          }}
-                        >
                           <div
-                            style={{
-                              fontSize: 14,
+                            className="select-customers-container"
+                            onClick={() => {
+                              setIsTrialCustomer(false);
+                              setIsPopupOpen(false);
+                              setDrawerOpen(true);
                             }}
-                            className="primary-font-regular"
+                            style={{
+                              ...globalStyles.flexColumnAlFlexStart,
+                              padding: '12px 12px 12px 16px',
+                            }}
                           >
-                            Publish to Active Customers
+                            <div
+                              style={{
+                                fontSize: 14,
+                              }}
+                              className="primary-font-regular"
+                            >
+                              Publish to Active Customers
+                            </div>
+                            <GetString
+                              text={
+                                'Select your customers and publish the campaign to your actual active audience.'
+                              }
+                              fontColor="#595959"
+                              fontSize="12px"
+                            />
                           </div>
-                          <GetString
-                            text={
-                              'Select your customers and publish the campaign to your actual active audience.'
-                            }
-                            fontColor="#595959"
-                            fontSize="12px"
-                          />
                         </div>
-                      </div>
-                    }
-                  />
-                ) : (
-                  <span
-                    style={{
-                      display: 'flex',
-                      width: '100%',
-                      ...globalStyles.flexColumnAlCenter,
-                      gap: 4,
-                    }}
-                  >
+                      }
+                    />
+                  ) : (
                     <ZoButton
                       label={'Publish on WhatsApp'}
                       onClick={() => {
@@ -268,29 +268,29 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                         <img src={SHARED_SVGS.WhatsappWhiteIcon} alt="" />
                       }
                     />
-                    <span
-                      style={{
-                        color: '#8C8C8C',
-                        fontSize: 12,
-                        lineHeight: '16px',
-                        fontWeight: 400,
-                        fontFamily: 'Segoe-UI-VF',
-                        textAlign: 'center',
-                        fontVariantNumeric: 'lining-nums proportional-nums',
-                        display: 'block',
-                        padding: '8px 12px',
-                        margin: '0 auto',
-                      }}
-                    >
-                      Conversation/ engagement Messaging • Known customer list.
-                      <br />• ~₹0.90 / delivered message
-                    </span>
+                  )}
+                  <span
+                    style={{
+                      color: '#8C8C8C',
+                      fontSize: 12,
+                      lineHeight: '16px',
+                      fontWeight: 400,
+                      fontFamily: 'Segoe-UI-VF',
+                      textAlign: 'center',
+                      fontVariantNumeric: 'lining-nums proportional-nums',
+                      display: 'block',
+                      padding: '8px 12px',
+                      margin: '0 auto',
+                    }}
+                  >
+                    Conversation/ engagement Messaging • Known customer list.
+                    <br />• ~₹0.90 / delivered message
                   </span>
-                )}
+                </span>
               </div>
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
-                  src={SHARED_PNGS.PublishOnCtwa}
+                  src={SHARED_SVGS.PublishOnCtwaNew}
                   alt=""
                   className="card-image"
                 />

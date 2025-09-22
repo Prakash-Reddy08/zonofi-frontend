@@ -567,7 +567,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'Receipt',
     ]);
 
-    const voucherTypeNames: string[] = [];
+    const voucherTypeNamesSet = new Set<string>();
     const parentChildMap = new Map<string, string[]>();
 
     // Build the parent-child map
@@ -599,17 +599,18 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       const children = parentChildMap.get(parent) || [];
       children.forEach((child) => {
         console.log(`Processing Child: ${child} of Parent: ${parent}`);
-        voucherTypeNames.push(child);
+        voucherTypeNamesSet.add(child);
         collectVoucherTypes(child);
       });
     };
 
     allowedParents.forEach((parent) => {
       console.log(`Adding Parent: ${parent}`);
-      voucherTypeNames.push(parent);
+      voucherTypeNamesSet.add(parent);
       collectVoucherTypes(parent);
     });
 
+    const voucherTypeNames = Array.from(voucherTypeNamesSet);
     console.log('Final Voucher Type Names:', voucherTypeNames);
     return voucherTypeNames;
   } catch (error) {

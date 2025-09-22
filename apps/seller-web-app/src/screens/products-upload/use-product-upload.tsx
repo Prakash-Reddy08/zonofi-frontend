@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspace,
   getWorkspaceId,
@@ -31,7 +31,7 @@ export const useProductUpload = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -45,7 +45,7 @@ export const useProductUpload = () => {
     () => {},
     ''
   );
-
+  const isInitialRender = useRef(true);
   const steps: Steps[] = useMemo(() => {
     return ['Upload File', 'Column Mapping', 'Products'];
   }, []);
@@ -199,7 +199,19 @@ export const useProductUpload = () => {
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       // navigateToProductsPage();
@@ -243,6 +255,13 @@ export const useProductUpload = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -322,5 +341,8 @@ export const useProductUpload = () => {
     showWarning,
     setShowWarning,
     onUpdateColumnMapping,
+    rowNumber,
+    setRowNumber,
+    onRowNumberChange,
   };
 };

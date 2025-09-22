@@ -241,6 +241,8 @@ import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
+import Language from './language.svg';
+import { LanguageSymbols } from './language-symbols';
 import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
 import UploadFile from './upload_file.svg';
@@ -561,6 +563,8 @@ export const SVGS = {
   CheckinFailed,
   TripStockIssue,
   CustomerGroup,
+  Language,
+  ...LanguageSymbols,
   Logo,
   Company,
   Map,

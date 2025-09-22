@@ -33,3 +33,11 @@ export const wabaConfig: Record<any, ColumnConfig> = {
     isComponent: true,
   },
 };
+
+export const wabaCloudAccountCatalogConfig: Record<any, ColumnConfig> = {
+  catalogueName: { name: 'Catalogue Name' },
+  catalogueId: { name: 'Catalogue ID' },
+  productsSync: { name: 'Products Synced' },
+  lastSyncedDate: { name: 'Last Synced Date' },
+  catalogueStatus: { name: 'Catalogue Status' },
+};

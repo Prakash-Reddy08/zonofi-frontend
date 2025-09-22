@@ -1,14 +1,48 @@
-export type CustomerGroupType = 'ROUTE' | 'SEGMENT';
+import { ConversationData, ConversationPagination } from '../conversations';
+
+export type CustomerGroupType =
+  | 'ROUTE'
+  | 'SEGMENT'
+  | 'DYNAMIC_SEGMENT'
+  | 'CUSTOMER_LIFE_CYCLE';
+
+export enum TransitionRuleType {
+  SPECIFIC = 'SPECIFIC', // Current behavior - specific group to group
+  ALLOW_ALL_FROM = 'ALLOW_ALL_FROM', // Allow movement from toGroup to all other groups
+  PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
+}
+
+export interface CustomerGroupRules {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  segmentId: string;
+  groupId: string;
+  metricPeriod: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  groupOperator: string;
+  metricId: string;
+  query: string;
+}
 
 export interface CustomerGroupListItem {
   id: string;
+  createdDate: string;
+  updatedDate: string;
   name: string;
   description: string;
   workspaceId: string;
-  customerGroupType: CustomerGroupType;
-  parentId: string;
+  customerGroupType: string;
+  parentId: null;
   emojiId: string;
+  isActive: boolean;
+  isAutomatic: boolean;
+  isDefaultLifeCycle: boolean;
   customerCount: number;
+  segmentLastRefreshedAt: string;
+  customerGroupRules?: CustomerGroupRules[];
 }
 
 interface CustomerGroupItem {
@@ -24,6 +58,7 @@ interface CustomerGroupItem {
 export interface FolderItem {
   id: string;
   name: string;
+  customerGroupType?: CustomerGroupType;
   customerGroups: CustomerGroupListItem[];
   subFolders: FolderItem[];
 }
@@ -47,32 +82,56 @@ interface CustomerGroupMemberItem {
 }
 
 export interface GetAllGroupsResponse {
+  groupType: CustomerGroupType;
   folders: FolderItem[];
   rootCustomerGroups: CustomerGroupListItem[];
+  supportsHierarchy: boolean;
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
 }
 
 export interface GetAllGroupsRequest {
   sellerWorkspaceId: string;
-  customerGroupType?: CustomerGroupType;
+  customerGroupTypes: CustomerGroupType[];
+  searchKey?: string;
+  pageSize?: number;
+  pageNo?: number;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface CreateGroupsResponse {
-  name: string;
-  description: string;
-  customerGroupType: CustomerGroupType;
-  parentId: string;
-  id: string;
-  createdDate: string;
-  updatedDate: string;
+  groupType: string;
+  supportsHierrarchy: boolean;
+  folders: FolderItem[];
+  rootCustomerGroups: CustomerGroupListItem[];
+}
+
+export interface SegmentRule {
+  id?: string;
+  metricId?: string;
+  metricPeriod?: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  valueFrom?: string;
+  groupOperator: string;
 }
 
 export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
     name: string;
-    parentId: string;
-    emojiId: string;
+    parentId?: string | null;
+    description?: string;
+    isActive?: boolean;
+    emojiId?: string;
     customerGroupType: CustomerGroupType;
+    isAutomatic?: boolean;
+    isDefaultLifeCycle?: boolean;
+    customerGroupRules?: SegmentRule[];
   };
 }
 
@@ -82,10 +141,16 @@ export interface UpdateGroupsRequest {
   groupId: string;
   sellerWorkspaceId: string;
   body: {
+    id?: string;
     name: string;
     description?: string;
-    emojiId: string;
+    parentId?: string | null;
+    isActive?: boolean;
+    emojiId?: string;
     customerGroupType: CustomerGroupType;
+    isAutomatic?: boolean;
+    isDefaultLifeCycle?: boolean;
+    customerGroupRules?: SegmentRule[];
   };
 }
 
@@ -204,6 +269,7 @@ export interface GetGroupMembersResponse {
   startRecord: number;
   endRecord: number;
   totalPages: number;
+  totalRecords: number;
 }
 
 export interface CustomerGroupMember {
@@ -212,9 +278,32 @@ export interface CustomerGroupMember {
   companyName: string;
   phone: string;
   address: string;
-  customerId: string;
   divisionIds: string[];
   cfaIds: string[];
+  customerId: string;
+  customerName: string;
+  customerFirmName: string;
+  distributorCode: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPayments: string;
+  totalInvoiceValue: string;
+  outstandingAmount: string;
+  averageItemsPerOrder: string;
+  averageOrderValue: string;
+  averageInvoiceValue: string;
+  routes: string;
+  segments: string;
+  mobileNumber: string;
+  totalPaymentValue: string;
+  daysSinceLastOrder: string;
+  conversations: CustomerGroupConversations;
+}
+export interface CustomerGroupConversations {
+  success: boolean;
+  data: ConversationData[];
+  pagination: ConversationPagination;
+  message: string;
 }
 export interface GetGroupMembersRequest {
   groupId: string;
@@ -224,6 +313,9 @@ export interface GetGroupMembersRequest {
   searchKey?: string;
   cfaIds?: string[];
   divisionIds?: string[];
+  isConversation?: boolean;
+  status?: string;
+  tag?: string;
 }
 
 export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}
@@ -267,4 +359,88 @@ export interface GroupMembersFilterResponse {
     id: string;
     code: string;
   }[];
+}
+
+export interface GetGroupByIdResponse {
+  name: string;
+  description: string;
+  id: string;
+  customerGroupType: string;
+  parentId: null;
+  sellerWorkspaceId: string;
+  emojiId: string;
+  isActive: boolean;
+  isAutomatic: boolean;
+  isDefaultLifeCycle: boolean;
+  customerGroupRules: CustomerGroupRules[];
+}
+export interface GetGroupByIdRequest {
+  sellerWorkspaceId: string;
+  groupId: string;
+}
+
+export interface GetGroupTransitionsResponse {
+  id: string;
+  customerGroup: string;
+  emojiId: string;
+  toGroups: {
+    id: string;
+    customerGroup: string;
+    emojiId: string;
+  }[];
+  ruleType: TransitionRuleType;
+  transitionName: string;
+}
+
+export interface GetGroupTransitionsRequest {
+  sellerWorkspaceId: string;
+  customerGroupId?: string;
+}
+
+export interface UpdateGroupTransitionsResponse {
+  id: string;
+  customerGroup: string;
+  emojiId: string;
+  toGroups: {
+    id: string;
+    customerGroup: string;
+    emojiId: string;
+  }[];
+}
+export interface UpdateGroupTransitionsRequest {
+  sellerWorkspaceId: string;
+  transitionId: string;
+  body: {
+    toGroupIds: string[];
+    ruleType: TransitionRuleType;
+  };
+}
+
+export interface MoveGroupMembersResponse {
+  customerGroup: {
+    customerGroup: {
+      id: string;
+      createdDate: string;
+      updatedDate: string;
+      name: string;
+      description: string;
+      workspaceId: string;
+      customerGroupType: string;
+      parentId: string;
+      emojiId: string;
+      isActive: boolean;
+      isAutomatic: boolean;
+      isDefaultLifeCycle: boolean;
+      customerGroupMembers: CustomerGroupMember[];
+    };
+    errorCustomers: any[];
+  };
+}
+export interface MoveGroupMembersRequest {
+  sellerWorkspaceId: string;
+  body: {
+    fromGroupId: string;
+    toGroupId: string;
+    customerIds: string[];
+  };
 }

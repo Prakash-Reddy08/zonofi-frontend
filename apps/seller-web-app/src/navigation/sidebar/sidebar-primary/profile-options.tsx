@@ -47,6 +47,17 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     () => events.some(({ isRead }) => isRead),
     [events]
   );
+  const removeQueryParams = (url) => {
+    try {
+      const cleanUrl = new URL(url);
+      return cleanUrl.origin + cleanUrl.pathname;
+    } catch {
+      return '';
+    }
+  };
+  const cleanUrl = workspace?.profilePic
+    ? removeQueryParams(workspace?.profilePic)
+    : '';
 
   const handleOpen = (
     event: React.MouseEvent<HTMLElement, MouseEvent>,
@@ -142,10 +153,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       <PopoverItem
         anchorEl={anchorEl.profile}
         trigger={
-          !isEmpty(workspace?.profilePic) ? (
+          !isEmpty(cleanUrl) ? (
             <img
               alt="profilePhoto"
-              src={workspace?.profilePic}
+              src={cleanUrl}
               width={'24px'}
               height={'24px'}
               style={{ border: '1px solid white', borderRadius: '50%' }}
@@ -159,10 +170,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       >
         <div className="profile-content">
           <div className="profile-section user-section">
-            {!isEmpty(workspace?.profilePic) && (
+            {!isEmpty(cleanUrl) && (
               <img
                 alt="profilePhoto"
-                src={workspace?.profilePic}
+                src={cleanUrl}
                 width={'34px'}
                 height={'34px'}
                 style={{

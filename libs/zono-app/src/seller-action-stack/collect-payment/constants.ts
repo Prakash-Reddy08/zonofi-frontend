@@ -1,4 +1,4 @@
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   InputKeyboardType,
   PaymentFieldKeys,

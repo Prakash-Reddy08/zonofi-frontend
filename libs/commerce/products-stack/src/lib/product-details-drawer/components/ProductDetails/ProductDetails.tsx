@@ -174,6 +174,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     MRP: productDetails?.MRP
       ? `₹${formatCurrency((productDetails.MRP / 100).toFixed(2))}`
       : '-',
+    segments: productDetails?.segments || [],
     promotions: productDetails?.promotions,
     collections: productDetails?.collections,
     boxQuantity: productDetails?.caseSize?.toString() || '-',

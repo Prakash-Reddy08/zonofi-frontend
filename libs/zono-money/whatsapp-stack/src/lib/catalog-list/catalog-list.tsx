@@ -1,13 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
-import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
+import {
+  PNGS,
+  SVGS,
+  SegmentTag,
+  SegmentTagsPopup,
+} from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
   CatalogueView,
   LineInOrder,
   SchemeTypes,
   getCustomerInvite,
+  ProductSegmentMetric,
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
@@ -58,6 +64,8 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   listView,
   catalogueView,
 }) => {
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
+
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const { quantityMap, setQuantityMap, openProductDetails } = useCatalogList(
@@ -65,6 +73,22 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     catalogueView,
     showPrice
   );
+
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => window.removeEventListener('resize', updateVisibleTags);
+  }, []);
 
   return products?.map((item, index) => {
     const disc = Number(item?.promotions?.[0]?.discount);
@@ -80,6 +104,16 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     showStrikeThroughPrice = Boolean(
       item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
     );
+
+    const segments =
+      item?.segments?.filter(
+        (x) => x?.segmentName === ProductSegmentMetric.FAST_MOVING
+      ) || [];
+
+    const visibleSegments = segments.slice(0, visibleTagsCount);
+
+    const moreSegments = segments.slice(visibleTagsCount);
+
     // !isNaN(disc) &&
     // discType !== 'buy_x_get_y_free' &&
     // item?.isAddedToCart &&
@@ -209,24 +243,46 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     )}
                   </span>
                 )}
-                {sortedCategories && sortedCategories?.length !== 0 && (
-                  <div className="catalog-list-item-info-tags">
-                    {sortedCategories?.length !== 0 &&
-                      sortedCategories?.slice(0, 2)?.map((category, jindex) => {
-                        return <CategoryTag category={category} key={jindex} />;
-                      })}
-                    {sortedCategories.slice(2)?.length > 0 && (
-                      <CategoryTag
-                        category={{
-                          categoryCode: '',
-                          categoryId: 0,
-                          categoryName:
-                            '+' + sortedCategories?.slice(2)?.length,
-                        }}
-                      />
-                    )}
-                  </div>
-                )}
+                <div
+                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+                >
+                  {visibleSegments?.length > 0 && (
+                    <div className="catalog-list-item-info-tags">
+                      {visibleSegments.map((item, index) =>
+                        item ? (
+                          <SegmentTag key={index} mainText={item.segmentName} />
+                        ) : null
+                      )}
+                      {moreSegments.length > 0 && (
+                        <SegmentTagsPopup tags={moreSegments} />
+                      )}
+                    </div>
+                  )}
+
+                  {sortedCategories && sortedCategories?.length !== 0 && (
+                    <div className="catalog-list-item-info-tags">
+                      {sortedCategories?.length !== 0 &&
+                        sortedCategories
+                          ?.slice(0, 2)
+                          ?.map((category, jindex) => {
+                            return (
+                              <CategoryTag category={category} key={jindex} />
+                            );
+                          })}
+                      {sortedCategories.slice(2)?.length > 0 && (
+                        <CategoryTag
+                          category={{
+                            categoryCode: '',
+                            categoryId: 0,
+                            categoryName:
+                              '+' + sortedCategories?.slice(2)?.length,
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {item?.promotions && item?.promotions?.length !== 0 && (
                   <div className="catalog-list-item-promotion">
                     <img src={SVGS.DiscountIcon} alt="discount" />

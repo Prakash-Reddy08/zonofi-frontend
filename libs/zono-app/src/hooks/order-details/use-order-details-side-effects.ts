@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { BackHandler } from 'react-native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface OrderDetailsSideEffectsParams {
   data: ComOrderData;

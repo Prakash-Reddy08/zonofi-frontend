@@ -8,3 +8,4 @@ export * from './payment-screens';
 export * from './login-screen';
 export * from './invoices-screens';
 export * from './conversation-screens';
+export * from './choose-plan-screen';

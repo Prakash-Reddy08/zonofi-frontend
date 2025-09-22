@@ -3,6 +3,7 @@
   border-radius: 63px;
   display: flex;
   height: 75vh;
+  max-height: 720px;
 
   &-border1 {
     width: 100%;
@@ -31,14 +32,22 @@
     box-sizing: border-box;
     overflow: hidden;
   }
-}
 
-.no-frame {
-  border: 0px !important;
-  border-radius: 0px !important;
-}
+  .no-frame {
+    border: 0px !important;
+    border-radius: 0px !important;
+  }
 
-.full-screen {
-  width: 100%;
-  flex: 1;
+  .full-screen {
+    width: 100%;
+    flex: 1;
+  }
+
+  @media screen and (max-width: 1440px) {
+    width: 300px;
+  }
+
+  @media screen and (min-width: 1441px) {
+    width: 340px;
+  }
 }

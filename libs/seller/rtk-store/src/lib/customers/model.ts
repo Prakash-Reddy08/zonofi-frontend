@@ -376,6 +376,14 @@ export enum DynamicSegmentActions {
   CreateSegment = 'Create Segment',
 }
 
+export interface CustomerLifeCycleGroups {
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
+  emojiId: any;
+}
+
 export interface CustomerData {
   invitedWorkspaceId?: string;
   teamMemberId?: string;
@@ -441,6 +449,7 @@ export interface CustomerData {
   customer_segment?: CustomerSegment[];
   routes?: Route[];
   teamMemberCount?: number;
+  customerLifeCycleGroups: CustomerLifeCycleGroups[];
 }
 
 export interface CustomerSchemeSummary {
@@ -890,6 +899,7 @@ export interface CustomerSearchResponse {
   teamMembers: customerDetailTeamMemberResponse[];
   attributeValues?: Record<string, string | string[]>;
   importSource?: string;
+  customerLifeCycleGroups: CustomerLifeCycleGroups[];
 }
 
 export interface CustomerPriceList {
@@ -1070,15 +1080,28 @@ export interface CreateCustomerDetails {
   shippingAddress?: CreateCustomerShippingAddress;
   physicalAddress?: CreateCustomerPhysicalAddress;
   postalCode?: string;
+  stateDetails?: StateDetails;
   stateCode?: string;
   countryCode?: string;
+  countryId?: string;
   cityName?: string;
+  city?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+}
+
+interface StateDetails {
+  id: string;
+  createdDate: string | null;
+  updatedDate: string;
+  name: string;
+  stateCode: string;
+  isoCode: string | null;
+  gstStateCode: string;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1443,6 +1466,8 @@ export interface CustomerFilters {
   routes: CustomerGroupFilter[];
   customerSegment: CustomerGroupFilter[];
   divisions: Division[];
+  cfa: CfaData[];
+  customerLifeCycleGroups: CustomerGroupFilter[];
 }
 
 interface Division {

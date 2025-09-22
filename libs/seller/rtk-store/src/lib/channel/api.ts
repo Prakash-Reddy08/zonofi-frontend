@@ -38,14 +38,14 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
-  GetDynamicSegmentsResponse,
-  GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
   WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
+  GetBotResponsesRequest,
+  GetBotResponsesResponse,
 } from './model';
 import {
   commsSlice,
@@ -58,6 +58,7 @@ import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
 import { isNull } from 'lodash';
+import { SiftScreenEnum, updateSiftByScreen } from '../filter';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -727,18 +728,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse,
-      GetDynamicSegmentsRequest
-    >({
-      query(arg) {
-        return {
-          url: `hub/orgs/api/segment`,
-          method: 'GET',
-          params: arg?.params,
-        };
-      },
-    }),
+
     getMediaFromRedington: builder.query<
       { url: string },
       RedingtonMediaRequest
@@ -771,6 +761,30 @@ export const communicationApi = Api.injectEndpoints({
         params: args.params,
         body: args.body,
       }),
+    }),
+    getBotResponses: builder.query<
+      GetBotResponsesResponse,
+      GetBotResponsesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebot/results/${arg?.id}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+      onQueryStarted(req, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+              filters: {
+                customers: [],
+              },
+            })
+          );
+        });
+      },
     }),
   }),
 });
@@ -810,8 +824,8 @@ export const {
   useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
-  useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,
+  useLazyGetBotResponsesQuery,
 } = communicationApi;

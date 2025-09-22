@@ -8,6 +8,7 @@ export interface ChipsListItem {
   color?: string;
   backgroundColor?: string;
   icon?: string;
+  emoji?: string;
   fontSize?: string;
 }
 const ChipTag: React.FC<ChipsListItem> = ({
@@ -15,6 +16,7 @@ const ChipTag: React.FC<ChipsListItem> = ({
   backgroundColor = '#f5f5f5',
   color,
   icon,
+  emoji,
   fontSize = '10px',
 }) => {
   const { theme } = useContext(ThemeContext);
@@ -30,6 +32,7 @@ const ChipTag: React.FC<ChipsListItem> = ({
       }}
       className="seller-chip-tag"
     >
+      {emoji && <span style={{ fontSize }}>{emoji}</span>}
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
     </div>

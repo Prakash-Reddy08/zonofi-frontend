@@ -28,10 +28,10 @@ import { isEmpty } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-
+import { Strings } from '../../../locales';
 interface usePriceListProps {
   priceListStates?: {
     inputValue: string;
