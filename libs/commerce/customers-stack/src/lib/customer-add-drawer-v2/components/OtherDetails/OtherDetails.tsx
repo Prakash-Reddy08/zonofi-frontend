@@ -200,6 +200,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       label: string;
     }[]
   >([]);
+  const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(true);
 
   const [shippingStateOptions, setShippingStateOptions] = useState<
     {
@@ -1043,6 +1044,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               setFormData={setFormData}
               setSelectedDivisions={setSelectedDivisions}
               selectedDivisions={selectedDivisions}
+              isSwitchEnabled={isSwitchEnabled}
+              setIsSwitchEnabled={setIsSwitchEnabled}
             />
           </section>
         </div>
@@ -1069,32 +1072,36 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           paddingRight: '24px',
           borderTop: '1px solid #e5e7eb',
           display: 'flex',
-          justifyContent: 'space-around',
+          justifyContent: isSwitchEnabled ? 'space-around' : 'center',
           zIndex: 100,
           margin: 0,
           width: '100%',
           boxSizing: 'border-box',
           backgroundColor: '#132c45',
+          alignItems: 'center',
         }}
       >
-        <ZoButton
-          className="font-semiBold"
-          style={{ width: '48%' }}
-          label="Cancel"
-          variant="secondaryDanger"
-          size="medium"
-          shape="squared"
-          startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-          // endIcon={<ArrowForwardIcon />}
-          onClick={onClose}
-        />
-
+        {isSwitchEnabled && (
+          <ZoButton
+            className="font-semiBold"
+            style={{ width: '48%' }}
+            label="Cancel"
+            variant="secondaryDanger"
+            size="medium"
+            shape="squared"
+            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
+            // endIcon={<ArrowForwardIcon />}
+            onClick={onClose}
+          />
+        )}
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
           // label="Add Customer"
           label={
-            isLoading
+            !isSwitchEnabled
+              ? 'Select CFAs'
+              : isLoading
               ? 'Adding...'
               : isEdit
               ? 'Update Customer'
@@ -1106,8 +1113,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           startIcon={<Check size={20} />}
           isLoading={isLoading}
           // disabled={isLoading || isLoadingCustomer}
-          onClick={onContinue}
+          onClick={() => {
+            if (isSwitchEnabled) {
+              onContinue();
+            } else {
+              setIsSwitchEnabled(!isSwitchEnabled);
+            }
+          }}
         />
+        :
       </div>
     </div>
   );
