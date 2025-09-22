@@ -196,7 +196,7 @@ export default ${variables.componentName};
       'react/jsx-runtime',
       '@reduxjs/toolkit',
     ],
-    exclude: ['react-native'],
+    exclude: ['react-native', 'react-native-blob-util'],
   },
 
   define: {

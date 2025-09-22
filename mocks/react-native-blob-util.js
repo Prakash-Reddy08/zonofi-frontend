@@ -31,4 +31,3 @@ const ReactNativeBlobUtil = {
 };
 
 export default ReactNativeBlobUtil;
-module.exports = ReactNativeBlobUtil;
