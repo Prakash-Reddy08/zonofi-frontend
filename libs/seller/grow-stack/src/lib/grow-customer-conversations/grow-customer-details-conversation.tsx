@@ -40,10 +40,20 @@ export const GrowCustomerDetailsConversation: React.FC<
 
   console.log('channel: ', channel);
 
-  const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
-    useGetConversationMessageList({
-      conversationId,
-    });
+  const {
+    messages,
+    isLoading,
+    handleSendMsg,
+    oldestFirst,
+    setOldestFirst,
+    updateConversationTags,
+    conversationTags,
+    createNewConversationTag,
+    removeCurrentTag,
+  } = useGetConversationMessageList({
+    conversationId,
+    tags: currentConversation?.metadata?.tags,
+  });
   const { onActionPress, modalState } = useGetCommonConverationFunctions();
 
   const [open, setOpen] = useState<boolean>(false);
@@ -82,6 +92,10 @@ export const GrowCustomerDetailsConversation: React.FC<
             setToast={setToast}
             loading={loadingUpdateTeamMember}
             setLoading={setLoadingUpdateTeamMember}
+            conversationTags={conversationTags}
+            updateConversationTags={updateConversationTags}
+            createNewTag={createNewConversationTag}
+            removeCurrentTag={removeCurrentTag}
             onAssignTeamMember={() => {
               onActionPress({
                 action: 'assign',

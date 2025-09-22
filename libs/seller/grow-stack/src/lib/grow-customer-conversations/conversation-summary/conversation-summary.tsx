@@ -17,6 +17,7 @@ import { TagsIcon } from '../constants';
 import { useAssignTeamMember, useUpdateStatus } from '../hooks';
 import { ConversationModalState, ModalContentItemData } from '../types';
 import { ToastMessageProps } from '@zonofi/zo-components';
+import { CreateConversationTagsModal } from '../create-convresation-tags-modal/create-conversation-tags-modal';
 
 interface ConversationSummaryProps {
   onAssignTeamMember: () => void;
@@ -25,6 +26,13 @@ interface ConversationSummaryProps {
   setToast: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
   loading?: boolean;
   setLoading?: (val: boolean) => void;
+  updateConversationTags?: (
+    tagsMap: Record<string, string>,
+    tags: string[]
+  ) => void;
+  createNewTag?: (tag: string) => void;
+  removeCurrentTag?: (tag: string) => void;
+  conversationTags?: string[];
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
@@ -34,6 +42,10 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   setToast,
   loading = false,
   setLoading = () => {},
+  updateConversationTags = () => {},
+  createNewTag = () => {},
+  removeCurrentTag = () => {},
+  conversationTags = [],
 }) => {
   const statusMap = useAppSelector(getConversationStatusMap);
 
@@ -76,6 +88,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   const [expanded, setExpanded] = useState<boolean>(false);
   const [changeStatusDropdownOpen, setChangeStatusDropdownOpen] =
     useState<boolean>(false);
+  const [showAddTagsModal, setShowAddTagsModal] = useState<boolean>(false);
 
   const findStatusCategory = useCallback(
     (status: string): ConversationStatusGroup | ConversationStatusAssigned => {
@@ -101,7 +114,31 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
             : ''}
         </div>
         <div className="conversation-summary-top-tags">
-          {tags.map((x, idx) => {
+          <div className="conversation-summary-add-tags-container">
+            <div
+              className="conversation-summary-add-tags-btn"
+              onClick={() => {
+                setShowAddTagsModal(true);
+              }}
+            >
+              <SHARED_SVGS.AddCircleUnfilled
+                width={9}
+                height={9}
+                color="#ffffff"
+              />
+            </div>
+            {showAddTagsModal && (
+              <CreateConversationTagsModal
+                onClose={() => {
+                  setShowAddTagsModal(false);
+                }}
+                onCreate={(tag: string) => {
+                  createNewTag(tag);
+                }}
+              />
+            )}
+          </div>
+          {conversationTags.map((x, idx) => {
             const tagKey = findTagType(x);
             return (
               <div
@@ -109,6 +146,14 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                 key={idx}
               >
                 {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                <SHARED_SVGS.CloseIconNewComp
+                  width={12}
+                  height={12}
+                  className={`conversation-tags-${tagKey} same-background`}
+                  onClick={() => {
+                    removeCurrentTag(x);
+                  }}
+                />
               </div>
             );
           })}

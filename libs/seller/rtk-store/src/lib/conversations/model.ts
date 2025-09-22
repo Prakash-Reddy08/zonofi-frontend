@@ -161,3 +161,26 @@ export interface PublishMessagePayloadZoGrow {
   inviteIds?: string[];
   message: MessagePayload;
 }
+
+export interface GetConversationTagsRequest {
+  sellerWorkspaceId: string;
+  conversationId: string;
+}
+
+export interface GetConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
+}
+
+export interface UpdateConversationTagsRequest {
+  tags: string[];
+  workspaceId: string;
+  conversationId: string;
+}
+
+export interface UpdateConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
+}
