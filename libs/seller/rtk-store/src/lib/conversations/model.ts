@@ -35,7 +35,7 @@ export interface ConversationData {
   summary?: string;
 }
 
-interface ConversationMetadata {
+export interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
   customerType?: 'new' | 'new_lead';
