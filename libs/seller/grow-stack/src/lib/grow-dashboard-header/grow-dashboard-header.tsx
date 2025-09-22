@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import './grow-dashboard-header.scss';
-import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  globalStyles,
+  CustomSvg,
+  useOuterClick,
+} from '@zonofi/shared';
 import {
   DragDropContext,
   Droppable,
@@ -19,6 +24,9 @@ interface GrowDashboardHeaderProps {
   setActiveTabName: (val: string) => void;
   tabs: GrowDashboardTabs[];
   onDragEnd: (result: DropResult) => void;
+  setIsListView: (val: boolean) => void;
+  isListView: boolean;
+  showViewType: boolean;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
@@ -27,16 +35,24 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   setActiveTabName,
   tabs,
   onDragEnd,
+  isListView,
+  setIsListView,
+  showViewType,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
-  const settingsRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.grow-dashboard-header-settings'))
-      return;
-    setShowManageTabs(false);
-  });
+  const [showSettings, setShowSettings] = useState(false);
+
   return (
     <div className="grow-dashboard-header">
-      <div className="grow-dashboard-header-options">
+      <div
+        className="grow-dashboard-header-options"
+        onMouseEnter={() => {
+          setShowSettings(true);
+        }}
+        onMouseLeave={() => {
+          setShowSettings(false);
+        }}
+      >
         <div className="grow-dashboard-header-options-tabs">
           {tabs.map((tab) => (
             <div
@@ -55,76 +71,146 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
           ))}
         </div>
 
-        <div className="grow-dashboard-header-settings" ref={settingsRef}>
-          <img
-            src={SHARED_SVGS.SettingsBlack}
-            alt=""
+        <div
+          className={`grow-dashboard-header-settings ${
+            showSettings ? 'show' : ''
+          }`}
+        >
+          <SHARED_SVGS.SettingsIconComponent
+            className={`grow-dashboard-header-settings-button ${
+              showManageTabs ? 'selected' : ''
+            }`}
+            width={20}
+            height={20}
             onClick={() => setShowManageTabs((prev) => !prev)}
           />
 
           {showManageTabs && (
-            <div className="grow-dashboard-header-manage-tabs">
-              <div className="grow-dashboard-header-manage-tabs-header">
-                <div className="grow-dashboard-header-manage-tabs-header-title primary-font-semibold">
-                  Manage Tabs
+            <React.Fragment>
+              <div className="grow-dashboard-header-manage-tabs">
+                <div className="grow-dashboard-header-manage-tabs-header">
+                  <div className="grow-dashboard-header-manage-tabs-header-title primary-font-semibold">
+                    Manage Funnels
+                  </div>
+                  <img
+                    src={SHARED_SVGS.CloseWhiteIcon}
+                    className={`grow-dashboard-header-manage-tabs-header-close-button`}
+                    onClick={() => {
+                      setShowManageTabs(false);
+                    }}
+                    width={16}
+                    alt=""
+                  />
                 </div>
-                <img
-                  src={SHARED_SVGS.CloseWhiteIcon}
-                  className={`grow-dashboard-header-manage-tabs-header-close-button`}
-                  onClick={() => {
-                    setShowManageTabs(false);
-                  }}
-                  width={16}
-                  alt=""
-                />
-              </div>
 
-              <div className="grow-dashboard-header-manage-tabs-middle primary-font-regular">
-                <img src={SHARED_SVGS.InfoIcon} alt="" width={16} />
-                Drag to reorder tabs
-              </div>
+                <div className="grow-dashboard-header-manage-tabs-middle primary-font-regular seller-font-size-small">
+                  <img src={SHARED_SVGS.InfoIcon} alt="" width={16} />
+                  Drag to reorder tabs
+                </div>
 
-              <DragDropContext onDragEnd={onDragEnd}>
-                <Droppable droppableId="tabs-list" direction="vertical">
-                  {(provided) => (
-                    <div
-                      className="grow-dashboard-header-manage-tabs-list"
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                    >
-                      {tabs.map((tab, index) => (
-                        <Draggable
-                          key={tab.id}
-                          draggableId={tab.id}
-                          index={index}
-                        >
-                          {(provided, snapshot) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              className={`grow-dashboard-header-manage-tabs-list-item primary-font-semibold ${
-                                index !== tabs.length - 1 && 'border-bottom'
-                              }`}
-                              style={{
-                                ...provided.draggableProps.style,
-                              }}
-                            >
-                              <img src={SHARED_SVGS.GroupIcon} alt="" />
-                              {tab.name}
-                            </div>
-                          )}
-                        </Draggable>
-                      ))}
-                      {provided.placeholder}
-                    </div>
-                  )}
-                </Droppable>
-              </DragDropContext>
-            </div>
+                <DragDropContext onDragEnd={onDragEnd}>
+                  <Droppable droppableId="tabs-list" direction="vertical">
+                    {(provided) => (
+                      <div
+                        className="grow-dashboard-header-manage-tabs-list primary-font-regular seller-font-size-regular"
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                      >
+                        {tabs.map((tab, index) => (
+                          <Draggable
+                            key={tab.id}
+                            draggableId={tab.id}
+                            index={index}
+                          >
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                className={`grow-dashboard-header-manage-tabs-list-item ${
+                                  index !== tabs.length - 1 && 'border-bottom'
+                                }`}
+                                style={{
+                                  ...provided.draggableProps.style,
+                                }}
+                              >
+                                <img
+                                  src={SHARED_SVGS.GroupIcon}
+                                  alt=""
+                                  width={12}
+                                  height={12}
+                                />
+                                {tab.name}
+                              </div>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                      </div>
+                    )}
+                  </Droppable>
+                </DragDropContext>
+              </div>
+              <div
+                className="grow-dashboard-header-backdrop"
+                onClick={() => {
+                  setShowSettings(false);
+                  setShowManageTabs(false);
+                }}
+              />
+            </React.Fragment>
           )}
         </div>
       </div>
+
+      {showViewType && (
+        <>
+          <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
+            <div
+              style={{
+                width: '50%',
+                height: '100%',
+                borderRadius: '6px 0px 0px 6px',
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                border: '1px solid #D9D9D9',
+                backgroundColor: !isListView ? '#32A7E8' : 'transparent',
+              }}
+              onClick={() => setIsListView && setIsListView(false)}
+            >
+              <img
+                src={
+                  !isListView
+                    ? SHARED_SVGS.GridViewWhite
+                    : SHARED_SVGS.GridViewBlack
+                }
+                alt={''}
+              />
+            </div>
+            <div
+              style={{
+                width: '50%',
+                height: '100%',
+                borderRadius: '0px 6px 6px 0px',
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                border: '1px solid #D9D9D9',
+                backgroundColor: isListView ? '#32A7E8' : 'transparent',
+              }}
+              onClick={() => setIsListView && setIsListView(true)}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.ListViewComp}
+                colors={{
+                  fill: isListView ? '#fff' : '#000',
+                }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

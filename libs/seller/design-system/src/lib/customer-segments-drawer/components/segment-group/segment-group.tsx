@@ -8,6 +8,7 @@ interface SegmentGroupProps {
   folders?: SubFolders[];
   channels?: RootCustomerGroups[];
   selectedChannelIds: string[];
+  preSelectedChIds?: string[];
   toggleChecked: (id: string, value: boolean) => void;
 }
 
@@ -35,6 +36,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   folders,
   channels,
   selectedChannelIds,
+  preSelectedChIds = [],
   toggleChecked,
 }) => {
   const [expandedFolderId, setExpandedFolderIds] = useState<string[]>([]);
@@ -76,6 +78,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
                   folders={item.subFolders}
                   channels={item.customerGroups}
                   selectedChannelIds={selectedChannelIds}
+                  preSelectedChIds={preSelectedChIds}
                   toggleChecked={toggleChecked}
                 />
               </div>
@@ -85,6 +88,12 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
       })}
       {channels?.map((c, id) => {
         const checked = selectedChannelIds.includes(c.id);
+        const disabled = preSelectedChIds.includes(c.id);
+        console.log('disabled, checked : ', {
+          disabled,
+          checked,
+          preSelectedChIds,
+        });
         return (
           <Channel
             id={c.id}
@@ -92,6 +101,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
             isSelected={checked}
             onClick={() => toggleChecked(c.id, !checked)}
             key={c.id + id}
+            disabled={disabled}
           />
         );
       })}

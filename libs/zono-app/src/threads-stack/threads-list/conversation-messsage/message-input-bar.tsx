@@ -12,11 +12,15 @@ import { ACTUAL_WIDTH } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
 import { ActivityIndicator } from 'react-native-paper';
 import { Strings } from '../../../locales';
+import { TouchableEvent, Text } from '../../../common';
+import Icon from 'react-native-easy-icon';
+import { MessageTypeModal } from './message-type-modal';
+import { MessageTypeData } from '../../../types';
 
 interface MessageInputBarProps extends TextInputProps {
   value: string;
   onChangeText: (text: string) => void;
-  onSend: () => void;
+  onSend: (type?: string) => void;
   onAttach?: () => void;
   sendLoader?: boolean;
   sendDisable?: boolean;
@@ -25,6 +29,19 @@ interface MessageInputBarProps extends TextInputProps {
 const DEFAULT_HEIGHT = 46;
 const MAX_LINES = 3;
 const MAX_HEIGHT = DEFAULT_HEIGHT * MAX_LINES;
+
+const messageTypes = [
+  {
+    key: 'customer',
+    icon: <SVGS.UserSmall />,
+    title: 'Send to Customer',
+  },
+  {
+    key: 'note',
+    icon: <SVGS.Notepad />,
+    title: 'Internal notes',
+  },
+];
 
 export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   value,
@@ -38,6 +55,10 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   const textInputRef = useRef<TextInput | null>(null);
 
   const [inputHeight, setInputHeight] = useState<number>(DEFAULT_HEIGHT);
+  const [selectedType, setSelectedType] = useState<MessageTypeData>(
+    messageTypes?.[0]
+  );
+  const [showMessageTypeModal, setShowMessageTypeModal] = useState(false);
 
   const handleContentSizeChange = (
     e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
@@ -53,73 +74,120 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   };
 
   return (
-    <View
-      style={[
-        globalStyles.pH12,
-        globalStyles.pV8,
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        { backgroundColor: colors['lightTheme'].white, elevation: 20 },
-      ]}
-    >
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.flex1]}>
-        <TextInput
-          ref={textInputRef}
-          value={value}
-          onChangeText={onChangeText}
-          onContentSizeChange={handleContentSizeChange}
-          multiline
-          placeholder={Strings.ADD_COMMENT}
-          placeholderTextColor={colors['lightTheme'].ashGray}
-          scrollEnabled={inputHeight >= MAX_HEIGHT}
+    <>
+      <View
+        style={[
+          globalStyles.pH12,
+          globalStyles.pV8,
+          { backgroundColor: colors['lightTheme'].white, elevation: 20 },
+        ]}
+      >
+        {/* mesage type */}
+        <TouchableEvent
           style={[
-            globalStyles.borderWidth1,
-            globalStyles.borderRd8,
-            globalStyles.pV0,
-            globalStyles.pL10,
-            globalStyles.ttHovesRegular16,
-            {
-              height: inputHeight,
-              minHeight: DEFAULT_HEIGHT,
-              maxHeight: MAX_HEIGHT,
-              width: ACTUAL_WIDTH * 0.86,
-              borderColor: colors['lightTheme'].dimGray,
-              color: colors['lightTheme'].black,
-              paddingRight: 35,
-            },
+            globalStyles.pB6,
+            globalStyles.gap4,
+            globalStyles.flexRowAlCenter,
           ]}
-          maxLength={200}
-          {...rest}
-        />
-
-        {/* Attachment Button */}
-        <TouchableOpacity
-          activeOpacity={0.7}
-          hitSlop={globalStyles.hitSlopStyle}
-          style={{ right: 28, opacity: 0.6 }}
-          onPress={onAttach}
-          disabled
+          onPress={() => setShowMessageTypeModal((prev) => !prev)}
         >
-          <SVGS.DocBlueIcon />
-        </TouchableOpacity>
+          {selectedType?.icon}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].jetBlack },
+            ]}
+          >
+            {selectedType?.title}
+          </Text>
+          <Icon
+            type={'simple-line-icon'}
+            name={showMessageTypeModal ? 'arrow-up' : 'arrow-down'}
+            color={colors['lightTheme'].jetBlack}
+            size={12}
+          />
+        </TouchableEvent>
+
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.flex1]}>
+            <TextInput
+              ref={textInputRef}
+              value={value}
+              onChangeText={onChangeText}
+              onContentSizeChange={handleContentSizeChange}
+              multiline
+              placeholder={
+                selectedType?.key === 'customer'
+                  ? Strings.ADD_COMMENT
+                  : 'Add Notes'
+              }
+              placeholderTextColor={colors['lightTheme'].ashGray}
+              scrollEnabled={inputHeight >= MAX_HEIGHT}
+              style={[
+                globalStyles.borderWidth1,
+                globalStyles.borderRd8,
+                globalStyles.pV0,
+                globalStyles.pL10,
+                globalStyles.ttHovesRegular16,
+                {
+                  height: inputHeight,
+                  minHeight: DEFAULT_HEIGHT,
+                  maxHeight: MAX_HEIGHT,
+                  width: ACTUAL_WIDTH * 0.86,
+                  borderColor: colors['lightTheme'].dimGray,
+                  color: colors['lightTheme'].black,
+                  paddingRight: 35,
+                  backgroundColor:
+                    selectedType?.key === 'customer'
+                      ? colors['lightTheme'].white
+                      : colors['lightTheme'].lightCream,
+                },
+              ]}
+              maxLength={200}
+              {...rest}
+            />
+
+            {/* Attachment Button */}
+            <TouchableOpacity
+              activeOpacity={0.7}
+              hitSlop={globalStyles.hitSlopStyle}
+              style={{ right: 28, opacity: 0.6 }}
+              onPress={onAttach}
+              disabled
+            >
+              <SVGS.AttachClip />
+            </TouchableOpacity>
+          </View>
+
+          {/* Send Button */}
+          {sendLoader ? (
+            <ActivityIndicator
+              size={20}
+              color={colors['lightTheme'].brandiesBlue}
+            />
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              hitSlop={globalStyles.hitSlopStyle}
+              onPress={() => onSend?.(selectedType?.key)}
+              disabled={sendDisable}
+              style={{ opacity: sendDisable && !sendLoader ? 0.6 : 1 }}
+            >
+              <SVGS.SentMessage />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
-
-      {/* Send Button */}
-      {sendLoader ? (
-        <ActivityIndicator
-          size={20}
-          color={colors['lightTheme'].brandiesBlue}
-        />
-      ) : (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          hitSlop={globalStyles.hitSlopStyle}
-          onPress={onSend}
-          disabled={sendDisable}
-          style={{ opacity: sendDisable && !sendLoader ? 0.6 : 1 }}
-        >
-          <SVGS.SentMessage />
-        </TouchableOpacity>
-      )}
-    </View>
+      <MessageTypeModal
+        visible={showMessageTypeModal}
+        messageTypes={messageTypes}
+        selectedType={selectedType}
+        onSelect={(item) => {
+          setSelectedType(item);
+          setShowMessageTypeModal(false);
+        }}
+        onClosePress={() => setShowMessageTypeModal(false)}
+      />
+    </>
   );
 };

@@ -20,7 +20,7 @@ import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-export const useERPDataSyncSetup = (goToList) => {
+export const useERPDataSyncSetup = (goToList: () => void) => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;

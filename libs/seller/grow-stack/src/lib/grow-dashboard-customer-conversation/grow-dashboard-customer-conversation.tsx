@@ -45,23 +45,23 @@ export const GrowDashboardCustomerConversation: React.FC<
       <img src={SHARED_SVGS.ChatGrey} alt="" width={20} height={20} />
       <div className="grow-dashboard-customer-conversation-right">
         <div className="grow-dashboard-customer-conversation-right-top primary-font-regular seller-font-size-regular">
-          {gist || 'NA'}
+          {startCase(gist) || 'NA'}
         </div>
         <div className="grow-dashboard-customer-conversation-right-middle">
           {lastMessagedAt && (
-            <div className="last-messaged-at primary-font-regular seller-font-size-small">
-              <img src={SHARED_SVGS.ClockIconGrey} alt="" width={12} />
+            <div className="last-messaged-at primary-font-semibold seller-font-size-small">
+              <img src={SHARED_SVGS.ClockIconGrey} alt="" width={14} />
               {timeAgo(lastMessagedAt)}
             </div>
           )}
           <div
-            className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
+            className={`status-details ${statusClassName} primary-font-semibold seller-font-size-small`}
           >
             <div className={`marker ${statusClassName}`} />
             {startCase(status)}
           </div>
           {assignedTo?.length > 0 && (
-            <div className="assignee-details primary-font-regular seller-font-size-small">
+            <div className="assignee-details primary-font-semibold seller-font-size-small">
               <SHARED_SVGS.UserFilledComponent color="#249F6C" />
               {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
                 assignedTo.length - 1 > 0 ? ` + ${assignedTo.length - 1}` : ''
@@ -69,19 +69,21 @@ export const GrowDashboardCustomerConversation: React.FC<
             </div>
           )}
         </div>
-        <div className="grow-dashboard-customer-conversation-right-bottom">
-          {tags.map((x, idx) => {
-            const tagKey = findTagType(x);
-            return (
-              <div
-                className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
-                key={idx}
-              >
-                {TagsIcon[tagKey]} {startCase(camelCase(x))}
-              </div>
-            );
-          })}
-        </div>
+        {tags?.length > 0 && (
+          <div className="grow-dashboard-customer-conversation-right-bottom">
+            {tags.map((x, idx) => {
+              const tagKey = findTagType(x);
+              return (
+                <div
+                  className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
+                  key={idx}
+                >
+                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

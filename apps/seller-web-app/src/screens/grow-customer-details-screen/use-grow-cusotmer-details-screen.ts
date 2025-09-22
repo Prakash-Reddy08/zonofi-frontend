@@ -71,6 +71,8 @@ export const useGrowCustomerDetailsScreen = () => {
     setTab?.(0);
   };
 
+  console.log('customerData from useGrowCustomerDetailsScreen: ', customerData);
+
   const onSave = () => {
     let physicalAddress = { ...customerData?.physicalAddress };
 
@@ -94,6 +96,8 @@ export const useGrowCustomerDetailsScreen = () => {
           Object.keys(physicalAddress)?.length !== 0
             ? physicalAddress
             : undefined,
+        stateDetails: customerData?.stateDetails,
+        stateCode: customerData?.stateCode,
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
@@ -137,6 +141,7 @@ export const useGrowCustomerDetailsScreen = () => {
   };
 
   const updateCustomerDetails = (key: string, val: any, key2?: string) => {
+    console.log('key, val, key2', { key, val, key2 });
     setCustomerData((prevData) => {
       if (key2) {
         if (key2 === 'address1' || key2 === 'address2') {
@@ -157,6 +162,16 @@ export const useGrowCustomerDetailsScreen = () => {
             ...x,
           };
         } else {
+          let fields = key2.split('.');
+          if (fields?.length > 1) {
+            return {
+              ...prevData,
+              [fields[0]]: {
+                ...prevData[fields[0]],
+                [fields[1]]: val,
+              },
+            };
+          }
           return {
             ...prevData,
             [key2]: { ...prevData[key2], [key]: val },
@@ -186,6 +201,28 @@ export const useGrowCustomerDetailsScreen = () => {
         },
       };
     });
+  };
+
+  const matchPhysicalAndShippingAddress = (
+    customerData: CustomerSearchResponse
+  ) => {
+    const shippingAddress = {
+      address: customerData?.shippingAddress?.shippingAddress1,
+      city: customerData?.shippingAddress?.city,
+      state: customerData?.shippingAddress?.state,
+      pincode: customerData?.shippingAddress?.pincode,
+      country: customerData?.shippingAddress?.countryCode,
+    };
+
+    const physicalAddress = {
+      address: customerData?.physicalAddress?.address1,
+      city: customerData?.cityName,
+      state: customerData?.stateDetails.name,
+      pincode: customerData?.postalCode,
+      country: customerData?.countryCode,
+    };
+
+    return JSON.stringify(shippingAddress) === JSON.stringify(physicalAddress);
   };
 
   const callCustomerDetails = () => {

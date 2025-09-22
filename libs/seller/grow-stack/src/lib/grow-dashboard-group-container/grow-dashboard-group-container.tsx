@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './grow-dashboard-group-container.scss';
 import {
   KebabMenu,
@@ -7,6 +7,7 @@ import {
 } from '@zonofi/zo-components';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { camelCase, startCase } from 'lodash';
 interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;
@@ -32,6 +33,7 @@ export const GrowDashboardGroupContainer: React.FC<
   emoji,
   isAutomatedGroup,
 }) => {
+  const [showHoverIcon, setShowHoverIcon] = useState<boolean>(false);
   return (
     <Draggable draggableId={id} index={index}>
       {(provided, snapshot) => {
@@ -55,23 +57,36 @@ export const GrowDashboardGroupContainer: React.FC<
             }}
           >
             <div
-              className="grow-dashboard-group-container-header"
+              className={`grow-dashboard-group-container-grab ${
+                showHoverIcon ? 'show-override' : ''
+              }`}
               {...provided.dragHandleProps}
             >
-              <div className="grow-dashboard-group-container-header-name primary-font-semibold">
-                <div className="grow-dashboard-group-container-header-name-icon">
-                  {emoji}
-                </div>
-                {categoryName}
-                {isAutomatedGroup && (
-                  <img alt="" src={SHARED_SVGS.AutomaticGroupIcon} />
-                )}
-              </div>
               <img
                 alt=""
                 src={SHARED_SVGS.DragHandleBlack}
                 className="grow-dashboard-group-container-drag-icon"
               />
+            </div>
+            <div
+              className="grow-dashboard-group-container-header"
+              onMouseEnter={() => {
+                setShowHoverIcon(true);
+              }}
+              onMouseLeave={() => {
+                setShowHoverIcon(false);
+              }}
+              {...provided.dragHandleProps}
+            >
+              <div className="font-16-bold-tertiary grow-dashboard-group-container-header-name">
+                <div className="grow-dashboard-group-container-header-name-icon">
+                  {emoji}
+                </div>
+                {startCase(camelCase(categoryName))}
+                {isAutomatedGroup && (
+                  <img alt="" src={SHARED_SVGS.AutomaticGroupIcon} />
+                )}
+              </div>
               <KebabMenu options={getKebabMenuOptions?.(id) || []} />
             </div>
 

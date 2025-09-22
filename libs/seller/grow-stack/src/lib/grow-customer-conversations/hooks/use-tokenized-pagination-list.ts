@@ -31,7 +31,7 @@ export const useTokenizedPaginatedList = <T>({
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedTokensRef = useRef<Set<string>>(new Set());
-  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+  const scrollTimeout = useRef<NodeJS.Timeout | number | null>(null);
   const hasMoreDataRef = useRef(true);
   const paginationLock = useRef(false);
   const isInitialLoad = useRef(true);

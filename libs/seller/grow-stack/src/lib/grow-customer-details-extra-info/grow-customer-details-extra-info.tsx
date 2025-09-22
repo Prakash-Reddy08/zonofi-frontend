@@ -43,31 +43,31 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
             icon={<Info width={25} height={25} />}
             iconPosition="start"
             label="Extra Information"
-            className="grow-customer-details-tab"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
           />
           <Tab
             icon={<Orders width={25} height={25} />}
             iconPosition="start"
             label="Orders"
-            className="grow-customer-details-tab"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
           />
           <Tab
             icon={<Invoice width={25} height={25} />}
             iconPosition="start"
             label="Invoices"
-            className="grow-customer-details-tab"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
           />
           <Tab
             icon={<Ledger width={25} height={25} />}
             iconPosition="start"
             label="Ledger"
-            className="grow-customer-details-tab"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
           />
           <Tab
             icon={<Notes width={25} height={25} />}
             iconPosition="start"
             label="Internal Notes"
-            className="grow-customer-details-tab"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
           />
         </Tabs>
       </Box>

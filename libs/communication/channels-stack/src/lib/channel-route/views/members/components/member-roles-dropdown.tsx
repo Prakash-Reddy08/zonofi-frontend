@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import './member-roles-dropdown.scss';
-import { useOuterClick } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
 import { TeamMember } from '@zonofi/seller-rtk-store';
+import { useOuterClick } from '@zonofi/shared';
 
 export interface DropdownOption {
   label: TeamMember['role'];

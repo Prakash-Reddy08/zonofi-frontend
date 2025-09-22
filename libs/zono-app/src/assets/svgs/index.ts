@@ -300,8 +300,14 @@ import CalendarWhite from './calendar_white.svg';
 import CalendarCircle from './calendar-circle.svg';
 import DownloadCircle from './download-circle.svg';
 import FacebookIcon from './facebook.svg';
+import Notepad from './notepad.svg';
+import UserSmall from './user-small.svg';
+import AttachClip from './attach-clip.svg';
 
 export const SVGS = {
+  Notepad,
+  UserSmall,
+  AttachClip,
   FacebookIcon,
   CalendarCircle,
   DownloadCircle,

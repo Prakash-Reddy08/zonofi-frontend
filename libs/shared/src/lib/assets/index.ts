@@ -397,7 +397,7 @@ import BankAvatar from './pngs/bank.png';
 import QRAvatar from './pngs/qr.png';
 import BulletDefault from './svgs/bullet-default.svg';
 import BulletIcon from './svgs/bullet-icon.svg';
-import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import { ReactComponent as Refresh } from './svgs/resend-black.svg';
 import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
 import PencilLargeWabaMaster from './svgs/pencilLarge.svg';
 import { ReactComponent as SharedGrey } from './svgs/shareGrey.svg';
@@ -435,7 +435,6 @@ import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
 import UploadOrder from './pngs/upload-order.png';
 import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
-import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
 import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 import CloseIconNew from './svgs/closeIconNew.svg';
@@ -446,7 +445,7 @@ import UploadWhiteIcon from './svgs/upload-file-white.svg';
 import ParseFileIcon from './svgs/parse-file.svg';
 import ImageIcon from './svgs/image-icon.svg';
 import ReminderIcon from './svgs/reminder-icon.svg';
-import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
+import { ReactComponent as ReminderIconNew } from './svgs/reminder-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import LoadingLottie from './lotties/loader.json';
@@ -546,8 +545,7 @@ import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-
 import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
-import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
-import ConnectSuccess from './svgs/SuccessConnect.svg';
+import { ReactComponent as ChecklistCompletedComp } from './svgs/success-tick.svg';
 import ConnectError from './svgs/connect-error.svg';
 import ConnectLoading from './pngs/connect-loading.png';
 import RadioSelected from './svgs/radio-selected.svg';
@@ -557,7 +555,6 @@ import { ReactComponent as Synchronize } from './svgs/synchronize.svg';
 import ZotokAppsLogo from './svgs/zotok-app-logo.svg';
 import TallyLogo from './svgs/tally-logo.svg';
 import ExternalLinkBlueIcon from './svgs/external-link-blue.svg';
-import SuccessTickMedium from './svgs/success-tick-medium.svg';
 import { ReactComponent as FieldTypeTextIconComponent } from './svgs/field-type-text.svg';
 import { ReactComponent as FieldTypeNumberIconComponent } from './svgs/field-type-number.svg';
 import { ReactComponent as FieldTypeTimeIconComponent } from './svgs/field-type-time.svg';
@@ -595,7 +592,6 @@ import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import { ReactComponent as CustomersIconNewComp } from './svgs/customers-icon.svg';
-import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
@@ -718,25 +714,19 @@ import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
 import LoyalCustomersIconNew from './svgs/loyal-customers-iconNew.svg';
 import InfrequentCustomersIcon from './svgs/infrequent-customers-icon.svg';
 import InfrequentCustomersIconNew from './svgs/infrequent-customers-iconNew.svg';
-import DormantCustomersIcon from './svgs/dormant-customers-icon.svg';
 import DormantCustomersIconNew from './svgs/dormant-customers-iconNew.svg';
 import PotentialCustomersIcon from './svgs/potential-customers-icon.svg';
 import PotentialCustomersIconNew from './svgs/potential-customers-iconNew.svg';
-import NudgeCustomersIcon from './svgs/nudge-customers-icon.svg';
 import NudgeCustomersIconNew from './svgs/nudge-customers-iconNew.svg';
-import MeaningfulConversationsIcon from './svgs/meaningful-conversations-icon.svg';
 import MeaningfulConversationsIconNew from './svgs/meaningful-conversations-iconNew.svg';
 import TargetCampaignsIcon from './svgs/target-campaigns-icon.svg';
 import TargetCampaignsIconNew from './svgs/target-campaigns-iconNew.svg';
-import PersonalizeCatalogueIcon from './svgs/personalize-catalogue-icon.svg';
+
 import PersonalizeCatalogueIconNew from './svgs/personalize-catalogue-iconNew.svg';
-import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
 import ExploreCatalogueIconNew from './svgs/explore-catalogue-iconNew.svg';
-import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
 import SpecificOffersIconNew from './svgs/specific-offers-iconNew.svg';
 import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
 import CatalogExperienceIconNew from './svgs/catalog-experience-iconNew.svg';
-import OrderFormatIcon from './svgs/order-format-icon.svg';
 import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
 import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
@@ -767,6 +757,8 @@ import { ReactComponent as Search } from './svgs/search.svg';
 import SynchronizeBlue from './svgs/synchronize-blue.svg';
 import MappingArrow from './svgs/mapping-arrow.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
+import GridViewBlack from './svgs/grid-view-black.svg';
+import GridViewWhite from './svgs/grid-view-white.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
@@ -800,6 +792,7 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import ArrowRightBlack from './svgs/arrow-right-black.svg';
 import WhatsappIcon from './svgs/whatsapp.svg';
 import ErrorInfoIcon from './svgs/error-info.svg';
 import MessageInputRight from './svgs/message-input-right-icon.svg';
@@ -814,6 +807,10 @@ import ClockIcon from './svgs/clock-icon.svg';
 import RaisedByPerson from './svgs/raised-by-person.svg';
 import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
 import TeamMembers from './svgs/team-members.svg';
+import ComingSoon from './svgs/coming-soon.svg';
+import Expired from './svgs/expired.svg';
+import Active from './svgs/active.svg';
+
 import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
 import AutomaticGroupIcon from './svgs/automatic-group.svg';
@@ -1084,7 +1081,6 @@ export const SHARED_SVGS = {
   DocIconComp: DocIconComp,
   DownloadComponent,
   CrossIconComponent,
-  ConnectSuccess,
   ConnectError,
   ConnectLoading,
   dynamicSegment,
@@ -1160,6 +1156,8 @@ export const SHARED_SVGS = {
   CampaginSuccessSvg,
   superAdminUpdateIcon,
   superAdminRewindIcon,
+  GridViewBlack,
+  GridViewWhite,
   Sms,
   ThreadIcon,
   closeBlackIcon,
@@ -1434,7 +1432,7 @@ export const SHARED_SVGS = {
   ReminderIconNew,
   languageIcon,
   UploadFileBlack,
-  RefreshIcon,
+  RefreshIcon: ResendIcon,
   PaperPinBlack,
   FilterIcon,
   CloseIconNew,
@@ -1464,7 +1462,7 @@ export const SHARED_SVGS = {
   ZotokAppsLogo,
   TallyLogo,
   ExternalLinkBlueIcon,
-  SuccessTickMedium,
+  SuccessTickMedium: SuccessTick,
   FieldTypeCheckboxIconComponent,
   FieldTypeDateIconComponent,
   FieldTypeTimeIconComponent,
@@ -1490,7 +1488,7 @@ export const SHARED_SVGS = {
   Filter,
   CustomersIconNew,
   CustomersIconNewComp,
-  RefreshIconBlue,
+  RefreshIconBlue: RefreshIconCampaign,
   AllCfa,
   AllCustomers,
   FolderClosed,
@@ -1556,25 +1554,18 @@ export const SHARED_SVGS = {
   LoyalCustomersIconNew,
   InfrequentCustomersIcon,
   InfrequentCustomersIconNew,
-  DormantCustomersIcon,
   DormantCustomersIconNew,
   PotentialCustomersIcon,
   PotentialCustomersIconNew,
-  NudgeCustomersIcon,
   NudgeCustomersIconNew,
-  MeaningfulConversationsIcon,
   MeaningfulConversationsIconNew,
   TargetCampaignsIcon,
   TargetCampaignsIconNew,
-  PersonalizeCatalogueIcon,
   PersonalizeCatalogueIconNew,
-  ExploreCatalogueIcon,
   ExploreCatalogueIconNew,
-  SpecificOffersIcon,
   SpecificOffersIconNew,
   CatalogExperienceIcon,
   CatalogExperienceIconNew,
-  OrderFormatIcon,
   OrderFormatIconNew,
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
@@ -1617,6 +1608,7 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  ArrowRightBlack,
   WhatsappIcon,
   ErrorInfoIcon,
   MessageInputRight,
@@ -1631,6 +1623,9 @@ export const SHARED_SVGS = {
   RaisedByPerson,
   AssignTeamMemberBtn,
   TeamMembers,
+  ComingSoon,
+  Expired,
+  Active,
   AutomaticGroupIcon,
   LocationPinCircle,
 };

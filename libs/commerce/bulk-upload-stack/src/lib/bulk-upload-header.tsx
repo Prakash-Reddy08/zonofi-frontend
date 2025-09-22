@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     width: '5%',
     borderWidth: 1,
     borderStyle: 'solid',
-    borderColor: ' #9295A5',
+    borderColor: '#9295A5',
     marginHorizontal: '1%',
   },
   nextStep: {

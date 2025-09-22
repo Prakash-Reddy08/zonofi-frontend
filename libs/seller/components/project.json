@@ -7,13 +7,6 @@
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/seller/components"],
-      "options": {
-        "jestConfig": "libs/seller/components/jest.config.ts"
-      }
     }
   }
 }

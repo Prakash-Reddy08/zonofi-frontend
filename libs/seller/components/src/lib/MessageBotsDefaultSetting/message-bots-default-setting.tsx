@@ -13,8 +13,8 @@ import {
 import {
   ALL_ROUTES,
   globalStyles,
-  SearchableDropdown,
   SHARED_SVGS,
+  useOuterClick,
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
@@ -22,26 +22,18 @@ import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import {
-  ComparisonOperators,
   DefaultBotOperatorEnum,
-  DefaultBotSettingsOptionInfo,
   dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
-  getWorkspaceId,
   RateUnit,
-  TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
-  useLazyListSurveyFormsQuery,
   WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
-import { CSS } from '@dnd-kit/utilities';
 import {
   closestCenter,
   DndContext,
@@ -56,102 +48,7 @@ import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
-import { debounce } from 'lodash';
-
-const DraggableMenuItem = ({
-  item,
-  onRemove,
-  handleUpdateLogicalCondition,
-  handleUpdateValue,
-}: {
-  item: DefaultBotSettingsOptionInfo;
-  onRemove: () => void;
-  handleUpdateLogicalCondition: (condition: string) => void;
-  handleUpdateValue: (value: string) => void;
-}) => {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
-    id: item.id,
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="message-bots-default-setting-body-menu-item"
-    >
-      <SHARED_SVGS.DragHandle
-        {...attributes}
-        {...listeners}
-        className={`message-bots-default-setting-body-menu-item-drag ${
-          isDragging ? 'dragging' : ''
-        }`}
-      />
-      <div className="message-bots-default-setting-body-menu-item-text primary-font-regular">
-        User Message
-      </div>
-      <div className="message-bots-default-setting-body-menu-item-inputs">
-        <ZoSelect
-          onSelectValue={(val) => {
-            handleUpdateLogicalCondition(val);
-          }}
-          options={Object.values(ComparisonOperators)?.map((value) => ({
-            label: value,
-            value: value,
-          }))}
-          placeholder=""
-          value={item?.comparisonOperator}
-          renderValue={(selected) => {
-            const label = Object.entries(ComparisonOperators).find(
-              ([key, value]) => value === selected
-            )?.[1];
-            return (
-              <span className="primary-font-regular seller-font-size-medium">
-                {label}
-              </span>
-            );
-          }}
-          customZoContainerStyle={{
-            flex: 1,
-          }}
-        />
-        <ZoInputText
-          name="menu-option-text"
-          onBlur={(e) => {}}
-          inputFieldProps={{
-            value: item?.value,
-            onChange: (e) => {
-              handleUpdateValue(e.target.value);
-            },
-          }}
-          customZoInputContainerStyle={{
-            flex: 1,
-          }}
-        />
-      </div>
-      <div>
-        <SHARED_SVGS.DeleteIcon
-          width={22}
-          height={22}
-          onClick={onRemove}
-          color="#DD360C"
-          className="message-bots-default-setting-body-menu-item-delete"
-        />
-      </div>
-    </div>
-  );
-};
+import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 
 export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
@@ -222,6 +119,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+  const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+  const messageDropDownRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
+    setMessageIsOpen(false);
+  });
 
   return (
     <>
@@ -275,7 +177,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
 
               <div
                 className="message-bot-welcome-setting-top-container-language-top"
-                style={{ marginTop: 24 }}
+                style={{ marginTop: 16 }}
               >
                 <div className="message-bot-welcome-setting-top-container-language-top-container">
                   <div className="primary-font-semibold seller-font-size-medium">
@@ -285,15 +187,58 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     Choose a message intent type.
                   </div>
                 </div>
-                <ZoSelect
-                  placeholder="Select Intent"
-                  onBlur={() => {}}
-                  options={intentOptions}
-                  value={selectedIntent}
-                  onSelectValue={(val) => {
-                    setSelectIntent(val);
-                  }}
-                />
+                <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                  <div
+                    className="message-bot-welcome-menu"
+                    ref={messageDropDownRef}
+                  >
+                    <ZoInputText
+                      name="bot-intent"
+                      onBlur={() => {}}
+                      placeholder="Enter custom intent"
+                      inputFieldProps={{
+                        name: 'Name',
+                        autoComplete: 'off',
+                        value: selectedIntent,
+                        onChange: (e) => {
+                          setSelectIntent(e?.target.value);
+                        },
+                        onClick: () => setMessageIsOpen(true),
+                      }}
+                      endAdornment={
+                        <div className="message-bot-welcome-menu-endAdornment">
+                          <img
+                            src={
+                              messageIsOpen
+                                ? SHARED_SVGS?.SelectArrowDown
+                                : SHARED_SVGS?.SelectArrowUp
+                            }
+                            onClick={() => {
+                              setMessageIsOpen(!messageIsOpen);
+                            }}
+                            alt="menu-options"
+                          />
+                        </div>
+                      }
+                    />
+                    {messageIsOpen && (
+                      <div className="message-bot-welcome-menu__input-container">
+                        {intentOptions?.map((each) => (
+                          <div
+                            className="message-bot-welcome-menu__input-container-each"
+                            onClick={() => {
+                              setSelectIntent(each?.value);
+                            }}
+                          >
+                            <span className="primary-font-regular">
+                              {each?.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </MessageBotSettingContainer>
             {isPlatFormBot && botId !== 'sales-welcome' ? null : botId !==
@@ -320,7 +265,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         strategy={verticalListSortingStrategy}
                       >
                         {settingsOptions?.map((item, index) => (
-                          <DraggableMenuItem
+                          <BotDraggableMenuItem
                             key={index}
                             item={item}
                             onRemove={() => {

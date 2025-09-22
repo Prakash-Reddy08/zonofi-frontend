@@ -1,5 +1,13 @@
-import React, { useEffect, useRef } from 'react';
-import { BackHandler, Linking, ScrollView, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  BackHandler,
+  Keyboard,
+  Linking,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  View,
+} from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
@@ -21,6 +29,7 @@ import {
   Strings,
   ZONOAPPROUTES,
   useConversationDetails,
+  TouchableEvent,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
@@ -40,6 +49,12 @@ export const ConversationDetailsScreen: React.FC<
     sendLoader,
     onSendMessagePress,
     listLoading,
+    handleSortOrderChange,
+    sortOrder,
+    channelId,
+    keyboardHeight,
+    onRefresh,
+    refreshing,
   } = useConversationDetails(conversationId, isNotification);
 
   const {
@@ -109,37 +124,69 @@ export const ConversationDetailsScreen: React.FC<
             {Strings.COMMENTS}
           </Text>
 
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+          <TouchableEvent
+            onPress={handleSortOrderChange}
+            style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+          >
             <Text
               style={[
                 globalStyles.ttHovesDemiBold14,
                 { color: colors['lightTheme'].jetBlack },
               ]}
             >
-              {Strings.LATEST_FIRST}
+              {sortOrder === 'latest' ? Strings.LATEST_FIRST : 'Oldest First'}
             </Text>
             <Icon
               type={'feather'}
-              name={'arrow-up'}
+              name={sortOrder === 'latest' ? 'arrow-up' : 'arrow-down'}
               color={colors['lightTheme'].jetBlack}
               size={17}
             />
-          </View>
+          </TouchableEvent>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.pB100]}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
           <ConversationMessageList
             messages={messagesState}
             loading={listLoading}
+            channelId={channelId}
           />
         </ScrollView>
       </View>
-      <MessageInputBar
-        value={messageInput}
-        onChangeText={(item) => setMessageInput(item)}
-        onSend={onSendMessagePress}
-        sendLoader={sendLoader}
-        sendDisable={sendLoader || isEmpty(messageInput)}
-      />
+      {Platform.OS === 'android' && Platform.Version > 34 ? (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            {
+              bottom: keyboardHeight,
+              backgroundColor: colors['lightTheme'].white,
+            },
+          ]}
+        >
+          <MessageInputBar
+            value={messageInput}
+            onChangeText={(item) => setMessageInput(item)}
+            onSend={onSendMessagePress}
+            sendLoader={sendLoader}
+            sendDisable={sendLoader || isEmpty(messageInput)}
+          />
+        </View>
+      ) : (
+        <MessageInputBar
+          value={messageInput}
+          onChangeText={(item) => setMessageInput(item)}
+          onSend={onSendMessagePress}
+          sendLoader={sendLoader}
+          sendDisable={sendLoader || isEmpty(messageInput)}
+        />
+      )}
 
       <AssignTeamMembersModal
         ref={assignMembersModalRef}

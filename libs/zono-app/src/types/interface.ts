@@ -470,3 +470,9 @@ export interface CampaignCustomerWithStat {
     value: boolean;
   }[];
 }
+
+export interface MessageTypeData {
+  key: string;
+  icon: React.ReactNode;
+  title: string;
+}

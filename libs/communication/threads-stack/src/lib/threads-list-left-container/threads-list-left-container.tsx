@@ -48,10 +48,6 @@ export const ThreadsListLeftContainer: React.FC = () => {
               setIsArchivedShow(true);
             }}
           />
-
-          {/* <ConnectedAccountsDisplay 
-            onBack={() => {}}
-          /> */}
         </>
       )}
     </div>

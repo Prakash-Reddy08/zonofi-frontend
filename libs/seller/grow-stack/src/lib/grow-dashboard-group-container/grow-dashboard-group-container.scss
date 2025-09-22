@@ -3,35 +3,61 @@
   flex-direction: column;
   background-color: #e1e5e9;
   border-radius: 8px;
-  padding: 12px 6px;
+  padding: 8px 6px;
   gap: 12px;
   min-width: 360px;
+  max-width: 360px;
   box-sizing: border-box;
   border: 1px solid #d9d9d9;
+
   &-drag-icon {
     opacity: 0;
   }
-  &-header {
-    cursor: move;
+
+  &-grab {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: center;
+    width: 100%;
+    cursor: move;
+    margin-top: -8px;
+    margin-bottom: -12px;
+
+    &.active {
+      opacity: 1 !important;
+    }
+
+    &.show-override .grow-dashboard-group-container-drag-icon {
+      opacity: 1 !important;
+    }
 
     &:hover .grow-dashboard-group-container-drag-icon {
       opacity: 1;
     }
+  }
+
+  &-header {
+    cursor: move;
+    display: flex;
+    padding-left: 8px;
+    box-sizing: border-box;
+    justify-content: space-between;
+    align-items: center;
+
     &-name {
-      color: #000;
+      color: #262626;
       font-size: 16px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
+
     &-count {
       color: #595959;
       font-size: 12px;
     }
   }
+
   &-content {
     display: flex;
     flex-direction: column;

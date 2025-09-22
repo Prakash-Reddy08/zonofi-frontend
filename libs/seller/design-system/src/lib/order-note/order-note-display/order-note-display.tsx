@@ -7,10 +7,10 @@ import {
   UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useOrderNote } from '../order-note-editor/use-order-note';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
 import { getShippingAddress } from '../helpers';
+import EmptyView from '../../empty-view/empty-view';
 
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;
@@ -100,6 +100,12 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 required={required}
                 onChange={(e) => {
                   const inputVal = e.target.value;
+
+                  e.target.style.width = 'auto';
+                  e.target.style.width = `${Math.max(
+                    160,
+                    e.target.scrollWidth
+                  )}px`;
 
                   // always update UI value
                   setInputValues((prev) => ({

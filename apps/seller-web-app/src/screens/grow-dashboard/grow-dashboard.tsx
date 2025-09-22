@@ -8,8 +8,7 @@ import {
   GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
-import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
-import { ZoToast } from '@zonofi/zo-components';
+import { LoadingSpinner } from '@zonofi/shared';
 
 export const GrowDashboard: React.FC = () => {
   const {
@@ -22,17 +21,19 @@ export const GrowDashboard: React.FC = () => {
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
-    toastState,
-    setToastState,
     onDragEnd,
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
+    isListView,
+    setIsListView,
   } = useGrowDashboard();
 
   if (getCustomerFunnelAPIResponse.isFetching) {
     return <LoadingSpinner size={'large'} />;
   }
+
+  console.log('activeTabId : ', activeTabId);
 
   return (
     <div className="grow-dashboard primary-font-regular">
@@ -51,6 +52,9 @@ export const GrowDashboard: React.FC = () => {
             setActiveTabName={setActiveTabName}
             tabs={tabs}
             onDragEnd={onDragEnd}
+            setIsListView={setIsListView}
+            isListView={isListView}
+            showViewType={true}
           />
           {/* <div className="divider" /> */}
           {activeTabId === salesId ? (
@@ -60,7 +64,6 @@ export const GrowDashboard: React.FC = () => {
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }
-              setToastState={setToastState}
             />
           ) : activeTabId === marketingId ? (
             <GrowDashboardMarketingView
@@ -69,29 +72,15 @@ export const GrowDashboard: React.FC = () => {
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }
-              setToastState={setToastState}
             />
           ) : (
             <GrowDashboardConversationView
               id={conversationId}
-              setToastState={setToastState}
+              isListView={isListView}
             />
           )}
         </>
       )}
-      <ZoToast
-        toastMessage={toastState.message}
-        displayToast={toastState.isOpen}
-        type={toastState.type}
-        toastTime={3}
-        startAdornment={
-          toastState.type === 'success' ? (
-            <SHARED_SVGS.VerificationSuccess />
-          ) : (
-            <SHARED_SVGS.ErrorIconRed />
-          )
-        }
-      />
     </div>
   );
 };
