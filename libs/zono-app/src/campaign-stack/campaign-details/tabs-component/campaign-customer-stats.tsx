@@ -30,26 +30,10 @@ interface CampaignCustomerStatsProps {
 }
 
 const statsHeader = [
-  {
-    key: 0,
-    icon: <SVGS.BlueTick />,
-    label: Strings.SEEN,
-  },
-  {
-    key: 1,
-    icon: <SVGS.ImpressionBlue />,
-    label: Strings.IMPRESSION,
-  },
-  {
-    key: 2,
-    icon: <SVGS.EngagedPurple />,
-    label: Strings.ENGAGED,
-  },
-  {
-    key: 3,
-    icon: <SVGS.OrderedGreen />,
-    label: Strings.ORDERED,
-  },
+  { key: 0, icon: <SVGS.BlueTick />, label: Strings.SEEN },
+  { key: 1, icon: <SVGS.ImpressionBlue />, label: Strings.IMPRESSION },
+  { key: 2, icon: <SVGS.EngagedPurple />, label: Strings.ENGAGED },
+  { key: 3, icon: <SVGS.OrderedGreen />, label: Strings.ORDERED },
 ];
 
 export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
@@ -81,36 +65,36 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
 
   useEffect(() => {
     resetPageNo();
+    setCampaignCustomers([]);
   }, [searchKey]);
 
   useFocusEffect(
     useCallback(() => {
       return () => {
         resetPageNo();
+        setCampaignCustomers([]);
       };
     }, [])
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      if (campaignId) {
-        const campaignStatus =
-          appliedFilters?.listFilter?.[ListFilterKeys.CampaignStatus] || [];
+  useEffect(() => {
+    if (!campaignId) return;
 
-        fetchCampaignAttempt({
-          campaignId: campaignId,
-          workspaceId: workspaceId,
-          sellerWorkspaceId: sellerWorkspaceId,
-          pageNo,
-          pageSize: 20,
-          ...(campaignStatus?.length > 0
-            ? { campaignStatusList: [campaignStatus[0]?.id] }
-            : {}),
-          ...(attemptId ? { attemptId } : {}),
-        });
-      }
-    }, [pageNo, campaignId, attemptId])
-  );
+    const campaignStatus =
+      appliedFilters?.listFilter?.[ListFilterKeys.CampaignStatus] || [];
+
+    fetchCampaignAttempt({
+      campaignId,
+      workspaceId,
+      sellerWorkspaceId,
+      pageNo,
+      pageSize: 20,
+      ...(campaignStatus?.length > 0
+        ? { campaignStatusList: [campaignStatus[0]?.id] }
+        : {}),
+      ...(attemptId ? { attemptId } : {}),
+    });
+  }, [pageNo, campaignId, attemptId, appliedFilters]);
 
   useEffect(() => {
     if (
@@ -131,7 +115,6 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
           return { label, value: item.id };
         }
       );
-
       setFormattedAttempts(attempts);
     }
   }, [campaignAttemptResponse, formattedAttempts]);
@@ -143,9 +126,10 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
       campaignAttemptResponse?.isSuccess &&
       campaignAttemptResponse?.data?.data?.attempts
     ) {
-      const { customers = [] } = campaignAttemptResponse.data.data?.attempts;
+      const { customers = [] } = campaignAttemptResponse.data.data.attempts;
+      if (customers.length === 0) return;
 
-      const mappedCustomers = customers?.map((cust: any) => {
+      const mappedCustomers = customers.map((cust: any) => {
         const stats = [
           { key: 'sent', value: !!cust.stats?.MESSAGE_SENT },
           { key: 'impression', value: !!cust.stats?.MESSAGE_SEEN },
@@ -177,17 +161,6 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
       () => {}
     );
   }, [campaignAttemptResponse]);
-
-  const handleEndReached = () => {
-    const attempts = campaignAttemptResponse?.data?.data?.attempts;
-    if (
-      attempts &&
-      !isEmpty(attempts.customers) &&
-      pageNo <= attempts.totalPages
-    ) {
-      nextPage();
-    }
-  };
 
   const syncScroll = useCallback(
     throttle((x: number, source: 'header' | string) => {
@@ -226,6 +199,17 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     []
   );
 
+  const handleEndReached = () => {
+    const attempts = campaignAttemptResponse?.data?.data?.attempts;
+    if (
+      attempts &&
+      !isEmpty(attempts.customers) &&
+      pageNo < attempts.totalPages
+    ) {
+      nextPage();
+    }
+  };
+
   return (
     <View style={[globalStyles.pV12, globalStyles.pH9]}>
       <View
@@ -262,6 +246,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             value={attemptId}
             onChange={(item) => {
               resetPageNo();
+              setCampaignCustomers([]);
               setAttemptId(item.value);
             }}
             style={[globalStyles.pH8, { height: 36 }]}
@@ -304,7 +289,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
           />
         ) : (
           <>
-            {/* stats header  */}
+            {/* Stats header */}
             <StatsListHeader
               ref={headerScrollRef}
               statsHeader={statsHeader}
