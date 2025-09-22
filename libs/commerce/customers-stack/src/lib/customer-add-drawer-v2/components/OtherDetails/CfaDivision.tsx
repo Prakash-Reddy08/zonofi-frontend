@@ -229,7 +229,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const lockedCount = suppliers.filter((supplier) => supplier.isLocked).length;
 
   const updateDivisionList = (supplierId: number) => {
-    console.log(supplierId, expandedSupplier, 'supplierData');
     if (expandedSupplier === supplierId) {
       setSelectedDivisions((prev) => {
         return {
@@ -249,8 +248,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const handleToggle = (id: number) => {
     updateDivisionList(id);
   };
-
-  console.log(localSelectDivision, 'return the localSelectDivision');
 
   // Handle division selection
   const handleDivisionClick = (division: Division) => {
