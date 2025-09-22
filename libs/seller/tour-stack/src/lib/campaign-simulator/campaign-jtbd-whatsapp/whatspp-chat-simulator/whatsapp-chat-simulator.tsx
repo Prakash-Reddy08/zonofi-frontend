@@ -12,7 +12,6 @@ interface WhatsappChatSimulatorProps {
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  onMenuClick: (val: MenuItem[], msgId: string) => void;
   firmName: string;
 }
 
