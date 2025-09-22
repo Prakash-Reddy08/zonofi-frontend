@@ -28,7 +28,10 @@ export const GrowDashboard: React.FC = () => {
     setIsListView,
   } = useGrowDashboard();
 
-  if (getCustomerFunnelAPIResponse.isFetching) {
+  if (
+    getCustomerFunnelAPIResponse.isFetching ||
+    getCustomerFunnelAPIResponse.isUninitialized
+  ) {
     return <LoadingSpinner size={'large'} />;
   }
 

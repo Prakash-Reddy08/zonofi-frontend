@@ -34,7 +34,7 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
           .map((data) => {
             return (
               <React.Fragment key={data.funnelId}>
-                <div className="customer-card-submenu-header primary-font-semibold">
+                <div className="customer-card-submenu-header seller-font-size-regular primary-font-regular">
                   Move To {data.funnelName}
                 </div>
                 {data.groups
@@ -50,10 +50,10 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
                       >
                         <span className="icon">{item.icon}</span>
                         <div className="customer-card-submenu-item-right">
-                          <span className="label primary-font-regular">
+                          <span className="label primary-font-regular seller-font-size-medium">
                             {item.name}
                           </span>
-                          <span className="count primary-font-regular">
+                          <span className="count primary-font-regular seller-font-size-regular">
                             Customers: {item.stats.total_customers}
                           </span>
                         </div>
@@ -69,7 +69,7 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
 
   return (
     <div className="customer-card-submenu group-submenu">
-      <div className="customer-card-submenu-header primary-font-regular">
+      <div className="customer-card-submenu-header seller-font-size-regular primary-font-regular">
         Move To
       </div>
       <ZoInputText
@@ -84,6 +84,9 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
           onChange: (e) => {
             setSearchKey(e.target.value);
           },
+        }}
+        containerStyles={{
+          marginInline: '8px',
         }}
       />
       {groupsData
@@ -101,8 +104,10 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
           >
             <span className="icon">{item.icon}</span>
             <div className="customer-card-submenu-item-right">
-              <span className="label primary-font-regular">{item.name}</span>
-              <span className="count primary-font-regular">
+              <span className="label primary-font-regular seller-font-size-medium">
+                {item.name}
+              </span>
+              <span className="count primary-font-regular seller-font-size-regular">
                 Customers: {item.stats.total_customers}
               </span>
             </div>
@@ -179,11 +184,14 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
           <Popup
             trigger={
               <div className="customer-card-menu-item primary-font-regular">
-                <img src={SHARED_SVGS.Move} alt="" />
-                <span>Move to Funnel</span>
+                <div className="customer-card-menu-item-left primary-font-regular seller-font-size-medium">
+                  <img src={SHARED_SVGS.Move} alt="" />
+                  <span>Move to Funnel</span>
+                </div>
                 <img
                   src={SHARED_SVGS.LeftArrowIcon}
                   alt=""
+                  width={20}
                   style={{ transform: 'rotate(180deg)' }}
                 />
               </div>
@@ -204,11 +212,14 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
           <Popup
             trigger={
               <div className="customer-card-menu-item primary-font-regular">
-                <img src={SHARED_SVGS.Move} alt="" />
-                <span>Move to Group</span>
+                <div className="customer-card-menu-item-left primary-font-regular seller-font-size-medium">
+                  <img src={SHARED_SVGS.Move} alt="" />
+                  <span>Move to Group</span>
+                </div>
                 <img
                   src={SHARED_SVGS.LeftArrowIcon}
                   alt=""
+                  width={20}
                   style={{ transform: 'rotate(180deg)' }}
                 />
               </div>

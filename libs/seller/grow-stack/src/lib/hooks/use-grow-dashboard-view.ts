@@ -703,6 +703,7 @@ export const useGrowDashboardView = ({
       const remainingFunnels = funnelsData?.filter(
         (funnel) => funnel.id !== funnelId && funnel.type !== 'conversation'
       );
+      const newData: RemainingFunnelGroups[] = [];
       remainingFunnels.forEach(async (data) => {
         const groups = await getRemainingGroupsAPI({
           sellerWorkspaceId: workspaceId,
@@ -711,17 +712,14 @@ export const useGrowDashboardView = ({
             funnel_id: data.id,
           },
         }).unwrap();
-        setRemainingFunnelGroups((prev) => {
-          const newData = [...prev];
-          newData.push({
-            funnelId: data.id,
-            funnelName: data.name,
-            type: data.type,
-            groups: groups.data?.groups || [],
-          });
-          return newData;
+        newData.push({
+          funnelId: data.id,
+          funnelName: data.name,
+          type: data.type,
+          groups: groups.data?.groups || [],
         });
       });
+      setRemainingFunnelGroups(newData);
     }
   }, [funnelsData, funnelId]);
   useEffect(() => {

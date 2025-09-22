@@ -260,7 +260,26 @@ export const useGrowCustomerDetailsScreen = () => {
 
   useEffect(() => {
     if (getCustomerDetailsAPIResponse?.isSuccess) {
-      setCustomerData(getCustomerDetailsAPIResponse?.data);
+      setCustomerData({
+        ...getCustomerDetailsAPIResponse?.data,
+        stateDetails: {
+          name: getCustomerDetailsAPIResponse?.data?.stateDetails?.name || '',
+          stateCode:
+            getCustomerDetailsAPIResponse?.data?.stateDetails?.stateCode || '',
+          id: getCustomerDetailsAPIResponse?.data?.stateDetails?.id || '',
+          isoCode:
+            getCustomerDetailsAPIResponse?.data?.stateDetails?.isoCode || '',
+          gstStateCode:
+            getCustomerDetailsAPIResponse?.data?.stateDetails?.gstStateCode ||
+            '',
+          createdDate:
+            getCustomerDetailsAPIResponse?.data?.stateDetails?.createdDate ||
+            '',
+          updatedDate:
+            getCustomerDetailsAPIResponse?.data?.stateDetails?.updatedDate ||
+            '',
+        },
+      });
       const segmentIds = getCustomerDetailsAPIResponse?.data?.segments?.map(
         (item: any) => item?.id
       );
