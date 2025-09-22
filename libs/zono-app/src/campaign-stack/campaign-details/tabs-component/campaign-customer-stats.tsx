@@ -20,8 +20,8 @@ import moment from 'moment';
 import { ACTUAL_WIDTH } from '../../../constants';
 import { CampaignCustomerWithStat } from '../../../types';
 import { CampaignCustomersStatsItem } from '../campaign-customers-stats-item';
-import { Strings } from 'libs/zono-app/src/locales';
-import { SVGS } from 'libs/zono-app/src/assets';
+import { Strings } from '../../../locales';
+import { SVGS } from '../../../assets';
 import { CampaignCustomerLoader } from '../campiagn-customer-loader';
 import { StatsListHeader } from '../stats-list-header';
 
@@ -143,9 +143,9 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
       campaignAttemptResponse?.isSuccess &&
       campaignAttemptResponse?.data?.data?.attempts
     ) {
-      const { customers } = campaignAttemptResponse.data.data.attempts;
+      const { customers = [] } = campaignAttemptResponse.data.data?.attempts;
 
-      const mappedCustomers = customers.map((cust: any) => {
+      const mappedCustomers = customers?.map((cust: any) => {
         const stats = [
           { key: 'sent', value: !!cust.stats?.MESSAGE_SENT },
           { key: 'impression', value: !!cust.stats?.MESSAGE_SEEN },

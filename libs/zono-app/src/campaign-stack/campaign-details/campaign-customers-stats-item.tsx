@@ -70,7 +70,7 @@ export const CampaignCustomersStatsItem: React.FC<
               {customer.customerInfo.firmName}
             </Text>
 
-            {customer.customerInfo.code && (
+            {/* {customer.customerInfo.code && (
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,
@@ -81,7 +81,7 @@ export const CampaignCustomersStatsItem: React.FC<
               >
                 {` ${Strings.DOT_SEPERATOR_M} ${customer.customerInfo.code}`}
               </Text>
-            )}
+            )} */}
           </View>
         </View>
       </View>
