@@ -36,7 +36,6 @@ export const GrowDashboardConversationView: React.FC<
 > = ({ id, isListView }) => {
   const {
     getGroupAPIResponse,
-    items,
     groupMembersData,
     groupMetadata,
     onDragEnd,
