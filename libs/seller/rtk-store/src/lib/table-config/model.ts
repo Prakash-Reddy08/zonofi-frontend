@@ -35,7 +35,8 @@ export type ColumnKey =
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
   | CfaReportsColumnKey
-  | SendInvoicedProductsColumnKey;
+  | SendInvoicedProductsColumnKey
+  | SalesTeamClockInReportColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -1036,6 +1037,20 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
+export type SalesTeamClockInReportColumnKey =
+  | 'sNo'
+  | 'salespersonName'
+  | 'customers'
+  | 'checkIns'
+  | 'noOfOrders'
+  | 'totalSKU'
+  | 'orderValue'
+  | 'invoices'
+  | 'totalPaymentsCollected'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
+
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
@@ -1365,7 +1380,8 @@ export type TableKey =
   | 'customerSegmentsReportConfig'
   | 'productCFATableKey'
   | 'agentAudienceConfig'
-  | 'agentKnowledgeConfig';
+  | 'agentKnowledgeConfig'
+  | 'salesTeamClockInReportConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'

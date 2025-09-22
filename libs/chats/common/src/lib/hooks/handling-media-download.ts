@@ -43,14 +43,12 @@ export const useHandleMediaDownload = ({
       if (presignedUrl) {
         onSuccess(presignedUrl, action);
       }
-    }
-    // else if (isRedingtonMedia(generateLinkParams)) {
-    //   await fetchMedia({ workspaceId, ...generateLinkParams })
-    //     .unwrap()
-    //     .then(({ url }) => onSuccess(url, action))
-    //     .catch((error) => onError(error));
-    // }
-    else if (link) {
+    } else if (isRedingtonMedia(generateLinkParams)) {
+      await fetchMedia({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then(({ url }) => onSuccess(url, action))
+        .catch((error) => onError(error));
+    } else if (link) {
       onSuccess(link, action);
     }
   };

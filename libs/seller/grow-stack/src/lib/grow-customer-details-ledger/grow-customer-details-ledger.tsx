@@ -109,6 +109,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                     <input
                       name={i?.name}
                       value={i?.value}
+                      placeholder="-"
                       disabled={i?.disable}
                       className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input"
                       onChange={(e) =>
@@ -135,7 +136,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 />
               ) : (
                 <div className="segment_list">
-                  <div className="segmentlist_data_sec">
+                  <div className="segmentlist_data_sec grow">
                     <ul>
                       {assignedInfoMap?.[0]?.value
                         ?.slice(0, 3)
@@ -185,16 +186,18 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       width={13}
                       height={13}
                     />
-                    <CustomSvg
-                      svg={SHARED_SVGS.DeleteIcon}
-                      colors={{
-                        fill: '#dd360c',
-                      }}
-                      width={13}
-                      height={13}
-                      className={`head_sec_icon`}
-                      onClick={onRemoveSegment}
-                    />
+                    {assignedInfoMap[0]?.value?.length > 0 && (
+                      <CustomSvg
+                        svg={SHARED_SVGS.DeleteIcon}
+                        colors={{
+                          fill: '#dd360c',
+                        }}
+                        width={13}
+                        height={13}
+                        className={`head_sec_icon`}
+                        onClick={onRemoveSegment}
+                      />
+                    )}
                   </div>
                 </div>
               )}
@@ -213,7 +216,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 />
               ) : (
                 <div className="segment_list">
-                  <div className="segmentlist_data_sec">
+                  <div className="segmentlist_data_sec grow">
                     <ul>
                       {assignedInfoMap?.[1]?.value
                         ?.slice(0, 3)
@@ -264,16 +267,18 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       width={13}
                       height={13}
                     />
-                    <CustomSvg
-                      svg={SHARED_SVGS.DeleteIcon}
-                      colors={{
-                        fill: '#dd360c',
-                      }}
-                      className={`head_sec_icon`}
-                      onClick={onRemoveRoute}
-                      width={13}
-                      height={13}
-                    />
+                    {assignedInfoMap[1]?.value?.length > 0 && (
+                      <CustomSvg
+                        svg={SHARED_SVGS.DeleteIcon}
+                        colors={{
+                          fill: '#dd360c',
+                        }}
+                        className={`head_sec_icon`}
+                        onClick={onRemoveRoute}
+                        width={13}
+                        height={13}
+                      />
+                    )}
                   </div>
                 </div>
               )}

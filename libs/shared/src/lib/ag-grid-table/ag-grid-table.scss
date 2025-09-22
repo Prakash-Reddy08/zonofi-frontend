@@ -12,9 +12,24 @@
   border-radius: 6px;
   overflow: hidden;
 }
+
+
 .ag-header.ag-header-allow-overflow .ag-header-row {
   height: 100%!important;
 }
+
+.ag-theme-alpine .ag-pinned-left-header,
+.ag-theme-alpine .ag-pinned-left-cols-container,
+.ag-theme-alpine .ag-pinned-left-floating-top,
+.ag-theme-alpine .ag-pinned-left-floating-bottom {
+  box-shadow: none !important;
+  border-right: 1px solid transparent !important;
+}
+
+.ag-cell.ag-cell-last-left-pinned {
+  border-right: 1px solid transparent!important;
+}
+
 
 .ag-header-cell {
   height: 100%!important;
@@ -62,6 +77,7 @@
   font-weight: 600;
   font-size: 15px;
   color: #333;
+  z-index: 99999999;
 }
 
 .custom-group-cell .group-toggle {
@@ -75,8 +91,9 @@
 }
 
 .custom-group-cell .group-count {
-  color: #888;
-  font-size: 13px;
+  color: #595959;
+  font-size: 12px;
+  font-family: 'SEGOE-UI-VF';
 }
 
 /* Cell padding */

@@ -18,6 +18,7 @@ import { interactiveSchema } from '@zonofi/common/schema/message/interactive-tem
 import { textSchema } from '@zonofi/common/schema/message/message-schema';
 import { noIntentTemplateSchema } from '@zonofi/common/schema/message/template-schema';
 import {
+  getChannel,
   getUserAuthId,
   MsgStats,
   useAppSelector,
@@ -37,6 +38,8 @@ export const useGetConversationMessage = ({
   message,
   timetoken,
 }: ConversationMessageProps) => {
+  const channel = useAppSelector(getChannel);
+
   const [fetchMediaUrl] = useGetMessageMediaUrlMutation();
   const currentUserId = useAppSelector(getUserAuthId);
 
@@ -92,8 +95,8 @@ export const useGetConversationMessage = ({
               fileName: `/${name}`,
               type: cntType,
               contentType: cntType,
-              method: 'GET',
-              channelId,
+              method: 'get',
+              channelId: channel?.id,
               messageId: msgId,
               userId: currentUserId,
             }).unwrap();

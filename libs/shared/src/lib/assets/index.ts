@@ -811,11 +811,12 @@ import ComingSoon from './svgs/coming-soon.svg';
 import Expired from './svgs/expired.svg';
 import Active from './svgs/active.svg';
 
+import GroupByIcon from './svgs/group-by.svg';
 import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
 import AutomaticGroupIcon from './svgs/automatic-group.svg';
 import LocationPinCircle from './svgs/location-pin-circle.svg';
-
+import RemoveMinusRedIcon from './svgs/remove-minus-red.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -994,6 +995,7 @@ export const SHARED_SVGS = {
   Offer,
   DoubleTick,
   GroupIcon,
+  GroupByIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
@@ -1628,6 +1630,7 @@ export const SHARED_SVGS = {
   Active,
   AutomaticGroupIcon,
   LocationPinCircle,
+  RemoveMinusRedIcon,
 };
 
 export * from './svgs/sidebar-icons';

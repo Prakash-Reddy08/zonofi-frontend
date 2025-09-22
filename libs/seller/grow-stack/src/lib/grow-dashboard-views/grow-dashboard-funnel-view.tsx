@@ -1,10 +1,7 @@
 import React from 'react';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
-import {
-  FunnelTypeEnum,
-  useGrowDashboardView,
-} from '../hooks/use-grow-dashboard-view';
+import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
 import {
   LoadingSpinner,
   SHARED_PNGS,
@@ -22,15 +19,15 @@ import { GrowFilters } from '../grow-filters/grow-filters';
 import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-interface GrowDashboardMarketingViewProps {
+import './grow-dashboard-funnel-view.scss';
+interface GrowDashboardFunnelViewProps {
   id: string;
-  currentTab: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
 }
 
-export const GrowDashboardMarketingView: React.FC<
-  GrowDashboardMarketingViewProps
-> = ({ id, currentTab, funnelsData }) => {
+export const GrowDashboardFunnelView: React.FC<
+  GrowDashboardFunnelViewProps
+> = ({ id, funnelsData }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -51,7 +48,6 @@ export const GrowDashboardMarketingView: React.FC<
     setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
-    funnelType: FunnelTypeEnum.MARKETING,
     funnelsData,
   });
   const {
@@ -71,9 +67,9 @@ export const GrowDashboardMarketingView: React.FC<
     addGroupDrawerData,
     setAddGroupDrawerData,
     onCreateNewGroup,
+    currentFunnelData,
   } = useGrowDashboardDrawers({
     funnelId: id,
-    funnelType: FunnelTypeEnum.MARKETING,
     fetchGroups,
     funnelsData,
     addNewGroupAPIResponse,
@@ -296,7 +292,7 @@ export const GrowDashboardMarketingView: React.FC<
             setAddGroupDrawerData({ open: false, id: '' });
           }}
           funnelId={id}
-          funnelName={currentTab}
+          funnelName={currentFunnelData?.name || ''}
           onCreateGroup={onCreateNewGroup}
           onAddGroup={onAddGroup}
           addNewGroupAPIResponse={addNewGroupAPIResponse}
