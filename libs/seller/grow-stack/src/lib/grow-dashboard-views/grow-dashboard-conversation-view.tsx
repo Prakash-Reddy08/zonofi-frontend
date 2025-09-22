@@ -48,7 +48,6 @@ export const GrowDashboardConversationView: React.FC<
 
   const {
     conversationsData,
-    closedConversationsData,
     loadMoreData,
     hasMoreData,
     isLoading,
@@ -154,19 +153,25 @@ export const GrowDashboardConversationView: React.FC<
             assignedTo: {
               groupKey: item?.metadata?.assignedTo ?? '',
               groupLabel: (count: number) => `${count} Customers`,
-              value: (
-                <div style={{ gap: 8 }}>
-                  <SHARED_SVGS.UserFilledComponent />
-                  <GetString
-                    text={
-                      item?.metadata?.assignedTo?.length > 0
-                        ? item?.metadata?.assignedTo?.[0]?.teamMemberName
-                        : '-'
-                    }
-                    fontColor="#595959"
-                  />
-                </div>
-              ),
+              value:
+                item?.metadata?.assignedTo?.length > 0 &&
+                item?.metadata?.assignedTo?.[0]?.teamMemberName ? (
+                  <div
+                    style={{
+                      gap: 8,
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.alignItemsCenter,
+                    }}
+                  >
+                    <SHARED_SVGS.UserFilledComponent />
+                    <GetString
+                      text={item?.metadata?.assignedTo?.[0]?.teamMemberName}
+                      fontColor="#595959"
+                    />
+                  </div>
+                ) : (
+                  '-'
+                ),
             },
             groups: {
               groupLabel: (count: number) => `${count} Customers`,
