@@ -1,6 +1,5 @@
 .customer-card-kebab-container {
   display: inline-block;
-  font-family: Arial, sans-serif;
 }
 
 .customer-card-kebab-trigger {
@@ -17,6 +16,11 @@
 
   &.active {
     background-color: #ebf6fd;
+  }
+  opacity: 0;
+  &.open {
+    opacity: 1;
+    background: #ebf6fd;
   }
 }
 
