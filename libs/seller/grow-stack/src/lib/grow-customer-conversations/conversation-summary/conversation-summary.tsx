@@ -89,6 +89,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   const [changeStatusDropdownOpen, setChangeStatusDropdownOpen] =
     useState<boolean>(false);
   const [showAddTagsModal, setShowAddTagsModal] = useState<boolean>(false);
+  const [showTagsModal, setShowTagsModal] = useState<boolean>(false);
 
   const findStatusCategory = useCallback(
     (status: string): ConversationStatusGroup | ConversationStatusAssigned => {
@@ -113,7 +114,15 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
             ? lastMessage
             : ''}
         </div>
-        <div className="conversation-summary-top-tags">
+        <div
+          className="conversation-summary-top-tags"
+          onMouseEnter={() => {
+            setShowTagsModal(true);
+          }}
+          onMouseLeave={() => {
+            setShowTagsModal(false);
+          }}
+        >
           <div className="conversation-summary-add-tags-container">
             <div
               className="conversation-summary-add-tags-btn"
@@ -142,8 +151,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
             const tagKey = findTagType(x);
             return (
               <div
-                className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
                 key={idx}
+                className={`conversation-summary-tags conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
               >
                 {TagsIcon[tagKey]} {startCase(camelCase(x))}
                 <SHARED_SVGS.CloseIconNewComp
@@ -157,6 +166,39 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               </div>
             );
           })}
+          {showTagsModal && (
+            <div className="conversation-tags-modal">
+              {conversationTags?.map((x, idx) => {
+                const tagKey = findTagType(x);
+                return (
+                  <span className="conversation-tags-modal-each">
+                    <span
+                      key={`key-${idx}`}
+                      className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
+                    >
+                      {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                    </span>
+                  </span>
+                );
+              })}
+              <span
+                className="conversation-tags-modal-each"
+                onClick={() => {
+                  setShowTagsModal(false);
+                  setShowAddTagsModal(true);
+                }}
+              >
+                <span className="conversation-tags-modal-each-add primary-font-size-regular">
+                  <SHARED_SVGS.AddCircleUnfilled
+                    width={9}
+                    height={9}
+                    color="#ffffff"
+                  />
+                  Create New Tag
+                </span>
+              </span>
+            </div>
+          )}
         </div>
       </div>
       {((summary && summary?.length > 0) ||

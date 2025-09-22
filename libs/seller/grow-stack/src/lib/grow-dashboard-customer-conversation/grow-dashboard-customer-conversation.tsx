@@ -9,7 +9,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
-import { findTagType, StatusClassMap, timeAgo } from '../helpers';
+import {
+  findTagType,
+  StatusClassMap,
+  StatusDisplayMap,
+  timeAgo,
+} from '../helpers';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -58,7 +63,7 @@ export const GrowDashboardCustomerConversation: React.FC<
             className={`status-details ${statusClassName} primary-font-semibold seller-font-size-small`}
           >
             <div className={`marker ${statusClassName}`} />
-            {startCase(status)}
+            {StatusDisplayMap[findStatusCategory(startCase(status))]}
           </div>
           {assignedTo?.length > 0 && (
             <div className="assignee-details primary-font-semibold seller-font-size-small">
