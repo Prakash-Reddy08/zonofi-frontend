@@ -83,7 +83,6 @@ export const ERPDataSyncMasterSelector: React.FC<{
         open={Boolean(anchorEl)}
         onClose={handleCloseMenu}
         sx={{
-          width: 500,
           height: 430,
         }}
       >
@@ -105,7 +104,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
               <MenuItem
                 key={item.id}
                 onClick={handleOpenSubmenu}
-                sx={{ alignItems: 'flex-start', gap: 1 }}
+                sx={{ alignItems: 'flex-start', gap: 1, width: 500 }}
               >
                 <ListItemIcon>
                   <img src={item.icon} width={25} />
