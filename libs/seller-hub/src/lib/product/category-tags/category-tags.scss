@@ -3,5 +3,33 @@
   gap: 4px;
   align-items: center;
   flex-wrap: wrap;
-  margin-top: 4px;
+}
+
+.category-tags-expandable {
+  gap: 4px;
+  display: flex;
+  flex-direction: row !important;
+
+  .separator {
+    display: none; // Hide separator for category tags
+  }
+
+  .visible-categories {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .category-tags-popup {
+    display: flex !important;
+    flex-direction: row !important;
+    padding: 4px !important;
+    gap: 4px !important;
+
+    .category-popup-item {
+      padding: 0 !important;
+      width: 100% !important;
+    }
+  }
 }

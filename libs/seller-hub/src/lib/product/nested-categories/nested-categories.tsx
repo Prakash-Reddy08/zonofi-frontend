@@ -91,6 +91,8 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     updateSelectedCategories(selectedCategories);
   }, [selectedCategories]);
 
+  if (!categories) return null;
+
   return (
     <div className="category-container">
       <div className="category-list">

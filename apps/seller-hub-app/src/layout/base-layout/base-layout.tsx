@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, useState } from 'react';
+import React, { PropsWithChildren, useMemo, useState } from 'react';
 import {
   ScreenWrapper,
   ScreenWrapperProps,
@@ -26,9 +26,10 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const props = {
-    ...screenProps,
-    headerProps: {
+
+  const combinedHeaderProps = useMemo<HeaderProps>(
+    () => ({
+      ...headerProps,
       onLeftPress: () => setDrawerOpen(true),
       usingBaseLayout: true,
       workspaceInfo: {
@@ -36,13 +37,20 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
         name: workspace?.spaceName,
         profilePic: workspace?.profilePic,
       },
-      ...headerProps,
-    },
-    ...filterProps,
-  };
+    }),
+    [headerProps, workspace]
+  );
+
   return (
     <>
-      <ScreenWrapper {...props}>{children}</ScreenWrapper>
+      <ScreenWrapper
+        {...screenProps}
+        headerProps={combinedHeaderProps}
+        chipFilters={filterProps?.chipFilters}
+        selectCheckbox={filterProps?.selectCheckbox}
+      >
+        {children}
+      </ScreenWrapper>
       <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </>
   );

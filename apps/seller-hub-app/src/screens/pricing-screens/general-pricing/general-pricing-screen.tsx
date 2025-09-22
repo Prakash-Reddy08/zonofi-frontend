@@ -3,6 +3,7 @@ import './general-pricing-screen.scss';
 import {
   CommonButton,
   FilterButton,
+  ProductFilters,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
@@ -11,6 +12,7 @@ import {
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import {
+  CategoryTreeItem,
   dispatch,
   FilterRoute,
   ProductCardVariant,
@@ -19,7 +21,6 @@ import {
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
-import ArrowBack from '@zonofi/svg-icons/arrow_left.svg';
 import { useNavigate } from 'react-router-dom';
 
 export const GeneralPricingScreen: React.FC = () => {
@@ -52,6 +53,7 @@ export const GeneralPricingScreen: React.FC = () => {
     onSelectProduct,
     filterIndex,
     setFilterIndex,
+    segmentFilters,
   } = useProductList();
 
   const navigate = useNavigate();
@@ -98,6 +100,15 @@ export const GeneralPricingScreen: React.FC = () => {
         },
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: (
+          <ProductFilters
+            segments={segmentFilters}
+            categories={categoryTree as CategoryTreeItem}
+            updateSelectedCategories={setSelectedCategories}
+          />
+        ),
+      }}
     >
       <ProductList
         data={productsData}
@@ -112,8 +123,6 @@ export const GeneralPricingScreen: React.FC = () => {
         }
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
         isLoading={isLoading}

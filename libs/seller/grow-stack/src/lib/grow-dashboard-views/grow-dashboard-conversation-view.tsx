@@ -34,28 +34,22 @@ interface GrowDashboardConversationViewProps {
 export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
 > = ({ id, isListView }) => {
-  const {
-    getGroupAPIResponse,
-    groupMembersData,
-    groupMetadata,
-    onDragEnd,
-    loadMoreGroupMembers,
-    appliedFilters,
-    setAppliedFilters,
-  } = useGrowDashboardView({
-    funnelId: id,
-  });
+  const { getGroupAPIResponse, appliedFilters, setAppliedFilters } =
+    useGrowDashboardView({
+      funnelId: id,
+    });
 
   const {
     conversationsData,
     loadMoreData,
     hasMoreData,
     isLoading,
-    isLoadingClosed,
-    chips,
-    loadMoreDataClosed,
-    hasMoreDataClosed,
     statusMap,
+    openCalender,
+    setOpenCalender,
+    updatePreferences,
+    dateRange,
+    goToDetails,
   } = useGetConversationList({ isListView, appliedFilters });
 
   const { setAddGroupDrawerData, setWorkFlowDrawerData } =
@@ -103,7 +97,9 @@ export const GrowDashboardConversationView: React.FC<
                     isLocked: false,
                   }}
                   index={index}
-                  onClick={() => {}}
+                  onClick={() => {
+                    goToDetails(item?.customerId);
+                  }}
                 />
               ),
             },
@@ -208,6 +204,27 @@ export const GrowDashboardConversationView: React.FC<
         fromConversation={true}
         appliedFilters={appliedFilters}
         setAppliedFilters={setAppliedFilters}
+        calendar={{
+          dateSelectionRange: dateRange,
+          setDateSelectionRange: (val) => {
+            // dispatch(
+            //   updateEpochTimeWithScreen({
+            //     startDate: val?.startDate,
+            //     endDate: val?.endDate,
+            //     screen: EpochScreenType.CAMPAIGN_LIST,
+            //   })
+            // );
+            updatePreferences({
+              dateRange: {
+                startDate: val.startDate.toString(),
+                endDate: val.endDate.toString(),
+              },
+              pageNo: 1,
+            });
+          },
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div className="grow-dashboard-conversation-table-view">
         <AgGridTable

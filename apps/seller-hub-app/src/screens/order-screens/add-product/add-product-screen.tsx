@@ -5,6 +5,7 @@ import {
   ProductList,
   getTitleByVariant,
   FilterButton,
+  ProductFilters,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -12,6 +13,7 @@ import {
   getExtraDetails,
   FilterRoute,
   ProductCardVariant,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
@@ -40,6 +42,7 @@ export const AddProductScreen: React.FC = () => {
     showFilter,
     setShowSearch,
     showSearch,
+    segmentFilters,
   } = useProductByCustomerList();
 
   return (
@@ -69,6 +72,13 @@ export const AddProductScreen: React.FC = () => {
           },
         ],
       }}
+      chipFilters={
+        <ProductFilters
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+        />
+      }
     >
       <ProductList
         data={productsData}
@@ -79,8 +89,6 @@ export const AddProductScreen: React.FC = () => {
         variant={orderInfo?.variantType as ProductCardVariant}
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         onAddProductPress={onAddProductPress}
         onProductRemoveAndUpdate={(item, type) =>
           onProductRemoveAndUpdate(item, type as OrderProductActionType)

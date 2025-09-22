@@ -1,7 +1,12 @@
 import { CustomerFunnelGroupsResponse } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import './grow-filters.scss';
-import { SHARED_SVGS, globalStyles, useOuterClick } from '@zonofi/shared';
+import {
+  CalendarComponent,
+  SHARED_SVGS,
+  globalStyles,
+  useOuterClick,
+} from '@zonofi/shared';
 import {
   GetString,
   ZoAvatar,
@@ -26,6 +31,12 @@ interface GrowFiltersProps {
   setAppliedFilters?: React.Dispatch<
     React.SetStateAction<AppliedCustomerFilters>
   >;
+  calendar?: {
+    open: boolean;
+    setOpen: (state: boolean) => void;
+    dateSelectionRange: { startDate: Date; endDate: Date };
+    setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  };
 }
 
 interface OptionsDropdownWithSearchProps {
@@ -140,6 +151,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   appliedFilters,
   setAppliedFilters,
   fromConversation,
+  calendar,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
@@ -416,56 +428,66 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             height: '28px',
           }}
         /> */}
-        <div className="groups-filter-vertical-line"></div>
-        <div
-          className="grow-dashboard-filters-right-actions-dropdown"
-          ref={actionsRef}
-        >
+        {/* <div className="groups-filter-vertical-line"></div> */}
+        {!fromConversation ? (
           <div
-            className="grow-dashboard-filters-right-actions-dropdown-text primary-font-semibold seller-font-size-regular"
-            onClick={() => setIsActionsOpen((prev) => !prev)}
+            className="grow-dashboard-filters-right-actions-dropdown"
+            ref={actionsRef}
           >
-            Actions{' '}
-            <img
-              src={SHARED_SVGS.DownArrowBlue}
-              alt=""
-              width={16}
-              className={`${isActionsOpen ? 'expanded' : ''}`}
-            />
-          </div>
-          {isActionsOpen && (
-            <>
-              <div className="grow-dashboard-filters-right-actions-dropdown-content">
-                <div
-                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                  onClick={() => {
-                    onAddGroup();
-                    setIsActionsOpen(false);
-                  }}
-                >
-                  <img src={SHARED_SVGS.AddCircleIcon} alt="" />
-                  Add Group
-                </div>
-                <div
-                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                  onClick={() => {
-                    onEditWorkflow();
-                    setIsActionsOpen(false);
-                  }}
-                >
-                  <img src={SHARED_SVGS.WorkFlow} alt="" />
-                  Edit Workflow
-                </div>
-              </div>
-              <div
-                className="grow-dashboard-filters-right-actions-dropdown-backdrop"
-                onClick={() => {
-                  setIsActionsOpen(false);
-                }}
+            <div
+              className="grow-dashboard-filters-right-actions-dropdown-text primary-font-semibold seller-font-size-regular"
+              onClick={() => setIsActionsOpen((prev) => !prev)}
+            >
+              Actions{' '}
+              <img
+                src={SHARED_SVGS.DownArrowBlue}
+                alt=""
+                width={16}
+                className={`${isActionsOpen ? 'expanded' : ''}`}
               />
-            </>
-          )}
-        </div>
+            </div>
+            {isActionsOpen && (
+              <>
+                <div className="grow-dashboard-filters-right-actions-dropdown-content">
+                  <div
+                    className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                    onClick={() => {
+                      onAddGroup();
+                      setIsActionsOpen(false);
+                    }}
+                  >
+                    <img src={SHARED_SVGS.AddCircleIcon} alt="" />
+                    Add Group
+                  </div>
+                  <div
+                    className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                    onClick={() => {
+                      onEditWorkflow();
+                      setIsActionsOpen(false);
+                    }}
+                  >
+                    <img src={SHARED_SVGS.WorkFlow} alt="" />
+                    Edit Workflow
+                  </div>
+                </div>
+                <div
+                  className="grow-dashboard-filters-right-actions-dropdown-backdrop"
+                  onClick={() => {
+                    setIsActionsOpen(false);
+                  }}
+                />
+              </>
+            )}
+          </div>
+        ) : (
+          calendar && (
+            <CalendarComponent
+              iconViewColor={'#8C8C8C'}
+              calendar={calendar}
+              iconSize={18}
+            />
+          )
+        )}
       </div>
     </div>
   );

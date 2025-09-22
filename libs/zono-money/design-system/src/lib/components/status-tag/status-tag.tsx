@@ -1,6 +1,7 @@
 import React from 'react';
 import Popup from 'reactjs-popup';
 import './status-tag.scss';
+import { ProductSegmentMetric } from '@zonofi/zono-money-store';
 
 interface StatusTagProps {
   mainText: string;
