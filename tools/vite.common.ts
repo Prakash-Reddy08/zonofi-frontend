@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 interface AppConfig extends UserConfig {
+  root: string;
   appName: string;
   svgrOptions?: {
     exportType?: 'default' | 'named';
@@ -24,20 +25,20 @@ export function createViteConfig(appConfig: AppConfig) {
         },
         {} as Record<string, string>
       );
-    return {
-      root: __dirname,
+
+    const config: UserConfig = {
       ...appConfig,
       cacheDir:
         appConfig.cacheDir || `../../node_modules/.vite/${appConfig.appName}`,
       base: appConfig.base || '/',
       server: {
-        host: 'localhost',
-        port: 4200,
+        host: appConfig.server?.host || 'localhost',
+        port: appConfig.server?.port || 4200,
         ...appConfig.server,
       },
       preview: {
-        host: 'localhost',
-        port: 4300,
+        host: appConfig.preview?.host || 'localhost',
+        port: appConfig.preview?.port || 4300,
         ...appConfig.preview,
       },
       plugins: [
@@ -55,7 +56,7 @@ export function createViteConfig(appConfig: AppConfig) {
         ...(appConfig.plugins || []),
       ],
       resolve: {
-        alias: appConfig.resolve?.alias ?? [
+        alias: appConfig.resolve?.alias || [
           { find: /^react-native$/, replacement: 'react-native-web' },
         ],
       },
@@ -78,5 +79,7 @@ export function createViteConfig(appConfig: AppConfig) {
           appConfig.build?.outDir || `../../dist/apps/${appConfig.appName}`,
       },
     };
+
+    return config;
   });
 }

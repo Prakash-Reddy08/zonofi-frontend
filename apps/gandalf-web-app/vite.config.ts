@@ -2,6 +2,7 @@ import { createViteConfig } from '../../tools/vite.common';
 import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 
 export default createViteConfig({
+  root: __dirname,
   appName: 'gandalf',
   plugins: [nxCopyAssetsPlugin(['*.md'])],
   svgrOptions: {

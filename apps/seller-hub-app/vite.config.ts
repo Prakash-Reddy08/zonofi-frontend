@@ -52,9 +52,20 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   },
 };
 
-export default createViteConfig({
+const config = createViteConfig({
+  root: __dirname,
   appName: 'seller-hub',
   base: '/seller/',
+  server: {
+    host: true,
+    port: 4200,
+    fs: {
+      allow: [
+        path.resolve(__dirname, '../../libs'),
+        path.resolve(__dirname, '../../node_modules'),
+      ],
+    },
+  },
   plugins: [
     VitePWA({
       ...manifestForPlugIn,
@@ -64,15 +75,9 @@ export default createViteConfig({
     exportType: 'named',
     include: ['**/svg-kit/src/icons/**/*.svg'],
   },
-  server: {
-    fs: {
-      allow: [
-        path.resolve(__dirname, '../../libs'),
-        path.resolve(__dirname, '../../node_modules'),
-      ],
-    },
-  },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
   },
 });
+
+export default config;
