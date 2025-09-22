@@ -1,9 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Text } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
-import { Strings } from '../../locales';
 import { CampaignCustomerWithStat } from '../../types';
 import { SVGS } from '../../assets';
 
@@ -26,6 +25,11 @@ export const CampaignCustomersStatsItem: React.FC<
       rowScrollRefs.current.delete(customer.id);
     };
   }, [customer.id]);
+
+  const hasStatValue = useMemo(
+    () => customer.stats.some((stat) => stat.value),
+    [customer.stats]
+  );
 
   return (
     <View style={[globalStyles.flexRowAlCenter]}>
@@ -69,19 +73,6 @@ export const CampaignCustomersStatsItem: React.FC<
             >
               {customer.customerInfo.firmName}
             </Text>
-
-            {/* {customer.customerInfo.code && (
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  globalStyles.flexShrink1,
-                  { color: colors['lightTheme'].dimGray },
-                ]}
-                numberOfLines={1}
-              >
-                {` ${Strings.DOT_SEPERATOR_M} ${customer.customerInfo.code}`}
-              </Text>
-            )} */}
           </View>
         </View>
       </View>
@@ -98,13 +89,13 @@ export const CampaignCustomersStatsItem: React.FC<
         <View
           style={[
             globalStyles.flexRowAlCenter,
-            globalStyles.pH26,
+            hasStatValue ? globalStyles.pH30 : globalStyles.pH36,
             { gap: ACTUAL_WIDTH * 0.14 },
           ]}
         >
           {customer.stats.map((stat) =>
             stat.value ? (
-              <SVGS.TickBlack key={stat.key} width={20} height={20} />
+              <SVGS.TickBlack key={stat.key} width={18} height={18} />
             ) : (
               <Text
                 key={stat.key}
