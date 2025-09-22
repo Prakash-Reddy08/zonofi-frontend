@@ -13,6 +13,8 @@ import {
   useUpdateZoFileObjectsMutation,
   getWorkspace,
   useGetIndexingStatusMutation,
+  TrackEventType,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
@@ -129,6 +131,7 @@ export const useUploadKnowledge = ({
 
   const navigateToTestAgent = () => {
     navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
+    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
   };
 
   const startAgentTraining = () => {

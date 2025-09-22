@@ -52,6 +52,7 @@ export const useTestAgentScreen = () => {
   };
 
   const navigateToTestAgent = () => {
+    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
     navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
   };
 

@@ -2,7 +2,7 @@ import { MessageEnvelope, MessageType, textSchema } from '@zonofi/common';
 import { ExtractedMessageProperties } from '../types';
 
 export const extractMessageProperties = (
-  envelope: MessageEnvelope,
+  envelope: MessageEnvelope
 ): ExtractedMessageProperties => {
   const { message, channel: channelId, actions } = envelope || {};
   const {
@@ -27,8 +27,8 @@ export const extractMessageProperties = (
       (mType === MessageType.TYPEBOT
         ? intent
         : mType === MessageType.ISSUE
-          ? sType || mType
-          : mType) || MessageType.TEXT,
+        ? sType || mType
+        : mType) || MessageType.TEXT,
     media,
     inviteId,
     fileUrl,

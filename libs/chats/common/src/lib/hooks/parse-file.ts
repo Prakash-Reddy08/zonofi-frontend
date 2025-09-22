@@ -6,7 +6,7 @@ import {
   useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
 import axios from 'axios';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+// import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const useParseFile = (sellerWorkspaceId: string) => {
   const [parseFile, parseResponse] = useParseFileMutation();
@@ -79,41 +79,41 @@ export const useParseFile = (sellerWorkspaceId: string) => {
     try {
       let filePath: string = '';
       if (fileSource.startsWith('http')) {
-        filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
-        await ReactNativeBlobUtil.config({
-          fileCache: true,
-          path: filePath,
-        }).fetch('GET', fileSource);
+        // filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+        // await ReactNativeBlobUtil.config({
+        //   fileCache: true,
+        //   path: filePath,
+        // }).fetch('GET', fileSource);
       } else {
-        filePath = isIos() ? fileSource.replace('file://', '') : fileSource;
+        // filePath = isIos() ? fileSource.replace('file://', '') : fileSource;
       }
 
       const apiUrl = `${getConfigValue(
         'API_ENDPOINT'
       )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
-      const response = await ReactNativeBlobUtil.fetch(
-        'POST',
-        apiUrl,
-        {
-          Accept: '*/*',
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'multipart/form-data',
-        },
-        [
-          {
-            name: 'file',
-            filename: `temp.${ext}`,
-            type: contentType,
-            data: isIos()
-              ? ReactNativeBlobUtil.wrap(decodeURIComponent(filePath))
-              : ReactNativeBlobUtil.wrap(filePath),
-          },
-        ]
-      );
+      // const response = await ReactNativeBlobUtil.fetch(
+      //   'POST',
+      //   apiUrl,
+      //   {
+      //     Accept: '*/*',
+      //     Authorization: `Bearer ${accessToken}`,
+      //     'Content-Type': 'multipart/form-data',
+      //   },
+      //   [
+      //     {
+      //       name: 'file',
+      //       filename: `temp.${ext}`,
+      //       type: contentType,
+      //       data: isIos()
+      //         ? ReactNativeBlobUtil.wrap(decodeURIComponent(filePath))
+      //         : ReactNativeBlobUtil.wrap(filePath),
+      //     },
+      //   ]
+      // );
 
-      const responseJson = await response.json();
-      const parsedText = responseJson?.parsedText;
-      onSuccess(parsedText);
+      // const responseJson = await response.json();
+      // const parsedText = responseJson?.parsedText;
+      // onSuccess(parsedText);
     } catch (error) {
       onError && onError();
     }

@@ -14,7 +14,7 @@ export const createButtonPropsMap = (
   actionOrderId: string,
   message: any,
   formId?: string,
-  formAnswerId?: string,
+  formAnswerId?: string
 ): Record<TemplateButtonKeys, MessageEnvelope | ButtonPayload> => ({
   view_order: isWeb()
     ? envelope
@@ -54,7 +54,7 @@ export const createButtonPropsMap = (
       ? (msgData?.invoice as PaymentInvoiceData)?.flatMap((x) =>
           x.isReminder
             ? x.docNumber?.replace(' ', '')?.replace(' ', '').split(',') || []
-            : [x.docNumber],
+            : [x.docNumber]
         )
       : [],
   },

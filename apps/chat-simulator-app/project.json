@@ -1,0 +1,86 @@
+{
+  "name": "chat-simulator-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/chat-simulator-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/chat-simulator-app"
+      },
+      "configurations": {
+        "development": {
+          "mode": "development"
+        },
+        "production": {
+          "mode": "production",
+          "fileReplacements": [
+            {
+              "replace": "apps/chat-simulator-app/src/environments/environment.ts",
+              "with": "apps/chat-simulator-app/src/environments/environment.prod.ts"
+            }
+          ]
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "chat-simulator-app:build",
+        "port": 4201,
+        "host": "localhost"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "chat-simulator-app:build:development",
+          "hmr": true
+        },
+        "production": {
+          "buildTarget": "chat-simulator-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "chat-simulator-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "chat-simulator-app:build:development"
+        },
+        "production": {
+          "buildTarget": "chat-simulator-app:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "outputs": ["{options.reportsDirectory}"],
+      "options": {
+        "passWithNoTests": true,
+        "reportsDirectory": "../../coverage/apps/chat-simulator-app"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/chat-simulator-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js chat-simulator-app && node scripts/rename-build-files.js chat-simulator-app"
+      }
+    }
+  },
+  "tags": []
+}

@@ -12,7 +12,7 @@ import { ButtonPayload } from '../types';
 
 export const onButtonPress = (
   type: string,
-  props: MessageEnvelope | ButtonPayload,
+  props: MessageEnvelope | ButtonPayload
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
@@ -26,7 +26,7 @@ export const onButtonPress = (
         orderStatus: status,
         suggestions,
         formAnswerId,
-      }),
+      })
     );
   } else {
     const payload = props as MessageEnvelope;
@@ -35,7 +35,7 @@ export const onButtonPress = (
         action: type as MessageActionType,
         envelope: payload,
         isLoading: true,
-      }),
+      })
     );
   }
 };

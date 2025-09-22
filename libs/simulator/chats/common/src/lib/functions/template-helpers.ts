@@ -1,0 +1,124 @@
+import {
+  BannerTypeKeys,
+  GenerateLinkParams,
+  MessageAction,
+  MessageType,
+  TemplateKeys,
+} from '@zonofi/simulator-common';
+import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
+
+export const generateMediaParams = (
+  type: MessageType,
+  data: any,
+  mimeType: 'image' | 'document'
+): GenerateLinkParams => {
+  if (type === MessageType.INVOICE) {
+    return {
+      documentType: 'invoice',
+      entityId: data?.invoiceId || data?.id,
+      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+      subType: 'official',
+    };
+  }
+  // if (
+  //   type === MessageType.PAYMENT &&
+  //   data?.status === 'sendPaymentRequest' &&
+  //   data?.invoice?.upiAccount
+  // ) {
+  //   return {
+  //     documentType: 'payment',
+  //     entityId: data.invoice.upiAccount?.id || '',
+  //     mimeType: 'image/*',
+  //     subType: 'qr_code',
+  //     sequenceNo: 1,
+  //   };
+  // }
+  if (type === MessageType.DISPATCH) {
+    return {
+      documentType: 'dispatch',
+      entityId: data?.dispatchId || data?.id,
+      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+      subType: 'courier_receipt',
+    };
+  }
+  return undefined;
+};
+
+export const getMessageActionsData = (
+  actions: MessageAction,
+  type: string
+): Record<string, string> => {
+  const userActions = actions?.[type] || {};
+
+  const data = Object.entries(userActions).map(([key, value]) => {
+    const timetoken = value?.[0]?.actionTimetoken as string;
+    return [key, timetoken];
+  });
+  const sortedData = data.sort((a, b) => Number(b[1]) - Number(a[1]));
+  return Object.fromEntries(sortedData);
+};
+
+export const getCampaignStatus = (
+  type: TemplateKeys,
+  actions: Record<string, string>
+): { type: BannerTypeKeys; timetoken: string; text: string } | null => {
+  if (type === 'campaign') {
+    if ('Approved' in actions) {
+      return {
+        type: 'order_approved',
+        timetoken: actions['Approved'],
+        text: 'View Order',
+      };
+    }
+    if ('SubmittedByCustomer' in actions) {
+      return {
+        type: 'order_submitted',
+        timetoken: actions['SubmittedByCustomer'],
+        text: 'Accept Order',
+      };
+    }
+    if ('AddingItems' in actions) {
+      return {
+        type: 'order_draft',
+        timetoken: actions['AddingItems'],
+        text: 'Checkout Order',
+      };
+    }
+    if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
+      return {
+        type: 'engaged',
+        timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
+        text: 'Convert & Create Order',
+      };
+    }
+    if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
+      return {
+        type: 'impression',
+        timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
+        text: 'Engage & Create Order',
+      };
+    }
+  }
+  return null;
+};
+
+export function isOrderSubTag(item: string): item is OrderSubTag {
+  return Object.values(OrderSubTag).includes(item as OrderSubTag);
+}
+
+export function isPaymentSubTag(item: string): item is PaymentSubTag {
+  return Object.values(PaymentSubTag).includes(item as PaymentSubTag);
+}
+
+export function isSupportSubTag(item: string): item is SupportSubTag {
+  return Object.values(SupportSubTag).includes(item as SupportSubTag);
+}
+
+export const getMessageTagColor = (tag: string): string => {
+  const isOrderTag = isOrderSubTag(tag);
+  const isPaymentTag = isPaymentSubTag(tag);
+  if (tag === '' || tag === null) return 'transparent';
+  if (isOrderTag) return '#DD360C';
+  if (isPaymentTag) return '#2ABB7F';
+  return '#8C8C8C';
+};

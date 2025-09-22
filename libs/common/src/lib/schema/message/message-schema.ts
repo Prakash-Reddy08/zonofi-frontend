@@ -89,7 +89,7 @@ const msgTemplateSchema = z
 
 const messagePayloadSchema = (
   dataSchema: z.ZodTypeAny,
-  template: z.ZodTypeAny = msgTemplateSchema,
+  template: z.ZodTypeAny = msgTemplateSchema
 ) =>
   z.object({
     medium: z.string().optional(),
@@ -148,6 +148,9 @@ const messagePayloadSchema = (
         name: z.string(),
       })
       .optional(),
+    reply: z.object({
+      text: z.string(),
+    }),
     formAnswerId: z.string().optional(),
     formId: z.string().optional(),
     actionBy: userSchema.optional(),

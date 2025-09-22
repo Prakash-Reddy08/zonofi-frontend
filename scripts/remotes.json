@@ -3,13 +3,15 @@
     "commerce-web-app": 4201,
     "comms-web-app": 4202,
     "super-admin-web-app": 4203,
-    "support-web-app": 4204
+    "support-web-app": 4204,
+    "chat-simulator-app": 4205
   },
   "qa": {
     "commerce-web-app": "d1zdrwk5cl2yz4",
     "comms-web-app": "d2cw6sl2ssxnsz",
     "super-admin-web-app": "dn7mvfq2zxejd",
-    "support-web-app": "d27auggpy3wbyi"
+    "support-web-app": "d27auggpy3wbyi",
+    "chat-simulator-app": "d1ensmp7h00nd1"
   },
   "prod": {
     "commerce-web-app": "d2r9fvj81yecf",
