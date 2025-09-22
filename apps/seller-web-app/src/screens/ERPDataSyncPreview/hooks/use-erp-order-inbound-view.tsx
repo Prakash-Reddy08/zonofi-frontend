@@ -281,9 +281,12 @@ export const useErpOrderInboundView = (
         updateData: renderCheckbox(item, false),
         rowType: 'parent',
         customerName: item?.customerName || item?.customerId || '-',
-        sku: '',
-        title: '',
-        qty: '',
+        refOrderNumber: item?.refOrderNumber,
+        sku: '-',
+        title: '-',
+        qty: '-',
+        price: '-',
+        discount: '-',
         mappingStatus: (
           <MappingStatusTag status={item?.mapping_status} entity="ORDER" />
         ),
@@ -303,12 +306,31 @@ export const useErpOrderInboundView = (
             rowType: 'child',
             updateData: '',
             customerName: '',
+            refOrderNumber: '',
             sku: product?.productSku || '-',
             title: product?.productName || '-',
             qty: product?.quantity || '-',
-            reason: '',
+            price: product?.unitPrice
+              ? getFormattedAmount(Number(product?.unitPrice))
+              : '-' || '-',
+            discount: product?.discount
+              ? getFormattedAmount(Number(product?.discount))
+              : '-' || '-',
+            mappingStatus: (
+              <MappingStatusTag
+                status={product?.mapping_status}
+                entity="ORDER"
+              />
+            ),
+            reason: (
+              <div
+                style={{ maxWidth: 200 }}
+                className="seller-font-size-small primary-font-regular"
+              >
+                {product?.mdmerror?.message ?? '-'}
+              </div>
+            ),
             taskStatus: '',
-            mappingStatus: '',
           });
         });
       } catch (error) {
@@ -323,12 +345,15 @@ export const useErpOrderInboundView = (
         sNo: item?.rowType === 'parent' ? item?.sNo : '',
         updateData: item?.rowType === 'parent' ? item?.updateData : '',
         customerName: item?.customerName,
+        refOrderNumber: item?.refOrderNumber,
         sku: item?.sku,
         title: item?.title,
         qty: item?.qty,
+        price: item?.price,
+        discount: item?.discount,
         reason: item?.reason,
         taskStatus: item?.taskStatus,
-        mappingStatus: item?.rowType === 'parent' ? item?.mappingStatus : '',
+        mappingStatus: item?.mappingStatus,
       };
     });
   };
