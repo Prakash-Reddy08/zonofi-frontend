@@ -141,12 +141,11 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
                   <ActivityIndicator
                     size={'small'}
                     color={colors['lightTheme'].secondaryBlack}
-                    style={{ ...globalStyles.pV10 }}
                   />
                 ) : null
               }
               contentContainerStyle={{
-                paddingBottom: campaignCustomers.length > 10 ? 50 : 0,
+                paddingBottom: campaignCustomers.length > 10 ? 160 : 0,
               }}
               onEndReachedThreshold={0.3}
               onEndReached={handleEndReached}
