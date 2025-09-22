@@ -219,15 +219,26 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                               style={{
                                 ...globalStyles.displayFlex,
                                 ...globalStyles.flexRowAlCenter,
-                                gap: 10,
+                                gap: 6,
                               }}
                             >
                               {visibleSegments.map((item, index) =>
                                 item ? (
-                                  <SegmentTag
+                                  <div
                                     key={index}
-                                    mainText={item.segmentName}
-                                  />
+                                    style={{
+                                      marginBottom: '4px',
+                                    }}
+                                  >
+                                    <SegmentTag
+                                      key={index}
+                                      mainText={item.segmentName}
+                                      style={{
+                                        paddingTop: 3,
+                                        paddingBottom: 3,
+                                      }}
+                                    />
+                                  </div>
                                 ) : null
                               )}
 

@@ -86,9 +86,10 @@ const getProductSegmentStyle = (
   }
 };
 
-export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
-  mainText,
-}) => {
+export const SegmentTag: React.FC<{
+  mainText: ProductSegmentMetric;
+  style?: React.CSSProperties;
+}> = ({ mainText, style }) => {
   // const backGrounds = getProductSegmentColorGradient(mainText);
   // const gradientOne = backGrounds[0];
   // const gradientTwo = backGrounds[1];
@@ -100,12 +101,12 @@ export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
       // style={{
       //   backgroundImage: `linear-gradient(90deg, ${gradientOne} 5.66%, ${gradientTwo} 93.86%)`,
       // }}
-      style={{ backgroundColor: background }}
+      style={{ backgroundColor: background, ...style }}
     >
       <div
         style={{
           color,
-          fontSize: 11,
+          fontSize: 10,
           display: 'flex',
           alignItems: 'center',
           gap: 4,
