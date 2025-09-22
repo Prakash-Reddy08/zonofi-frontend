@@ -1,11 +1,17 @@
 import React from 'react';
-import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  ProductFilters,
+  ProductList,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import {
   dispatch,
   ProductCardVariant,
   FilterRoute,
   updateSelectedProducts,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
@@ -36,6 +42,7 @@ export const ProductAvailablityScreen: React.FC = () => {
     setFilterIndex,
     sharing,
     setSharing,
+    segmentFilters,
   } = useProductList();
 
   return (
@@ -79,6 +86,15 @@ export const ProductAvailablityScreen: React.FC = () => {
         },
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: (
+          <ProductFilters
+            segments={segmentFilters}
+            categories={categoryTree as CategoryTreeItem}
+            updateSelectedCategories={setSelectedCategories}
+          />
+        ),
+      }}
     >
       <ProductList
         data={productsData}
@@ -91,8 +107,6 @@ export const ProductAvailablityScreen: React.FC = () => {
         }
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
         filterIndex={filterIndex}
         setFilterIndex={setFilterIndex}

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import './product-list.scss';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { Switcher } from '../../components';

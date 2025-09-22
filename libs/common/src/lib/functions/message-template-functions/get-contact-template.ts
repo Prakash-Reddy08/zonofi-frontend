@@ -9,7 +9,9 @@ export const getContactTemplate = (
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { contacts, type } = template;
   const contactBody = contacts.reduce((acc, { name, phones }) => {
-    acc += `${name.first_name} : ${phones.join(', ')}\n\n`;
+    acc += `${name.first_name} : ${phones
+      .map(({ phone }) => phone)
+      .join(', ')}\n\n`;
     return acc;
   }, '');
 
