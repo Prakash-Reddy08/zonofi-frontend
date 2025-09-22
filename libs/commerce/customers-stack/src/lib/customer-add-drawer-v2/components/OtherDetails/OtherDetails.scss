@@ -1238,3 +1238,11 @@ input[type='number'] {
     cursor: pointer;
   }
 }
+.eachselectedDivision {
+  display: flex;
+  padding: 4px 8px;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--Radious-md, 4px);
+  background: var(--Web-Colours-Text-g-bl3, #f0f0f0);
+}
