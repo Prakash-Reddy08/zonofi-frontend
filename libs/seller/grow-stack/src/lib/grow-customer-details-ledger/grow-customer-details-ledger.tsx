@@ -37,25 +37,25 @@ export const GrowCustomerDetailsLedger: React.FC<{
     <div className="grow-customer-details-container grow-customer-details-ledger">
       <div className="grow-customer-details-ledger-details primary-font-semibold">
         <div className="grow-customer-details-ledger-details-container">
-          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color">
             Credit Limit
           </span>
           {isLoading ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span className="primary-font-regular seller-font-size-subheading">
+            <span className="primary-font-regular seller-font-size-heading-large">
               {getFormattedAmount(ledgerMap?.credit ?? 0)}
             </span>
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color">
             Opening Balance
           </span>
           {isLoadingLedger ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span className="primary-font-regular seller-font-size-subheading">
+            <span className="primary-font-regular seller-font-size-heading-large">
               {getFormattedAmount(ledgerMap?.openingBal ?? 0)}
             </span>
           )}
@@ -70,7 +70,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
             <span
-              className={`primary-font-regular seller-font-size-subheading ${
+              className={`primary-font-regular seller-font-size-heading-large ${
                 ledgerMap?.outStandingBalance &&
                 ledgerMap?.outStandingBalance > 0
                   ? 'grow-customer-details-receive'
@@ -94,7 +94,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
             {infoMap?.map((i) => {
               return (
                 <div className="grow-customer-details-info-column-container">
-                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                     {i?.label}
                   </span>
                   {isLoading ? (
@@ -122,8 +122,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
             })}
           </div>
           <div className="grow-customer-details-info-column">
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Segments
               </span>
               {isLoading ? (
@@ -183,8 +183,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       }}
                       className={`head_sec_icon`}
                       onClick={onAddSegment}
-                      width={13}
-                      height={13}
+                      width={16}
+                      height={16}
                     />
                     {assignedInfoMap[0]?.value?.length > 0 && (
                       <CustomSvg
@@ -202,8 +202,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 </div>
               )}
             </div>
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Routes
               </span>
               {isLoading ? (
@@ -283,8 +283,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 </div>
               )}
             </div>
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Team Members
               </span>
               {isLoading ? (
@@ -307,8 +307,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 />
               )}
             </div>
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 CFAs
               </span>
               {isLoading ? (

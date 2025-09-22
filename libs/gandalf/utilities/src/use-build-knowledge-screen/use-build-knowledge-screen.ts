@@ -6,6 +6,7 @@ import {
   TEST_AGENT_ROUTES,
 } from '../navigation';
 import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
+// import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
 
 export const useBuildKnowledgeScreen = () => {
   const navigate = useNavigate();
@@ -51,6 +52,7 @@ export const useBuildKnowledgeScreen = () => {
   };
 
   const navigateToTestAgent = async () => {
+    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
     console.log('updating agent flow progress');
     navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
   };

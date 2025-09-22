@@ -125,7 +125,7 @@ export const AutoCompleteInput: React.FC<{
             '& .MuiOutlinedInput-root': {
               // make the base outline deterministic
               '& .MuiOutlinedInput-notchedOutline': {
-                border: '1px solid rgba(0,0,0,0.23)',
+                border: '1px solid #dfe0e0',
                 transition: 'none', // stop animated border changes
               },
               // override hover (use the class selector)
@@ -134,12 +134,9 @@ export const AutoCompleteInput: React.FC<{
               },
               // override focus
               '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                border: '1px solid rgba(0,0,0,0.23)',
+                border: '1px solid #32A7E8',
               },
               // optional: make sure no boxShadow is applied on focus
-              '&.Mui-focused': {
-                boxShadow: 'none',
-              },
             },
           }}
         />

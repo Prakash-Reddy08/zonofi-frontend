@@ -3,7 +3,7 @@ import React from 'react';
 import './splash-screen-new.scss';
 import { GIFS, SVGS } from '../assets';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { useSplashScreen } from './use-splash-screen';
 
@@ -26,8 +26,8 @@ const slides: {
       </span>
     ),
     media: {
-      desktop: GIFS.DesktopSplashScreen1,
-      mobile: GIFS.MobileSplashScreen1,
+      desktop: '',
+      mobile: '',
     },
     description: (
       <span className="splash-screen-new-footer-text-description primary-font-regular">
@@ -50,8 +50,8 @@ const slides: {
       </span>
     ),
     media: {
-      desktop: GIFS.DesktopSplashScreen2,
-      mobile: GIFS.MobileSplashScreen2,
+      desktop: '',
+      mobile: '',
     },
     description: (
       <span className="splash-screen-new-footer-text-description primary-font-regular">
@@ -70,8 +70,8 @@ const slides: {
       </span>
     ),
     media: {
-      desktop: GIFS.DesktopSplashScreen3,
-      mobile: GIFS.MobileSplashScreen3,
+      desktop: '',
+      mobile: '',
     },
     description: (
       <span className="splash-screen-new-footer-text-description primary-font-regular">
@@ -94,8 +94,8 @@ const slides: {
       </span>
     ),
     media: {
-      desktop: GIFS.DesktopSplashScreen4,
-      mobile: GIFS.MobileSplashScreen4,
+      desktop: '',
+      mobile: '',
     },
     description: (
       <span className="splash-screen-new-footer-text-description primary-font-regular">
@@ -114,8 +114,8 @@ const slides: {
       </span>
     ),
     media: {
-      desktop: GIFS.DesktopSplashScreen5,
-      mobile: GIFS.MobileSplashScreen5,
+      desktop: '',
+      mobile: '',
     },
     description: (
       <span className="splash-screen-new-footer-text-description primary-font-regular">

@@ -36,7 +36,7 @@ export const messageTagTypes = [
   null,
   '',
 ] as const;
-export type MessageTagType = (typeof messageTagTypes)[number];
+export type MessageTagType = typeof messageTagTypes[number];
 
 export const messageSubTagTypes = [
   ...Object.values(OrderSubTag),
@@ -46,7 +46,7 @@ export const messageSubTagTypes = [
   'null',
   '',
 ] as const;
-export type MessageSubTagType = (typeof messageSubTagTypes)[number];
+export type MessageSubTagType = typeof messageSubTagTypes[number];
 
 export interface MessageTagData {
   tag: MessageTagType;

@@ -55,7 +55,7 @@ import { contactTemplateSchema } from '@zonofi/common/schema/message/contact-mes
 const determineMessageType = (
   formId: string | undefined,
   msgData: any,
-  type: string,
+  type: string
 ): string => {
   if (formId) return 'survey-form';
 
@@ -89,7 +89,7 @@ const processTemplate = (
   originalTemplate: any,
   templateName: TemplateKeys | undefined,
   type: string,
-  text: string,
+  text: string
 ): TemplateProcessResult => {
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), isProcessed: true };
@@ -122,7 +122,7 @@ const processTemplate = (
     // Handle no-intent template
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(
-        originalTemplate as NoIntentTemplate,
+        originalTemplate as NoIntentTemplate
       )?.[0];
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const templateType =
@@ -136,7 +136,7 @@ const processTemplate = (
     // Handle valid message template
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      templateName,
+      templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
@@ -170,7 +170,7 @@ const processTemplate = (
 };
 
 export const useGetTemplateFromData = (
-  envelope: MessageEnvelope,
+  envelope: MessageEnvelope
 ): {
   template: MsgTemplate;
   buttons: TemplateButtons[];
@@ -216,7 +216,7 @@ export const useGetTemplateFromData = (
     actionOrderId,
     envelope?.message,
     formId,
-    formAnswerId,
+    formAnswerId
   );
 
   // Determine seller name
@@ -247,8 +247,8 @@ export const useGetTemplateFromData = (
             loggedInUserType === 'distributor',
             buttonPropsMap[x],
             action === x && isLoading,
-            getCampaignStatus(tmpName, statusMap)?.text,
-          )[x],
+            getCampaignStatus(tmpName, statusMap)?.text
+          )[x]
       )
       .map((item: any) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
 
@@ -256,7 +256,7 @@ export const useGetTemplateFromData = (
       ({ permissions, condition }: any) =>
         condition &&
         (permissions.some((item: any) => userPermissions.includes(item)) ||
-          permissions.length === 0),
+          permissions.length === 0)
     );
   };
 
@@ -273,7 +273,7 @@ export const useGetTemplateFromData = (
     originalTemplate,
     templateName,
     type,
-    text,
+    text
   );
 
   if (templateResult.isProcessed) {
@@ -284,7 +284,7 @@ export const useGetTemplateFromData = (
         template: templateResult.template as MsgTemplate,
         buttons: templateResult.templateButtons,
         systemButtons: getButtons(
-          templateResult.currentTemplateName || templateName || '',
+          templateResult.currentTemplateName || templateName || ''
         ),
       };
     }
@@ -306,7 +306,7 @@ export const useGetTemplateFromData = (
       channelName,
       media,
       text,
-      fileUrl,
+      fileUrl
     );
 
     if (dataResult) {

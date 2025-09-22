@@ -36,34 +36,35 @@ interface ColumnConfig {
 interface AgGridTableProps {
   columnConfig: Record<string, ColumnConfig>;
   data: any[];
+  customCellStyles: React.CSSProperties;
   groupRows?: boolean;
   columnType?: string;
 }
-
-const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
-  const value = config?.enableGroup
-    ? params?.value?.value
-    : params?.value ?? '';
-  if (React.isValidElement(value)) {
-    return <>{value}</>;
-  }
-  return <span>{value ?? ''}</span>;
-};
 
 export const AgGridTable: React.FC<AgGridTableProps> = ({
   columnConfig,
   data,
   groupRows = false,
   columnType,
+  customCellStyles,
 }) => {
   const gridRef = useRef<AgGridReact>(null);
   const [extendedIds, setExtendedIds] = useState<string[]>([]);
+
+  const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
+    const value = config?.enableGroup
+      ? params?.value?.value
+      : params?.value ?? '';
+    if (React.isValidElement(value)) {
+      return <>{value}</>;
+    }
+    return <span style={customCellStyles}>{value ?? ''}</span>;
+  };
 
   const customGroupRenderer = (
     params: ICellRendererParams,
     config: ColumnConfig
   ) => {
-    console.log(params, config, 'check47');
     if (params?.data?.isParent && config?.enableGroup) {
       return (
         <div
@@ -101,7 +102,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         </div>
       );
     }
-    return <>{config?.enableGroup ? '' : params?.value ?? ''}</>;
+    return <>{config?.enableGroup ? '' : cellRenderer(params, config) ?? ''}</>;
   };
 
   const rowData = useMemo(() => {

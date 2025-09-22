@@ -345,7 +345,9 @@ export const useSignUpNow = ({
           onUpdateValue('phoneNumber', loginVal || '');
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+        localStorage.removeItem('encodedData');
         localStorage.setItem('encodedData', encodedData);
+        localStorage.setItem('authData', encodedData);
         trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
           user_id: userData?.id,
           email: userData?.email,
@@ -370,8 +372,7 @@ export const useSignUpNow = ({
         }
         console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
-        dispatch(authenticate());
-        navigate(AGENT_SETUP_ROUTE.path);
+        fetchWorkspaces();
       }
     }
   }, [verifyOtpAPIResponse, encodedAuthData]);
@@ -396,7 +397,7 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.JTBD_PAGE.path);
+        navigate(AGENT_SETUP_ROUTE.path);
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&

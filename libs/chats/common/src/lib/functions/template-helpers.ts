@@ -36,7 +36,7 @@ const extractSubtype = (url: any): string => {
   }
 
   const subtype = pathParts.find((part) =>
-    ['official', 'provisional'].includes(part.toLowerCase()),
+    ['official', 'provisional'].includes(part.toLowerCase())
   );
   return subtype || 'official';
 };
@@ -46,7 +46,7 @@ export const generateMediaParams = (
   data: any,
   mimeType: 'image' | 'document',
   media: Media,
-  messageId: string,
+  messageId: string
 ): GenerateLinkParams => {
   switch (type) {
     case MessageType.INVOICE:
@@ -75,7 +75,7 @@ export const generateMediaParams = (
 
 export const getMessageActionsData = (
   actions: MessageAction,
-  type: string,
+  type: string
 ): Record<string, string> => {
   const userActions = actions?.[type] || {};
 
@@ -89,7 +89,7 @@ export const getMessageActionsData = (
 
 export const getCampaignStatus = (
   type: TemplateKeys,
-  actions: Record<string, string>,
+  actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string; text: string } | null => {
   if (type === 'campaign') {
     if ('Approved' in actions) {
@@ -156,21 +156,21 @@ export const createTemplateParamsMap = (
   data: any,
   sellerName: string,
   channelName: string,
-  media: any[],
+  media: any[]
 ): Record<TemplateKeys, TemplateParams> => {
   const orderTemplates = getOrderTemplateParams(
     data as OrderMessage,
-    sellerName,
+    sellerName
   );
   const invoiceTemplate = getInvoiceTemplateParams(
     data as InvoiceMessage,
-    sellerName,
+    sellerName
   );
   const paymentTemplate = getPaymentTemplateParams(
     data as PaymentMessage,
     sellerName,
     channelName || '',
-    media?.[0]?.cUrl,
+    media?.[0]?.cUrl
   );
   const listTemplate = getListTemplateParams(data);
   const campaignTemplate = getCampaignParams(data);
@@ -193,7 +193,7 @@ export const handleDataBasedTemplates = (
   channelName: string,
   media: any[],
   text: string,
-  fileUrl: string | undefined,
+  fileUrl: string | undefined
 ) => {
   if (templateName === 'media') {
     return { template: getMediaTemplateFromObject(media, text, fileUrl) };
@@ -208,7 +208,7 @@ export const handleDataBasedTemplates = (
       data,
       sellerName,
       channelName,
-      media,
+      media
     );
     const params = TemplateParamsMap[templateName];
     const components = TemplateComponentsMap[templateName];

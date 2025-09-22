@@ -104,9 +104,8 @@ export const useGrowDashboardDrawers = ({
   ): CustomerGroupKebabMenuOptions[] => {
     return [
       {
-        text: 'View Group',
+        text: 'View Group Details',
         onClick: () => {
-          setSelectedParentFolderId(folders?.[0]?.id || '');
           setCreateGroupDrawerState({
             open: true,
             type: 'CUSTOMER_LIFE_CYCLE',
@@ -119,7 +118,6 @@ export const useGrowDashboardDrawers = ({
       {
         text: 'Edit Group',
         onClick: () => {
-          setSelectedParentFolderId(folders?.[0]?.id || '');
           setCreateGroupDrawerState({
             open: true,
             type: 'CUSTOMER_LIFE_CYCLE',
@@ -292,7 +290,6 @@ export const useGrowDashboardDrawers = ({
     });
   };
   const onCreateNewGroup = () => {
-    setSelectedParentFolderId(folders?.[0]?.id || '');
     setAddGroupDrawerData((prev) => ({
       open: false,
       id: prev.id,
@@ -305,11 +302,17 @@ export const useGrowDashboardDrawers = ({
     });
   };
   useEffect(() => {
-    getAllGroups({
-      sellerWorkspaceId: workspaceId,
-      customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
-    });
-  }, []);
+    if (createGroupDrawerState?.open) {
+      getAllGroups({
+        sellerWorkspaceId: workspaceId,
+        customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
+      });
+    }
+  }, [createGroupDrawerState]);
+
+  useEffect(() => {
+    setSelectedParentFolderId(folders?.[0]?.id || '');
+  }, [folders]);
   useEffect(() => {
     if (moveGroupToDifferentFunnelAPIResponse.isSuccess) {
       triggerToastMessage({
@@ -405,5 +408,6 @@ export const useGrowDashboardDrawers = ({
     setAddGroupDrawerData,
     onCreateNewGroup,
     currentFunnelData,
+    allGroupsResponse,
   };
 };
