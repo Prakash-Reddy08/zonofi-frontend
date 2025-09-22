@@ -12,8 +12,7 @@ import {
   JTBDEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
-import { useEventTracking } from '@zonofi/gandalf-utilities';
+import { useEventTracking, CustomSvg } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
 
 interface ContactDetailsScreenProps {

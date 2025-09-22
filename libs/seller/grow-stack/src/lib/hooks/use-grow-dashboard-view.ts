@@ -1,7 +1,7 @@
 import {
   getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerFunnelGroupsQuery,
+  useGetCustomerFunnelGroupsMutation,
   useUpdateCustomerFunnelGroupMutation,
   CustomerGroupType,
   CustomerFunnelGroups,
@@ -12,6 +12,7 @@ import {
   useLazyGetAllMetricsQuery,
   useGetFunnelGroupMembersMutation,
   FunnelCustomerGroupMembers,
+  FunnelGroupMemberConversationPagination,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
@@ -36,6 +37,7 @@ interface GroupStateMetadata {
     endRecord?: number;
     totalPages?: number;
     isFetchingNew?: boolean;
+    isUpdating?: boolean;
   };
 }
 export interface CreateGroupDrawerState {
@@ -52,8 +54,9 @@ export interface RemainingFunnelGroups {
 }
 export interface GroupCustomerMetadata {
   [groupId: string]: {
-    [customerId: string]: ConversationPagination & {
+    [customerId: string]: FunnelGroupMemberConversationPagination & {
       isFetchingNew?: boolean;
+      currentPageNo?: number;
     };
   };
 }
@@ -76,24 +79,22 @@ export interface AppliedCustomerFilters {
   searchKey: string;
   groupById?: string;
 }
+
+const CONVERSATION_PAGE_SIZE = 4;
+const CUSTOMER_GROUP_MEMBERS_PAGE_SIZE = 20;
 export const useGrowDashboardView = ({
   funnelId,
   funnelsData,
 }: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getGroupAPI, getGroupAPIResponse] =
-    useLazyGetCustomerFunnelGroupsQuery();
-  const [getRemainingGroupsAPI] = useLazyGetCustomerFunnelGroupsQuery();
+    useGetCustomerFunnelGroupsMutation();
   const [updateCustomerFunnelGroupAPI] = useUpdateCustomerFunnelGroupMutation();
   const [addNewGroupAPI, addNewGroupAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
   const [moveCustomerToDifferentGroup] = useMoveGroupMembersMutation();
-  const [getMoreConversations] = useLazyGetConversationsQuery();
   const [getGroupCustomerConversationsAPI] = useGetFunnelGroupMembersMutation();
-  const [items, setItems] = useState<CustomerFunnelGroups[]>([]);
-  const [remainingFunnelGroups, setRemainingFunnelGroups] = useState<
-    RemainingFunnelGroups[]
-  >([]);
+  const [funnelGroups, setFunnelGroups] = useState<CustomerFunnelGroups[]>([]);
   const [groupMembersData, setGroupMembersData] = useState<GroupMembersData>(
     {}
   );
@@ -120,12 +121,14 @@ export const useGrowDashboardView = ({
       pageNo,
       append = false,
       numberOfCustomers,
+      isUpdating = false,
     }: {
       groupId: string;
       pageSize?: number;
       pageNo?: number;
       append?: boolean;
       numberOfCustomers?: number;
+      isUpdating?: boolean;
     }) => {
       if (typeof numberOfCustomers === 'number' && numberOfCustomers === 0) {
         setGroupMembersData((prev) => ({
@@ -146,8 +149,9 @@ export const useGrowDashboardView = ({
         ...prev,
         [groupId]: {
           ...prev[groupId],
-          isLoading: append ? false : true,
+          isLoading: append || isUpdating ? false : true,
           isFetchingNew: append,
+          isUpdating,
         },
       }));
 
@@ -156,15 +160,17 @@ export const useGrowDashboardView = ({
           groupId,
           params: {
             pageNo: pageNo || 1,
-            pageSize: pageSize || 20,
+            pageSize: pageSize || CUSTOMER_GROUP_MEMBERS_PAGE_SIZE,
             sellerWorkspaceId: workspaceId,
           },
           body: {
             pageNo: pageNo || 1,
-            pageSize: pageSize || 20,
+            pageSize: pageSize || CUSTOMER_GROUP_MEMBERS_PAGE_SIZE,
             status:
               appliedFilters.status === 'all' ? [] : [appliedFilters.status],
             tag: appliedFilters.tagIds,
+            conversationPageNo: 1,
+            conversationPageSize: CONVERSATION_PAGE_SIZE,
           },
         }).unwrap();
 
@@ -184,12 +190,13 @@ export const useGrowDashboardView = ({
             ...prev[groupId],
             isLoading: false,
             pageNo: pageNo || 1,
-            pageSize: pageSize || 20,
+            pageSize: pageSize || CUSTOMER_GROUP_MEMBERS_PAGE_SIZE,
             totalCount: response?.totalCount || 0,
             startRecord: response?.startRecord || 0,
             endRecord: response?.endRecord || 0,
             totalPages: response?.totalPages || 0,
             isFetchingNew: false,
+            isUpdating: false,
           },
         }));
         const data = response?.customerGroupMembers.reduce(
@@ -197,9 +204,15 @@ export const useGrowDashboardView = ({
             [groupId]: {
               ...acc[groupId],
               [curr.customerId]: {
-                hasMore: curr?.conversations?.pagination?.hasMore,
-                nextCursor: curr?.conversations?.pagination?.nextCursor,
-                total: curr?.conversations?.pagination?.total,
+                conversationEndRecord:
+                  curr?.conversations?.pagination?.conversationEndRecord,
+                conversationStartRecord:
+                  curr?.conversations?.pagination?.conversationStartRecord,
+                conversationTotalPages:
+                  curr?.conversations?.pagination?.conversationTotalPages,
+                conversationTotalRecords:
+                  curr?.conversations?.pagination?.conversationTotalRecords,
+                currentPageNo: 1,
                 isFetchingNew: false,
               },
             },
@@ -223,6 +236,7 @@ export const useGrowDashboardView = ({
             ...prev[groupId],
             isLoading: false,
             isFetchingNew: false,
+            isUpdating: false,
           },
         }));
       }
@@ -251,11 +265,12 @@ export const useGrowDashboardView = ({
 
   // Fetch all group members when groups are loaded
   const fetchAllGroupMembers = useCallback(
-    async (groups: CustomerFunnelGroups[]) => {
+    async (groups: CustomerFunnelGroups[], isUpdating?: boolean) => {
       const fetchPromises = groups.map((group) =>
         fetchGroupMembers({
           groupId: group.id,
           numberOfCustomers: group.stats?.total_customers,
+          isUpdating,
         })
       );
       await Promise.all(fetchPromises);
@@ -265,11 +280,11 @@ export const useGrowDashboardView = ({
   const fetchMoreConversations = async ({
     customerId,
     groupId,
-    lastMessageAt,
+    nextPageNo,
   }: {
     groupId: string;
     customerId: string;
-    lastMessageAt: string;
+    nextPageNo: number;
   }) => {
     try {
       setGroupCustomerMetadata((prev) => ({
@@ -282,11 +297,27 @@ export const useGrowDashboardView = ({
           },
         },
       }));
-      const response = await getMoreConversations({
-        limit: 3,
-        sellerWorkspaceId: workspaceId,
-        lastMessageAt: lastMessageAt,
-        customerId,
+      const response = await getGroupCustomerConversationsAPI({
+        body: {
+          pageNo: groupMetadata[groupId]?.pageNo || 1,
+          pageSize:
+            groupMetadata[groupId]?.pageSize ||
+            CUSTOMER_GROUP_MEMBERS_PAGE_SIZE,
+          status:
+            appliedFilters.status === 'all' ? [] : [appliedFilters.status],
+          tag: appliedFilters.tagIds,
+          customerId,
+          conversationPageNo: nextPageNo,
+          conversationPageSize: CONVERSATION_PAGE_SIZE,
+        },
+        groupId,
+        params: {
+          pageNo: groupMetadata[groupId]?.pageNo || 1,
+          pageSize:
+            groupMetadata[groupId]?.pageSize ||
+            CUSTOMER_GROUP_MEMBERS_PAGE_SIZE,
+          sellerWorkspaceId: workspaceId,
+        },
       }).unwrap();
 
       setGroupCustomerMetadata((prev) => ({
@@ -296,9 +327,21 @@ export const useGrowDashboardView = ({
           [customerId]: {
             ...prev[groupId][customerId],
             isFetchingNew: false,
-            nextCursor: response?.pagination?.nextCursor,
-            hasMore: response?.pagination?.hasMore,
-            total: response?.pagination?.total,
+            currentPageNo:
+              (groupCustomerMetadata[groupId]?.[customerId]?.currentPageNo ||
+                0) + 1,
+            conversationStartRecord:
+              response?.customerGroupMembers?.[0]?.conversations?.pagination
+                ?.conversationStartRecord,
+            conversationEndRecord:
+              response?.customerGroupMembers?.[0]?.conversations?.pagination
+                ?.conversationEndRecord,
+            conversationTotalPages:
+              response?.customerGroupMembers?.[0]?.conversations?.pagination
+                ?.conversationTotalPages,
+            conversationTotalRecords:
+              response?.customerGroupMembers?.[0]?.conversations?.pagination
+                ?.conversationTotalRecords,
           },
         },
       }));
@@ -310,7 +353,8 @@ export const useGrowDashboardView = ({
               ...item.conversations,
               data: [
                 ...(item.conversations?.data || []),
-                ...(response?.data || []),
+                ...(response?.customerGroupMembers?.[0]?.conversations?.data ||
+                  []),
               ],
             },
           };
@@ -359,8 +403,8 @@ export const useGrowDashboardView = ({
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
-      let newItems = Array.from(items);
-      const tempItems = Array.from(items);
+      let newItems = Array.from(funnelGroups);
+      const tempItems = Array.from(funnelGroups);
       const [reorderedItem] = newItems.splice(sourceIndex, 1);
       newItems.splice(destinationIndex, 0, reorderedItem);
       newItems = newItems.map((item, i) => {
@@ -369,7 +413,7 @@ export const useGrowDashboardView = ({
           sequence: i + 1,
         };
       });
-      setItems(newItems);
+      setFunnelGroups(newItems);
 
       try {
         const data = await updateCustomerFunnelGroupAPI({
@@ -390,8 +434,8 @@ export const useGrowDashboardView = ({
           },
         }).unwrap();
         if (!data.success) {
-          setItems(tempItems);
-          setItems(tempItems);
+          setFunnelGroups(tempItems);
+          setFunnelGroups(tempItems);
           triggerToastMessage({
             message: 'Failed to rearranged groups',
             type: 'error',
@@ -404,14 +448,14 @@ export const useGrowDashboardView = ({
         });
       } catch (error) {
         console.error('Failed to update group order:', error);
-        setItems(tempItems);
+        setFunnelGroups(tempItems);
         triggerToastMessage({
           message: 'Failed to rearranged Groups',
           type: 'error',
         });
       }
     },
-    [items, funnelId]
+    [funnelGroups, funnelId]
   );
 
   // Handle item movement between groups
@@ -471,6 +515,10 @@ export const useGrowDashboardView = ({
           },
           sellerWorkspaceId: workspaceId,
         }).unwrap();
+        const groupsToUpdate = funnelGroups.filter(
+          (i) => i.id === sourceGroupId || i.id === destinationGroupId
+        );
+        await fetchAllGroupMembers(groupsToUpdate, true);
         triggerToastMessage({
           message: `Customer ${itemToMove.companyName} moved successfully`,
           type: 'success',
@@ -614,7 +662,15 @@ export const useGrowDashboardView = ({
         },
         sellerWorkspaceId: workspaceId,
       }).unwrap();
-
+      let groupsToUpdate: CustomerFunnelGroups[] = [];
+      if (toDifferentFunnel) {
+        groupsToUpdate = funnelGroups.filter((i) => i.id === sourceGroupId);
+      } else {
+        groupsToUpdate = funnelGroups.filter(
+          (i) => i.id === sourceGroupId || i.id === destinationGroupId
+        );
+      }
+      await fetchAllGroupMembers(groupsToUpdate, true);
       triggerToastMessage({
         message: `Customer ${
           customerData?.companyName ?? customerId
@@ -661,16 +717,16 @@ export const useGrowDashboardView = ({
   };
   // Load groups effect
   useEffect(() => {
-    if (!getGroupAPIResponse?.isFetching && getGroupAPIResponse?.data) {
+    if (!getGroupAPIResponse?.isLoading && getGroupAPIResponse?.data) {
       const sortedGroups = [
         ...(getGroupAPIResponse?.data?.data?.groups || []),
       ]?.sort((a, b) => a.sequence - b.sequence);
-      setItems(sortedGroups);
+      setFunnelGroups(sortedGroups);
       setGroupMetadata(() => {
         const data = sortedGroups.reduce((acc, group) => {
           acc[group.id] = {
             pageNo: 1,
-            pageSize: 20,
+            pageSize: CUSTOMER_GROUP_MEMBERS_PAGE_SIZE,
             isLoading: false,
           };
           return acc;
@@ -685,7 +741,7 @@ export const useGrowDashboardView = ({
 
   useEffect(() => {
     if (isInitial.current) return;
-    fetchAllGroupMembers(items);
+    fetchAllGroupMembers(funnelGroups);
   }, [appliedFilters]);
   useEffect(() => {
     if (!funnelId) return;
@@ -698,30 +754,6 @@ export const useGrowDashboardView = ({
     });
   }, [funnelId]);
 
-  useEffect(() => {
-    if (funnelsData) {
-      const remainingFunnels = funnelsData?.filter(
-        (funnel) => funnel.id !== funnelId && funnel.type !== 'conversation'
-      );
-      const newData: RemainingFunnelGroups[] = [];
-      remainingFunnels.forEach(async (data) => {
-        const groups = await getRemainingGroupsAPI({
-          sellerWorkspaceId: workspaceId,
-          params: {
-            sellerWorkspaceId: workspaceId,
-            funnel_id: data.id,
-          },
-        }).unwrap();
-        newData.push({
-          funnelId: data.id,
-          funnelName: data.name,
-          type: data.type,
-          groups: groups.data?.groups || [],
-        });
-      });
-      setRemainingFunnelGroups(newData);
-    }
-  }, [funnelsData, funnelId]);
   useEffect(() => {
     if (addNewGroupAPIResponse.isSuccess) {
       getGroupAPI({
@@ -752,7 +784,7 @@ export const useGrowDashboardView = ({
       }));
 
       let metrics = {};
-      getAllMetricsReponse?.data?.map((item) => {
+      getAllMetricsReponse?.data?.forEach((item) => {
         const metricDays = item?.availableTimePeriods?.map((x) => ({
           label: `Last ${x} Days`,
           value: x,
@@ -779,12 +811,11 @@ export const useGrowDashboardView = ({
 
   return {
     getGroupAPIResponse,
-    items,
+    funnelGroups,
     groupMembersData,
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
-    remainingFunnelGroups,
     fetchMoreConversations,
     groupCustomerMetadata,
     onAddGroup,

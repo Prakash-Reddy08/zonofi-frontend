@@ -1,0 +1,65 @@
+{
+  "name": "cs-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/cs-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/cs-app",
+        "baseHref": "/",
+        "tsConfig": "apps/cs-app/tsconfig.app.json",
+        "assets": ["apps/cs-app/src/assets", "apps/cs-app/src/favicon.ico"],
+        "progress": true
+      },
+      "configurations": {
+        "production": {},
+        "development": {}
+      }
+    },
+    "serve": {
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "cs-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "cs-app:build:development",
+          "hmr": true
+        },
+        "production": {
+          "buildTarget": "cs-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "cs-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "cs-app:build:development"
+        },
+        "production": {
+          "buildTarget": "cs-app:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/cs-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    }
+  },
+  "tags": []
+}

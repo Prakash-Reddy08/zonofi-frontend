@@ -18,6 +18,7 @@ import { tourSlice } from '../tour';
 import { store as signupStore } from './signupStore';
 import createDebugger from 'redux-flipper';
 import { jtbdTourSlice } from '../jtbd-3.0';
+import { signupJTBDSlice } from '../signup-jtbd';
 import { commonDataSlice } from '../common';
 
 // ✅ Redux Persist Config
@@ -35,11 +36,12 @@ const persistConfig = {
     tripSlice.name,
     tourSlice.name,
     jtbdTourSlice.name,
+    signupJTBDSlice.name,
     commonDataSlice.name,
   ],
-  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   // stateReconciler: autoMergeLevel2,
   timeout: 10000,
+  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
 };
 
 // ✅ Root reducer with logout reset

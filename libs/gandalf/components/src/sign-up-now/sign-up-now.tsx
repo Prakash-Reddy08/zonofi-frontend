@@ -53,7 +53,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   const navigate = useNavigate();
   const signupContent = [
     {
-      text: 'Grow revenue from existing customers',
+      text: 'Grow basket size from existing customers',
       icon: PNGS.SignupIcon1,
       background: 'linear-gradient(112deg, #E6F0FF -36.69%, #FCFCFC 64.54%);',
       imageWidth: '34px',
@@ -61,7 +61,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       imageMargin: 0,
     },
     {
-      text: 'Activate GenAI bot on your existing number ',
+      text: 'Get Digital Leads from Facebook/ Insta',
       icon: PNGS.SignupIcon2,
       background: 'linear-gradient(112deg, #FFF7E6 -36.69%, #FCFCFC 64.54%)',
       imageWidth: '24px',
@@ -69,7 +69,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       imageMargin: 10,
     },
     {
-      text: 'Win back inactive customers digitally',
+      text: 'Reactivate dormant customers',
       icon: PNGS.SignupIcon3,
       background: 'linear-gradient(112deg, #F4ECFF -36.69%, #FCFCFC 64.54%)',
       imageWidth: '24px',
@@ -89,7 +89,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
+            {isLoginScreen ? 'Login to ZöTok!' : 'Activate GenAI on WhatsApp'}
           </span>
           {!isLoginScreen && (
             <span className="primary-font-regular seller-font-size-medium sub-heading-with-icons">
@@ -152,6 +152,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               inputFieldProps={{
                 name: 'loginVal',
                 value: loginVal,
+                style: {
+                  letterSpacing: '1px',
+                },
                 onChange: (e: { target: { value: string } }) => {
                   let value;
                   if (!isEmail) {
@@ -343,7 +346,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               navigate('/login');
               setIsLoginScreen(true);
             }}
-            className="sign-up-container-terms seller-font-size-regular"
+            className="sign-up-container-terms seller-font-size-medium primary-font-semibold"
           >
             Already have an account?
             <a

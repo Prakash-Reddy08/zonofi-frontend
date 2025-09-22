@@ -12,7 +12,7 @@ export const TemplateButtonsMap = (
   isDistributor: boolean,
   props: MessageEnvelope | ButtonPayload,
   isLoading?: boolean,
-  buttonText?: string,
+  buttonText?: string
 ): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
   view_order: {
     text: buttonText || i18next.t('chats:VIEW_ORDER'),
@@ -63,7 +63,7 @@ export const TemplateButtonsMap = (
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistributor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['accpetPayment', 'rejectPayment'].includes(x),
+      ['accpetPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -73,7 +73,7 @@ export const TemplateButtonsMap = (
     color: '#EA0500',
     condition: !isDistributor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x),
+      ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -100,7 +100,7 @@ export const TemplateButtonsMap = (
 export const updateTemplateTypeButtonsMap = (
   map: Record<string, string[]>,
   type: string,
-  value: string[],
+  value: string[]
 ): Record<string, string[]> => {
   map[type] = value;
   return map;

@@ -977,11 +977,16 @@ export interface SendWhatsappMessageRequest {
             type: string;
             context?: {
               id?: string;
+              text?: string;
             };
-
-            text: {
-              body: string;
+            reaction?: {
+              message_id?: string;
+              emoji?: string;
             };
+            text?: {
+              body?: string;
+            };
+            intent?: string;
           }[];
         };
         field: string;

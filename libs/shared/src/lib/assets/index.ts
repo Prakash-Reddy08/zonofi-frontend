@@ -693,6 +693,7 @@ import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
 import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
 import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
 import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
+import MessageIcon from './svgs/message-icon.svg';
 
 import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
@@ -774,6 +775,9 @@ import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
 import GrowSetupLoaderLottie from './lotties/grow-setup-loader.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
+import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
+import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
+
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
 import WinSEPIcon from './svgs/winsep.svg';
@@ -990,6 +994,7 @@ export const SHARED_SVGS = {
   DragHandle: DragHandleComp,
   Bysegments,
   Standard,
+  MessageIcon,
   OnClickIcon,
   BotMoreIcon,
   CustomerCountIcon,
@@ -1596,6 +1601,8 @@ export const SHARED_SVGS = {
   AddCircleBlueOutlined,
   VerificationSuccessIcon,
   RotateAntiClockWhite,
+  InfoFillIconComponent,
+  InfoFillWhiteIconComponent,
   GenerateKeyBlue,
   FileZillIcon,
   PlayButton,

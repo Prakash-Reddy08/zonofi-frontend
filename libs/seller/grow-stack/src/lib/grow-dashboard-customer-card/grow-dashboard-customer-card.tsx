@@ -3,24 +3,19 @@ import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { ALL_ROUTES, LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
-  CustomerFunnelGroups,
+  CustomerFunnelResponse,
   FunnelCustomerGroupMembers,
 } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/customer-card-kebab-menu';
-import {
-  GroupCustomerMetadata,
-  RemainingFunnelGroups,
-} from '../hooks/use-grow-dashboard-view';
+import { GroupCustomerMetadata } from '../hooks/use-grow-dashboard-view';
 import { camelCase, startCase } from 'lodash';
 
 interface GrowDashboardCustomerCardProps {
   data: FunnelCustomerGroupMembers;
   index: number;
-  groupsData?: CustomerFunnelGroups[];
-  remainingFunnelGroups?: RemainingFunnelGroups[];
   groupCustomerMetadata?: GroupCustomerMetadata;
   groupId?: string;
   isAutomatedGroup?: boolean;
@@ -38,12 +33,14 @@ interface GrowDashboardCustomerCardProps {
   fetchMoreConversations?: ({
     customerId,
     groupId,
-    lastMessageAt,
+    nextPageNo,
   }: {
     groupId: string;
     customerId: string;
-    lastMessageAt: string;
+    nextPageNo: number;
   }) => Promise<void>;
+  currentFunnelId: string;
+  funnelsData?: CustomerFunnelResponse['data']['funnels'];
 }
 
 export const GrowDashboardCustomerCard: React.FC<
@@ -51,13 +48,13 @@ export const GrowDashboardCustomerCard: React.FC<
 > = ({
   data,
   index,
-  groupsData,
-  remainingFunnelGroups,
   groupCustomerMetadata,
   groupId,
   isAutomatedGroup = false,
   onMoveCustomerToDifferentGroup,
   fetchMoreConversations,
+  currentFunnelId,
+  funnelsData,
 }) => {
   const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
@@ -120,8 +117,6 @@ export const GrowDashboardCustomerCard: React.FC<
                 {!isAutomatedGroup && (
                   <CustomerCardKebabMenu
                     currentGroupId={groupId}
-                    groupsData={groupsData || []}
-                    remainingFunnelGroups={remainingFunnelGroups || []}
                     onMoveCustomerToDifferentGroup={(
                       destinationGroupId,
                       toDifferentFunnel
@@ -133,6 +128,8 @@ export const GrowDashboardCustomerCard: React.FC<
                         toDifferentFunnel,
                       });
                     }}
+                    currentFunnelId={currentFunnelId}
+                    funnelsData={funnelsData}
                   />
                 )}
               </div>
@@ -154,7 +151,8 @@ export const GrowDashboardCustomerCard: React.FC<
                     groupCustomerMetadata?.[groupId || '']?.[data.customerId];
                   const showDivider =
                     !isLast ||
-                    (metadata?.hasMore && metadata?.nextCursor?.lastMessageAt);
+                    metadata?.currentPageNo !==
+                      metadata?.conversationTotalPages;
                   return (
                     <>
                       <GrowDashboardCustomerConversation
@@ -181,9 +179,9 @@ export const GrowDashboardCustomerCard: React.FC<
                 }
               )}
               {groupCustomerMetadata?.[groupId || ''][data.customerId]
-                ?.hasMore &&
-              groupCustomerMetadata?.[groupId || ''][data.customerId]
-                ?.nextCursor?.lastMessageAt &&
+                ?.conversationTotalPages !==
+                groupCustomerMetadata?.[groupId || ''][data.customerId]
+                  ?.currentPageNo &&
               !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
                 <div
@@ -193,9 +191,9 @@ export const GrowDashboardCustomerCard: React.FC<
                     fetchMoreConversations?.({
                       customerId: data.customerId,
                       groupId: groupId || '',
-                      lastMessageAt:
-                        groupCustomerMetadata?.[groupId || ''][data.customerId]
-                          ?.nextCursor?.lastMessageAt,
+                      nextPageNo:
+                        (groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.currentPageNo || 0) + 1,
                     });
                   }}
                 >

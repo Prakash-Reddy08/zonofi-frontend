@@ -3,7 +3,7 @@ import {
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerFunnelGroupsQuery,
+  useGetCustomerFunnelGroupsMutation,
   useLazyGetCustomerFunnelsQuery,
   useMoveGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
@@ -32,7 +32,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   const [fetchFunnelsAPI, fetchFunnelsAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
   const [fetchFunnelGroupsAPI, fetchFunnelGroupsAPIResponse] =
-    useLazyGetCustomerFunnelGroupsQuery();
+    useGetCustomerFunnelGroupsMutation();
   const [
     moveCustomerToDifferentGroupAPI,
     moveCustomerToDifferentGroupAPIResponse,

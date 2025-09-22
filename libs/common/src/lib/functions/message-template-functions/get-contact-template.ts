@@ -5,7 +5,7 @@ import {
 } from '../../schema/message/inferface';
 
 export const getContactTemplate = (
-  template: ContactsTemplate,
+  template: ContactsTemplate
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { contacts, type } = template;
   const contactBody = contacts.reduce((acc, { name, phones }) => {

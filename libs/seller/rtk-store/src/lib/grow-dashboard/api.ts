@@ -28,7 +28,7 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerFunnelGroups: builder.query<
+    getCustomerFunnelGroups: builder.mutation<
       CustomerFunnelGroupsResponse,
       CustomerFunnelGroupsRequest
     >({
@@ -104,7 +104,7 @@ export const growDashboardApi = Api.injectEndpoints({
 
 export const {
   useLazyGetCustomerFunnelsQuery,
-  useLazyGetCustomerFunnelGroupsQuery,
+  useGetCustomerFunnelGroupsMutation,
   useUpdateCustomerFunnelGroupMutation,
   useLazyGetAvailableGroupsQuery,
   // useLazyGetFunnelGroupCustomerConversationsQuery,

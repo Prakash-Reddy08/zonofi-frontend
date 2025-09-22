@@ -1,4 +1,7 @@
-import { ConversationListResponse } from '../conversations';
+import {
+  ConversationListResponse,
+  ConversationMetadata,
+} from '../conversations';
 
 export interface CustomerFunnelResponse {
   success: boolean;
@@ -257,9 +260,39 @@ export interface GetFunnelGroupMembersRequest {
     pageSize: number;
     tag: string[];
     status: string[];
+    customerId?: string;
+    conversationPageNo?: number;
+    conversationPageSize?: number;
   };
 }
 
+export interface FunnelGroupMembersConversations {
+  success: boolean;
+  data: FunnelGroupMembersConversationData[];
+  message: string;
+  pagination: FunnelGroupMemberConversationPagination;
+}
+
+export interface FunnelGroupMemberConversationPagination {
+  conversationStartRecord: number;
+  conversationEndRecord: number;
+  conversationTotalPages: number;
+  conversationTotalRecords: number;
+}
+export interface FunnelGroupMembersConversationData {
+  customerPhone?: string;
+  customerName?: string;
+  metadata: ConversationMetadata;
+  lastMessageAt: string;
+  status: string;
+  isAssigned: boolean;
+  createdAt: string;
+  lastMessage: string | null;
+  conversationId: string;
+  workspaceId: string;
+  customerId: string;
+  summary?: string;
+}
 export interface FunnelCustomerGroupMembers {
   id: string;
   customerId: string;
@@ -282,7 +315,7 @@ export interface FunnelCustomerGroupMembers {
   isArchive: number;
   divisionIds: Array<string>;
   cfaIds: Array<string>;
-  conversations: ConversationListResponse;
+  conversations: FunnelGroupMembersConversations;
 }
 export interface GetFunnelGroupMembersResponse {
   customerGroupMembers: FunnelCustomerGroupMembers[];

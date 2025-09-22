@@ -71,6 +71,7 @@ export const SalesLeaderBoardCheckInReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    reportClockInColumnConfig,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,
@@ -221,7 +222,7 @@ export const SalesLeaderBoardCheckInReportScreen: React.FC<
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={reportColumnConfig}
+              columnConfig={reportClockInColumnConfig}
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
               startRecord={pagination?.startRecord}

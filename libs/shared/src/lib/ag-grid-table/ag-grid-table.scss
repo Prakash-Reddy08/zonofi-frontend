@@ -102,16 +102,18 @@
   line-height: 1.4;
   height: auto; 
   white-space: nowrap;
-  overflow: hidden;
+  overflow: visible;
+  white-space: normal;
+  z-index: 999;
   // text-overflow: ellipsis;
   font-size: 14px;
 }
 
-.ag-theme-alpine .ag-cell:hover {
-  overflow: visible;
-  white-space: normal;
-  z-index: 999;
-}
+// .ag-theme-alpine .ag-cell:hover {
+//   overflow: visible;
+//   white-space: normal;
+//   z-index: 999;
+// }
 
 // .ag-theme-alpine .ag-cell::after {
 //   content: attr(title);

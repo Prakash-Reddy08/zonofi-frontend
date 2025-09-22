@@ -1,0 +1,53 @@
+.confirmation-modal {
+  display: flex;
+  flex-direction: column;
+  padding: 42px 32px;
+  gap: 24px;
+  align-items: center;
+
+  &-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    text-align: center;
+
+    &-heading {
+      font-size: 20px;
+      line-height: 28px;
+      color: #262626;
+      text-align: center;
+    }
+
+    &-description {
+      font-size: 16px;
+      line-height: 22px;
+      color: #454545;
+    }
+  }
+
+  &-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+
+    .exit-btn {
+      border: 1px solid #32a7e8;
+      outline: none;
+      background-color: transparent;
+      color: #32a7e8;
+      width: fit-content;
+      box-sizing: border-box;
+      border-radius: 4px;
+    }
+
+    .continue-btn {
+      border: 0px;
+      color: #ffffff;
+      width: fit-content;
+      box-sizing: border-box;
+      border-radius: 4px;
+      background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
+    }
+  }
+}

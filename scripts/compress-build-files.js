@@ -23,6 +23,20 @@ switch (appName) {
   case 'gandalf':
     patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
 
+  case 'chat-simulator-app':
+    compressCommand = [
+      `gzip "./dist/apps/chat-simulator-app/*.js"`,
+      `gzip "./dist/apps/chat-simulator-app/assets/*.js"`,
+    ].join(' && ');
+    break;
+
+  case 'seller-hub-app':
+    compressCommand = [
+      `gzip "./dist/apps/seller-hub-app/assets/*.js"`,
+      `gzip "./dist/apps/seller-hub-app/registerSW.js"`,
+      `gzip "./dist/apps/seller-hub-app/sw.js"`,
+      `gzip "./dist/apps/seller-hub-app/workbox-*.js"`,
+    ].join(' && ');
     break;
 
   case 'seller-hub-app':
