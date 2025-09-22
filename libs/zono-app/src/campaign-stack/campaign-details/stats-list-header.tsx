@@ -26,7 +26,7 @@ export const StatsListHeader = forwardRef<ScrollView, StatsListHeaderProps>(
             globalStyles.ttHovesMedium14,
             {
               color: colors['lightTheme'].black,
-              width: ACTUAL_WIDTH * 0.5,
+              width: ACTUAL_WIDTH * 0.4,
             },
           ]}
         >

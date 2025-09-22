@@ -37,7 +37,7 @@ export const CampaignCustomersStatsItem: React.FC<
         style={[
           globalStyles.flexRowAlCenter,
           globalStyles.gap8,
-          { width: ACTUAL_WIDTH * 0.5 },
+          { width: ACTUAL_WIDTH * 0.4 },
         ]}
       >
         <Avatar
@@ -49,7 +49,7 @@ export const CampaignCustomersStatsItem: React.FC<
         />
 
         {/* Text container */}
-        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.4 }]}>
+        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.35 }]}>
           <Text
             style={[
               globalStyles.ttHovesRegular14,
