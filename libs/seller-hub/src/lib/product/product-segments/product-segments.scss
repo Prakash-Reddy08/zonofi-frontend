@@ -1,0 +1,30 @@
+@use 'sass:map';
+
+$segments-bg: (
+  non-moving: #d9d9d9,
+  new-launch: #a3e2c8,
+  slow-moving: #91beff,
+  fast-moving: #f0a997,
+  top-grossing: #ceabff,
+);
+
+$segments-text: (
+  non-moving: #132c45,
+  new-launch: #135439,
+  slow-moving: #002e73,
+  fast-moving: #631805,
+  top-grossing: #3f1b73,
+);
+
+@mixin generate-segment-classes($bg-map, $text-map) {
+  @each $key, $bg-color in $bg-map {
+    .segment-#{$key} {
+      background-color: $bg-color;
+      color: map.get($text-map, $key);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+  }
+}
+
+@include generate-segment-classes($segments-bg, $segments-text);

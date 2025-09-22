@@ -1,6 +1,7 @@
 import React from 'react';
 import Popup from 'reactjs-popup';
 import './status-tag.scss';
+import { ProductSegmentMetric } from '@zonofi/zono-money-store';
 
 interface StatusTagProps {
   mainText: string;
@@ -39,16 +40,8 @@ export const StatusTag: React.FC<StatusTagProps> = ({
   );
 };
 
-enum ProductSegmentMetric {
-  NON_MOVING = 'Non Moving',
-  NEW_LAUNCH = 'New Launch',
-  SLOW_MOVING = 'Slow Moving',
-  FAST_MOVING = 'Fast Moving',
-  TOP_GROSSING = 'Top Grossing',
-}
-
 const getProductSegmentColorGradient = (
-  metric: ProductSegmentMetric
+  metric: ProductSegmentMetric,
 ): [string, string] => {
   switch (metric) {
     case ProductSegmentMetric.FAST_MOVING:

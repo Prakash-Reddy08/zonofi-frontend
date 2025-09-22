@@ -12,7 +12,7 @@ import {
   clearExtraDetails,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
-import { ProductCard, ProductCardProps } from './product-card';
+import { ProductCard, ProductCardProps } from '../product-card/product-card';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
@@ -66,7 +66,7 @@ export const ProductList: React.FC<ProductListProps> = ({
 
   const showImage = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
+    [catalogueConfig],
   );
 
   return (
@@ -123,8 +123,8 @@ export const ProductList: React.FC<ProductListProps> = ({
                 onPress={() => {
                   dispatch(
                     updateSelectedProducts(
-                      data?.filter((i) => selectedProducts?.has(i?.id)) || []
-                    )
+                      data?.filter((i) => selectedProducts?.has(i?.id)) || [],
+                    ),
                   );
                   dispatch(clearExtraDetails());
                   navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);
