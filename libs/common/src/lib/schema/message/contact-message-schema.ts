@@ -16,6 +16,6 @@ const contactSchema = z.object({
 });
 
 export const contactTemplateSchema = z.object({
-  type: z.literal('contact'),
+  type: z.literal('contacts'),
   contacts: z.array(contactSchema),
 });
