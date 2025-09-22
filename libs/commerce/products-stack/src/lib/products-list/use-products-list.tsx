@@ -1645,19 +1645,39 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
-          <Tooltip
-            title={(product?.facets || [])
-              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
-              .join(' • ')}
-          >
-            <span className="primary-font-regular product-title-with-image-facets">
-              {(product?.facets || [])?.map((item, i, arr) => {
-                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
-                  i < arr.length - 1 ? ' • ' : ''
-                }`;
-              })}
-            </span>
-          </Tooltip>,
+          // <Tooltip
+          //   title={(product?.facets || [])
+          //     ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+          //     .join(' • ')}
+          // >
+          //   <span className="primary-font-regular product-title-with-image-facets">
+          //     {(product?.facets || [])?.map((item, i, arr) => {
+          //       return `${item?.name}: ${item?.values?.[0]?.facetValue}${i < arr.length - 1 ? ' • ' : ''
+          //         }`;
+          //     })}
+          //   </span>
+          // </Tooltip>,
+          (product?.facets?.filter((item) => item?.values?.[0]?.facetValue)
+            .length ?? 0) > 0 ? (
+            <Tooltip
+              title={(product?.facets || [])
+                .filter((item) => item?.values?.[0]?.facetValue)
+                .map(
+                  (item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                )
+                .join(' • ')}
+            >
+              <span className="primary-font-regular product-title-with-image-facets">
+                {(product?.facets || [])
+                  .filter((item) => item?.values?.[0]?.facetValue)
+                  .map((item, i, arr) => {
+                    return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                      i < arr.length - 1 ? ' • ' : ''
+                    }`;
+                  })}
+              </span>
+            </Tooltip>
+          ) : null,
           !_.isEmpty(allOffers) ? (
             <div
               style={{
