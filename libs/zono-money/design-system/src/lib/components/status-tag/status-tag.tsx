@@ -52,7 +52,7 @@ const getProductSegmentColorGradient = (
 ): [string, string] => {
   switch (metric) {
     case ProductSegmentMetric.FAST_MOVING:
-      return ['#AA4B4B', '#793232'];
+      return ['#F0A997', '#F0A997'];
     case ProductSegmentMetric.NEW_LAUNCH:
       return ['#527A5F', '#47855C'];
     case ProductSegmentMetric.NON_MOVING:
@@ -62,7 +62,7 @@ const getProductSegmentColorGradient = (
     case ProductSegmentMetric.TOP_GROSSING:
       return ['#7A5F52', '#855C47'];
     default:
-      return ['#default1', '#default2'];
+      return ['#F0A997', '#F0A997'];
   }
 };
 
@@ -74,21 +74,19 @@ export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
   const gradientTwo = backGrounds[1];
   return (
     <div
-      className="product-segment-tag"
+      className="status-tag-product-segment-tag"
       style={{
         backgroundImage: `linear-gradient(90deg, ${gradientOne} 5.66%, ${gradientTwo} 93.86%)`,
       }}
     >
-      <div
+      <span
         style={{
-          color: '#fff',
-          fontSize: 10,
-          width: 'max-content',
+          color: '#631805',
         }}
-        className="font-primary"
+        className="font-primary "
       >
-        {mainText}
-      </div>
+        ⚡ {mainText}
+      </span>
     </div>
   );
 };
