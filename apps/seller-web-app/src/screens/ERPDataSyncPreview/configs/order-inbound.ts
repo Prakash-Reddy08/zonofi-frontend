@@ -12,6 +12,9 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
   customerName: {
     name: 'Customer Name',
   },
+  refOrderNumber: {
+    name: 'Ref Order Number',
+  },
   sku: {
     name: 'SKU',
   },
@@ -20,6 +23,12 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
   },
   qty: {
     name: 'Quantity',
+  },
+  price: {
+    name: 'Price',
+  },
+  discount: {
+    name: 'Discount',
   },
   mappingStatus: {
     name: 'Status',
