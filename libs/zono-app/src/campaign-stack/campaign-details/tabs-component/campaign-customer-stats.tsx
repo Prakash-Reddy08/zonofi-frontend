@@ -10,6 +10,7 @@ import { SVGS } from '../../../assets';
 import { CampaignCustomerLoader } from '../campiagn-customer-loader';
 import { StatsListHeader } from '../stats-list-header';
 import { useCampaignCustomersStats } from '../../campiagn-hooks';
+
 interface CampaignCustomerStatsProps {
   campaignId: string;
 }

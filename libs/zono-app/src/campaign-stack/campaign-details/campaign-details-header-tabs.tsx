@@ -39,7 +39,7 @@ export const CampaignDetailsHeaderTabs: React.FC<
     () => ({
       [CampaignTabEnums.ANALYTICS]: ['search', 'filter', 'download'],
       [CampaignTabEnums.STATS]: ['search'],
-      [CampaignTabEnums.AUDIENCE]: ['search'],
+      [CampaignTabEnums.AUDIENCE]: ['filter'],
       [CampaignTabEnums.PRODUCTS]: ['search'],
     }),
     []

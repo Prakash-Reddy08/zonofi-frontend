@@ -1137,15 +1137,7 @@ export interface CampaignAudienceResponse {
   statusCode: number;
   message: string;
   data: {
-    data: {
-      id: number;
-      createdAt: string;
-      dynamicSegmentId?: string;
-      customerGroupId?: string;
-      customerGroupType?: 'SEGMENT' | 'ROUTE';
-      customerId?: string;
-      name: string;
-    }[];
+    data: CampaignAudienceData[];
     total: number;
     pageNo: string;
     pageSize: string;
@@ -1162,6 +1154,16 @@ export interface CampaignAudienceRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
+}
+
+export interface CampaignAudienceData {
+  id: number;
+  createdAt: string;
+  dynamicSegmentId?: string;
+  customerGroupId?: string;
+  customerGroupType?: 'SEGMENT' | 'ROUTE';
+  customerId?: string;
+  name: string;
 }
 
 export interface CampaignAttemptCustomer {

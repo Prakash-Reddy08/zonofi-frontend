@@ -19,6 +19,7 @@ import {
   CampaignCustomersStats,
   SmartFilterRef,
   SmartFilter,
+  CampaignAudienceView,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
@@ -104,7 +105,7 @@ export const CampaignDetailsScreen: React.FC<
       key: CampaignTabEnums.AUDIENCE,
       label: 'Audience',
       icon: <SVGS.CampaignCustomers />,
-      component: <Text>Audience Component</Text>,
+      component: <CampaignAudienceView campaignId={campaignId} />,
     },
     {
       key: CampaignTabEnums.PRODUCTS,
