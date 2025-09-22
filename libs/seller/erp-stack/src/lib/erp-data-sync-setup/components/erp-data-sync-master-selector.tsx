@@ -104,7 +104,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
               <MenuItem
                 key={item.id}
                 onClick={handleOpenSubmenu}
-                sx={{ alignItems: 'flex-start', gap: 1, width: 500 }}
+                sx={{ alignItems: 'flex-start', gap: 1, width: 450 }}
               >
                 <ListItemIcon>
                   <img src={item.icon} width={25} />
@@ -138,7 +138,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
                   onSelectAnyMaster(item.id);
                   handleCloseMenu();
                 }}
-                sx={{ alignItems: 'flex-start', gap: 1 }}
+                sx={{ alignItems: 'flex-start', gap: 1, width: 450 }}
               >
                 <ListItemIcon>
                   <img src={item.icon} width={25} />
