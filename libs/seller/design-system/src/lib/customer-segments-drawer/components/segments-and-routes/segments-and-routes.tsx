@@ -38,6 +38,12 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
   preSelectedRoutesIds,
 }) => {
   const footerText = useMemo(() => {
+    console.log(
+      'preSelectedSegmentIds',
+      preSelectedSegmentIds,
+      ' preSelectedRoutesIds',
+      preSelectedRoutesIds
+    );
     let text = '';
     if (selectedCustomerSegments > 0 && selectedRoutes > 0) {
       text = `${
@@ -49,7 +55,7 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
       text = `${
         selectedCustomerSegments - (preSelectedSegmentIds?.length || 0)
       } Customer Segments Selected`;
-    } else if (selectedRoutes) {
+    } else if (selectedRoutes > 0) {
       text = `${
         selectedRoutes - (preSelectedRoutesIds?.length || 0)
       } Routes Selected`;

@@ -60,6 +60,7 @@ export const CreateConversationTagsModal: React.FC<
           <ZoButton
             onClick={() => {
               onCreate(inputTag);
+              setInputTag('');
             }}
             variant="primary"
             className="create-conversation-tags-modal-footer-create seller-font-size-medium primary-font-semibold"
