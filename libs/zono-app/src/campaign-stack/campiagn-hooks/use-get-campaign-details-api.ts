@@ -6,8 +6,10 @@ import {
   useLazyGetCampaignDetailsQuery,
   dispatch,
   updateCampaignDetailsData,
+  updateCampaignAudienceType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { isUndefined } from 'lodash';
 
 export const useGetCampaignDetailsApi = (campaignId: string) => {
   const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
@@ -52,6 +54,17 @@ export const useGetCampaignDetailsApi = (campaignId: string) => {
           : '-'
       );
       setIsCTWEnabled(data.isCTWAEnabled);
+
+      const audienceType =
+        data?.audienceType === 'static'
+          ? 'Customers'
+          : !isUndefined(data?.dynamicSegments[0]?.dynamicSegmentId)
+            ? 'Dynamic Segments'
+            : data?.customerGroups[0]?.customerGroupType === 'SEGMENT'
+              ? 'Segments'
+              : 'Routes';
+
+      dispatch(updateCampaignAudienceType(audienceType as string));
     }
   }, [campaignByIdResponse]);
 

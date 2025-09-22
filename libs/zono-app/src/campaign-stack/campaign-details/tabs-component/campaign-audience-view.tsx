@@ -1,11 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import {
   CampaignAudienceData,
+  clearSelectedItemIds,
+  dispatch,
+  ErrorVariants,
+  getCampaignAudienceType,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  showToast,
+  updateSelectedItemIds,
   useAppSelector,
+  useDeleteCampaignAudienceMutation,
   useLazyGetCampaignAudienceQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
@@ -16,6 +23,7 @@ import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { ActivityIndicator } from 'react-native-paper';
 import { CampaignAudienceItem } from '../campiagn-audience-item';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface CampaignAudienceViewProps {
   campaignId: string;
@@ -29,24 +37,35 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const searchKey = useAppSelector(getSearchKey);
+  const audienceType = useAppSelector(getCampaignAudienceType);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const [fetchCampaignAudience, campaignAudienceResponse] =
     useLazyGetCampaignAudienceQuery();
+  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
+    useDeleteCampaignAudienceMutation();
 
   const [campaignAudience, setCampaignAudience] = useState<
     CampaignAudienceData[]
   >([]);
+  const [isSelectedAll, setIsSelectedAll] = useState(false);
+  const [deleteAudienceId, setDeleteAudienceId] = useState<string>('');
 
   useEffect(() => {
     resetPageNo();
     setCampaignAudience([]);
   }, [searchKey]);
 
-  useEffect(() => {
-    if (!campaignId) return;
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearSelectedItemIds());
+      };
+    }, [])
+  );
 
+  const fetchCampaignAudienceApi = () => {
     fetchCampaignAudience({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -55,6 +74,12 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
       pageSize: 20,
       sellerWorkspaceId: sellerWorkspaceId,
     });
+  };
+
+  useEffect(() => {
+    if (!campaignId) return;
+
+    fetchCampaignAudienceApi();
   }, [pageNo, searchKey, campaignId]);
 
   useEffect(() => {
@@ -92,6 +117,52 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
     }
   };
 
+  const onAudiencePress = (item: CampaignAudienceData) => {
+    dispatch(updateSelectedItemIds(item.customerId as string));
+  };
+
+  const onSelectAllPress = useCallback(() => {
+    setIsSelectedAll((prev) => !prev);
+
+    campaignAudience.forEach((item) => {
+      dispatch(updateSelectedItemIds(item.id));
+    });
+  }, [campaignAudience]);
+
+  const onDeletePress = (item: CampaignAudienceData) => {
+    setDeleteAudienceId(item.customerId as string);
+    const customerIds = [item.customerId];
+
+    deleteCampaignAudience({
+      campaignId,
+      workspaceId: workspaceId,
+      body: {
+        audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
+        ...(audienceType === 'Customers' ? { customerIds } : {}),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (
+      deleteCampaignAudienceResponse.isSuccess &&
+      deleteCampaignAudienceResponse.data
+    ) {
+      setDeleteAudienceId('');
+      dispatch(
+        showToast({
+          message: `${audienceType} Removed Successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      fetchCampaignAudienceApi();
+    } else if (deleteCampaignAudienceResponse.isError) {
+      setDeleteAudienceId('');
+    }
+  }, [deleteCampaignAudienceResponse]);
+
   return (
     <View>
       <View
@@ -126,26 +197,74 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
         ]}
       >
         <View>
-          <TouchableEvent style={[globalStyles.flexRowAlCenter]}>
-            <SVGS.SquareUnselected />
-
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.mL16,
-                { color: colors['lightTheme'].black },
-              ]}
+          <View
+            style={[
+              isSelectedAll && globalStyles.flexRowAlCenter,
+              globalStyles.mB6,
+            ]}
+          >
+            <TouchableEvent
+              style={[globalStyles.flexRowAlCenter]}
+              onPress={onSelectAllPress}
             >
-              {Strings.SELECT_ALL}
-            </Text>
-          </TouchableEvent>
+              {isSelectedAll ? (
+                <SVGS.SelectedMinusBox />
+              ) : (
+                <SVGS.SquareUnselected />
+              )}
 
+              {!isSelectedAll && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    globalStyles.mL16,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {Strings.SELECT_ALL}
+                </Text>
+              )}
+            </TouchableEvent>
+            {isSelectedAll && (
+              <View
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.mL16,
+                  globalStyles.gap4,
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >{`${campaignAudience.length} ${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
+                <TouchableEvent
+                  onPress={() => {
+                    setIsSelectedAll(false);
+                    dispatch(clearSelectedItemIds());
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      { color: colors['lightTheme'].red70Opacity },
+                    ]}
+                  >
+                    {Strings.CLEAR_ALL}
+                  </Text>
+                </TouchableEvent>
+              </View>
+            )}
+          </View>
           <FlatList
             data={campaignAudience}
             renderItem={({ item }) => (
               <CampaignAudienceItem
                 audience={item}
-                onAudiencePress={() => {}}
+                onAudiencePress={onAudiencePress}
+                onDeletePress={onDeletePress}
+                deleteLoading={deleteAudienceId === item?.customerId}
               />
             )}
             keyExtractor={(item) => item.id.toString()}

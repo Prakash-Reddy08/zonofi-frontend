@@ -303,8 +303,10 @@ import FacebookIcon from './facebook.svg';
 import Notepad from './notepad.svg';
 import UserSmall from './user-small.svg';
 import AttachClip from './attach-clip.svg';
+import SelectedMinusBox from './selected_minus_box.svg';
 
 export const SVGS = {
+  SelectedMinusBox,
   Notepad,
   UserSmall,
   AttachClip,

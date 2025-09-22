@@ -21,6 +21,7 @@ export interface campaignState {
   screenRoute: string;
   campaignData: CampaignDataProps;
   campaignDetailsData: CampaignDetails | undefined;
+  campaignAudienceType: string;
 }
 
 export const campaignInitialState: CampaignDataProps = {
@@ -100,6 +101,7 @@ export const initialcampaignState: campaignState = {
   screenRoute: '',
   campaignData: campaignInitialState,
   campaignDetailsData: undefined,
+  campaignAudienceType: '',
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -194,6 +196,9 @@ export const campaignSlice = createSlice({
     ) {
       state.campaignDetailsData = action.payload;
     },
+    updateCampaignAudienceType(state, action: PayloadAction<string>) {
+      state.campaignAudienceType = action.payload;
+    },
   },
 });
 
@@ -211,6 +216,7 @@ export const {
   updateCampaignData,
   onChangeCampaignData,
   updateCampaignDetailsData,
+  updateCampaignAudienceType,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -274,4 +280,9 @@ export const getCampaignData = createSelector(
 export const getCampaignDetailsData = createSelector(
   getcampaignState,
   (state) => state.campaignDetailsData
+);
+
+export const getCampaignAudienceType = createSelector(
+  getcampaignState,
+  (state) => state.campaignAudienceType
 );

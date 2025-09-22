@@ -637,6 +637,7 @@
   "SEND": "Send",
   "INVOICE": "Invoice",
   "SELECTED": "selected",
+  "SELECTED_U": "Selected",
   "SEND_PRICE": "Send Price",
   "PRODUCT_SELECTED": "Product selected",
   "PRODUCTS_SELECTED": "Products selected",

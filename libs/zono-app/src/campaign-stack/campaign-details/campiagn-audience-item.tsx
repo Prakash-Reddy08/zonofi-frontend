@@ -1,0 +1,87 @@
+import React from 'react';
+import { View } from 'react-native';
+import {
+  CampaignAudienceData,
+  getSelectedItemsIds,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { SVGS } from '../../assets';
+import { colors, globalStyles } from '../../styles';
+import { Avatar, TouchableEvent, Text } from '../../common';
+import moment from 'moment';
+import { ActivityIndicator } from 'react-native-paper';
+
+interface CampaignAudienceItemProps {
+  audience: CampaignAudienceData;
+  onAudiencePress?: (item: CampaignAudienceData) => void;
+  onDeletePress?: (item: CampaignAudienceData) => void;
+  deleteLoading?: boolean;
+}
+
+export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
+  audience,
+  onAudiencePress,
+  onDeletePress,
+  deleteLoading,
+}) => {
+  const selectedAudienceItems = useAppSelector(getSelectedItemsIds);
+  const isSelected = selectedAudienceItems.includes(
+    audience?.customerId as string
+  );
+
+  return (
+    <View style={[globalStyles.mT18]}>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <TouchableEvent
+          style={[globalStyles.flexRowAlCenter]}
+          onPress={() => onAudiencePress?.(audience)}
+        >
+          {isSelected ? <SVGS.SquareSelected /> : <SVGS.SquareUnselected />}
+
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Avatar
+              size={32}
+              title={audience?.name}
+              labelStyles={{ fontSize: 12 }}
+            />
+            <View>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].phantomBlack },
+                ]}
+              >
+                {audience?.name}
+              </Text>
+              {audience?.createdAt && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular10,
+                    { color: colors['lightTheme'].dimGray },
+                  ]}
+                >
+                  {moment(audience?.createdAt).format('DD/MM/YY')}
+                </Text>
+              )}
+            </View>
+          </View>
+        </TouchableEvent>
+
+        {deleteLoading ? (
+          <ActivityIndicator
+            size={18}
+            color={colors['lightTheme'].red70Opacity}
+            style={[globalStyles.mR6]}
+          />
+        ) : (
+          <TouchableEvent
+            onPress={() => onDeletePress?.(audience)}
+            disabled={deleteLoading}
+          >
+            <SVGS.DeleteM />
+          </TouchableEvent>
+        )}
+      </View>
+    </View>
+  );
+};
