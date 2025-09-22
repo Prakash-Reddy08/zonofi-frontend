@@ -55,11 +55,13 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
             <div className="product-title font-primary-semibold">
               {productDetails?.title}
             </div>
-            <div style={{ display: 'flex' }}>
+            <div className="product-details-categories-container">
               <div className="product-details-categories">
                 {productDetails?.segments
                   ?.filter(
-                    (x) => x?.segmentName === ProductSegmentMetric.FAST_MOVING
+                    (x) =>
+                      x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
+                      x?.segmentName === ProductSegmentMetric.TOP_GROSSING
                   )
                   ?.map((item, index) =>
                     item ? (
