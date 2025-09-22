@@ -105,48 +105,51 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
 
   console.log('funnelGroups: ', funnelGroups);
 
+  //TODO : add the highlight for selected funnel group
+
   return (
     <>
       <div className="grow-customer-details-ledger-lifecycle">
         {Object?.keys(funnelGroups)?.map((key, idx) => {
-          return (
+          const funnelGroup = funnelGroups?.[key]?.filter(
+            (g) => g?.group_type !== 'automatic'
+          );
+          return funnelGroup && funnelGroup?.length > 0 ? (
             <div
               className="grow-customer-details-ledger-lifecycle-container"
               key={idx}
             >
-              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular primary-font-semibold">
+              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular font-14-regular-tertiary">
                 {key}
               </span>
               <div className="grow-customer-details-ledger-lifecycle-groups seller-font-size-regular primary-font-regular">
-                {funnelGroups?.[key]
-                  ?.filter((g) => g?.group_type !== 'automatic')
-                  ?.map((group) => {
-                    let isActive = false;
-                    if (
-                      customerData?.customerLifeCycleGroups?.find(
-                        (i) => i?.id === group?.id
-                      )
-                    ) {
-                      isActive = true;
-                    }
-                    return (
-                      <div
-                        className={`grow-customer-details-ledger-lifecycle-group ${
-                          isActive
-                            ? 'grow-customer-details-ledger-lifecycle-group-active'
-                            : ''
-                        }`}
-                        key={group?.id}
-                        onClick={() => onSelectGroup(group, key)}
-                      >
-                        <div>{group?.icon}</div>
-                        <span>{group?.name}</span>
-                      </div>
-                    );
-                  })}
+                {funnelGroup?.map((group) => {
+                  let isActive = false;
+                  if (
+                    customerData?.customerLifeCycleGroups?.find(
+                      (i) => i?.id === group?.id
+                    )
+                  ) {
+                    isActive = true;
+                  }
+                  return (
+                    <div
+                      className={`grow-customer-details-ledger-lifecycle-group ${
+                        isActive
+                          ? 'grow-customer-details-ledger-lifecycle-group-active'
+                          : ''
+                      }`}
+                      key={group?.id}
+                      onClick={() => onSelectGroup(group, key)}
+                    >
+                      <div>{group?.icon}</div>
+                      <span>{group?.name}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          );
+          ) : null;
         })}
       </div>
       <MoveLifecycleModal
