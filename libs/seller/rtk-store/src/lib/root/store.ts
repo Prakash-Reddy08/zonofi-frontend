@@ -39,9 +39,9 @@ const persistConfig = {
     signupJTBDSlice.name,
     commonDataSlice.name,
   ],
-  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   // stateReconciler: autoMergeLevel2,
   timeout: 10000,
+  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
 };
 
 // ✅ Root reducer with logout reset
