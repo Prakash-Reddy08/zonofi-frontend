@@ -381,7 +381,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        <ZoInputText
+        {/* <ZoInputText
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           placeholder="Search by customer name"
           name="search"
@@ -403,7 +403,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           inputStyles={{
             height: '28px',
           }}
-        />
+        /> */}
         <div className="groups-filter-vertical-line"></div>
         <div
           className="grow-dashboard-filters-right-actions-dropdown"
