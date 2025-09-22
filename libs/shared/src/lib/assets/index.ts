@@ -693,6 +693,7 @@ import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
 import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
 import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
 import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
+import MessageIcon from './svgs/message-icon.svg';
 
 import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
@@ -990,6 +991,7 @@ export const SHARED_SVGS = {
   DragHandle: DragHandleComp,
   Bysegments,
   Standard,
+  MessageIcon,
   OnClickIcon,
   BotMoreIcon,
   CustomerCountIcon,

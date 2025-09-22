@@ -1,7 +1,12 @@
 import React, { useCallback } from 'react';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
 import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
-import { LoadingSpinner, AgGridTable } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  AgGridTable,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import { GrowFilters } from '../grow-filters/grow-filters';
 import { useGetConversationList } from '../grow-customer-conversations/hooks/get-conversation-list';
@@ -105,7 +110,21 @@ export const GrowDashboardConversationView: React.FC<
               ),
             },
             date: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm A'),
-            conversation: item?.lastMessage,
+            conversation: (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  gap: 8,
+                }}
+              >
+                <img src={SHARED_SVGS.MessageIcon} />
+                <GetString
+                  text={item?.lastMessage ?? '-'}
+                  fontColor={'#454545'}
+                />
+              </div>
+            ),
             status: {
               groupKey: item?.status,
               groupLabel: (count: number) => `${count} Customers`,
@@ -136,10 +155,19 @@ export const GrowDashboardConversationView: React.FC<
             assignedTo: {
               groupKey: item?.metadata?.assignedTo ?? '',
               groupLabel: (count: number) => `${count} Customers`,
-              value:
-                item?.metadata?.assignedTo?.length > 0
-                  ? item?.metadata?.assignedTo?.[0]?.teamMemberName
-                  : '-',
+              value: (
+                <div style={{ gap: 8 }}>
+                  <SHARED_SVGS.UserFilledComponent />
+                  <GetString
+                    text={
+                      item?.metadata?.assignedTo?.length > 0
+                        ? item?.metadata?.assignedTo?.[0]?.teamMemberName
+                        : '-'
+                    }
+                    fontColor="#595959"
+                  />
+                </div>
+              ),
             },
             groups: {
               groupLabel: (count: number) => `${count} Customers`,
@@ -187,6 +215,10 @@ export const GrowDashboardConversationView: React.FC<
               ? undefined
               : appliedFilters?.groupById
           }
+          customCellStyles={{
+            fontSize: 14,
+            color: '#595959',
+          }}
         />
         {isLoading ? (
           <ZoSpinner size="small" />
