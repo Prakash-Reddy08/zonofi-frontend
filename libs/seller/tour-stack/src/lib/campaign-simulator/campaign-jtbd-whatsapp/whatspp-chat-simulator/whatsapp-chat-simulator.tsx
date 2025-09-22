@@ -13,7 +13,6 @@ interface WhatsappChatSimulatorProps {
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   publishReaction: (contextId: string, text: string) => void;
-  onMenuClick: (val: MenuItem[], msgId: string) => void;
   firmName: string;
 }
 

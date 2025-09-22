@@ -24,12 +24,10 @@ import {
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { groupMessagesByDay } from '../functions';
-import { useGetPresignedUrl, usePrevious } from '../hooks';
+import { useGetPresignedUrl } from '../hooks';
 import { isEmpty } from 'lodash';
 import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
-import { getPresignedUrl } from '../functions/get-presigned-url';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;

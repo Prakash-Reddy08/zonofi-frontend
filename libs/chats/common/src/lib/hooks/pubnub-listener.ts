@@ -31,7 +31,7 @@ import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData } from '../functions';
+import { formatChannelMetaData, isOwnMessage } from '../functions';
 import { ChannelMetaData } from '../types';
 import { useGetPresignedUrl } from './get-presigned-url';
 
