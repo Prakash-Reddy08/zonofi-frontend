@@ -953,6 +953,27 @@ input[type='number'] {
   flex: 1;
   overflow-y: auto;
 
+  &_cfalength {
+    font-size: 14px;
+    color: #8c8c8c;
+    line-height: 20px;
+  }
+  &_right_sec {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    &:hover {
+      cursor: pointer;
+    }
+    &_text {
+      color: #32a7e8;
+      font-size: 14px;
+      line-height: 20px;
+      text-align: center;
+    }
+  }
+
   section {
     margin: 16px;
     background: #fff;
@@ -1078,11 +1099,6 @@ input[type='number'] {
       font-family: 'Segoe-UI-VF', sans-serif;
       font-size: 12px;
     }
-
-    .clear_division {
-      color: #dd360c;
-      font-weight: 600;
-    }
   }
 }
 
@@ -1135,16 +1151,26 @@ input[type='number'] {
     border: 1px solid, #d9d9d9;
     background: #fff;
     justify-content: space-between;
-    &-text {
-      color: #000;
-      font-variant-numeric: lining-nums proportional-nums;
-
-      /* Body/Regular/Body 1 */
-
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 20px; /* 142.857% */
+    &-div-text {
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+      align-items: center;
+      &-each {
+        display: flex;
+        padding: 4px 8px;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        border-radius: 4px;
+        background-color: #f0f0f0;
+        &-title {
+          color: #262626;
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: 0px;
+        }
+      }
     }
   }
 }
@@ -1190,5 +1216,25 @@ input[type='number'] {
     gap: 4px;
     border-radius: var(--Radious-md, 4px);
     background: var(--Web-Colours-Text-grey3, #f0f0f0);
+  }
+}
+
+.cfa-division-selectall {
+  color: #32a7e8;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  &:hover {
+    cursor: pointer;
+  }
+}
+.clear_division {
+  color: #dd360c;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  &:hover {
+    cursor: pointer;
   }
 }
