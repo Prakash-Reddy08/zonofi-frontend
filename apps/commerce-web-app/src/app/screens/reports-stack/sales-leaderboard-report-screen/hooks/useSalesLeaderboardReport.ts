@@ -25,8 +25,11 @@ export const useSalesLeaderboardReport = () => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('salesTeamClockInReportConfig')
+    getConfigByTableKey('salesLeaderboardReport')
   );
+  // const reportClockInColumnConfig = useAppSelector(
+  //   getConfigByTableKey('salesTeamClockInReportConfig')
+  // );
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [inviteId, setInviteId] = useState('');
@@ -349,6 +352,7 @@ export const useSalesLeaderboardReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    // reportClockInColumnConfig,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,

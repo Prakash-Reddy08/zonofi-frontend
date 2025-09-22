@@ -129,6 +129,7 @@ import { bulkOrderListUploadConfig } from './configs/bulk-order-list-upload-conf
 import { CustomFieldsDrawerTableConfig } from './configs/custom-fields-drawer-table-config';
 import { DynamicSegmentsReportConfig } from './configs/reports/dynamic-segments-report-config';
 import { CustomerSegmentsReportConfig } from './configs/reports/customer-segments-report-config';
+import { salesLeaderboardClockInReportConfig } from './configs/reports/sales-report-clock-in-config';
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -274,7 +275,7 @@ export const initialTableConfigState: TableConfig = {
     customerSegmentsReportConfig: CustomerSegmentsReportConfig,
     agentAudienceConfig: agentAudienceConfig,
     agentKnowledgeConfig: agentKnowledgeConfig,
-    salesTeamClockInReportConfig: salesTeamCheckInReportConfig,
+    salesTeamClockInReportConfig: salesLeaderboardClockInReportConfig,
   },
 };
 
