@@ -277,6 +277,35 @@ export const ReportList: React.FC<ReportListProps> = ({
       ) : (
         '-'
       ),
+
+      noOfClockIns: item?.isFooter ? (
+        ''
+      ) : item?.clockInTime ? (
+        <>
+          {moment(item?.clockInTime).format('Do MMM YYYY')}
+          <br />
+          <span style={{ fontSize: '14px' }}>
+            {moment(item?.clockInTime).format('hh:mm A')}
+          </span>
+        </>
+      ) : (
+        '-'
+      ),
+
+      noOfClockOuts: item?.isFooter ? (
+        ''
+      ) : item?.clockInTime ? (
+        <>
+          {moment(item?.clockInTime).format('Do MMM YYYY')}
+          <br />
+          <span style={{ fontSize: '14px' }}>
+            {moment(item?.clockInTime).format('hh:mm A')}
+          </span>
+        </>
+      ) : (
+        '-'
+      ),
+
       orderQty: item?.totalqty,
       orders:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (

@@ -14,6 +14,7 @@ import { findTagType } from '../helpers';
 import { TagsIcon } from '../grow-customer-conversations';
 import { toast } from 'react-toastify';
 import { Radio } from '@mui/material';
+import _ from 'lodash';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
@@ -303,7 +304,18 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             >
               <img src={SHARED_SVGS.GroupByIcon} alt="" />
               Group By
-              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+              {!_.isEmpty(appliedFilters?.groupById) &&
+              appliedFilters?.groupById !== 'default' ? (
+                <div className="gow-dashboard-filters-label primary-font-semibold">
+                  {
+                    groupByTypes?.find(
+                      (x) => x?.id === appliedFilters?.groupById
+                    )?.label
+                  }
+                </div>
+              ) : (
+                <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+              )}
             </div>
             {isGroupByFiltersOpen && (
               <div

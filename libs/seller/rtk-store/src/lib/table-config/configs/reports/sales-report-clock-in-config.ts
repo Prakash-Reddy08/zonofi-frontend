@@ -1,6 +1,6 @@
 import { ColumnConfig, SalesTeamClockInReportColumnKey } from '../../model';
 
-export const salesLeaderboardReportConfig: Record<
+export const salesLeaderboardClockInReportConfig: Record<
   SalesTeamClockInReportColumnKey,
   ColumnConfig
 > = {
@@ -9,6 +9,18 @@ export const salesLeaderboardReportConfig: Record<
   },
   salespersonName: {
     name: 'Salesperson Name',
+  },
+  clockIns: {
+    name: 'Clock In',
+  },
+  clockOuts: {
+    name: 'Clock Out',
+  },
+  noOfClockIns: {
+    name: 'Number of Clock In',
+  },
+  noOfClockOuts: {
+    name: 'Number of Clock Out',
   },
   customers: {
     name: 'Customers',

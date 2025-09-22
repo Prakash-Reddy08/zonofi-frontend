@@ -72,22 +72,21 @@ export {
 };
 
 export default Icon;
-
-// For CommonJS compatibility
-module.exports = Icon;
-module.exports.MaterialIcons = MaterialIcons;
-module.exports.MaterialCommunityIcons = MaterialCommunityIcons;
-module.exports.FontAwesome = FontAwesome;
-module.exports.FontAwesome5 = FontAwesome5;
-module.exports.Ionicons = Ionicons;
-module.exports.Feather = Feather;
-module.exports.AntDesign = AntDesign;
-module.exports.Entypo = Entypo;
-module.exports.EvilIcons = EvilIcons;
-module.exports.Foundation = Foundation;
-module.exports.Octicons = Octicons;
-module.exports.SimpleLineIcons = SimpleLineIcons;
-module.exports.Zocial = Zocial;
-module.exports.createIconSet = createIconSet;
-module.exports.createIconSetFromFontello = createIconSetFromFontello;
-module.exports.createIconSetFromIcoMoon = createIconSetFromIcoMoon;
+export {
+  MaterialIcons,
+  MaterialCommunityIcons,
+  FontAwesome,
+  FontAwesome5,
+  Ionicons,
+  Feather,
+  AntDesign,
+  Entypo,
+  EvilIcons,
+  Foundation,
+  Octicons,
+  SimpleLineIcons,
+  Zocial,
+  createIconSet,
+  createIconSetFromFontello,
+  createIconSetFromIcoMoon,
+};
