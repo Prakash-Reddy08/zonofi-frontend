@@ -92,7 +92,6 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
             }
-            setShippingAddressSameAsPhysical={setShippingAddressSameAsPhysical}
           />
         </div>
         <div className="grow-customer-details-body-right">
