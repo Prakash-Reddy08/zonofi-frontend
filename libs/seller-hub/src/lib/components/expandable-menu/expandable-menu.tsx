@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback, useEffect, ReactNode } from 'react';
 import { View, Text } from '../../common';
-import './expandable-menu.scss';
 
 export interface ExpandableMenuItem {
   id: string;
@@ -17,7 +16,7 @@ interface ExpandableMenuProps {
   // Custom trigger component (defaults to "+X" format)
   triggerComponent?: (
     count: number,
-    onToggle: (e: React.MouseEvent) => void,
+    onToggle: (e: React.MouseEvent) => void
   ) => ReactNode;
 
   // Custom render function for popup items
@@ -58,23 +57,46 @@ export const ExpandableMenu: React.FC<ExpandableMenuProps> = ({
     setIsExpanded((prev) => !prev);
   }, []);
 
+  // Click anywhere outside popup to close it (mobile-compatible)
   useEffect(() => {
     if (!isExpanded) return;
 
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleOutsideInteraction = (event: Event) => {
       const target = event.target as Node;
       const isOutsidePopup =
         popupRef.current && !popupRef.current.contains(target);
       const isOutsideTrigger =
         triggerRef.current && !triggerRef.current.contains(target);
 
+      // Close popup if interaction is outside both popup and trigger
       if (isOutsidePopup && isOutsideTrigger) {
         setIsExpanded(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    // For mobile: handle both touch and click events
+    // touchstart fires before click on mobile and provides better UX
+    document.addEventListener('touchstart', handleOutsideInteraction, {
+      passive: true,
+    });
+    document.addEventListener('mousedown', handleOutsideInteraction);
+
+    // Optional: Close on scroll for mobile (prevents awkward floating popups)
+    const handleScroll = () => {
+      setIsExpanded(false);
+    };
+
+    // Add scroll listener for mobile
+    document.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Cleanup all event listeners
+    return () => {
+      document.removeEventListener('touchstart', handleOutsideInteraction);
+      document.removeEventListener('mousedown', handleOutsideInteraction);
+      document.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [isExpanded]);
 
   // Reset expansion state when uniqueKey changes
@@ -89,15 +111,15 @@ export const ExpandableMenu: React.FC<ExpandableMenuProps> = ({
   // Default trigger component
   const defaultTriggerComponent = (
     count: number,
-    onToggle: (e: React.MouseEvent) => void,
+    onToggle: (e: React.MouseEvent) => void
   ) => (
-    <Text
+    <View
       ref={triggerRef}
-      className={`extra-btn font-semibold ${triggerClassName}`}
+      className={`trigger-wrapper ${triggerClassName}`}
       onPress={onToggle}
     >
-      +{count}
-    </Text>
+      <Text className="extra-btn font-semibold">+{count}</Text>
+    </View>
   );
 
   // Default popup item renderer
@@ -118,7 +140,9 @@ export const ExpandableMenu: React.FC<ExpandableMenuProps> = ({
         <>
           <Text className="separator font-semibold">•</Text>
           <View className="menu-wrapper">
-            {renderTrigger(additionalItems.length, handleToggle)}
+            <View ref={triggerRef}>
+              {renderTrigger(additionalItems.length, handleToggle)}
+            </View>
             {isExpanded && (
               <View
                 className={`popup ${popupClassName}`}
