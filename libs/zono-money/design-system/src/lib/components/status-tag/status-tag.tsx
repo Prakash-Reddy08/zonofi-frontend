@@ -40,6 +40,14 @@ export const StatusTag: React.FC<StatusTagProps> = ({
   );
 };
 
+enum ProductSegmentMetric {
+  NON_MOVING = 'Non Moving',
+  NEW_LAUNCH = 'New Launch',
+  SLOW_MOVING = 'Slow Moving',
+  FAST_MOVING = 'Fast Moving',
+  TOP_GROSSING = 'Top Grossing',
+}
+
 const getProductSegmentStyle = (
   metric: ProductSegmentMetric
 ): { background: string; color: string; emoji: string } => {
