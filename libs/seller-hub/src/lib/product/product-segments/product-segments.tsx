@@ -38,6 +38,7 @@ export const ProductSegments: React.FC<ProductSegmentsProps> = ({
       tagName={SegmentsDisplayMap[firstSegment.segmentName]}
       needTagIcon={false}
       containerClass={getSegmentClassName(firstSegment.segmentName)}
+      textClass={'segment-tag-text font-regular'}
     />
   );
 
@@ -50,10 +51,11 @@ export const ProductSegments: React.FC<ProductSegmentsProps> = ({
             tagName={SegmentsDisplayMap[firstSegment.segmentName]}
             needTagIcon={false}
             containerClass={getSegmentClassName(firstSegment.segmentName)}
+            textClass={'segment-tag-text font-regular'}
           />
         ),
       };
-    },
+    }
   );
 
   return (

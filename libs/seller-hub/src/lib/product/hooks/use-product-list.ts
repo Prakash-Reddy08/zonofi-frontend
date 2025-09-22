@@ -20,7 +20,12 @@ import {
 import { debounce, isEmpty, isNil } from 'lodash';
 import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
-import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import {
+  ChipDataItem,
+  ChipFilterSection,
+  PriceUpdatedProduct,
+  ProductPriceUpdateMap,
+} from '../../types';
 import { shallowEqual } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
@@ -61,6 +66,7 @@ export const useProductList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [selectedSegment, setSelectedSegment] = useState('');
 
   const debouncedFunction = useMemo(
     () =>
@@ -142,7 +148,9 @@ export const useProductList = () => {
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           statusFilter: 'ACTIVE',
-          // schemeType,
+          ...(selectedSegment.length > 0
+            ? { segmentIds: [selectedSegment] }
+            : {}),
         },
       });
 
@@ -150,7 +158,12 @@ export const useProductList = () => {
         initialLoadRef.current = false;
       }
     },
-    [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
+    [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters?.sortOptions,
+      selectedSegment,
+    ]
   );
 
   useEffect(() => {
@@ -174,7 +187,12 @@ export const useProductList = () => {
     apiResponseData: memoizedProducts,
     isLoading: productsResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue, selectedCategories, appliedFilters],
+    dependencies: [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters,
+      selectedSegment,
+    ],
     isError: productsResponse.isError,
   });
 
@@ -279,6 +297,27 @@ export const useProductList = () => {
     dispatch(updateSelectedProducts([]));
   }, []);
 
+  const segmentFilters: ChipFilterSection[] = useMemo(() => {
+    const filters: ChipDataItem[] = (
+      productsResponse.data?.segmentsSummary || []
+    )?.map(({ segmentId, segmentName }) => ({
+      id: segmentId,
+      selected: selectedSegment === segmentId,
+      value: segmentName,
+    }));
+    return [
+      {
+        items: [
+          { id: '', selected: selectedSegment === '', value: 'All' },
+          ...filters,
+        ],
+        onItemPress: ({ id }) => setSelectedSegment(id),
+      },
+    ];
+  }, [productsResponse.data?.segmentsSummary, selectedSegment]);
+
+  console.log({ selectedSegment });
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -312,5 +351,6 @@ export const useProductList = () => {
     setFilterIndex,
     sharing,
     setSharing,
+    segmentFilters,
   };
 };

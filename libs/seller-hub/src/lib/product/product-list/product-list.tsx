@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import {
-  CategoryTreeItem,
   FilterRoute,
   dispatch,
   ProductCardVariant,
@@ -21,7 +20,6 @@ import {
   SpinnerLoader,
 } from '../../components';
 import { SVGS } from '../../assets';
-import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-list.scss';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 import { useNavigate } from 'react-router-dom';
@@ -33,8 +31,6 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   pageNo: number;
   isPageLoading: boolean;
-  categoryTree?: CategoryTreeItem;
-  updateSelectedCategories: (val: CategoryTreeItem[]) => void;
   total: number;
   searchKey: string;
   isLoading: boolean;
@@ -50,8 +46,6 @@ export const ProductList: React.FC<ProductListProps> = ({
   lastItemRef,
   pageNo,
   isPageLoading,
-  categoryTree,
-  updateSelectedCategories,
   total,
   searchKey,
   variant,
@@ -66,18 +60,12 @@ export const ProductList: React.FC<ProductListProps> = ({
 
   const showImage = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig],
+    [catalogueConfig]
   );
 
   return (
     <>
       <View className="product-list">
-        {categoryTree && (
-          <NestedCategories
-            categories={categoryTree}
-            updateSelectedCategories={updateSelectedCategories}
-          />
-        )}
         {isLoading ? (
           <ListSkeleton />
         ) : (
@@ -123,8 +111,8 @@ export const ProductList: React.FC<ProductListProps> = ({
                 onPress={() => {
                   dispatch(
                     updateSelectedProducts(
-                      data?.filter((i) => selectedProducts?.has(i?.id)) || [],
-                    ),
+                      data?.filter((i) => selectedProducts?.has(i?.id)) || []
+                    )
                   );
                   dispatch(clearExtraDetails());
                   navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);

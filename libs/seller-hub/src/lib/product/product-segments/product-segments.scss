@@ -23,8 +23,15 @@ $segments-text: (
       color: map.get($text-map, $key);
       padding: 2px 4px;
       border-radius: 4px;
+      white-space: nowrap;
     }
   }
 }
 
-@include generate-segment-classes($segments-bg, $segments-text);
+.expandable-menu {
+  @include generate-segment-classes($segments-bg, $segments-text);
+
+  .segment-tag-text {
+    font-size: 10px;
+  }
+}
