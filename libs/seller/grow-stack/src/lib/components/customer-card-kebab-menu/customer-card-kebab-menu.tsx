@@ -159,6 +159,7 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   const [getGroupsAPI] = useGetCustomerFunnelGroupsMutation();
   const [groupsData, setGroupsData] = useState<CustomerFunnelGroups[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const position = [
     'bottom left',
     'bottom right',
@@ -233,13 +234,13 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   };
 
   return (
-    <div className="customer-card-kebab-container">
+    <div className={`customer-card-kebab-container`}>
       <Popup
         trigger={
           <div
             className={`customer-card-kebab-trigger ${
               src === SHARED_SVGS.kebabMenuBlueIcon ? 'active' : ''
-            }`}
+            }  ${isOpen ? 'open' : ''}`}
             onMouseEnter={() => {
               setSrc(SHARED_SVGS.kebabMenuBlueIcon);
             }}
@@ -255,7 +256,13 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
         closeOnDocumentClick
         arrow={false}
         nested
-        onOpen={getData}
+        onOpen={() => {
+          setIsOpen(true);
+          getData();
+        }}
+        onClose={() => {
+          setIsOpen(false);
+        }}
       >
         <div className="customer-card-menu">
           {/* Funnel Option */}
