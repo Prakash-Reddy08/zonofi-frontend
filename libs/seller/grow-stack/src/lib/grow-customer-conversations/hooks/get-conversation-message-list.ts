@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import {
+  ConversationData,
   ConversationMessage,
+  dispatch,
+  getCurrentConversation,
   getWorkspaceId,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationMessageQuery,
   useLazyGetConversationTagsQuery,
@@ -10,10 +14,8 @@ import {
 
 export const useGetConversationMessageList = ({
   conversationId,
-  tags = [] as string[],
 }: {
   conversationId: string;
-  tags?: string[];
 }) => {
   const [fetchMessages, messagesResponse] =
     useLazyGetConversationMessageQuery();
@@ -23,8 +25,9 @@ export const useGetConversationMessageList = ({
     useLazyGetConversationTagsQuery();
 
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
-  const [conversationTags, setConversationTags] = useState<string[]>(tags);
+
   const workspaceId = useAppSelector(getWorkspaceId);
+  const currentConversation = useAppSelector(getCurrentConversation);
 
   const [oldestFirst, setOldestFirst] = useState<boolean>(false);
 
@@ -75,7 +78,9 @@ export const useGetConversationMessageList = ({
 
   const removeCurrentTag = (tag: string) => {
     console.log('Removing tag: ', tag);
-    const updatedTags = conversationTags?.filter((t) => t !== tag);
+    const updatedTags = (currentConversation?.metadata?.tags || [])?.filter(
+      (t) => t !== tag
+    );
     console.log('updatedTags: ', updatedTags);
     updateConversationTagsAPI({
       tags: updatedTags,
@@ -86,7 +91,7 @@ export const useGetConversationMessageList = ({
 
   const createNewConversationTag = (tag: string) => {
     updateConversationTagsAPI({
-      tags: [tag, ...conversationTags],
+      tags: [tag, ...(currentConversation?.metadata?.tags || [])],
       conversationId,
       workspaceId,
     });
@@ -101,7 +106,11 @@ export const useGetConversationMessageList = ({
       ?.then((res) => {
         console.log('conversation tags res : ', res);
         if (res) {
-          setConversationTags(res?.tags);
+          const updatedConversation = {
+            ...currentConversation,
+            metadata: { ...currentConversation?.metadata, tags: res?.tags },
+          } as ConversationData;
+          dispatch(updateCurrentConversation(updatedConversation));
         }
       });
   };
@@ -131,7 +140,16 @@ export const useGetConversationMessageList = ({
         'tags data from api : ',
         updateConversationTagsAPIResponse?.data?.tags
       );
-      setConversationTags(updateConversationTagsAPIResponse.data.tags);
+      {
+        const updatedConversation = {
+          ...currentConversation,
+          metadata: {
+            ...currentConversation?.metadata,
+            tags: updateConversationTagsAPIResponse?.data?.tags,
+          },
+        } as ConversationData;
+        dispatch(updateCurrentConversation(updatedConversation));
+      }
     }
   }, [updateConversationTagsAPIResponse]);
 
@@ -149,7 +167,6 @@ export const useGetConversationMessageList = ({
     setOldestFirst,
     oldestFirst,
     updateConversationTags,
-    conversationTags,
     createNewConversationTag,
     removeCurrentTag,
   };

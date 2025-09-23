@@ -32,7 +32,6 @@ interface ConversationSummaryProps {
   ) => void;
   createNewTag?: (tag: string) => void;
   removeCurrentTag?: (tag: string) => void;
-  conversationTags?: string[];
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
@@ -45,11 +44,12 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   updateConversationTags = () => {},
   createNewTag = () => {},
   removeCurrentTag = () => {},
-  conversationTags = [],
 }) => {
   const statusMap = useAppSelector(getConversationStatusMap);
 
-  const currentConversation = useAppSelector(getCurrentConversation);
+  const currentConversation = useAppSelector(
+    getCurrentConversation
+  ) as ConversationData;
 
   const {
     lastMessage,
@@ -147,7 +147,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               />
             )}
           </div>
-          {conversationTags.map((x, idx) => {
+          {tags.map((x, idx) => {
             const tagKey = findTagType(x);
             return (
               <div
@@ -168,7 +168,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           })}
           {showTagsModal && (
             <div className="conversation-tags-modal">
-              {conversationTags?.map((x, idx) => {
+              {tags?.map((x, idx) => {
                 const tagKey = findTagType(x);
                 return (
                   <span className="conversation-tags-modal-each">
@@ -255,7 +255,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               </div>
               <div
                 className="conversation-summary-status-dropdown-backdrop"
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   setChangeStatusDropdownOpen(false);
                 }}
               />
