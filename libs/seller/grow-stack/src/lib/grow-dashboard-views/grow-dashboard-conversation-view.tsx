@@ -98,6 +98,25 @@ export const GrowDashboardConversationView: React.FC<
               );
             });
           };
+
+          const getTeamMember = (offset: number, count: number) => {
+            return item?.metadata?.assignedTo
+              ?.slice(offset, count)
+              ?.map((x, idx) => {
+                return (
+                  <div
+                    style={{
+                      gap: 8,
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.alignItemsCenter,
+                    }}
+                  >
+                    <SHARED_SVGS.UserFilledComponent />
+                    <GetString text={x?.teamMemberName} fontColor="#595959" />
+                  </div>
+                );
+              });
+          };
           return {
             companyName: {
               groupKey: item?.customerId,
@@ -208,25 +227,36 @@ export const GrowDashboardConversationView: React.FC<
             assignedTo: {
               groupKey: item?.metadata?.assignedTo ?? '',
               groupLabel: (count: number) => `${count} Customers`,
-              value:
-                item?.metadata?.assignedTo?.length > 0 &&
-                item?.metadata?.assignedTo?.[0]?.teamMemberName ? (
-                  <div
-                    style={{
-                      gap: 8,
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.alignItemsCenter,
-                    }}
-                  >
-                    <SHARED_SVGS.UserFilledComponent />
-                    <GetString
-                      text={item?.metadata?.assignedTo?.[0]?.teamMemberName}
-                      fontColor="#595959"
-                    />
-                  </div>
-                ) : (
-                  '-'
-                ),
+              value: (
+                <div className="grow-dashboard-customer-conversation-right-bottom">
+                  {getTeamMember(0, 1)}
+                  {item?.metadata?.assignedTo &&
+                    item?.metadata?.assignedTo?.length > 1 && (
+                      <LightTooltip
+                        title={
+                          <div style={{ gap: 8 }}>
+                            {getTeamMember(
+                              1,
+                              item?.metadata?.assignedTo?.length
+                            )}
+                          </div>
+                        }
+                        placement="bottom"
+                      >
+                        <GetString
+                          text={` +${item?.metadata?.assignedTo?.length - 1}`}
+                          fontColor="#002E73"
+                          style={{
+                            backgroundColor: '#F0F0F0',
+                            padding: 8,
+                            borderRadius: 4,
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </LightTooltip>
+                    )}
+                </div>
+              ),
             },
             groups: {
               groupLabel: (count: number) => `${count} Customers`,
