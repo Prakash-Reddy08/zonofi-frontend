@@ -6,14 +6,14 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import './erp-column-mapping.scss';
+import './erp-data-sync-preview-column-mapping.scss';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
 import { Skeleton } from '@mui/material';
-import { ColumnMapping } from '@zonofi/seller-erp-stack';
-import { useErpColumnMapping } from './hooks/use-erp-column-mapping';
+import { ColumnMappingLayout } from '@zonofi/seller-erp-stack';
+import { useERPDataSyncPreviewColumnMapping } from './hooks/use-erp-data-sync-preview-column-mapping';
 
-export const ERPColumnMapping: React.FC = () => {
+export const ERPDataSyncPreviewColumnMapping: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
 
@@ -39,7 +39,7 @@ export const ERPColumnMapping: React.FC = () => {
     percentage,
     rowNumber,
     onRowNumberChange,
-  } = useErpColumnMapping();
+  } = useERPDataSyncPreviewColumnMapping();
 
   return (
     <div className="erp-column-mapping">
@@ -74,7 +74,7 @@ export const ERPColumnMapping: React.FC = () => {
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
         ) : (
-          <ColumnMapping
+          <ColumnMappingLayout
             onSubmit={onSubmit}
             columns={columns}
             listData={listData}
