@@ -11,6 +11,7 @@ import {
   ScreenNameEnums,
   getEpochRangeWithScreen,
   EpochScreenType,
+  getCurrentConversation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -59,19 +60,34 @@ interface GetConversationListProps {
 
 export const useGetConversationList = (props: GetConversationListProps) => {
   const { isListView, appliedFilters } = props;
-  const [params] = useSearchParams();
-  const customerId = params?.get('id');
-
-  const [openCalender, setOpenCalender] = useState(false);
-  const statusMap = useAppSelector(getConversationStatusMap);
 
   const navigate = useNavigate();
 
-  const goToDetails = (customerId: string) => {
-    navigate(
-      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${customerId}`
-    );
-  };
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
+
+  const [fetchConversations, conversationsResponse] =
+    useLazyGetConversationsQuery();
+  const [fetchClosedConversations, closedConversationsResponse] =
+    useLazyGetConversationsQuery();
+
+  const statusMap = useAppSelector(getConversationStatusMap);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+  );
+  const currentConversation = useAppSelector(getCurrentConversation);
+
+  const [conversations, setConversations] = useState<ConversationData[]>([]);
+  const [openCalender, setOpenCalender] = useState(false);
+  const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const [filterPage, setFilterPage] = useState<string>();
+  const [showFilter, setShowFilter] = useState(false);
+  const [closedConversations, setClosedConversations] = useState<
+    ConversationData[]
+  >([]);
+  const [showCustomerConversations, setShowCustomerConversations] =
+    useState<boolean>(false);
 
   const {
     userViewPreference,
@@ -81,9 +97,10 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.GROW_CONVERSATION_LIST);
 
-  const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
-  );
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+
+  const { applyNewDateRange } = useCustomDateRange();
+
   const { pageSize, dateRange } = useMemo(() => {
     const { pageNo, pageSize, dateRange } = userViewPreference;
     return {
@@ -100,25 +117,18 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     };
   }, [userViewPreference, dateSelectionRange]);
 
-  const [fetchConversations, conversationsResponse] =
-    useLazyGetConversationsQuery();
-  const [fetchClosedConversations, closedConversationsResponse] =
-    useLazyGetConversationsQuery();
-
-  const [fetchStatuses] = useLazyGetConversationStatusesQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [appliedStatus, setAppliedStatus] = useState<string>('');
-  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
-  const { applyNewDateRange } = useCustomDateRange();
-
-  const [conversations, setConversations] = useState<ConversationData[]>([]);
-  const [closedConversations, setClosedConversations] = useState<
-    ConversationData[]
-  >([]);
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showFilter, setShowFilter] = useState(false);
-
-  console.log('appliedFilters', appliedFilters);
+  const chipFilters: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: CONVERSATION_FILTERS.map((x) => ({
+          ...x,
+          selected: appliedStatus === x.id,
+        })),
+        onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
+      },
+    ],
+    [appliedStatus]
+  );
 
   const getStatus = (status: string) => {
     switch (status) {
@@ -133,6 +143,31 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       default:
         return status;
     }
+  };
+
+  const goToDetails = (customerId: string) => {
+    navigate(
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${customerId}`
+    );
+  };
+
+  const onConversationDetailsBackClick = useCallback(() => {
+    setShowCustomerConversations(false);
+  }, []);
+
+  const updateConversations = (data: ConversationData) => {
+    console.log('called updateConversations');
+    dispatch(updateCurrentConversation(data));
+
+    const updated = conversations.map((item) =>
+      item.conversationId === data.conversationId ? data : item
+    );
+    setConversations(updated);
+
+    const updatedClosed = closedConversations.map((item) =>
+      item.conversationId === data.conversationId ? data : item
+    );
+    setClosedConversations(updatedClosed);
   };
 
   const getConversations = useCallback(
@@ -201,15 +236,6 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     [appliedDateRange, customerId]
   );
 
-  useEffect(() => {
-    setConversations(conversationsResponse.data?.data ?? []);
-    setClosedConversations(closedConversationsResponse.data?.data ?? []);
-  }, [conversationsResponse.data, closedConversationsResponse.data]);
-
-  useEffect(() => {
-    fetchStatuses({ sellerWorkspaceId: workspaceId });
-  }, []);
-
   const {
     data: conversationsData,
     lastItemRef,
@@ -228,7 +254,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
       appliedFilters,
-      dateRange,
+      currentConversation,
     ],
     isError: conversationsResponse.isError,
     nextToken: conversationsResponse.data?.pagination?.nextCursor
@@ -252,6 +278,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      currentConversation,
     ],
     isError: closedConversationsResponse.isError,
     nextToken: closedConversationsResponse.data?.pagination?.nextCursor
@@ -259,40 +286,10 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       : 'stop',
   });
 
-  const updateConversations = (data: ConversationData) => {
-    console.log('called updateConversations');
-    dispatch(updateCurrentConversation(data));
-
-    const updated = conversations.map((item) =>
-      item.conversationId === data.conversationId ? data : item
-    );
-    setConversations(updated);
-
-    const updatedClosed = closedConversations.map((item) =>
-      item.conversationId === data.conversationId ? data : item
-    );
-    setClosedConversations(updatedClosed);
-  };
-
-  const chipFilters: ChipFilterSection[] = useMemo(
-    () => [
-      {
-        items: CONVERSATION_FILTERS.map((x) => ({
-          ...x,
-          selected: appliedStatus === x.id,
-        })),
-        onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
-      },
-    ],
-    [appliedStatus]
-  );
-  console.log('appliedStatus', appliedStatus);
-  console.log(
-    'currentToken, nextToken',
-    { currentToken, nextToken },
-    ' currentTokenClosed, nextTokenClosed',
-    { currentTokenClosed, nextTokenClosed }
-  );
+  useEffect(() => {
+    setConversations(conversationsResponse.data?.data ?? []);
+    setClosedConversations(closedConversationsResponse.data?.data ?? []);
+  }, [conversationsResponse.data, closedConversationsResponse.data]);
 
   return {
     conversationsData,
@@ -332,5 +329,8 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     updatePreferences,
     dateRange,
     goToDetails,
+    showCustomerConversations,
+    setShowCustomerConversations,
+    onConversationDetailsBackClick,
   };
 };

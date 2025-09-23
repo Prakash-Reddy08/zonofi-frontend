@@ -85,6 +85,7 @@ export const useSettings = () => {
     companyNamePrev: '',
     totalBatches: '0',
     uploadedBatches: '0',
+    excludeStockGroup: '',
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
@@ -231,6 +232,7 @@ export const useSettings = () => {
             pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
             ],
+          excludeStockGroup: pref?.settings?.excludeStockGroup || [],
         })
       );
     });
@@ -377,6 +379,13 @@ export const useSettings = () => {
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
+            excludeStockGroup:
+              config?.excludeStockGroup && config?.excludeStockGroup.trim()
+                ? config?.excludeStockGroup
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter((item) => item)
+                : [],
           },
         });
       }
@@ -645,6 +654,9 @@ export const useSettings = () => {
       isTallyConnected: getSettingsConfig?.isTallyConnected,
       companyName: getSettingsConfig?.companyName,
       companyNamePrev: getSettingsConfig?.companyNamePrev,
+      excludeStockGroup: Array.isArray(getSettingsConfig?.excludeStockGroup)
+        ? getSettingsConfig?.excludeStockGroup.join(', ')
+        : getSettingsConfig?.excludeStockGroup || '',
     });
   }, [getSettingsConfig, location?.pathname]);
 

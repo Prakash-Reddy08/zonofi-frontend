@@ -41,7 +41,7 @@ export const CategoryTags: React.FC<CategoryTagsProps> = ({ categories }) => {
           />
         ),
       };
-    },
+    }
   );
 
   return (

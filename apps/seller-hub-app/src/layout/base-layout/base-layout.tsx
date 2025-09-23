@@ -30,12 +30,15 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
   const combinedHeaderProps = useMemo<HeaderProps>(
     () => ({
       ...headerProps,
-      onLeftPress: () => setDrawerOpen(true),
-      usingBaseLayout: true,
-      workspaceInfo: {
-        id: workspace?.id,
-        name: workspace?.spaceName,
-        profilePic: workspace?.profilePic,
+      leftIcon: {
+        onPress: headerProps.leftIcon?.onPress ?? (() => setDrawerOpen(true)),
+      },
+      layout: {
+        usingBaseLayout:
+          headerProps.layout?.usingBaseLayout !== undefined
+            ? headerProps.layout?.usingBaseLayout
+            : true,
+        workspace: { ...workspace },
       },
     }),
     [headerProps, workspace]

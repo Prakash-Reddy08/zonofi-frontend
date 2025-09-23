@@ -23,6 +23,9 @@ export const SecondarySidebar: Record<
       section: 'section1',
       activePaths: [
         ALL_ROUTES.GROW_DASHBOARD.path,
+        '/admin/grow-dashboard/Marketing',
+        '/admin/grow-dashboard/Sales',
+        '/admin/grow-dashboard/Conversations',
         ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
       ],
       isHidden: getConfigValue('APP_ENV') !== 'QA',

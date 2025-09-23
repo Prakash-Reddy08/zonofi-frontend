@@ -72,12 +72,16 @@ export const ActiveCustomersScreen: React.FC = () => {
               ? `${excludedCustomerIds.length} Selected`
               : 'Active Customers',
           ...(selectedActiveCustomers?.length > 0 && {
-            leftIcon: <BackArrow color="#ffffff" />,
-            onLeftPress: () => {
-              dispatch(clearSelectedItemIds());
-              dispatch(clearSelectedItemsMap());
+            leftIcon: {
+              icon: <BackArrow color="#ffffff" />,
+              onPress: () => {
+                dispatch(clearSelectedItemIds());
+                dispatch(clearSelectedItemsMap());
+              },
             },
-            usingBaseLayout: selectedActiveCustomers?.length === 0,
+            layout: {
+              usingBaseLayout: selectedActiveCustomers?.length === 0,
+            },
           }),
           subtitle:
             excludedCustomerIds?.length > 0

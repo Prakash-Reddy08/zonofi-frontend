@@ -18,7 +18,7 @@ interface OrderActionsProps {
   onReplaceProductPress?: (product: ProductVariant) => void;
   onProductRemoveAndUpdate?: (
     product: ProductVariant,
-    action: OrderProductActionType,
+    action: OrderProductActionType
   ) => void;
 }
 
@@ -34,9 +34,9 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
   const matchedItem = useMemo(
     () =>
       productLineItems.find(
-        (item) => item.productVariantId === productVariantId,
+        (item) => item.productVariantId === productVariantId
       ),
-    [productLineItems, productVariantId],
+    [productLineItems, productVariantId]
   );
 
   const productMOQ = matchedItem?.productMOQ ?? 0;
@@ -65,7 +65,7 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
               if (newQty >= productMOQ) {
                 onProductRemoveAndUpdate?.(
                   { ...product, newQty },
-                  OrderProductActionType.EDIT,
+                  OrderProductActionType.EDIT
                 );
               }
             }}
@@ -87,7 +87,7 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
             onBlur={() =>
               onProductRemoveAndUpdate?.(
                 { ...product, newQty: quantity },
-                OrderProductActionType.EDIT,
+                OrderProductActionType.EDIT
               )
             }
           />
@@ -96,7 +96,7 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
             onPress={() => {
               onProductRemoveAndUpdate?.(
                 { ...product, newQty: quantity + productMOQ },
-                OrderProductActionType.EDIT,
+                OrderProductActionType.EDIT
               );
             }}
             className="product-matched-edit-plus"

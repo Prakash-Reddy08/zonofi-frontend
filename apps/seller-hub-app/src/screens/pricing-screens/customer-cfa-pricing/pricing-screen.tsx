@@ -49,9 +49,11 @@ export const PricingScreen: React.FC = () => {
             onPress: () => setShowSearch((prev) => !prev),
           },
         ],
-        showSearch,
-        onSearchLeft: () => setShowSearch((prev) => !prev),
-        placeholderText: texts.searchPlaceholder,
+        search: {
+          enabled: showSearch,
+          onSearchAction: () => setShowSearch((prev) => !prev),
+          placeholderText: texts.searchPlaceholder,
+        },
       }}
       screenProps={{ onScroll }}
     >

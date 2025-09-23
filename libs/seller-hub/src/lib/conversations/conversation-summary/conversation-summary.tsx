@@ -5,47 +5,49 @@ import {
   ConversationStatusGroup,
 } from '@zonofi/zono-money-store';
 import { StatusClassMap } from '../hooks/get-conversation-list';
-import { camelCase, startCase } from 'lodash';
+import { startCase } from 'lodash';
 import { CommonButton } from '../../components';
 import { SVGS } from '../../assets';
+import { TagsKey } from '../contstants';
+import { ConversationTags } from '../conversation-tags/conversation-tags';
 
 interface ConversationSummaryProps extends ConversationData {
   onAssignTeamMember: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
+  onAddTag: () => void;
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   onAssignTeamMember,
   findStatusCategory,
+  findTagType,
+  onAddTag,
   status,
   metadata,
   summary,
 }) => {
   const { assignedTo = [], tags = [] } = metadata ?? {};
 
-  const statusClassName = StatusClassMap[findStatusCategory(status)];
-
   return (
     <div className="conversation-summary font-semibold">
-      <div className={`conversation-status status-details ${statusClassName}`}>
+      <div
+        className={`conversation-status status-details ${status.toLowerCase()}`}
+      >
         {startCase(status)}
       </div>
       <div className="conversation-summary-divider" />
       {summary && (
         <div className="conversation-summary-summary font-bold">{summary}</div>
       )}
-      {tags.length > 0 && (
-        <div className="conversation-summary-tags">
-          {tags.map((x, idx) => (
-            <div
-              className="conversation-summary-tags-each font-semibold"
-              key={idx}
-            >
-              {startCase(camelCase(x))}
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="conversation-summary-tags">
+        <ConversationTags
+          tags={tags}
+          findTagType={findTagType}
+          visibleCount={tags.length}
+          onAddTag={onAddTag}
+        />
+      </div>
       {assignedTo.length === 0 ? (
         <CommonButton
           text={'Assign Team Member'}
