@@ -39,14 +39,14 @@ export const ConversationDetailsModalGroup = forwardRef(
       onAssignMembersModal: () => {
         assignMembersModalRef.current?.present();
       },
-      closeAssignMembersModal: () => {
-        assignMembersModalRef.current?.dismiss();
-      },
       onConversationInfoModal: () => {
         conversationInfoModalRef.current?.present();
       },
       onAddTagsModal: () => {
         addTagsModalRef.current?.present();
+      },
+      closeAddTagsModal: () => {
+        addTagsModalRef.current?.dismiss();
       },
     }));
 

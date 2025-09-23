@@ -431,7 +431,7 @@ export interface MessageTypeData {
 
 export interface ConversationDetailsModalRef {
   onAssignMembersModal: () => void;
-  closeAssignMembersModal: () => void;
   onConversationInfoModal: () => void;
   onAddTagsModal: () => void;
+  closeAddTagsModal: () => void;
 }

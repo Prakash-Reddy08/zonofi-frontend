@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BackHandler,
   Linking,
@@ -8,15 +8,8 @@ import {
   View,
 } from 'react-native';
 import {
-  ConversationData,
   dispatch,
-  ErrorVariants,
-  getWorkspaceId,
-  showToast,
   updateAlreadyAssignedMembers,
-  updateCurrentConversation,
-  useAppSelector,
-  useUpdateConversationTagsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -34,6 +27,7 @@ import {
   TouchableEvent,
   ConversationDetailsModalGroup,
   ConversationDetailsModalRef,
+  useConversationTags,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
@@ -42,7 +36,6 @@ export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation, route }) => {
   const { conversationId = '', isNotification = false } = route?.params;
-  const workspaceId = useAppSelector(getWorkspaceId);
   const ref = useRef<ConversationDetailsModalRef>(null);
 
   const {
@@ -64,14 +57,11 @@ export const ConversationDetailsScreen: React.FC<
   const {
     customerName = '',
     customerPhone = '',
-    metadata: { assignedTo = [], tags = [] } = {},
+    metadata: { assignedTo = [] } = {},
   } = currentConversation ?? {};
 
-  const [updateConversationTagsAPI, updateConversationTagsAPIResponse] =
-    useUpdateConversationTagsMutation();
-  const [tagActionType, setTagActionType] = useState<'' | 'create' | 'remove'>(
-    ''
-  );
+  const { onCreateNewTagPress, onRemoveTagPress, createLoading } =
+    useConversationTags(conversationId, () => ref.current?.closeAddTagsModal());
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -89,54 +79,6 @@ export const ConversationDetailsScreen: React.FC<
     });
     return true;
   };
-
-  const onCreateNewTagPress = (tagName: string) => {
-    setTagActionType('create');
-    updateConversationTagsAPI({
-      tags: [tagName, ...tags],
-      conversationId,
-      workspaceId,
-    });
-  };
-
-  const onRemoveTagPress = (tagName: string) => {
-    setTagActionType('remove');
-    const updatedTags = tags.filter((tag) => tag !== tagName);
-    updateConversationTagsAPI({
-      tags: updatedTags,
-      conversationId,
-      workspaceId,
-    });
-  };
-
-  useEffect(() => {
-    if (
-      updateConversationTagsAPIResponse.isSuccess &&
-      updateConversationTagsAPIResponse.data?.tags
-    ) {
-      const newTags = updateConversationTagsAPIResponse.data.tags;
-      const updatedConversation = {
-        ...currentConversation,
-        metadata: {
-          ...currentConversation?.metadata,
-          tags: newTags,
-        },
-      };
-
-      ref.current?.closeAssignMembersModal();
-      dispatch(
-        updateCurrentConversation(updatedConversation as ConversationData)
-      );
-      dispatch(
-        showToast({
-          message: `Tag ${tagActionType === 'create' ? 'Created' : 'Removed'} Successfully`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    }
-  }, [updateConversationTagsAPIResponse]);
 
   return (
     <ScreenWrapper
@@ -254,7 +196,7 @@ export const ConversationDetailsScreen: React.FC<
         ref={ref}
         conversationId={conversationId}
         customerName={customerName}
-        onCreateLoading={updateConversationTagsAPIResponse?.isLoading}
+        onCreateLoading={createLoading}
         onCreateNewTagPress={onCreateNewTagPress}
       />
     </ScreenWrapper>
