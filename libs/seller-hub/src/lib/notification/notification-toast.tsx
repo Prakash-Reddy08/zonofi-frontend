@@ -4,15 +4,8 @@ import { useNotificationToast } from './notification-toast-context';
 import { SVGS } from '../assets';
 
 export const NotificationToast: React.FC = () => {
-  const {
-    notificationData = {
-      title: 'New Conversation Assignment',
-      body: 'You have been assigned to a conversation with Owaiz Mustafa Khan',
-    },
-    onCloseToast,
-    showToast,
-    onToastClick,
-  } = useNotificationToast();
+  const { notificationData, onCloseToast, showToast, onToastClick } =
+    useNotificationToast();
 
   useEffect(() => {
     if (!showToast) return;
