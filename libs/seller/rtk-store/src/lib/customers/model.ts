@@ -1007,6 +1007,14 @@ export interface InActiveCustomerRequest {
   isActive: boolean;
 }
 
+export interface customerLifeCycleGroupObj {
+  id?: string;
+  name: string;
+  parentId?: string;
+  customerGroupType?: string;
+  emojiId?: string;
+}
+
 export interface CustomerDetailsData {
   inviteId: string;
   id?: string;
@@ -1034,6 +1042,7 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
   creditLimitPeriod: number;
+  customerLifeCycleGroups: customerLifeCycleGroupObj[];
   language: string;
   priceLists?: CustomerPriceList[];
   segments?: CustomerSegment[];

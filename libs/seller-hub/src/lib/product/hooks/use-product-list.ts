@@ -53,6 +53,7 @@ export const useProductList = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
+  const [segmentFilters, setSegmentFilters] = useState<ChipFilterSection[]>([]);
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
@@ -209,7 +210,12 @@ export const useProductList = () => {
 
   useEffect(() => {
     initialLoadRef.current = true;
-  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+  }, [
+    debouncedSearchValue,
+    selectedCategories,
+    appliedFilters?.sortOptions,
+    selectedSegment,
+  ]);
 
   const toggleProductAvaiablity = async (product: ProductVariant) => {
     const { parentProductId, id, stock } = product;
@@ -297,23 +303,31 @@ export const useProductList = () => {
     dispatch(updateSelectedProducts([]));
   }, []);
 
-  const segmentFilters: ChipFilterSection[] = useMemo(() => {
-    const filters: ChipDataItem[] = (
-      productsResponse.data?.segmentsSummary || []
-    )?.map(({ segmentId, segmentName }) => ({
-      id: segmentId,
-      selected: selectedSegment === segmentId,
-      value: segmentName,
+  useEffect(() => {
+    const data: ChipDataItem[] =
+      segmentFilters.length > 0 && segmentFilters[0].items.length > 1
+        ? segmentFilters[0].items
+        : [
+            { id: '', selected: selectedSegment === '', value: 'All' },
+            ...(productsResponse.data?.segmentsSummary || []).map(
+              ({ segmentId, segmentName }) => ({
+                id: segmentId,
+                selected: false,
+                value: segmentName,
+              })
+            ),
+          ];
+    const filters: ChipDataItem[] = data.map((x) => ({
+      ...x,
+      selected: selectedSegment === x.id,
     }));
-    return [
+    const filterData: ChipFilterSection[] = [
       {
-        items: [
-          { id: '', selected: selectedSegment === '', value: 'All' },
-          ...filters,
-        ],
+        items: filters,
         onItemPress: ({ id }) => setSelectedSegment(id),
       },
     ];
+    setSegmentFilters(filterData);
   }, [productsResponse.data?.segmentsSummary, selectedSegment]);
 
   console.log({ selectedSegment });

@@ -302,13 +302,13 @@ export const useGrowDashboardDrawers = ({
     });
   };
   useEffect(() => {
-    if (createGroupDrawerState?.open) {
+    if (createGroupDrawerState?.open || workFlowDrawerData?.open) {
       getAllGroups({
         sellerWorkspaceId: workspaceId,
         customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
       });
     }
-  }, [createGroupDrawerState]);
+  }, [createGroupDrawerState, workFlowDrawerData]);
 
   useEffect(() => {
     setSelectedParentFolderId(folders?.[0]?.id || '');
