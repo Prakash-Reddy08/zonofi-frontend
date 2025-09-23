@@ -188,3 +188,15 @@ export interface WaConfigData {
   };
   isCatalogueSyncEnable: boolean;
 }
+
+export interface UpdateConversationTagsRequest {
+  tags: string[];
+  workspaceId: string;
+  conversationId: string;
+}
+
+export interface UpdateConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
+}

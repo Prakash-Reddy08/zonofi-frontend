@@ -63,6 +63,7 @@ export const ConversationMessagesScreen: React.FC = () => {
     updateSelectedConversation,
     modalState,
     onCloseModal,
+    findTagType,
   } = useGetCommonConverationFunctions();
 
   return (
@@ -88,9 +89,16 @@ export const ConversationMessagesScreen: React.FC = () => {
       {currentConversation && (
         <ConversationSummary
           findStatusCategory={findStatusCategory}
+          findTagType={findTagType}
           onAssignTeamMember={() =>
             onActionPress({
               action: 'assign',
+              conversation: currentConversation,
+            })
+          }
+          onAddTag={() =>
+            onActionPress({
+              action: 'tags',
               conversation: currentConversation,
             })
           }
@@ -113,6 +121,7 @@ export const ConversationMessagesScreen: React.FC = () => {
         onCloseModal={onCloseModal}
         updateConversations={updateSelectedConversation}
         onActionPress={onActionPress}
+        findTagType={findTagType}
       />
     </ScreenWrapper>
   );

@@ -25,6 +25,8 @@
     align-items: center;
     gap: 6px;
 
+    @include tags-styles($tag-bg, $tag-colors);
+
     &-each {
       background: #ecf0f5;
       color: #595959;
@@ -61,5 +63,14 @@
       color: #32a7e8;
       cursor: pointer;
     }
+  }
+
+  &-add-tag {
+    background: #ceeaf9;
+    color: #32a7e8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
   }
 }

@@ -5,11 +5,14 @@ import { UpdateStatusModal } from './update-status-modal/update-status-modal';
 import { ConversationData, FilterRoute } from '@zonofi/zono-money-store';
 import { MoreActionsModal } from './more-actions-modal/more-actions-modal';
 import { FilterModal } from '../../components';
+import { TagsModal } from './tags-modal/tags-modal';
+import { TagsKey } from '../contstants';
 
 interface ConversationsModalGroupProps {
   modalState: ConversationModalState;
   onCloseModal: () => void;
   updateConversations: (item: ConversationData) => void;
+  findTagType: (tag: string) => TagsKey;
   onActionPress: (payload: {
     action: ConvervationModalVariant;
     conversation: ConversationData;
@@ -29,6 +32,7 @@ export const ConversationsModalGroup: React.FC<
   updateConversations,
   onActionPress,
   filterState,
+  findTagType,
 }) => {
   const { conversation, open, variant } = modalState;
 
@@ -54,6 +58,13 @@ export const ConversationsModalGroup: React.FC<
         customerName={conversation.customerName ?? ''}
         conversationId={conversation.conversationId}
         currentStatus={conversation.status}
+        updateConversations={updateConversations}
+      />
+      <TagsModal
+        open={open && variant === 'tags'}
+        onClose={onCloseModal}
+        conversation={conversation}
+        findTagType={findTagType}
         updateConversations={updateConversations}
       />
       {filterState && (

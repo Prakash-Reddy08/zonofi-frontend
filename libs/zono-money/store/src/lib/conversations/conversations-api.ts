@@ -11,6 +11,8 @@ import {
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
+  UpdateConversationTagsRequest,
+  UpdateConversationTagsResponse,
   WaConfigData,
 } from './conversations-model';
 import { loadConversationStatusMap } from './conversations-slice';
@@ -140,6 +142,19 @@ export const conversationApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    updateConversationTags: build.mutation<
+      UpdateConversationTagsResponse,
+      UpdateConversationTagsRequest
+    >({
+      query(args) {
+        const { conversationId, workspaceId, tags } = args;
+        return {
+          url: `hub/communication-v2/api/conversations-tags/${conversationId}`,
+          method: 'PUT',
+          body: { tags, workspaceId, sellerWorkspaceId: workspaceId },
+        };
+      },
+    }),
   }),
 });
 
@@ -153,4 +168,5 @@ export const {
   usePublishMessageMutation,
   useLazyGetWhatsappConfigQuery,
   useRemoveAssigneeMutation,
+  useUpdateConversationTagsMutation,
 } = conversationApi;
