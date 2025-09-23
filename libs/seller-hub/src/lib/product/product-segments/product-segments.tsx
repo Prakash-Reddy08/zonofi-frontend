@@ -51,9 +51,9 @@ export const ProductSegments: React.FC<ProductSegmentsProps> = ({
         id: segment.segmentId,
         content: (
           <TagChip
-            tagName={SegmentsDisplayMap[firstSegment.segmentName]}
+            tagName={SegmentsDisplayMap[segment.segmentName]}
             needTagIcon={false}
-            containerClass={getSegmentClassName(firstSegment.segmentName)}
+            containerClass={getSegmentClassName(segment.segmentName)}
             textClass={'segment-tag-text font-regular'}
           />
         ),
