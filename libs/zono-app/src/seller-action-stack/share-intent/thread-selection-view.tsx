@@ -5,7 +5,7 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { AnimatedSearchBar, Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface ThreadSelectionViewProps {
   title: string;

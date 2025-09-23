@@ -14,7 +14,7 @@ import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 
 export const InvoicePdfViewer: React.FC<{
@@ -39,6 +39,8 @@ export const InvoicePdfViewer: React.FC<{
     onSave,
     updatePdfMappingAPIResponse,
     noOfMissingMandatoryFields,
+    toastMessage,
+    clearAllSelections,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -233,7 +235,19 @@ export const InvoicePdfViewer: React.FC<{
           </div>
           <div className="invoice-pdf-viewer-right-panel">
             <div className="invoice-details-heading primary-font-bold">
-              <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
+              <div className="invoice-details-heading-left">
+                <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
+              </div>
+              {!isPreview && (
+                <div className="invoice-details-heading-right">
+                  <ZoButton
+                    onClick={clearAllSelections}
+                    label={'Clear All'}
+                    variant="secondaryDanger"
+                    style={{ width: 'max-content', border: 'none' }}
+                  />
+                </div>
+              )}
             </div>
             <div className="pdf-right-horizontal-line"></div>
             {!isPreview && (
@@ -250,8 +264,8 @@ export const InvoicePdfViewer: React.FC<{
                 required={option.required}
                 value={option.selectedOption}
                 options={option.options}
-                onSelectValue={(val: string) => {
-                  updateOptionsAndGetCoordinates(val, index);
+                onSelectValue={(val: string, isCustom?: boolean) => {
+                  updateOptionsAndGetCoordinates(val, index, isCustom);
                 }}
                 color={option.color}
                 extractedValue={option.extractedValue}
@@ -266,6 +280,12 @@ export const InvoicePdfViewer: React.FC<{
           </div>
         </div>
       )}
+      <ZoToast
+        displayToast={toastMessage.message !== null}
+        toastMessage={toastMessage.message || ''}
+        type={toastMessage.type}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

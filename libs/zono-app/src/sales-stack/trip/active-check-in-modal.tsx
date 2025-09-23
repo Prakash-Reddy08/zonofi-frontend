@@ -3,7 +3,7 @@ import { forwardRef, Ref } from 'react';
 import { TripConfirmModalWrapper } from './trip-confirm-modal-wrapper';
 import { useNavigation } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -12,6 +12,7 @@ import {
   dispatch,
   getIsFirstTimeHome,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../locales';
 
 interface ActiveCheckInModalProps {
   variant: 'home' | 'threads';

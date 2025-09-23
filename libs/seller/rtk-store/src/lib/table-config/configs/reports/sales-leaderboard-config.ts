@@ -10,6 +10,12 @@ export const salesLeaderboardReportConfig: Record<
   salespersonName: {
     name: 'Salesperson Name',
   },
+  // clockIns: {
+  //   name: 'Clock In',
+  // },
+  // clockOuts: {
+  //   name: 'Clock Out',
+  // },
   customers: {
     name: 'Customers',
     sortField: 'customers',

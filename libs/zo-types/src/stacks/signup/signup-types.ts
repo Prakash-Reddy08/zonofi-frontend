@@ -40,6 +40,7 @@ export interface SellerDetails {
   utmContent: string;
   utmId: string;
   utmTerm: string;
+  referenceLink: string;
 }
 
 export type SellerDetailsBusinessCategory =

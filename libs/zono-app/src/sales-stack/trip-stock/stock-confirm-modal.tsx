@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React from 'react';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   dispatch,
   ErrorVariants,

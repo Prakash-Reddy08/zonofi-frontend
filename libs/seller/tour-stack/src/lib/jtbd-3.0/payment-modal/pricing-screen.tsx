@@ -4,6 +4,7 @@ import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import FeaturesCarousel from './hooks/payment-modal-carousel';
+import { getOverlay, useAppSelector } from '@zonofi/seller-rtk-store';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -61,6 +62,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
 
   const navigate = useNavigate();
 
+  const disableOverlayFooter = useAppSelector(getOverlay);
+
   return (
     <div
       className="pricing-modal-content"
@@ -71,17 +74,17 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         position: 'relative',
       }}
     >
+      <div className="pricing-modal-header" style={{ marginBottom: '12px' }}>
+        <h2 className="primary-font-bold">Choose your Plan</h2>
+      </div>
       <div
         className="plan-content"
         style={{
           flex: 1,
           overflowY: 'auto',
-          paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
+          paddingBottom: '0px', // Add padding to ensure content isn't hidden behind the fixed footer
         }}
       >
-        <div className="pricing-modal-header">
-          <h2 className="primary-font-bold">Choose your Plan</h2>
-        </div>
         <div className="plan-content-top">
           <div className="plan-selector-container primary-font-bold">
             Simple pricing. Single product. Unlimited users
@@ -112,7 +115,10 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           </div> */}
           {showCustomerSlider && (
             <div className="customer-slider">
-              <div className="custom-slider-top">
+              <div
+                className="custom-slider-top"
+                style={{ gap: '2px', marginTop: '2px' }}
+              >
                 <h4 className="primary-font-semibold">
                   No.of active customers per month
                 </h4>
@@ -255,7 +261,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               </div>
             </div>
 
-            <div className="info-item">
+            <div className="info-item" style={{ paddingRight: 0 }}>
               <img
                 className="info-icon"
                 width={32}
@@ -271,13 +277,15 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         </div>
 
         <div className="features-section">
-          <h3 className="primary-font-bold">What you get!</h3>
+          <h3 className="primary-font-bold" style={{ marginBottom: '8px' }}>
+            What you get!
+          </h3>
           <div className="features-grid">
             <FeaturesCarousel features={features} />
           </div>
         </div>
       </div>
-      {!isPaymentScreen && (
+      {!disableOverlayFooter && (
         <div
           className="trial-section"
           style={{

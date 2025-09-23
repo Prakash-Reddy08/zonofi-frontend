@@ -8,12 +8,13 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
+import { Strings } from '../locales';
 
 interface Props {
   chartType: 'top' | 'bottom';

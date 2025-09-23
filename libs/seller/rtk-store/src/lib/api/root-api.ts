@@ -25,8 +25,6 @@ interface RefreshTokenResponse {
   token: string;
 }
 
-export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
-
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
@@ -37,6 +35,8 @@ const baseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 export const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,

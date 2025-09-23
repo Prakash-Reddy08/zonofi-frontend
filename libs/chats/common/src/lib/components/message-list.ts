@@ -1,4 +1,9 @@
-import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
+import {
+  ImageFileExtentions,
+  MessageEnvelope,
+  MessagePayload,
+  MessageType,
+} from '@zonofi/common';
 import {
   getChannelMessages,
   useAppSelector,
@@ -19,9 +24,10 @@ import {
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getPresignedUrl, groupMessagesByDay } from '../functions';
-import { usePrevious, useSetMessageStatus } from '../hooks';
+import { useGetPresignedUrl } from '../hooks';
 import { isEmpty } from 'lodash';
+import { usePrevious } from '../hooks/previous';
+import { groupMessagesByDay } from '../functions/group-messages-by-day';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -43,7 +49,6 @@ interface MessageListCoreProps {
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
-  listRefGroupMessages,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   // const { setMessageDelivered } = useSetMessageStatus();
@@ -58,7 +63,6 @@ export const useMessageListCore = ({
   ) as MessageEnvelope[];
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const { sessionId, messageId, timestamp } = useAppSelector(getWaGroupDetails);
   const { topMessageTimestamp, bottomMessageTimestamp } = useAppSelector(
     getWaGroupMessageBoundries
@@ -94,17 +98,18 @@ export const useMessageListCore = ({
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
     const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
-        msgList.some(({ actions }) =>
+        (msgList as MessageEnvelope[]).some(({ actions }) =>
           isEmpty(Object.keys(actions?.['deleted'] || {}))
         )
       )
       .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-        acc.push(...v);
+        acc.push(...(v as MessageEnvelope[]));
         acc.push(k);
         return acc;
       }, []);
@@ -136,13 +141,16 @@ export const useMessageListCore = ({
       try {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
-          if (provider === 'redington' || path || cUrl) return file;
-          const presignedUrl = await getPresignedUrl(
-            channelId,
+          const isImage =
+            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+          if (provider === 'redington' || path || cUrl || !isImage) return file;
+          const presignedUrl = await getPresignedUrl({
+            name: name ?? '',
+            cntType,
             messageId,
-            { name, cntType, type: file?.type, _id: file?._id },
-            'get'
-          );
+            method: 'get',
+            channelId,
+          });
           return { ...file, cUrl: presignedUrl };
         });
         const allFiles = await Promise.all(filePromises);
@@ -215,8 +223,6 @@ export const useMessageListCore = ({
         sellerWorkspaceId: workspaceId,
       };
 
-      console.log('params', params);
-
       const response = await getWaGroupMessages(params).unwrap();
 
       if (response?.messages?.length) {
@@ -237,19 +243,6 @@ export const useMessageListCore = ({
       setFetchingGroupMessages(false);
     }
   };
-
-  useEffect(() => {
-    getWaGroupMessagesResponse &&
-      getWaGroupMessagesResponse?.isSuccess &&
-      getWaGroupMessagesResponse?.data &&
-      console.log(
-        'Api called with new-timestamp and data :',
-        { messageId, sessionId, bottomMessageTimestamp, topMessageTimestamp },
-        `with new response result : ${JSON.stringify(
-          getWaGroupMessagesResponse?.data
-        )}`
-      );
-  }, [getWaGroupMessagesResponse]);
 
   useEffect(() => {
     if (!pubnub || !channelId) return;

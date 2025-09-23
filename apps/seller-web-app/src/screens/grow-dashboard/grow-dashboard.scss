@@ -1,0 +1,40 @@
+.grow-dashboard {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  margin: 8px 12px;
+  flex: 1;
+  gap: 8px;
+  overflow: hidden;
+  background: radial-gradient(
+      510px at 20% 63%,
+      #ddcafc,
+      #ddd3f8,
+      transparent 70%
+    ),
+    radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
+  .divider {
+    width: 100%;
+    border-top: 1px solid #dfe0e0;
+  }
+  &-categories-container {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    gap: 8px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    position: relative;
+    &-add-group {
+      cursor: pointer;
+      align-items: center;
+      background-color: #c3cbd5;
+      gap: 16px 12px;
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 360px;
+      display: flex;
+      height: max-content;
+    }
+  }
+}

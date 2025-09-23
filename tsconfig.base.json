@@ -18,6 +18,7 @@
     "skipDefaultLibCheck": true,
     "noUnusedLocals": false,
     "noImplicitReturns": false,
+    "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
       "@zonofi/bank-details-stack": [
@@ -27,8 +28,10 @@
         "libs/commerce/beat-plans-stack/src/index.ts"
       ],
       "@zonofi/chats-common": ["libs/chats/common/src/index.ts"],
+      "@zonofi/chats-common/*": ["libs/chats/common/src/lib/*"],
       "@zonofi/chats-native": ["libs/chats/mobile/src/index.ts"],
       "@zonofi/chats-web": ["libs/chats/web/src/index.ts"],
+      "@zonofi/chats-web/*": ["libs/chats/web/src/lib/*"],
       "@zonofi/commerce-bulk-upload-stack": [
         "libs/commerce/bulk-upload-stack/src/index.ts"
       ],
@@ -103,6 +106,7 @@
       ],
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
+      "@zonofi/grow-stack": ["libs/seller/grow-stack/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
       "@zonofi/sales-team-stack": [
         "libs/commerce/sales-team-stack/src/index.ts"
@@ -115,6 +119,8 @@
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
+      "@zonofi/seller-jtbd-stack": ["libs/seller/jtbd-stack/src/index.ts"],
+      "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
       ],
@@ -124,9 +130,28 @@
         "libs/seller/sign-up-stack/src/index.ts"
       ],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
+      "@zonofi/seller-tour-stack/*": ["libs/seller/tour-stack/src/lib/*"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/shared/*": ["libs/shared/src/lib/*"],
+      "@zonofi/simulator": ["libs/simulator/simulator-lib/src/index.ts"],
+      "@zonofi/simulator-store": [
+        "libs/simulator/simulator-store/src/index.ts"
+      ],
+      "@zonofi/simulator-common": ["libs/simulator/common/src/index.ts"],
+      "@zonofi/simulator-common/*": ["libs/simulator/common/src/lib/*"],
+      "@zonofi/simulator-store/*": ["libs/simulator/simulator-store/src/lib/*"],
+      "@zonofi/simulator-lib": ["libs/simulator/simulator-lib/src/index.ts"],
+      "@zonofi/simulator-lib/*": ["libs/simulator/simulator-lib/src/lib/*"],
+      "@zonofi/simulator-chats-common": [
+        "libs/simulator/chats/common/src/index.ts"
+      ],
+      "@zonofi/simulator-chats-common/*": [
+        "libs/simulator/chats/common/src/lib/*"
+      ],
+      "@zonofi/simulator-chats-web": ["libs/simulator/chats/web/src/index.ts"],
+      "@zonofi/simulator-chats-web/*": ["libs/simulator/chats/web/src/lib/*"],
+
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],

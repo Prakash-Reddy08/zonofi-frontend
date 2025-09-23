@@ -4,7 +4,7 @@ import RNExitApp from 'react-native-exit-app';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 export type FallbackComponentProps = { error: Error; resetError: () => void };
 

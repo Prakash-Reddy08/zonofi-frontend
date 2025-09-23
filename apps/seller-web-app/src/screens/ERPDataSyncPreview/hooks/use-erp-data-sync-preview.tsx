@@ -5,7 +5,8 @@ import {
   Products,
   Ledger,
   PriceList,
-  Orders,
+  OrderInbound,
+  CartInbound,
   Divisions,
 } from '../views';
 import { MasterToStepperEnum } from '../model';
@@ -108,14 +109,26 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
-      case 'Orders':
+      case 'Cart Inbound':
         return (
-          <Orders
+          <CartInbound
             onContinue={onContinue}
             isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.data?.records?.filter(
                 (item) => item?.entity === MasterEnum.CART_INBOUND
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'Order Inbound':
+        return (
+          <OrderInbound
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.ORDER_INBOUND
               )?.[0]?.id
             }
           />
@@ -185,6 +198,8 @@ export const useERPDataSyncPreview = () => {
       'CFA_MASTER',
       'BEATPLAN_MASTER',
       'DIVISION_MASTER',
+      'ORDER_INBOUND',
+      'CART_INBOUND',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);

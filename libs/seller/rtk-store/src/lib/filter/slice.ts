@@ -126,6 +126,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().endOf('week').toDate()),
     },
+    [EpochScreenType.GROW_CONVERSATION_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format()),
+    },
   },
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
@@ -163,6 +167,7 @@ const initialState: FiltersState = {
     },
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
+    [SiftScreenEnum.TYPEBOT_USER_RESPONSES]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -657,6 +662,7 @@ export const filtersSlice = createSlice({
       }>
     ) {
       const currentSiftValue = state.sift[action.payload.screen];
+      console.log('currentSiftValue', currentSiftValue);
       if (currentSiftValue) {
         currentSiftValue[action.payload.key] = action.payload.value;
       }

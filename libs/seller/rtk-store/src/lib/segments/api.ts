@@ -41,17 +41,6 @@ export const segmentsApi = Api.injectEndpoints({
       },
     }),
 
-    getSegmentById: builder.query<SegmentListItem, GetSegmentByIdRequest>({
-      query(arg) {
-        const { segmentId, ...otherParams } = arg;
-        return {
-          url: `/hub/orgs/api/segment/${segmentId}`,
-          method: 'GET',
-          params: otherParams,
-        };
-      },
-    }),
-
     createSegment: builder.mutation<SegmentListItem, CreateSegmentRequest>({
       query(arg) {
         const { sellerWorkspaceId, body } = arg;
@@ -215,7 +204,6 @@ export const {
   useLazyGetAllSegmentsQuery,
   useCreateSegmentMutation,
   useLazyGetAllMetricsQuery,
-  useLazyGetSegmentByIdQuery,
   useUpdateSegmentMutation,
   useGetSegmentCustomersMutation,
   useGetSegmentFilterdCustomersMutation,

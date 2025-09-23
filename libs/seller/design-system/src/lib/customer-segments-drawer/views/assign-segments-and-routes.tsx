@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 import {
   addToken,
   AssignRouterCustomer,
   Channel,
+  CustomerGroupListItem,
   RootCustomerGroups,
 } from '@zonofi/seller-rtk-store';
 import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
@@ -22,10 +23,14 @@ interface AssignSegmentsAndRoutesProps {
   onSave?: ({
     selectedRoutes,
     selectedSegments,
-  }: {
-    selectedSegments: RootCustomerGroups[];
-    selectedRoutes: RootCustomerGroups[];
+  }?: {
+    selectedSegments: CustomerGroupListItem[];
+
+    selectedRoutes: CustomerGroupListItem[];
   }) => void;
+  inviteId?: string;
+  selectedRoutes?: string[];
+  selectedSegments?: string[];
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
@@ -36,6 +41,9 @@ export const AssignSegmentsAndRoutes: React.FC<
   type,
   tab,
   onSave,
+  inviteId,
+  selectedRoutes = [],
+  selectedSegments = [],
 }) => {
   const {
     clearAllSelected,
@@ -63,9 +71,18 @@ export const AssignSegmentsAndRoutes: React.FC<
     tab,
     onClose,
     onSave,
+    inviteIdExt: inviteId,
+    selectedRoutes,
+    selectedSegments,
   });
 
-  const renderTab = () => {
+  console.log(
+    'selectedRoutes, selectedSegments: ',
+    selectedRoutes,
+    selectedSegments
+  );
+
+  const renderTab = useMemo(() => {
     switch (selectedTab) {
       case 0:
         if (!isEmpty(routeFolders) || !isEmpty(routeGroups)) {
@@ -74,6 +91,7 @@ export const AssignSegmentsAndRoutes: React.FC<
               folders={routeFolders}
               channels={routeGroups}
               selectedChannelIds={selectedRouteSegments}
+              preSelectedChIds={selectedRoutes}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('routes', id, select)
               }
@@ -100,6 +118,7 @@ export const AssignSegmentsAndRoutes: React.FC<
               folders={segmentFolders}
               channels={segmentGroups}
               selectedChannelIds={selectedCustomerSegments}
+              preSelectedChIds={selectedSegments}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('segments', id, select)
               }
@@ -122,7 +141,17 @@ export const AssignSegmentsAndRoutes: React.FC<
       default:
         return null;
     }
-  };
+  }, [
+    selectedTab,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
+    selectedRouteSegments,
+    selectedRoutes,
+    selectedCustomerSegments,
+    selectedSegments,
+  ]);
 
   return (
     <SegmentsAndRoutes
@@ -136,6 +165,8 @@ export const AssignSegmentsAndRoutes: React.FC<
       primaryBtnAction={addCustomersToChannels}
       onClose={onClose}
       type={type}
+      preSelectedSegmentIds={selectedSegments}
+      preSelectedRoutesIds={selectedRoutes}
     >
       <SearchOrAddSegment
         setSearchText={setSearchText}
@@ -146,7 +177,7 @@ export const AssignSegmentsAndRoutes: React.FC<
         searchText={searchText}
         selectedTab={selectedTab}
       />
-      {renderTab()}
+      {renderTab}
     </SegmentsAndRoutes>
   );
 };

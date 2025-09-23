@@ -5,7 +5,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 import { PaymentFieldKeys, PaymentFieldState } from '../../types';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { Strings } from '../../locales';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface ParsedPaymentDetailsProps {

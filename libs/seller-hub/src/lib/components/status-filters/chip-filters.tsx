@@ -1,27 +1,45 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 import { ChipFilterItem } from './chip-filter-item';
 import './chip-filter.scss';
 import { ChipFilterSection } from '../../types';
 
 interface ChipFiltersProps {
-  sections: ChipFilterSection[];
+  sections: (ChipFilterSection | JSX.Element)[];
+  startElement?: ReactNode;
 }
 
-export const ChipFilters: React.FC<ChipFiltersProps> = ({ sections }) => {
-  return sections.length > 0 ? (
+export const ChipFilters: React.FC<ChipFiltersProps> = ({
+  sections,
+  startElement,
+}) => {
+  if (sections.length === 0) return null;
+
+  return (
     <div className="chip-filters">
-      {sections.map(({ items, onItemPress }, index) => (
-        <React.Fragment key={index}>
-          {items.map((item) => (
-            <ChipFilterItem
-              key={item.id}
-              {...item}
-              onPress={() => onItemPress(item)}
-            />
-          ))}
-          {index !== sections.length - 1 && <div className="section-divider" />}
-        </React.Fragment>
-      ))}
+      {startElement}
+      {sections.map((section, index) => {
+        // If it's a valid React element, just render it
+        if (React.isValidElement(section)) {
+          return <React.Fragment key={index}>{section}</React.Fragment>;
+        }
+
+        // Otherwise treat it as ChipFilterSection
+        const { items, onItemPress } = section as ChipFilterSection;
+        return (
+          <React.Fragment key={index}>
+            {items.map((item) => (
+              <ChipFilterItem
+                key={item.id}
+                {...item}
+                onPress={() => onItemPress(item)}
+              />
+            ))}
+            {index !== sections.length - 1 && (
+              <div className="section-divider" />
+            )}
+          </React.Fragment>
+        );
+      })}
     </div>
-  ) : null;
+  );
 };

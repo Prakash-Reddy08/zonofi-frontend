@@ -897,6 +897,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         ?.filter((key) => key === selectedFilterTab)
         .map((key) => {
           const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
+          let updateItem = inputitem;
+          if (localSearchKey) {
+            const searchKey = localSearchKey?.toLowerCase();
+            updateItem = updateItem?.filter((item) =>
+              item?.value?.toLowerCase().includes(searchKey)
+            );
+          }
+
           const searchInputItem = [];
           // storeFilterInputs?.searchInputItem?.listInputItem?.[key] ||[];
           const searchTerm = '';
@@ -905,10 +913,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           return {
             title: key?.includes('_') ? key.split('_')[1] : key,
             type: 'listinput',
-            contents:
-              !_.isEmpty(searchInputItem) || !_.isEmpty(inputitem) ? (
-                <>
-                  {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
+            contents: (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
                   <SmartFilterSearchBar
                     placeholder={`Search ${key} Name`}
                     defaultValue={
@@ -932,10 +939,78 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     }}
                   />
                 )} */}
+                <Input
+                  value={localSearchKey}
+                  onChange={(e) => {
+                    setLocalSearchkey(e.target.value);
+                  }}
+                  placeholder={`Search ${key}`}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    flex: 1,
+                    margin: '4px 12px 0px 4px',
+                    width: '230px',
+                    border: '1px solid #D9D9D9',
+                    borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
+                  }}
+                  disableUnderline={true}
+                  startAdornment={
+                    <InputAdornment
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 10,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
+                    </InputAdornment>
+                  }
+                  endAdornment={
+                    <InputAdornment
+                      onClick={() => {
+                        setLocalSearchkey('');
+                      }}
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 15,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {localSearchKey?.length !== 0 ? (
+                        <img
+                          src={SHARED_SVGS.CloseIconSmall}
+                          alt=""
+                          width={16}
+                          height={16}
+                        />
+                      ) : null}
+                    </InputAdornment>
+                  }
+                />
+                {inputitem?.length > 0 ? (
                   <FlatList
-                    data={inputitem}
+                    data={updateItem}
                     // horizontal={true}
-                    extraData={inputitem}
+                    extraData={updateItem}
                     numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 1}
                     // style={styles.listStyle}
                     renderItem={({ item }) => (
@@ -973,8 +1048,20 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       />
                     )}
                   />
-                </>
-              ) : null,
+                ) : (
+                  <span
+                    className="primary-font-regular"
+                    style={{
+                      textAlign: 'center',
+                      marginTop: 10,
+                      fontSize: 14,
+                    }}
+                  >
+                    No Data Found
+                  </span>
+                )}
+              </div>
+            ),
           };
         }) || []
     );
@@ -1260,6 +1347,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
           SiftScreenEnum.SUPPLY_TRACKER,
           SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+          SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)
       ) {
         listArray = getListInputItem()?.filter((item) => {

@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../styles';
 import { Divider } from '.';
 import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { MediaReferenceItem } from './media-reference-item';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface MediaReferencesComponentProps {
   sourceFiles: OrderSourceFiles[];

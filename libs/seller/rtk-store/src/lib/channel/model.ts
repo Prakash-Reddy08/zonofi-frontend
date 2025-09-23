@@ -831,24 +831,6 @@ export interface GetDynamicSegmentsRequest {
   };
 }
 
-export interface GetDynamicSegmentsResponse {
-  segments: {
-    id: string;
-    createdDate: string;
-    updatedDate: string;
-    name: string;
-    description: string;
-    isActive: boolean;
-    workspaceId: string;
-    customerCount: string;
-    segmentLastRefreshedAt: string;
-  }[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-}
-
 export const WeekDayTriggerOn = [
   {
     label: 'First',
@@ -995,15 +977,53 @@ export interface SendWhatsappMessageRequest {
             type: string;
             context?: {
               id?: string;
+              text?: string;
             };
-
-            text: {
-              body: string;
+            reaction?: {
+              message_id?: string;
+              emoji?: string;
             };
+            text?: {
+              body?: string;
+            };
+            intent?: string;
           }[];
         };
         field: string;
       }[];
     }[];
   };
+}
+
+export interface GetBotResponsesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+    cursor?: string;
+    inviteIds?: string[];
+    pageSize?: number;
+  };
+  id: string;
+}
+export interface GetBotResponsesResponse {
+  data: {
+    id: string;
+    createdAt: string;
+    typebotId: string;
+    variables: {
+      id: string;
+      name: string;
+      value: string;
+      isSessionVariable: boolean;
+    }[];
+    metadata: {
+      name: string;
+    };
+    isCompleted: boolean;
+    hasStarted: boolean;
+    isArchived: boolean;
+    lastChatSessionId: any;
+  }[];
+  nextCursor?: string;
+  previousCursors?: string[];
 }

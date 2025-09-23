@@ -32,6 +32,8 @@ export const Settings: React.FC = () => {
     isPriceListMapped,
     isCfaMapped,
     isDivisionMapped,
+    isTrialBalanceMapped,
+    isOrderInboundMapped,
     handleSubmit,
     onChangeVal,
     handleSelectFolder,
@@ -113,6 +115,8 @@ export const Settings: React.FC = () => {
                   isPriceListMapped={isPriceListMapped}
                   isCfaMapped={isCfaMapped}
                   isDivisionMapped={isDivisionMapped}
+                  isTrialBalanceMapped={isTrialBalanceMapped}
+                  isOrderInboundMapped={isOrderInboundMapped}
                   unmappedColumns={unmappedColumns}
                   handleInvoicedFolderChangeCustom={
                     handleInvoicedFolderChangeCustom

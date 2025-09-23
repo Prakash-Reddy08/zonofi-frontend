@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { BooleanFilterItems } from './boolean-filter-items';
 import { Text } from '../common';
 import { FilterCommonProps } from './interface';

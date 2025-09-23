@@ -14,7 +14,7 @@ import {
   formatToIndianCurrency,
 } from '../../../helpers';
 import { v4 as uuidv4 } from 'uuid';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import {
   MediaFileState,
   PaymentDataState,

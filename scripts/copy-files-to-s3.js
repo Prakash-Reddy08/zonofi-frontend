@@ -22,7 +22,15 @@ if (appName === 'gandalf') {
   s3Bucket = s3Bucket + `/apps/signup`;
 }
 
-if (appName !== 'seller' && appName !== 'gandalf') {
+if (appName === 'chat-simulator-app') {
+  s3Bucket = s3Bucket + `/apps/chat-simulator`;
+}
+
+if (
+  appName !== 'seller' &&
+  appName !== 'gandalf' &&
+  appName !== 'chat-simulator-app'
+) {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
 
@@ -82,6 +90,8 @@ if (appName === '') {
     --content-encoding gzip`;
 }
 
+let command4 = '';
+
 if (appName === 'seller-hub-app') {
   // Modify commands for web app case
   command1 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
@@ -91,6 +101,27 @@ if (appName === 'seller-hub-app') {
     --region ${region}`;
 
   command2 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*' \
+    --include '*.js' \
+    --region ${region} \
+    --content-encoding gzip`;
+
+  command4 = `aws s3 cp dist/apps/seller-hub-app/index.html ${s3Bucket} \
+    --cache-control "no-cache, no-store, must-revalidate" \
+    --content-type text/html \
+    --region ${region}`;
+}
+
+if (appName === 'chat-simulator-app') {
+  command1 = `aws s3 cp dist/apps/chat-simulator-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*.js' \
+    --region ${region}`;
+
+  command2 = `aws s3 cp dist/apps/chat-simulator-app/ ${s3Bucket} \
     --cache-control max-age=0 \
     --recursive \
     --exclude '*' \
@@ -108,6 +139,9 @@ try {
 
   // Execute the third command
   execSync(command3, { stdio: 'inherit' });
+
+  // Execute the fourth command
+  if (command4.length > 0) execSync(command4, { stdio: 'inherit' });
 
   // Display success message
   console.log('Upload and invalidation completed successfully.');

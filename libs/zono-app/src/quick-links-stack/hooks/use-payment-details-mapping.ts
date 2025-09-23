@@ -8,7 +8,7 @@ import {
   defaultPaymentDetails,
   paymentTypeFields,
 } from '../../seller-action-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
 
 interface ProcessedPaymentData {

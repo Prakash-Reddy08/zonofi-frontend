@@ -121,6 +121,7 @@ export enum AsyncStorageKeys {
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
   MAYBELATERPRESSED = 'maybelaterpressed',
+  APPLANGUAGE = 'appLanguage',
 }
 
 export enum AddToCartVariant {
@@ -144,6 +145,7 @@ export enum PartyType {
 export enum AppId {
   order = 'ORDAPP01',
   claim = 'CLMAPP01',
+  zoai = 'zo-ai',
 }
 
 export enum NotificationPreference {
@@ -151,10 +153,7 @@ export enum NotificationPreference {
   IS_NATIVE = 'isNative',
   IS_WEB = 'isWeb',
   IS_SMS = 'isSms',
-}
-
-export enum AppName {
-  SELLER = 'SELLER',
+  IS_WHATSAPP = 'isWhatsappNotificationEnabled',
 }
 
 export enum InviteUserType {
@@ -306,6 +305,11 @@ export enum ThreadsScreenTabs {
   Customers = 'Customers',
   Issues = 'Issues',
   Groups = 'Groups',
+}
+
+export enum LanguageCode {
+  ENGLISH = 'en',
+  HINDI = 'hi',
 }
 
 export enum CartSearchModalType {

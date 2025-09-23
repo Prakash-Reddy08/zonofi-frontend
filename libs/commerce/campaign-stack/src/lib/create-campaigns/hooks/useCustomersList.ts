@@ -110,7 +110,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!draftCustomerIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
 
       const currentPageIds =
@@ -125,7 +125,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -316,7 +316,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const parsedCheckboxData = {
     checkboxIcon: (() => {
       if (!assignedParsedCustomerIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
 
       const currentPageIds = customersData?.map((item) => item.inviteId) || [];
@@ -326,7 +326,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;

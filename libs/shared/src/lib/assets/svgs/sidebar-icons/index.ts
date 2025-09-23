@@ -37,7 +37,7 @@ import { ReactComponent as FileManager } from './file-manager.svg';
 import { ReactComponent as DynamicSegments } from './dynamic-segments.svg';
 import { ReactComponent as AiAgent } from './ai-agent.svg';
 import { ReactComponent as FieldOps } from './fields-app-tab-icon.svg';
-
+import { ReactComponent as Grow } from './growth-icon.svg';
 export const SidebarIcons = {
   Home,
   Sales,
@@ -78,4 +78,5 @@ export const SidebarIcons = {
   FileManager,
   DynamicSegments,
   AiAgent,
+  Grow,
 };

@@ -99,7 +99,7 @@ export const PaymentDetailsScreen: React.FC = () => {
                         className="tool-tip-view--content"
                         onPress={item.onPress}
                       >
-                        <img src={item.icon} />
+                        <img src={item.icon} alt="" />
                         <Text className="tool-tip-view--text font-semiBold">
                           {item.text}
                         </Text>

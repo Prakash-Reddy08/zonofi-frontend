@@ -303,16 +303,30 @@ export const CampaignScreen: React.FC<{}> = () => {
                       item?.customersCount ? item?.customersCount : 0
                     ).options.map((option) => ({
                       ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
                   : kebabMenuOptions(
                       item?.customersCount ? item?.customersCount : 0
                     ).optionsForNotPublished.map((option) => ({
                       ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
               }
               CamId={item?.id}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
             />{' '}
           </div>
         ),
@@ -514,24 +528,26 @@ export const CampaignScreen: React.FC<{}> = () => {
                         width: '730px',
                       }}
                       button={
-                        <ZoButton
-                          onClick={() => {
-                            setOpenCreateCampaign(true);
-                          }}
-                          label={'Create'}
-                          startIcon={
-                            <img
-                              src={SHARED_SVGS.IconPlus}
-                              width={20}
-                              height={20}
-                            />
-                          }
-                          style={{
-                            width: '100px',
-                            color: '#ffffff',
-                            fontSize: '14px',
-                          }}
-                        />
+                        isUserPermittedToCreateCampaign ? (
+                          <ZoButton
+                            onClick={() => {
+                              setOpenCreateCampaign(true);
+                            }}
+                            label={'Create'}
+                            startIcon={
+                              <img
+                                src={SHARED_SVGS.IconPlus}
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            style={{
+                              width: '100px',
+                              color: '#ffffff',
+                              fontSize: '14px',
+                            }}
+                          />
+                        ) : null
                       }
                     />
                   )

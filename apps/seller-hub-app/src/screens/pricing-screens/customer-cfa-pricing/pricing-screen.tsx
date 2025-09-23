@@ -13,6 +13,7 @@ import {
   SELLER_WEBAPP_ROUTES,
   HeaderCard,
   CustomerSkeleton,
+  Text,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -35,6 +36,7 @@ export const PricingScreen: React.FC = () => {
     onCustomerSelect,
     onScroll,
     setShowSearch,
+    debouncedSearchValue,
   } = usePricingData(pathname);
 
   return (
@@ -73,6 +75,15 @@ export const PricingScreen: React.FC = () => {
                 message={texts.emptyStateMessage}
               />
             )}
+            {showSearch &&
+              typeof debouncedSearchValue === 'string' &&
+              debouncedSearchValue?.length > 0 && (
+                <Text className="customer-list-container--search-results font-regular">
+                  {customerOrCfaData?.length} result
+                  {customerOrCfaData?.length > 1 ? 's' : ''} found for "
+                  <Text className="font-semibold">{debouncedSearchValue}</Text>"
+                </Text>
+              )}
             {customerOrCfaData.map((item, index) => (
               <CustomerCard
                 key={item.id}

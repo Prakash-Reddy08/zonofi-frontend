@@ -246,8 +246,30 @@ import ERPSuccess from './svgs/erp-list-status-icons-2.svg';
 import ERPNotProcessed from './svgs/erp-list-status-icons-3.svg';
 import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
 import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
+import { ReactComponent as EditIconBlack } from './svgs/edit-icon.svg';
+
+import OrdersIcon from './svgs/Order.svg';
+import InvoiceIcon from './svgs/invoiceIcon.svg';
+import LedgerIcon from './svgs/Ledger.svg';
+import ProductIcon from './svgs/Product.svg';
+import CustomerIcon from './svgs/Customers.svg';
+import PriceListIcon from './svgs/Pricelist.svg';
+import CartIcon from './svgs/Cart.svg';
+import CustomerBeatPlanIcon from './svgs/trip.svg';
+import CFAIcon from './svgs/CFA.svg';
+import DivisionIcon from './svgs/Divisions.svg';
+
+import ExcelFile from './svgs/excel-file.svg';
+import PivotFile from './svgs/pivot-file.svg';
 
 export const Z_SVGS = {
+  CartIcon,
+  CustomerBeatPlanIcon,
+  CFAIcon,
+  DivisionIcon,
+  ProductIcon,
+  CustomerIcon,
+  PriceListIcon,
   DownloadApp: DownloadApp,
   UnReadBellIcon: UnReadBellIcon,
   BellIcon: BellIcon,
@@ -479,6 +501,12 @@ export const Z_SVGS = {
   ERPNotProcessed,
   FreeProduct,
   DiscountOffer,
+  EditIconBlack,
+  OrdersIcon,
+  InvoiceIcon,
+  LedgerIcon,
+  ExcelFile,
+  PivotFile,
 };
 
 export const Z_PNGS = {

@@ -188,7 +188,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
             beatPlanning: Number(each?.beatPlanning) ?? 0,
             isActive: each?.isActive ?? false,
             beatPlansCount: Number(each?.beatPlansCount) ?? 0,
-            userType: each?.userType,
+            userType: each?.userType as UserType,
             lastUpdateDate: each?.updatedDate,
           };
         }
@@ -213,14 +213,14 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   const draftCheckboxData = {
     checkboxIcon: (() => {
       if (!campaignData.draftTeamMemberIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
         campaignData.draftTeamMemberIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -267,12 +267,12 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!teamMemberIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       const currentPageSelectedCount = teamMembers.length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === (teamMemberIds?.length ?? 0)) {
         return SHARED_SVGS.CheckBoxZonoBlue;

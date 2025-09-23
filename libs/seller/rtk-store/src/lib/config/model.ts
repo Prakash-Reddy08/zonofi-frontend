@@ -437,8 +437,18 @@ export interface RefreshTemplateRequest {
   };
 }
 
+export interface WABACatalogueDetails {
+  catalogId: string;
+  catalogName: string;
+  wabaId: string;
+  lastSyncedAt: string;
+  productsCount: number;
+  message: string;
+}
+
 export interface RefreshTemplateResponse {
   message: string;
+  catalogDetails: WABACatalogueDetails;
   data: {
     id: string;
     createdDate: string;

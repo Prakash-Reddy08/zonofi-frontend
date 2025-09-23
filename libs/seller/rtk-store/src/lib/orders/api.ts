@@ -56,6 +56,7 @@ import {
   CreateTagResponse,
   CreateTrailOrderResponse,
   CreateTrailOrderRequest,
+  CreateOrderNoteRequest,
 } from './model';
 import {
   addListInputItems,
@@ -1404,6 +1405,25 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    getOrderNote: builder.query<any, { sellerWorkspaceId: string }>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    createOrderNote: builder.mutation<any, CreateOrderNoteRequest>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -1454,4 +1474,6 @@ export const {
   useCancelOrderMutation,
   useLazyGetCartQuery,
   useCreateTrailOrderMutation,
+  useLazyGetOrderNoteQuery,
+  useCreateOrderNoteMutation,
 } = ordersApi;

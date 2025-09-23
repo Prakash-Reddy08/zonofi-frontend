@@ -55,7 +55,7 @@ export const useInvoiceReport = () => {
 
   const fetchReport = (type?: string) => {
     const invoiceStatus = appliedSiftFilters?.invoiceStatus;
-    const customerId = appliedSiftFilters?.customer;
+    const customerId = appliedSiftFilters?.customers;
     const orderNumber = appliedSiftFilters?.refOrderNumber;
     const dueDate = appliedSiftFilters?.dueDate;
     const dispatchDate = appliedSiftFilters?.dispatchDate;

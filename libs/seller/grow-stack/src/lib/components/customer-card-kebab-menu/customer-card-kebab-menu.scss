@@ -1,0 +1,106 @@
+.customer-card-kebab-container {
+  display: inline-block;
+}
+
+.customer-card-kebab-trigger {
+  display: flex;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
+  border: none;
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+
+  &.active {
+    background-color: #ebf6fd;
+  }
+  opacity: 0;
+  &.open {
+    opacity: 1;
+    background: #ebf6fd;
+  }
+}
+
+.customer-card-menu {
+  background: white;
+  min-width: 180px;
+  box-shadow: 0px 0px 12px 0px #00000040;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  gap: 4px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.customer-card-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  gap: 27px;
+  &-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  &:hover {
+    background: #ebf6fd;
+  }
+}
+
+.customer-card-submenu {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 220px;
+  box-shadow: 0px 0px 12px 0px #00000040;
+  border: 1px solid #d9d9d9;
+  gap: 4px;
+  padding-block: 8px;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  .customer-card-submenu-header {
+    padding: 8px 12px;
+  }
+
+  .customer-card-submenu-title {
+    padding: 6px 12px;
+    color: #444;
+  }
+
+  .customer-card-submenu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 12px;
+    cursor: pointer;
+    &-right {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    &:hover {
+      background: #ebf6fd;
+    }
+
+    .icon {
+      padding: 12px 12px;
+      border-radius: 50%;
+      background-color: #f0f0f0;
+    }
+
+    .label {
+      color: #000;
+    }
+
+    .count {
+      color: #8c8c8c;
+    }
+  }
+}

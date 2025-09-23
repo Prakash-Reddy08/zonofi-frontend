@@ -22,7 +22,10 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { wahaConfig } from '../config/waha-config';
-import { wabaConfig } from '../config/waba-config';
+import {
+  wabaCloudAccountCatalogConfig,
+  wabaConfig,
+} from '../config/waba-config';
 import _ from 'lodash';
 
 export interface UserList {
@@ -440,9 +443,28 @@ export const useWhatsappManager = () => {
     () => {}
   );
 
+  const wabaCloudAccountCatalogColumn = useReactTableCell(
+    wabaCloudAccountCatalogConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
   const handleValidationError = (text, message) => {
     setErrorHandler({ text, message });
   };
+
+  useEffect(() => {
+    if (createWabaAccountApiResponse?.isError) {
+      setErrorHandler({
+        text: 'apiFailure',
+        //@ts-ignore
+        message: createWabaAccountApiResponse?.error?.data?.message,
+      });
+    }
+  }, [createWabaAccountApiResponse]);
 
   const handleConnectWabaAccount = () => {
     switch (true) {
@@ -466,10 +488,11 @@ export const useWhatsappManager = () => {
         return;
 
       default:
-        setErrorHandler({
-          text: 'apiFailure',
-          message: 'Provided user name or password is incorrect.',
-        });
+      // return;
+      // setErrorHandler({
+      //   text: 'apiFailure',
+      //   message: 'Provided user name or password is incorrect.',
+      // });
     }
 
     createWabaAccountApi({
@@ -600,6 +623,7 @@ export const useWhatsappManager = () => {
       getConnectedUsersDataResponse?.isUninitialized,
     wahaColumns,
     wabaColumns,
+    wabaCloudAccountCatalogColumn,
     wabaAccountDetails,
     onChange,
     handleConnectWabaAccount,

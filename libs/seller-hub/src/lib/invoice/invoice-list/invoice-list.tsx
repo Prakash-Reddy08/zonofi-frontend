@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from '../../common';
+import { View } from '../../common';
 import {
   ChipFilters,
   EmptyStateView,
@@ -11,7 +11,6 @@ import { InvoiceCard } from '../invoice-card';
 import {
   getSelectedItemIds,
   Invoice,
-  OrderSearchParameter,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
@@ -19,14 +18,6 @@ import { SVGS } from '../../assets';
 interface InvoiceScreenProps {
   isLoading: boolean;
   invoiceData: Invoice[];
-  chips: {
-    items: {
-      id: string;
-      value: string;
-      selected: boolean;
-    }[];
-    onItemPress: ({ id }: { id: string }) => void;
-  }[];
   emptyStateMap?: Record<
     string,
     {
@@ -35,9 +26,6 @@ interface InvoiceScreenProps {
     }
   >;
   lastPath: string | undefined;
-  searchParameter: OrderSearchParameter;
-  searchResult: Invoice[];
-  dataToRender: Invoice[];
   onInvoiceItemPress: (invoice: Invoice) => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   pageNo: number;
@@ -46,15 +34,14 @@ interface InvoiceScreenProps {
   handleSendBulkInvoice: () => void;
   showSelection?: boolean;
   selectionModeEnabled?: boolean;
+  searchKey: string;
+  showSearch: boolean;
+  onSearchCancel: () => void;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isLoading,
   invoiceData,
-  chips,
-  searchParameter,
-  searchResult,
-  dataToRender,
   onInvoiceItemPress,
   lastItemRef,
   pageNo,
@@ -62,6 +49,9 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   setSelectInvoice,
   showSelection,
   selectionModeEnabled = false,
+  searchKey,
+  showSearch,
+  onSearchCancel,
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
@@ -69,7 +59,18 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
     <ListSkeleton />
   ) : (
     <>
-      <ChipFilters sections={chips} />
+      {!showSearch && searchKey.length > 0 && (
+        <div className="invoice-search-info font-regular">
+          <div>
+            RESULTS FOR{' '}
+            <span className="font-semibold">{`"${searchKey}"`}</span>
+          </div>
+          <div className="clear-btn font-semibold" onClick={onSearchCancel}>
+            CLEAR
+          </div>
+        </div>
+      )}
+
       <View
         className={`invoice-list-content ${
           selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
@@ -81,33 +82,16 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             message={'No Invoices Found'}
           />
         ) : (
-          <>
-            {['invoiceId', 'customerId'].includes(
-              searchParameter?.parameterId
-            ) &&
-              searchParameter?.value.length > 0 &&
-              searchResult && (
-                <Text className="invoice-list-content-search-result font-regular">
-                  {searchResult?.length} result
-                  {searchResult?.length > 1 ? 's' : ''} found for "
-                  <Text className="font-semibold">
-                    {searchParameter?.value}
-                  </Text>
-                  "
-                </Text>
-              )}
-
-            {(dataToRender as Invoice[])?.map((invoiceItem: Invoice) => (
-              <InvoiceCard
-                key={invoiceItem.id}
-                invoiceItem={invoiceItem}
-                onInvoiceItemPress={onInvoiceItemPress}
-                showSelection={showSelection}
-                setSelectInvoice={setSelectInvoice}
-                selectionModeEnabled={selectionModeEnabled}
-              />
-            ))}
-          </>
+          invoiceData?.map((invoiceItem) => (
+            <InvoiceCard
+              key={invoiceItem.id}
+              invoiceItem={invoiceItem}
+              onInvoiceItemPress={onInvoiceItemPress}
+              showSelection={showSelection}
+              setSelectInvoice={setSelectInvoice}
+              selectionModeEnabled={selectionModeEnabled}
+            />
+          ))
         )}
 
         <View ref={lastItemRef} />

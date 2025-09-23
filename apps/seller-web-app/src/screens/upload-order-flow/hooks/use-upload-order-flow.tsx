@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BulkImportDataMdmerror,
   getWorkspace,
@@ -45,6 +45,7 @@ export const useUploadOrderFlow = () => {
       value: string;
     }[]
   >([]);
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
@@ -63,6 +64,7 @@ export const useUploadOrderFlow = () => {
     () => {},
     ''
   );
+  const isInitialRender = useRef(true);
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `order-${uploadedFile?.name}`);
@@ -284,8 +286,23 @@ export const useUploadOrderFlow = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        headerRowNumber: rowNumber,
       },
     });
+  };
+
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
   };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
@@ -379,6 +396,13 @@ export const useUploadOrderFlow = () => {
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
+      if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
         // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
@@ -467,5 +491,8 @@ export const useUploadOrderFlow = () => {
     createBulkOrder,
     updateRecordAPIResponse,
     erpBatchDetailsAPIResponse,
+    rowNumber,
+    setRowNumber,
+    onRowNumberChange,
   };
 };

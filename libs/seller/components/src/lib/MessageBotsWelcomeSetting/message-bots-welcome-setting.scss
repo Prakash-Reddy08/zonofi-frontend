@@ -119,15 +119,57 @@
 
 .message-bot-welcome-setting-top-container-language {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-direction: row;
+  justify-content: space-between;
   margin-top: 24px;
+  gap: 16px;
   &-top {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    &-description {
-      color: #8c8c8c;
+    gap: 16px;
+    width: 100%;
+    &-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      &-description {
+        color: #8c8c8c;
+      }
+    }
+  }
+}
+
+.message-bot-welcome-menu {
+  position: relative;
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Seogoe-UI-VF', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  &-endAdornment {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    &:hover{
+      cursor: pointer;
+    }
+  }
+  &__input-container {
+    position: absolute;
+    z-index: 100;
+    width: 100%;
+    margin-top: 0.25rem;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem; // 6px
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    max-height: 20rem; // 320px
+    overflow-y: auto;
+    &-each {
+      padding: 6px 16px;
+      &:hover {
+        cursor: pointer;
+        background-color: #ebf6fd;
+      }
     }
   }
 }

@@ -18,6 +18,7 @@ export interface WhatsAppAccountManagerProps {
   isLinkWahaLoading?: boolean;
   wahaColumns?: any;
   wabaColumns?: any;
+  wabaCloudAccountCatalogColumn?: any;
   fetchDeletedUserEntry: (id: string) => void;
   makeWabaAsDefaultApi: (waConfigId: string, active: boolean) => void;
   disconnectWahaUser: (id: string) => void;
@@ -62,6 +63,7 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   isDataLoading,
   wahaColumns,
   wabaColumns,
+  wabaCloudAccountCatalogColumn,
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
   disconnectWahaUser,
@@ -86,6 +88,7 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         isDataLoading={isDataLoading}
         wahaColumns={wahaColumns}
         wabaColumns={wabaColumns}
+        wabaCloudAccountCatalogColumn={wabaCloudAccountCatalogColumn}
         fetchDeletedUserEntry={fetchDeletedUserEntry}
         makeWabaAsDefaultApi={makeWabaAsDefaultApi}
         disconnectWahaUser={disconnectWahaUser}

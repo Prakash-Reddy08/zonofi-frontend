@@ -113,7 +113,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     if (!isCfaUser) {
       getSegementReq({
         sellerWorkspaceId: selectedPrincipal,
-        customerGroupType: 'SEGMENT',
+        customerGroupTypes: ['SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
       });
     }
 
@@ -191,9 +191,16 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         });
       };
 
-      const allCustomerGroups = getAllCustomerGroups(
-        segementRes?.data?.folders
+      const segemets = getAllCustomerGroups(
+        segementRes?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
+          []
       );
+
+      const lifeCycle = getAllCustomerGroups(
+        segementRes?.data?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+          ?.folders ?? []
+      );
+      const allCustomerGroups = [...lifeCycle, ...segemets];
       setSegmentOptions(
         allCustomerGroups?.map((segment) => {
           return {

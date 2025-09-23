@@ -1,46 +1,25 @@
+import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import _ from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { getFormattedAmount } from '@zonofi/common';
-import {
-  getSelectedPrincipalAccount,
-  useAppSelector,
-  useLazyGetSchemeQuery,
-} from '@zonofi/seller-rtk-store';
-import React, { useEffect } from 'react';
-import { PromotionTag } from '../cart-stack';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
-import { ProductPromotionApplied } from './product-promotion-applied';
 import { Divider } from '../common/divider';
 import { Text } from '../common';
+import { SVGS } from '../assets';
 
 interface OrderedProductsListItemProps {
   code: string;
-  tag?: string;
-  promotionId?: string[];
   name: string;
-  promotionPrice?: number;
   invoicedAmt: number;
   pts: number;
   qty: number;
-  variant?: string;
   gstPercent: number;
-  gstPrice: number;
-  orderedAmt?: number;
-  showDivider?: boolean;
-  orderNumber?: string;
-  coNumber?: string;
-  orderSavings?: number;
-  navigateToProduct?: () => void;
-  index?: number;
-  uploadedProductName?: string;
   linePrice?: string;
   lineTax?: string;
-  discountedLinePrice?: string;
-
-  // invoice related details
+  lineDiscount: number;
   invoicedItems?: number;
 }
 
@@ -48,44 +27,17 @@ export const OrderedProductsListItem: React.FC<
   OrderedProductsListItemProps
 > = ({
   code,
-  tag,
   name,
-  promotionPrice,
-  invoicedAmt,
   pts,
   qty,
-  variant,
+  invoicedAmt,
   gstPercent,
-  gstPrice,
-  promotionId,
-  invoicedItems,
-  orderedAmt,
-  showDivider,
-  orderNumber,
-  coNumber,
-  orderSavings,
-  navigateToProduct,
-  index,
-  uploadedProductName,
   linePrice,
   lineTax,
-  discountedLinePrice,
+  lineDiscount,
+  invoicedItems,
 }) => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
-  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const [more, setMore] = React.useState(false);
-
-  useEffect(() => {
-    if (promotionId && !_.isEmpty(promotionId)) {
-      fetchScheme({
-        principalWorkspaceId: sellerWorkspaceId,
-        id: Number(promotionId[0]),
-      });
-    }
-  }, [promotionId, sellerWorkspaceId]);
-
-  const backgroundColors = colors['lightTheme'].avatarRandomColors;
 
   return (
     <View
@@ -119,36 +71,7 @@ export const OrderedProductsListItem: React.FC<
                     {code}
                   </Text>
                 </Text>
-                {uploadedProductName && (
-                  <View
-                    style={[
-                      globalStyles.pH4,
-                      globalStyles.pV1,
-                      globalStyles.borderRd4,
-                      globalStyles.mL4,
-                      {
-                        backgroundColor:
-                          backgroundColors[index % backgroundColors?.length],
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium10,
-                        { color: colors['lightTheme'].textPrimary },
-                      ]}
-                    >
-                      {uploadedProductName}
-                    </Text>
-                  </View>
-                )}
-                <PromotionTag
-                  promotionType={schemeResponse?.data?.promotionType}
-                  baseQty={Number(schemeResponse?.data?.minimumQty)}
-                  freeQty={Number(schemeResponse?.data?.qtyY)}
-                  discount={Number(schemeResponse?.data?.discountPercentage)}
-                  containerStyle={[globalStyles.mL4]}
-                />
+                {lineDiscount > 0 && <SVGS.DiscountOfferGreen />}
               </View>
               <Text
                 style={[
@@ -156,7 +79,7 @@ export const OrderedProductsListItem: React.FC<
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
-                {_.startCase(_.camelCase(name))}
+                {startCase(camelCase(name))}
               </Text>
             </View>
           }
@@ -269,31 +192,6 @@ export const OrderedProductsListItem: React.FC<
                       { backgroundColor: colors['lightTheme'].background },
                     ]}
                   >
-                    {promotionId && schemeResponse?.data && (
-                      <Text
-                        style={[
-                          globalStyles.pV4,
-                          { backgroundColor: colors['lightTheme'].background },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            globalStyles.ttHovesBold14,
-                            { color: colors['lightTheme'].textPrimary },
-                          ]}
-                        >
-                          {`· `}
-                        </Text>
-                        {qty >= schemeResponse?.data?.minimumQty && (
-                          <ProductPromotionApplied
-                            scheme={schemeResponse?.data}
-                            savings={Number(discountedLinePrice)}
-                            unitPrice={String(pts)}
-                            linePrice={linePrice}
-                          />
-                        )}
-                      </Text>
-                    )}
                     <Text
                       style={[
                         globalStyles.pV4,

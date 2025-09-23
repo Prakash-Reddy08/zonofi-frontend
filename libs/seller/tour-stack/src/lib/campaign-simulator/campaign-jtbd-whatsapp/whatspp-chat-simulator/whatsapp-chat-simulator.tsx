@@ -1,24 +1,27 @@
 import React, { useCallback } from 'react';
 import { chatStyles } from '@zonofi/chats-common';
-import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { colors, displayDateTime } from '@zonofi/common';
 import { WhatsappChatItem } from './components';
 import './whatsapp-chat-simulator.scss';
-import { MenuItem } from '../../common/interface';
+// import { MenuItem } from '../../common/interface';
 
 interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
   groupedMessages: any[];
+  onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  onMenuClick: (val: MenuItem[], msgId: string) => void;
+  firmName: string;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   changeToZonoMoneySimulator,
   chatContainerRef,
   groupedMessages,
-  publishQuickReply,
   onMenuClick,
+  firmName,
+  publishQuickReply,
 }) => {
   const scrollToItem = useCallback(
     (key: string) => {
@@ -79,7 +82,9 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
               key={index}
               onMenuClick={onMenuClick}
               publishQuickReply={publishQuickReply}
+              publishReaction={() => {}}
               scrollToItem={scrollToItem}
+              firmName={firmName}
             />
           );
         }

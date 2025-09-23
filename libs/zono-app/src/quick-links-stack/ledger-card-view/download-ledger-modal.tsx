@@ -5,7 +5,7 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { DownloadFileUrlData } from '../../hooks';
 import moment from 'moment';
 import {
@@ -17,6 +17,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles } from '../../styles';
+import { Strings } from '../../locales';
 
 interface DownloadLedgerModalProps {}
 export const DownloadLedgerModal = forwardRef(

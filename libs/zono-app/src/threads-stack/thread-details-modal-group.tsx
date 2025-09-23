@@ -23,12 +23,13 @@ import {
   ThreadMemberItem,
   ThreadMemberList,
 } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { RemoveThreadBottomSheet } from './remove-thread-modal';
 import { ThreadDetailSection } from './thread-detail-section';
 import { SVGS } from '../assets';
+import { Strings } from '../locales';
 import { isIos } from '@zonofi/common';
 
 interface ThreadDetailsModalGroupProps {

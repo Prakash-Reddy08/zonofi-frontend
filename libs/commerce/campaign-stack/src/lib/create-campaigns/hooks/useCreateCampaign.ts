@@ -395,8 +395,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         buttons,
         footerText,
         isfooterIncludes,
-        AddId: data_?.adId,
-        postId: data_?.postId,
+        AddId: data_?.adId?.trim(),
+        postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
         campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
@@ -556,6 +556,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       UploadFileToS3(createDraftCampaignResponse?.data?.id);
       onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
       setCampaignId && setCampaignId(createDraftCampaignResponse?.data?.id);
+    } else if (createDraftCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to Send Campaign',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createDraftCampaignResponse]);
 
@@ -631,18 +640,27 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
+    }
+
+    if (
       campaignData?.audienceType === 'ctwa' ||
       campaignData?.whatsAddEnabled
     ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
-      formData.append('adId', campaignData?.AddId || '');
-      formData.append('postId', campaignData?.postId || '');
+      formData.append('adId', campaignData?.AddId?.trim() || '');
+      formData.append('postId', campaignData?.postId?.trim() || '');
     } else {
       //@ts-ignore
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
+
       if (campaignData?.audienceType === 'dynamic') {
         if (campaignData?.selectedTab === 0) {
           campaignData?.dynamicSegmentIds?.map((id) => {
@@ -672,14 +690,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
     if (s3Url && !_.isEmpty(s3Url)) {
       formData.append('urls[]', s3Url);
-    }
-
-    if (
-      campId &&
-      !_.isEmpty(campId) &&
-      actionType !== CampaignActionType.CAMPAIGN_EDIT
-    ) {
-      formData.append('id', campId);
     }
 
     if (
@@ -842,6 +852,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
+      if (currentStep === 'Details') {
+        setCurrentStep('Products');
+      }
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
@@ -1015,6 +1028,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
+
+  const isCampaignSuccess =
+    createCampaignResponse?.isSuccess || createDraftCampaignResponse?.isSuccess;
 
   return {
     steps,

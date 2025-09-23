@@ -19,7 +19,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider, ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { AnimatedSearchBar, BottomSheetModalWrapper, Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { Tags } from '../../types';
 

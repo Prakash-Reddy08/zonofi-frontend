@@ -6,7 +6,7 @@ import { Text } from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../../styles';
 import { PNGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface CampaignCarouselSectionProps {
   cards: { components: TemplateComponent[] }[];

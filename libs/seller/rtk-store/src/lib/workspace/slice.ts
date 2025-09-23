@@ -103,6 +103,9 @@ export const workspaceSlice = createSlice({
     updateAccountBalance(state, action: PayloadAction<number>) {
       state.balance = action.payload;
     },
+    updateWorkspaceId(state, action: PayloadAction<string>) {
+      state.workspace.id = action.payload;
+    },
   },
 });
 
@@ -116,6 +119,7 @@ export const {
   updateSpaceName,
   updateWorkspaceBusinessDetails,
   updateAccountBalance,
+  updateWorkspaceId,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>

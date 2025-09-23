@@ -18,6 +18,7 @@ import {
   ListSkeleton,
   FilterButton,
   useCustomDateRange,
+  getSearchResultString,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -68,7 +69,7 @@ export const OrderListScreen: React.FC = () => {
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' &&
     searchResult &&
-    searchResult.length > 0
+    searchResult?.length > 0
       ? searchResult
       : ordersData;
 
@@ -87,6 +88,8 @@ export const OrderListScreen: React.FC = () => {
     ],
     [appliedDateRange, statusFilters]
   );
+
+  console.log('searchParameter : ', searchParameter);
 
   return (
     <>
@@ -132,6 +135,9 @@ export const OrderListScreen: React.FC = () => {
               onUpdateSearchParameter={updateSearchParameter}
               searchKey={searchFilterKey}
               setSearchKey={setSearchFilterKey}
+              onRemoveSearchKey={() => {
+                onSearchCancel();
+              }}
               onSearchCancel={() => {
                 setShowSearch(false);
                 onSearchCancel();
@@ -150,46 +156,50 @@ export const OrderListScreen: React.FC = () => {
               />
             ),
         }}
+        filterProps={{ chipFilters: <ChipFilters sections={chips} /> }}
         screenProps={{ onScroll }}
       >
         {isLoading ? (
           <ListSkeleton />
         ) : (
           <>
-            <ChipFilters sections={chips} />
-            {isEmpty(ordersData) && (
+            {/* <ChipFilters sections={chips} /> */}
+            {isEmpty(dataToRender) ? (
               <EmptyStateView
                 imageSrc={emptyStateMap[lastPath as string]?.image}
                 message={emptyStateMap[lastPath as string]?.message}
               />
-            )}
-            <View className="order-list-content">
-              {searchParameter?.parameterId === 'searchKeyword' &&
-                searchParameter?.value.length > 0 &&
-                searchResult && (
+            ) : (
+              <View className="order-list-content">
+                {searchParameter?.value.length > 0 && searchResult && (
                   <Text className="order-list-content-search-result font-regular">
-                    {searchResult?.length} result
-                    {searchResult?.length > 1 ? 's' : ''} found for "
-                    <Text className="font-semibold">
-                      {searchParameter?.value}
-                    </Text>
-                    "
+                    {getSearchResultString(searchParameter, searchResult)}
                   </Text>
                 )}
 
-              {(dataToRender as OrderDataResponse[])?.map(
-                (orderItem: OrderDataResponse) => (
-                  <OrderCard
-                    key={orderItem.id}
-                    orderItem={orderItem}
-                    onOrderItemPress={onOrderItemPress}
+                {searchParameter?.parameterId?.length >= 0 ||
+                (searchParameter?.parameterId === 'searchKeyword' &&
+                  searchParameter?.value?.length === 0) ? (
+                  (dataToRender as OrderDataResponse[])?.map(
+                    (orderItem: OrderDataResponse) => (
+                      <OrderCard
+                        key={orderItem.id}
+                        orderItem={orderItem}
+                        onOrderItemPress={onOrderItemPress}
+                      />
+                    )
+                  )
+                ) : (
+                  <EmptyStateView
+                    imageSrc={emptyStateMap[lastPath as string]?.image}
+                    message={emptyStateMap[lastPath as string]?.message}
                   />
-                )
-              )}
+                )}
 
-              <View ref={lastItemRef} />
-              {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-            </View>
+                <View ref={lastItemRef} />
+                {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+              </View>
+            )}
           </>
         )}
       </BaseLayout>

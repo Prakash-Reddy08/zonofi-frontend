@@ -16,6 +16,8 @@ export const useGetConversationMessageList = ({
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
+  const [oldestFirst, setOldestFirst] = useState<boolean>(false);
+
   const getMessages = () => {
     fetchMessages({ conversationId, sellerWorkspaceId: workspaceId });
   };
@@ -28,6 +30,18 @@ export const useGetConversationMessageList = ({
     );
   };
 
+  const handleSortMessages = (oldestFirst: boolean) => {
+    setMessages((prev) => {
+      const messages = prev?.flatMap((el) => el);
+      const sortedMessages = messages?.sort((a, b) =>
+        oldestFirst
+          ? Number(a.timetoken) - Number(b.timetoken)
+          : Number(b.timetoken) - Number(a.timetoken)
+      );
+      return sortedMessages;
+    });
+  };
+
   useEffect(() => {
     getMessages();
   }, [conversationId]);
@@ -35,8 +49,14 @@ export const useGetConversationMessageList = ({
   useEffect(() => {
     if (messagesResponse.isSuccess && messagesResponse.data) {
       setMessages(messagesResponse.data.data ?? []);
+      handleSortMessages(oldestFirst);
     }
   }, [messagesResponse]);
+
+  useEffect(() => {
+    console.log('oldestFirst: ', oldestFirst);
+    handleSortMessages(oldestFirst);
+  }, [oldestFirst]);
 
   return {
     messages,
@@ -45,5 +65,7 @@ export const useGetConversationMessageList = ({
       messagesResponse.isFetching ||
       messagesResponse.isLoading,
     handleSendMsg,
+    setOldestFirst,
+    oldestFirst,
   };
 };
