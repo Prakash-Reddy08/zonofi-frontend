@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 $statuses: (
   open: #8c3cff,
   in-progress: #b57900,
@@ -55,9 +57,10 @@ $tag-colors: (
     flex-direction: row;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
 
     @each $key, $bg in $tag-bg {
-      $color: map-get($tag-color, $key);
+      $color: map.get($tag-color, $key);
 
       &-#{$key} {
         background: $bg;
