@@ -909,6 +909,7 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
+  orderNotes: Record<any, string>;
 }
 
 export interface MappedFields {
