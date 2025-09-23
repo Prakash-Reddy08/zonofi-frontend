@@ -212,3 +212,15 @@ export enum CustomerTypeKey {
   NEW = 'new',
   NEW_LEAD = 'new_lead',
 }
+
+export interface UpdateConversationTagsRequest {
+  tags: string[];
+  workspaceId: string;
+  conversationId: string;
+}
+
+export interface UpdateConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
+}

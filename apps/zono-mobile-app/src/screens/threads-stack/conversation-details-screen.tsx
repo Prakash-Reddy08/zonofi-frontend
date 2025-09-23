@@ -1,16 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BackHandler,
-  Keyboard,
   Linking,
   Platform,
   RefreshControl,
   ScrollView,
   View,
 } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  ConversationData,
   dispatch,
   updateAlreadyAssignedMembers,
 } from '@zonofi/seller-rtk-store';
@@ -19,9 +16,7 @@ import {
   ScreenWrapper,
   ThreadsStackNavProps,
   TopHeader,
-  AssignTeamMembersModal,
   CurrentConversationCard,
-  ConversationInfoModal,
   ConversationMessageList,
   globalStyles,
   Text,
@@ -30,6 +25,9 @@ import {
   ZONOAPPROUTES,
   useConversationDetails,
   TouchableEvent,
+  ConversationDetailsModalGroup,
+  ConversationDetailsModalRef,
+  useConversationTags,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
@@ -38,8 +36,7 @@ export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation, route }) => {
   const { conversationId = '', isNotification = false } = route?.params;
-  const assignMembersModalRef = useRef<BottomSheetModal>(null);
-  const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+  const ref = useRef<ConversationDetailsModalRef>(null);
 
   const {
     currentConversation,
@@ -62,6 +59,9 @@ export const ConversationDetailsScreen: React.FC<
     customerPhone = '',
     metadata: { assignedTo = [] } = {},
   } = currentConversation ?? {};
+
+  const { onCreateNewTagPress, onRemoveTagPress, createLoading } =
+    useConversationTags(conversationId, () => ref.current?.closeAddTagsModal());
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -88,7 +88,7 @@ export const ConversationDetailsScreen: React.FC<
       <TopHeader
         headerText={customerName}
         onGoBack={handleGoBack}
-        onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
+        onClikInfoIcon={() => ref.current?.onConversationInfoModal()}
         onshowCallClick={() => {
           Linking.openURL(`tel:${customerPhone?.slice(3) || ''}`);
         }}
@@ -106,8 +106,12 @@ export const ConversationDetailsScreen: React.FC<
           conversation={currentConversation}
           onAssignMemberPress={() => {
             dispatch(updateAlreadyAssignedMembers(assignedTo));
-            assignMembersModalRef.current?.present();
+            ref.current?.onAssignMembersModal();
           }}
+          onAddTagPress={() => {
+            ref.current?.onAddTagsModal();
+          }}
+          onRemoveTagPress={onRemoveTagPress}
         />
       )}
 
@@ -188,19 +192,12 @@ export const ConversationDetailsScreen: React.FC<
         />
       )}
 
-      <AssignTeamMembersModal
-        ref={assignMembersModalRef}
-        onClose={() => {
-          assignMembersModalRef?.current?.dismiss();
-        }}
-        id={conversationId}
-        name={customerName}
-      />
-
-      <ConversationInfoModal
-        ref={conversationInfoModalRef}
-        handleClose={() => conversationInfoModalRef.current?.dismiss()}
-        conversation={currentConversation as ConversationData}
+      <ConversationDetailsModalGroup
+        ref={ref}
+        conversationId={conversationId}
+        customerName={customerName}
+        onCreateLoading={createLoading}
+        onCreateNewTagPress={onCreateNewTagPress}
       />
     </ScreenWrapper>
   );
