@@ -4,30 +4,15 @@ import {
   MenuItem,
   OutlinedInput,
   Select,
-  TextField,
 } from '@mui/material';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  ListData,
-  MasterEnum,
-  codeToMaster,
-  getWorkspace,
-  getWorkspaceId,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-  useUpdateColumnMappingMutation,
-} from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
-import { useLocation } from 'react-router-dom';
-import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { MasterEnum } from '@zonofi/seller-rtk-store';
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import React from 'react';
 import { ZoInputText } from '@zonofi/zo-components';
+import { useMapping } from '../hooks/use-mapping';
 
 interface MappingProps {
-  onMappingComplete: () => any;
+  onMappingComplete: () => void;
   defaultSelectedMaster?: MasterEnum;
 }
 
@@ -35,417 +20,26 @@ export const Mapping: React.FC<MappingProps> = ({
   onMappingComplete,
   defaultSelectedMaster,
 }) => {
-  const location = useLocation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const workspaceCode = useAppSelector(getWorkspace)?.code;
-
-  const [selectedMaster, setSelectedMaster] = useState('Customer Master');
-  const [error, setError] = useState(false);
-  const [listData, setListData] = useState<ListData[]>([]);
-  const [options, setOptions] = useState<
-    {
-      label: string;
-      value: string;
-    }[]
-  >([]);
-  const [rowNumber, setRowNumber] = useState<number>(1);
-  const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
-    useGetErpColumnMappingMutation();
-  const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
-    useUpdateColumnMappingMutation();
-  const isInitialRender = useRef(true);
-  const columns = useReactTableCell(
-    ERPDataSyncColumnMappingConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
-
-  const onSelectValue = (selectedIndex: number, selectedValue: any) => {
-    setListData((prevState) => {
-      let tempArr = [...prevState];
-      let temp = { ...tempArr?.[selectedIndex] };
-      temp = {
-        ...temp,
-        error: false,
-        selectedFileColumn: selectedValue,
-      };
-      tempArr[selectedIndex] = temp;
-      return tempArr;
-    });
-
-    // if (getErpColumnMappingResponse?.data?.fileColumnNames) {
-    //   let temp = [...getErpColumnMappingResponse?.data?.fileColumnNames];
-    //   listData?.forEach((i, index) => {
-    //     if (
-    //       i?.selectedFileColumn &&
-    //       !isNull(selectedValue) &&
-    //       selectedIndex !== index
-    //     ) {
-    //       temp = temp?.filter((j) => j !== i?.selectedFileColumn?.value);
-    //     }
-    //   });
-    //   temp = temp?.filter((i) => i !== selectedValue?.value);
-    //   setOptions((prevState) => {
-    //     return temp?.map((i, index) => {
-    //       return {
-    //         label: i,
-    //         value: i,
-    //       };
-    //     });
-    //   });
-    // }
-  };
-  const filteredOptions = useMemo(() => {
-    const selectedValues = listData
-      .map((d) => d.selectedFileColumn?.value)
-      .filter((value) => value && value.trim() !== '');
-
-    return options.filter((option) => !selectedValues.includes(option.value));
-  }, [options, listData]);
-  const getData = () => {
-    return listData?.map((item, index) => {
-      const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
-      return {
-        sNo: index + 1,
-        masterColumns: (
-          <div className="erp-mapping-master-column">
-            <TextPair
-              firstText={firstText}
-              secondText={item?.type}
-              style={{ display: 'flex', flexDirection: 'column' }}
-            />
-          </div>
-        ),
-        arrow: <img src={Z_SVGS.RightArrow} />,
-        fileColumns: (
-          // item?.selectedFileColumn?.value !== '+ Add Custom' ? (
-          <div className="erp-mapping-input-container">
-            <ColumnMappingDropDown
-              options={filteredOptions}
-              value={item?.selectedFileColumn}
-              onChange={(e, selectedValue) => {
-                onSelectValue(index, selectedValue);
-              }}
-              itemIndex={index}
-              error={item?.error}
-              errorMessage={
-                item?.error ? 'This is a required column' : undefined
-              }
-            />
-          </div>
-        ),
-        // ) : (
-        //   <div className="erp-mapping-dual-input-container">
-        //     <ColumnMappingDropDown
-        //       options={options}
-        //       value={item?.selectedFileColumn}
-        //       onChange={(e, selectedValue) => {
-        //         onSelectValue(index, selectedValue);
-        //       }}
-        //       itemIndex={index}
-        //       error={item?.error}
-        //     />
-        //     <TextField
-        //       onChange={() => {}}
-        //       style={{
-        //         flex: 1,
-        //       }}
-        //       inputProps={{
-        //         style: { fontSize: 13 },
-        //       }}
-        //       InputLabelProps={{
-        //         shrink: true,
-        //         style: { fontSize: 13 },
-        //       }}
-        //       InputProps={{
-        //         sx: { borderRadius: '10px' },
-        //         style: {
-        //           paddingLeft: 0,
-        //           fontSize: 16,
-        //           fontFamily: 'Segoe-UI-VF',
-        //         },
-        //       }}
-        //     />
-        //   </div>
-        // ),
-      };
-    });
-  };
-
-  const mappedValue = useMemo(() => {
-    if (listData?.length !== 0) {
-      return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
-        ?.length;
-    }
-    return 0;
-  }, [JSON.stringify(listData)]);
-
-  const totalValue = useMemo(() => {
-    if (getErpColumnMappingResponse?.isSuccess) {
-      if (
-        getErpColumnMappingResponse?.data?.headerRowNumber &&
-        isInitialRender.current
-      ) {
-        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
-        isInitialRender.current = false;
-      }
-      return Object.entries(
-        getErpColumnMappingResponse?.data?.masterColumnNames || {}
-      ).length;
-    }
-    return 0;
-  }, [getErpColumnMappingResponse]);
-
-  const percentage = useMemo(() => {
-    return Math.round((mappedValue / totalValue) * 100);
-  }, [mappedValue, totalValue]);
-
-  const onSubmit = () => {
-    // Check all required fields mapped
-    let requiredFieldsMapped = true;
-    let temp = [...listData];
-
-    temp = temp?.map((i) => {
-      if (i?.required && isEmpty(i?.selectedFileColumn?.value)) {
-        requiredFieldsMapped = false;
-        return { ...i, error: true };
-      }
-      return {
-        ...i,
-        error: false,
-      };
-    });
-
-    if (!requiredFieldsMapped) {
-      setListData(temp);
-      return;
-    }
-
-    const columnMapping: Record<string, any> = {};
-    listData?.forEach((i) => {
-      if (i?.selectedFileColumn?.value) {
-        columnMapping[
-          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
-            i?.masterColumn
-          ]
-        ] = i?.selectedFileColumn?.value;
-      }
-    });
-
-    const customAttributes: Record<string, any> = {};
-    listData
-      ?.filter((i) => {
-        return i?.type === 'custom';
-      })
-      ?.forEach((i) => {
-        if (i?.selectedFileColumn?.value) {
-          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
-        }
-      });
-
-    updateColumnMappingAPI({
-      params: {
-        master: selectedMaster.endsWith('Beat Plan')
-          ? codeToMaster['BeatPlan']
-          : selectedMaster.startsWith('Trial')
-          ? codeToMaster['TrialBalance']
-          : // @ts-ignore
-            codeToMaster[selectedMaster?.split(' ')?.[0]],
-        workspaceId,
-      },
-      body: {
-        companyCode: workspaceCode,
-        columnMapping: columnMapping,
-        customAttributes: customAttributes,
-        headerRowNumber: rowNumber,
-      },
-    });
-  };
-
-  const getColumnMapping = (headerRowNumber: number) => {
-    const params = new URLSearchParams(location.search);
-    const latestErpId = params.get('id');
-    let master = selectedMaster?.split(' ')?.[0];
-    let beatType = null;
-    if (selectedMaster.endsWith('Beat Plan')) {
-      master = 'BeatPlan';
-      beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
-    } else if (selectedMaster.startsWith('Trial')) {
-      master = 'TrialBalance';
-    }
-
-    getErpColumnMappingRequest({
-      params: {
-        // @ts-ignore
-        master: codeToMaster[master],
-        workspaceId,
-        ...(beatType ? { beatPlanType: beatType } : {}),
-        ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
-        headerRowNumber,
-      },
-    });
-  };
-  useEffect(() => {
-    getColumnMapping(rowNumber);
-  }, [selectedMaster]);
-
-  useEffect(() => {
-    if (defaultSelectedMaster) {
-      const master = () => {
-        switch (defaultSelectedMaster) {
-          case MasterEnum.CUSTOMER_MASTER:
-            return 'Customer Master';
-          case MasterEnum.PRODUCT_MASTER:
-            return 'Product Master';
-          case MasterEnum.INVOICE_INBOUND:
-            return 'Invoice Master';
-          case MasterEnum.LEDGER_DETAILS:
-            return 'Ledger Master';
-          case MasterEnum.PRICE_LIST:
-            return 'Price List';
-          case MasterEnum.CART_INBOUND:
-            return 'Cart Order Master';
-          case MasterEnum.ORDER_INBOUND:
-            return 'Order Master';
-          default:
-            return 'Customer Master';
-        }
-      };
-      setSelectedMaster(master());
-    }
-  }, [defaultSelectedMaster]);
-
-  useEffect(() => {
-    if (!getErpColumnMappingResponse) return;
-
-    const { isSuccess, isError, data } = getErpColumnMappingResponse;
-
-    if (isError) {
-      setError(true);
-      return;
-    }
-
-    if (isSuccess) {
-      const {
-        columnMapping,
-        fileColumnNames,
-        masterColumnNames,
-        mandatoryColumns,
-      } = data || {};
-
-      if (!Object.values(masterColumnNames).length) {
-        setError(true);
-        return;
-      }
-      setError(false);
-
-      const combinedOptions = [
-        ...(columnMapping ? Object.values(columnMapping) : []).filter(
-          (item) => {
-            return typeof item !== 'object';
-          }
-        ),
-        ...(fileColumnNames ? fileColumnNames : []),
-      ];
-
-      setOptions(
-        combinedOptions.map((option, index) => ({
-          label: option,
-          value: option,
-          type: 'option',
-        }))
-      );
-
-      const requiredColumnsSet = new Set(
-        mandatoryColumns?.mandatoryColumns || []
-      );
-
-      const newListData = Object.entries(masterColumnNames)
-        ?.filter(([i, value]) => {
-          return i !== 'customAttributes';
-        })
-        ?.map(([columnLabel, columnDBName], index) => {
-          if (columnMapping) {
-            return {
-              id: index,
-              masterColumn: columnLabel,
-              masterColumnLabel: columnLabel,
-              selectedFileColumn: {
-                label: columnMapping[columnDBName] || '',
-                value: columnMapping[columnDBName] || '',
-              },
-              type: '',
-              required: requiredColumnsSet.has(columnDBName),
-              error: false,
-            };
-          }
-          return {
-            id: index,
-            masterColumn: columnLabel,
-            masterColumnLabel: columnLabel,
-            selectedFileColumn: {
-              label: '',
-              value: '',
-            },
-            type: '',
-            required: requiredColumnsSet.has(columnDBName),
-            error: false,
-          };
-        });
-
-      let customAttributesFields: {
-        id: number;
-        masterColumn: string;
-        masterColumnLabel: string;
-        selectedFileColumn: { label: any; value: any };
-        type: string;
-        required: boolean;
-        error: boolean;
-      }[] = [];
-
-      if (masterColumnNames['customAttributes']) {
-        customAttributesFields = Object?.entries?.(
-          masterColumnNames['customAttributes']
-        )?.map(([column, value], index) => {
-          if (columnMapping) {
-            return {
-              id: index,
-              masterColumn: column,
-              masterColumnLabel: column,
-              selectedFileColumn: {
-                label: columnMapping?.['customAttributes']?.[value] || '',
-                value: columnMapping?.['customAttributes']?.[value] || '',
-              },
-              type: 'custom',
-              required: requiredColumnsSet.has(value),
-              error: false,
-            };
-          }
-          return {
-            id: index,
-            masterColumn: column,
-            masterColumnLabel: column,
-            selectedFileColumn: {
-              label: '',
-              value: '',
-            },
-            type: 'custom',
-            required: requiredColumnsSet.has(value),
-            error: false,
-          };
-        });
-      }
-      setListData([...newListData, ...customAttributesFields]);
-    }
-  }, [getErpColumnMappingResponse]);
-
-  useEffect(() => {
-    if (updateColumnMappingAPIResponse?.isSuccess) {
-      onMappingComplete();
-    }
-  }, [updateColumnMappingAPIResponse]);
+  const {
+    selectedMaster,
+    setSelectedMaster,
+    getErpColumnMappingResponse,
+    error,
+    rowNumber,
+    setRowNumber,
+    getColumnMapping,
+    SHARED_SVGS,
+    columns,
+    getData,
+    mappedValue,
+    totalValue,
+    percentage,
+    updateColumnMappingAPIResponse,
+    onSubmit,
+  } = useMapping({
+    defaultSelectedMaster,
+    onMappingComplete,
+  });
 
   return (
     <div className="erp-config-mapping">
@@ -517,17 +111,17 @@ export const Mapping: React.FC<MappingProps> = ({
                 sx={{ margin: 0 }}
               />
             </MenuItem>
-            <MenuItem key={'order'} value={'Order Master'}>
+            <MenuItem key={'order'} value={'Order Inbound'}>
               <ListItemText
                 disableTypography
-                primary={'Order Master'}
+                primary={'Order Inbound'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>
-            <MenuItem key={'cart'} value={'Cart Order Master'}>
+            <MenuItem key={'cart'} value={'Cart Inbound'}>
               <ListItemText
                 disableTypography
-                primary={'Cart Order Master'}
+                primary={'Cart Inbound'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>
@@ -577,35 +171,6 @@ export const Mapping: React.FC<MappingProps> = ({
         </div>
       ) : (
         <>
-          {/* <div className="erp-config-mapping-search">
-            <span className="primary-font-semibold">{selectedMaster}</span>
-            <div>
-              <TextField
-                variant="outlined"
-                inputProps={{
-                  style: { fontSize: 13 },
-                }}
-                InputLabelProps={{ style: { fontSize: 13 } }}
-                InputProps={{
-                  sx: {
-                    borderRadius: '6px',
-                    minWidth: 300,
-                  },
-                  //   startAdornment: (
-                  //     <InputAdornment position="start">
-                  //       <span style={{ fontSize: '13px' }}>&#8377;</span>
-                  //     </InputAdornment>
-                  //   ),
-                }}
-                placeholder={'Select column name'}
-                onChange={(e) => {}}
-                value={''}
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              />
-            </div>
-          </div> */}
           <div className="column-mapping-row-input primary-font-regular">
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
             Header starts from Row
