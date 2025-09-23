@@ -462,8 +462,9 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   GROW_DASHBOARD: {
-    path: '/admin/grow-dashboard',
+    path: '/admin/grow-dashboard/:funnelName',
     permissions: [],
+    method: (funnelName: string) => `/admin/grow-dashboard/${funnelName}`,
   },
   GROW_DASHBOARD_CUSTOMER_DETAILS: {
     path: '/admin/grow-dashboard/customer',
