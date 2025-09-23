@@ -28,10 +28,37 @@ $segments-text: (
   }
 }
 
-.expandable-menu {
+.product-segments {
+  gap: 4px;
+  display: flex;
+  flex-direction: row !important;
+
+  .separator {
+    display: none;
+  }
+
   @include generate-segment-classes($segments-bg, $segments-text);
 
   .segment-tag-text {
     font-size: 10px;
+  }
+
+  .visible-segments {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .segment-tags-popup {
+    display: flex !important;
+    flex-direction: row !important;
+    padding: 8px !important;
+    gap: 4px !important;
+
+    .segment-popup-item {
+      padding: 0 !important;
+      width: 100% !important;
+    }
   }
 }

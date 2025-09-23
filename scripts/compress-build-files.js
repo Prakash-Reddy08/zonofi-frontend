@@ -24,19 +24,10 @@ switch (appName) {
     patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
 
   case 'chat-simulator-app':
-    compressCommand = [
-      `gzip "./dist/apps/chat-simulator-app/*.js"`,
-      `gzip "./dist/apps/chat-simulator-app/assets/*.js"`,
-    ].join(' && ');
-    break;
-
-  case 'seller-hub-app':
-    compressCommand = [
-      `gzip "./dist/apps/seller-hub-app/assets/*.js"`,
-      `gzip "./dist/apps/seller-hub-app/registerSW.js"`,
-      `gzip "./dist/apps/seller-hub-app/sw.js"`,
-      `gzip "./dist/apps/seller-hub-app/workbox-*.js"`,
-    ].join(' && ');
+    patterns = [
+      `./dist/apps/chat-simulator-app/*.js`,
+      `./dist/apps/chat-simulator-app/assets/*.js`,
+    ];
     break;
 
   case 'seller-hub-app':
@@ -98,7 +89,7 @@ async function compressFiles() {
     try {
       await gzipFile(file);
     } catch (e) {
-      console.error(`❌ Failed to compress ${file}:`, e);
+      console.error(`❌ Failed to compress ${file}:`, e.message);
     }
   }
 
