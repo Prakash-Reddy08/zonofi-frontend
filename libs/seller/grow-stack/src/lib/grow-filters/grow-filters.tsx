@@ -189,24 +189,41 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
     <div className="grow-dashboard-filters">
       <div className="grow-dashboard-filters-left">
         <div className="grow-dashboard-status-filters">
+          <div
+            className={`grow-dashboard-status-filters chip seller-font-size-regular primary-font-regular ${
+              appliedFilters?.status === 'all' ? 'selected' : ''
+            }`}
+            onClick={() => {
+              if (appliedFilters?.status === 'all') {
+                return;
+              } else {
+                setAppliedFilters?.((prev) => ({
+                  ...prev,
+                  status: 'all',
+                }));
+              }
+            }}
+          >
+            All
+          </div>
           {statuses?.map((status) => (
             <div
               className={`grow-dashboard-status-filters chip seller-font-size-regular primary-font-regular ${
-                appliedFilters?.status === status.value ? 'selected' : ''
+                appliedFilters?.status === status.status ? 'selected' : ''
               }`}
-              key={status.value}
+              key={status.status}
               onClick={() => {
-                if (appliedFilters?.status === status.value) {
+                if (appliedFilters?.status === status.status) {
                   return;
                 } else {
                   setAppliedFilters?.((prev) => ({
                     ...prev,
-                    status: status.value || 'all',
+                    status: status.status || 'all',
                   }));
                 }
               }}
             >
-              {startCase(camelCase(status?.value))}
+              {startCase(camelCase(status?.status))}
             </div>
           ))}
         </div>

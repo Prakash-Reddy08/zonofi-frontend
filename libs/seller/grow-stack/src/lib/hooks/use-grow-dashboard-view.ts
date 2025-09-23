@@ -169,6 +169,7 @@ export const useGrowDashboardView = ({
             status:
               appliedFilters.status === 'all' ? [] : [appliedFilters.status],
             tag: appliedFilters.tagIds,
+            teamMemberIds: appliedFilters.teamMemberIds,
             conversationPageNo: 1,
             conversationPageSize: CONVERSATION_PAGE_SIZE,
           },
@@ -306,6 +307,7 @@ export const useGrowDashboardView = ({
           status:
             appliedFilters.status === 'all' ? [] : [appliedFilters.status],
           tag: appliedFilters.tagIds,
+          teamMemberIds: appliedFilters.teamMemberIds,
           customerId,
           conversationPageNo: nextPageNo,
           conversationPageSize: CONVERSATION_PAGE_SIZE,
