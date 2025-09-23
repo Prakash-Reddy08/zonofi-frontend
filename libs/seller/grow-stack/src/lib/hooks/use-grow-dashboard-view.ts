@@ -530,9 +530,11 @@ export const useGrowDashboardView = ({
         const groupsToUpdate = funnelGroups.filter(
           (i) => i.id === sourceGroupId || i.id === destinationGroupId
         );
-        await fetchAllGroupMembers(groupsToUpdate, true);
+        setTimeout(async () => {
+          await fetchAllGroupMembers(groupsToUpdate, true);
+        }, 2000);
         triggerToastMessage({
-          message: `Customer ${itemToMove.companyName} moved successfully`,
+          message: `Customer ${itemToMove.name} moved successfully`,
           type: 'success',
         });
       } catch (error) {
@@ -682,11 +684,11 @@ export const useGrowDashboardView = ({
           (i) => i.id === sourceGroupId || i.id === destinationGroupId
         );
       }
-      await fetchAllGroupMembers(groupsToUpdate, true);
+      setTimeout(async () => {
+        await fetchAllGroupMembers(groupsToUpdate, true);
+      }, 2000);
       triggerToastMessage({
-        message: `Customer ${
-          customerData?.companyName ?? customerId
-        } moved successfully`,
+        message: `Customer ${customerData?.name} moved successfully`,
         type: 'success',
       });
     } catch (error) {
