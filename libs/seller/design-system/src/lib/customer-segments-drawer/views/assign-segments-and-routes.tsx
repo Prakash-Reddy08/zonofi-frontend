@@ -166,7 +166,7 @@ export const AssignSegmentsAndRoutes: React.FC<
       onClose={onClose}
       type={type}
       preSelectedSegmentIds={selectedSegments}
-      preSelectedRoutesIds={selectedSegments}
+      preSelectedRoutesIds={selectedRoutes}
     >
       <SearchOrAddSegment
         setSearchText={setSearchText}

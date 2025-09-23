@@ -8,8 +8,11 @@ import {
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
   getConversationStatusMap,
+  ScreenNameEnums,
+  getEpochRangeWithScreen,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   useCustomDateRange,
@@ -18,6 +21,9 @@ import {
 } from '.';
 import { ChipDataItem, ChipFilterSection } from '../types';
 import _ from 'lodash';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
+import moment from 'moment';
+import { ALL_ROUTES } from '@zonofi/shared';
 // import moment from 'moment';
 // import { getTextFromRange } from '../helpers';
 
@@ -56,7 +62,43 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
+  const [openCalender, setOpenCalender] = useState(false);
   const statusMap = useAppSelector(getConversationStatusMap);
+
+  const navigate = useNavigate();
+
+  const goToDetails = (customerId: string) => {
+    navigate(
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${customerId}`
+    );
+  };
+
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.GROW_CONVERSATION_LIST);
+
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+  );
+  const { pageSize, dateRange } = useMemo(() => {
+    const { pageNo, pageSize, dateRange } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+      dateRange: {
+        startDate: dateRange?.startDate
+          ? new Date(dateRange?.startDate)
+          : dateSelectionRange?.startDate,
+        endDate: dateRange?.endDate
+          ? new Date(dateRange?.endDate)
+          : dateSelectionRange?.endDate,
+      },
+    };
+  }, [userViewPreference, dateSelectionRange]);
 
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
@@ -99,13 +141,17 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
-        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
-        //   .startOf('day')
-        //   .toISOString(),
-        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
-        //   .add(1, 'days')
-        //   .startOf('day')
-        //   .toISOString(),
+        ...(customerId
+          ? {}
+          : {
+              startDate: moment(dateRange?.startDate, 'DD-MM-YYYY')
+                .startOf('day')
+                .toISOString(),
+              endDate: moment(dateRange?.endDate, 'DD-MM-YYYY')
+                .add(1, 'days')
+                .startOf('day')
+                .toISOString(),
+            }),
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
           ? { tag: appliedFilters.tagIds }
           : {}),
@@ -124,7 +170,14 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         ...(customerId ? { customerId } : {}),
       });
     },
-    [appliedStatus, appliedFilters, appliedDateRange, customerId, isListView]
+    [
+      appliedStatus,
+      appliedFilters,
+      appliedDateRange,
+      customerId,
+      isListView,
+      dateRange,
+    ]
   );
 
   const getClosedConversations = useCallback(
@@ -175,6 +228,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
       appliedFilters,
+      dateRange,
     ],
     isError: conversationsResponse.isError,
     nextToken: conversationsResponse.data?.pagination?.nextCursor
@@ -273,5 +327,10 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       closedConversationsResponse?.data?.pagination?.nextCursor
         ?.lastMessageAt !== currentTokenClosed &&
       (closedConversationsResponse?.data?.data || [])?.length >= 20,
+    openCalender,
+    setOpenCalender,
+    updatePreferences,
+    dateRange,
+    goToDetails,
   };
 };

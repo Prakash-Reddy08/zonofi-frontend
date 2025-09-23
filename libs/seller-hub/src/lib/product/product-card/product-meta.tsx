@@ -1,5 +1,4 @@
 import React from 'react';
-import './product-list.scss';
 import { ProductCardVariant, ProductVariant } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';

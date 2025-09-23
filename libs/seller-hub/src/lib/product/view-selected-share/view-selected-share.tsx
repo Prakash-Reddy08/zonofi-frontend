@@ -6,7 +6,7 @@ import {
   ProductCardVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { ProductCard } from '../product-list/product-card';
+import { ProductCard } from '../product-card/product-card';
 import { SVGS } from '../../assets';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';

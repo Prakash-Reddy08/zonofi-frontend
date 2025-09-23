@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import './product-list.scss';
 import { View } from '../../common';
 import { RupeeInputField } from '../../components';
 import { ProductVariant } from '@zonofi/zono-money-store';

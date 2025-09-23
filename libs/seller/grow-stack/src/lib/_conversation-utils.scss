@@ -2,14 +2,14 @@ $statuses: (
   open: #8c3cff,
   in-progress: #b57900,
   closed: #249f6c,
-  assigned: #0067FF
+  assigned: #0067ff,
 );
 
 $statuses-background: (
   open: #f4ecff,
   in-progress: #ffebc2,
   closed: #ccefe0,
-  assigned: #e6f0ff
+  assigned: #e6f0ff,
 );
 
 $tag-bg: (
@@ -64,7 +64,6 @@ $tag-colors: (
   }
 }
 
-
 @mixin tags-styles($tag-bg, $tag-color) {
   .conversation-tags {
     display: flex;
@@ -81,6 +80,15 @@ $tag-colors: (
         padding: 2px 6px;
         font-size: 12px;
         border-radius: 4px;
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+        align-items: center;
+
+        &.same-background {
+          color: map-get($tag-color, $key);
+          fill: map-get($tag-color, $key);
+        }
       }
     }
   }

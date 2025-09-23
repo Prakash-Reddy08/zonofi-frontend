@@ -1,6 +1,7 @@
 import React from 'react';
 import Popup from 'reactjs-popup';
 import './status-tag.scss';
+import { ProductSegmentMetric } from '@zonofi/zono-money-store';
 
 interface StatusTagProps {
   mainText: string;
@@ -47,45 +48,43 @@ enum ProductSegmentMetric {
   TOP_GROSSING = 'Top Grossing',
 }
 
-const getProductSegmentColorGradient = (
+const getProductSegmentStyle = (
   metric: ProductSegmentMetric
-): [string, string] => {
+): { background: string; color: string; emoji: string } => {
   switch (metric) {
     case ProductSegmentMetric.FAST_MOVING:
-      return ['#F0A997', '#F0A997'];
+      return { background: '#F0A997', color: '#000', emoji: '⚡' };
     case ProductSegmentMetric.NEW_LAUNCH:
-      return ['#527A5F', '#47855C'];
-    case ProductSegmentMetric.NON_MOVING:
-      return ['#7A7452', '#857A47'];
-    case ProductSegmentMetric.SLOW_MOVING:
-      return ['#527A7A', '#478585'];
+      return { background: '#A3E2C8', color: '#000', emoji: '🚀' };
     case ProductSegmentMetric.TOP_GROSSING:
-      return ['#7A5F52', '#855C47'];
+      return { background: '#CEABFF', color: '#000', emoji: '🏆' };
+    case ProductSegmentMetric.NON_MOVING:
+      return { background: '#D9D9D9', color: '#000', emoji: '⏸️' };
+    case ProductSegmentMetric.SLOW_MOVING:
+      return { background: '#91BEFF', color: '#000', emoji: '😴' };
     default:
-      return ['#F0A997', '#F0A997'];
+      return { background: '#E0E0E0', color: '#000', emoji: '' };
   }
 };
 
 export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
   mainText,
 }) => {
-  const backGrounds = getProductSegmentColorGradient(mainText);
-  const gradientOne = backGrounds[0];
-  const gradientTwo = backGrounds[1];
+  const { background, color, emoji } = getProductSegmentStyle(mainText);
   return (
     <div
       className="status-tag-product-segment-tag"
       style={{
-        backgroundImage: `linear-gradient(90deg, ${gradientOne} 5.66%, ${gradientTwo} 93.86%)`,
+        backgroundColor: background,
       }}
     >
       <span
         style={{
-          color: '#631805',
+          color: color,
         }}
         className="font-primary "
       >
-        ⚡ {mainText}
+        {emoji} {mainText}
       </span>
     </div>
   );

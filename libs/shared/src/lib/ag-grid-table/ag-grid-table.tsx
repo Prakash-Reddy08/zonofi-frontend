@@ -58,7 +58,11 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     if (React.isValidElement(value)) {
       return <>{value}</>;
     }
-    return <span style={customCellStyles}>{value ?? ''}</span>;
+    return (
+      <span className="primary-font-regular" style={customCellStyles}>
+        {value ?? ''}
+      </span>
+    );
   };
 
   const customGroupRenderer = (
