@@ -65,6 +65,7 @@ export interface UserAuthState {
     voucherProductAlterID: string;
     voucherAlterId: string;
     voucherCustomerAlterId: string;
+    excludeStockGroup: string[];
     companyName: string;
     companyNamePrev: string;
     totalBatches: string;
@@ -139,6 +140,7 @@ export const initialUserAuthState: UserAuthState = {
     voucherProductAlterID: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
+    excludeStockGroup: [],
     companyName: '',
     companyNamePrev: '',
     totalBatches: '0',
