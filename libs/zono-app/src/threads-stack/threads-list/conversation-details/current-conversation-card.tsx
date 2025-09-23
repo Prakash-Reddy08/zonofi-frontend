@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
@@ -35,7 +35,10 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
     metadata: { assignedTo = [], tags = [] },
   } = conversation;
 
+  const [showAllTags, setShowAllTags] = useState(false);
+
   const statusClass = StatusClassMap[findStatusCategory(status)];
+  const visibleTags = showAllTags ? tags : tags.slice(0, 2);
 
   return (
     <View
@@ -97,7 +100,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
               globalStyles.flexRowAlCenter,
             ]}
           >
-            {tags?.map((tag, index) => {
+            {visibleTags?.map((tag, index) => {
               const tagKey = TagClassMap[findTagType(tag)];
 
               return (
@@ -130,6 +133,27 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
               );
             })}
           </View>
+        )}
+
+        {tags.length > 2 && !showAllTags && (
+          <TouchableEvent
+            style={[
+              globalStyles.pH6,
+              globalStyles.pV4,
+              globalStyles.borderRd4,
+              { backgroundColor: colors['lightTheme'].black },
+            ]}
+            onPress={() => setShowAllTags(true)}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                { color: colors['lightTheme'].white },
+              ]}
+            >
+              +{tags.length - 2}
+            </Text>
+          </TouchableEvent>
         )}
 
         <TouchableEvent
