@@ -933,6 +933,7 @@ export interface UpdateColumnMappingRequest {
     companyCode: string;
     notMappedFields?: string[];
     customAttributes?: Record<any, string>;
+    orderNotes?: Record<any, string>;
     headerRowNumber?: number;
   };
   params: {
