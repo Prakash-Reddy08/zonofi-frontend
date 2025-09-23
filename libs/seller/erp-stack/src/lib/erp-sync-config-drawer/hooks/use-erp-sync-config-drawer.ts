@@ -5,11 +5,6 @@ export const useErpSyncConfigDrawer = () => {
   const [selectedTab, setSelectedTab] = useState('columnMapping');
 
   const tabContent = [
-    // {
-    //   label: 'Configure',
-    //   Icon: Z_SVGS.ERPConfigTabIcon1,
-    //   value: 'configure',
-    // },
     {
       label: 'Column Mapping',
       Icon: Z_SVGS.ERPConfigTabIcon2,
@@ -20,11 +15,6 @@ export const useErpSyncConfigDrawer = () => {
       Icon: Z_SVGS.ERPConfigTabIcon1,
       value: 'configSetting',
     },
-    // {
-    //   label: 'Download Setup',
-    //   Icon: Z_SVGS.ERPConfigTabIcon3,
-    //   value: 'download',
-    // },
   ];
 
   return { selectedTab, setSelectedTab, tabContent };

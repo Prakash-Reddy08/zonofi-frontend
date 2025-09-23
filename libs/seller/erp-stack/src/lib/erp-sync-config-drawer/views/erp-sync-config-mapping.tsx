@@ -9,14 +9,14 @@ import { MasterEnum } from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import { ZoInputText } from '@zonofi/zo-components';
-import { useMapping } from '../hooks/use-mapping';
+import { useErpSyncConfigMapping } from '../hooks/use-erp-sync-config-mapping';
 
 interface MappingProps {
   onMappingComplete: () => void;
   defaultSelectedMaster?: MasterEnum;
 }
 
-export const Mapping: React.FC<MappingProps> = ({
+export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
   onMappingComplete,
   defaultSelectedMaster,
 }) => {
@@ -36,7 +36,8 @@ export const Mapping: React.FC<MappingProps> = ({
     percentage,
     updateColumnMappingAPIResponse,
     onSubmit,
-  } = useMapping({
+    mastersDropdownOptions,
+  } = useErpSyncConfigMapping({
     defaultSelectedMaster,
     onMappingComplete,
   });
@@ -54,112 +55,25 @@ export const Mapping: React.FC<MappingProps> = ({
           <Select
             name=""
             value={selectedMaster}
-            onChange={(e) => {
-              setSelectedMaster(e?.target?.value);
-            }}
+            onChange={(e) => setSelectedMaster(e.target.value)}
             input={
-              <OutlinedInput
-                label={''}
-                sx={{ fontSize: 13 }}
-                placeholder={''}
-              />
+              <OutlinedInput label="" sx={{ fontSize: 13 }} placeholder="" />
             }
             MenuProps={{
               PaperProps: {
-                style: {
-                  fontSize: 13,
-                },
+                style: { fontSize: 13 },
               },
             }}
-            style={{
-              borderRadius: 6,
+            sx={{
+              borderRadius: 1.5, // 6px = 1.5 * 4
               minWidth: 300,
             }}
           >
-            <MenuItem key={'customer'} value={'Customer Master'}>
-              <ListItemText
-                disableTypography
-                primary={'Customer Master'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'product'} value={'Product Master'}>
-              <ListItemText
-                disableTypography
-                primary={'Product Master'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'invoice'} value={'Invoice Master'}>
-              <ListItemText
-                disableTypography
-                primary={'Invoice Master'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'ledger'} value={'Ledger Master'}>
-              <ListItemText
-                disableTypography
-                primary={'Ledger Master'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'pricelist'} value={'PriceList'}>
-              <ListItemText
-                disableTypography
-                primary={'Price List'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'order'} value={'Order Inbound'}>
-              <ListItemText
-                disableTypography
-                primary={'Order Inbound'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'cart'} value={'Cart Inbound'}>
-              <ListItemText
-                disableTypography
-                primary={'Cart Inbound'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'cfa'} value={'Cfa Master'}>
-              <ListItemText
-                disableTypography
-                primary={'Cfa Master'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'division'} value={'Division Master'}>
-              <ListItemText
-                disableTypography
-                primary={'Division Master'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'customer beat plan'} value={'Customer Beat Plan'}>
-              <ListItemText
-                disableTypography
-                primary={'Customer Beat Plan'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'route beat plan'} value={'Route Beat Plan'}>
-              <ListItemText
-                disableTypography
-                primary={'Route Beat Plan'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
-            <MenuItem key={'trial balance'} value={'Trial Balance'}>
-              <ListItemText
-                disableTypography
-                primary={'Trial Balance'}
-                sx={{ margin: 0 }}
-              />
-            </MenuItem>
+            {mastersDropdownOptions.map(({ key, label, value }) => (
+              <MenuItem key={key} value={value || label}>
+                <ListItemText disableTypography primary={label} sx={{ m: 0 }} />
+              </MenuItem>
+            ))}
           </Select>
         </div>
       </div>
