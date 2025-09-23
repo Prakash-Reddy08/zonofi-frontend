@@ -28,7 +28,13 @@
       color: #262626;
       position: relative;
     }
-
+   .grow-dashboard-group-by-filters {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #262626;
+    position: relative;
+   }
     .grow-dashboard-tags-filters {
       display: flex;
       align-items: center;
@@ -125,15 +131,16 @@
 }
 .grow-dashboard-options-dropdown {
   position: absolute;
-  z-index: 1;
+  z-index: 9999999;
   top: 30px;
   left: 0;
-  width: 100%;
   min-width: 340px;
   display: flex;
   background-color: #fff;
   flex-direction: column;
   border-radius: 6px;
+  box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+  border: 1px solid #D9D9D9;
   &-top {
     padding: 12px;
   }

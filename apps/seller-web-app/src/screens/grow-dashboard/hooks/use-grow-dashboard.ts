@@ -37,13 +37,13 @@ export const useGrowDashboard = () => {
     };
 
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
-      if (i.name === 'Marketing') {
+      if (i.type === 'marketing') {
         data['marketingId'] = i.id;
       }
-      if (i.name === 'Sales') {
+      if (i.type === 'sales') {
         data['salesId'] = i.id;
       }
-      if (i.name === 'Conversations') {
+      if (i.type === 'conversation') {
         data['conversationId'] = i.id;
       }
     });

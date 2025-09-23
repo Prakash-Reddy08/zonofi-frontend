@@ -3,14 +3,14 @@
 $statuses: (
   open: #8c3cff,
   in-progress: #b57900,
-  closed: #DD360C,
+  closed: #249f6c,
   assigned: #0067FF
 );
 
 $statuses-background: (
   open: #f4ecff,
   in-progress: #ffebc2,
-  closed: #fcebe7,
+  closed: #ccefe0,
   assigned: #e6f0ff
 );
 
@@ -40,7 +40,7 @@ $tag-colors: (
   .status-details {
     display: flex;
     gap: 4px;
-    padding: 2px 4px;
+    padding: 0 4px;
     box-sizing: border-box;
     align-items: center;
     border-radius: 4px;

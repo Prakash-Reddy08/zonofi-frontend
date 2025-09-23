@@ -1,9 +1,6 @@
 import React, { useCallback } from 'react';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
-import {
-  FunnelTypeEnum,
-  useGrowDashboardView,
-} from '../hooks/use-grow-dashboard-view';
+import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
 import { LoadingSpinner, AgGridTable } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import { GrowFilters } from '../grow-filters/grow-filters';
@@ -39,9 +36,10 @@ export const GrowDashboardConversationView: React.FC<
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    appliedFilters,
+    setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
-    funnelType: FunnelTypeEnum.CONVERSATION,
   });
 
   const {
@@ -55,12 +53,11 @@ export const GrowDashboardConversationView: React.FC<
     loadMoreDataClosed,
     hasMoreDataClosed,
     statusMap,
-  } = useGetConversationList({ isListView });
+  } = useGetConversationList({ isListView, appliedFilters });
 
   const { setAddGroupDrawerData, setWorkFlowDrawerData } =
     useGrowDashboardDrawers({
       funnelId: id,
-      funnelType: FunnelTypeEnum.MARKETING,
     });
 
   const getChip = (text: string, emoji: string, fontSize: string) => {
@@ -176,12 +173,20 @@ export const GrowDashboardConversationView: React.FC<
             id,
           });
         }}
+        fromConversation={true}
+        appliedFilters={appliedFilters}
+        setAppliedFilters={setAppliedFilters}
       />
       <div className="grow-dashboard-conversation-table-view">
         <AgGridTable
           columnConfig={conversationsConfig}
           data={getColumnData()}
-          groupRows={false}
+          groupRows={appliedFilters?.groupById === 'default' ? false : true}
+          columnType={
+            appliedFilters?.groupById === 'default'
+              ? undefined
+              : appliedFilters?.groupById
+          }
         />
         {isLoading ? (
           <ZoSpinner size="small" />

@@ -59,10 +59,13 @@ export const useGrowCustomerLedger = () => {
       name: 'Credited',
       sortField: 'credited',
       alignment: 'flex-end',
+      color: '#249F6C',
     },
     debited: {
       name: 'Debited',
+      alignment: 'flex-end',
       sortField: 'debited',
+      color: '#DD360C',
     },
     balance: {
       name: 'Balance',

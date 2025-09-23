@@ -1,9 +1,6 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-import svgr from 'vite-plugin-svgr';
+import { createViteConfig } from '../../tools/vite.common';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
@@ -55,9 +52,9 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   },
 };
 
-export default defineConfig({
+const config = createViteConfig({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/seller-hub',
+  appName: 'seller-hub',
   base: '/seller/',
   server: {
     host: true,
@@ -70,32 +67,17 @@ export default defineConfig({
     },
   },
   plugins: [
-    react(),
-    svgr({
-      svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
-    }),
-    nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
     }),
   ],
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-  },
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
+  svgrOptions: {
+    exportType: 'named',
+    include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
   },
-  build: {
-    sourcemap: true, // 👈 enables source maps in production build
-  },
 });
+
+export default config;

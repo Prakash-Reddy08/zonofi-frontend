@@ -15,18 +15,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
-import { triggerToast } from '@zonofi/seller-design-system';
-import { TypeOptions } from 'react-toastify';
 import { triggerToastMessage } from '../utils/toast-utils';
 
-export enum FunnelTypeEnum {
-  MARKETING = 'MARKETING',
-  SALES = 'SALES',
-  CONVERSATION = 'CONVERSATION',
-}
 interface UseGrowDashboardViewProps {
   funnelId: string;
-  funnelType: FunnelTypeEnum;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
 }
 
@@ -82,10 +74,10 @@ export interface AppliedCustomerFilters {
   tagIds: string[];
   teamMemberIds: string[];
   searchKey: string;
+  groupById?: string;
 }
 export const useGrowDashboardView = ({
   funnelId,
-  funnelType,
   funnelsData,
 }: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -118,6 +110,7 @@ export const useGrowDashboardView = ({
     tagIds: [],
     teamMemberIds: [],
     searchKey: '',
+    groupById: 'default',
   });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
@@ -346,20 +339,23 @@ export const useGrowDashboardView = ({
       }));
     }
   };
-  const onAddGroup = useCallback((groupIds: string[]) => {
-    addNewGroupAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        action: 'add_group',
-        data: {
-          funnelId,
-          groupIds,
+  const onAddGroup = useCallback(
+    (groupIds: string[]) => {
+      addNewGroupAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
         },
-      },
-    });
-  }, []);
+        body: {
+          action: 'add_group',
+          data: {
+            funnelId,
+            groupIds,
+          },
+        },
+      });
+    },
+    [funnelId]
+  );
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
@@ -707,6 +703,7 @@ export const useGrowDashboardView = ({
       const remainingFunnels = funnelsData?.filter(
         (funnel) => funnel.id !== funnelId && funnel.type !== 'conversation'
       );
+      const newData: RemainingFunnelGroups[] = [];
       remainingFunnels.forEach(async (data) => {
         const groups = await getRemainingGroupsAPI({
           sellerWorkspaceId: workspaceId,
@@ -715,17 +712,14 @@ export const useGrowDashboardView = ({
             funnel_id: data.id,
           },
         }).unwrap();
-        setRemainingFunnelGroups((prev) => {
-          const newData = [...prev];
-          newData.push({
-            funnelId: data.id,
-            funnelName: data.name,
-            type: data.type,
-            groups: groups.data?.groups || [],
-          });
-          return newData;
+        newData.push({
+          funnelId: data.id,
+          funnelName: data.name,
+          type: data.type,
+          groups: groups.data?.groups || [],
         });
       });
+      setRemainingFunnelGroups(newData);
     }
   }, [funnelsData, funnelId]);
   useEffect(() => {

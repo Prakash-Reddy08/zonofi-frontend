@@ -5,6 +5,10 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
     name: 'S.No',
     alignment: 'flex-end',
   },
+  updateData: {
+    name: 'Update Data',
+    field: 'component',
+  },
   customerName: {
     name: 'Customer Name',
   },
@@ -16,6 +20,10 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
   },
   qty: {
     name: 'Quantity',
+  },
+  mappingStatus: {
+    name: 'Status',
+    isComponent: true,
   },
   reason: {
     name: 'Reason',

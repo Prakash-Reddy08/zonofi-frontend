@@ -1,6 +1,11 @@
-import React, { useMemo, useEffect, useRef } from 'react';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ColDef, ICellRendererParams, ModuleRegistry } from 'ag-grid-community';
+import {
+  ColDef,
+  GridReadyEvent,
+  ICellRendererParams,
+  ModuleRegistry,
+} from 'ag-grid-community';
 import { AllCommunityModule } from 'ag-grid-community';
 import { elementSignature } from '@zonofi/common';
 
@@ -42,36 +47,7 @@ const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
   if (React.isValidElement(value)) {
     return <>{value}</>;
   }
-  return <span>{value ?? '-'}</span>;
-};
-
-const customGroupRenderer = (
-  params: ICellRendererParams,
-  config: ColumnConfig
-) => {
-  console.log(params, config, 'check47');
-  if (params?.data?.isParent && config?.enableGroup) {
-    return (
-      <div className="custom-group-cell">
-        <img
-          className="group-toggle"
-          src={
-            params?.data?.expanded
-              ? SHARED_SVGS.ArrowDownDark
-              : SHARED_SVGS.ArrowRightBlack
-          }
-          alt=""
-        />
-        <span className="group-label">
-          {params?.value?.value ?? params?.value ?? '-'}
-        </span>
-        <span className="group-count">
-          {params?.value?.groupLabel ? params?.value?.groupLabel(12) : ''}
-        </span>
-      </div>
-    );
-  }
-  return <>{config?.enableGroup ? '' : (params?.value ?? '')}</>;
+  return <span>{value ?? ''}</span>;
 };
 
 export const AgGridTable: React.FC<AgGridTableProps> = ({
@@ -81,6 +57,99 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
   columnType,
 }) => {
   const gridRef = useRef<AgGridReact>(null);
+  const [extendedIds, setExtendedIds] = useState<string[]>([]);
+
+  const customGroupRenderer = (
+    params: ICellRendererParams,
+    config: ColumnConfig
+  ) => {
+    console.log(params, config, 'check47');
+    if (params?.data?.isParent && config?.enableGroup) {
+      return (
+        <div
+          className="custom-group-cell"
+          onClick={() => {
+            console.log('extendedIds', extendedIds, params?.data?.__rowId);
+            if (extendedIds?.includes(params?.data?.__rowId)) {
+              setExtendedIds(
+                extendedIds?.filter((id) => id !== params?.data?.__rowId)
+              );
+            } else {
+              setExtendedIds([...extendedIds, params?.data?.__rowId]);
+            }
+          }}
+        >
+          <div style={{ width: 30 }}>
+            <img
+              className="group-toggle"
+              src={
+                extendedIds?.includes(params?.data?.__rowId)
+                  ? SHARED_SVGS.ArrowDownDark
+                  : SHARED_SVGS.ArrowRightBlack
+              }
+              alt=""
+            />
+          </div>
+          <span className="group-label">
+            {params?.value?.value ?? params?.value ?? '-'}
+          </span>
+          <span className="group-count">
+            {params?.value?.groupLabel
+              ? params?.value?.groupLabel(params?.data?.groupCount ?? 0)
+              : ''}
+          </span>
+        </div>
+      );
+    }
+    return <>{config?.enableGroup ? '' : (params?.value ?? '')}</>;
+  };
+
+  const rowData = useMemo(() => {
+    if (groupRows && columnType) {
+      const goupByAllProperties = data?.map((obj) => obj?.[columnType]);
+
+      const groupBySpecificProperties = Array.from(
+        new Map(
+          goupByAllProperties?.map((item) => [item.groupKey, item])
+        ).values()
+      );
+      const parentGroups = groupBySpecificProperties?.map((data, index) => ({
+        __rowId: `group:${index}`,
+        [columnType]: data,
+        isParent: true,
+      }));
+      let allGroups: any[] = [];
+      parentGroups?.map((obj) => {
+        const groupKey = obj?.[columnType]?.groupKey;
+        const childrenData = data
+          ?.filter((item) => item?.[columnType]?.groupKey === groupKey)
+          ?.map((data, index) => ({
+            ...data,
+            __rowId: `row: ${groupKey}-${index}`,
+            isParent: false,
+            parentId: obj?.__rowId,
+          }));
+        allGroups = [
+          ...allGroups,
+          { ...obj, groupCount: childrenData?.length },
+          ...(childrenData ?? []),
+        ];
+      });
+      console.log('allGroups', allGroups);
+      const filteredData = allGroups?.filter((item) => {
+        return item?.isParent || extendedIds?.includes(item?.parentId);
+      });
+
+      return filteredData;
+    } else {
+      return (
+        data.map((data, index) => ({
+          ...data,
+          __rowId: `row: ${index}`,
+        })) ?? []
+      );
+    }
+  }, [data, columnType, extendedIds]);
 
   const columnDefs: ColDef[] = useMemo(() => {
     return Object.entries(columnConfig)
@@ -103,6 +172,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
           resizable: true,
           filter: true,
           pinned: isGroupColumn ? 'left' : undefined,
+          suppressMovable: isGroupColumn ? true : undefined,
           cellRenderer: isGroupColumn
             ? (params: ICellRendererParams<any, any, any>) =>
                 customGroupRenderer(params, config)
@@ -111,54 +181,13 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         };
         return colDef;
       });
-  }, [columnConfig, groupRows, columnType]);
-
-  const rowData = useMemo(() => {
-    if (groupRows && columnType) {
-      const goupByAllProperties = data?.map((obj) => obj?.[columnType]);
-
-      const groupBySpecificProperties = Array.from(
-        new Map(
-          goupByAllProperties?.map((item) => [item.groupKey, item])
-        ).values()
-      );
-      const parentGroups = groupBySpecificProperties?.map((data, index) => ({
-        __rowId: `group:${index}`,
-        [columnType]: data,
-        expanded: false,
-        isParent: true,
-      }));
-      let allGroups: any[] = [];
-      parentGroups?.map((obj) => {
-        const groupKey = obj?.[columnType]?.groupKey;
-        const childrenData = data
-          ?.filter((item) => item?.[columnType]?.groupKey === groupKey)
-          ?.map((data, index) => ({
-            ...data,
-            __rowId: `row: ${groupKey}-${index}`,
-            isParent: false,
-          }));
-        allGroups = [...allGroups, obj, ...(childrenData ?? [])];
-      });
-      console.log('allGroups', allGroups);
-      return allGroups;
-    } else {
-      return (
-        data.map((data, index) => ({
-          ...data,
-          __rowId: `row: ${index}`,
-        })) ?? []
-      );
-    }
-  }, [data, columnType]);
+  }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
 
   useEffect(() => {
     const resize = () => gridRef.current?.api?.sizeColumnsToFit();
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
-
-  console.log('rowData', rowData);
 
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
@@ -170,7 +199,20 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         getRowId={(p) => p?.data?.__rowId}
         groupDisplayType="custom"
         groupDefaultExpanded={0}
-        rowSelection="multiple"
+        // rowSelection="multiple"
+        //@ts-ignore
+        getRowStyle={(p) => {
+          const styles =
+            p?.data.isParent && extendedIds?.includes(p?.data?.__rowId)
+              ? {
+                  backgroundColor: '#F5F5F5',
+                  borderBottom: '1px solid #D9D9D9',
+                }
+              : p?.data.isParent
+                ? { borderBottom: '1px solid #D9D9D9' }
+                : {};
+          return styles;
+        }}
         enableCellTextSelection
         getRowHeight={() => 56}
         defaultColDef={{

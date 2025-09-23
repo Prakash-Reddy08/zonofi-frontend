@@ -165,6 +165,8 @@ export const AssignSegmentsAndRoutes: React.FC<
       primaryBtnAction={addCustomersToChannels}
       onClose={onClose}
       type={type}
+      preSelectedSegmentIds={selectedSegments}
+      preSelectedRoutesIds={selectedSegments}
     >
       <SearchOrAddSegment
         setSearchText={setSearchText}

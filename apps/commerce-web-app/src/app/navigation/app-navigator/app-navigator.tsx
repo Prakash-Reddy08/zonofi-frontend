@@ -47,6 +47,7 @@ import {
   SalesTeamScreen,
   PlanListScreen,
   LedgerCustomerScreen,
+  SalesLeaderBoardCheckInReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -130,6 +131,18 @@ export const AppNavigator = () => {
             element: permissionWrapper(
               CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
               SalesLeaderboardReportScreen
+            ),
+          })
+        )
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesLeaderBoardCheckInReportScreen
             ),
           })
         )
@@ -231,7 +244,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
@@ -244,7 +256,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
@@ -258,7 +269,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS,
@@ -271,7 +281,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD].map((path) => ({
           path,
@@ -281,7 +290,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM].map((path) => ({
           path,
@@ -291,7 +299,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
@@ -332,14 +339,12 @@ export const AppNavigator = () => {
           element: permissionWrapper([], BeatPlanScreen),
         }))
       )}
-
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS].map((path) => ({
           path,
           element: permissionWrapper([], PlanListScreen),
         }))
       )}
-
       {useRoutes(
         [
           PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE,
@@ -350,7 +355,6 @@ export const AppNavigator = () => {
           element: permissionWrapper([], CreateBeatPlanScreen),
         }))
       )}
-
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY].map(
           (path) => ({
@@ -481,7 +485,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW,
@@ -495,7 +498,6 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-
       {useRoutes(
         [ALL_ROUTES.DIVISIONS_LIST].map(({ path, permissions }) => ({
           path,
@@ -531,7 +533,6 @@ export const AppNavigator = () => {
           element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
-
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS].map((path) => ({
           path,
