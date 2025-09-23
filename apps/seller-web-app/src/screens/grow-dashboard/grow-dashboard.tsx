@@ -25,6 +25,7 @@ export const GrowDashboard: React.FC = () => {
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
     isListView,
+    onChangeActiveTab,
     setIsListView,
   } = useGrowDashboard();
 
@@ -46,11 +47,13 @@ export const GrowDashboard: React.FC = () => {
           initalizeFunnelsAPIResponse={initalizeFunnelsAPIResponse}
           fetchFunnelsData={fetchFunnelsData}
         />
+      ) : !activeTabId ? (
+        <LoadingSpinner size={'large'} />
       ) : (
         <>
           <GrowDashboardHeader
             activeTabId={activeTabId}
-            setActiveTabId={setActiveTabId}
+            setActiveTabId={onChangeActiveTab}
             setActiveTabName={setActiveTabName}
             tabs={tabs}
             onDragEnd={onDragEnd}

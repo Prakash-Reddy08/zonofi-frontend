@@ -163,8 +163,8 @@ export const GrowDashboardCustomerCard: React.FC<
                           ''
                         }
                         status={
-                          conversation?.metadata?.status ||
                           conversation?.status ||
+                          conversation?.metadata?.status ||
                           ''
                         }
                         tags={conversation?.metadata?.tags || []}

@@ -5,11 +5,11 @@ import {
   ConversationStatusGroup,
 } from '@zonofi/zono-money-store';
 import { StatusClassMap } from '../hooks/get-conversation-list';
-import { camelCase, startCase } from 'lodash';
+import { startCase } from 'lodash';
 import { CommonButton } from '../../components';
 import { SVGS } from '../../assets';
-import { ReactComponent as PlusCircle } from '@zonofi/svg-icons/plus-circle.svg';
-import { TagsIcon, TagsKey } from '../contstants';
+import { TagsKey } from '../contstants';
+import { ConversationTags } from '../conversation-tags/conversation-tags';
 
 interface ConversationSummaryProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -41,24 +41,12 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         <div className="conversation-summary-summary font-bold">{summary}</div>
       )}
       <div className="conversation-summary-tags">
-        {tags.map((x, idx) => {
-          const tagKey = findTagType(x);
-          return (
-            <div
-              className={`conversation-tags-${tagKey} font-semibold`}
-              key={idx}
-            >
-              {TagsIcon[tagKey]} {startCase(camelCase(x))}
-            </div>
-          );
-        })}
-        <div
-          className="conversation-summary-tags-each conversation-summary-add-tag font-semibold"
-          onClick={onAddTag}
-        >
-          <PlusCircle />
-          Add Tag
-        </div>
+        <ConversationTags
+          tags={tags}
+          findTagType={findTagType}
+          visibleCount={tags.length}
+          onAddTag={onAddTag}
+        />
       </div>
       {assignedTo.length === 0 ? (
         <CommonButton

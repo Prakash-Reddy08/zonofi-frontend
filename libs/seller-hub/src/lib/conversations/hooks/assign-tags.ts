@@ -1,6 +1,9 @@
 import {
   ConversationData,
+  dispatch,
+  ErrorVariants,
   getSellerWorkspaceId,
+  showToast,
   useAppSelector,
   useUpdateConversationTagsMutation,
 } from '@zonofi/zono-money-store';
@@ -20,15 +23,34 @@ export const useAssignTags = ({
 
   const assignedTags = useMemo(
     () => conversation.metadata.tags ?? [],
-    [conversation.metadata.tags]
+    [conversation]
   );
+
+  const showSuccessMessage = (tags: string[]) => {
+    let successMsg = '';
+    if (assignedTags.length < tags.length) {
+      successMsg = 'Tag added successfully';
+    } else if (assignedTags.length > tags.length) {
+      successMsg = 'Tag removed successfully';
+    }
+    if (successMsg.length !== 0) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: successMsg,
+          responseStatus: 'success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  };
 
   const onUpdateTags = (tags: string[]) => {
     updateTags({
       workspaceId,
       conversationId: conversation.conversationId,
       tags,
-    });
+    }).then(() => showSuccessMessage(tags));
   };
 
   useEffect(() => {
@@ -45,7 +67,6 @@ export const useAssignTags = ({
   }, [conversation, updateTagsResponse]);
 
   const onRemoveTag = (tag: string) => {
-    const assignedTags = conversation.metadata.tags ?? [];
     const tags = assignedTags.filter((x) => x !== tag);
     onUpdateTags(tags);
   };

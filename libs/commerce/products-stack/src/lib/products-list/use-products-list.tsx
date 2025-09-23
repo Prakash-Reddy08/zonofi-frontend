@@ -445,7 +445,8 @@ export const useProductsList = ({
   const getProductTitle = (
     name: string,
     isActiveForOrder: boolean,
-    id: number
+    id: number,
+    segments: any[] = []
   ) => (
     <div
       style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}
@@ -930,7 +931,8 @@ export const useProductsList = ({
                     getProductTitle(
                       _.startCase(variant?.name.toLowerCase()),
                       isActiveForOrder,
-                      variant?.id
+                      variant?.id,
+                      variant?.segments ?? []
                     )
                   ) : (
                     <View
@@ -1081,6 +1083,37 @@ export const useProductsList = ({
                     ) : null}
                   </div>
                 ) : null,
+                variant?.segments && variant?.segments?.length > 0
+                  ? (() => {
+                      const segments = variant?.segments || [];
+                      const visibleSegments = segments.slice(
+                        0,
+                        visibleTagsCount
+                      );
+                      const moreSegments = segments.slice(visibleTagsCount);
+
+                      return (
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.alignItemsCenter,
+                            gap: '6px',
+                            marginTop: '8px',
+                          }}
+                        >
+                          {visibleSegments.map((item, index) => (
+                            <SegmentTag
+                              key={index}
+                              mainText={item.segmentName}
+                            />
+                          ))}
+                          {moreSegments.length > 0 && (
+                            <SegmentTagsPopup tags={moreSegments} />
+                          )}
+                        </div>
+                      );
+                    })()
+                  : null,
               ],
               scheme: promotion?.promotion ?? 'N.A',
               pts: (
@@ -1587,7 +1620,8 @@ export const useProductsList = ({
               getProductTitle(
                 _.startCase(product?.name.toLowerCase()),
                 isActiveForOrder,
-                product?.id
+                product?.id,
+                product?.segments ?? []
               )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>

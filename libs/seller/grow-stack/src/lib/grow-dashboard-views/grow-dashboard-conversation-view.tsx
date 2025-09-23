@@ -6,6 +6,7 @@ import {
   AgGridTable,
   SHARED_SVGS,
   globalStyles,
+  LightTooltip,
 } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import { GrowFilters } from '../grow-filters/grow-filters';
@@ -19,6 +20,7 @@ import { TagsIcon } from '../grow-customer-conversations/constants';
 import './grow-dashboard-conversation-view.scss';
 import moment from 'moment';
 import { GetString, ZoCustomerDetails, ZoSpinner } from '@zonofi/zo-components';
+import { AppliedSiftFilterView } from '@zonofi/seller-design-system';
 
 interface GrowDashboardConversationViewProps {
   id: string;
@@ -84,7 +86,24 @@ export const GrowDashboardConversationView: React.FC<
                 <ZoCustomerDetails
                   customer={{
                     id: item?.customerId,
-                    companyName: item?.customerName ?? '-',
+                    companyName:
+                      item?.customerName && item?.customerName?.length > 26 ? (
+                        <LightTooltip
+                          title={item?.customerName ?? '-'}
+                          placement="bottom"
+                        >
+                          <GetString
+                            text={
+                              item?.customerName?.length > 26
+                                ? `${item?.customerName?.slice(0, 26)}...`
+                                : item?.customerName ?? '-'
+                            }
+                            fontColor="#262626"
+                          />
+                        </LightTooltip>
+                      ) : (
+                        item?.customerName ?? '-'
+                      ),
                     customerName: '',
                     mobileNumber: '',
                     address: '',
@@ -110,10 +129,22 @@ export const GrowDashboardConversationView: React.FC<
                 }}
               >
                 <img src={SHARED_SVGS.MessageIcon} />
-                <GetString
-                  text={item?.lastMessage ?? '-'}
-                  fontColor={'#454545'}
-                />
+                {item?.lastMessage && item?.lastMessage?.length > 80 ? (
+                  <LightTooltip
+                    title={item?.lastMessage ?? '-'}
+                    placement="bottom"
+                  >
+                    <GetString
+                      text={`${item?.lastMessage?.slice(0, 80)}...`}
+                      fontColor="#454545"
+                    />
+                  </LightTooltip>
+                ) : (
+                  <GetString
+                    text={item?.lastMessage ?? '-'}
+                    fontColor={'#454545'}
+                  />
+                )}
               </div>
             ),
             status: {
@@ -130,41 +161,63 @@ export const GrowDashboardConversationView: React.FC<
             },
             tags: (
               <div className="grow-dashboard-customer-conversation-right-bottom">
-                {item?.metadata?.tags.map((x, idx) => {
-                  const tagKey = findTagType(x);
-                  return (
-                    <div
-                      className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
-                      key={idx}
-                    >
-                      {TagsIcon[tagKey]} {startCase(camelCase(x))}
-                    </div>
-                  );
-                })}
+                {getTags(0, 1)}
+                {item?.metadata?.tags && item?.metadata?.tags?.length > 1 && (
+                  <LightTooltip
+                    title={
+                      <div style={{ gap: 8 }}>
+                        {getTags(1, item?.metadata?.tags?.length)}
+                      </div>
+                    }
+                    placement="bottom"
+                  >
+                    <GetString
+                      text={` +${item?.metadata?.tags?.length - 1}`}
+                      fontColor="#002E73"
+                      style={{
+                        backgroundColor: '#F0F0F0',
+                        padding: 8,
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                      }}
+                    />
+                  </LightTooltip>
+                )}
               </div>
             ),
             assignedTo: {
               groupKey: item?.metadata?.assignedTo ?? '',
               groupLabel: (count: number) => `${count} Customers`,
-              value:
-                item?.metadata?.assignedTo?.length > 0 &&
-                item?.metadata?.assignedTo?.[0]?.teamMemberName ? (
-                  <div
-                    style={{
-                      gap: 8,
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.alignItemsCenter,
-                    }}
-                  >
-                    <SHARED_SVGS.UserFilledComponent />
-                    <GetString
-                      text={item?.metadata?.assignedTo?.[0]?.teamMemberName}
-                      fontColor="#595959"
-                    />
-                  </div>
-                ) : (
-                  '-'
-                ),
+              value: (
+                <div className="grow-dashboard-customer-conversation-right-bottom">
+                  {getTeamMember(0, 1)}
+                  {item?.metadata?.assignedTo &&
+                    item?.metadata?.assignedTo?.length > 1 && (
+                      <LightTooltip
+                        title={
+                          <div style={{ gap: 8 }}>
+                            {getTeamMember(
+                              1,
+                              item?.metadata?.assignedTo?.length
+                            )}
+                          </div>
+                        }
+                        placement="bottom"
+                      >
+                        <GetString
+                          text={` +${item?.metadata?.assignedTo?.length - 1}`}
+                          fontColor="#002E73"
+                          style={{
+                            backgroundColor: '#F0F0F0',
+                            padding: 8,
+                            borderRadius: 4,
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </LightTooltip>
+                    )}
+                </div>
+              ),
             },
             groups: {
               groupLabel: (count: number) => `${count} Customers`,
@@ -222,6 +275,9 @@ export const GrowDashboardConversationView: React.FC<
           open: openCalender,
           setOpen: setOpenCalender,
         }}
+      />
+      <AppliedSiftFilterView
+        epochScreenType={EpochScreenType.GROW_CONVERSATION_LIST}
       />
       <div className="grow-dashboard-conversation-table-view">
         <AgGridTable
