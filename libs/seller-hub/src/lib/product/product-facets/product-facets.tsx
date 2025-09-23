@@ -36,7 +36,7 @@ export const ProductFacets: React.FC<ProductFacetsProps> = ({
           </Text>
         </Text>
       ),
-    }),
+    })
   );
 
   if (!isProductPricing || !isVisible) return null;

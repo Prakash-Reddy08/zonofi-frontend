@@ -32,7 +32,7 @@ export interface ProductCardProps {
   onReplaceProductPress?: (productVariant: ProductVariant) => void;
   onProductRemoveAndUpdate?: (
     productVariant: ProductVariant,
-    type?: OrderProductActionType,
+    type?: OrderProductActionType
   ) => void;
   toggleProductAvaiablity?: (val: ProductVariant) => Promise<boolean>;
   updatedProducts?: ProductPriceUpdateMap;
@@ -71,17 +71,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   // Memoized computed values
   const showImage = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig],
+    [catalogueConfig]
   );
 
   const imageUrl = useMemo(
     () => product?.assets?.[0]?.redirectUrl,
-    [product?.assets],
+    [product?.assets]
   );
 
   const currentProduct = useMemo(
     () => updatedProducts?.[product.id.toString()],
-    [updatedProducts, product.id],
+    [updatedProducts, product.id]
   );
 
   const initialPrice = useMemo(() => {
@@ -91,17 +91,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const isOrderFlow = useMemo(
     () => ORDER_FLOW_VARIANTS.includes(variant),
-    [variant],
+    [variant]
   );
 
   const isProductListing = useMemo(
     () => PRODUCT_LISTING_VARIANTS.includes(variant),
-    [variant],
+    [variant]
   );
 
   const isProductPricing = useMemo(
     () => isProductListing || variant === ProductCardVariant.EDIT_PRICE,
-    [isProductListing, variant],
+    [isProductListing, variant]
   );
 
   const handleDeleteProduct = useCallback(() => {

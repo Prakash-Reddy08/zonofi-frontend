@@ -8,15 +8,21 @@ import { StatusClassMap } from '../hooks/get-conversation-list';
 import { camelCase, startCase } from 'lodash';
 import { CommonButton } from '../../components';
 import { SVGS } from '../../assets';
+import { ReactComponent as PlusCircle } from '@zonofi/svg-icons/plus-circle.svg';
+import { TagsIcon, TagsKey } from '../contstants';
 
 interface ConversationSummaryProps extends ConversationData {
   onAssignTeamMember: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
+  onAddTag: () => void;
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   onAssignTeamMember,
   findStatusCategory,
+  findTagType,
+  onAddTag,
   status,
   metadata,
   summary,
@@ -34,18 +40,26 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
       {summary && (
         <div className="conversation-summary-summary font-bold">{summary}</div>
       )}
-      {tags.length > 0 && (
-        <div className="conversation-summary-tags">
-          {tags.map((x, idx) => (
+      <div className="conversation-summary-tags">
+        {tags.map((x, idx) => {
+          const tagKey = findTagType(x);
+          return (
             <div
-              className="conversation-summary-tags-each font-semibold"
+              className={`conversation-tags-${tagKey} font-semibold`}
               key={idx}
             >
-              {startCase(camelCase(x))}
+              {TagsIcon[tagKey]} {startCase(camelCase(x))}
             </div>
-          ))}
+          );
+        })}
+        <div
+          className="conversation-summary-tags-each conversation-summary-add-tag font-semibold"
+          onClick={onAddTag}
+        >
+          <PlusCircle />
+          Add Tag
         </div>
-      )}
+      </div>
       {assignedTo.length === 0 ? (
         <CommonButton
           text={'Assign Team Member'}
