@@ -103,6 +103,7 @@ import ErrorInfo from './error-info.svg';
 import Notepad from './notepad.svg';
 import Attatch from './attatch.svg';
 import Remove from './remove.svg';
+import ConversationNotification from './conversation-notification.svg';
 
 export const SVGS = {
   ArrowDown,
@@ -210,4 +211,5 @@ export const SVGS = {
   Notepad,
   Attatch,
   Remove,
+  ConversationNotification,
 };
