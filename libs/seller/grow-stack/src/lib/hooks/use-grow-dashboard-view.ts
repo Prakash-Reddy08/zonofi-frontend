@@ -122,6 +122,7 @@ export const useGrowDashboardView = ({
       append = false,
       numberOfCustomers,
       isUpdating = false,
+      latestMessageTimeToken,
     }: {
       groupId: string;
       pageSize?: number;
@@ -129,6 +130,7 @@ export const useGrowDashboardView = ({
       append?: boolean;
       numberOfCustomers?: number;
       isUpdating?: boolean;
+      latestMessageTimeToken?: string;
     }) => {
       if (typeof numberOfCustomers === 'number' && numberOfCustomers === 0) {
         setGroupMembersData((prev) => ({
@@ -172,6 +174,9 @@ export const useGrowDashboardView = ({
             teamMemberIds: appliedFilters.teamMemberIds,
             conversationPageNo: 1,
             conversationPageSize: CONVERSATION_PAGE_SIZE,
+            ...(latestMessageTimeToken
+              ? { searchAfterTimestamp: latestMessageTimeToken }
+              : {}),
           },
         }).unwrap();
 
@@ -258,6 +263,8 @@ export const useGrowDashboardView = ({
           pageNo: (meta.pageNo || 1) + 1,
           pageSize: meta.pageSize || 10,
           append: true,
+          latestMessageTimeToken:
+            groupMembersData[groupId]?.at(-1)?.latestMessageTimeToken,
         });
       }
     },
