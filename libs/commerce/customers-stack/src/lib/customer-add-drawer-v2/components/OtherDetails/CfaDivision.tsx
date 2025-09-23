@@ -31,9 +31,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CompleteCustomerFormData } from '../../types';
 import { useTranslation } from 'react-i18next';
-import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
-import { ZoButton } from '@zonofi/zo-components';
-import { handleDownload } from '@zonofi/seller-hub';
 
 interface Supplier {
   cfaCode: any;
@@ -324,19 +321,29 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     setLocalSelectDivision([]);
   };
 
+  const handleCFADrowndop = (supplierId: number) => {
+    if (expandedSupplier) {
+      setExpandedSupplier(null);
+      setSelectedDivisionsDrowAction(false);
+      setLocalSelectDivision([]);
+    } else {
+      setExpandedSupplier(supplierId);
+      setLocalSelectDivision(selectedDivisions[supplierId]);
+      setSelectedDivisionsDrowAction(true);
+    }
+  };
+
+  console.log(localSelectDivision, 'return the localSelectDivision');
+
   const handleCheckboxClick = (
     supplierId: number,
     allDivisions: Division[]
   ) => {
-    // Expand the dropdown if not already expanded
-    // if (expandedSupplier !== supplierId) {
-    //   setExpandedSupplier(supplierId);
-    // }
-    const supplierSelections = localSelectDivision || [];
-    const allSelected = allDivisions.every((division) =>
-      supplierSelections.some((selected) => selected?.code === division.code)
-    );
-    const allSelectedSupplier = allSelected ? [] : allDivisions;
+    const supplierSelections = expandedSupplier === supplierId;
+    console.log(supplierSelections, 'return the supplierSelections');
+
+    const allSelectedSupplier = supplierSelections ? [] : allDivisions;
+
     setSelectedDivisions((prev) => {
       if (supplierId in prev) {
         const { [supplierId]: _, ...rest } = prev; // omit the key
@@ -347,6 +354,16 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
         [supplierId]: allSelectedSupplier,
       };
     });
+    setLocalSelectDivision(supplierSelections ? [] : allDivisions);
+
+    // Expand the dropdown if not already expanded
+    if (expandedSupplier !== supplierId) {
+      setExpandedSupplier(supplierId);
+    } else {
+      setExpandedSupplier(null);
+    }
+
+    setSelectedDivisionsDrowAction(supplierSelections ? false : true);
   };
 
   const totalSelectedSuppliers = useMemo(() => {
@@ -525,18 +542,23 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           <Checkbox
                             edge="start"
                             checked={
-                              supplier?.id !== undefined &&
-                              Object.prototype.hasOwnProperty.call(
-                                selectedDivisions,
-                                supplier?.id
-                              )
+                              (!!supplier?.id &&
+                                selectedDivisions?.[supplier?.id]?.length > 0 &&
+                                selectedDivisions?.[supplier?.id]?.length ===
+                                  supplier?.divisions.length) ||
+                              (expandedSupplier === supplier?.id &&
+                                localSelectDivision?.length ===
+                                  supplier?.divisions.length)
                             }
-                            // indeterminate={
-                            //   !!supplier?.id &&
-                            //   selectedDivisions?.[supplier?.id]?.length > 0 &&
-                            //   selectedDivisions?.[supplier?.id]?.length <
-                            //     supplier.divisions.length
-                            // }
+                            indeterminate={
+                              (!!supplier?.id &&
+                                selectedDivisions?.[supplier?.id]?.length > 0 &&
+                                selectedDivisions?.[supplier?.id]?.length <
+                                  supplier.divisions.length) ||
+                              (expandedSupplier === supplier?.id &&
+                                localSelectDivision?.length ===
+                                  supplier?.divisions.length)
+                            }
                             onChange={() =>
                               supplier?.id &&
                               handleCheckboxClick(
@@ -581,7 +603,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         )}
 
                         {/* Avatar */}
-                        <ListItemAvatar>
+                        <ListItemAvatar
+                          onClick={() => {
+                            if (supplier?.id) handleCFADrowndop(supplier?.id);
+                          }}
+                        >
                           <Avatar sx={{ bgcolor: supplier?.backgroundColor }}>
                             <img src={SVGS.Map} width={18} />
                           </Avatar>
@@ -589,6 +615,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
                         {/* Supplier Details */}
                         <ListItemText
+                          onClick={() => {
+                            if (supplier?.id) handleCFADrowndop(supplier?.id);
+                          }}
                           style={{ cursor: 'pointer', margin: 0 }}
                           primary={
                             <Typography
