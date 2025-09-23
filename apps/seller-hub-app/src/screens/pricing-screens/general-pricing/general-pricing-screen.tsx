@@ -62,7 +62,9 @@ export const GeneralPricingScreen: React.FC = () => {
     <BaseLayout
       headerProps={{
         title: 'Global Product Prices',
-        usingBaseLayout: !sharing,
+        layout: {
+          usingBaseLayout: !sharing,
+        },
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -85,18 +87,22 @@ export const GeneralPricingScreen: React.FC = () => {
             : []),
         ],
         ...(sharing && {
-          leftIcon: <BackArrow color="#ffffff" />,
-          onLeftPress: () => {
-            setSharing(false);
-            setSelectedProducts(new Set());
-            dispatch(updateSelectedProducts([]));
+          leftIcon: {
+            icon: <BackArrow color="#ffffff" />,
+            onPress: () => {
+              setSharing(false);
+              setSelectedProducts(new Set());
+              dispatch(updateSelectedProducts([]));
+            },
           },
         }),
-        showSearch,
-        placeholderText: 'Search for Product',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Product',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
       }}
       screenProps={{ onScroll }}

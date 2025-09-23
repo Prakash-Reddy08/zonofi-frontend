@@ -13,9 +13,11 @@ export const ViewSelectedProductsScreen = () => {
     <ScreenWrapper
       headerProps={{
         title: 'View Selected',
-        onLeftPress: () => {
-          dispatch(updateSelectedProducts([]));
-          navigate(-1);
+        leftIcon: {
+          onPress: () => {
+            dispatch(updateSelectedProducts([]));
+            navigate(-1);
+          },
         },
       }}
     >

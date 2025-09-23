@@ -1,6 +1,6 @@
 import { ScreenWrapper } from '../../../layout';
 import React, { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import {
   ConversationsModalGroup,
@@ -23,7 +23,6 @@ import {
 } from '@zonofi/zono-money-store';
 
 export const ConversationMessagesScreen: React.FC = () => {
-  const navigate = useNavigate();
   const params = useParams();
   const conversationId = params['conversationId'] ?? '';
   const currentConversation = useAppSelector(getCurrentConversation);
@@ -70,7 +69,6 @@ export const ConversationMessagesScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: currentConversation?.customerName ?? '-',
-        onLeftPress: () => navigate(-1),
         rightIcons: phoneNumber
           ? [
               {
