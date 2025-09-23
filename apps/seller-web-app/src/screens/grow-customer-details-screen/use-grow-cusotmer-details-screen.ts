@@ -73,7 +73,7 @@ export const useGrowCustomerDetailsScreen = () => {
 
   console.log('customerData from useGrowCustomerDetailsScreen: ', customerData);
 
-  const onSave = () => {
+  const onSave = (showShippingAddress?: boolean) => {
     let physicalAddress = { ...customerData?.physicalAddress };
 
     // Object.keys(customerData?.physicalAddress)?.forEach((key) => {
@@ -116,6 +116,14 @@ export const useGrowCustomerDetailsScreen = () => {
     };
 
     console.log('updatedCustomer: ', updatedCustomer);
+
+    if (showShippingAddress) {
+      setShippingAddressSameAsPhysical();
+    }
+
+    console.log('updatedAddress : ', {
+      shippingAddress: updatedCustomer?.customerDetails?.shippingAddress,
+    });
 
     updateCustomerAPI({
       workspaceId: workspaceId,

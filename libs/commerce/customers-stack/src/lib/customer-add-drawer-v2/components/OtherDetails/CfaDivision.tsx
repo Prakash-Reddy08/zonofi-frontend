@@ -33,7 +33,6 @@ import { CompleteCustomerFormData } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
 import { ZoButton } from '@zonofi/zo-components';
-import { handleDownload } from '@zonofi/seller-hub';
 
 interface Supplier {
   cfaCode: any;

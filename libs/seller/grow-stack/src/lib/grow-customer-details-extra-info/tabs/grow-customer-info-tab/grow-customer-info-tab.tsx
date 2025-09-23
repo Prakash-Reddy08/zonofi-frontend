@@ -3,7 +3,6 @@ import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import { ZoButton, ZoSwitch } from '@zonofi/zo-components';
 import { isBoolean } from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useGrowCustomerInfoTab } from './use-grow-customer-info-tab';
 
 export const GrowCustomerInfoTab: React.FC<{
@@ -11,19 +10,14 @@ export const GrowCustomerInfoTab: React.FC<{
   updateCustomerDetails: (key: string, val: any) => void;
   isLoading: boolean;
   isLoadingSave: boolean;
-  onSave: () => void;
-  setShippingAddressSameAsPhysical: () => void;
+  onSave: (val?: boolean) => void;
 }> = ({
   customerData,
   updateCustomerDetails,
   isLoading,
   onSave,
   isLoadingSave,
-  setShippingAddressSameAsPhysical,
 }) => {
-  const [params] = useSearchParams();
-  const customerId = params?.get('id');
-
   const {
     onBlur,
     otherDetails1,
@@ -120,7 +114,6 @@ export const GrowCustomerInfoTab: React.FC<{
               if (prev === false) {
                 return true;
               } else {
-                setShippingAddressSameAsPhysical();
                 return false;
               }
             });
@@ -144,7 +137,7 @@ export const GrowCustomerInfoTab: React.FC<{
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i.label}
                 </span>
-                {i?.name === 'stateCode' && i?.value ? (
+                {i?.name === 'stateCode' && i?.value !== undefined ? (
                   <Select
                     onSelect={(key, val) => {
                       onBlur(key, val);
@@ -225,7 +218,7 @@ export const GrowCustomerInfoTab: React.FC<{
       </div>
       <div className="grow-customer-details-info-tab-footer">
         <ZoButton
-          onClick={onSave}
+          onClick={() => onSave(showShippingAddress)}
           label={'Save Changes'}
           variant="primary"
           size="small"

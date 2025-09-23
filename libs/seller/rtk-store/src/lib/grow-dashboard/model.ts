@@ -39,7 +39,7 @@ export interface CustomerFunnelGroupsResponse {
     };
     available_filters: {
       statuses: {
-        value: string;
+        status: string;
         count: number;
       }[];
       tags: {
@@ -259,6 +259,7 @@ export interface GetFunnelGroupMembersRequest {
     pageNo: number;
     pageSize: number;
     tag: string[];
+    teamMemberIds?: string[];
     status: string[];
     customerId?: string;
     conversationPageNo?: number;
