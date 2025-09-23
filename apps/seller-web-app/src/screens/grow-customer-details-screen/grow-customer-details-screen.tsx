@@ -26,6 +26,9 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     loadMoreDataClosed,
     hasMoreDataClosed,
     updateConversations,
+    showCustomerConversations,
+    setShowCustomerConversations,
+    onConversationDetailsBackClick,
   } = useGetConversationList({});
 
   const {
@@ -35,12 +38,8 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     getCustomerDetailsAPIResponse,
     updateCustomerDetails,
     updateCustomerAPIResponse,
-    showCustomerConversations,
     conversationId,
-    onConversationBackClick,
-    setShowCustomerConversations,
     setConversationId,
-    setShippingAddressSameAsPhysical,
     refreshCustomerData,
     tab,
     segmentDrawerType,
@@ -98,7 +97,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           {showCustomerConversations ? (
             <GrowCustomerDetailsConversation
               conversationId={conversationId}
-              onBackClick={onConversationBackClick}
+              onBackClick={onConversationDetailsBackClick}
               updateConversations={updateConversations}
             />
           ) : (

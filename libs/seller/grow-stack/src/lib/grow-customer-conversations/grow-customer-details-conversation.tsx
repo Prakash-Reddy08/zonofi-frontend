@@ -47,12 +47,10 @@ export const GrowCustomerDetailsConversation: React.FC<
     oldestFirst,
     setOldestFirst,
     updateConversationTags,
-    conversationTags,
     createNewConversationTag,
     removeCurrentTag,
   } = useGetConversationMessageList({
     conversationId,
-    tags: currentConversation?.metadata?.tags,
   });
   const { onActionPress, modalState } = useGetCommonConverationFunctions();
 
@@ -92,7 +90,6 @@ export const GrowCustomerDetailsConversation: React.FC<
             setToast={setToast}
             loading={loadingUpdateTeamMember}
             setLoading={setLoadingUpdateTeamMember}
-            conversationTags={conversationTags}
             updateConversationTags={updateConversationTags}
             createNewTag={createNewConversationTag}
             removeCurrentTag={removeCurrentTag}
