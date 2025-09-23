@@ -8,11 +8,11 @@ import {
   getCurrentConversation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, kebabCase, startCase } from 'lodash';
 import { SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
-import { findTagType, StatusClassMap, StatusDisplayMap } from '../../helpers';
+import { findTagType, StatusDisplayMap } from '../../helpers';
 import { TagsIcon } from '../constants';
 import { useAssignTeamMember, useUpdateStatus } from '../hooks';
 import { ConversationModalState, ModalContentItemData } from '../types';
@@ -102,7 +102,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
     [statusMap]
   );
 
-  const statusClassName = StatusClassMap[findStatusCategory(status)];
+  const statusClassName = kebabCase(status)?.toLowerCase();
 
   return (
     <div className="conversation-summary primary-font-semibold">
@@ -213,7 +213,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           }}
         >
           <div className={`marker ${statusClassName}`} />
-          {StatusDisplayMap[findStatusCategory(startCase(status))]}
+          {StatusDisplayMap[status]}
           {changeStatusDropdownOpen ? (
             <ExpandLess className={`${statusClassName}`} />
           ) : (
@@ -226,8 +226,10 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                   Change Status
                 </span>
                 {statuses?.map((status) => {
-                  const statusClassName =
-                    StatusClassMap[findStatusCategory(status?.title)];
+                  const statusClassName = kebabCase(
+                    status?.title
+                  )?.toLowerCase();
+                  console.log('statusClassName', statusClassName);
                   return (
                     <div
                       key={status?.id}
@@ -242,7 +244,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                         className={`status-details ${statusClassName} conversation-summary-status-dropdown-container-item-block primary-font-regular seller-font-size-medium`}
                       >
                         <div className={`marker ${statusClassName}`} />
-                        {StatusDisplayMap[findStatusCategory(status?.title)]}
+                        {StatusDisplayMap[status?.title]}
                       </div>
                       {status?.isSelected && (
                         <SHARED_SVGS.CheckComp width={20} height={20} />
