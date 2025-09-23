@@ -23,11 +23,11 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
 }) => {
   const { assignedTo = [], tags = [] } = metadata ?? {};
 
-  const statusClassName = StatusClassMap[findStatusCategory(status)];
-
   return (
     <div className="conversation-summary font-semibold">
-      <div className={`conversation-status status-details ${statusClassName}`}>
+      <div
+        className={`conversation-status status-details ${status.toLowerCase()}`}
+      >
         {startCase(status)}
       </div>
       <div className="conversation-summary-divider" />

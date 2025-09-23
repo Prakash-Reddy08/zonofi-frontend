@@ -1,20 +1,10 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import React, { useCallback } from 'react';
+import React from 'react';
 import './grow-dashboard-customer-conversation.scss';
 import { TagsIcon } from './constants';
 import { camelCase, startCase } from 'lodash';
-import {
-  ConversationStatusGroup,
-  getConversationStatusMap,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
-import {
-  findTagType,
-  StatusClassMap,
-  StatusDisplayMap,
-  timeAgo,
-} from '../helpers';
+import { findTagType, timeAgo } from '../helpers';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -33,18 +23,6 @@ console.log(timeAgo(Date.now() - 2 * 24 * 60 * 60 * 1000)); // "2d"
 export const GrowDashboardCustomerConversation: React.FC<
   GrowDashboardCustomerConversationProps
 > = ({ gist, status, tags, assignedTo, lastMessagedAt }) => {
-  const statusMap = useAppSelector(getConversationStatusMap);
-
-  const findStatusCategory = useCallback(
-    (status: string): ConversationStatusGroup => {
-      return (Object.entries(statusMap).find(([_, values]) =>
-        values.includes(status)
-      )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
-    },
-    [statusMap]
-  );
-  const statusClassName = StatusClassMap[findStatusCategory(status)];
-
   return (
     <div className="grow-dashboard-customer-conversation">
       <img src={SHARED_SVGS.ChatGrey} alt="" width={20} height={20} />
@@ -60,10 +38,10 @@ export const GrowDashboardCustomerConversation: React.FC<
             </div>
           )}
           <div
-            className={`status-details ${statusClassName} primary-font-semibold seller-font-size-small`}
+            className={`status-details ${status.toLowerCase()} primary-font-semibold seller-font-size-small`}
           >
-            <div className={`marker ${statusClassName}`} />
-            {StatusDisplayMap[findStatusCategory(startCase(status))]}
+            <div className={`marker ${status.toLowerCase()}`} />
+            {status}
           </div>
           {assignedTo?.length > 0 && (
             <div className="assignee-details primary-font-semibold seller-font-size-small">
