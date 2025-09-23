@@ -4,7 +4,7 @@ import './grow-dashboard-customer-conversation.scss';
 import { TagsIcon } from './constants';
 import { camelCase, kebabCase, startCase } from 'lodash';
 import { titleTruncate } from '@zonofi/common';
-import { findTagType, timeAgo } from '../helpers';
+import { findTagType, StatusDisplayMap, timeAgo } from '../helpers';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -23,6 +23,7 @@ console.log(timeAgo(Date.now() - 2 * 24 * 60 * 60 * 1000)); // "2d"
 export const GrowDashboardCustomerConversation: React.FC<
   GrowDashboardCustomerConversationProps
 > = ({ gist, status, tags, assignedTo, lastMessagedAt }) => {
+  const statusClassName = kebabCase(status).toLowerCase();
   return (
     <div className="grow-dashboard-customer-conversation">
       <img src={SHARED_SVGS.ChatGrey} alt="" width={20} height={20} />
@@ -42,8 +43,8 @@ export const GrowDashboardCustomerConversation: React.FC<
               status
             ).toLowerCase()} primary-font-semibold seller-font-size-small`}
           >
-            <div className={`marker ${kebabCase(status).toLowerCase()}`} />
-            {startCase(camelCase(status))}
+            <div className={`marker ${statusClassName}`} />
+            {StatusDisplayMap[status]}
           </div>
           {assignedTo?.length > 0 && (
             <div className="assignee-details primary-font-semibold seller-font-size-small">
