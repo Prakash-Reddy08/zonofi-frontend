@@ -280,7 +280,10 @@ export const useUploadOrderFlow = () => {
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
-        master: MasterEnum.CART_INBOUND,
+        master:
+          params.get('m') === 'cart'
+            ? MasterEnum.CART_INBOUND
+            : MasterEnum.ORDER_INBOUND,
         workspaceId,
       },
       body: {
