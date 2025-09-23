@@ -1,15 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ConversationModalState, ConvervationModalVariant } from '../../types';
 import { AssignModal } from './assign-modal/assign-modal';
 import { UpdateStatusModal } from './update-status-modal/update-status-modal';
 import { ConversationData, FilterRoute } from '@zonofi/zono-money-store';
 import { MoreActionsModal } from './more-actions-modal/more-actions-modal';
 import { FilterModal } from '../../components';
-import {
-  ToastMessageProps,
-  ZoToast,
-} from '@zonofi/zo-components/toast/zo-toast';
-import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 interface ConversationsModalGroupProps {
   modalState: ConversationModalState;
@@ -36,11 +31,6 @@ export const ConversationsModalGroup: React.FC<
   filterState,
 }) => {
   const { conversation, open, variant } = modalState;
-  const [toast, setToast] = useState<ToastMessageProps>({
-    toastMessage: '',
-    displayToast: false,
-    type: 'success',
-  });
 
   return (
     <React.Fragment>
@@ -51,8 +41,6 @@ export const ConversationsModalGroup: React.FC<
         conversationId={conversation.conversationId}
         assignedTeamMembers={conversation.metadata?.assignedTo ?? []}
         updateConversations={updateConversations}
-        toast={toast}
-        setToast={setToast}
       />
       <MoreActionsModal
         open={open && variant === 'more'}
@@ -76,13 +64,6 @@ export const ConversationsModalGroup: React.FC<
           filterPage={filterState.page}
         />
       )}
-      <ZoToast
-        toastMessage={toast?.toastMessage}
-        displayToast={toast?.displayToast}
-        type={toast.type}
-        toastTime={2.2}
-        startAdornment={<InfoIcon color="#249f6c" width={16} height={16} />}
-      />
     </React.Fragment>
   );
 };

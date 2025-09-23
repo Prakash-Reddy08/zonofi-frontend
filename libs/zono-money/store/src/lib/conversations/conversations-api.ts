@@ -11,6 +11,7 @@ import {
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
+  WaConfigData,
 } from './conversations-model';
 import { loadConversationStatusMap } from './conversations-slice';
 
@@ -115,11 +116,27 @@ export const conversationApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+    getWhatsappConfig: build.query<
+      WaConfigData[],
+      { sellerWorkspaceId: string }
+    >({
       query({ sellerWorkspaceId }) {
         return {
           url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
+        };
+      },
+    }),
+    removeAssignee: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationAssigneeRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { teamMemberId },
         };
       },
     }),
@@ -135,4 +152,5 @@ export const {
   useGetMessageMediaUrlMutation,
   usePublishMessageMutation,
   useLazyGetWhatsappConfigQuery,
+  useRemoveAssigneeMutation,
 } = conversationApi;
