@@ -1046,6 +1046,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               selectedDivisions={selectedDivisions}
               isSwitchEnabled={isSwitchEnabled}
               setIsSwitchEnabled={setIsSwitchEnabled}
+              isEdit={isEdit}
             />
           </section>
         </div>
@@ -1100,7 +1101,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           // label="Add Customer"
           label={
             !isSwitchEnabled
-              ? 'Select CFAs'
+              ? 'Assign CFAs'
               : isLoading
               ? 'Adding...'
               : isEdit
