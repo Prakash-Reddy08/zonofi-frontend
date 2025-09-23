@@ -506,7 +506,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       containerRef={tableParams.containerRef}
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn scheme-data-table"
     />
   );
 };
