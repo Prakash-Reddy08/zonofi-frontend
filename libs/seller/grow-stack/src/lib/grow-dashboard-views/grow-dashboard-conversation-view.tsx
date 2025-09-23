@@ -13,8 +13,8 @@ import { useGetConversationList } from '../grow-customer-conversations/hooks/get
 import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import { conversationsConfig } from '../configs/conversations-config';
 import { ConversationStatusGroup } from '@zonofi/seller-rtk-store';
-import { findTagType, StatusClassMap } from '../helpers';
-import { camelCase, startCase } from 'lodash';
+import { findTagType, StatusClassMap, StatusDisplayMap } from '../helpers';
+import { camelCase, kebabCase, startCase } from 'lodash';
 import { TagsIcon } from '../grow-customer-conversations/constants';
 import './grow-dashboard-conversation-view.scss';
 import moment from 'moment';
@@ -75,10 +75,7 @@ export const GrowDashboardConversationView: React.FC<
   const getColumnData = () => {
     return conversationsData?.length > 0
       ? conversationsData?.map((item, index) => {
-          const findStatusCategory = (Object.entries(statusMap).find(
-            ([_, values]) => values.includes(item?.status)
-          )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
-          const statusClassName = StatusClassMap[findStatusCategory];
+          const statusClassName = kebabCase(item?.status)?.toLowerCase();
           return {
             companyName: {
               groupKey: item?.customerId,
@@ -127,7 +124,7 @@ export const GrowDashboardConversationView: React.FC<
                   className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
                 >
                   <div className={`marker ${statusClassName}`} />
-                  {startCase(item?.status)}
+                  {StatusDisplayMap[item?.status]}
                 </div>
               ),
             },

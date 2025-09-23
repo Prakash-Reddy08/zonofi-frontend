@@ -66,6 +66,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
+  const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
@@ -290,6 +291,10 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     setConversations(conversationsResponse.data?.data ?? []);
     setClosedConversations(closedConversationsResponse.data?.data ?? []);
   }, [conversationsResponse.data, closedConversationsResponse.data]);
+
+  useEffect(() => {
+    fetchStatuses({ sellerWorkspaceId: workspaceId });
+  }, []);
 
   return {
     conversationsData,
