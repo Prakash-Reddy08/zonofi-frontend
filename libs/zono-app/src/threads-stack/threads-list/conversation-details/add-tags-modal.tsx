@@ -30,6 +30,7 @@ export const AddTagsModal = forwardRef(
     const [tagName, setTagName] = useState<string>('');
 
     const onClose = () => {
+      setTagName('');
       setIsNewTag(false);
       handleClose();
     };
@@ -154,7 +155,10 @@ export const AddTagsModal = forwardRef(
                   leftButtonText={'Cancel'}
                   leftOnPress={onClose}
                   rightButtonText={Strings.CREATE_NEW}
-                  rightOnPress={() => onCreateNewPress?.(tagName)}
+                  rightOnPress={() => {
+                    onCreateNewPress?.(tagName);
+                    setTagName('');
+                  }}
                   rightButtonLoader={onCreateLoading}
                 />
               </View>
