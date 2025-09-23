@@ -265,6 +265,7 @@ export interface GetFunnelGroupMembersRequest {
     conversationPageNo?: number;
     conversationPageSize?: number;
     searchAfterTimestamp?: string;
+    lastChannelId?: string;
   };
 }
 
