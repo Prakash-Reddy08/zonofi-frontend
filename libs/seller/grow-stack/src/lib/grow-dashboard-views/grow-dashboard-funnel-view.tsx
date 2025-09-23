@@ -256,20 +256,23 @@ export const GrowDashboardFunnelView: React.FC<
             setSelectedGroupId={setSelectedParentFolderId}
           />
         )}
-      {workFlowDrawerData?.open && (
-        <GroupsWorkflowsDrawer
-          onCloseDrawer={() => {
-            setWorkFlowDrawerData({
-              open: false,
-              id: '',
-            });
-          }}
-          openWorkflowDrawer={workFlowDrawerData?.open}
-          folders={folders}
-          customerGroupId={workFlowDrawerData?.id}
-          setCreateGroupDrawerState={setCreateGroupDrawerState}
-        />
-      )}
+      {!allGroupsResponse?.isFetching &&
+        allGroupsResponse?.isSuccess &&
+        allGroupsResponse?.data &&
+        workFlowDrawerData?.open && (
+          <GroupsWorkflowsDrawer
+            onCloseDrawer={() => {
+              setWorkFlowDrawerData({
+                open: false,
+                id: '',
+              });
+            }}
+            openWorkflowDrawer={workFlowDrawerData?.open}
+            folders={folders}
+            customerGroupId={workFlowDrawerData?.id}
+            setCreateGroupDrawerState={setCreateGroupDrawerState}
+          />
+        )}
       {warningModal?.open && (
         <WarningModal
           open={warningModal?.open}
