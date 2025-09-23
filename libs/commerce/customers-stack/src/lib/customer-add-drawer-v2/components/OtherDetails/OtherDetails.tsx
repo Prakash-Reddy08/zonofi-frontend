@@ -1039,15 +1039,55 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               onDeleteCfa={onDeleteCfa} // Handler for deleting CFA
               formData={formData} // Pass current form data
             /> */}
-            <CfaDivision
-              formData={formData}
-              setFormData={setFormData}
-              setSelectedDivisions={setSelectedDivisions}
-              selectedDivisions={selectedDivisions}
-              isSwitchEnabled={isSwitchEnabled}
-              setIsSwitchEnabled={setIsSwitchEnabled}
-              isEdit={isEdit}
-            />
+            {Object.values(selectedDivisions)?.length > 0 ||
+            !isSwitchEnabled ? (
+              <CfaDivision
+                formData={formData}
+                setFormData={setFormData}
+                setSelectedDivisions={setSelectedDivisions}
+                selectedDivisions={selectedDivisions}
+                isSwitchEnabled={isSwitchEnabled}
+                setIsSwitchEnabled={setIsSwitchEnabled}
+                isEdit={isEdit}
+              />
+            ) : (
+              <div className="cfa-division-empty-screen">
+                <img
+                  src={SHARED_SVGS?.HomeLocation}
+                  alt=""
+                  width={80}
+                  height={80}
+                />
+                <span className="cfa-division-empty-screen-title primary-font-semibold">
+                  Assign CFAs to Customer
+                </span>
+                <span className="cfa-division-empty-screen-description primary-font-regular">
+                  By adding CFA and Divison, when ever the customer place an{' '}
+                  <br />
+                  order the CFA will receive ann order to fullfill
+                </span>
+                <ZoButton
+                  label="Assign CFAs"
+                  onClick={() => {
+                    setIsSwitchEnabled(false);
+                  }}
+                  startIcon={
+                    <img
+                      src={SHARED_SVGS?.AddCircle}
+                      alt=""
+                      width={20}
+                      height={20}
+                    />
+                  }
+                  style={{
+                    backgroundColor: 'transparent',
+                    borderRadius: 4,
+                    border: '1px solid #32A7E8',
+                    color: '#32A7E8',
+                  }}
+                />
+              </div>
+            )}
           </section>
         </div>
       )}

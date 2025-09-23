@@ -694,6 +694,7 @@ import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
 import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
 import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
 import MessageIcon from './svgs/message-icon.svg';
+import HomeLocation from './svgs/HomeLocation.svg';
 
 import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
@@ -1651,6 +1652,7 @@ export const SHARED_SVGS = {
   LocationPinCircle,
   RemoveMinusRedIcon,
   PriceTag,
+  HomeLocation,
 };
 
 export * from './svgs/sidebar-icons';
