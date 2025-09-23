@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Linking,
@@ -11,7 +11,9 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
   dispatch,
+  ErrorVariants,
   getWorkspaceId,
+  showToast,
   updateAlreadyAssignedMembers,
   updateCurrentConversation,
   useAppSelector,
@@ -37,6 +39,7 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { useSSR } from 'react-i18next';
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
@@ -72,6 +75,7 @@ export const ConversationDetailsScreen: React.FC<
 
   const [updateConversationTagsAPI, updateConversationTagsAPIResponse] =
     useUpdateConversationTagsMutation();
+  const [tagActionType, setTagActionType] = useState<'create' | 'remove'>('');
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -91,8 +95,19 @@ export const ConversationDetailsScreen: React.FC<
   };
 
   const onCreateNewTagPress = (tagName: string) => {
+    setTagActionType('create');
     updateConversationTagsAPI({
       tags: [tagName, ...tags],
+      conversationId,
+      workspaceId,
+    });
+  };
+
+  const onRemoveTagPress = (tagName: string) => {
+    setTagActionType('remove');
+    const updatedTags = tags.filter((tag) => tag !== tagName);
+    updateConversationTagsAPI({
+      tags: updatedTags,
       conversationId,
       workspaceId,
     });
@@ -112,10 +127,18 @@ export const ConversationDetailsScreen: React.FC<
         },
       };
 
+      addTagsModalRef.current?.dismiss();
       dispatch(
         updateCurrentConversation(updatedConversation as ConversationData)
       );
-      addTagsModalRef.current?.dismiss();
+      dispatch(
+        showToast({
+          message: `Tag ${tagActionType === 'create' ? 'Created' : 'Removed'} Successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
     }
   }, [updateConversationTagsAPIResponse]);
 
@@ -150,6 +173,7 @@ export const ConversationDetailsScreen: React.FC<
           onAddTagPress={() => {
             addTagsModalRef.current?.present();
           }}
+          onRemoveTagPress={onRemoveTagPress}
         />
       )}
 
@@ -248,7 +272,7 @@ export const ConversationDetailsScreen: React.FC<
       <AddTagsModal
         ref={addTagsModalRef}
         handleClose={() => addTagsModalRef.current?.dismiss()}
-        onCreateNewPress={(tagName: string) => onCreateNewTagPress(tagName)}
+        onCreateNewPress={onCreateNewTagPress}
         onCreateLoading={updateConversationTagsAPIResponse?.isLoading}
       />
     </ScreenWrapper>

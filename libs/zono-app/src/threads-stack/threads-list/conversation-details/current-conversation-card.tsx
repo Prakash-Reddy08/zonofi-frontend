@@ -12,17 +12,22 @@ import {
 import { ConversationData, TagsIcon, TagsKey } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../../../locales';
+import { SVGS } from 'libs/zono-app/src/assets';
 
 interface CurrentConversationCard {
   conversation: ConversationData;
   onAssignMemberPress: () => void;
   onAddTagPress?: () => void;
+  needRemoveTag?: boolean;
+  onRemoveTagPress?: (tagName: string) => void;
 }
 
 export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   conversation,
   onAssignMemberPress,
   onAddTagPress,
+  needRemoveTag = true,
+  onRemoveTagPress,
 }) => {
   const {
     status = '',
@@ -85,9 +90,11 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
         {tags.length > 0 && (
           <View
             style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.mT4,
               globalStyles.gap6,
+              globalStyles.mT4,
+              globalStyles.flexShrink1,
+              globalStyles.flexWrap,
+              globalStyles.flexRowAlCenter,
             ]}
           >
             {tags?.map((tag, index) => {
@@ -100,6 +107,8 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
                     globalStyles.pH6,
                     globalStyles.pV4,
                     globalStyles.borderRd4,
+                    globalStyles.flexRowAlCenter,
+                    globalStyles.gap6,
                     { backgroundColor: tagKey.backgroundColor },
                   ]}
                 >
@@ -112,6 +121,11 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
                     {TagsIcon[tagKey?.key as TagsKey]}{' '}
                     {startCase(camelCase(tag))}
                   </Text>
+                  {needRemoveTag && (
+                    <TouchableEvent onPress={() => onRemoveTagPress?.(tag)}>
+                      <SVGS.CrossBlack width={18} height={18} />
+                    </TouchableEvent>
+                  )}
                 </View>
               );
             })}
@@ -123,10 +137,10 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
           style={[
             globalStyles.pH8,
             globalStyles.pV4,
-            globalStyles.borderRd4,
             globalStyles.mT4,
-            globalStyles.flexRowAlCenter,
             globalStyles.gap4,
+            globalStyles.borderRd4,
+            globalStyles.flexRowAlCenter,
             { backgroundColor: colors['lightTheme'].cyanLight },
           ]}
         >
