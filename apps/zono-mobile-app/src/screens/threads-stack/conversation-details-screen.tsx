@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BackHandler,
-  Keyboard,
   Linking,
   Platform,
   RefreshControl,
@@ -12,7 +11,11 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
   dispatch,
+  getWorkspaceId,
   updateAlreadyAssignedMembers,
+  updateCurrentConversation,
+  useAppSelector,
+  useUpdateConversationTagsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -30,6 +33,7 @@ import {
   ZONOAPPROUTES,
   useConversationDetails,
   TouchableEvent,
+  AddTagsModal,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
@@ -38,8 +42,11 @@ export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation, route }) => {
   const { conversationId = '', isNotification = false } = route?.params;
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+  const addTagsModalRef = useRef<BottomSheetModal>(null);
 
   const {
     currentConversation,
@@ -60,8 +67,11 @@ export const ConversationDetailsScreen: React.FC<
   const {
     customerName = '',
     customerPhone = '',
-    metadata: { assignedTo = [] } = {},
+    metadata: { assignedTo = [], tags = [] } = {},
   } = currentConversation ?? {};
+
+  const [updateConversationTagsAPI, updateConversationTagsAPIResponse] =
+    useUpdateConversationTagsMutation();
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -79,6 +89,35 @@ export const ConversationDetailsScreen: React.FC<
     });
     return true;
   };
+
+  const onCreateNewTagPress = (tagName: string) => {
+    updateConversationTagsAPI({
+      tags: [tagName, ...tags],
+      conversationId,
+      workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    if (
+      updateConversationTagsAPIResponse.isSuccess &&
+      updateConversationTagsAPIResponse.data?.tags
+    ) {
+      const newTags = updateConversationTagsAPIResponse.data.tags;
+      const updatedConversation = {
+        ...currentConversation,
+        metadata: {
+          ...currentConversation?.metadata,
+          tags: newTags,
+        },
+      };
+
+      dispatch(
+        updateCurrentConversation(updatedConversation as ConversationData)
+      );
+      addTagsModalRef.current?.dismiss();
+    }
+  }, [updateConversationTagsAPIResponse]);
 
   return (
     <ScreenWrapper
@@ -107,6 +146,9 @@ export const ConversationDetailsScreen: React.FC<
           onAssignMemberPress={() => {
             dispatch(updateAlreadyAssignedMembers(assignedTo));
             assignMembersModalRef.current?.present();
+          }}
+          onAddTagPress={() => {
+            addTagsModalRef.current?.present();
           }}
         />
       )}
@@ -201,6 +243,13 @@ export const ConversationDetailsScreen: React.FC<
         ref={conversationInfoModalRef}
         handleClose={() => conversationInfoModalRef.current?.dismiss()}
         conversation={currentConversation as ConversationData}
+      />
+
+      <AddTagsModal
+        ref={addTagsModalRef}
+        handleClose={() => addTagsModalRef.current?.dismiss()}
+        onCreateNewPress={(tagName: string) => onCreateNewTagPress(tagName)}
+        onCreateLoading={updateConversationTagsAPIResponse?.isLoading}
       />
     </ScreenWrapper>
   );

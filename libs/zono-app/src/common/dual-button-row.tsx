@@ -60,10 +60,7 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
         {...leftProps}
       >
         {leftButtonLoader ? (
-          <ActivityIndicator
-            size={'small'}
-            color={colors['lightTheme'].black}
-          />
+          <ActivityIndicator size={20} color={colors['lightTheme'].black} />
         ) : (
           <Text
             style={[
@@ -93,10 +90,7 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
         {...rightProps}
       >
         {rightButtonLoader ? (
-          <ActivityIndicator
-            size={'small'}
-            color={colors['lightTheme'].white}
-          />
+          <ActivityIndicator size={20} color={colors['lightTheme'].white} />
         ) : (
           <Text
             style={[

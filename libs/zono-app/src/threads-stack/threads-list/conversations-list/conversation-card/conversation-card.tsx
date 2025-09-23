@@ -260,6 +260,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               globalStyles.flexRowAlCenter,
               globalStyles.mT4,
               globalStyles.gap6,
+              globalStyles.flexShrink1,
+              globalStyles.flexWrap,
             ]}
           >
             {customerType && (

@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
-import { Text } from '../../../common';
+import { Text, TouchableEvent } from '../../../common';
 import {
   findStatusCategory,
   findTagType,
@@ -16,11 +16,13 @@ import { Strings } from '../../../locales';
 interface CurrentConversationCard {
   conversation: ConversationData;
   onAssignMemberPress: () => void;
+  onAddTagPress?: () => void;
 }
 
 export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   conversation,
   onAssignMemberPress,
+  onAddTagPress,
 }) => {
   const {
     status = '',
@@ -71,40 +73,79 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
           {summary}
         </Text>
       )}
-      {tags.length > 0 && (
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.mT4,
-            globalStyles.gap6,
-          ]}
-        >
-          {tags?.map((tag, index) => {
-            const tagKey = TagClassMap[findTagType(tag)];
 
-            return (
-              <View
-                key={index}
-                style={[
-                  globalStyles.pH6,
-                  globalStyles.pV2,
-                  globalStyles.borderRd4,
-                  { backgroundColor: tagKey.backgroundColor },
-                ]}
-              >
-                <Text
+      <View
+        style={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.gap6,
+          globalStyles.flexShrink1,
+          globalStyles.flexWrap,
+        ]}
+      >
+        {tags.length > 0 && (
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.mT4,
+              globalStyles.gap6,
+            ]}
+          >
+            {tags?.map((tag, index) => {
+              const tagKey = TagClassMap[findTagType(tag)];
+
+              return (
+                <View
+                  key={index}
                   style={[
-                    globalStyles.ttHovesDemiBold12,
-                    { color: tagKey.color },
+                    globalStyles.pH6,
+                    globalStyles.pV4,
+                    globalStyles.borderRd4,
+                    { backgroundColor: tagKey.backgroundColor },
                   ]}
                 >
-                  {TagsIcon[tagKey?.key as TagsKey]} {startCase(camelCase(tag))}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      )}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: tagKey.color },
+                    ]}
+                  >
+                    {TagsIcon[tagKey?.key as TagsKey]}{' '}
+                    {startCase(camelCase(tag))}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        <TouchableEvent
+          onPress={onAddTagPress}
+          style={[
+            globalStyles.pH8,
+            globalStyles.pV4,
+            globalStyles.borderRd4,
+            globalStyles.mT4,
+            globalStyles.flexRowAlCenter,
+            globalStyles.gap4,
+            { backgroundColor: colors['lightTheme'].cyanLight },
+          ]}
+        >
+          <Icon
+            type={'feather'}
+            name={'plus-circle'}
+            size={14}
+            color={colors['lightTheme'].dodgerBlue}
+          />
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold12,
+              { color: colors['lightTheme'].dodgerBlue },
+            ]}
+          >
+            {'Add Tag'}
+          </Text>
+        </TouchableEvent>
+      </View>
 
       {assignedTo?.length === 0 ? (
         <TouchableOpacity

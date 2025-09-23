@@ -12,6 +12,8 @@ import {
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
+  UpdateConversationTagsRequest,
+  UpdateConversationTagsResponse,
 } from './model';
 import { loadConversationStatusMap } from './slice';
 
@@ -148,6 +150,18 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
+    updateConversationTags: build.mutation<
+      UpdateConversationTagsResponse,
+      UpdateConversationTagsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/conversations-tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
+          method: 'PUT',
+          body: { tags: args.tags, workspaceId: args.workspaceId },
+        };
+      },
+    }),
   }),
 });
 
@@ -161,4 +175,5 @@ export const {
   useGetMessageMediaUrlMutation,
   usePublishMessageZoGrowMutation,
   useLazyGetWhatsappConfigQuery,
+  useUpdateConversationTagsMutation,
 } = conversationApi;
