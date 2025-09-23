@@ -123,6 +123,7 @@ export const useGrowDashboardView = ({
       numberOfCustomers,
       isUpdating = false,
       latestMessageTimeToken,
+      lastChannelId,
     }: {
       groupId: string;
       pageSize?: number;
@@ -131,6 +132,7 @@ export const useGrowDashboardView = ({
       numberOfCustomers?: number;
       isUpdating?: boolean;
       latestMessageTimeToken?: string;
+      lastChannelId?: string;
     }) => {
       if (typeof numberOfCustomers === 'number' && numberOfCustomers === 0) {
         setGroupMembersData((prev) => ({
@@ -177,6 +179,7 @@ export const useGrowDashboardView = ({
             ...(latestMessageTimeToken
               ? { searchAfterTimestamp: latestMessageTimeToken }
               : {}),
+            ...(lastChannelId ? { lastChannelId } : {}),
           },
         }).unwrap();
 
@@ -256,19 +259,19 @@ export const useGrowDashboardView = ({
       if (!meta) return;
 
       const hasMore = meta.pageNo < (meta.totalPages || Infinity);
-
+      const lastMember = groupMembersData[groupId]?.at(-1);
       if (!meta.isFetchingNew && !meta.isLoading && hasMore) {
         fetchGroupMembers({
           groupId,
           pageNo: (meta.pageNo || 1) + 1,
           pageSize: meta.pageSize || 10,
           append: true,
-          latestMessageTimeToken:
-            groupMembersData[groupId]?.at(-1)?.latestMessageTimeToken,
+          latestMessageTimeToken: lastMember?.latestMessageTimeToken,
+          lastChannelId: lastMember?.id,
         });
       }
     },
-    [groupMetadata, fetchGroupMembers]
+    [groupMetadata, fetchGroupMembers, groupMembersData]
   );
 
   // Fetch all group members when groups are loaded
