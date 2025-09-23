@@ -2,6 +2,7 @@ import { ProductSegment, ProductSegmentMetric } from '@zonofi/zono-money-store';
 import React from 'react';
 import { ExpandableMenu, ExpandableMenuItem, TagChip } from '../../components';
 import './product-segments.scss';
+import { View } from '../../common';
 
 const SegmentsDisplayMap: Record<ProductSegmentMetric, string> = {
   [ProductSegmentMetric.NON_MOVING]: '⏸️ Non Moving',
@@ -33,13 +34,15 @@ export const ProductSegments: React.FC<ProductSegmentsProps> = ({
   const additionalSegments = segments.slice(1);
 
   const mainContent = (
-    <TagChip
-      key={firstSegment.segmentId}
-      tagName={SegmentsDisplayMap[firstSegment.segmentName]}
-      needTagIcon={false}
-      containerClass={getSegmentClassName(firstSegment.segmentName)}
-      textClass={'segment-tag-text font-regular'}
-    />
+    <div className="visible-segments">
+      <TagChip
+        key={firstSegment.segmentId}
+        tagName={SegmentsDisplayMap[firstSegment.segmentName]}
+        needTagIcon={false}
+        containerClass={getSegmentClassName(firstSegment.segmentName)}
+        textClass={'segment-tag-text font-regular'}
+      />
+    </div>
   );
 
   const additionalItems: ExpandableMenuItem[] = additionalSegments.map(
@@ -62,6 +65,14 @@ export const ProductSegments: React.FC<ProductSegmentsProps> = ({
     <ExpandableMenu
       mainContent={mainContent}
       additionalItems={additionalItems}
+      triggerComponent={(count, onToggle) => (
+        <View onPress={onToggle}>
+          <TagChip tagName={`+${count}`} needTagIcon={false} variant="gray" />
+        </View>
+      )}
+      className="product-segments"
+      popupClassName="segment-tags-popup"
+      popupItemClassName="segment-popup-item"
     />
   );
 };

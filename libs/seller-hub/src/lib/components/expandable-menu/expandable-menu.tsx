@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, ReactNode } from 'react';
 import { View, Text } from '../../common';
+import './expandable-menu.scss';
 
 export interface ExpandableMenuItem {
   id: string;
