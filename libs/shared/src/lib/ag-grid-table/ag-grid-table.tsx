@@ -65,6 +65,32 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     );
   };
 
+  const autoSizeAll = React.useCallback(() => {
+    const api = gridRef.current?.api;
+    const columnApi = gridRef.current?.api;
+    if (!api || !columnApi) return;
+
+    // Collect columns that should autosize (skip those you want fixed or flexed)
+    const allColIds: string[] = [];
+    columnApi.getColumns()?.forEach((col) => {
+      // example: skip pinned left/group column max width
+      // if (col.getColId() === columnType) return;
+      allColIds.push(col.getColId());
+    });
+
+    // Autosize by cell contents (community feature)
+    columnApi.autoSizeColumns(allColIds, /* skipHeader */ false);
+
+    // Optional: cap a specific column
+    if (columnType) {
+      const c = columnApi.getColumn(columnType);
+      if (c) {
+        const width = Math.min(c.getActualWidth(), 320);
+        columnApi.setColumnWidths([{ key: columnType, newWidth: width }]);
+      }
+    }
+  }, [columnType]);
+
   const customGroupRenderer = (
     params: ICellRendererParams,
     config: ColumnConfig
@@ -140,7 +166,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
           ...(childrenData ?? []),
         ];
       });
-      console.log('allGroups', allGroups);
       const filteredData = allGroups?.filter((item) => {
         return item?.isParent || extendedIds?.includes(item?.parentId);
       });
@@ -165,7 +190,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         const colDef: ColDef = {
           headerName: config.name,
           field: key,
-          flex: 1,
           cellStyle: {
             display: 'flex',
             alignItems: 'center',
@@ -194,6 +218,10 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     return () => window.removeEventListener('resize', resize);
   }, []);
 
+  useEffect(() => {
+    autoSizeAll();
+  }, [rowData, autoSizeAll]);
+
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
       <AgGridReact
@@ -204,6 +232,8 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         getRowId={(p) => p?.data?.__rowId}
         groupDisplayType="custom"
         groupDefaultExpanded={0}
+        onFirstDataRendered={autoSizeAll}
+        // onColumnEverythingChanged={autoSizeAll}
         // rowSelection="multiple"
         //@ts-ignore
         getRowStyle={(p) => {
