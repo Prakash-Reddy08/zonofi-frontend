@@ -61,7 +61,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                   ?.filter(
                     (x) =>
                       x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
-                      x?.segmentName === ProductSegmentMetric.TOP_GROSSING
+                      x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
                   )
                   ?.map((item, index) =>
                     item ? (
