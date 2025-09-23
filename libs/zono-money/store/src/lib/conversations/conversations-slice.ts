@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   ConversationData,
   ConversationStatusGroup,
+  WaConfigData,
 } from './conversations-model';
 import { RootState } from '../root/ReduxStore.store';
 import { ChannelDetails } from '../invoice';
@@ -12,7 +13,7 @@ export interface ConversationSliceState {
   conversationStatusMap: Record<ConversationStatusGroup, string[]>;
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
-  waConfig: any;
+  waConfig: WaConfigData[];
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -23,7 +24,7 @@ export const initialConversationDataState: ConversationSliceState = {
   },
   currentConversation: null,
   channel: {} as ChannelDetails,
-  waConfig: {},
+  waConfig: [],
 };
 
 export const conversationSlice = createSlice({
@@ -45,7 +46,7 @@ export const conversationSlice = createSlice({
     updateChannel(state, action: PayloadAction<ChannelDetails>) {
       state.channel = action.payload;
     },
-    updateWaConfig(state, action: PayloadAction<string>) {
+    updateWaConfig(state, action: PayloadAction<WaConfigData[]>) {
       state.waConfig = action.payload;
     },
   },
@@ -79,5 +80,5 @@ export const getChannel = createSelector(
 
 export const getWaConfig = createSelector(
   getConversationSliceState,
-  (state) => state.waConfig
+  (state) => state.waConfig?.[0]
 );
