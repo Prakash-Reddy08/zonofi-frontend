@@ -12,11 +12,13 @@ const ERPDataSyncPreview = lazy(() =>
     (m) => ({ default: m.ERPDataSyncPreview })
   )
 );
-const ERPColumnMapping = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ERPColumnMapping }))
+const ERPDataSyncPreviewColumnMapping = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.ERPDataSyncPreviewColumnMapping,
+  }))
 );
-const UploadOrderFlow = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.UploadOrderFlow }))
+const OrdersUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.OrdersUpload }))
 );
 const ErpOrderUploadBatchDetails = lazy(() =>
   import('../../../screens').then((m) => ({
@@ -86,12 +88,12 @@ const nonDistrubutorRoutes = [
   },
   {
     value: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
-    element: ERPColumnMapping,
+    element: ERPDataSyncPreviewColumnMapping,
     permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions,
   },
   {
     value: ALL_ROUTES.ORDER_UPLOAD.path,
-    element: UploadOrderFlow,
+    element: OrdersUpload,
     permissions: ALL_ROUTES.ORDER_UPLOAD.permissions,
   },
   {

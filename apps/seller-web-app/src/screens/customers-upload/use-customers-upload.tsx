@@ -13,7 +13,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
+import { ERPDataSyncColumnMappingConfig } from '../ERPDataSyncPreviewColumnMapping/hooks/use-erp-data-sync-preview-column-mapping';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 type Steps = 'Customers' | 'Column Mapping' | 'Upload File' | 'ERROR';
