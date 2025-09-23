@@ -428,3 +428,10 @@ export interface MessageTypeData {
   icon: React.ReactNode;
   title: string;
 }
+
+export interface ConversationDetailsModalRef {
+  onAssignMembersModal: () => void;
+  closeAssignMembersModal: () => void;
+  onConversationInfoModal: () => void;
+  onAddTagsModal: () => void;
+}
