@@ -380,8 +380,8 @@ export const useSettings = () => {
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
             excludeStockGroup:
-              config?.excludeStockGroup && config.excludeStockGroup.trim()
-                ? config.excludeStockGroup
+              config?.excludeStockGroup && config?.excludeStockGroup.trim()
+                ? config?.excludeStockGroup
                     .split(',')
                     .map((item) => item.trim())
                     .filter((item) => item)
@@ -655,7 +655,7 @@ export const useSettings = () => {
       companyName: getSettingsConfig?.companyName,
       companyNamePrev: getSettingsConfig?.companyNamePrev,
       excludeStockGroup: Array.isArray(getSettingsConfig?.excludeStockGroup)
-        ? getSettingsConfig.excludeStockGroup.join(', ')
+        ? getSettingsConfig?.excludeStockGroup.join(', ')
         : getSettingsConfig?.excludeStockGroup || '',
     });
   }, [getSettingsConfig, location?.pathname]);

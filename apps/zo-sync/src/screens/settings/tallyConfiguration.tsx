@@ -488,7 +488,11 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div> */}
             </div>
-            <div className="form-group excludeStock">
+            <div
+              className={`form-group excludeStock ${
+                !config.isProductMaster ? 'disabled-field' : ''
+              }`}
+            >
               <label>Exclude Stock Groups</label>
               <ToolTip
                 title={
