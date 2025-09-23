@@ -5,7 +5,6 @@ const remotes = [
   'comms-web-app',
   'super-admin-web-app',
   'support-web-app',
-  'chat-simulator-app',
 ];
 module.exports = {
   name: 'seller-web-app',
