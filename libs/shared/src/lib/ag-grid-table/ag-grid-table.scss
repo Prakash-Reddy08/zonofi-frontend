@@ -107,6 +107,8 @@
   z-index: 999;
   // text-overflow: ellipsis;
   font-size: 14px;
+  width: -webkit-fill-available!important;
+  max-width: 280px!important;
 }
 
 // .ag-theme-alpine .ag-cell:hover {
