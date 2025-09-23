@@ -16,6 +16,7 @@ interface CampaignAudienceItemProps {
   onAudiencePress?: (item: CampaignAudienceData) => void;
   onDeletePress?: (item: CampaignAudienceData) => void;
   deleteLoading?: boolean;
+  isSelectedAll?: boolean;
 }
 
 export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
@@ -23,6 +24,7 @@ export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
   onAudiencePress,
   onDeletePress,
   deleteLoading,
+  isSelectedAll,
 }) => {
   const selectedAudienceItems = useAppSelector(getSelectedItemsIds);
   const isSelected = selectedAudienceItems.includes(
@@ -76,9 +78,15 @@ export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
         ) : (
           <TouchableEvent
             onPress={() => onDeletePress?.(audience)}
-            disabled={deleteLoading}
+            disabled={deleteLoading || isSelectedAll}
           >
-            <SVGS.DeleteM />
+            <SVGS.DeleteM
+              fill={
+                isSelectedAll
+                  ? colors['lightTheme'].ashGray
+                  : colors['lightTheme'].red70Opacity
+              }
+            />
           </TouchableEvent>
         )}
       </View>

@@ -32,14 +32,8 @@ export const CampaignCustomersStatsItem: React.FC<
   );
 
   return (
-    <View style={[globalStyles.flexRowAlCenter]}>
-      <View
-        style={[
-          globalStyles.flexRowAlCenter,
-          globalStyles.gap8,
-          { width: ACTUAL_WIDTH * 0.4 },
-        ]}
-      >
+    <View style={[globalStyles.flexRowAlCenter, globalStyles.gap10]}>
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
         <Avatar
           id={customer.id}
           title={customer.customerInfo.name}
@@ -49,7 +43,7 @@ export const CampaignCustomersStatsItem: React.FC<
         />
 
         {/* Text container */}
-        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.35 }]}>
+        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.3 }]}>
           <Text
             style={[
               globalStyles.ttHovesRegular14,
@@ -89,7 +83,7 @@ export const CampaignCustomersStatsItem: React.FC<
         <View
           style={[
             globalStyles.flexRowAlCenter,
-            hasStatValue ? globalStyles.pH30 : globalStyles.pH36,
+            hasStatValue ? globalStyles.pH24 : globalStyles.pH30,
             { gap: ACTUAL_WIDTH * 0.14 },
           ]}
         >

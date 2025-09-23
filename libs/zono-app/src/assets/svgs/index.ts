@@ -304,8 +304,10 @@ import Notepad from './notepad.svg';
 import UserSmall from './user-small.svg';
 import AttachClip from './attach-clip.svg';
 import SelectedMinusBox from './selected_minus_box.svg';
+import Resend from './resend.svg';
 
 export const SVGS = {
+  Resend,
   SelectedMinusBox,
   Notepad,
   UserSmall,
