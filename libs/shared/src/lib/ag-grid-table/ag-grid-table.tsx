@@ -65,32 +65,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     );
   };
 
-  const autoSizeAll = React.useCallback(() => {
-    const api = gridRef.current?.api;
-    const columnApi = gridRef.current?.api;
-    if (!api || !columnApi) return;
-
-    // Collect columns that should autosize (skip those you want fixed or flexed)
-    const allColIds: string[] = [];
-    columnApi.getColumns()?.forEach((col) => {
-      // example: skip pinned left/group column max width
-      // if (col.getColId() === columnType) return;
-      allColIds.push(col.getColId());
-    });
-
-    // Autosize by cell contents (community feature)
-    columnApi.autoSizeColumns(allColIds, /* skipHeader */ false);
-
-    // Optional: cap a specific column
-    if (columnType) {
-      const c = columnApi.getColumn(columnType);
-      if (c) {
-        const width = Math.min(c.getActualWidth(), 320);
-        columnApi.setColumnWidths([{ key: columnType, newWidth: width }]);
-      }
-    }
-  }, [columnType]);
-
   const customGroupRenderer = (
     params: ICellRendererParams,
     config: ColumnConfig
@@ -210,6 +184,27 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         };
         return colDef;
       });
+  }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
+
+  const autoSizeAll = React.useCallback(() => {
+    const api = gridRef.current?.api;
+    const columnApi = gridRef.current?.api;
+    if (!api || !columnApi) return;
+
+    const allColIds: string[] = [];
+    columnApi.getColumns()?.forEach((col) => {
+      allColIds.push(col.getColId());
+    });
+
+    columnApi.autoSizeColumns(allColIds, false);
+
+    if (columnType) {
+      const c = columnApi.getColumn(columnType);
+      if (c) {
+        const width = Math.min(c.getActualWidth(), 320);
+        columnApi.setColumnWidths([{ key: columnType, newWidth: width }]);
+      }
+    }
   }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
 
   useEffect(() => {
