@@ -2,7 +2,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './grow-dashboard-customer-conversation.scss';
 import { TagsIcon } from './constants';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, kebabCase, startCase } from 'lodash';
 import { titleTruncate } from '@zonofi/common';
 import { findTagType, timeAgo } from '../helpers';
 interface GrowDashboardCustomerConversationProps {
@@ -38,10 +38,12 @@ export const GrowDashboardCustomerConversation: React.FC<
             </div>
           )}
           <div
-            className={`status-details ${status.toLowerCase()} primary-font-semibold seller-font-size-small`}
+            className={`status-details ${kebabCase(
+              status
+            ).toLowerCase()} primary-font-semibold seller-font-size-small`}
           >
-            <div className={`marker ${status.toLowerCase()}`} />
-            {status}
+            <div className={`marker ${kebabCase(status).toLowerCase()}`} />
+            {startCase(camelCase(status))}
           </div>
           {assignedTo?.length > 0 && (
             <div className="assignee-details primary-font-semibold seller-font-size-small">
