@@ -240,170 +240,175 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             </div>
           ))}
         </div>
-        <div className="groups-filter-vertical-line"></div>
-        <div className="grow-dashboard-teams-filters">
-          <div
-            ref={teamMembersRef}
-            className="chip primary-font-regular seller-font-size-regular"
-            onClick={() => {
-              setIsTeamFilterOpen(!isTeamFilterOpen);
-              setIsTagsFilterOpen(false);
-            }}
-          >
-            <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
-            Assign To
-            {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
-              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
-                {appliedFilters?.teamMemberIds?.length}
-              </div>
-            ) : (
-              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
-            )}
-          </div>
-          {isTeamFilterOpen && (
-            <OptionsDropdownWithSearch
-              options={teamMembers?.map((member) => {
-                return {
-                  label: member.name,
-                  value: member.id,
-                };
-              })}
-              selectedOptions={appliedFilters?.teamMemberIds || []}
-              onApply={(selectedOptions) => {
-                setAppliedFilters?.((prev) => ({
-                  ...prev,
-                  teamMemberIds: selectedOptions,
-                }));
-                setIsTeamFilterOpen(false);
-              }}
-              type="team-members"
-            />
-          )}
-        </div>
-        <div className="grow-dashboard-tags-filters">
-          <div
-            className="chip primary-font-regular seller-font-size-regular"
-            ref={tagsRef}
-            onClick={() => {
-              setIsTagsFilterOpen(!isTagsFilterOpen);
-              setIsTeamFilterOpen(false);
-            }}
-          >
-            <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
-            Tags
-            {(appliedFilters?.tagIds?.length || 0) > 0 ? (
-              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
-                {appliedFilters?.tagIds?.length}
-              </div>
-            ) : (
-              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
-            )}
-          </div>
-          {isTagsFilterOpen && (
-            <OptionsDropdownWithSearch
-              options={tags?.map((tag) => {
-                return {
-                  label: tag.name,
-                  value: tag.name,
-                };
-              })}
-              selectedOptions={appliedFilters?.tagIds || []}
-              onApply={(selectedOptions) => {
-                setAppliedFilters?.((prev) => ({
-                  ...prev,
-                  tagIds: selectedOptions,
-                }));
-                setIsTagsFilterOpen(false);
-              }}
-              type="tags"
-            />
-          )}
-        </div>
 
-        {fromConversation && (
-          <div className="grow-dashboard-group-by-filters">
-            <div
-              className="chip primary-font-regular seller-font-size-regular"
-              ref={groupByRef}
-              onClick={() => {
-                setIsGroupByFiltersOpen(!isGroupByFiltersOpen);
-                setIsTeamFilterOpen(false);
-                setIsTagsFilterOpen(false);
-              }}
-            >
-              <img src={SHARED_SVGS.GroupByIcon} alt="" />
-              Group By
-              {!_.isEmpty(appliedFilters?.groupById) &&
-              appliedFilters?.groupById !== 'default' ? (
-                <div className="gow-dashboard-filters-label primary-font-semibold">
-                  {
-                    groupByTypes?.find(
-                      (x) => x?.id === appliedFilters?.groupById
-                    )?.label
-                  }
-                </div>
-              ) : (
-                <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+        {!fromConversation && (
+          <>
+            <div className="groups-filter-vertical-line"></div>
+            <div className="grow-dashboard-teams-filters">
+              <div
+                ref={teamMembersRef}
+                className="chip primary-font-regular seller-font-size-regular"
+                onClick={() => {
+                  setIsTeamFilterOpen(!isTeamFilterOpen);
+                  setIsTagsFilterOpen(false);
+                }}
+              >
+                <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
+                Assign To
+                {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
+                  <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                    {appliedFilters?.teamMemberIds?.length}
+                  </div>
+                ) : (
+                  <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+                )}
+              </div>
+              {isTeamFilterOpen && (
+                <OptionsDropdownWithSearch
+                  options={teamMembers?.map((member) => {
+                    return {
+                      label: member.name,
+                      value: member.id,
+                    };
+                  })}
+                  selectedOptions={appliedFilters?.teamMemberIds || []}
+                  onApply={(selectedOptions) => {
+                    setAppliedFilters?.((prev) => ({
+                      ...prev,
+                      teamMemberIds: selectedOptions,
+                    }));
+                    setIsTeamFilterOpen(false);
+                  }}
+                  type="team-members"
+                />
               )}
             </div>
-            {isGroupByFiltersOpen && (
+            <div className="grow-dashboard-tags-filters">
               <div
-                className="grow-dashboard-options-dropdown"
-                style={{ minWidth: 200 }}
+                className="chip primary-font-regular seller-font-size-regular"
+                ref={tagsRef}
+                onClick={() => {
+                  setIsTagsFilterOpen(!isTagsFilterOpen);
+                  setIsTeamFilterOpen(false);
+                }}
               >
-                <div
-                  className="grow-dashboard-options-dropdown-content"
-                  style={{ maxHeight: '-webkit-fill-available' }}
-                >
-                  {groupByTypes?.map((item) => (
-                    <div
-                      className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
-                      onClick={() => {
-                        if (appliedFilters?.groupById === item.id) {
-                          return;
-                        } else {
-                          setAppliedFilters?.((prev) => ({
-                            ...prev,
-                            groupById: item.id,
-                          }));
-                        }
-                        setIsGroupByFiltersOpen(false);
-                      }}
-                      style={{
-                        gap: 16,
-                      }}
-                    >
-                      <Radio
-                        checked={appliedFilters?.groupById === item?.id}
-                        size="small"
-                        value={item?.id}
-                        onChange={() => {}}
-                        style={{
-                          padding: '0px',
-                          color: `${
-                            appliedFilters?.groupById === item?.id
-                              ? '#32A7E8'
-                              : '#758195'
-                          }`,
-                        }}
-                      />
-                      <GetString text={item?.label} />
-                    </div>
-                  ))}
-                </div>
-                {/* <div className="grow-dashboard-options-dropdown-footer">
-                <ZoButton
-                  size="small"
-                  label={`Apply`}
-                  onClick={() => {
-                    onApply(selected);
-                  }}
-                />
-              </div> */}
+                <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
+                Tags
+                {(appliedFilters?.tagIds?.length || 0) > 0 ? (
+                  <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                    {appliedFilters?.tagIds?.length}
+                  </div>
+                ) : (
+                  <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+                )}
               </div>
-            )}
-          </div>
+              {isTagsFilterOpen && (
+                <OptionsDropdownWithSearch
+                  options={tags?.map((tag) => {
+                    return {
+                      label: tag.name,
+                      value: tag.name,
+                    };
+                  })}
+                  selectedOptions={appliedFilters?.tagIds || []}
+                  onApply={(selectedOptions) => {
+                    setAppliedFilters?.((prev) => ({
+                      ...prev,
+                      tagIds: selectedOptions,
+                    }));
+                    setIsTagsFilterOpen(false);
+                  }}
+                  type="tags"
+                />
+              )}
+            </div>
+          </>
         )}
+
+        {fromConversation &&
+          // <div className="grow-dashboard-group-by-filters">
+          //   <div
+          //     className="chip primary-font-regular seller-font-size-regular"
+          //     ref={groupByRef}
+          //     onClick={() => {
+          //       setIsGroupByFiltersOpen(!isGroupByFiltersOpen);
+          //       setIsTeamFilterOpen(false);
+          //       setIsTagsFilterOpen(false);
+          //     }}
+          //   >
+          //     <img src={SHARED_SVGS.GroupByIcon} alt="" />
+          //     Group By
+          //     {!_.isEmpty(appliedFilters?.groupById) &&
+          //     appliedFilters?.groupById !== 'default' ? (
+          //       <div className="gow-dashboard-filters-label primary-font-semibold">
+          //         {
+          //           groupByTypes?.find(
+          //             (x) => x?.id === appliedFilters?.groupById
+          //           )?.label
+          //         }
+          //       </div>
+          //     ) : (
+          //       <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+          //     )}
+          //   </div>
+          //   {isGroupByFiltersOpen && (
+          //     <div
+          //       className="grow-dashboard-options-dropdown"
+          //       style={{ minWidth: 200 }}
+          //     >
+          //       <div
+          //         className="grow-dashboard-options-dropdown-content"
+          //         style={{ maxHeight: '-webkit-fill-available' }}
+          //       >
+          //         {groupByTypes?.map((item) => (
+          //           <div
+          //             className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
+          //             onClick={() => {
+          //               if (appliedFilters?.groupById === item.id) {
+          //                 return;
+          //               } else {
+          //                 setAppliedFilters?.((prev) => ({
+          //                   ...prev,
+          //                   groupById: item.id,
+          //                 }));
+          //               }
+          //               setIsGroupByFiltersOpen(false);
+          //             }}
+          //             style={{
+          //               gap: 16,
+          //             }}
+          //           >
+          //             <Radio
+          //               checked={appliedFilters?.groupById === item?.id}
+          //               size="small"
+          //               value={item?.id}
+          //               onChange={() => {}}
+          //               style={{
+          //                 padding: '0px',
+          //                 color: `${
+          //                   appliedFilters?.groupById === item?.id
+          //                     ? '#32A7E8'
+          //                     : '#758195'
+          //                 }`,
+          //               }}
+          //             />
+          //             <GetString text={item?.label} />
+          //           </div>
+          //         ))}
+          //       </div>
+          //       {/* <div className="grow-dashboard-options-dropdown-footer">
+          //       <ZoButton
+          //         size="small"
+          //         label={`Apply`}
+          //         onClick={() => {
+          //           onApply(selected);
+          //         }}
+          //       />
+          //     </div> */}
+          //     </div>
+          //   )}
+          // </div>
+          null}
 
         {areAnyFiltersApplied && (
           <div
