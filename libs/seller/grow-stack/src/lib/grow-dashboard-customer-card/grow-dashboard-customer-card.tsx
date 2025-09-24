@@ -169,7 +169,7 @@ export const GrowDashboardCustomerCard: React.FC<
                         }
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}
-                        lastMessagedAt={conversation?.lastMessageAt || ''}
+                        lastMessagedAt={conversation?.createdAt || ''}
                       />
                       {showDivider && (
                         <div className="grow-dashboard-customer-card-bottom-divider" />

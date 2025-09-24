@@ -84,3 +84,20 @@
   color: #8c8c8c;
   font-size: 12px;
 }
+.grow-customer-more-chip-tags {
+  padding-block: 8px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  box-shadow: 0 0 12px 0px rgba(0, 0, 0, 0.25);
+  min-width: 80px;
+  gap: 8px;
+  background: #fff;
+}
+.grow-customer-more-chip-tag {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  align-items: center;
+  padding-inline: 8px;
+}
