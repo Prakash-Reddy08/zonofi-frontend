@@ -282,7 +282,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                     onRemovePress?.(Number(item?.productVariantId));
                   }}
                 >
-                  <SVGS.Delete width={20} height={20} />
+                  <SVGS.DeleteM fill={colors['lightTheme'].red70Opacity} />
                 </TouchableEvent>
               ))}
           </View>
