@@ -46,6 +46,7 @@ export const CampaignDetailsScreen: React.FC<
   const [activeTab, setActiveTab] = useState<CampaignTabEnums>(
     CampaignTabEnums.ANALYTICS
   );
+  const [showSearchBar, setShowSearchBar] = useState(false);
 
   const filterRef = useRef<SmartFilterRef>(null);
 
@@ -154,9 +155,14 @@ export const CampaignDetailsScreen: React.FC<
       <CampaignDetailsHeaderTabs
         tabs={tabs}
         activeTab={activeTab}
-        onTabPress={(tab) => setActiveTab(tab)}
+        onTabPress={(tab) => {
+          setActiveTab(tab);
+          setShowSearchBar(false);
+        }}
         onDownloadPress={() => {}}
         onFilterPress={() => filterRef.current?.openFilterModal()}
+        onSearchPress={() => setShowSearchBar((prev) => !prev)}
+        showSearch={showSearchBar}
       />
 
       <View style={[globalStyles.flex1]}>{renderTabContent}</View>
