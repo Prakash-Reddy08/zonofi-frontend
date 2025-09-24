@@ -13,12 +13,9 @@ import { GrowFilters } from '../grow-filters/grow-filters';
 import { useGetConversationList } from '../grow-customer-conversations/hooks/get-conversation-list';
 import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import { conversationsConfig } from '../configs/conversations-config';
-import {
-  ConversationStatusGroup,
-  EpochScreenType,
-} from '@zonofi/seller-rtk-store';
-import { findTagType, StatusClassMap } from '../helpers';
-import { camelCase, startCase } from 'lodash';
+import { ConversationStatusGroup } from '@zonofi/seller-rtk-store';
+import { findTagType, StatusClassMap, StatusDisplayMap } from '../helpers';
+import { camelCase, kebabCase, startCase } from 'lodash';
 import { TagsIcon } from '../grow-customer-conversations/constants';
 import './grow-dashboard-conversation-view.scss';
 import moment from 'moment';
@@ -80,43 +77,7 @@ export const GrowDashboardConversationView: React.FC<
   const getColumnData = () => {
     return conversationsData?.length > 0
       ? conversationsData?.map((item, index) => {
-          const findStatusCategory = (Object.entries(statusMap).find(
-            ([_, values]) => values.includes(item?.status)
-          )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
-          const statusClassName = StatusClassMap[findStatusCategory];
-
-          const getTags = (offset: number, count: number) => {
-            return item?.metadata?.tags?.slice(offset, count)?.map((x, idx) => {
-              const tagKey = findTagType(x);
-              return (
-                <div
-                  className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
-                  key={idx}
-                >
-                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
-                </div>
-              );
-            });
-          };
-
-          const getTeamMember = (offset: number, count: number) => {
-            return item?.metadata?.assignedTo
-              ?.slice(offset, count)
-              ?.map((x, idx) => {
-                return (
-                  <div
-                    style={{
-                      gap: 8,
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.alignItemsCenter,
-                    }}
-                  >
-                    <SHARED_SVGS.UserFilledComponent />
-                    <GetString text={x?.teamMemberName} fontColor="#595959" />
-                  </div>
-                );
-              });
-          };
+          const statusClassName = kebabCase(item?.status)?.toLowerCase();
           return {
             companyName: {
               groupKey: item?.customerId,
@@ -194,7 +155,7 @@ export const GrowDashboardConversationView: React.FC<
                   className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
                 >
                   <div className={`marker ${statusClassName}`} />
-                  {startCase(item?.status)}
+                  {StatusDisplayMap[item?.status]}
                 </div>
               ),
             },
