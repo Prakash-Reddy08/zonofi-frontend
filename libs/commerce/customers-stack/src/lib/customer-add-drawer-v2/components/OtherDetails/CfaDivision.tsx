@@ -80,6 +80,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
       sortBy: 'createdDate',
     });
   }, []);
+  useEffect(() => {
+    setSearchKey('');
+  }, [isSwitchEnabled]);
 
   useEffect(() => {
     cfaSearchAPI({
