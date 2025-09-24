@@ -12,6 +12,7 @@ import { colors, globalStyles } from '../../../styles';
 import { Strings } from '../../../locales';
 import { SVGS } from '../../../assets';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface AddTagsModalProps {
   handleClose: () => void;
@@ -25,6 +26,7 @@ export const AddTagsModal = forwardRef(
     ref: Ref<BottomSheetModal>
   ) => {
     const inputRef = useRef<AnimatedTextInputRef>();
+    const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
     const [isNewTag, setIsNewTag] = useState<boolean>(false);
     const [tagName, setTagName] = useState<string>('');
@@ -90,27 +92,36 @@ export const AddTagsModal = forwardRef(
                 globalStyles.pV32,
                 isNewTag ? globalStyles.pH20 : globalStyles.pH40,
                 globalStyles.borderRd6,
-                globalStyles.alCentJcCenter,
+                !isNewTag && globalStyles.alCentJcCenter,
                 { backgroundColor: colors['lightTheme'].white },
               ]}
             >
               {isNewTag ? (
-                <AnimatedTextInput
-                  //@ts-ignore
-                  ref={inputRef}
-                  editable={true}
-                  value={tagName}
-                  label={'Enter Tag Name'}
-                  onChangeText={(text) => setTagName(text)}
-                  textInputheight={47}
-                  containerStyle={[globalStyles.width100]}
-                  keyboardType={InputKeyboardType.TEXT}
-                  labelText={globalStyles.ttHovesMedium15.fontFamily}
-                  bordercolor={colors['lightTheme'].textSecondary}
-                  labeltextColor={colors['lightTheme'].textSecondary}
-                  textFontStyle={globalStyles.ttHovesMedium16}
-                  autofocus={true}
-                />
+                <KeyboardAwareScrollView
+                  ref={scrollViewRef}
+                  keyboardShouldPersistTaps="handled"
+                  enableOnAndroid
+                  showsVerticalScrollIndicator={false}
+                  extraScrollHeight={20}
+                  enableAutomaticScroll
+                >
+                  <AnimatedTextInput
+                    //@ts-ignore
+                    ref={inputRef}
+                    editable={true}
+                    value={tagName}
+                    label={'Enter Tag Name'}
+                    onChangeText={(text) => setTagName(text)}
+                    textInputheight={47}
+                    containerStyle={[globalStyles.width100]}
+                    keyboardType={InputKeyboardType.TEXT}
+                    labelText={globalStyles.ttHovesMedium15.fontFamily}
+                    bordercolor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    textFontStyle={globalStyles.ttHovesMedium16}
+                    // autofocus={true}
+                  />
+                </KeyboardAwareScrollView>
               ) : (
                 <>
                   <SVGS.Tag width={45} height={45} />
