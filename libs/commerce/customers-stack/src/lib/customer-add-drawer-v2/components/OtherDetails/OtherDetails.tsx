@@ -1064,7 +1064,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <span className="cfa-division-empty-screen-description primary-font-regular">
                   By adding CFA and Divison, when ever the customer place an{' '}
                   <br />
-                  order the CFA will receive ann order to fullfill
+                  order the CFA will receive an order to fullfill
                 </span>
                 <ZoButton
                   label="Assign CFAs"
