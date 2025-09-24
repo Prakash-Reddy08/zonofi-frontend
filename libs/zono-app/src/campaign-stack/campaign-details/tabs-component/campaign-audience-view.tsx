@@ -1,32 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import {
-  CampaignAudienceData,
-  clearSelectedItemIds,
-  dispatch,
-  ErrorVariants,
-  getCampaignAudienceType,
-  getSearchKey,
-  getSelectedItemsIds,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
-  showToast,
-  updateSelectedItemIds,
-  useAppSelector,
-  useDeleteCampaignAudienceMutation,
-  useLazyGetCampaignAudienceQuery,
-  usePublishCampaignMutation,
-} from '@zonofi/seller-rtk-store';
-import { usePagination } from '../../../helpers';
-import { isEmpty, uniqBy } from 'lodash';
+import { getSelectedItemsIds, useAppSelector } from '@zonofi/seller-rtk-store';
 import { Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { ActivityIndicator } from 'react-native-paper';
 import { CampaignAudienceItem } from '../campiagn-audience-item';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { CampaignCustomerLoader } from '../campiagn-customer-loader';
+import { useCampaignAudience } from '../../campiagn-hooks';
 
 interface CampaignAudienceViewProps {
   campaignId: string;
@@ -35,194 +16,25 @@ interface CampaignAudienceViewProps {
 export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
   campaignId,
 }) => {
-  const navigation = useNavigation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId =
-    selectedPrincipal?.principalWorkspaceId || workspaceId;
-  const searchKey = useAppSelector(getSearchKey);
-  const audienceType = useAppSelector(getCampaignAudienceType);
   const selectedAudienceItems = useAppSelector(getSelectedItemsIds);
 
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const {
+    campaignAudience,
+    isSelectedAll,
+    deleteAudienceId,
+    onAudiencePress,
+    onSelectAllPress,
+    onDeletePress,
+    onResendPress,
+    handleEndReached,
+    onClearAllPress,
+    isLoading,
+    pageLoading,
+    deleteLoader,
+    publishLoader,
+  } = useCampaignAudience(campaignId);
 
-  const [fetchCampaignAudience, campaignAudienceResponse] =
-    useLazyGetCampaignAudienceQuery();
-  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
-    useDeleteCampaignAudienceMutation();
-  const [publishCampaignAPI, publishCampaignAPIResponse] =
-    usePublishCampaignMutation();
-
-  const [campaignAudience, setCampaignAudience] = useState<
-    CampaignAudienceData[]
-  >([]);
-  const [isSelectedAll, setIsSelectedAll] = useState(false);
-  const [deleteAudienceId, setDeleteAudienceId] = useState<string>('');
-
-  useEffect(() => {
-    resetPageNo();
-    setCampaignAudience([]);
-  }, [searchKey]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearSelectedItemIds());
-      };
-    }, [])
-  );
-
-  useEffect(() => {
-    if (isEmpty(selectedAudienceItems)) {
-      setIsSelectedAll(false);
-    }
-  }, [selectedAudienceItems]);
-
-  const fetchCampaignAudienceApi = () => {
-    fetchCampaignAudience({
-      id: campaignId,
-      ...(searchKey ? { searchKey } : {}),
-      workspaceId: workspaceId,
-      pageNo,
-      pageSize: 20,
-      sellerWorkspaceId: sellerWorkspaceId,
-    });
-  };
-
-  useEffect(() => {
-    if (!campaignId) return;
-
-    fetchCampaignAudienceApi();
-  }, [pageNo, searchKey, campaignId]);
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      campaignAudienceResponse.isSuccess &&
-      campaignAudienceResponse.data.data?.data
-    ) {
-      const audienceData = campaignAudienceResponse.data.data?.data;
-
-      setCampaignAudience((prev) => {
-        if (pageNo === 1) return audienceData;
-        return uniqBy([...prev, ...audienceData], 'id');
-      });
-    }
-  }, [campaignAudienceResponse, pageNo, config]);
-
-  useEffect(() => {
-    paginate(
-      campaignAudienceResponse,
-      campaignAudienceResponse?.data?.data?.data,
-      () => {}
-    );
-  }, [campaignAudienceResponse]);
-
-  const handleEndReached = () => {
-    const audienceData = campaignAudienceResponse?.data?.data;
-    if (
-      audienceData &&
-      !isEmpty(audienceData?.data) &&
-      pageNo < audienceData.totalPages
-    ) {
-      nextPage();
-    }
-  };
-
-  const onAudiencePress = (item: CampaignAudienceData) => {
-    dispatch(updateSelectedItemIds(item.customerId as string));
-  };
-
-  const onSelectAllPress = useCallback(() => {
-    if (isSelectedAll) {
-      setIsSelectedAll(false);
-      dispatch(clearSelectedItemIds());
-    } else {
-      setIsSelectedAll(true);
-      const allIds = campaignAudience.map((item) => item.customerId as string);
-
-      allIds.forEach((id) => {
-        if (!selectedAudienceItems.includes(id)) {
-          dispatch(updateSelectedItemIds(id));
-        }
-      });
-    }
-  }, [isSelectedAll, campaignAudience, selectedAudienceItems]);
-
-  const onDeletePress = (
-    type: 'single' | 'multi',
-    item?: CampaignAudienceData
-  ) => {
-    let customerIds: string[] = [];
-    if (type === 'single') {
-      if (item?.customerId) {
-        setDeleteAudienceId(item.customerId);
-        customerIds = [item.customerId];
-      }
-    } else if (type === 'multi') {
-      customerIds = selectedAudienceItems.map(String);
-    }
-
-    deleteCampaignAudience({
-      campaignId,
-      workspaceId: workspaceId,
-      body: {
-        audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
-        ...(audienceType === 'Customers' ? { customerIds } : {}),
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (
-      deleteCampaignAudienceResponse.isSuccess &&
-      deleteCampaignAudienceResponse.data
-    ) {
-      setDeleteAudienceId('');
-      dispatch(
-        showToast({
-          message: `${audienceType} Removed Successfully`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-      dispatch(clearSelectedItemIds());
-      fetchCampaignAudienceApi();
-    } else if (deleteCampaignAudienceResponse.isError) {
-      setDeleteAudienceId('');
-    }
-  }, [deleteCampaignAudienceResponse]);
-
-  const onResendPress = () => {
-    publishCampaignAPI({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      body: {
-        campaignId: campaignId,
-        customerIds: selectedAudienceItems.map(String),
-        sendAll: true,
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (
-      publishCampaignAPIResponse.isSuccess &&
-      publishCampaignAPIResponse.data
-    ) {
-      dispatch(
-        showToast({
-          message: `You have successfully published campaign`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-      navigation.goBack();
-    }
-  }, [publishCampaignAPIResponse]);
+  const onAddCustomerPress = () => {};
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -242,7 +54,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
           {'Latest Customer Wise Summary'}
         </Text>
 
-        <TouchableEvent onPress={() => {}}>
+        <TouchableEvent onPress={onAddCustomerPress}>
           <SVGS.AddBlackBackground />
         </TouchableEvent>
       </View>
@@ -252,14 +64,14 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
           globalStyles.mH8,
           globalStyles.borderRd12,
           { backgroundColor: colors['lightTheme'].white },
-          !(pageNo === 1 && config.loading) && [
+          !isLoading && [
             globalStyles.pL20,
             globalStyles.pR16,
             globalStyles.pV20,
           ],
         ]}
       >
-        {pageNo === 1 && config.loading ? (
+        {isLoading ? (
           <CampaignCustomerLoader
             containerStyle={{ ...globalStyles.borderRdTop12 }}
           />
@@ -307,12 +119,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                       { color: colors['lightTheme'].black },
                     ]}
                   >{`${campaignAudience.length} ${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
-                  <TouchableEvent
-                    onPress={() => {
-                      setIsSelectedAll(false);
-                      dispatch(clearSelectedItemIds());
-                    }}
-                  >
+                  <TouchableEvent onPress={onClearAllPress}>
                     <Text
                       style={[
                         globalStyles.ttHovesMedium14,
@@ -339,7 +146,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               ListFooterComponent={
-                pageNo !== 1 && config.paginatedLoading ? (
+                pageLoading ? (
                   <ActivityIndicator
                     size={'small'}
                     color={colors['lightTheme'].secondaryBlack}
@@ -373,9 +180,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
           <TouchableEvent
             onPress={() => onDeletePress('multi')}
             style={[
-              deleteCampaignAudienceResponse.isLoading
-                ? globalStyles.pV14
-                : globalStyles.pV10,
+              deleteLoader ? globalStyles.pV14 : globalStyles.pV10,
               globalStyles.borderRd12,
               globalStyles.borderWidth2,
               globalStyles.flexRowAlCenterJcCenter,
@@ -385,7 +190,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
               },
             ]}
           >
-            {deleteCampaignAudienceResponse.isLoading ? (
+            {deleteLoader ? (
               <ActivityIndicator
                 size={20}
                 color={colors['lightTheme'].red70Opacity}
@@ -419,7 +224,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
               },
             ]}
           >
-            {publishCampaignAPIResponse.isSuccess ? (
+            {publishLoader ? (
               <ActivityIndicator size={20} color={colors['lightTheme'].white} />
             ) : (
               <>
