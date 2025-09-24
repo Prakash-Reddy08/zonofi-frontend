@@ -7,7 +7,7 @@ import {
   FunnelCustomerGroupMembers,
 } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/customer-card-kebab-menu';
 import { GroupCustomerMetadata } from '../hooks/use-grow-dashboard-view';
@@ -59,9 +59,14 @@ export const GrowDashboardCustomerCard: React.FC<
   const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
 
+  const location = useLocation();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+
   const goToDetails = () => {
     navigate(
-      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.customerId}`
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.method(lastPath)}?id=${
+        data?.customerId
+      }`
     );
   };
 
