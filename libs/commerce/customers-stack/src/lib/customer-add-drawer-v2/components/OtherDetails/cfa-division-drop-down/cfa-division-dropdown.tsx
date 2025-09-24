@@ -45,10 +45,7 @@ export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
   clearSelections,
   setSelectedDivisions,
 }) => {
-  const activeList =
-    expandedSupplier === supplierId
-      ? localSelectDivision
-      : selectedDivisions[supplierId];
+  const activeList = selectedDivisions[supplierId];
   const {
     inputRef,
     searchTerm,

@@ -253,17 +253,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const handleSelectedCfa = (supplierId: number) => {
     if (expandedSupplier === supplierId) {
       setExpandedSupplier(null);
-      setSelectedDivisions((prev) => {
-        return {
-          ...prev,
-          [supplierId]: localSelectDivision,
-        };
-      });
-      setSelectedDivisionsDrowAction(false);
     } else {
       setExpandedSupplier(supplierId);
-      if (supplierId) setLocalSelectDivision(selectedDivisions[supplierId]);
-      setSelectedDivisionsDrowAction(true);
     }
   };
 
@@ -278,6 +269,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
         [supplierId]: lengthSelectedDivisions ? [] : allDivisions,
       };
     });
+    setExpandedSupplier(supplierId);
   };
 
   const totalSelectedSuppliers = useMemo(() => {
@@ -324,7 +316,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
               onClick={() => {
                 setIsSwitchEnabled(!isSwitchEnabled);
                 setExpandedSupplier(null);
-                setSelectedDivisionsDrowAction(false);
               }}
             >
               <img

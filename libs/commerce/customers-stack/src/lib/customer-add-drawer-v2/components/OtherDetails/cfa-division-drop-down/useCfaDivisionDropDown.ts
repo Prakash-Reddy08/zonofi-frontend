@@ -45,12 +45,12 @@ export const useCfaDivisionDropDown = ({
   }, [divisionsAPIResponse]);
 
   const onBlurFn = (val: { code: string; name: string }[]) => {
-    val?.filter((each) => each?.code !== '__select_all__');
+    const updatedVal = val?.filter((each) => each?.code !== '__select_all__');
     if (supplierId) {
       setSelectedDivisions((prev) => {
         return {
           ...prev,
-          [supplierId]: val,
+          [supplierId]: updatedVal,
         };
       });
     }

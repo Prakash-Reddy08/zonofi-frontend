@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Autocomplete,
   TextField,
@@ -34,19 +34,71 @@ export const AutoCompleteCFADivision: React.FC<{
   setSearchTerm,
   handleSelectAllCheckBox,
 }) => {
-  const selectAllOption = { label: 'Select All', val: '__select_all__' };
+  const selectAllOption = {
+    label: 'Select All',
+    val: '__select_all__',
+    icon: '',
+    info: '',
+  };
   const [val, setVal] = useState<
     { label: string; val: string; info?: string; icon?: any }[]
   >([...inputVal]);
 
+  useEffect(() => {
+    if (!inputVal || inputVal.length === 0) {
+      setVal([]);
+      return;
+    }
+
+    const mapped = inputVal
+      .filter((iv) => iv) // skip undefined
+      .map((iv) => {
+        if (!iv) return null; // safety check
+        const matchedOption = options?.find((o) => o?.val === iv.val);
+        return matchedOption || iv;
+      })
+      .filter(Boolean) as typeof inputVal; // remove nulls
+
+    setVal(mapped);
+  }, [inputVal, options]);
+
+  // check if all real options are selected
+  const isAllSelected = useMemo(() => {
+    if (!options || options.length === 0) return false;
+    const optionVals = new Set(options.map((o) => o.val));
+    const selectedCount = (val || []).reduce(
+      (acc, v) => acc + (optionVals.has(v?.val) ? 1 : 0),
+      0
+    );
+    return selectedCount === options.length;
+  }, [options, val]);
+
   const onChange = (
     e: any,
-    newVal: React.SetStateAction<
-      { label: string; val: string; info?: string; icon?: any }[]
-    >
+    newVal: { label: string; val: string; info?: string; icon?: any }[]
   ) => {
-    setVal(newVal);
+    // detect "Select All"
+    const hasSelectAll = newVal.some((v) => v.val === '__select_all__');
+    console.log(hasSelectAll, 'return the hasSelectedAll');
+    if (hasSelectAll) {
+      if (isAllSelected) {
+        // deselect all
+        setVal([]);
+        onBlur?.([]);
+        handleSelectAllCheckBox(false);
+      } else {
+        // select all real options
+        setVal(options.slice());
+        onBlur?.(options.map((o) => ({ code: o.val, name: o.label })));
+        handleSelectAllCheckBox(true);
+      }
+    } else {
+      setVal(newVal);
+      onBlur?.(newVal.map((v) => ({ code: v.val, name: v.label })));
+    }
   };
+
+  console.log(val, 'return the valll');
 
   useEffect(() => {
     setVal(inputVal);
@@ -70,7 +122,7 @@ export const AutoCompleteCFADivision: React.FC<{
       disableCloseOnSelect
       id={name}
       limitTags={2}
-      options={[selectAllOption, ...options]}
+      options={[...options]}
       value={val || []}
       onOpen={onOpen}
       isOptionEqualToValue={(option, value) => option?.val === value?.val}
@@ -82,6 +134,43 @@ export const AutoCompleteCFADivision: React.FC<{
       loading={isLoadingOptions}
       clearOnEscape={false}
       clearIcon={null}
+      groupBy={() => 'Divisions'}
+      renderGroup={(params) => (
+        <>
+          <ListSubheader
+            key="header"
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              alignSelf: 'stretch',
+              margin: '0px',
+              padding: '0[x 16px 0px 16px',
+            }}
+          >
+            <span className="cfa-divison-modal-header primary-font-regular">
+              Divisions{val?.length}/{options?.length}
+            </span>
+            <div className="cfa-divison-modal-right-section">
+              <span
+                className="cfa-divison-modal-right-section-all primary-font-regular"
+                onClick={() => {
+                  handleSelectAllCheckBox(false);
+                }}
+              >
+                Select All
+              </span>
+              <span
+                className="cfa-divison-modal-right-section-clear primary-font-regular"
+                // onClick={() => handleSelectAllCheckBox(true)}
+              >
+                Clear{' '}
+              </span>
+            </div>
+          </ListSubheader>
+          {params.children}
+        </>
+      )}
       renderOption={(props, option, { selected }) => {
         const { key, ...optionProps } = props;
         return (
@@ -122,6 +211,9 @@ export const AutoCompleteCFADivision: React.FC<{
         <TextField
           {...params}
           variant="outlined"
+          placeholder={
+            params.InputProps.startAdornment ? '' : 'Select Division'
+          }
           InputProps={{
             ...params.InputProps,
             disableUnderline: true,
@@ -165,6 +257,7 @@ export const AutoCompleteCFADivision: React.FC<{
             label={option?.label}
             size="small"
             onDelete={() => {
+              console.log('reurrn the onBlur ');
               onBlur &&
                 onBlur(
                   val
@@ -183,30 +276,6 @@ export const AutoCompleteCFADivision: React.FC<{
           />
         ))
       }
-      renderGroup={(params) => [
-        <ListSubheader
-          key="select-all"
-          onClick={() => {
-            const isChecked =
-              val.length === options.length && options.length > 0;
-            handleSelectAllCheckBox(isChecked);
-          }}
-          style={{
-            cursor: 'pointer',
-            backgroundColor: '#f5f5f5',
-            padding: '8px 12px',
-            fontWeight: 600,
-          }}
-        >
-          <Checkbox
-            icon={icon}
-            checkedIcon={checkedIcon}
-            checked={val.length === options.length && options.length > 0}
-          />
-          Select All
-        </ListSubheader>,
-        <ul key={params.key}>{params.children}</ul>,
-      ]}
     />
   );
 };
