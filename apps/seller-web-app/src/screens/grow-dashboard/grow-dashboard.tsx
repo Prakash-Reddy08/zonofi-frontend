@@ -12,11 +12,7 @@ import { LoadingSpinner } from '@zonofi/shared';
 export const GrowDashboard: React.FC = () => {
   const {
     activeTabId,
-    setActiveTabId,
-    activeTabName,
     setActiveTabName,
-    salesId,
-    marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,

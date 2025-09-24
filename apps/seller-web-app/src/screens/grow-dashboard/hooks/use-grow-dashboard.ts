@@ -23,48 +23,19 @@ export const useGrowDashboard = () => {
     useInitialzeFunnelMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
-  const [toastState, setToastState] = useState<{
-    isOpen: boolean;
-    message: string;
-    type: 'success' | 'failure';
-  }>({
-    isOpen: false,
-    message: '',
-    type: 'success',
-  });
-  const { salesId, marketingId, conversationId } = useMemo(() => {
-    const data = {
-      salesId: '',
-      marketingId: '',
-      conversationId: '',
-    };
-    if (params.funnelName === '*') return data;
-    const foundFunnel = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
-      (i) => i.name === params.funnelName
-    );
-
+  const conversationId = useMemo(() => {
+    let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
-      if (i.type === 'marketing') {
-        data['marketingId'] = i.id;
-      }
-      if (i.type === 'sales') {
-        data['salesId'] = i.id;
-      }
       if (i.type === 'conversation') {
-        data['conversationId'] = i.id;
+        conversationId = i.id;
       }
     });
-    setTabs(
-      [...(getCustomerFunnelAPIResponse?.data?.data?.funnels || [])].sort(
-        (a, b) => a.sequence - b.sequence
-      )
-    );
-    setActiveTabId(foundFunnel?.id);
-    setActiveTabName(foundFunnel?.name);
-    return data;
-  }, [getCustomerFunnelAPIResponse, params]);
-  const updateFunnelName = (newFunnelName) => {
-    navigate(`/admin/grow-dashboard/${newFunnelName}`);
+    return conversationId;
+  }, [getCustomerFunnelAPIResponse]);
+  const updateFunnelName = (newFunnelName: string) => {
+    if (params.funnelName !== newFunnelName) {
+      navigate(`/admin/grow-dashboard/${newFunnelName}`);
+    }
   };
   const onChangeActiveTab = (tabId: string) => {
     const funnel = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
@@ -75,21 +46,25 @@ export const useGrowDashboard = () => {
     }
   };
   useEffect(() => {
-    if (getCustomerFunnelAPIResponse.isSuccess) {
-      if (params.funnelName === ':funnelName') {
-        const funnel = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
-          (i) => i.name === params.funnelName
-        );
-        if (funnel) {
-          updateFunnelName(funnel.name);
-        } else {
-          updateFunnelName(
-            getCustomerFunnelAPIResponse?.data?.data?.funnels?.[0]?.name
-          );
-        }
-      }
+    if (!getCustomerFunnelAPIResponse.isSuccess) return;
+
+    const funnels = getCustomerFunnelAPIResponse.data?.data?.funnels || [];
+    if (!funnels.length) return;
+
+    setTabs([...funnels].sort((a, b) => a.sequence - b.sequence));
+
+    const foundFunnel = funnels.find((f) => f.name === params.funnelName);
+
+    if (foundFunnel) {
+      setActiveTabId(foundFunnel.id);
+      setActiveTabName(foundFunnel.name);
+    } else {
+      const firstFunnel = funnels[0];
+      setActiveTabId(firstFunnel.id);
+      setActiveTabName(firstFunnel.name);
+      navigate(`/admin/grow-dashboard/${firstFunnel.name}`, { replace: true });
     }
-  }, [getCustomerFunnelAPIResponse, params.funnelId]);
+  }, [getCustomerFunnelAPIResponse, params.funnelName, navigate]);
   useEffect(() => {
     getCustomerFunnelsAPI({
       sellerWorkspaceId: workspaceId,
@@ -165,8 +140,6 @@ export const useGrowDashboard = () => {
     setActiveTabId,
     activeTabName,
     setActiveTabName,
-    salesId,
-    marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
