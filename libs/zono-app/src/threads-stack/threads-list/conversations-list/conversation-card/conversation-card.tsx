@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import {
   ConversationData,
@@ -56,6 +56,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
   const { assignedTo = [], tags = [], customerType } = item?.metadata;
+
+  const [showAllTags, setShowAllTags] = useState(false);
+  const visibleTags = showAllTags ? tags : tags.slice(0, 2);
 
   // ✅ Right Swipe Actions
   const renderRightActions = (
@@ -290,30 +293,56 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               </View>
             )}
 
-            {tags.map((tag, index) => {
-              const tagKey = TagClassMap[findTagType(tag)];
-              return (
-                <View
-                  key={index}
-                  style={[
-                    globalStyles.pH6,
-                    globalStyles.pV2,
-                    globalStyles.borderRd4,
-                    { backgroundColor: tagKey.backgroundColor },
-                  ]}
-                >
-                  <Text
+            {tags.length > 0 && (
+              <>
+                {visibleTags.map((tag, index) => {
+                  const tagKey = TagClassMap[findTagType(tag)];
+                  return (
+                    <View
+                      key={index}
+                      style={[
+                        globalStyles.pH6,
+                        globalStyles.pV4,
+                        globalStyles.borderRd4,
+                        { backgroundColor: tagKey.backgroundColor },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesDemiBold12,
+                          { color: tagKey.color },
+                        ]}
+                      >
+                        {TagsIcon[tagKey?.key as TagsKey]}{' '}
+                        {startCase(camelCase(tag))}
+                      </Text>
+                    </View>
+                  );
+                })}
+
+                {tags.length > 2 && !showAllTags && (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
                     style={[
-                      globalStyles.ttHovesDemiBold12,
-                      { color: tagKey.color },
+                      globalStyles.pH6,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      { backgroundColor: colors['lightTheme'].black },
                     ]}
+                    onPress={() => setShowAllTags(true)}
                   >
-                    {TagsIcon[tagKey?.key as TagsKey]}{' '}
-                    {startCase(camelCase(tag))}
-                  </Text>
-                </View>
-              );
-            })}
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold12,
+                        { color: colors['lightTheme'].white },
+                      ]}
+                    >
+                      +{tags.length - 2}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
           </View>
         )}
       </TouchableOpacity>

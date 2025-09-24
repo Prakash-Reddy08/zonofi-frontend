@@ -12,6 +12,7 @@ import { colors, globalStyles } from '../../../styles';
 import { Strings } from '../../../locales';
 import { SVGS } from '../../../assets';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface AddTagsModalProps {
   handleClose: () => void;
@@ -25,11 +26,13 @@ export const AddTagsModal = forwardRef(
     ref: Ref<BottomSheetModal>
   ) => {
     const inputRef = useRef<AnimatedTextInputRef>();
+    const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
     const [isNewTag, setIsNewTag] = useState<boolean>(false);
     const [tagName, setTagName] = useState<string>('');
 
     const onClose = () => {
+      setTagName('');
       setIsNewTag(false);
       handleClose();
     };
@@ -81,72 +84,80 @@ export const AddTagsModal = forwardRef(
                 </Text>
               </View>
             </View>
-
-            <View
-              style={[
-                globalStyles.mV20,
-                globalStyles.mH20,
-                globalStyles.pV32,
-                isNewTag ? globalStyles.pH20 : globalStyles.pH40,
-                globalStyles.borderRd6,
-                globalStyles.alCentJcCenter,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
+            <KeyboardAwareScrollView
+              ref={scrollViewRef}
+              keyboardShouldPersistTaps="handled"
+              enableOnAndroid
+              showsVerticalScrollIndicator={false}
+              extraScrollHeight={20}
+              enableAutomaticScroll
             >
-              {isNewTag ? (
-                <AnimatedTextInput
-                  //@ts-ignore
-                  ref={inputRef}
-                  editable={true}
-                  value={tagName}
-                  label={'Enter Tag Name'}
-                  onChangeText={(text) => setTagName(text)}
-                  textInputheight={47}
-                  containerStyle={[globalStyles.width100]}
-                  keyboardType={InputKeyboardType.TEXT}
-                  labelText={globalStyles.ttHovesMedium15.fontFamily}
-                  bordercolor={colors['lightTheme'].textSecondary}
-                  labeltextColor={colors['lightTheme'].textSecondary}
-                  textFontStyle={globalStyles.ttHovesMedium16}
-                  autofocus={true}
-                />
-              ) : (
-                <>
-                  <SVGS.Tag width={45} height={45} />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      globalStyles.mT6,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {'No Tags Found'}
-                  </Text>
-
-                  <TouchableEvent
-                    onPress={() => setIsNewTag(true)}
-                    style={[
-                      globalStyles.mT24,
-                      globalStyles.borderWidth2,
-                      globalStyles.borderRd12,
-                      globalStyles.pV12,
-                      globalStyles.width100,
-                      globalStyles.alCentJcCenter,
-                      { borderColor: colors['lightTheme'].black },
-                    ]}
-                  >
+              <View
+                style={[
+                  globalStyles.mV20,
+                  globalStyles.mH20,
+                  globalStyles.pV32,
+                  isNewTag ? globalStyles.pH20 : globalStyles.pH40,
+                  globalStyles.borderRd6,
+                  !isNewTag && globalStyles.alCentJcCenter,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                {isNewTag ? (
+                  <AnimatedTextInput
+                    //@ts-ignore
+                    ref={inputRef}
+                    editable={true}
+                    value={tagName}
+                    label={'Enter Tag Name'}
+                    onChangeText={(text) => setTagName(text)}
+                    textInputheight={47}
+                    containerStyle={[globalStyles.width100]}
+                    keyboardType={InputKeyboardType.TEXT}
+                    labelText={globalStyles.ttHovesMedium15.fontFamily}
+                    bordercolor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    textFontStyle={globalStyles.ttHovesMedium16}
+                    // autofocus={true}
+                  />
+                ) : (
+                  <>
+                    <SVGS.Tag width={45} height={45} />
                     <Text
                       style={[
-                        globalStyles.ttHovesDemiBold16,
-                        { color: colors['lightTheme'].black },
+                        globalStyles.ttHovesMedium16,
+                        globalStyles.mT6,
+                        { color: colors['lightTheme'].secondaryBlack },
                       ]}
                     >
-                      {'Create New Tag'}
+                      {'No Tags Found'}
                     </Text>
-                  </TouchableEvent>
-                </>
-              )}
-            </View>
+
+                    <TouchableEvent
+                      onPress={() => setIsNewTag(true)}
+                      style={[
+                        globalStyles.mT24,
+                        globalStyles.borderWidth2,
+                        globalStyles.borderRd12,
+                        globalStyles.pV12,
+                        globalStyles.width100,
+                        globalStyles.alCentJcCenter,
+                        { borderColor: colors['lightTheme'].black },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesDemiBold16,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >
+                        {'Create New Tag'}
+                      </Text>
+                    </TouchableEvent>
+                  </>
+                )}
+              </View>
+            </KeyboardAwareScrollView>
 
             {isNewTag && (
               <View style={[globalStyles.pH20, globalStyles.pV20]}>
@@ -154,7 +165,10 @@ export const AddTagsModal = forwardRef(
                   leftButtonText={'Cancel'}
                   leftOnPress={onClose}
                   rightButtonText={Strings.CREATE_NEW}
-                  rightOnPress={() => onCreateNewPress?.(tagName)}
+                  rightOnPress={() => {
+                    onCreateNewPress?.(tagName);
+                    setTagName('');
+                  }}
                   rightButtonLoader={onCreateLoading}
                 />
               </View>
