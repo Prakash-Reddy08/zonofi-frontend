@@ -84,27 +84,26 @@ export const AddTagsModal = forwardRef(
                 </Text>
               </View>
             </View>
-
-            <View
-              style={[
-                globalStyles.mV20,
-                globalStyles.mH20,
-                globalStyles.pV32,
-                isNewTag ? globalStyles.pH20 : globalStyles.pH40,
-                globalStyles.borderRd6,
-                !isNewTag && globalStyles.alCentJcCenter,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
+            <KeyboardAwareScrollView
+              ref={scrollViewRef}
+              keyboardShouldPersistTaps="handled"
+              enableOnAndroid
+              showsVerticalScrollIndicator={false}
+              extraScrollHeight={20}
+              enableAutomaticScroll
             >
-              {isNewTag ? (
-                <KeyboardAwareScrollView
-                  ref={scrollViewRef}
-                  keyboardShouldPersistTaps="handled"
-                  enableOnAndroid
-                  showsVerticalScrollIndicator={false}
-                  extraScrollHeight={20}
-                  enableAutomaticScroll
-                >
+              <View
+                style={[
+                  globalStyles.mV20,
+                  globalStyles.mH20,
+                  globalStyles.pV32,
+                  isNewTag ? globalStyles.pH20 : globalStyles.pH40,
+                  globalStyles.borderRd6,
+                  !isNewTag && globalStyles.alCentJcCenter,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                {isNewTag ? (
                   <AnimatedTextInput
                     //@ts-ignore
                     ref={inputRef}
@@ -121,44 +120,44 @@ export const AddTagsModal = forwardRef(
                     textFontStyle={globalStyles.ttHovesMedium16}
                     // autofocus={true}
                   />
-                </KeyboardAwareScrollView>
-              ) : (
-                <>
-                  <SVGS.Tag width={45} height={45} />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      globalStyles.mT6,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {'No Tags Found'}
-                  </Text>
-
-                  <TouchableEvent
-                    onPress={() => setIsNewTag(true)}
-                    style={[
-                      globalStyles.mT24,
-                      globalStyles.borderWidth2,
-                      globalStyles.borderRd12,
-                      globalStyles.pV12,
-                      globalStyles.width100,
-                      globalStyles.alCentJcCenter,
-                      { borderColor: colors['lightTheme'].black },
-                    ]}
-                  >
+                ) : (
+                  <>
+                    <SVGS.Tag width={45} height={45} />
                     <Text
                       style={[
-                        globalStyles.ttHovesDemiBold16,
-                        { color: colors['lightTheme'].black },
+                        globalStyles.ttHovesMedium16,
+                        globalStyles.mT6,
+                        { color: colors['lightTheme'].secondaryBlack },
                       ]}
                     >
-                      {'Create New Tag'}
+                      {'No Tags Found'}
                     </Text>
-                  </TouchableEvent>
-                </>
-              )}
-            </View>
+
+                    <TouchableEvent
+                      onPress={() => setIsNewTag(true)}
+                      style={[
+                        globalStyles.mT24,
+                        globalStyles.borderWidth2,
+                        globalStyles.borderRd12,
+                        globalStyles.pV12,
+                        globalStyles.width100,
+                        globalStyles.alCentJcCenter,
+                        { borderColor: colors['lightTheme'].black },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesDemiBold16,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >
+                        {'Create New Tag'}
+                      </Text>
+                    </TouchableEvent>
+                  </>
+                )}
+              </View>
+            </KeyboardAwareScrollView>
 
             {isNewTag && (
               <View style={[globalStyles.pH20, globalStyles.pV20]}>
