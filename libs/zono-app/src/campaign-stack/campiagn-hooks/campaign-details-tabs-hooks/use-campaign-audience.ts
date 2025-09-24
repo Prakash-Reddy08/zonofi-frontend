@@ -67,6 +67,7 @@ export const useCampaignAudience = (campaignId: string) => {
     useCallback(() => {
       return () => {
         dispatch(clearSelectedItemIds());
+        dispatch(updatedBuyerSelectedIds(null));
       };
     }, [])
   );
@@ -230,7 +231,7 @@ export const useCampaignAudience = (campaignId: string) => {
     dispatch(clearSelectedItemIds());
   };
 
-  const onAddCustomerPress = () => {
+  const onAddCustomerPress = useCallback(() => {
     if (campaignAudience.length > 0) {
       const customerDataIds = campaignAudience
         .filter((item) => item != null)
@@ -244,9 +245,9 @@ export const useCampaignAudience = (campaignId: string) => {
     }
     setLocalSelectedCustomerIds([]);
     addCustomerModalRef.current?.present();
-  };
+  }, [campaignAudience]);
 
-  const handleCustomerPress = (id: string) => {
+  const handleCustomerPress = useCallback((id: string) => {
     setLocalSelectedCustomerIds((prevIds) => {
       if (prevIds.includes(id)) {
         return prevIds.filter((item) => item !== id);
@@ -254,7 +255,7 @@ export const useCampaignAudience = (campaignId: string) => {
         return [...prevIds, id];
       }
     });
-  };
+  }, []);
 
   const onAddCampaignCustomer = () => {
     const formData = new FormData();
@@ -300,6 +301,7 @@ export const useCampaignAudience = (campaignId: string) => {
   }, [createCampaignApiResponse]);
 
   const handleModalClose = () => {
+    dispatch(updatedBuyerSelectedIds(null));
     setLocalSelectedCustomerIds([]);
     addCustomerModalRef.current?.close();
   };
