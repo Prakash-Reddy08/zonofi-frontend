@@ -3,9 +3,9 @@ import {
   getCampaignDetailsData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../locales';
+import { Strings } from '../../../locales';
 import moment from 'moment';
-import { CampaignAnalyticsState } from '../../types';
+import { CampaignAnalyticsState } from '../../../types';
 
 export const useCampaignAnalytics = () => {
   const campaignData = useAppSelector(getCampaignDetailsData);

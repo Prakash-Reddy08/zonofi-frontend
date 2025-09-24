@@ -15,9 +15,9 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { isEmpty, throttle, uniqBy } from 'lodash';
 import moment from 'moment';
-import { usePagination } from '../../helpers';
-import { ACTUAL_WIDTH } from '../../constants';
-import { CampaignCustomerWithStat } from '../../types';
+import { usePagination } from '../../../helpers';
+import { ACTUAL_WIDTH } from '../../../constants';
+import { CampaignCustomerWithStat } from '../../../types';
 
 export const useCampaignCustomersStats = (campaignId: string) => {
   const headerScrollRef = useRef<ScrollView>(null);
