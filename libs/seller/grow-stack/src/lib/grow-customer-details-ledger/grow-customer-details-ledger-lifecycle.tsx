@@ -118,6 +118,9 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   }, [customerData]);
   const isCustomerInAutomaticGroup = useMemo(() => {
     const groups: CustomerFunnelGroups[] = [];
+    if (customerData?.customerLifeCycleGroups?.find((i) => !i.id)) {
+      return true;
+    }
     Object.keys(funnelGroups)?.forEach((key) => {
       funnelGroups[key]?.forEach((group) => {
         const found = customerData?.customerLifeCycleGroups?.find(
@@ -134,7 +137,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
     return false;
   }, [funnelGroups, customerData]);
   //TODO : add the highlight for selected funnel group
-
+  console.log('isCustomerInAutomaticGroup', isCustomerInAutomaticGroup);
   return (
     <>
       <div className="grow-customer-details-ledger-lifecycle">
@@ -171,7 +174,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
                           triggerToastMessage({
                             type: 'error',
                             message:
-                              'Cannot Move customer from automatic group',
+                              'Cannot move customer from automatic group',
                           });
                           return;
                         }
@@ -179,8 +182,8 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
                           triggerToastMessage({
                             type: 'error',
                             message: isCustomerNotInGroups
-                              ? 'Cannot Add to automatic group'
-                              : 'Cannot Move to automatic group',
+                              ? 'Cannot add to automatic group'
+                              : 'Cannot move to automatic group',
                           });
                           return;
                         }
