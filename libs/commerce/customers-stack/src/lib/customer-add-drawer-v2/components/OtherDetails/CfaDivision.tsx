@@ -341,9 +341,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             borderRadius: '8px',
           }}
         >
-          {!cfaSearchAPIResponse.isUninitialized &&
-          !cfaSearchAPIResponse.isFetching &&
-          filteredSuppliers.length === 0 ? (
+          {(!cfaSearchAPIResponse.isUninitialized &&
+            !cfaSearchAPIResponse.isFetching &&
+            filteredSuppliers.length === 0) ||
+          searchFilteredSuppliersRes?.length === 0 ? (
             <div
               style={{
                 display: 'flex',
@@ -490,6 +491,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             display: 'flex',
                             gap: 12,
                             alignItems: 'center',
+                            cursor: 'pointer',
                           }}
                         >
                           {isSwitchEnabled && (

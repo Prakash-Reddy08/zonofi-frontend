@@ -147,6 +147,7 @@ interface OtherDetailsProps {
     value: string | AttributeOptionValue[]
   ) => void;
   openCustomFieldsDrawer: () => void;
+  submitForm: () => void;
 }
 
 interface DivisionOption {
@@ -189,6 +190,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   customFields,
   updateCustomFieldValue,
   openCustomFieldsDrawer,
+  submitForm,
 }) => {
   // RTK Queries
 
@@ -216,10 +218,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   useEffect(() => {
     getStatesAPI();
@@ -281,14 +279,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   }, [selectedTab]);
 
   // Load data on component mount instead of dropdown open
-  useEffect(() => {
-    // if (selectedPrincipal?.sellerId) {
-    //   listHeadDivisionAPI(selectedPrincipal.sellerId);
-    //   listDivisionAPI({
-    //     workspaceId: selectedPrincipal.sellerId,
-    //   });
-    // }
-  }, [selectedPrincipal?.sellerId]);
 
   // Remove the onOpenHeadDivisionDropdown handler since we're loading data on mount
 
@@ -446,18 +436,38 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   return (
     <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
-      <div className="customer-form-header fixed">
+      <div
+        className="customer-form-header fixed"
+        style={{
+          paddingBottom: isSwitchEnabled ? '0px' : '16px',
+        }}
+      >
         <div className="header-left">
           <button className="back-button" onClick={onBack}>
             <ChevronLeft size={24} />
           </button>
           <div className="header-content">
-            <h2>Other details (Optional)</h2>
+            <h2>
+              {isSwitchEnabled ? 'Other details (Optional)' : 'Assign CFAs'}
+            </h2>
             <div className="breadcrumb">
-              <button className="back-button-addNewProduct" onClick={onBack}>
-                {isEdit ? 'Edit customer' : 'Add new customer'}
-              </button>{' '}
-              / Customer list
+              <button
+                className="back-button-addNewProduct"
+                onClick={() => {
+                  if (isSwitchEnabled) {
+                    onBack();
+                  } else {
+                    setIsSwitchEnabled(true);
+                  }
+                }}
+              >
+                {isSwitchEnabled
+                  ? isEdit
+                    ? 'Edit customer'
+                    : 'Add new customer'
+                  : 'Other Details'}
+              </button>
+              {!isSwitchEnabled && ' / Add new customer '}/ Customer list
             </div>
           </div>
         </div>
@@ -478,16 +488,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </button>
         </Tooltip>
       </div>
-
-      <Tabs
-        value={selectedTab}
-        onChange={handleTabChange}
-        aria-label="Form Tabs"
-      >
-        <Tab label="Details" />
-        <Tab label="CFA's/Divisions" />
-        <Tab label="Custom Fields" />
-      </Tabs>
+      {isSwitchEnabled && (
+        <Tabs
+          value={selectedTab}
+          onChange={handleTabChange}
+          aria-label="Form Tabs"
+        >
+          <Tab label="Details" />
+          <Tab label="CFA's/Divisions" />
+          <Tab label="Custom Fields" />
+        </Tabs>
+      )}
       {selectedTab === 0 && (
         <div className="form-content scrollable">
           {/* <section className="segments-routes">
@@ -1175,7 +1186,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           // disabled={isLoading || isLoadingCustomer}
           onClick={() => {
             if (isSwitchEnabled) {
-              onContinue();
+              submitForm();
             } else {
               updateLocalCfaDivisionToSelectedDivision();
             }
