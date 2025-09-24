@@ -19,6 +19,8 @@ interface SegmentsAndRoutesProps {
   onClose: () => void;
   preSelectedSegmentIds?: string[];
   preSelectedRoutesIds?: string[];
+  preSelectedLifecyclesIds?: string[];
+  selectedCustomerLifecycles: number;
 }
 
 export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
@@ -32,10 +34,12 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
   isLoading,
   actionScreen = 'Assign',
   selectedCustomerSegments,
+  selectedCustomerLifecycles,
   type,
   onClose,
   preSelectedSegmentIds,
   preSelectedRoutesIds,
+  preSelectedLifecyclesIds,
 }) => {
   const footerText = useMemo(() => {
     console.log(
@@ -45,10 +49,34 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
       preSelectedRoutesIds
     );
     let text = '';
-    if (selectedCustomerSegments > 0 && selectedRoutes > 0) {
+    if (
+      selectedCustomerSegments > 0 &&
+      selectedRoutes > 0 &&
+      selectedCustomerLifecycles > 0
+    ) {
       text = `${
         selectedCustomerSegments - (preSelectedSegmentIds?.length || 0)
       } Customer Segments, ${
+        selectedRoutes - (preSelectedRoutesIds?.length || 0)
+      } Routes and ${
+        selectedCustomerLifecycles - (preSelectedLifecyclesIds?.length || 0)
+      } Groups Selected`;
+    } else if (selectedCustomerSegments > 0 && selectedRoutes > 0) {
+      text = `${
+        selectedCustomerSegments - (preSelectedSegmentIds?.length || 0)
+      } Customer Segments, ${
+        selectedRoutes - (preSelectedRoutesIds?.length || 0)
+      } Routes Selected`;
+    } else if (selectedCustomerSegments > 0 && selectedCustomerLifecycles > 0) {
+      text = `${
+        selectedCustomerSegments - (preSelectedSegmentIds?.length || 0)
+      } Customer Segments, ${
+        selectedCustomerLifecycles - (preSelectedLifecyclesIds?.length || 0)
+      } Groups Selected`;
+    } else if (selectedRoutes > 0 && selectedCustomerLifecycles > 0) {
+      text = `${
+        selectedCustomerLifecycles - (preSelectedLifecyclesIds?.length || 0)
+      } Groups, ${
         selectedRoutes - (preSelectedRoutesIds?.length || 0)
       } Routes Selected`;
     } else if (selectedCustomerSegments > 0) {
@@ -59,19 +87,23 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
       text = `${
         selectedRoutes - (preSelectedRoutesIds?.length || 0)
       } Routes Selected`;
-    }
-    return text;
+    } else selectedCustomerLifecycles > 0;
+    return (text = `${
+      selectedCustomerLifecycles - (preSelectedLifecyclesIds?.length || 0)
+    } Groups Selected`);
   }, [
     selectedCustomerSegments,
     selectedRoutes,
+    selectedCustomerLifecycles,
     preSelectedRoutesIds,
     preSelectedSegmentIds,
+    preSelectedLifecyclesIds,
   ]);
 
   return (
     <div className="drawer">
       <div className="drawer-header primary-font-semibold">
-        {type === 'assign' ? ' Assign' : ' Remove'} Segments/Routes
+        {type === 'assign' ? ' Assign' : ' Remove'} Segments/Routes/Lifecycle
         <Icon type="antdesign" name="close" size={16} onPress={onClose} />
       </div>
       <div className="drawer-secondary-header ">
@@ -81,6 +113,7 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
           selectedTab={selectedTab}
           tabButtonStyle={{
             height: 44,
+            width: 175,
           }}
         />
       </div>
@@ -96,7 +129,11 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
           primaryBtnIconType="fontisto"
           iconSize={15}
           hideCloseButton={true}
-          selectedSegments={selectedCustomerSegments + selectedRoutes}
+          selectedSegments={
+            selectedCustomerSegments +
+            selectedRoutes +
+            selectedCustomerLifecycles
+          }
           isLoading={isLoading}
           primaryBtnStyles={{
             width: '120px',
