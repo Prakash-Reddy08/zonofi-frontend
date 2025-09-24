@@ -16,13 +16,13 @@ export const SecondarySidebar: Record<
   [SellerPrimarySidebarKeys.Sales]: [
     {
       key: 'grow',
-      path: ALL_ROUTES.GROW_DASHBOARD.path,
+      path: '/admin/grow-dashboard',
       displayText: 'Grow',
       permissions: [],
       icon: 'Grow',
       section: 'section1',
       activePaths: [
-        ALL_ROUTES.GROW_DASHBOARD.path,
+        '/admin/grow-dashboard',
         '/admin/grow-dashboard/Marketing',
         '/admin/grow-dashboard/Sales',
         '/admin/grow-dashboard/Conversations',
