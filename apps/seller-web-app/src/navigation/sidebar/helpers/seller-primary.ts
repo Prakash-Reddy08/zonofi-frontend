@@ -46,6 +46,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
       ALL_ROUTES.GROW_DASHBOARD.path,
       ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
+      '/admin/grow-dashboard',
       '/admin/grow-dashboard/Marketing',
       '/admin/grow-dashboard/Sales',
       '/admin/grow-dashboard/Conversations',
