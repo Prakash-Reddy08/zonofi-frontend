@@ -142,7 +142,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.mV12,
           globalStyles.borderRd8,
           globalStyles.pH0,
-          { backgroundColor: colors['lightTheme'].whiteSmoke },
+          { backgroundColor: colors['lightTheme'].snowColor },
         ],
       };
     }
@@ -155,7 +155,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         {
           backgroundColor:
             (isDisabled && isSelected) || !customerDetails?.isActive
-              ? colors['lightTheme'].lightGray
+              ? colors['lightTheme'].background
               : colors['lightTheme'].white,
         },
         needTopRadius && index === 0 && globalStyles.borderRdTop12,

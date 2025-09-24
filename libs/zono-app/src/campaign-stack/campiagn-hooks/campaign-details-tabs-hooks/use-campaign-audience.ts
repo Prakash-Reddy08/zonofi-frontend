@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isEmpty, uniqBy } from 'lodash';
 import {
   CampaignAudienceData,
@@ -11,17 +11,23 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   showToast,
+  updatedBuyerSelectedIds,
   updateSelectedItemIds,
   useAppSelector,
+  useCreateCampaignMutation,
   useDeleteCampaignAudienceMutation,
   useLazyGetCampaignAudienceQuery,
   usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { usePagination } from '../../../helpers';
+import { Strings } from 'libs/zono-app/src/locales';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const useCampaignAudience = (campaignId: string) => {
   const navigation = useNavigation();
+  const addCustomerModalRef = useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
@@ -38,12 +44,17 @@ export const useCampaignAudience = (campaignId: string) => {
     useDeleteCampaignAudienceMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
+  const [createCampaignApi, createCampaignApiResponse] =
+    useCreateCampaignMutation();
 
   const [campaignAudience, setCampaignAudience] = useState<
     CampaignAudienceData[]
   >([]);
   const [isSelectedAll, setIsSelectedAll] = useState(false);
   const [deleteAudienceId, setDeleteAudienceId] = useState<string>('');
+  const [localSelectedCustomerIds, setLocalSelectedCustomerIds] = useState<
+    string[]
+  >([]);
 
   // reset audience list on search
   useEffect(() => {
@@ -76,13 +87,13 @@ export const useCampaignAudience = (campaignId: string) => {
       pageSize: 20,
       sellerWorkspaceId,
     });
-  }, [campaignId, workspaceId, sellerWorkspaceId, searchKey, pageNo]);
+  }, [campaignId, searchKey, pageNo]);
 
   // trigger fetch
   useEffect(() => {
     if (!campaignId) return;
     fetchCampaignAudienceApi();
-  }, [pageNo, searchKey, campaignId, fetchCampaignAudienceApi]);
+  }, [pageNo, searchKey, campaignId]);
 
   // update audience list
   useEffect(() => {
@@ -118,7 +129,7 @@ export const useCampaignAudience = (campaignId: string) => {
     ) {
       nextPage();
     }
-  }, [campaignAudienceResponse, pageNo, nextPage]);
+  }, [campaignAudienceResponse, pageNo]);
 
   // selection
   const onAudiencePress = useCallback((item: CampaignAudienceData) => {
@@ -219,6 +230,80 @@ export const useCampaignAudience = (campaignId: string) => {
     dispatch(clearSelectedItemIds());
   };
 
+  const onAddCustomerPress = () => {
+    if (campaignAudience.length > 0) {
+      const customerDataIds = campaignAudience
+        .filter((item) => item != null)
+        .map((item) => item?.customerId as string);
+
+      dispatch(
+        updatedBuyerSelectedIds({
+          id: customerDataIds,
+        })
+      );
+    }
+    setLocalSelectedCustomerIds([]);
+    addCustomerModalRef.current?.present();
+  };
+
+  const handleCustomerPress = (id: string) => {
+    setLocalSelectedCustomerIds((prevIds) => {
+      if (prevIds.includes(id)) {
+        return prevIds.filter((item) => item !== id);
+      } else {
+        return [...prevIds, id];
+      }
+    });
+  };
+
+  const onAddCampaignCustomer = () => {
+    const formData = new FormData();
+    formData.append('id', campaignId);
+    // @ts-ignore
+    formData.append('sendNow', false);
+
+    if (localSelectedCustomerIds.length > 0) {
+      localSelectedCustomerIds.forEach((id) => {
+        formData.append('customerIds[]', id.toString());
+      });
+    }
+
+    createCampaignApi({
+      workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignApiResponse.isSuccess && createCampaignApiResponse.data) {
+      handleModalClose();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${localSelectedCustomerIds.length} Customer Added Successfully`,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      fetchCampaignAudienceApi();
+    } else if (createCampaignApiResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createCampaignApiResponse]);
+
+  const handleModalClose = () => {
+    setLocalSelectedCustomerIds([]);
+    addCustomerModalRef.current?.close();
+  };
+
   return {
     campaignAudience,
     isSelectedAll,
@@ -229,9 +314,17 @@ export const useCampaignAudience = (campaignId: string) => {
     onResendPress,
     handleEndReached,
     onClearAllPress,
+    onAddCampaignCustomer,
+    onAddCustomerPress,
+    handleCustomerPress,
     isLoading: pageNo === 1 && config.loading,
     pageLoading: pageNo !== 1 && config.paginatedLoading,
     deleteLoader: deleteCampaignAudienceResponse.isLoading,
     publishLoader: publishCampaignAPIResponse.isLoading,
+    addCustomerLoader: createCampaignApiResponse.isLoading,
+    localSelectedCustomerIds,
+    setLocalSelectedCustomerIds,
+    handleModalClose,
+    addCustomerModalRef,
   };
 };

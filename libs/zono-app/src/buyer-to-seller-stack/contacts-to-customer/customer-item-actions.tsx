@@ -68,7 +68,7 @@ export const CustomerItemActions: React.FC<CustomerItemActionsProps> = ({
               }
               color={
                 isDisabled && isSelected
-                  ? colors['lightTheme'].ashGray
+                  ? colors['lightTheme'].dimGray
                   : checkMode === 'both'
                     ? isSelected && localSelected
                       ? colors['lightTheme'].black
