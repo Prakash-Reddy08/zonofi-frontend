@@ -299,6 +299,7 @@ export interface BulkImportDataRecord {
     quantity: number;
     unitPrice?: string;
     discount?: string;
+    discountType?: 'direct' | 'percent';
     productName?: string;
     operator?: string;
     orderInboundId: string;
