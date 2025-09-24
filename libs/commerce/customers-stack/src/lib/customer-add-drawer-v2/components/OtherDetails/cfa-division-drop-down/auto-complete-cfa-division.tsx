@@ -179,12 +179,10 @@ export const AutoCompleteCFADivision: React.FC<{
             key={key}
             className="primary-font-regular"
             style={{
-              margin: 8,
-              padding: '8px 4px',
+              padding: '8px 16px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: selected ? '#f8f8f8ff' : '#fff',
-              borderBottom: '1px solid #eee',
+              backgroundColor: '#fff',
               cursor: 'pointer',
               borderRadius: 4,
               gap: 3,
