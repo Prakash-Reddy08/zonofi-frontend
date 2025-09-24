@@ -20,6 +20,7 @@ import {
   SmartFilterRef,
   SmartFilter,
   CampaignAudienceView,
+  CampaignProductView,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
@@ -117,7 +118,7 @@ export const CampaignDetailsScreen: React.FC<
         key: CampaignTabEnums.PRODUCTS,
         label: 'Products',
         icon: <SVGS.CampaignProducts />,
-        component: <Text>Products Component</Text>,
+        component: <CampaignProductView campaignId={campaignId} />,
       },
     ];
   }, [campaignId, isCTWAEnabled]);

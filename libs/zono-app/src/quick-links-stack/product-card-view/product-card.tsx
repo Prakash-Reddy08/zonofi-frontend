@@ -149,7 +149,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         </View>
       )}
 
-      {showImageViaConfig && (
+      {showImageViaConfig && item?.assets && (
         <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />
       )}
 

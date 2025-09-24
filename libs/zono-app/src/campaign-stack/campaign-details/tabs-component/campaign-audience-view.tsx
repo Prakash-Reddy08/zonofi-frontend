@@ -69,7 +69,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
 
         <View
           style={[
-            globalStyles.mH8,
+            globalStyles.mH10,
             globalStyles.borderRd12,
             { backgroundColor: colors['lightTheme'].white },
             !isLoading && [
