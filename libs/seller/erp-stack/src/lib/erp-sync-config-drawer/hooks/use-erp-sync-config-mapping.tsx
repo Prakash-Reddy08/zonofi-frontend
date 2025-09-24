@@ -159,12 +159,10 @@ export const useErpSyncConfigMapping = ({
         setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
         isInitialRender.current = false;
       }
-      return Object.entries(
-        getErpColumnMappingResponse?.data?.masterColumnNames || {}
-      ).length;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);

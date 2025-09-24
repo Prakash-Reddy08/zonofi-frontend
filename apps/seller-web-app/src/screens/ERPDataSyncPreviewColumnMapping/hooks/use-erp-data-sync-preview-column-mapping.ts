@@ -128,21 +128,10 @@ export const useERPDataSyncPreviewColumnMapping = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
-      let count = 0;
-      if (masterColumnNames) {
-        Object.entries(masterColumnNames).forEach(([key, value]) => {
-          if (key === 'customAttributes') {
-            count += Object.entries(value).length;
-          } else {
-            count += 1;
-          }
-        });
-      }
-      return count;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);

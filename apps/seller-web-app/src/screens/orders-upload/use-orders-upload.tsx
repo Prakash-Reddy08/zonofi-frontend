@@ -127,12 +127,10 @@ export const useOrdersUpload = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return Object.keys(
-        getErpColumnMappingResponse?.data?.masterColumnNames || {}
-      )?.length;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
