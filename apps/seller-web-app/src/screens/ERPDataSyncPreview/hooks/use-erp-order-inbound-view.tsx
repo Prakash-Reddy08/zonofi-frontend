@@ -23,7 +23,6 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
-import moment from 'moment';
 import { getTaskTag } from './getTaskStatus';
 import { ERPDataSyncOrderInboundConfig } from '../configs/order-inbound';
 
@@ -71,7 +70,7 @@ export const useErpOrderInboundView = (
       i++
     ) {
       const element = getOrdersPreviewAPIResponse?.data?.records?.[i];
-      let isEdited = editedRecords?.[element?.id];
+      const isEdited = editedRecords?.[element?.id];
       if (isEdited) {
         if (!isEdited?.toBeProcessed) {
           res = false;
@@ -86,20 +85,6 @@ export const useErpOrderInboundView = (
   }, [getOrdersPreviewAPIResponse, editedRecords]);
 
   const selectAll = () => {
-    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
-    //   return {
-    //     ...i,
-    //     toBeProcessed: true,
-    //   };
-    // });
-    // let tempEditedRecords = {};
-
-    // temp?.forEach((i) => {
-    //   tempEditedRecords[i?.id] = i;
-    // });
-    // setEditedRecords((prevState) => {
-    //   return { ...prevState, ...tempEditedRecords };
-    // });
     updateProcessingStatusAPI({
       uploadBatchId: uploadBatchId,
       params: {
@@ -110,20 +95,6 @@ export const useErpOrderInboundView = (
   };
 
   const unselectAll = () => {
-    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
-    //   return {
-    //     ...i,
-    //     toBeProcessed: false,
-    //   };
-    // });
-    // let tempEditedRecords = {};
-
-    // temp?.forEach((i) => {
-    //   tempEditedRecords[i?.id] = i;
-    // });
-    // setEditedRecords((prevState) => {
-    //   return { ...prevState, ...tempEditedRecords };
-    // });
     updateProcessingStatusAPI({
       uploadBatchId: uploadBatchId,
       params: {
@@ -133,7 +104,7 @@ export const useErpOrderInboundView = (
     });
   };
   const tempConfig = useMemo(() => {
-    let temp: Record<any, ColumnConfig> = {
+    const temp: Record<any, ColumnConfig> = {
       ...ERPDataSyncOrderInboundConfig,
       updateData: {
         ...ERPDataSyncOrderInboundConfig.updateData,
@@ -238,38 +209,10 @@ export const useErpOrderInboundView = (
   };
 
   const getColumnData = () => {
-    // return getOrdersPreviewAPIResponse?.data?.records?.map((item, index) => {
-    //   const sNo = getOrdersPreviewAPIResponse?.data?.startRecord + index;
-    //   let skuCount = 0;
-    //   try {
-    //     skuCount = JSON.parse(item?.itemList)?.length;
-    //   } catch (error) {
-    //     console.log(error);
-    //   }
-    //   return {
-    //     sNo: sNo,
-    //     customerName: item?.customerName || item?.customerId || '-',
-    //     sku: '-',
-    //     title: '-',
-    //     qty: '-',
-    //     mappingStatus: (
-    //       <MappingStatusTag status={item?.mapping_status} entity="ORDER" />
-    //     ),
-    //     reason: (
-    //       <div
-    //         style={{ maxWidth: 200 }}
-    //         className="seller-font-size-small primary-font-regular"
-    //       >
-    //         {item?.mdmerror?.message ?? '-'}
-    //       </div>
-    //     ),
-    //     taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
-    //   };
-    // });
-    let tableList = [];
+    const tableList = [];
 
     getOrdersPreviewAPIResponse?.data?.records?.forEach((item, index) => {
-      let isEdited = editedRecords?.[item?.id];
+      const isEdited = editedRecords?.[item?.id];
 
       if (isEdited) {
         item = editedRecords[item?.id];
@@ -292,7 +235,10 @@ export const useErpOrderInboundView = (
         ),
         reason: (
           <div
-            style={{ maxWidth: 200 }}
+            style={{
+              maxWidth: 200,
+              color: '#D14343',
+            }}
             className="seller-font-size-small primary-font-regular"
           >
             {item?.mdmerror?.message ?? '-'}
@@ -312,10 +258,10 @@ export const useErpOrderInboundView = (
             qty: product?.quantity || '-',
             price: product?.unitPrice
               ? getFormattedAmount(Number(product?.unitPrice))
-              : '-' || '-',
+              : '-',
             discount: product?.discount
               ? getFormattedAmount(Number(product?.discount))
-              : '-' || '-',
+              : '-',
             mappingStatus: (
               <MappingStatusTag
                 status={product?.mapping_status}
@@ -324,7 +270,10 @@ export const useErpOrderInboundView = (
             ),
             reason: (
               <div
-                style={{ maxWidth: 200 }}
+                style={{
+                  maxWidth: 200,
+                  color: '#D14343',
+                }}
                 className="seller-font-size-small primary-font-regular"
               >
                 {product?.mdmerror?.message ?? '-'}
@@ -363,7 +312,7 @@ export const useErpOrderInboundView = (
     let newCreatedCount = 0;
     let notFoundCount = 0;
     getOrdersPreviewAPIResponse?.data?.records?.forEach((item) => {
-      let isEdited = editedRecords?.[item?.id];
+      const isEdited = editedRecords?.[item?.id];
 
       if (isEdited) {
         item = editedRecords[item?.id];
@@ -438,7 +387,7 @@ export const useErpOrderInboundView = (
 
   const mappedValue = useMemo(() => {
     return getOrdersPreviewAPIResponse?.data?.records?.filter((i) => {
-      let isEdited = editedRecords?.[i?.id];
+      const isEdited = editedRecords?.[i?.id];
 
       if (isEdited) {
         i = editedRecords[i?.id];
