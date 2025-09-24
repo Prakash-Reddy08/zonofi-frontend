@@ -276,7 +276,9 @@ const DivisionComponent = (props: {
                       fontWeight="bold"
                       style={{ marginBottom: '2px' }}
                     >
-                      <span className="title">{data?.name}</span>
+                      <span className="customer-cfa-division-details-avtarTitle primary-font-semibold">
+                        {data?.name}
+                      </span>
                     </Typography>
                   }
                   secondary={
@@ -341,43 +343,38 @@ const DivisionComponent = (props: {
         </AccordionSummary>
 
         <AccordionDetails className="accDetails">
-          {isEditing ? (
-            <div className="cfa-division-drop-down">
-              <div className="listItems-edit">
-                <AutoCompleteCFADivision
-                  name={cfaDivisionDrownfnProps?.name}
-                  inputVal={cfaDivisionDrownfnProps?.value}
-                  onBlur={cfaDivisionDrownfnProps?.onBlur}
-                  onOpen={cfaDivisionDrownfnProps?.onOpen}
-                  options={cfaDivisionDrownfnProps?.options}
-                  isUpdatingVal={cfaDivisionDrownfnProps?.isUpdatingVal}
-                  isLoadingOptions={cfaDivisionDrownfnProps?.isLoadingOptions}
-                  setSearchTerm={setSearchTerm}
-                  handleSelectAllCheckBox={handleSelectAllCheckBox}
-                />
-              </div>
-              <div className="cfaDivison-details-button-container">
-                <ZoButton
-                  label={'cancel'}
-                  onClick={() => {
-                    setExpanded(false);
-                  }}
-                  className="cfaDivison-details-button-container-cancel"
-                />
-                <ZoButton
-                  label={'Save'}
-                  className="cfaDivison-details-button-container-save"
-                  onClick={() => {
-                    updateSelectedCfa();
-                  }}
-                />
-              </div>
+          <div className="cfa-division-drop-down">
+            <div className="listItems-edit">
+              <AutoCompleteCFADivision
+                name={cfaDivisionDrownfnProps?.name}
+                inputVal={cfaDivisionDrownfnProps?.value}
+                onBlur={cfaDivisionDrownfnProps?.onBlur}
+                onOpen={cfaDivisionDrownfnProps?.onOpen}
+                options={cfaDivisionDrownfnProps?.options}
+                isUpdatingVal={cfaDivisionDrownfnProps?.isUpdatingVal}
+                isLoadingOptions={cfaDivisionDrownfnProps?.isLoadingOptions}
+                setSearchTerm={setSearchTerm}
+                handleSelectAllCheckBox={handleSelectAllCheckBox}
+              />
             </div>
-          ) : (
-            <span className="divisionCount">
-              Divisions ({divisions.length})
-            </span>
-          )}
+            <div className="cfaDivison-details-button-container">
+              <ZoButton
+                label={'cancel'}
+                onClick={() => {
+                  setExpanded(false);
+                  setExpandedIndex(null);
+                }}
+                className="cfaDivison-details-button-container-cancel"
+              />
+              <ZoButton
+                label={'Save'}
+                className="cfaDivison-details-button-container-save"
+                onClick={() => {
+                  updateSelectedCfa();
+                }}
+              />
+            </div>
+          </div>
         </AccordionDetails>
       </Accordion>
       {showDeletePopup && (

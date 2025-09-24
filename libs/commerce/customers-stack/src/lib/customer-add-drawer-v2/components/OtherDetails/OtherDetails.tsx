@@ -273,6 +273,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  useEffect(() => {
+    setIsSwitchEnabled(true);
+  }, [selectedTab]);
+
   // Load data on component mount instead of dropdown open
   useEffect(() => {
     // if (selectedPrincipal?.sellerId) {
