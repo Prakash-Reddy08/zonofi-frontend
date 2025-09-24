@@ -247,7 +247,9 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             <div className="grow-dashboard-teams-filters">
               <div
                 ref={teamMembersRef}
-                className="chip primary-font-regular seller-font-size-regular"
+                className={`chip primary-font-regular seller-font-size-regular ${
+                  isTeamFilterOpen ? 'dropdown-selected' : ''
+                }`}
                 onClick={() => {
                   setIsTeamFilterOpen(!isTeamFilterOpen);
                   setIsTagsFilterOpen(false);
@@ -285,7 +287,9 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             </div>
             <div className="grow-dashboard-tags-filters">
               <div
-                className="chip primary-font-regular seller-font-size-regular"
+                className={`chip primary-font-regular seller-font-size-regular ${
+                  isTagsFilterOpen ? 'dropdown-selected' : ''
+                }`}
                 ref={tagsRef}
                 onClick={() => {
                   setIsTagsFilterOpen(!isTagsFilterOpen);

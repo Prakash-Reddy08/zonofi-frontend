@@ -1,5 +1,5 @@
 import { CategoryTreeItem } from '@zonofi/zono-money-store';
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ChipFilters } from '../../components';
 import { ChipFilterSection } from '../../types';
 import { NestedCategories } from '../nested-categories/nested-categories';
@@ -89,15 +89,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
     ],
     [categories, selectedFilterType, updateSelectedCategories]
   );
-
-  useEffect(() => {
-    if (segments.length > 0 && categories === undefined) {
-      setSelectedFilterType('segments');
-    }
-    if (segments.length === 0 && categories !== undefined) {
-      setSelectedFilterType('categories');
-    }
-  }, [categories, segments.length]);
 
   const filterData: (ChipFilterSection | JSX.Element)[] = useMemo(() => {
     return selectedFilterType === 'segments'

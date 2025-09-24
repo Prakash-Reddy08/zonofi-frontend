@@ -15,14 +15,23 @@ export const SecondarySidebar: Record<
   [SellerPrimarySidebarKeys.Home]: [],
   [SellerPrimarySidebarKeys.Sales]: [
     {
+      key: 'threads',
+      path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+      displayText: 'Threads',
+      permissions: [],
+      icon: 'Threads',
+      section: 'section1',
+      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
+    },
+    {
       key: 'grow',
-      path: ALL_ROUTES.GROW_DASHBOARD.path,
+      path: '/admin/grow-dashboard',
       displayText: 'Grow',
       permissions: [],
       icon: 'Grow',
       section: 'section1',
       activePaths: [
-        ALL_ROUTES.GROW_DASHBOARD.path,
+        '/admin/grow-dashboard',
         '/admin/grow-dashboard/Marketing',
         '/admin/grow-dashboard/Sales',
         '/admin/grow-dashboard/Conversations',
@@ -31,16 +40,6 @@ export const SecondarySidebar: Record<
         '/admin/grow-dashboard/Sales/customer',
         ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
       ],
-      isHidden: getConfigValue('APP_ENV') !== 'QA',
-    },
-    {
-      key: 'threads',
-      path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
-      displayText: 'Threads',
-      permissions: [],
-      icon: 'Threads',
-      section: 'section1',
-      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
     },
     {
       key: 'campaigns',

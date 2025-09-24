@@ -273,6 +273,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  useEffect(() => {
+    setIsSwitchEnabled(true);
+  }, [selectedTab]);
+
   // Load data on component mount instead of dropdown open
   useEffect(() => {
     // if (selectedPrincipal?.sellerId) {
@@ -1064,7 +1068,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <span className="cfa-division-empty-screen-description primary-font-regular">
                   By adding CFA and Divison, when ever the customer place an{' '}
                   <br />
-                  order the CFA will receive ann order to fullfill
+                  order the CFA will receive an order to fullfill
                 </span>
                 <ZoButton
                   label="Assign CFAs"

@@ -154,10 +154,7 @@ export const GrowDashboardCustomerCard: React.FC<
                     conversationIndex === data?.conversations?.data?.length - 1;
                   const metadata =
                     groupCustomerMetadata?.[groupId || '']?.[data.customerId];
-                  const showDivider =
-                    !isLast ||
-                    metadata?.currentPageNo !==
-                      metadata?.conversationTotalPages;
+                  const showDivider = !isLast || metadata?.hasMore;
                   return (
                     <>
                       <GrowDashboardCustomerConversation
@@ -174,7 +171,7 @@ export const GrowDashboardCustomerCard: React.FC<
                         }
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}
-                        lastMessagedAt={conversation?.lastMessageAt || ''}
+                        lastMessagedAt={conversation?.createdAt || ''}
                       />
                       {showDivider && (
                         <div className="grow-dashboard-customer-card-bottom-divider" />
@@ -184,9 +181,7 @@ export const GrowDashboardCustomerCard: React.FC<
                 }
               )}
               {groupCustomerMetadata?.[groupId || ''][data.customerId]
-                ?.conversationTotalPages !==
-                groupCustomerMetadata?.[groupId || ''][data.customerId]
-                  ?.currentPageNo &&
+                ?.hasMore &&
               !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
                 <div

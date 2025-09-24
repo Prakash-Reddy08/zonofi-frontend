@@ -149,7 +149,7 @@ export const AutoCompleteCFADivision: React.FC<{
             }}
           >
             <span className="cfa-divison-modal-header primary-font-regular">
-              Divisions{val?.length}/{options?.length}
+              Divisions ({val?.length}/{options?.length})
             </span>
             <div className="cfa-divison-modal-right-section">
               <span
@@ -162,7 +162,7 @@ export const AutoCompleteCFADivision: React.FC<{
               </span>
               <span
                 className="cfa-divison-modal-right-section-clear primary-font-regular"
-                // onClick={() => handleSelectAllCheckBox(true)}
+                onClick={() => setVal([])}
               >
                 Clear{' '}
               </span>
@@ -179,7 +179,7 @@ export const AutoCompleteCFADivision: React.FC<{
             key={key}
             className="primary-font-regular"
             style={{
-              padding: '8px 16px',
+              padding: '0px 16px',
               display: 'flex',
               alignItems: 'center',
               backgroundColor: '#fff',
