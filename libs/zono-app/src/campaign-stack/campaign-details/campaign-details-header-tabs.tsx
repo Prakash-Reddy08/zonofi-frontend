@@ -1,10 +1,11 @@
-import React, { cloneElement, useMemo } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { cloneElement, useMemo, useRef, useEffect } from 'react';
+import { ScrollView, View, findNodeHandle } from 'react-native';
 import { CampaignTabActions, CampaignTabEnums } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { TouchableEvent, Text, AnimatedSearchBar } from '../../common';
 import { SVGS } from '../../assets';
 import { Strings } from '../../locales';
+import { ACTUAL_WIDTH } from '../../constants';
 
 interface CampaignDetailsHeaderTabsProps {
   activeTab: CampaignTabEnums;
@@ -33,6 +34,9 @@ export const CampaignDetailsHeaderTabs: React.FC<
   showSearch = false,
   placeholder = Strings.SEARCH,
 }) => {
+  const scrollRef = useRef<ScrollView>(null);
+  const tabRefs = useRef<Partial<Record<CampaignTabEnums, View>>>({});
+
   const hiddenActions = useMemo<
     Partial<Record<CampaignTabEnums, CampaignTabActions[]>>
   >(
@@ -47,6 +51,23 @@ export const CampaignDetailsHeaderTabs: React.FC<
 
   const isActionVisible = (tab: CampaignTabEnums, action: CampaignTabActions) =>
     !hiddenActions[tab]?.includes(action);
+
+  useEffect(() => {
+    const node = tabRefs.current[activeTab];
+    if (node && scrollRef.current) {
+      node.measureLayout(
+        findNodeHandle(scrollRef.current) as number,
+        (x, y, width) => {
+          const scrollOffset = x + width / 2 - ACTUAL_WIDTH / 2;
+          scrollRef.current?.scrollTo({
+            x: scrollOffset > 0 ? scrollOffset : 0,
+            animated: true,
+          });
+        },
+        () => {}
+      );
+    }
+  }, [activeTab]);
 
   return (
     <View
@@ -66,10 +87,7 @@ export const CampaignDetailsHeaderTabs: React.FC<
           placeHolderStyle={[globalStyles.ttHovesRegular16]}
           ICON_SIZE={18}
           autoFocus={false}
-          searchParentViewStyle={{
-            ...globalStyles.pH0,
-            marginVertical: -2,
-          }}
+          searchParentViewStyle={{ ...globalStyles.pH0, marginVertical: -2 }}
           searchContainerStyle={{
             ...globalStyles.borderWidth1,
             borderColor: colors['lightTheme'].mistGray,
@@ -87,6 +105,7 @@ export const CampaignDetailsHeaderTabs: React.FC<
           )}
 
           <ScrollView
+            ref={scrollRef}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={[globalStyles.gap8]}
@@ -96,6 +115,9 @@ export const CampaignDetailsHeaderTabs: React.FC<
               return (
                 <TouchableEvent
                   key={key}
+                  ref={(ref: View | null) => {
+                    if (ref) tabRefs.current[key] = ref;
+                  }}
                   style={[
                     globalStyles.pH14,
                     globalStyles.pV8,
@@ -135,6 +157,7 @@ export const CampaignDetailsHeaderTabs: React.FC<
               );
             })}
           </ScrollView>
+
           {isActionVisible(activeTab, 'filter') && (
             <TouchableEvent onPress={onFilterPress}>
               <SVGS.FilterCircle />
