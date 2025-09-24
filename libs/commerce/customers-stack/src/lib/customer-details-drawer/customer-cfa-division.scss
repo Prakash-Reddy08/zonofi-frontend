@@ -241,6 +241,7 @@
   overflow: scroll;
   &-title {
     display: flex;
+    font-size: 12px;
     padding: 4px 8px;
     justify-content: 'center';
     align-items: 'center';
@@ -274,4 +275,11 @@
   &-save {
     height: 24px;
   }
+}
+
+.customer-cfa-division-details-avtarTitl {
+  color: #000;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
 }
