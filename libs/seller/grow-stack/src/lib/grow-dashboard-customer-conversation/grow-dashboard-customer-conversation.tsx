@@ -5,6 +5,7 @@ import { TagsIcon } from './constants';
 import { camelCase, kebabCase, startCase } from 'lodash';
 import { titleTruncate } from '@zonofi/common';
 import { findTagType, StatusDisplayMap, timeAgo } from '../helpers';
+import Popup from 'reactjs-popup';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -15,10 +16,6 @@ interface GrowDashboardCustomerConversationProps {
   }[];
   lastMessagedAt: string;
 }
-
-// Example:
-console.log(timeAgo(Date.now() - 60 * 1000)); // "1m"
-console.log(timeAgo(Date.now() - 2 * 24 * 60 * 60 * 1000)); // "2d"
 
 export const GrowDashboardCustomerConversation: React.FC<
   GrowDashboardCustomerConversationProps
@@ -49,9 +46,34 @@ export const GrowDashboardCustomerConversation: React.FC<
           {assignedTo?.length > 0 && (
             <div className="assignee-details primary-font-semibold seller-font-size-small">
               <SHARED_SVGS.UserFilledComponent color="#249F6C" />
-              {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
-                assignedTo.length - 1 > 0 ? ` + ${assignedTo.length - 1}` : ''
-              }`}
+              {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}`}
+              {assignedTo.length > 1 && (
+                <Popup
+                  trigger={
+                    <span className="primary-font-regular">
+                      {`+ ${assignedTo.length - 1}`}
+                    </span>
+                  }
+                  on={['hover']}
+                  closeOnEscape
+                  arrow={false}
+                  position="bottom left"
+                >
+                  <div className="grow-customer-more-chip-tags">
+                    {assignedTo.slice(1).map((x, idx) => {
+                      return (
+                        <div
+                          className="grow-customer-more-chip-tag primary-font-regular seller-font-size-small"
+                          key={idx}
+                        >
+                          <SHARED_SVGS.UserFilledComponent color="#249F6C" />
+                          {titleTruncate(x?.teamMemberName, 20)}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Popup>
+              )}
             </div>
           )}
         </div>

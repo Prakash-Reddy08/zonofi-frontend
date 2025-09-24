@@ -759,6 +759,14 @@ export const useGrowDashboardView = ({
   }, [appliedFilters]);
   useEffect(() => {
     if (!funnelId) return;
+    isInitial.current = true;
+    setAppliedFilters({
+      status: 'all',
+      tagIds: [],
+      teamMemberIds: [],
+      searchKey: '',
+      groupById: '',
+    });
     getGroupAPI({
       sellerWorkspaceId: workspaceId,
       params: {

@@ -829,6 +829,7 @@ import AutomaticGroupIcon from './svgs/automatic-group.svg';
 import LocationPinCircle from './svgs/location-pin-circle.svg';
 import RemoveMinusRedIcon from './svgs/remove-minus-red.svg';
 import { ReactComponent as PriceTag } from './svgs/price-tag.svg';
+import EmptyState from './svgs/empty-state.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1653,6 +1654,7 @@ export const SHARED_SVGS = {
   RemoveMinusRedIcon,
   PriceTag,
   HomeLocation,
+  EmptyState,
 };
 
 export * from './svgs/sidebar-icons';
