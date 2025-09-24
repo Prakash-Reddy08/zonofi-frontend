@@ -20,7 +20,8 @@ import { AuthErrorState, AuthState } from '../types';
 import _, { upperCase } from 'lodash';
 import { GradientButton } from '../common';
 import { colors } from '../styles';
-import messaging from '@react-native-firebase/messaging';
+import { getApp } from '@react-native-firebase/app';
+import { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
@@ -83,7 +84,10 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   };
 
   const updateFCMTokenCall = async (data: User) => {
-    const fcmtoken = await messaging().getToken();
+    const app = getApp();
+    const messaging = getMessaging(app);
+
+    const fcmtoken = await getToken(messaging);
     updateFCMToken({
       appName: AppName.SELLER,
       devicePlatform: upperCase(Platform.OS) as DevicePlatform,

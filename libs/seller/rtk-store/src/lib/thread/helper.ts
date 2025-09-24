@@ -27,15 +27,13 @@ const traverseGroupData = (
   root: string,
   appliedFilterIds: string[]
 ): TreeInputData[] => {
-  return Object.entries(data[root]?.children || {}).map((item) => {
-    const [key, { count, children }] = item;
-    const updatedItem = Object.fromEntries([item]);
+  return Object.entries(data || {}).map(([key, { count, children }]) => {
     return {
       id: key,
       value: `${key} (${count})`,
       selected: appliedFilterIds.includes(key),
-      ...(!isEmpty(children)
-        ? { data: traverseGroupData(updatedItem, key, appliedFilterIds) }
+      ...(children && Object.keys(children).length > 0
+        ? { data: traverseGroupData(children, key, appliedFilterIds) }
         : {}),
     };
   });

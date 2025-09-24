@@ -13,8 +13,6 @@ import {
   ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
-  AppName,
-  DevicePlatform,
   ErrorVariants,
   PrincipalInvite,
   authenticate,
@@ -37,8 +35,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-import messaging from '@react-native-firebase/messaging';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  getToken as getFcmToken,
+} from '@react-native-firebase/messaging';
 import { upperCase } from 'lodash';
+import { AppName, DevicePlatform } from '@zonofi/common';
 
 export const PrincipleInviteScreen: React.FC<
   AuthStackNavProps<'PrincipleInviteScreen'>
@@ -200,7 +203,10 @@ export const PrincipleInviteScreen: React.FC<
   }, [createWorkspaceResponse, acceptPrincipalInviteResponse]);
 
   const updateFCMTokenCall = async () => {
-    const fcmtoken = await messaging().getToken();
+    const app = getApp();
+    const messaging = getMessaging(app);
+
+    const fcmtoken = await getFcmToken(messaging);
     updateFCMToken({
       appName: AppName.SELLER,
       devicePlatform: upperCase(Platform.OS) as DevicePlatform,

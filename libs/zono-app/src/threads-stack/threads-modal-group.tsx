@@ -121,14 +121,12 @@ export const ThreadsModalGroup = forwardRef(
       const selectedRoutes = traverseForSelected(routes);
       const selectedSegments = traverseForSelected(segments);
       const appliedRoutes = selectedRoutes.map((x) => {
-        x.unshift('Routes');
         return {
           id: x.join('#'),
           value: x.slice(-1)[0],
         };
       });
       const appliedSegments = selectedSegments.map((x) => {
-        x.unshift('Segments');
         return {
           id: x.join('#'),
           value: x.slice(-1)[0],
