@@ -10,6 +10,7 @@ import { colors, globalStyles } from '../../styles';
 import { Avatar, TouchableEvent, Text } from '../../common';
 import moment from 'moment';
 import { ActivityIndicator } from 'react-native-paper';
+import { ACTUAL_WIDTH } from '../../constants';
 
 interface CampaignAudienceItemProps {
   audience: CampaignAudienceData;
@@ -50,8 +51,12 @@ export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesRegular14,
-                  { color: colors['lightTheme'].phantomBlack },
+                  {
+                    color: colors['lightTheme'].phantomBlack,
+                    maxWidth: ACTUAL_WIDTH * 0.6,
+                  },
                 ]}
+                numberOfLines={1}
               >
                 {audience?.name}
               </Text>

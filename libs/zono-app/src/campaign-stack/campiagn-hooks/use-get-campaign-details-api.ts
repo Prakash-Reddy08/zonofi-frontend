@@ -53,7 +53,7 @@ export const useGetCampaignDetailsApi = (campaignId: string) => {
             )
           : '-'
       );
-      setIsCTWEnabled(data.isCTWAEnabled);
+      setIsCTWEnabled(data?.isCTWAEnabled);
 
       const audienceType =
         data?.audienceType === 'static'

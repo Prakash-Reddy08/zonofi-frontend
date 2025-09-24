@@ -88,32 +88,38 @@ export const CampaignDetailsScreen: React.FC<
     [campaignId]
   );
 
-  const tabs = [
-    {
-      key: CampaignTabEnums.ANALYTICS,
-      label: 'Analytics',
-      icon: <SVGS.CampaignGraph />,
-      component: <CampaignDetailsAnalytics />,
-    },
-    {
-      key: CampaignTabEnums.STATS,
-      label: 'Customer Stats',
-      icon: <SVGS.CampaignReports />,
-      component: <CampaignCustomersStats campaignId={campaignId} />,
-    },
-    {
-      key: CampaignTabEnums.AUDIENCE,
-      label: 'Audience',
-      icon: <SVGS.CampaignCustomers />,
-      component: <CampaignAudienceView campaignId={campaignId} />,
-    },
-    {
-      key: CampaignTabEnums.PRODUCTS,
-      label: 'Products',
-      icon: <SVGS.CampaignProducts />,
-      component: <Text>Products Component</Text>,
-    },
-  ];
+  const tabs = useMemo(() => {
+    return [
+      {
+        key: CampaignTabEnums.ANALYTICS,
+        label: 'Analytics',
+        icon: <SVGS.CampaignGraph />,
+        component: <CampaignDetailsAnalytics />,
+      },
+      {
+        key: CampaignTabEnums.STATS,
+        label: 'Customer Stats',
+        icon: <SVGS.CampaignReports />,
+        component: <CampaignCustomersStats campaignId={campaignId} />,
+      },
+      ...(!isCTWAEnabled
+        ? [
+            {
+              key: CampaignTabEnums.AUDIENCE,
+              label: 'Audience',
+              icon: <SVGS.CampaignCustomers />,
+              component: <CampaignAudienceView campaignId={campaignId} />,
+            },
+          ]
+        : []),
+      {
+        key: CampaignTabEnums.PRODUCTS,
+        label: 'Products',
+        icon: <SVGS.CampaignProducts />,
+        component: <Text>Products Component</Text>,
+      },
+    ];
+  }, [campaignId, isCTWAEnabled]);
 
   const renderTabContent = useMemo(() => {
     return tabs.find((tab) => tab.key === activeTab)?.component ?? null;
