@@ -91,11 +91,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   );
 
   useEffect(() => {
-    if (segments.length > 0 && categories === undefined) {
-      setSelectedFilterType('segments');
-    }
-    if (segments.length === 0 && categories !== undefined) {
-      setSelectedFilterType('categories');
+    if (selectedFilterType === '') {
+      if (segments.length > 0 && categories === undefined) {
+        setSelectedFilterType('segments');
+      } else if (segments.length === 0 && categories !== undefined) {
+        setSelectedFilterType('categories');
+      }
     }
   }, [categories, segments.length]);
 

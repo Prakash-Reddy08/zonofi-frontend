@@ -330,8 +330,6 @@ export const useProductList = () => {
     setSegmentFilters(filterData);
   }, [productsResponse.data?.segmentsSummary, selectedSegment]);
 
-  console.log({ selectedSegment });
-
   return {
     productsData,
     total: totalRef.current ?? 0,
