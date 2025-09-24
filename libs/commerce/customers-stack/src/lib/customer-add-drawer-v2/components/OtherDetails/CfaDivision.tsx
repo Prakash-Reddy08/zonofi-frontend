@@ -227,13 +227,13 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     setExpandedSupplier(supplierId);
   };
 
-  const totalSelectedSuppliers = useMemo(() => {
-    let total = 0;
-    for (let key in selectedDivisions) {
-      if (selectedDivisions[key]?.length > 0) ++total;
-    }
-    return total;
-  }, [selectedDivisions]);
+  // const totalSelectedSuppliers = useMemo(() => {
+  //   let total = 0;
+  //   for (let key in selectedDivisions) {
+  //     if (selectedDivisions[key]?.length > 0) ++total;
+  //   }
+  //   return total;
+  // }, [selectedDivisions]);
 
   const searchFilteredSuppliersRes = isSwitchEnabled
     ? (Object.entries(selectedDivisions) as [string, selectedDivisionList[]][])
@@ -331,241 +331,211 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           />
         </div>
       )}
-      {(totalSelectedSuppliers > 0 && isSwitchEnabled) || !isSwitchEnabled ? (
-        <Box
-          sx={{
-            p: 2,
-            width: '100%',
-            boxSizing: 'border-box',
-            background: '#ffffff',
-            borderRadius: '8px',
-          }}
-        >
-          {(!cfaSearchAPIResponse.isUninitialized &&
-            !cfaSearchAPIResponse.isFetching &&
-            filteredSuppliers.length === 0) ||
-          searchFilteredSuppliersRes?.length === 0 ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: '70vh',
-              }}
-            >
-              <img
-                src={SHARED_SVGS.NoDivisionsIcon}
-                width={120}
-                alt="No CFA's found"
-              />
-              <h4
-                style={{
-                  fontSize: '14px',
-                  color: '#454545',
-                  fontFamily: "'Seogoe-UI-VF', sans-serif",
-                  padding: 0,
-                  margin: 0,
-                  fontWeight: 400,
-                }}
-              >
-                No CFA's found
-              </h4>
-            </div>
-          ) : (
-            <>
-              {/* Supplier List */}
-              <List>
-                {searchFilteredSuppliersRes?.map((supplier) => (
-                  <div key={supplier?.id}>
-                    <ListItem
-                      sx={{
-                        alignItems: 'center',
-                        mb: 1,
-                        // border: '1px solid #d9d9d9',
-                        border:
-                          supplier?.id &&
-                          selectedDivisions[supplier?.id]?.length > 0
-                            ? '1px solid #32A7E8'
-                            : '1px solid #d9d9d9',
-                        borderRadius: '6px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        padding: '16px',
-                      }}
-                    >
-                      <div className="listitems_data">
-                        {!isSwitchEnabled && (
-                          <Checkbox
-                            edge="start"
-                            checked={
-                              supplier?.id !== undefined &&
-                              assignCfaScreenList[supplier.id] !== undefined
-                            }
-                            onChange={() =>
-                              supplier?.id &&
-                              handleCheckboxClick(
-                                supplier?.id,
-                                supplier?.divisions
-                              )
-                            }
-                            icon={
-                              <img
-                                src={SHARED_SVGS.DefaultCheckboxNew}
-                                width={20}
-                                alt="unchecked"
-                              />
-                            }
-                            checkedIcon={
-                              <img
-                                src={SHARED_SVGS.CheckedCheckboxNew}
-                                width={20}
-                                alt="checked"
-                              />
-                            }
-                            indeterminateIcon={
-                              <img
-                                src={SHARED_SVGS.NeutralCheckboxNew}
-                                width={20}
-                                alt="indeterminate"
-                              />
-                            }
-                            sx={{
-                              color: '#CCCCCC',
-                              '&.MuiCheckbox-indeterminate': {
-                                color: '#32A7E8',
-                              },
-                              '&.Mui-checked': {
-                                color: '#32A7E8',
-                              },
-                              '&.MuiCheckbox-root': {
-                                borderRadius: '6px',
-                              },
-                            }}
-                          />
-                        )}
 
-                        {/* Avatar */}
-                        <ListItemAvatar
-                          onClick={() => {
-                            if (supplier?.id) handleSelectedCfa(supplier?.id);
-                          }}
-                        >
-                          <Avatar sx={{ bgcolor: supplier?.backgroundColor }}>
-                            <img src={SVGS.Map} width={18} />
-                          </Avatar>
-                        </ListItemAvatar>
-
-                        {/* Supplier Details */}
-                        <ListItemText
-                          style={{ cursor: 'pointer', margin: 0 }}
-                          onClick={() => {
-                            if (supplier?.id) handleSelectedCfa(supplier?.id);
-                          }}
-                          primary={
-                            <Typography
-                              variant="subtitle1"
-                              fontWeight="bold"
-                              style={{ marginBottom: '2px' }}
-                            >
-                              <span className="title">{supplier?.name}</span>
-                            </Typography>
-                          }
-                          secondary={
-                            <Typography variant="body2" color="text.secondary">
-                              <span className="mobile">
-                                +91 {supplier?.mobile}
-                              </span>
-                              <span className="pointer">•</span>
-                              <span className="divisionnumber">
-                                {supplier?.divisions.length} Divisions
-                              </span>
-                            </Typography>
-                          }
-                        />
-
-                        {/* Dropdown Icon */}
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: 12,
-                            alignItems: 'center',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {isSwitchEnabled && (
-                            <ListItemSecondaryAction>
-                              <CustomSvg
-                                //@ts-ignore
-                                svg={SVGS.DeleteNewIconComponent}
-                                colors={{
-                                  fill: '#DD360C',
-                                }}
-                                height={20}
-                                width={20}
-                                onClick={() => {
-                                  if (supplier?.id)
-                                    deleteDivisionList(supplier?.id);
-                                }}
-                              />
-                            </ListItemSecondaryAction>
-                          )}
-                        </div>
-                      </div>
-
-                      <CfaDivisionDropDown
-                        isSwitchEnabled={isSwitchEnabled}
-                        expandedSupplier={expandedSupplier}
-                        supplierId={supplier?.id}
-                        setSelectedDivisions={
-                          isSwitchEnabled
-                            ? setSelectedDivisions
-                            : setAssignCfaScreenList
-                        }
-                        selectedDivisions={
-                          isSwitchEnabled
-                            ? selectedDivisions
-                            : assignCfaScreenList ?? {}
-                        }
-                      />
-                    </ListItem>
-                  </div>
-                ))}
-              </List>
-            </>
-          )}
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            textAlign: 'center',
-            mt: 0,
-            backgroundColor: '#fff',
-            height: '76vh',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: '8px',
-          }}
-        >
-          <Typography
-            variant="body1"
+      <Box
+        sx={{
+          p: 2,
+          width: '100%',
+          boxSizing: 'border-box',
+          background: '#ffffff',
+          borderRadius: '8px',
+        }}
+      >
+        {(!cfaSearchAPIResponse.isUninitialized &&
+          !cfaSearchAPIResponse.isFetching &&
+          filteredSuppliers.length === 0) ||
+        searchFilteredSuppliersRes?.length === 0 ? (
+          <div
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '8px',
               justifyContent: 'center',
               alignItems: 'center',
+              height: '70vh',
             }}
           >
-            <img src={SHARED_SVGS.NonSelectIcon} width={52} />
-            <span style={{ fontSize: '12px', color: '#454545' }}>
-              None Selected
-            </span>
-          </Typography>
-        </Box>
-      )}
+            <img
+              src={SHARED_SVGS.NoDivisionsIcon}
+              width={120}
+              alt="No CFA's found"
+            />
+            <h4
+              style={{
+                fontSize: '14px',
+                color: '#454545',
+                fontFamily: "'Seogoe-UI-VF', sans-serif",
+                padding: 0,
+                margin: 0,
+                fontWeight: 400,
+              }}
+            >
+              No CFA's found
+            </h4>
+          </div>
+        ) : (
+          <>
+            {/* Supplier List */}
+            <List>
+              {searchFilteredSuppliersRes?.map((supplier) => (
+                <div key={supplier?.id}>
+                  <ListItem
+                    sx={{
+                      alignItems: 'center',
+                      mb: 1,
+                      // border: '1px solid #d9d9d9',
+                      border:
+                        supplier?.id &&
+                        selectedDivisions[supplier?.id]?.length > 0
+                          ? '1px solid #32A7E8'
+                          : '1px solid #d9d9d9',
+                      borderRadius: '6px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                      padding: '16px',
+                    }}
+                  >
+                    <div className="listitems_data">
+                      {!isSwitchEnabled && (
+                        <Checkbox
+                          edge="start"
+                          checked={
+                            supplier?.id !== undefined &&
+                            assignCfaScreenList[supplier.id] !== undefined
+                          }
+                          onChange={() =>
+                            supplier?.id &&
+                            handleCheckboxClick(
+                              supplier?.id,
+                              supplier?.divisions
+                            )
+                          }
+                          icon={
+                            <img
+                              src={SHARED_SVGS.DefaultCheckboxNew}
+                              width={20}
+                              alt="unchecked"
+                            />
+                          }
+                          checkedIcon={
+                            <img
+                              src={SHARED_SVGS.CheckedCheckboxNew}
+                              width={20}
+                              alt="checked"
+                            />
+                          }
+                          indeterminateIcon={
+                            <img
+                              src={SHARED_SVGS.NeutralCheckboxNew}
+                              width={20}
+                              alt="indeterminate"
+                            />
+                          }
+                          sx={{
+                            color: '#CCCCCC',
+                            '&.MuiCheckbox-indeterminate': {
+                              color: '#32A7E8',
+                            },
+                            '&.Mui-checked': {
+                              color: '#32A7E8',
+                            },
+                            '&.MuiCheckbox-root': {
+                              borderRadius: '6px',
+                            },
+                          }}
+                        />
+                      )}
+
+                      {/* Avatar */}
+                      <ListItemAvatar
+                        onClick={() => {
+                          if (supplier?.id) handleSelectedCfa(supplier?.id);
+                        }}
+                      >
+                        <Avatar sx={{ bgcolor: supplier?.backgroundColor }}>
+                          <img src={SVGS.Map} width={18} />
+                        </Avatar>
+                      </ListItemAvatar>
+
+                      {/* Supplier Details */}
+                      <ListItemText
+                        style={{ cursor: 'pointer', margin: 0 }}
+                        onClick={() => {
+                          if (supplier?.id) handleSelectedCfa(supplier?.id);
+                        }}
+                        primary={
+                          <Typography
+                            variant="subtitle1"
+                            fontWeight="bold"
+                            style={{ marginBottom: '2px' }}
+                          >
+                            <span className="title">{supplier?.name}</span>
+                          </Typography>
+                        }
+                        secondary={
+                          <Typography variant="body2" color="text.secondary">
+                            <span className="mobile">
+                              +91 {supplier?.mobile}
+                            </span>
+                            <span className="pointer">•</span>
+                            <span className="divisionnumber">
+                              {supplier?.divisions.length} Divisions
+                            </span>
+                          </Typography>
+                        }
+                      />
+
+                      {/* Dropdown Icon */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: 12,
+                          alignItems: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isSwitchEnabled && (
+                          <ListItemSecondaryAction>
+                            <CustomSvg
+                              //@ts-ignore
+                              svg={SVGS.DeleteNewIconComponent}
+                              colors={{
+                                fill: '#DD360C',
+                              }}
+                              height={20}
+                              width={20}
+                              onClick={() => {
+                                if (supplier?.id)
+                                  deleteDivisionList(supplier?.id);
+                              }}
+                            />
+                          </ListItemSecondaryAction>
+                        )}
+                      </div>
+                    </div>
+
+                    <CfaDivisionDropDown
+                      isSwitchEnabled={isSwitchEnabled}
+                      expandedSupplier={expandedSupplier}
+                      supplierId={supplier?.id}
+                      setSelectedDivisions={
+                        isSwitchEnabled
+                          ? setSelectedDivisions
+                          : setAssignCfaScreenList
+                      }
+                      selectedDivisions={
+                        isSwitchEnabled
+                          ? selectedDivisions
+                          : assignCfaScreenList ?? {}
+                      }
+                    />
+                  </ListItem>
+                </div>
+              ))}
+            </List>
+          </>
+        )}
+      </Box>
     </div>
   );
 };

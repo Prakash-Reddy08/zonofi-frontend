@@ -344,6 +344,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         ...assignCfaScreenList,
       };
     });
+    setAssignCfaScreenList([]);
     setIsSwitchEnabled(!isSwitchEnabled);
   };
 
@@ -443,7 +444,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         }}
       >
         <div className="header-left">
-          <button className="back-button" onClick={onBack}>
+          <button
+            className="back-button"
+            onClick={() => {
+              if (isSwitchEnabled) {
+                onBack();
+              } else {
+                setIsSwitchEnabled(true);
+              }
+            }}
+          >
             <ChevronLeft size={24} />
           </button>
           <div className="header-content">

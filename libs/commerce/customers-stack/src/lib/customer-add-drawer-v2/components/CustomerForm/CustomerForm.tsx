@@ -186,7 +186,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       setIsOtherDetailsOpen(false);
     }
     setCustomerDetailsValidation(newValidationState);
-    console.log('hasErrors: ', hasErrors);
 
     if (!hasErrors) {
       onSubmit(formData);
