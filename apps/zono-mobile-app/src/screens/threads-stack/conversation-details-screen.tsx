@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import {
   BackHandler,
   Linking,
-  Platform,
   RefreshControl,
   ScrollView,
   View,
@@ -49,7 +48,6 @@ export const ConversationDetailsScreen: React.FC<
     handleSortOrderChange,
     sortOrder,
     channelId,
-    keyboardHeight,
     onRefresh,
     refreshing,
   } = useConversationDetails(conversationId, isNotification);
@@ -162,36 +160,14 @@ export const ConversationDetailsScreen: React.FC<
           />
         </ScrollView>
       </View>
-      {Platform.OS === 'android' && Platform.Version > 34 ? (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            {
-              bottom: keyboardHeight,
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          <MessageInputBar
-            value={messageInput}
-            onChangeText={(item) => setMessageInput(item)}
-            onSend={onSendMessagePress}
-            sendLoader={sendLoader}
-            sendDisable={sendLoader || isEmpty(messageInput)}
-          />
-        </View>
-      ) : (
-        <MessageInputBar
-          value={messageInput}
-          onChangeText={(item) => setMessageInput(item)}
-          onSend={onSendMessagePress}
-          sendLoader={sendLoader}
-          sendDisable={sendLoader || isEmpty(messageInput)}
-        />
-      )}
 
+      <MessageInputBar
+        value={messageInput}
+        onChangeText={(item) => setMessageInput(item)}
+        onSend={onSendMessagePress}
+        sendLoader={sendLoader}
+        sendDisable={sendLoader || isEmpty(messageInput)}
+      />
       <ConversationDetailsModalGroup
         ref={ref}
         conversationId={conversationId}

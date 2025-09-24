@@ -16,6 +16,7 @@ import { TouchableEvent, Text } from '../../../common';
 import Icon from 'react-native-easy-icon';
 import { MessageTypeModal } from './message-type-modal';
 import { MessageTypeData } from '../../../types';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface MessageInputBarProps extends TextInputProps {
   value: string;
@@ -53,6 +54,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   ...rest
 }) => {
   const textInputRef = useRef<TextInput | null>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const [inputHeight, setInputHeight] = useState<number>(DEFAULT_HEIGHT);
   const [selectedType, setSelectedType] = useState<MessageTypeData>(
@@ -108,75 +110,83 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
           />
         </TouchableEvent>
 
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.flex1]}>
-            <TextInput
-              ref={textInputRef}
-              value={value}
-              onChangeText={onChangeText}
-              onContentSizeChange={handleContentSizeChange}
-              multiline
-              placeholder={
-                selectedType?.key === 'customer'
-                  ? Strings.ADD_COMMENT
-                  : 'Add Notes'
-              }
-              placeholderTextColor={colors['lightTheme'].ashGray}
-              scrollEnabled={inputHeight >= MAX_HEIGHT}
-              style={[
-                globalStyles.borderWidth1,
-                globalStyles.borderRd8,
-                globalStyles.pV0,
-                globalStyles.pL10,
-                globalStyles.ttHovesRegular16,
-                {
-                  height: inputHeight,
-                  minHeight: DEFAULT_HEIGHT,
-                  maxHeight: MAX_HEIGHT,
-                  width: ACTUAL_WIDTH * 0.86,
-                  borderColor: colors['lightTheme'].dimGray,
-                  color: colors['lightTheme'].black,
-                  paddingRight: 35,
-                  backgroundColor:
-                    selectedType?.key === 'customer'
-                      ? colors['lightTheme'].white
-                      : colors['lightTheme'].lightCream,
-                },
-              ]}
-              maxLength={200}
-              {...rest}
-            />
+        <KeyboardAwareScrollView
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps="handled"
+          enableOnAndroid
+          showsVerticalScrollIndicator={false}
+          extraScrollHeight={10}
+          enableAutomaticScroll
+        >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.flex1]}>
+              <TextInput
+                ref={textInputRef}
+                value={value}
+                onChangeText={onChangeText}
+                onContentSizeChange={handleContentSizeChange}
+                multiline
+                placeholder={
+                  selectedType?.key === 'customer'
+                    ? Strings.ADD_COMMENT
+                    : 'Add Notes'
+                }
+                placeholderTextColor={colors['lightTheme'].ashGray}
+                scrollEnabled={inputHeight >= MAX_HEIGHT}
+                style={[
+                  globalStyles.borderWidth1,
+                  globalStyles.borderRd8,
+                  globalStyles.pV0,
+                  globalStyles.pL10,
+                  globalStyles.ttHovesRegular16,
+                  {
+                    height: inputHeight,
+                    minHeight: DEFAULT_HEIGHT,
+                    maxHeight: MAX_HEIGHT,
+                    width: ACTUAL_WIDTH * 0.86,
+                    borderColor: colors['lightTheme'].dimGray,
+                    color: colors['lightTheme'].black,
+                    paddingRight: 35,
+                    backgroundColor:
+                      selectedType?.key === 'customer'
+                        ? colors['lightTheme'].white
+                        : colors['lightTheme'].lightCream,
+                  },
+                ]}
+                maxLength={200}
+                {...rest}
+              />
+              {/* Attachment Button */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={globalStyles.hitSlopStyle}
+                style={{ right: 28, opacity: 0.6 }}
+                onPress={onAttach}
+                disabled
+              >
+                <SVGS.AttachClip />
+              </TouchableOpacity>
+            </View>
 
-            {/* Attachment Button */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              hitSlop={globalStyles.hitSlopStyle}
-              style={{ right: 28, opacity: 0.6 }}
-              onPress={onAttach}
-              disabled
-            >
-              <SVGS.AttachClip />
-            </TouchableOpacity>
+            {/* Send Button */}
+            {sendLoader ? (
+              <ActivityIndicator
+                size={20}
+                color={colors['lightTheme'].brandiesBlue}
+              />
+            ) : (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={globalStyles.hitSlopStyle}
+                onPress={() => onSend?.(selectedType?.key)}
+                disabled={sendDisable}
+                style={{ opacity: sendDisable && !sendLoader ? 0.6 : 1 }}
+              >
+                <SVGS.SentMessage />
+              </TouchableOpacity>
+            )}
           </View>
-
-          {/* Send Button */}
-          {sendLoader ? (
-            <ActivityIndicator
-              size={20}
-              color={colors['lightTheme'].brandiesBlue}
-            />
-          ) : (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              hitSlop={globalStyles.hitSlopStyle}
-              onPress={() => onSend?.(selectedType?.key)}
-              disabled={sendDisable}
-              style={{ opacity: sendDisable && !sendLoader ? 0.6 : 1 }}
-            >
-              <SVGS.SentMessage />
-            </TouchableOpacity>
-          )}
-        </View>
+        </KeyboardAwareScrollView>
       </View>
       <MessageTypeModal
         visible={showMessageTypeModal}

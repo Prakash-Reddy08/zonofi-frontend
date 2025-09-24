@@ -302,7 +302,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                       key={index}
                       style={[
                         globalStyles.pH6,
-                        globalStyles.pV2,
+                        globalStyles.pV4,
                         globalStyles.borderRd4,
                         { backgroundColor: tagKey.backgroundColor },
                       ]}
