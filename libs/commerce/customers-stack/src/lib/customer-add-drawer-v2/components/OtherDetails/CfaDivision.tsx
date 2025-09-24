@@ -42,6 +42,8 @@ interface cfaDivisionProps {
   isSwitchEnabled: boolean;
   setIsSwitchEnabled: (value: boolean) => void;
   isEdit: boolean;
+  setAssignCfaScreenList: (assignCfaDivisionList: any) => void;
+  assignCfaScreenList: SelectedDivisions;
 }
 
 const CfaDivision: React.FC<cfaDivisionProps> = ({
@@ -51,22 +53,17 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   setSelectedDivisions,
   isSwitchEnabled,
   setIsSwitchEnabled,
+  setAssignCfaScreenList,
+  assignCfaScreenList,
   isEdit,
 }) => {
   const { t } = useTranslation('customer');
 
   const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
 
-  const [selectDivisionsDrownAction, setSelectedDivisionsDrowAction] =
-    useState(false);
-
-  const inputRef = useRef<HTMLInputElement>(null);
-
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-  const [localSelectDivision, setLocalSelectDivision] = useState<
-    selectedDivisionList[]
-  >([]);
+
   const [divisionsApiResponse, setDivisionApiResponse] = useState<
     selectedDivisionList[]
   >([]);
@@ -100,14 +97,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     }
     return hash;
   };
-  // const handleTagClick = (id: number) => {
-  //   setExpandedSupplier(id);
-  //   setLocalSelectDivision(selectedDivisions[id]);
-  // };
-
-  // useEffect(() => {
-  //   if (inputRef?.current) inputRef.current?.focus();
-  // }, [inputRef?.current]);
 
   useEffect(() => {
     if (cfaSearchAPIResponse.isSuccess) {
@@ -159,22 +148,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Filter suppliers based on the search term
   const searchFilteredSuppliers = suppliers;
 
-  // const updateDivisionList = (supplierId: number) => {
-  //   if (expandedSupplier === supplierId) {
-  //     setSelectedDivisions((prev) => {
-  //       return {
-  //         ...prev,
-  //         [supplierId]: localSelectDivision,
-  //       };
-  //     });
-  //   } else {
-  //     setLocalSelectDivision(selectedDivisions[supplierId] || []);
-  //   }
-
-  //   setExpandedSupplier(expandedSupplier === supplierId ? null : supplierId);
-  //   setSelectedDivisionsDrowAction(false);
-  // };
-
   const deleteDivisionList = (supplierId: number) => {
     if (supplierId) {
       setSelectedDivisions((prev) => {
@@ -186,17 +159,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   };
 
   // Handle division selection
-  const handleDivisionClick = (division: selectedDivisionList) => {
-    const supplierSelections = localSelectDivision || [];
-    const isSelected = supplierSelections?.some(
-      (item) => item.code === division.code
-    );
-
-    const updatedSelections = isSelected
-      ? supplierSelections?.filter((item) => item.code !== division.code)
-      : [...supplierSelections, division];
-    setLocalSelectDivision(updatedSelections);
-  };
 
   useEffect(() => {
     const allDivisionCodes = new Set(
@@ -233,22 +195,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     });
   }, [selectedDivisions]);
 
-  const handleSelectAllClick = (
-    supplierId: number,
-    allDivisions: selectedDivisionList[]
-  ) => {
-    const supplierSelections = localSelectDivision || [];
-
-    const allSelected = allDivisions.every((division) =>
-      supplierSelections.some((selected) => selected.code === division.code)
-    );
-    setLocalSelectDivision(allSelected ? [] : divisionsApiResponse);
-  };
-
   // Clear selections
-  const clearSelections = (supplierId: number) => {
-    setLocalSelectDivision([]);
-  };
 
   const handleSelectedCfa = (supplierId: number) => {
     if (expandedSupplier === supplierId) {
@@ -262,13 +209,21 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     supplierId: number,
     allDivisions: selectedDivisionList[]
   ) => {
-    const lengthSelectedDivisions = selectedDivisions[supplierId]?.length > 0;
-    setSelectedDivisions((prev) => {
-      return {
-        ...prev,
-        [supplierId]: lengthSelectedDivisions ? [] : allDivisions,
-      };
-    });
+    if (assignCfaScreenList[supplierId]) {
+      setAssignCfaScreenList((prev) => {
+        const updated = { ...prev };
+        delete updated[supplierId];
+        return updated;
+      });
+    } else {
+      setAssignCfaScreenList((prev) => {
+        return {
+          ...prev,
+          [supplierId]: [],
+        };
+      });
+    }
+
     setExpandedSupplier(supplierId);
   };
 
@@ -282,14 +237,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   const searchFilteredSuppliersRes = isSwitchEnabled
     ? (Object.entries(selectedDivisions) as [string, selectedDivisionList[]][])
-        .filter(([_, divisions]) => divisions.length > 0)
-        .map(([supplierId, divisions]) => {
-          const supplier = suppliers.find(
-            (sup) => sup.id === parseInt(supplierId)
-          );
-          return supplier;
-        })
-    : searchFilteredSuppliers ?? [];
+        .map(([supplierId]) =>
+          suppliers.find((sup) => sup.id === Number(supplierId))
+        )
+        .filter(Boolean)
+    : suppliers.filter((sup) => !selectedDivisions[sup.id]);
 
   return (
     <div id="cfa_division">
@@ -334,7 +286,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
       </Box>
       {/* Search Input */}
       {!isSwitchEnabled && (
-        <div style={{ padding: '8px 0px', borderRadius: '6px' }}>
+        <div style={{ paddingBottom: '12px', borderRadius: '6px' }}>
           <TextField
             variant="outlined"
             fullWidth
@@ -448,17 +400,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             edge="start"
                             checked={
                               supplier?.id !== undefined &&
-                              selectedDivisions[supplier?.id]?.length > 0 &&
-                              selectedDivisions[supplier?.id]?.length ===
-                                (divisionsAPIResponse?.data?.divisions
-                                  ?.length ?? 0)
-                            }
-                            indeterminate={
-                              supplier?.id !== undefined &&
-                              selectedDivisions[supplier?.id]?.length > 0 &&
-                              selectedDivisions[supplier?.id]?.length <
-                                (divisionsAPIResponse?.data?.divisions
-                                  ?.length ?? 0)
+                              assignCfaScreenList[supplier.id] !== undefined
                             }
                             onChange={() =>
                               supplier?.id &&
@@ -569,20 +511,21 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           )}
                         </div>
                       </div>
+
                       <CfaDivisionDropDown
                         isSwitchEnabled={isSwitchEnabled}
                         expandedSupplier={expandedSupplier}
                         supplierId={supplier?.id}
-                        setSelectedDivisions={setSelectedDivisions}
-                        localSelectDivision={localSelectDivision ?? []}
-                        selectedDivisions={selectedDivisions ?? []}
-                        selectDivisionsDrownAction={selectDivisionsDrownAction}
-                        handleTagClick={() => {}}
-                        handleDivisionClick={handleDivisionClick}
-                        setExpandedSupplier={setExpandedSupplier}
-                        handleSelectAllClick={handleSelectAllClick}
-                        setLocalSelectDivision={setLocalSelectDivision}
-                        clearSelections={clearSelections}
+                        setSelectedDivisions={
+                          isSwitchEnabled
+                            ? setSelectedDivisions
+                            : setAssignCfaScreenList
+                        }
+                        selectedDivisions={
+                          isSwitchEnabled
+                            ? selectedDivisions
+                            : assignCfaScreenList ?? {}
+                        }
                       />
                     </ListItem>
                   </div>

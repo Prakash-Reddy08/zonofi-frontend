@@ -34,12 +34,6 @@ export const AutoCompleteCFADivision: React.FC<{
   setSearchTerm,
   handleSelectAllCheckBox,
 }) => {
-  const selectAllOption = {
-    label: 'Select All',
-    val: '__select_all__',
-    icon: '',
-    info: '',
-  };
   const [val, setVal] = useState<
     { label: string; val: string; info?: string; icon?: any }[]
   >([...inputVal]);

@@ -20,6 +20,7 @@ import {
   AttributeOptionValue,
   CompleteCustomerFormData,
   CustomerAttribute,
+  selectedDivisionList,
 } from '../../types';
 import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
@@ -201,6 +202,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     }[]
   >([]);
   const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(true);
+  const [assignCfaScreenList, setAssignCfaScreenList] =
+    useState<SelectedDivisions>({});
 
   const [shippingStateOptions, setShippingStateOptions] = useState<
     {
@@ -342,6 +345,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       workspaceId: selectedPrincipal.sellerId,
       searchKey: cfaSearchTerm,
     });
+  };
+
+  const updateLocalCfaDivisionToSelectedDivision = () => {
+    setSelectedDivisions((prev) => {
+      return {
+        ...prev,
+        ...assignCfaScreenList,
+      };
+    });
+    setIsSwitchEnabled(!isSwitchEnabled);
   };
 
   const onSelectCfa = (selectedCfaId: string) => {
@@ -1053,6 +1066,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 isSwitchEnabled={isSwitchEnabled}
                 setIsSwitchEnabled={setIsSwitchEnabled}
                 isEdit={isEdit}
+                assignCfaScreenList={assignCfaScreenList}
+                setAssignCfaScreenList={setAssignCfaScreenList}
               />
             ) : (
               <div className="cfa-division-empty-screen">
@@ -1141,7 +1156,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         )}
         <ZoButton
           className="font-semiBold"
-          style={{ width: '48%' }}
+          style={{ width: !isSwitchEnabled ? '90%' : '48%' }}
           // label="Add Customer"
           label={
             !isSwitchEnabled
@@ -1162,7 +1177,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             if (isSwitchEnabled) {
               onContinue();
             } else {
-              setIsSwitchEnabled(!isSwitchEnabled);
+              updateLocalCfaDivisionToSelectedDivision();
             }
           }}
         />
