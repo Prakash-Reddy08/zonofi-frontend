@@ -23,6 +23,7 @@ export interface ICustomerSegmentDrawerProps {
   onSave?: () => void;
   selectedSegments?: string[];
   selectedRoutes?: string[];
+  selectedLifecycles?: string[];
 }
 export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   isOpen,
@@ -35,6 +36,7 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   onSave = () => {},
   selectedSegments,
   selectedRoutes,
+  selectedLifecycles,
 }) => {
   const actionToastData = useAppSelector(getActionToastData);
   return (
@@ -50,6 +52,7 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
           onSave={onSave}
           selectedRoutes={selectedRoutes}
           selectedSegments={selectedSegments}
+          selectedLifecycles={selectedLifecycles}
         />
       ) : (
         <RemoveSegmentsAndRoutes
