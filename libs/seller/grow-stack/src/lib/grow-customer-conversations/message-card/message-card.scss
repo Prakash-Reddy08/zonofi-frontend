@@ -11,6 +11,11 @@
   &.internal-note {
     background-color: #fff7e6 !important;
   }
+  
+  &.internal-notes-tab {
+    border-radius: 6px;
+    background-color: #f0f0f0 !important;
+  }
 
   &.error {
     background: #f7cfc5;
@@ -111,5 +116,15 @@
         white-space: pre-wrap;
       }
     }
+  }
+
+  .conversation-info {
+    display: flex;
+    padding: 4px 8px;
+    background-color: #fff7e6;
+    border-radius: 4px;
+    color: #595959;
+    box-sizing: border-box;
+    width: 100%;
   }
 }

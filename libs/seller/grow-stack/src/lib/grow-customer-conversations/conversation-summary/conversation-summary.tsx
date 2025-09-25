@@ -108,6 +108,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               className="conversation-summary-add-tags-btn"
               onClick={() => {
                 setShowAddTagsModal(true);
+                setTagtoEdit(undefined);
+                setTagToDelete(undefined);
+                tagsContainerRef.current?.close();
               }}
             >
               <SHARED_SVGS.AddCircleUnfilled
