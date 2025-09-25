@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { triggerToastMessage } from '../../utils/toast-utils';
 import { camelCase, startCase } from 'lodash';
+import { ConversationSendMessageDropdown } from '../constants';
 
 export const useGetConversationMessageList = ({
   conversationId,
@@ -32,6 +33,10 @@ export const useGetConversationMessageList = ({
   const currentConversation = useAppSelector(getCurrentConversation);
 
   const [oldestFirst, setOldestFirst] = useState<boolean>(false);
+  const [selectedOption, setSelectedOption] =
+    useState<ConversationSendMessageDropdown>(
+      ConversationSendMessageDropdown.SEND_TO_CUSTOMER
+    );
 
   const getMessages = () => {
     fetchMessages({ conversationId, sellerWorkspaceId: workspaceId });
@@ -206,5 +211,7 @@ export const useGetConversationMessageList = ({
     createNewConversationTag,
     removeCurrentTag,
     editCurrentTag,
+    selectedOption,
+    setSelectedOption,
   };
 };

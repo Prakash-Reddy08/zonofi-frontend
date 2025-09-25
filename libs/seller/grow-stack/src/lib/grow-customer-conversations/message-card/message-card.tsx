@@ -11,6 +11,7 @@ import { TemplateComponents } from './template-component-ui';
 
 export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
+  isInternalNote = false,
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
@@ -21,7 +22,11 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
     TemplateComponents
   );
   return (
-    <div className="message-card primary-font-regular">
+    <div
+      className={`message-card ${
+        isInternalNote ? 'internal-note' : ''
+      } primary-font-regular`}
+    >
       <div className="msg-avatar">
         {isWhatsapp ? (
           <img
@@ -36,18 +41,27 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
       </div>
       <div className="msg-contents">
         <div className="msg-contents-header">
-          <span
-            className={`msg-contents-header-name ${
-              isSeller ? 'seller' : ''
-            } primary-font-semibold seller-font-size-regular`}
-          >
-            {userName}
-            {isWhatsapp && <div className="customer-tag">Customer</div>}
-            {isSeller && '(You)'}
-          </span>
-          <span className="msg-contents-header-time primary-font-regular">
-            {msgTime}
-          </span>
+          <div className="msg-contents-header-info">
+            <span
+              className={`msg-contents-header-info-name ${
+                isSeller ? 'seller' : ''
+              } primary-font-semibold seller-font-size-regular`}
+            >
+              {userName}
+              {isWhatsapp && <div className="customer-tag">Customer</div>}
+              {isSeller && '(You)'}
+            </span>
+            <span className="msg-contents-header-info-time primary-font-regular">
+              {msgTime}
+            </span>
+          </div>
+          {isInternalNote && (
+            <div className="msg-contents-header-internal-note">
+              <span className="primary-font-regular seller-font-size-mini">
+                Internal Note
+              </span>
+            </div>
+          )}
         </div>
         {renderedComponents}
         {stats && stats?.error && (
