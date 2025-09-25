@@ -231,7 +231,14 @@ const DivisionComponent = (props: {
   };
 
   const handleSelectAllCheckBox = (status: boolean) => {
-    setSelectedDivisions(status ? [] : selectedDivisionString);
+    const allDivisionResponse = getDivisionsResponse?.map((each) => {
+      return {
+        label: each?.name,
+        val: each?.code,
+      };
+    });
+
+    setSelectedDivisions(status ? [] : allDivisionResponse);
   };
 
   // ✅ Close menu when clicking outside
