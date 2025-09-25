@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useGetCampaignProductsMutation,
   dispatch,
@@ -18,8 +18,11 @@ import {
 import { usePagination } from '../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const useCampaignProduct = (campaignId: string) => {
+  const addProductModalRef = useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
@@ -29,6 +32,10 @@ export const useCampaignProduct = (campaignId: string) => {
 
   const [isSelectedAll, setIsSelectedAll] = useState(false);
   const [campaignProduct, setCampaignProduct] = useState<ProductVariants[]>([]);
+  const [localSelectedProductIds, setLocalSelectedProductIds] = useState<
+    number[]
+  >([]);
+
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
@@ -153,6 +160,31 @@ export const useCampaignProduct = (campaignId: string) => {
     }
   }, [removeProductFromCampaignResponse]);
 
+  const handleProductSelection = useCallback((id: number) => {
+    setLocalSelectedProductIds((prevIds) => {
+      if (prevIds.includes(id)) {
+        return prevIds.filter((item) => item !== id);
+      } else {
+        return [...prevIds, id];
+      }
+    });
+  }, []);
+
+  const onAddProductPress = useCallback(() => {
+    if (campaignProduct.length > 0) {
+      const productDataIds = campaignProduct
+        .map((item) => item?.productVariantId)
+        .filter((id): id is number => id !== undefined);
+
+      dispatch(updateSelectedIds(productDataIds));
+    }
+
+    setLocalSelectedProductIds([]);
+    addProductModalRef.current?.present();
+  }, [campaignProduct]);
+
+  const handleAddProducts = () => {};
+
   return {
     campaignProduct,
     isSelectedAll,
@@ -160,8 +192,14 @@ export const useCampaignProduct = (campaignId: string) => {
     handleEndReached,
     onDeletePress,
     onClearAllPress,
+    onAddProductPress,
     isLoading: pageNo === 1 && config.loading,
     pageLoading: pageNo !== 1 && config.paginatedLoading,
     deleteLoader: removeProductFromCampaignResponse.isLoading,
+    addProductModalRef,
+    localSelectedProductIds,
+    setLocalSelectedProductIds,
+    handleProductSelection,
+    handleAddProducts,
   };
 };

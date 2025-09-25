@@ -14,6 +14,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { ProductCard } from '../../../quick-links-stack';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { useCampaignProduct } from '../../campiagn-hooks';
+import { AddCampaignProductsModal } from '../add-campaign-products-modal';
 
 interface CampaignProductViewProps {
   campaignId: string;
@@ -34,6 +35,12 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
     isLoading,
     pageLoading,
     deleteLoader,
+    onAddProductPress,
+    addProductModalRef,
+    localSelectedProductIds,
+    setLocalSelectedProductIds,
+    handleProductSelection,
+    handleAddProducts,
   } = useCampaignProduct(campaignId);
 
   return (
@@ -55,7 +62,7 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
             {'Latest Product Wise Summary'}
           </Text>
 
-          <TouchableEvent onPress={() => {}}>
+          <TouchableEvent onPress={onAddProductPress}>
             <SVGS.AddBlackBackground />
           </TouchableEvent>
         </View>
@@ -226,6 +233,18 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
           </View>
         )}
       </View>
+      <AddCampaignProductsModal
+        ref={addProductModalRef}
+        closeModal={() => {
+          setLocalSelectedProductIds([]);
+          addProductModalRef?.current?.close();
+        }}
+        onAddCampaignProuducts={handleAddProducts}
+        showLoader={false}
+        toggleProductIds={localSelectedProductIds}
+        onProductPress={handleProductSelection}
+        onClearAllPress={() => setLocalSelectedProductIds([])}
+      />
     </>
   );
 };
