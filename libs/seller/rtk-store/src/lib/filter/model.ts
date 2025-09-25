@@ -345,11 +345,11 @@ export enum MobileSiftScreen {
   SCHEMES = 'Schemes',
   CAMPAIGN_TEMPLATES = 'Campaign Templates',
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
-  CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
   DAYBOOK = 'Daybook',
   CONVERSATIONS = 'Conversations',
   CAMPAIGN_CUSTOMERS_STATS = 'Campaign Customers Stats',
+  CAMPAIGN_PRODUCTS = 'Campaign Products',
 }
 
 export enum BooleanFilterKeys {
@@ -378,7 +378,6 @@ export enum ListFilterKeys {
   CustomerStatus = 'Customer Status',
   OnboardingStatus = 'Onboarding Status',
   SchemeStatus = 'Scheme Status',
-  CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
@@ -386,6 +385,8 @@ export enum ListFilterKeys {
   ConversationStatus = 'Conversation Status',
   ThreadStatus = 'Thread Status',
   CampaignStatus = 'Campaign Status',
+  Category = 'Category',
+  Division = 'Division',
 }
 
 export enum SectionFilterKeys {

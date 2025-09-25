@@ -14,6 +14,9 @@ import {
   updateSelectedIds,
   useRemoveProductFromCampaignMutation,
   useCreateCampaignMutation,
+  MobileSiftScreen,
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
@@ -36,6 +39,10 @@ export const useCampaignProduct = (campaignId: string) => {
     number[]
   >([]);
 
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
+  );
+
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
@@ -51,6 +58,11 @@ export const useCampaignProduct = (campaignId: string) => {
   }, [searchKey]);
 
   const fetchCampaignProductApi = useCallback(() => {
+    const categoryCodes =
+      appliedFilters?.listFilter?.[ListFilterKeys.Category] || [];
+    const divisionCodes =
+      appliedFilters?.listFilter?.[ListFilterKeys.Division] || [];
+
     fetchCampaignProduct({
       campaignId,
       workspaceId: workspaceId,
@@ -58,13 +70,19 @@ export const useCampaignProduct = (campaignId: string) => {
       pageSize: 20,
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       ...(searchKey ? { searchKey } : {}),
+      ...(categoryCodes?.[0]?.id
+        ? { categoryCodes: [categoryCodes?.[0]?.id] }
+        : {}),
+      ...(divisionCodes?.[0]?.id
+        ? { divisionIds: [divisionCodes?.[0]?.id] }
+        : {}),
     });
-  }, [campaignId, pageNo, searchKey]);
+  }, [campaignId, pageNo, searchKey, appliedFilters]);
 
   useEffect(() => {
     if (!campaignId) return;
     fetchCampaignProductApi();
-  }, [campaignId, pageNo, searchKey]);
+  }, [campaignId, pageNo, searchKey, appliedFilters]);
 
   useEffect(() => {
     if (

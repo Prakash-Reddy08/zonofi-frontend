@@ -247,6 +247,64 @@ export const campaginsApi = Api.injectEndpoints({
           body: body,
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+            filter: {},
+            loading: true,
+          })
+        );
+
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+
+            if (!isWeb()) {
+              const categoryCodes =
+                data?.data?.categoryCodes?.map((item) => ({
+                  id: item?.categoryCode,
+                  value: item?.categoryName,
+                  selected: false,
+                })) ?? [];
+
+              const divisionCodes =
+                data?.data?.divisionSummary?.map((item) => ({
+                  id: item?.divisionCode,
+                  value: item?.name,
+                  selected: false,
+                })) ?? [];
+
+              const listFilter: Partial<ListFilterInput> = {
+                [ListFilterKeys.Category]: {
+                  multiSelect: false,
+                  value: categoryCodes,
+                },
+                [ListFilterKeys.Division]: {
+                  multiSelect: true,
+                  value: divisionCodes,
+                },
+              };
+
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+                  filter: { listFilter },
+                  loading: false,
+                })
+              );
+            }
+          })
+          .finally(() => {
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+                filter: {},
+                loading: false,
+              })
+            );
+          });
+      },
     }),
     getCampaignDetailsV2: builder.query<
       CampaignDetailsV2Response,

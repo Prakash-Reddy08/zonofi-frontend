@@ -37,7 +37,7 @@ const CAMPAIGN_FILTER_SCREEN = (): Record<
   [CampaignTabEnums.ANALYTICS]: undefined,
   [CampaignTabEnums.STATS]: MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS,
   [CampaignTabEnums.AUDIENCE]: undefined,
-  [CampaignTabEnums.PRODUCTS]: undefined,
+  [CampaignTabEnums.PRODUCTS]: MobileSiftScreen.CAMPAIGN_PRODUCTS,
 });
 
 export const CampaignDetailsScreen: React.FC<
