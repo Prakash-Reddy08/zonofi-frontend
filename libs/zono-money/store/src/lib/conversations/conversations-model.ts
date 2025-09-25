@@ -161,6 +161,7 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
+  isInternalNote?: boolean;
 }
 
 export interface WaConfigData {
