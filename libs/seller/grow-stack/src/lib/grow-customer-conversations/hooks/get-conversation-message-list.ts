@@ -11,6 +11,8 @@ import {
   useLazyGetConversationTagsQuery,
   useUpdateConversationTagsMutation,
 } from '@zonofi/seller-rtk-store';
+import { triggerToastMessage } from '../../utils/toast-utils';
+import { camelCase, startCase } from 'lodash';
 
 export const useGetConversationMessageList = ({
   conversationId,
@@ -55,28 +57,7 @@ export const useGetConversationMessageList = ({
     });
   };
 
-  const updateConversationTags = (
-    tagsMap: Record<string, string>,
-    tags: string[]
-  ) => {
-    const updatedTagsArray = tags?.map((tag) => {
-      if (tag in tagsMap) {
-        return tagsMap[tag];
-      } else {
-        return tag;
-      }
-    });
-
-    const payload = {
-      tags: updatedTagsArray,
-      conversationId,
-      workspaceId,
-    };
-
-    updateConversationTagsAPI(payload);
-  };
-
-  const removeCurrentTag = (tag: string) => {
+  const removeCurrentTag = (tag: string, fn?: () => void) => {
     console.log('Removing tag: ', tag);
     const updatedTags = (currentConversation?.metadata?.tags || [])?.filter(
       (t) => t !== tag
@@ -86,7 +67,52 @@ export const useGetConversationMessageList = ({
       tags: updatedTags,
       conversationId,
       workspaceId,
-    });
+    })
+      ?.unwrap()
+      ?.then((res) => {
+        fn?.();
+        triggerToastMessage({
+          message: `${startCase(camelCase(tag))} tag removed successfully`,
+          type: 'success',
+        });
+      })
+      ?.catch((e) => {
+        fn?.();
+        triggerToastMessage({
+          message: `Error removing tag ${startCase(camelCase(tag))}`,
+          type: 'error',
+        });
+      });
+  };
+
+  const editCurrentTag = (tag: string, updatedTag: string, fn: () => void) => {
+    console.log('Editing tag : ', tag);
+    const updatedTags = (currentConversation?.metadata?.tags || [])?.map(
+      (ctag) => {
+        if (ctag === updatedTag) return tag;
+        return ctag;
+      }
+    );
+    console.log('updatedTags : ', updatedTags);
+    updateConversationTagsAPI({
+      tags: updatedTags,
+      conversationId,
+      workspaceId,
+    })
+      ?.unwrap()
+      ?.then((res) => {
+        fn();
+        triggerToastMessage({
+          message: `${startCase(camelCase(tag))} tag edited successfully`,
+          type: 'success',
+        });
+      })
+      ?.catch((e) => {
+        triggerToastMessage({
+          message: `Error editing tag ${startCase(camelCase(tag))}`,
+          type: 'error',
+        });
+      });
   };
 
   const createNewConversationTag = (tag: string) => {
@@ -94,7 +120,20 @@ export const useGetConversationMessageList = ({
       tags: [tag, ...(currentConversation?.metadata?.tags || [])],
       conversationId,
       workspaceId,
-    });
+    })
+      ?.unwrap()
+      ?.then((res) => {
+        triggerToastMessage({
+          message: `${startCase(camelCase(tag))} tag created successfully`,
+          type: 'success',
+        });
+      })
+      ?.catch((e) => {
+        triggerToastMessage({
+          message: `Error creating tag ${startCase(camelCase(tag))}`,
+          type: 'error',
+        });
+      });
   };
 
   const getConversationTags = () => {
@@ -140,16 +179,14 @@ export const useGetConversationMessageList = ({
         'tags data from api : ',
         updateConversationTagsAPIResponse?.data?.tags
       );
-      {
-        const updatedConversation = {
-          ...currentConversation,
-          metadata: {
-            ...currentConversation?.metadata,
-            tags: updateConversationTagsAPIResponse?.data?.tags,
-          },
-        } as ConversationData;
-        dispatch(updateCurrentConversation(updatedConversation));
-      }
+      const updatedConversation = {
+        ...currentConversation,
+        metadata: {
+          ...currentConversation?.metadata,
+          tags: updateConversationTagsAPIResponse?.data?.tags,
+        },
+      } as ConversationData;
+      dispatch(updateCurrentConversation(updatedConversation));
     }
   }, [updateConversationTagsAPIResponse]);
 
@@ -166,8 +203,8 @@ export const useGetConversationMessageList = ({
     handleSendMsg,
     setOldestFirst,
     oldestFirst,
-    updateConversationTags,
     createNewConversationTag,
     removeCurrentTag,
+    editCurrentTag,
   };
 };
