@@ -246,7 +246,12 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
         ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>
