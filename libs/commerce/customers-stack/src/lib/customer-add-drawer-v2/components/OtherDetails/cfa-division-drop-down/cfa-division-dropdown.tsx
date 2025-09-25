@@ -1,9 +1,5 @@
 import React from 'react';
-
-import { SHARED_SVGS } from '@zonofi/shared';
-import { Checkbox, IconButton, ListItemSecondaryAction } from '@mui/material';
-import { ZoInputText } from '@zonofi/zo-components';
-import { selectedDivisionList, SelectedDivisions } from '../../../types';
+import { SelectedDivisions } from '../../../types';
 import { useCfaDivisionDropDown } from './useCfaDivisionDropDown';
 
 import './cfa-division-drop-down.scss';
@@ -13,36 +9,15 @@ interface cfaDivisionDropDownProps {
   isSwitchEnabled: boolean;
   expandedSupplier: number | null;
   supplierId: number;
-  localSelectDivision: selectedDivisionList[];
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
-  selectDivisionsDrownAction: boolean;
-  handleTagClick: (supplierId: number) => void;
-  handleDivisionClick: (each: any) => void;
-  setExpandedSupplier: (supplierId: number | null) => void;
-  handleSelectAllClick: (
-    id: number,
-    selectedDivisions: selectedDivisionList[]
-  ) => void;
-  setLocalSelectDivision: (
-    localSelectedDivision: selectedDivisionList[]
-  ) => void;
-  clearSelections: (id: number) => void;
 }
 
 export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
   isSwitchEnabled,
   expandedSupplier,
   supplierId,
-  localSelectDivision,
   selectedDivisions,
-  selectDivisionsDrownAction,
-  handleTagClick,
-  handleDivisionClick,
-  setExpandedSupplier,
-  handleSelectAllClick,
-  setLocalSelectDivision,
-  clearSelections,
   setSelectedDivisions,
 }) => {
   const activeList = selectedDivisions[supplierId];

@@ -24,10 +24,13 @@ import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import {
+  dispatch,
   DivisionDaum,
   getActiveTourTooltipIndex,
   getIsTourActive,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useOrgsUpdateCustomersMutation,
@@ -65,7 +68,8 @@ const DivisionComponent = (props: {
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-  const [updateCustomerAPI] = useOrgsUpdateCustomersMutation();
+  const [updateCustomerAPI, updateCustomerAPIResponse] =
+    useOrgsUpdateCustomersMutation();
   const [getDivisionsResponse, setGetDivisionsResponse] = useState<
     DivisionDaum[]
   >([]);
@@ -114,6 +118,28 @@ const DivisionComponent = (props: {
       console.error('Failed to create customer:', error);
     }
   };
+
+  useEffect(() => {
+    if (updateCustomerAPIResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Customer CFAs/Division',
+          description: 'The CFAs/Division has been successfully updated',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateCustomerAPIResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Customer CFAs/Division',
+          description: 'Something went wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateCustomerAPIResponse]);
 
   useEffect(() => {
     divisionsAPI({
