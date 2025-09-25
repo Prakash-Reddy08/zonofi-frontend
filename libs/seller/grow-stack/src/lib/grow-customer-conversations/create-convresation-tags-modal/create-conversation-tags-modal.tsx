@@ -27,7 +27,9 @@ export const CreateConversationTagsModal: React.FC<
     <>
       <div className="create-conversation-tags-modal-container">
         <div className="create-conversation-tags-modal-header">
-          <span className="font-12-bold-tertiary">Create New Tag</span>
+          <span className="font-12-bold-tertiary">
+            {tagToEdit ? 'Edit' : 'Create New'} Tag
+          </span>
           <img
             src={SHARED_SVGS.CloseIconNew}
             width={16}
