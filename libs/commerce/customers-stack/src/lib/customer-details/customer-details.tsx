@@ -894,24 +894,26 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   <span className="title">Life Cycle</span>
                   <CustomerDetailsTooltip tooltipKey="LifeCyle" />
                 </div>
-                <Tooltip title="Add">
-                  <CustomSvg
-                    svg={SHARED_SVGS.AddCircleComp}
-                    colors={{
-                      fill: ![2, 3].includes(activeTourStepIndex)
-                        ? '#32A7E8'
-                        : '#BFBFBF',
-                    }}
-                    className={`head_sec_icon${
-                      isTourActive && [2, 3].includes(activeTourStepIndex)
-                        ? '-disabled'
-                        : ''
-                    }`}
-                    onClick={() => {
-                      !isTourActive && handleAddLifecycle();
-                    }}
-                  />
-                </Tooltip>
+                {customerLifeCycleGroupsList.length > 0 ? null : (
+                  <Tooltip title="Add">
+                    <CustomSvg
+                      svg={SHARED_SVGS.AddCircleComp}
+                      colors={{
+                        fill: ![2, 3].includes(activeTourStepIndex)
+                          ? '#32A7E8'
+                          : '#BFBFBF',
+                      }}
+                      className={`head_sec_icon${
+                        isTourActive && [2, 3].includes(activeTourStepIndex)
+                          ? '-disabled'
+                          : ''
+                      }`}
+                      onClick={() => {
+                        !isTourActive && handleAddLifecycle();
+                      }}
+                    />
+                  </Tooltip>
+                )}
               </div>
               <CustomerDetailsEmptySection
                 dataKey="LifeCyle"

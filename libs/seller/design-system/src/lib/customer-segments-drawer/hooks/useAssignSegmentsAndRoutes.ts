@@ -324,7 +324,7 @@ export const useAssignSegmentsAndRoutes = ({
         ? setSelectedCustomerLifecycles
         : setSelectedCustomerSegments;
     if (select) {
-      setter((prev) => [...prev, id]);
+      setter((prev) => (type === 'lifecycle' ? [id] : [...prev, id]));
     } else {
       setter((prev) => prev.filter((i) => i !== id));
     }
@@ -351,8 +351,12 @@ export const useAssignSegmentsAndRoutes = ({
         getGroupsRes?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
         [];
       const lifecycleFolders =
-        getGroupsRes?.data?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-          ?.folders ?? [];
+        getGroupsRes?.data
+          ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+          ?.folders?.map((x) => ({
+            ...x,
+            customerGroups: x?.customerGroups?.filter((y) => !y?.isAutomatic),
+          })) ?? [];
       setSegmentFolders(segmentFolders);
       setRoutesFolders(routeFolders);
       setLifecycleFolders(lifecycleFolders);
@@ -368,8 +372,12 @@ export const useAssignSegmentsAndRoutes = ({
         getGroupsRes?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
         [];
       const lifecycleFoldersList =
-        getGroupsRes?.data?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-          ?.folders ?? [];
+        getGroupsRes?.data
+          ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+          ?.folders?.map((x) => ({
+            ...x,
+            customerGroups: x?.customerGroups?.filter((y) => !y?.isAutomatic),
+          })) ?? [];
 
       if (!searchText) {
         setRoutesFolders(routeFoldersList);
