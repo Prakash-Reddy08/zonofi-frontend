@@ -57,7 +57,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       },
       routes: appliedFilter?.routes,
       customerSegment: appliedFilter?.customerSegment,
-      dynamicSegments: appliedFilter?.dynamicSegments,
+      dynamicSegment: appliedFilter?.dynamicSegment,
       customerLifeCycle: appliedFilter?.customerLifeCycle,
       customers: appliedFilter?.customer,
     }),
