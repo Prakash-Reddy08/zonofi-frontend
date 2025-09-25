@@ -35,7 +35,6 @@ const persistConfig = {
     commonDataSlice.name,
   ],
   blacklist: [Api.reducerPath],
-  // stateReconciler: autoMergeLevel2,
   timeout: 10000,
 };
 
@@ -62,11 +61,12 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
   return result;
 };
 
-// ✅ Middleware Setup
+// ✅ Middleware Setup - keep it simple
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
+// ✅ Create enhancers with Reactotron
 const createEnhancers = (getDefaultEnhancers: any) => {
-  if (__DEV__) {
+  if (__DEV__ && !isWeb()) {
     const reactotron =
       require('../../../../../../tools/reactotron-config').default;
     return getDefaultEnhancers().concat(reactotron.createEnhancer());
@@ -86,6 +86,24 @@ const reduxStore = configureStore({
   ...(!isWeb() ? { enhancers: createEnhancers } : {}),
   devTools: __DEV__,
 });
+
+// ✅ Subscribe to state changes and manually send to Reactotron
+if (__DEV__ && !isWeb()) {
+  const reactotron =
+    require('../../../../../../tools/reactotron-config').default;
+
+  // Subscribe to store changes and display state
+  reduxStore.subscribe(() => {
+    const currentState = reduxStore.getState();
+
+    // Display current state in Reactotron
+    reactotron.display({
+      name: 'Redux State',
+      value: currentState,
+      preview: Object.keys(currentState || {}).join(', '),
+    });
+  });
+}
 
 // ✅ Exports
 export const store = reduxStore;
