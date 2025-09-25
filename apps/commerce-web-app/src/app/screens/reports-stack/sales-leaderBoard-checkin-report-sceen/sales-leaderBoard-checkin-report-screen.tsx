@@ -87,7 +87,7 @@ export const SalesLeaderBoardCheckInReportScreen: React.FC<
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
-        reportType={ReportType.SALES_LEADERBOARD_REPORT}
+        reportType={ReportType.SALES_CLOCKIN_REPORT}
         reportHeadingLabel={'Sales Team Clockin Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}
@@ -226,7 +226,7 @@ export const SalesLeaderBoardCheckInReportScreen: React.FC<
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
               startRecord={pagination?.startRecord}
-              reportType={ReportType.SALES_LEADERBOARD_REPORT}
+              reportType={ReportType.SALES_CLOCKIN_REPORT}
             />
           )}
         </div>
@@ -237,7 +237,7 @@ export const SalesLeaderBoardCheckInReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportType={ReportType.SALES_CLOCKIN_REPORT}
           reportHeadingLabel={'Sales Team Clockin Report'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
@@ -248,7 +248,7 @@ export const SalesLeaderBoardCheckInReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportType={ReportType.SALES_CLOCKIN_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}

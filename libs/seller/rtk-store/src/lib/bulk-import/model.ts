@@ -299,6 +299,7 @@ export interface BulkImportDataRecord {
     quantity: number;
     unitPrice?: string;
     discount?: string;
+    discountType?: 'direct' | 'percent';
     productName?: string;
     operator?: string;
     orderInboundId: string;
@@ -909,6 +910,7 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
+  orderNotes: Record<any, string>;
 }
 
 export interface MappedFields {

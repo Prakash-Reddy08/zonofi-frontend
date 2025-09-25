@@ -15,13 +15,19 @@ import {
   useLazySearchCustomerQuery,
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export const useGrowCustomerDetailsScreen = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const customerId = params?.get('id');
+  const location = useLocation();
+  const selectedPath = location?.pathname
+    ?.split('/customer')?.[0]
+    ?.split('/')
+    .filter(Boolean)
+    .pop();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -137,7 +143,7 @@ export const useGrowCustomerDetailsScreen = () => {
   };
 
   const onBack = () => {
-    navigate(ALL_ROUTES.GROW_DASHBOARD.path);
+    navigate(ALL_ROUTES.GROW_DASHBOARD.method(selectedPath));
   };
 
   const updateCustomerDetails = (key: string, val: any, key2?: string) => {

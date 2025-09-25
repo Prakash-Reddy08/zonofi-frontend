@@ -1,7 +1,7 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import {
+  ColumnConfig,
   ListData,
   codeToMaster,
   getWorkspace,
@@ -11,10 +11,24 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
 
-export const useErpColumnMapping = () => {
+export const ERPDataSyncColumnMappingConfig: Record<any, ColumnConfig> = {
+  sNo: {
+    name: 'S.No.',
+  },
+  masterColumns: {
+    name: 'Master data columns',
+    field: 'component',
+  },
+  fileColumns: {
+    name: 'Uploaded file columns',
+    field: 'component',
+  },
+};
+
+export const useERPDataSyncPreviewColumnMapping = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const erpSyncBatchId = params?.get('erpSyncBatchId');
@@ -114,21 +128,10 @@ export const useErpColumnMapping = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
-      let count = 0;
-      if (masterColumnNames) {
-        Object.entries(masterColumnNames).forEach(([key, value]) => {
-          if (key === 'customAttributes') {
-            count += Object.entries(value).length;
-          } else {
-            count += 1;
-          }
-        });
-      }
-      return count;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
@@ -184,8 +187,10 @@ export const useErpColumnMapping = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
-        customAttributes: customAttributes,
         headerRowNumber: rowNumber,
+        ...(activeStep === 'Order'
+          ? { orderNotes: customAttributes }
+          : { customAttributes: customAttributes }),
       },
     });
   };
@@ -249,15 +254,18 @@ export const useErpColumnMapping = () => {
         fileColumnNames,
         masterColumnNames,
         mandatoryColumns,
+        orderNotes,
       } = getErpColumnMappingResponse?.data || {};
 
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
 
-      const newListData = Object.entries(masterColumnNames)
+      let newListData = [];
+
+      const baseListData = Object.entries(masterColumnNames)
         ?.filter(([i, value]) => {
-          return i !== 'customAttributes';
+          return i !== 'customAttributes' && i !== 'orderNotes';
         })
         ?.map(([columnLabel, columnDBName], index) => {
           if (columnMapping) {
@@ -288,6 +296,8 @@ export const useErpColumnMapping = () => {
           };
         });
 
+      newListData = [...baseListData];
+
       let customAttributesFields: {
         id: number;
         masterColumn: string;
@@ -317,7 +327,7 @@ export const useErpColumnMapping = () => {
             };
           }
           return {
-            id: index + newListData?.length,
+            id: index,
             masterColumn: column,
             masterColumnLabel: column,
             selectedFileColumn: {
@@ -330,7 +340,55 @@ export const useErpColumnMapping = () => {
           };
         });
       }
-      setListData([...newListData, ...customAttributesFields]);
+
+      newListData = [...newListData, ...customAttributesFields];
+
+      let orderNotesFields: {
+        id: number;
+        masterColumn: string;
+        masterColumnLabel: string;
+        selectedFileColumn: { label: any; value: any };
+        type: string;
+        required: boolean;
+        error: boolean;
+      }[] = [];
+
+      if (masterColumnNames['orderNotes']) {
+        orderNotesFields = Object?.entries?.(
+          masterColumnNames['orderNotes']
+        )?.map(([column, value], index) => {
+          if (columnMapping) {
+            return {
+              id: index + newListData?.length,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: orderNotes?.[value] || '',
+                value: orderNotes?.[value] || '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          }
+          return {
+            id: index,
+            masterColumn: column,
+            masterColumnLabel: column,
+            selectedFileColumn: {
+              label: '',
+              value: '',
+            },
+            type: 'custom',
+            required: requiredColumnsSet.has(value),
+            error: false,
+          };
+        });
+      }
+
+      newListData = [...newListData, ...orderNotesFields];
+
+      setListData([...newListData]);
     }
     if (getErpColumnMappingResponse?.isError) {
       setActiveStep('ERROR');

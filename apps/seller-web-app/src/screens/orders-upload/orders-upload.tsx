@@ -1,25 +1,25 @@
 import React from 'react';
-import { useUploadOrderFlow } from './hooks/use-upload-order-flow';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import './upload-order-flow.scss';
-import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
+import './orders-upload.scss';
+import {
+  ColumnMappingLayout,
+  ErpOrderCustomersList,
+} from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
-export const UploadOrderFlow = () => {
+import { useOrdersUpload } from './use-orders-upload';
+
+export const OrdersUpload = () => {
   const {
     activeStep,
-    setActiveStep,
-    setSteps,
     steps,
     onFileUpload,
     onClickBack,
     uploadFileResponse,
     columns,
     listData,
-    setListData,
     onSelectValue,
     isScreenLoading,
     options,
-    setOptions,
     headerColumnData,
     columnData,
     rowData,
@@ -40,7 +40,7 @@ export const UploadOrderFlow = () => {
     erpBatchDetailsAPIResponse,
     rowNumber,
     onRowNumberChange,
-  } = useUploadOrderFlow();
+  } = useOrdersUpload();
   return (
     <div className="upload-order-flow">
       <div className="upload-order-flow-navigator">
@@ -67,7 +67,7 @@ export const UploadOrderFlow = () => {
           isScreenLoading ? (
             <TableSkeleton columnCount={5} />
           ) : (
-            <ColumnMapping
+            <ColumnMappingLayout
               onSubmit={onSubmit}
               columns={columns}
               listData={listData}

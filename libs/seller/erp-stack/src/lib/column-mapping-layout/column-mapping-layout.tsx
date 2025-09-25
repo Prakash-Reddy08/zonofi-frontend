@@ -4,7 +4,7 @@ import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPGridView } from './grid-view';
 import { ListData } from '@zonofi/seller-rtk-store';
 import { LinearProgress } from '@mui/material';
-import './column-mapping.scss';
+import './column-mapping-layout.scss';
 import { ColumnMappingDropDown, TextPair } from '../helpers';
 import { ZoInputText, ZoTooltip } from '@zonofi/zo-components';
 
@@ -26,7 +26,7 @@ interface ColumnMappingProps {
   onRowNumberChange: (rowNumber: number) => void;
 }
 
-export const ColumnMapping: React.FC<ColumnMappingProps> = ({
+export const ColumnMappingLayout: React.FC<ColumnMappingProps> = ({
   onSubmit,
   listData,
   onSelectValue,
@@ -52,7 +52,11 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
         sNo: index + 1,
         masterColumns: (
           <div className="mapping-master-column">
-            <TextPair firstText={firstText} secondText={item?.type} />
+            <TextPair
+              firstText={firstText}
+              secondText={item?.type}
+              style={{ display: 'flex', flexDirection: 'column' }}
+            />
             <img src={Z_SVGS.RightArrow} />
           </div>
         ),

@@ -31,7 +31,7 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
     name: 'Discount',
   },
   mappingStatus: {
-    name: 'Status',
+    name: 'Mapping Status',
     isComponent: true,
   },
   reason: {

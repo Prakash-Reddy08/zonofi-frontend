@@ -203,6 +203,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     setTab?.(0);
   };
 
+  const handleAddLifecycle = () => {
+    setSegmentDrawerType?.('assign');
+    setIsCustomerDetailsDrawerOpen?.(false);
+    setTab?.(2);
+  };
+
   const [visibleSegments, setVisibleSegments] = useState(3);
 
   useEffect(() => {
@@ -901,9 +907,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         ? '-disabled'
                         : ''
                     }`}
-                    // onClick={() => {
-                    //   !isTourActive && handleAddRoutes();
-                    // }}
+                    onClick={() => {
+                      !isTourActive && handleAddLifecycle();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -923,6 +929,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             title={lifecycle?.name}
                             style={getRouteStyle(index)}
                           >
+                            <span style={{ fontSize: 10 }}>
+                              {lifecycle?.emojiId}
+                            </span>
                             {lifecycle?.name.length > 15
                               ? `${lifecycle?.name.slice(0, 15)}...`
                               : lifecycle?.name}

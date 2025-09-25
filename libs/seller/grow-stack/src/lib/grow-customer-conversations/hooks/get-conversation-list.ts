@@ -13,7 +13,7 @@ import {
   EpochScreenType,
   getCurrentConversation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   useCustomDateRange,
@@ -62,10 +62,13 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const { isListView, appliedFilters } = props;
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [params] = useSearchParams();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const customerId = params?.get('id');
 
+  const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
@@ -147,7 +150,9 @@ export const useGetConversationList = (props: GetConversationListProps) => {
 
   const goToDetails = (customerId: string) => {
     navigate(
-      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${customerId}`
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.method(
+        lastPath
+      )}?id=${customerId}`
     );
   };
 
@@ -290,6 +295,10 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     setConversations(conversationsResponse.data?.data ?? []);
     setClosedConversations(closedConversationsResponse.data?.data ?? []);
   }, [conversationsResponse.data, closedConversationsResponse.data]);
+
+  useEffect(() => {
+    fetchStatuses({ sellerWorkspaceId: workspaceId });
+  }, []);
 
   return {
     conversationsData,

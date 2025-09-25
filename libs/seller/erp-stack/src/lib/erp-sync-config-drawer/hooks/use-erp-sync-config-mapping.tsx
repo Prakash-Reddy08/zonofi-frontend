@@ -1,5 +1,6 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  ColumnConfig,
   ListData,
   MasterEnum,
   codeToMaster,
@@ -13,11 +14,28 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ERPDataSyncColumnMappingConfig } from './mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
 
-export const useMapping = ({
+const ERPDataSyncColumnMappingConfig: Record<any, ColumnConfig> = {
+  sNo: {
+    name: 'S.No.',
+  },
+  masterColumns: {
+    name: 'Master data columns',
+    field: 'component',
+  },
+  arrow: {
+    name: '',
+    field: 'component',
+  },
+  fileColumns: {
+    name: 'Uploaded file columns',
+    field: 'component',
+  },
+};
+
+export const useErpSyncConfigMapping = ({
   onMappingComplete,
   defaultSelectedMaster,
 }: {
@@ -64,6 +82,24 @@ export const useMapping = ({
       return tempArr;
     });
   };
+
+  const mastersDropdownOptions = useMemo(() => {
+    return [
+      { key: 'customer', label: 'Customer Master' },
+      { key: 'product', label: 'Product Master' },
+      { key: 'invoice', label: 'Invoice Master' },
+      { key: 'ledger', label: 'Ledger Master' },
+      { key: 'pricelist', label: 'Price List', value: 'PriceList' },
+      { key: 'order', label: 'Order Inbound' },
+      { key: 'cart', label: 'Cart Inbound' },
+      { key: 'cfa', label: 'Cfa Master' },
+      { key: 'division', label: 'Division Master' },
+      { key: 'customer beat plan', label: 'Customer Beat Plan' },
+      { key: 'route beat plan', label: 'Route Beat Plan' },
+      { key: 'trial balance', label: 'Trial Balance' },
+    ];
+  }, []);
+
   const filteredOptions = useMemo(() => {
     const selectedValues = listData
       .map((d) => d.selectedFileColumn?.value)
@@ -123,12 +159,10 @@ export const useMapping = ({
         setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
         isInitialRender.current = false;
       }
-      return Object.entries(
-        getErpColumnMappingResponse?.data?.masterColumnNames || {}
-      ).length;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
@@ -159,9 +193,7 @@ export const useMapping = ({
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
         columnMapping[
-          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
-            i?.masterColumn
-          ]
+          getErpColumnMappingResponse?.data?.masterColumnNames[i?.masterColumn]
         ] = i?.selectedFileColumn?.value;
       }
     });
@@ -269,6 +301,7 @@ export const useMapping = ({
         fileColumnNames,
         masterColumnNames,
         mandatoryColumns,
+        orderNotes,
       } = data || {};
 
       if (!Object.values(masterColumnNames).length) {
@@ -298,7 +331,9 @@ export const useMapping = ({
         mandatoryColumns?.mandatoryColumns || []
       );
 
-      const newListData = Object.entries(masterColumnNames)
+      let newListData = [];
+
+      const baseListData = Object.entries(masterColumnNames)
         ?.filter(([i, value]) => {
           return i !== 'customAttributes' && i !== 'orderNotes';
         })
@@ -331,6 +366,8 @@ export const useMapping = ({
           };
         });
 
+      newListData = [...baseListData];
+
       let customAttributesFields: {
         id: number;
         masterColumn: string;
@@ -347,7 +384,7 @@ export const useMapping = ({
         )?.map(([column, value], index) => {
           if (columnMapping) {
             return {
-              id: index,
+              id: index + newListData?.length,
               masterColumn: column,
               masterColumnLabel: column,
               selectedFileColumn: {
@@ -374,6 +411,8 @@ export const useMapping = ({
         });
       }
 
+      newListData = [...newListData, ...customAttributesFields];
+
       let orderNotesFields: {
         id: number;
         masterColumn: string;
@@ -390,12 +429,12 @@ export const useMapping = ({
         )?.map(([column, value], index) => {
           if (columnMapping) {
             return {
-              id: index,
+              id: index + newListData?.length,
               masterColumn: column,
               masterColumnLabel: column,
               selectedFileColumn: {
-                label: columnMapping?.['orderNotes']?.[value] || '',
-                value: columnMapping?.['orderNotes']?.[value] || '',
+                label: orderNotes?.[value] || '',
+                value: orderNotes?.[value] || '',
               },
               type: 'custom',
               required: requiredColumnsSet.has(value),
@@ -416,11 +455,10 @@ export const useMapping = ({
           };
         });
       }
-      setListData([
-        ...newListData,
-        ...customAttributesFields,
-        ...orderNotesFields,
-      ]);
+
+      newListData = [...newListData, ...orderNotesFields];
+
+      setListData([...newListData]);
     }
   }, [getErpColumnMappingResponse]);
 
@@ -429,6 +467,8 @@ export const useMapping = ({
       onMappingComplete();
     }
   }, [updateColumnMappingAPIResponse]);
+
+  console.log('listData: ', listData);
 
   return {
     selectedMaster,
@@ -446,5 +486,6 @@ export const useMapping = ({
     percentage,
     updateColumnMappingAPIResponse,
     onSubmit,
+    mastersDropdownOptions,
   };
 };

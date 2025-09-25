@@ -1497,6 +1497,9 @@ const Customers: React.FC = () => {
         }}
         type={segmentDrawerType}
         selectedCustomers={[{ id: selectedId }]}
+        selectedRoutes={[]}
+        selectedLifecycles={[]}
+        selectedSegments={[]}
       />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}

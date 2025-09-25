@@ -57,6 +57,7 @@ export interface GroupCustomerMetadata {
     [customerId: string]: FunnelGroupMemberConversationPagination & {
       isFetchingNew?: boolean;
       currentPageNo?: number;
+      hasMore?: boolean;
     };
   };
 }
@@ -223,6 +224,8 @@ export const useGrowDashboardView = ({
                   curr?.conversations?.pagination?.conversationTotalRecords,
                 currentPageNo: 1,
                 isFetchingNew: false,
+                hasMore:
+                  curr?.conversations?.data?.length === CONVERSATION_PAGE_SIZE,
               },
             },
           }),
@@ -354,6 +357,9 @@ export const useGrowDashboardView = ({
             conversationTotalRecords:
               response?.customerGroupMembers?.[0]?.conversations?.pagination
                 ?.conversationTotalRecords,
+            hasMore:
+              response?.customerGroupMembers?.[0]?.conversations?.data
+                ?.length === CONVERSATION_PAGE_SIZE,
           },
         },
       }));
@@ -759,6 +765,14 @@ export const useGrowDashboardView = ({
   }, [appliedFilters]);
   useEffect(() => {
     if (!funnelId) return;
+    isInitial.current = true;
+    setAppliedFilters({
+      status: 'all',
+      tagIds: [],
+      teamMemberIds: [],
+      searchKey: '',
+      groupById: '',
+    });
     getGroupAPI({
       sellerWorkspaceId: workspaceId,
       params: {

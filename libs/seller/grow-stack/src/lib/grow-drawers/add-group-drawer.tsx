@@ -81,6 +81,23 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
       <div className="grow-dashboard-add-group-body">
         {getGroupsAPIResponse.isFetching ? (
           <LoadingSpinner size={'large'} />
+        ) : !getGroupsAPIResponse.isFetching &&
+          !getGroupsAPIResponse.isUninitialized &&
+          (getGroupsAPIResponse.data?.data?.length || 0) === 0 ? (
+          <div className="grow-dashboard-add-group-body-empty">
+            <img src={SHARED_SVGS.EmptyState} alt="" />
+            <div className="primary-font-regular seller-font-size-medium">
+              No groups found, would you like to create a group?
+            </div>
+            <ZoButton
+              label="Create New Group"
+              onClick={onCreateGroup}
+              startIcon={<img src={SHARED_SVGS.AddCircleWhite} alt="" />}
+              style={{
+                width: 'max-content',
+              }}
+            />
+          </div>
         ) : (
           <>
             <ZoInputText
@@ -143,22 +160,25 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
           </>
         )}
       </div>
-      <div className="grow-dashboard-add-group-footer">
-        <ZoButton
-          label={'Cancel'}
-          variant="secondary"
-          onClick={() => {
-            onCloseDrawer();
-          }}
-        />
-        <ZoButton
-          label={'Add Group'}
-          isLoading={addNewGroupAPIResponse?.isLoading}
-          onClick={() => {
-            onAddGroup(selectedGroups);
-          }}
-        />
-      </div>
+      {(getGroupsAPIResponse.data?.data?.length || 0) > 0 && (
+        <div className="grow-dashboard-add-group-footer">
+          <ZoButton
+            label={'Cancel'}
+            variant="secondary"
+            onClick={() => {
+              onCloseDrawer();
+            }}
+          />
+          <ZoButton
+            label={'Add Group'}
+            isLoading={addNewGroupAPIResponse?.isLoading}
+            disabled={selectedGroups.length === 0}
+            onClick={() => {
+              onAddGroup(selectedGroups);
+            }}
+          />
+        </div>
+      )}
     </Drawer>
   );
 };

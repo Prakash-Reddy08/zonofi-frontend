@@ -10,6 +10,7 @@ import {
   useGetConversationList,
 } from '@zonofi/grow-stack';
 import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
@@ -62,7 +63,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           onBack();
         }}
       >
-        <Z_SVGS.CloseCross />
+        <img src={SHARED_SVGS.BackArrowLT} alt="" />
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
