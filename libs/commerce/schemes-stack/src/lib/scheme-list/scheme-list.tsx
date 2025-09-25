@@ -205,6 +205,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
       console.log(item?.enabled, item?.name, 'enabled Status');
 
+      const [openPopupId, setOpenPopupId] = useState<number | null>(null);
+
       return {
         id: item?.id,
         schemeName: (
@@ -306,15 +308,28 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         action: (
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Popup
+              open={openPopupId === item.id}
+              onOpen={() => setOpenPopupId(item.id)}
+              onClose={() => setOpenPopupId(null)}
               trigger={
                 <span
+                  className="dots_icon"
                   style={{
-                    color: '#9295a5',
                     fontSize: 24,
+                    fontWeight: 500,
                     cursor: 'pointer',
+                    width: '36px',
+                    height: '36px',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    textAlign: 'center',
+                    borderRadius: '4px',
+                    backgroundColor:
+                      openPopupId === item.id ? '#EBF6FD' : 'transparent',
                   }}
                 >
-                  &#8942;
+                  <img src={SHARED_SVGS.DotmenuIcon} />
                 </span>
               }
               position={['bottom right']}
@@ -340,13 +355,24 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       style={[
                         {
                           backgroundColor: hovered ? '#4481B41F' : 'white',
-                          paddingLeft: 8,
-                          paddingVertical: 6,
-                          paddingRight: 12,
+                          paddingLeft: 16,
+                          paddingVertical: 8,
+                          paddingRight: 16,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 12,
                         },
                       ]}
                       onPress={() => onClickEdit && onClickEdit(item?.id)}
                     >
+                      <SHARED_SVGS.EditIcon
+                        color="black"
+                        style={{
+                          height: 16,
+                          width: 16,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -369,9 +395,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         style={[
                           {
                             backgroundColor: hovered ? '#4481B41F' : 'white',
-                            paddingLeft: 8,
-                            paddingVertical: 6,
-                            paddingRight: 12,
+                            paddingLeft: 16,
+                            paddingVertical: 8,
+                            paddingRight: 16,
                           },
                         ]}
                         onPress={() =>
@@ -405,9 +431,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       style={[
                         {
                           backgroundColor: hovered ? '#4481B41F' : 'white',
-                          paddingLeft: 8,
-                          paddingVertical: 6,
-                          paddingRight: 12,
+                          paddingLeft: 16,
+                          paddingVertical: 8,
+                          paddingRight: 16,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 12,
                         },
                       ]}
                       onPress={() =>
@@ -419,6 +449,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         )
                       }
                     >
+                      <SHARED_SVGS.DeleteNewIcon
+                        color="black"
+                        style={{
+                          height: 20,
+                          width: 20,
+                        }}
+                      />
                       <Text
                         style={[
                           {
