@@ -204,11 +204,6 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
           ? { tag: appliedFilters.tagIds }
           : {}),
-        ...(appliedStatus === ''
-          ? ''
-          : appliedStatus === 'assigned'
-          ? { assignedToMe: true }
-          : { category: appliedStatus }),
         ...(appliedFilters &&
         !_.isEmpty(getStatus(appliedFilters?.status)) &&
         getStatus(appliedFilters?.status) !== 'closed'

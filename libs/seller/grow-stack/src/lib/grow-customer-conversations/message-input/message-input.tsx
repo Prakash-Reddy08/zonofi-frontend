@@ -106,27 +106,35 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             )}
           </span>
           {expandedDropdownOptions && (
-            <div className="message-input-input-dropdown-container">
-              {Object.entries(dropDownOptions).map(([key, value]) => (
-                <span
-                  className={`message-input-input-dropdown-container-item ${
-                    selectedOption === key ? 'selected' : ''
-                  } primary-font-regular seller-font-size-regular`}
-                  key={key}
-                  onClick={() => {
-                    selectedOption !== key &&
-                      (() => {
-                        setSelectedOption(
-                          key as ConversationSendMessageDropdown
-                        );
-                        setExpandedDropdownOptions(false);
-                      })();
-                  }}
-                >
-                  {value}
-                </span>
-              ))}
-            </div>
+            <>
+              <div className="message-input-input-dropdown-container">
+                {Object.entries(dropDownOptions).map(([key, value]) => (
+                  <span
+                    className={`message-input-input-dropdown-container-item ${
+                      selectedOption === key ? 'selected' : ''
+                    } primary-font-regular seller-font-size-regular`}
+                    key={key}
+                    onClick={() => {
+                      selectedOption !== key &&
+                        (() => {
+                          setSelectedOption(
+                            key as ConversationSendMessageDropdown
+                          );
+                          setExpandedDropdownOptions(false);
+                        })();
+                    }}
+                  >
+                    {value}
+                  </span>
+                ))}
+              </div>
+              <div
+                className="message-input-input-dropdown-backdrop"
+                onClick={() => {
+                  setExpandedDropdownOptions(false);
+                }}
+              />
+            </>
           )}
         </div>
         <textarea

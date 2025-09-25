@@ -21,6 +21,12 @@ export interface ConversationListResponse {
   pagination: ConversationPagination;
 }
 
+export interface InternalNotesApiResponse {
+  success: boolean;
+  data: ConversationMessage[];
+  message: string;
+}
+
 export interface ConversationData {
   customerPhone?: string;
   customerName?: string;
