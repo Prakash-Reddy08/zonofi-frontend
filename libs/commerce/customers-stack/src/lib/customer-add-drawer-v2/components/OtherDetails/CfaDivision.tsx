@@ -413,11 +413,22 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               supplier?.divisions
                             )
                           }
+                          disabled={
+                            expandedSupplier !== null &&
+                            expandedSupplier !== supplier?.id
+                          }
                           icon={
                             <img
                               src={SHARED_SVGS.DefaultCheckboxNew}
                               width={20}
                               alt="unchecked"
+                              style={{
+                                filter:
+                                  expandedSupplier !== null &&
+                                  expandedSupplier !== supplier?.id
+                                    ? 'blur(1px)'
+                                    : 'none',
+                              }}
                             />
                           }
                           checkedIcon={
@@ -425,6 +436,13 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               src={SHARED_SVGS.CheckedCheckboxNew}
                               width={20}
                               alt="checked"
+                              style={{
+                                filter:
+                                  expandedSupplier !== null &&
+                                  expandedSupplier !== supplier?.id
+                                    ? 'blur(1px)'
+                                    : 'none',
+                              }}
                             />
                           }
                           indeterminateIcon={

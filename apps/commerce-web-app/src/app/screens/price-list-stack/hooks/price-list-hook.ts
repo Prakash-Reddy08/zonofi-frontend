@@ -30,6 +30,8 @@ import {
   getSearchActive,
   Facet,
   ProductSegment,
+  useLazyGetPriceListCriteriaListQuery,
+  PriceConditions,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -97,6 +99,7 @@ const initialState = {
   cfaName: [],
   customerName: [],
   modifiedList: [],
+  totalCount: 0,
 };
 
 export const usePriceListHook = (priceListIdFromProps?: string) => {
@@ -178,6 +181,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [priceListDetails, priceListDetailsResponse] =
     useProductPriceListMutation();
+  const [getPriceListAllDataAPI, getPriceListAllDataAPIResponse] =
+    useLazyGetPriceListCriteriaListQuery();
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
@@ -354,6 +359,94 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
   // Create price list
   const createPriceList = () => {
+    let removedCFAIds: string[] = [];
+    let removedCustomerIds: string[] = [];
+    let removedSegmentIds: string[] = [];
+    let addedCFAIds: string[] = [];
+    let addedCustomerIds: string[] = [];
+    let addedSegmentIds: string[] = [];
+    if (
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
+      CriteriaEnum.CFA
+    ) {
+      removedCFAIds = getPriceListAllDataAPIResponse?.data?.data
+        ?.filter((data) => !priceListData?.cfaIds?.includes(data?.cfaId))
+        ?.map((data) => data?.cfaId);
+      addedCFAIds = priceListData?.cfaIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.cfaId === id
+          )
+      );
+    }
+    if (
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
+      CriteriaEnum.CUSTOMER
+    ) {
+      removedCustomerIds = getPriceListAllDataAPIResponse?.data?.data
+        ?.filter(
+          (data) => !priceListData?.customerIds?.includes(data?.inviteId)
+        )
+        .map((data) => data?.inviteId);
+      addedCustomerIds = priceListData?.customerIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.inviteId === id
+          )
+      );
+    }
+    if (
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
+      CriteriaEnum.SEGMENT
+    ) {
+      removedSegmentIds = getPriceListAllDataAPIResponse?.data?.data
+        ?.filter((id) => !priceListData?.segmentIds?.includes(id?.channelId))
+        .map((data) => data?.channelId);
+      addedSegmentIds = priceListData?.segmentIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.channelId === id
+          )
+      );
+    }
+
+    let updatedCfaData: PriceConditions[] = removedCFAIds?.map((data) => ({
+      criteria: CriteriaEnum.CFA,
+      id: data,
+      tobedeleted: true,
+    }));
+    updatedCfaData = updatedCfaData.concat(
+      addedCFAIds?.map((data) => ({
+        criteria: CriteriaEnum.CFA,
+        id: data,
+      }))
+    );
+    let updatedCustomerData: PriceConditions[] = removedCustomerIds?.map(
+      (data) => ({
+        criteria: CriteriaEnum.CUSTOMER,
+        id: data,
+        tobedeleted: true,
+      })
+    );
+    updatedCustomerData = updatedCustomerData.concat(
+      addedCustomerIds?.map((data) => ({
+        criteria: CriteriaEnum.CUSTOMER,
+        id: data,
+      }))
+    );
+    let updatedSegmentData: PriceConditions[] = removedSegmentIds?.map(
+      (data) => ({
+        criteria: CriteriaEnum.SEGMENT,
+        id: data,
+        tobedeleted: true,
+      })
+    );
+    updatedSegmentData = updatedSegmentData.concat(
+      addedSegmentIds?.map((data) => ({
+        criteria: CriteriaEnum.SEGMENT,
+        id: data,
+      }))
+    );
     createPriceListReq({
       createPriceListBody: {
         name: priceListData?.name,
@@ -376,25 +469,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           };
         }),
         priceConditions: [
-          ...(!_.isEmpty(priceListData?.cfaIds)
-            ? priceListData?.cfaIds.map((id) => ({
-                criteria: CriteriaEnum.CFA,
-                id: id,
-              }))
-            : []),
-          ...(!_.isEmpty(priceListData?.customerIds)
-            ? priceListData?.customerIds.map((id) => ({
-                criteria: CriteriaEnum.CUSTOMER,
-                id: id,
-              }))
-            : []),
-          ...(!_.isEmpty(priceListData?.segmentIds)
-            ? priceListData?.segmentIds.map((id) => ({
-                criteria: CriteriaEnum.SEGMENT,
-                id: id,
-              }))
-            : []),
+          ...(!_.isEmpty(updatedCfaData) ? updatedCfaData : []),
+          ...(!_.isEmpty(updatedCustomerData) ? updatedCustomerData : []),
+          ...(!_.isEmpty(updatedSegmentData) ? updatedSegmentData : []),
         ],
+        doMerge: priceListId ? true : false,
       },
     });
   };
@@ -583,6 +662,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         customerIds: customerValue?.map((item) => item.id),
         cfaName: cfaValue?.map((item) => item.name),
         customerName: customerValue?.map((item) => item.name),
+        totalCount: responseData?.totalCount,
       };
 
       setPriceListData(newState);
@@ -844,6 +924,26 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
     }
   }, [priceListId, updatePriceList]);
+  useEffect(() => {
+    if (priceListId && priceListDetailsResponse?.isSuccess) {
+      const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
+      getPriceListAllDataAPI({
+        params: {
+          limit: 100,
+          page: 1,
+          type:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customers'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfas'
+              : 'channels',
+          sellerWorkspaceId: selectedPrincipal,
+        },
+        priceListId,
+        workspaceId: selectedPrincipal,
+      });
+    }
+  }, [priceListId, priceListDetailsResponse]);
 
   useEffect(() => {
     if (page === 2) {

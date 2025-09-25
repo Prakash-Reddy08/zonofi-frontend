@@ -205,18 +205,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         columnApi.setColumnWidths([{ key: columnType, newWidth: width }]);
       }
     }
-    // api?.sizeColumnsToFit()
   }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
-
-  // useEffect(() => {
-  //   const resize = () => gridRef.current?.api?.sizeColumnsToFit();
-  //   window.addEventListener('resize', resize);
-  //   return () => window.removeEventListener('resize', resize);
-  // }, [autoSizeAll]);
-
-  // useEffect(() => {
-  //   autoSizeAll();
-  // }, [rowData, autoSizeAll]);
 
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
