@@ -14,16 +14,18 @@ import {
   getSelectedIds,
   updateSelectedIds,
   removeSelectedIds,
+  useRemoveProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
-import { Text, TouchableEvent } from '../../../common';
+import { ListShimmerLoader, Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { usePagination } from '../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
-import { ProductCard } from 'libs/zono-app/src/quick-links-stack';
+import { ProductCard } from '../../../quick-links-stack';
 import { useFocusEffect } from '@react-navigation/native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 
 interface CampaignProductViewProps {
   campaignId: string;
@@ -43,6 +45,8 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
   const [campaignProduct, setCampaignProduct] = useState<ProductVariants[]>([]);
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
+  const [removeProductFromCampaign, removeProductFromCampaignResponse] =
+    useRemoveProductFromCampaignMutation();
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -129,9 +133,40 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
   };
 
   const onDeletePress = useCallback(
-    (type: 'single' | 'multi', item?: ProductVariants) => {},
-    [campaignId]
+    (type: 'single' | 'multi', item?: ProductVariants) => {
+      let productIds: number[] = [];
+      if (type === 'single' && item?.productVariantId) {
+        productIds = [item.productVariantId];
+      } else if (type === 'multi') {
+        productIds = selectedProductItems;
+      }
+
+      removeProductFromCampaign({
+        campaignId,
+        sellerWorkspaceId: workspaceId,
+        productVariantIds: productIds,
+      });
+    },
+    [campaignId, selectedProductItems]
   );
+
+  useEffect(() => {
+    if (
+      removeProductFromCampaignResponse.isSuccess &&
+      removeProductFromCampaignResponse.data
+    ) {
+      dispatch(
+        showToast({
+          message: `Product(s) Removed Successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      dispatch(removeSelectedIds());
+      fetchCampaignProductApi();
+    }
+  }, [removeProductFromCampaignResponse]);
 
   return (
     <>
@@ -157,112 +192,123 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
           </TouchableEvent>
         </View>
 
-        <View
-          style={[
-            globalStyles.mH10,
-            globalStyles.borderRd12,
-            globalStyles.pL20,
-            globalStyles.pR16,
-            globalStyles.pV20,
-            globalStyles.mB8,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        >
-          <View>
-            <View style={[isSelectedAll && globalStyles.flexRowAlCenter]}>
-              <TouchableEvent
-                style={[globalStyles.flexRowAlCenter]}
-                onPress={onSelectAllPress}
-              >
-                {isSelectedAll ? (
-                  <SVGS.SelectedMinusBox />
-                ) : (
-                  <SVGS.SquareUnselected />
-                )}
-
-                {!isSelectedAll && (
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      globalStyles.mL16,
-                      { color: colors['lightTheme'].black },
-                    ]}
+        {pageNo === 1 && config.loading ? (
+          <ListShimmerLoader
+            height={ACTUAL_HEIGHT * 0.14}
+            width={ACTUAL_WIDTH * 0.95}
+          />
+        ) : (
+          <>
+            <View
+              style={[
+                globalStyles.mH10,
+                globalStyles.borderRd12,
+                globalStyles.pL20,
+                globalStyles.pR16,
+                globalStyles.pV20,
+                globalStyles.mB8,
+                { backgroundColor: colors['lightTheme'].white },
+              ]}
+            >
+              <View>
+                <View style={[isSelectedAll && globalStyles.flexRowAlCenter]}>
+                  <TouchableEvent
+                    style={[globalStyles.flexRowAlCenter]}
+                    onPress={onSelectAllPress}
                   >
-                    {Strings.SELECT_ALL}
-                  </Text>
-                )}
-              </TouchableEvent>
-              {isSelectedAll && (
-                <View
-                  style={[
-                    globalStyles.flexRowAlCenter,
-                    globalStyles.mL16,
-                    globalStyles.gap4,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].black },
-                    ]}
-                  >{`${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
-                  <TouchableEvent onPress={onClearAllPress}>
-                    <Text
+                    {isSelectedAll ? (
+                      <SVGS.SelectedMinusBox />
+                    ) : (
+                      <SVGS.SquareUnselected />
+                    )}
+
+                    {!isSelectedAll && (
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium14,
+                          globalStyles.mL16,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >
+                        {Strings.SELECT_ALL}
+                      </Text>
+                    )}
+                  </TouchableEvent>
+                  {isSelectedAll && (
+                    <View
                       style={[
-                        globalStyles.ttHovesMedium14,
-                        { color: colors['lightTheme'].red70Opacity },
+                        globalStyles.flexRowAlCenter,
+                        globalStyles.mL16,
+                        globalStyles.gap4,
                       ]}
                     >
-                      {Strings.CLEAR_ALL}
-                    </Text>
-                  </TouchableEvent>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium14,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >{`${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
+                      <TouchableEvent onPress={onClearAllPress}>
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium14,
+                            { color: colors['lightTheme'].red70Opacity },
+                          ]}
+                        >
+                          {Strings.CLEAR_ALL}
+                        </Text>
+                      </TouchableEvent>
+                    </View>
+                  )}
                 </View>
-              )}
+              </View>
             </View>
-          </View>
-        </View>
-        <FlatList
-          data={campaignProduct}
-          renderItem={({ item }) => {
-            return (
-              <ProductCard
-                key={item.productVariantId}
-                item={item}
-                isHideAddToCartOrOrder
-                showCheckBox
-                onProductCardPress={() =>
-                  dispatch(updateSelectedIds(Number(item?.productVariantId)))
-                }
-                showRemove
-                onRemovePress={() => onDeletePress('single', item)}
-                removeIconFill={
-                  isSelectedAll
-                    ? colors['lightTheme'].ashGray
-                    : colors['lightTheme'].red70Opacity
-                }
-              />
-            );
-          }}
-          keyExtractor={(item, index) =>
-            item?.productVariantId?.toString() ?? index.toString()
-          }
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.3}
-          contentContainerStyle={{
-            ...globalStyles.pH10,
-            ...globalStyles.pB100,
-          }}
-          showsVerticalScrollIndicator={false}
-          ListFooterComponent={
-            config.paginatedLoading && pageNo !== 1 ? (
-              <ActivityIndicator
-                size={'small'}
-                color={colors['lightTheme'].secondaryBlack}
-                style={[globalStyles.mV10]}
-              />
-            ) : null
-          }
-        />
+            <FlatList
+              data={campaignProduct}
+              renderItem={({ item }) => {
+                return (
+                  <ProductCard
+                    key={item.productVariantId}
+                    item={item}
+                    isHideAddToCartOrOrder
+                    showCheckBox
+                    onProductCardPress={() =>
+                      dispatch(
+                        updateSelectedIds(Number(item?.productVariantId))
+                      )
+                    }
+                    showRemove
+                    onRemovePress={() => onDeletePress('single', item)}
+                    removeIconFill={
+                      isSelectedAll
+                        ? colors['lightTheme'].ashGray
+                        : colors['lightTheme'].red70Opacity
+                    }
+                  />
+                );
+              }}
+              keyExtractor={(item, index) =>
+                item?.productVariantId?.toString() ?? index.toString()
+              }
+              onEndReached={handleEndReached}
+              onEndReachedThreshold={0.3}
+              contentContainerStyle={{
+                ...globalStyles.pH10,
+                ...globalStyles.pB100,
+              }}
+              showsVerticalScrollIndicator={false}
+              ListFooterComponent={
+                config.paginatedLoading && pageNo !== 1 ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].secondaryBlack}
+                    style={[globalStyles.mV10]}
+                  />
+                ) : null
+              }
+            />
+          </>
+        )}
 
         {selectedProductItems.length > 0 && (
           <View
@@ -280,8 +326,9 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
             <TouchableEvent
               onPress={() => onDeletePress('multi')}
               style={[
-                //   deleteLoader ? globalStyles.pV14 : globalStyles.pV10,
-                globalStyles.pV10,
+                removeProductFromCampaignResponse.isLoading
+                  ? globalStyles.pV14
+                  : globalStyles.pV10,
                 globalStyles.borderRd12,
                 globalStyles.borderWidth2,
                 globalStyles.flexRowAlCenterJcCenter,
@@ -291,35 +338,24 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
                 },
               ]}
             >
-              <>
-                <SVGS.RemoveThread />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].red70Opacity },
-                  ]}
-                >
-                  {Strings.REMOVE}
-                </Text>
-              </>
-              {/* {deleteLoader ? (
-              <ActivityIndicator
-                size={20}
-                color={colors['lightTheme'].red70Opacity}
-              />
-            ) : (
-              <>
-                <SVGS.RemoveThread />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].red70Opacity },
-                  ]}
-                >
-                  {Strings.REMOVE}
-                </Text>
-              </>
-            )} */}
+              {removeProductFromCampaignResponse.isLoading ? (
+                <ActivityIndicator
+                  size={20}
+                  color={colors['lightTheme'].red70Opacity}
+                />
+              ) : (
+                <>
+                  <SVGS.RemoveThread />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].red70Opacity },
+                    ]}
+                  >
+                    {Strings.REMOVE}
+                  </Text>
+                </>
+              )}
             </TouchableEvent>
           </View>
         )}
