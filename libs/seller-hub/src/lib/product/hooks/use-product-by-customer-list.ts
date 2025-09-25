@@ -259,7 +259,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId,
+        orderId: customerId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
