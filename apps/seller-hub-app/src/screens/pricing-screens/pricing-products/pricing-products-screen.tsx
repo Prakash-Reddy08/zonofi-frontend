@@ -51,6 +51,7 @@ export const PricingProductScreen: React.FC = () => {
     setSuccessState,
     priceLoading,
     segmentFilters,
+    setSelectedSegment,
   } = useProductByCustomerList();
 
   return (
@@ -86,6 +87,7 @@ export const PricingProductScreen: React.FC = () => {
           segments={segmentFilters}
           categories={categoryTree as CategoryTreeItem}
           updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       }
     >

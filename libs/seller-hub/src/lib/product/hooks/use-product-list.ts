@@ -364,5 +364,6 @@ export const useProductList = () => {
     sharing,
     setSharing,
     segmentFilters,
+    setSelectedSegment,
   };
 };
