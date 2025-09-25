@@ -16,10 +16,10 @@ export const salesLeaderboardClockInReportConfig: Record<
   clockOuts: {
     name: 'Clock Out',
   },
-  noOfClockIns: {
+  salesLeaderNoOfClickIn: {
     name: 'Number of Clock In',
   },
-  noOfClockOuts: {
+  salesLeaderNoOfClickOut: {
     name: 'Number of Clock Out',
   },
   customers: {

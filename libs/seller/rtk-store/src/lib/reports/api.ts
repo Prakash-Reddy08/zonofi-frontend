@@ -638,6 +638,15 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    salesLeaderClockinsReport: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/sales-order-report/clockins`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
 
     salesLeaderboardReportDownload: builder.mutation<
       any,
@@ -652,7 +661,19 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-
+    salesLeaderClockinDownload: builder.mutation<
+      any,
+      SalesLeaderboardReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/sales-order-report/clockins/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
     customerPerformanceReportDownload: builder.mutation<
       any,
       CustomerReportDownloadRequest
@@ -1465,4 +1486,6 @@ export const {
   useGetMonthlySalesReportMutation,
   useSalesManReportMutation,
   useLedgerCustomerMutation,
+  useSalesLeaderClockinsReportMutation,
+  useSalesLeaderClockinDownloadMutation,
 } = reportsApi;

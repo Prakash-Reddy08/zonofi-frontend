@@ -20,6 +20,7 @@ import {
   AttributeOptionValue,
   CompleteCustomerFormData,
   CustomerAttribute,
+  selectedDivisionList,
 } from '../../types';
 import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
@@ -146,6 +147,7 @@ interface OtherDetailsProps {
     value: string | AttributeOptionValue[]
   ) => void;
   openCustomFieldsDrawer: () => void;
+  submitForm: () => void;
 }
 
 interface DivisionOption {
@@ -188,6 +190,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   customFields,
   updateCustomFieldValue,
   openCustomFieldsDrawer,
+  submitForm,
 }) => {
   // RTK Queries
 
@@ -201,6 +204,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     }[]
   >([]);
   const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(true);
+  const [assignCfaScreenList, setAssignCfaScreenList] =
+    useState<SelectedDivisions>({});
 
   const [shippingStateOptions, setShippingStateOptions] = useState<
     {
@@ -213,10 +218,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   useEffect(() => {
     getStatesAPI();
@@ -273,15 +274,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  // Load data on component mount instead of dropdown open
   useEffect(() => {
-    // if (selectedPrincipal?.sellerId) {
-    //   listHeadDivisionAPI(selectedPrincipal.sellerId);
-    //   listDivisionAPI({
-    //     workspaceId: selectedPrincipal.sellerId,
-    //   });
-    // }
-  }, [selectedPrincipal?.sellerId]);
+    setIsSwitchEnabled(true);
+  }, [selectedTab]);
+
+  // Load data on component mount instead of dropdown open
 
   // Remove the onOpenHeadDivisionDropdown handler since we're loading data on mount
 
@@ -338,6 +335,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       workspaceId: selectedPrincipal.sellerId,
       searchKey: cfaSearchTerm,
     });
+  };
+
+  const updateLocalCfaDivisionToSelectedDivision = () => {
+    setSelectedDivisions((prev) => {
+      return {
+        ...prev,
+        ...assignCfaScreenList,
+      };
+    });
+    setAssignCfaScreenList([]);
+    setIsSwitchEnabled(!isSwitchEnabled);
   };
 
   const onSelectCfa = (selectedCfaId: string) => {
@@ -429,18 +437,47 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   return (
     <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
-      <div className="customer-form-header fixed">
+      <div
+        className="customer-form-header fixed"
+        style={{
+          paddingBottom: isSwitchEnabled ? '0px' : '16px',
+        }}
+      >
         <div className="header-left">
-          <button className="back-button" onClick={onBack}>
+          <button
+            className="back-button"
+            onClick={() => {
+              if (isSwitchEnabled) {
+                onBack();
+              } else {
+                setIsSwitchEnabled(true);
+              }
+            }}
+          >
             <ChevronLeft size={24} />
           </button>
           <div className="header-content">
-            <h2>Other details (Optional)</h2>
+            <h2>
+              {isSwitchEnabled ? 'Other details (Optional)' : 'Assign CFAs'}
+            </h2>
             <div className="breadcrumb">
-              <button className="back-button-addNewProduct" onClick={onBack}>
-                {isEdit ? 'Edit customer' : 'Add new customer'}
-              </button>{' '}
-              / Customer list
+              <button
+                className="back-button-addNewProduct"
+                onClick={() => {
+                  if (isSwitchEnabled) {
+                    onBack();
+                  } else {
+                    setIsSwitchEnabled(true);
+                  }
+                }}
+              >
+                {isSwitchEnabled
+                  ? isEdit
+                    ? 'Edit customer'
+                    : 'Add new customer'
+                  : 'Other Details'}
+              </button>
+              {!isSwitchEnabled && ' / Add new customer '}/ Customer list
             </div>
           </div>
         </div>
@@ -461,16 +498,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </button>
         </Tooltip>
       </div>
-
-      <Tabs
-        value={selectedTab}
-        onChange={handleTabChange}
-        aria-label="Form Tabs"
-      >
-        <Tab label="Details" />
-        <Tab label="CFA's/Divisions" />
-        <Tab label="Custom Fields" />
-      </Tabs>
+      {isSwitchEnabled && (
+        <Tabs
+          value={selectedTab}
+          onChange={handleTabChange}
+          aria-label="Form Tabs"
+        >
+          <Tab label="Details" />
+          <Tab label="CFA's/Divisions" />
+          <Tab label="Custom Fields" />
+        </Tabs>
+      )}
       {selectedTab === 0 && (
         <div className="form-content scrollable">
           {/* <section className="segments-routes">
@@ -1049,6 +1087,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 isSwitchEnabled={isSwitchEnabled}
                 setIsSwitchEnabled={setIsSwitchEnabled}
                 isEdit={isEdit}
+                assignCfaScreenList={assignCfaScreenList}
+                setAssignCfaScreenList={setAssignCfaScreenList}
               />
             ) : (
               <div className="cfa-division-empty-screen">
@@ -1064,7 +1104,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <span className="cfa-division-empty-screen-description primary-font-regular">
                   By adding CFA and Divison, when ever the customer place an{' '}
                   <br />
-                  order the CFA will receive ann order to fullfill
+                  order the CFA will receive an order to fullfill
                 </span>
                 <ZoButton
                   label="Assign CFAs"
@@ -1137,7 +1177,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         )}
         <ZoButton
           className="font-semiBold"
-          style={{ width: '48%' }}
+          style={{ width: !isSwitchEnabled ? '90%' : '48%' }}
           // label="Add Customer"
           label={
             !isSwitchEnabled
@@ -1156,9 +1196,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           // disabled={isLoading || isLoadingCustomer}
           onClick={() => {
             if (isSwitchEnabled) {
-              onContinue();
+              submitForm();
             } else {
-              setIsSwitchEnabled(!isSwitchEnabled);
+              updateLocalCfaDivisionToSelectedDivision();
             }
           }}
         />
