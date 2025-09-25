@@ -15,11 +15,12 @@ export interface ConversationMessageCardProps {
   timetoken: string;
   stats?: MsgStats;
   channelId?: string;
+  isInternalNote?: boolean;
 }
 
 export const ConversationMessageCard: React.FC<
   ConversationMessageCardProps
-> = ({ message, timetoken, stats, channelId }) => {
+> = ({ message, timetoken, stats, channelId, isInternalNote }) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
     useGetConversationMessageData({ message, timetoken, channelId });
 
@@ -27,6 +28,32 @@ export const ConversationMessageCard: React.FC<
     template,
     null,
     TemplateComponentsCard
+  );
+
+  const Badge = ({
+    label,
+    backgroundColor,
+  }: {
+    label: string;
+    backgroundColor: string;
+  }) => (
+    <View
+      style={[
+        globalStyles.pH4,
+        globalStyles.pV2,
+        globalStyles.borderRd4,
+        { backgroundColor },
+      ]}
+    >
+      <Text
+        style={[
+          globalStyles.ttHovesMedium12,
+          { color: colors['lightTheme'].davysGrey },
+        ]}
+      >
+        {label}
+      </Text>
+    </View>
   );
 
   return (
@@ -40,7 +67,9 @@ export const ConversationMessageCard: React.FC<
             backgroundColor:
               stats && stats?.error
                 ? colors['lightTheme'].blushPeach
-                : colors['lightTheme'].white,
+                : isInternalNote
+                  ? colors['lightTheme'].lightCream
+                  : colors['lightTheme'].white,
           },
         ]}
       >
@@ -69,22 +98,17 @@ export const ConversationMessageCard: React.FC<
                 {userName}
               </Text>
               {isWhatsapp && (
-                <View
-                  style={[
-                    globalStyles.p4,
-                    globalStyles.borderRd4,
-                    { backgroundColor: colors['lightTheme'].whisperBlue },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].davysGrey },
-                    ]}
-                  >
-                    {Strings.CUSTOMER}
-                  </Text>
-                </View>
+                <Badge
+                  label={Strings.CUSTOMER}
+                  backgroundColor={colors['lightTheme'].whisperBlue}
+                />
+              )}
+
+              {isInternalNote && (
+                <Badge
+                  label={Strings.INTERNAL_NOTE}
+                  backgroundColor={colors['lightTheme'].warmSand}
+                />
               )}
             </View>
             <Text
