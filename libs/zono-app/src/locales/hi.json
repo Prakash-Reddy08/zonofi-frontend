@@ -1201,5 +1201,8 @@
   "THREADS_AND_CONVERSATIONS": "थ्रेड्स और बातचीत",
   "UNREAD": "अपठित",
   "CLOSED": "बंद",
-  "ITEMS": "आइटम्स"
+  "ITEMS": "आइटम्स",
+  "INTERNAL_NOTE": "आंतरिक नोट",
+  "INTERNAL_NOTES": "आंतरिक नोट्स",
+  "SEND_TO_CUSTOMER": "ग्राहक को भेजें"
 }

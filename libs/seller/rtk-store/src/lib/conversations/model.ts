@@ -135,23 +135,11 @@ export interface MsgStats {
 }
 
 export interface ConversationMessage {
-  entityType: string;
   stats: MsgStats;
-  workspace_entityType_entityId: string;
-  created_at: string;
-  attemptId: string;
-  entityId: string;
   pubnubMessage: MessagePayload;
-  message: any;
-  conversationId: string;
-  workspaceId: string;
-  sid: string;
-  entityType_entityId: string;
-  update_at: string;
-  channelId: string;
   timetoken: string;
-  workspace_entityType: string;
   customerId: string;
+  isInternalNote?: boolean;
 }
 
 export interface MessageMediaRequest {
