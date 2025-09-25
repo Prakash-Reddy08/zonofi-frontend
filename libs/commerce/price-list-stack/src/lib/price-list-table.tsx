@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/system';
 import { TooltipProps } from '@mui/material';
+import { CriteriaList } from './criteria-list/criteria-list';
 export interface PriceListStackProps {
   priceListApiCall: () => void;
   configName?: string;
@@ -305,12 +306,24 @@ export function PriceListTable(props: PriceListStackProps) {
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
         options: editAction(item.isActive, item.priceListId.toString()),
-        cfa: `${item?.cfas[0]?.cfaName || '-'} ${
-          item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
-        }`,
-        customer: `${item?.customers[0]?.customerName || '-'} ${
-          item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
-        } `,
+        cfa: (
+          <CriteriaList
+            category="cfas"
+            criteriaList={item?.cfas?.map((c) => c.cfaName) || []}
+          />
+        ),
+        customer: (
+          <CriteriaList
+            category="customers"
+            criteriaList={item?.customers?.map((c) => c.customerName) || []}
+          />
+        ),
+        segment: (
+          <CriteriaList
+            category="segments"
+            criteriaList={item?.segments?.map((c) => c.channelName) || []}
+          />
+        ),
       };
     });
   };

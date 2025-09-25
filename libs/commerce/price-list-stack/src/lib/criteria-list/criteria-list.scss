@@ -1,0 +1,35 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.criteria-list {
+  &-content {
+    &-items {
+      color: #595959;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &-count {
+      color: #000000;
+      font-size: 14px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+  }
+
+  &-menu {
+    &-body {
+      @include flexGap(column, 8px);
+      overflow: hidden;
+      width: 200px;
+
+      &-content {
+        height: 450px;
+        overflow: auto;
+      }
+    }
+  }
+}
