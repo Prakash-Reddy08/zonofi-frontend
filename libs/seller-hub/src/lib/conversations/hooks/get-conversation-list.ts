@@ -98,6 +98,9 @@ export const useGetConversationList = () => {
     nextToken: conversationsResponse.data?.pagination?.nextCursor
       ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
       : 'stop',
+    startKey: conversationsResponse.data?.pagination?.nextCursor
+      ? conversationsResponse.data?.pagination?.nextCursor?.startKey
+      : undefined,
   });
 
   const updateConversations = (data: ConversationData) => {
