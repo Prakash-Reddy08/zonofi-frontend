@@ -331,7 +331,14 @@ export const GrowDashboardConversationView: React.FC<
           }}
         />
         {isLoading ? (
-          <ZoSpinner size="small" />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColAlCenterJcCenter,
+            }}
+          >
+            <ZoSpinner size="small" />
+          </div>
         ) : hasMoreData ? (
           <button
             type="button"

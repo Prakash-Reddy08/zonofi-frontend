@@ -9,6 +9,7 @@ export interface ConversationListRequest {
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
+  startKey?: string;
   customerId?: string;
   status?: string;
 }

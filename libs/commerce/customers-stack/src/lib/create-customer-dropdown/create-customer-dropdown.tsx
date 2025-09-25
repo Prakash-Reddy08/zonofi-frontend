@@ -387,7 +387,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 },
               ]}
             >
-              Assign Segments/Routes/Customer Lifecycle
+              Assign Segments/Routes
             </Text>
           </div>
           <div
@@ -430,7 +430,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 },
               ]}
             >
-              Remove Segments/Routes/Customer Lifecycle
+              Remove Segments/Routes
             </Text>
           </div>
         </div>
