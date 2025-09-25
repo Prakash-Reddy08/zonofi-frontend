@@ -22,7 +22,7 @@ import {
   FileUploadOutput,
   timeDiffIs24Hrs,
 } from '@zonofi/simulator-common';
-import { getMediaType, getPresignedUrl } from '../functions';
+import { getMediaType } from '../functions';
 import { usePublishMessage } from '../hooks';
 
 interface MessageInputCoreProps {
@@ -137,14 +137,14 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
                 type: getMediaType(file.type),
               };
 
-              const presignedUrl = await getPresignedUrl(
-                channelId,
-                message?._id,
-                fileInfo,
-                'put'
-              );
+              // const presignedUrl = await getPresignedUrl(
+              //   channelId,
+              //   message?._id,
+              //   fileInfo,
+              //   'put'
+              // );
               const uploadFile = { type: file.type, uri: f.uri as string };
-              await UploadToS3(presignedUrl, uploadFile);
+              await UploadToS3('', uploadFile);
 
               files.push(fileInfo);
               localFiles.push({ ...fileInfo, path: f.uri as string });

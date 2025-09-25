@@ -142,7 +142,7 @@ export const CustomInputTextArea = forwardRef<
 
           <Textarea
             className="tertiary-font-regular"
-            style={inputTextAreaStyle}
+            style={{ ...inputTextAreaStyle }}
             value={value || ''} // Use prop directly
             required={required}
             disabled={disabled}

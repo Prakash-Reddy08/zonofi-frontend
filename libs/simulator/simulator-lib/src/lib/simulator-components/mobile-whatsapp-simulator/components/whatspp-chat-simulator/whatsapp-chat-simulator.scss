@@ -22,13 +22,13 @@
 .bouncing-loader {
   display: flex;
   justify-content: center;
-  margin: 4px auto;
+  margin: 10px 10px;
 }
 
 .bouncing-loader > div {
-  width: 4px;
-  height: 4px;
-  margin: 3px 6px;
+  width: 6px;
+  height: 6px;
+  margin: 3px 3px;
   border-radius: 50%;
   background-color: #000000;
   opacity: 1;
