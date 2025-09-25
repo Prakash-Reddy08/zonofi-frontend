@@ -314,7 +314,12 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     initialLoadRef.current = true;
-  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+  }, [
+    debouncedSearchValue,
+    selectedCategories,
+    appliedFilters?.sortOptions,
+    selectedSegment,
+  ]);
 
   const onSearchCancel = () => {
     debouncedFunction('');
@@ -469,5 +474,6 @@ export const useProductByCustomerList = () => {
     priceLoading:
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
+    setSelectedSegment,
   };
 };

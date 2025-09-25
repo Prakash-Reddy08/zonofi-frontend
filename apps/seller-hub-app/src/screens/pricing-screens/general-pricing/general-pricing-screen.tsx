@@ -54,6 +54,7 @@ export const GeneralPricingScreen: React.FC = () => {
     filterIndex,
     setFilterIndex,
     segmentFilters,
+    setSelectedSegment,
   } = useProductList();
 
   const navigate = useNavigate();
@@ -112,6 +113,7 @@ export const GeneralPricingScreen: React.FC = () => {
             segments={segmentFilters}
             categories={categoryTree as CategoryTreeItem}
             updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
           />
         ),
       }}

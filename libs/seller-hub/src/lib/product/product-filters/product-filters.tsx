@@ -9,6 +9,7 @@ import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 interface ProductFiltersProps {
   segments: ChipFilterSection[];
   categories: CategoryTreeItem;
+  updateSelectedSegments: (val: string) => void;
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
 }
 
@@ -18,6 +19,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   segments,
   categories,
   updateSelectedCategories,
+  updateSelectedSegments,
 }) => {
   const [selectedFilterType, setSelectedFilterType] =
     useState<ProductFilterType>('');
@@ -107,6 +109,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
     return showBack ? (
       <div
         onClick={() => {
+          if (selectedFilterType === 'segments') {
+            updateSelectedSegments('');
+          } else if (selectedFilterType === 'categories') {
+            updateSelectedCategories([]);
+          }
           setSelectedFilterType('');
           setShowBack(false);
         }}

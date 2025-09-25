@@ -43,6 +43,7 @@ export const AddProductScreen: React.FC = () => {
     setShowSearch,
     showSearch,
     segmentFilters,
+    setSelectedSegment,
   } = useProductByCustomerList();
 
   return (
@@ -81,6 +82,7 @@ export const AddProductScreen: React.FC = () => {
           segments={segmentFilters}
           categories={categoryTree as CategoryTreeItem}
           updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       }
     >

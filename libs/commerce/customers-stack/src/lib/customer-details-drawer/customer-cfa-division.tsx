@@ -385,7 +385,7 @@ const DivisionComponent = (props: {
             </div>
             <div className="cfaDivison-details-button-container">
               <ZoButton
-                label={'cancel'}
+                label={'Cancel'}
                 onClick={() => {
                   setExpanded(false);
                   setExpandedIndex(null);
