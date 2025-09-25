@@ -132,9 +132,9 @@ export const useThreadsFilter = () => {
         return { ...prev, customerLifeCycle: updatedCustomerLifeCycle };
       } else if (type === 'Dynamic Segments') {
         const updateDynamicSegments = checked
-          ? [...(prev.dynamicSegments || []), id]
-          : prev.dynamicSegments?.filter((item) => item !== id);
-        return { ...prev, dynamicSegments: updateDynamicSegments };
+          ? [...(prev.dynamicSegment || []), id]
+          : prev.dynamicSegment?.filter((item) => item !== id);
+        return { ...prev, dynamicSegment: updateDynamicSegments };
       }
       return prev;
     });
@@ -808,7 +808,7 @@ export const useThreadsFilter = () => {
                         node={val}
                         nodeName={key}
                         selectedChannelIds={
-                          localAppliedFilters?.dynamicSegments || []
+                          localAppliedFilters?.dynamicSegment || []
                         }
                         toggleChecked={(id, checked) =>
                           handleToggleChecked('Dynamic Segments', id, checked)
@@ -925,7 +925,7 @@ export const useThreadsFilter = () => {
           teamMemberIds: localAppliedFilters?.teamMember,
           divisionIds: localAppliedFilters?.divisionList,
           cfaIds: localAppliedFilters?.cfaList,
-          dynamicSegments: localAppliedFilters?.dynamicSegments,
+          dynamicSegment: localAppliedFilters?.dynamicSegments,
           customerLifeCycle: localAppliedFilters?.customerLifeCycle,
           status: {
             ...localAppliedFilters?.transactionStatus,

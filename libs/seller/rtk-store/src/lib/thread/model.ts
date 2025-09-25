@@ -356,7 +356,7 @@ export interface ThreadsFilterRequest {
   customers?: string[];
   routes?: string[];
   customerSegment?: string[];
-  dynamicSegments?: string[];
+  dynamicSegment?: string[];
   customerLifeCycle?: string[];
   type?: string[];
   customerStatus?: string[];
@@ -426,7 +426,7 @@ export interface ThreadsFitlers {
   routes: string[];
   customerSegment: string[];
   customerLifeCycle?: string[];
-  dynamicSegments?: string[];
+  dynamicSegment?: string[];
   others: {
     Type: string[];
     Status: string[];
@@ -456,7 +456,7 @@ export const threadsFiltersInitialState = {
   customer: [],
   customerSegment: [],
   customerLifeCycle: [],
-  dynamicSegments: [],
+  dynamicSegment: [],
   routes: [],
   issueThreadTransaction: [],
   filteredChannels: null,
