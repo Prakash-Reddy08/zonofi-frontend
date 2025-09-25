@@ -205,6 +205,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         columnApi.setColumnWidths([{ key: columnType, newWidth: width }]);
       }
     }
+    // api?.sizeColumnsToFit()
   }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
 
   // useEffect(() => {
@@ -213,9 +214,9 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
   //   return () => window.removeEventListener('resize', resize);
   // }, [autoSizeAll]);
 
-  useEffect(() => {
-    autoSizeAll();
-  }, [rowData, autoSizeAll]);
+  // useEffect(() => {
+  //   autoSizeAll();
+  // }, [rowData, autoSizeAll]);
 
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
@@ -228,6 +229,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         groupDisplayType="custom"
         groupDefaultExpanded={0}
         onFirstDataRendered={autoSizeAll}
+        onGridSizeChanged={autoSizeAll}
         // onColumnEverythingChanged={autoSizeAll}
         // rowSelection="multiple"
         //@ts-ignore
@@ -250,6 +252,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
           resizable: true,
           // filter: true,
         }}
+        autoSizeStrategy={{ type: 'fitCellContents' }}
         suppressDragLeaveHidesColumns
         tooltipShowDelay={200}
         tooltipHideDelay={500}
