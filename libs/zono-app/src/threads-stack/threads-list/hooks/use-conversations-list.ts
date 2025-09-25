@@ -10,6 +10,7 @@ import {
   getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
+  StartKeyCursor,
   useAppSelector,
   useLazyGetConversationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +30,10 @@ export const useConversationsList = () => {
 
   const [refreshing, setRefreshing] = useState(false);
   const [nextToken, setNextToken] = useState<string | undefined>(undefined);
+  const [startKey, setStartKey] = useState<StartKeyCursor | undefined>(
+    undefined
+  );
+
   const [conversationsData, setConversationsData] = useState<
     ConversationData[]
   >([]);
@@ -45,6 +50,7 @@ export const useConversationsList = () => {
   useEffect(() => {
     resetPageNo();
     setNextToken(undefined);
+    setStartKey(undefined);
   }, [appliedFilters, refreshing]);
 
   const conversationsListApiCall = () => {
@@ -55,6 +61,7 @@ export const useConversationsList = () => {
       sellerWorkspaceId: workspaceId,
       limit: 20,
       lastMessageAt: nextToken,
+      startKey: startKey,
       startDate: moment(appliedFilters?.dateRange?.startDate, 'DD-MM-YYYY')
         .startOf('day')
         .toISOString(),
@@ -73,7 +80,7 @@ export const useConversationsList = () => {
     useCallback(() => {
       if (nextToken === 'stop') return;
       conversationsListApiCall();
-    }, [appliedFilters, nextToken])
+    }, [appliedFilters, nextToken, startKey])
   );
 
   useFocusEffect(
@@ -81,7 +88,7 @@ export const useConversationsList = () => {
       return () => {
         resetPageNo();
         setNextToken(undefined);
-
+        setStartKey(undefined);
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CONVERSATIONS,
@@ -142,11 +149,16 @@ export const useConversationsList = () => {
 
     if (!nextCursor) {
       setNextToken('stop');
+      setStartKey(undefined);
       return;
     }
 
     if (nextCursor.lastMessageAt) {
       setNextToken(nextCursor.lastMessageAt);
+    }
+
+    if (nextCursor.startKey) {
+      setStartKey(nextCursor.startKey);
     }
   };
 

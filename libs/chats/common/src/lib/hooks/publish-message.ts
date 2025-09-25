@@ -43,7 +43,8 @@ export const usePublishMessage = () => {
     channel: string,
     message: MessagePayload,
     inviteIds?: string[],
-    conversationId?: string
+    conversationId?: string,
+    isInternalNote?: boolean
   ) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
@@ -56,6 +57,7 @@ export const usePublishMessage = () => {
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
         if (conversationId) payload.conversationId = conversationId;
+        if (isInternalNote) payload.isInternalNote = isInternalNote;
         if (waConfigId) {
           payload.message.waConfigId = waConfigId;
         }
