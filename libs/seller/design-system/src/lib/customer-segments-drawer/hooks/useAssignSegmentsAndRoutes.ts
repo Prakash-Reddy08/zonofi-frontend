@@ -96,6 +96,18 @@ export const useAssignSegmentsAndRoutes = ({
     setSelectedCustomerRoutes([]);
   };
 
+  const deepFilterAutomaticGroups = (
+    folders: FolderItem[] = []
+  ): FolderItem[] => {
+    return folders.map((folder) => ({
+      ...folder,
+      customerGroups: (folder.customerGroups ?? []).filter(
+        (g) => !g.isAutomatic
+      ),
+      subFolders: deepFilterAutomaticGroups(folder.subFolders ?? []),
+    }));
+  };
+
   const searchText = selectedTab === 0 ? routesSearchText : segmentsSearchText;
   const setSearchText =
     selectedTab === 0 ? setRoutesSearchText : setSegmentsSearchText;
@@ -350,13 +362,12 @@ export const useAssignSegmentsAndRoutes = ({
       const routeFolders =
         getGroupsRes?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
         [];
-      const lifecycleFolders =
-        getGroupsRes?.data
-          ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-          ?.folders?.map((x) => ({
-            ...x,
-            customerGroups: x?.customerGroups?.filter((y) => !y?.isAutomatic),
-          })) ?? [];
+      const rawLifecycleFolders: FolderItem[] =
+        getGroupsRes?.data?.find(
+          (x: any) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
+        )?.folders ?? [];
+
+      const lifecycleFolders = deepFilterAutomaticGroups(rawLifecycleFolders);
       setSegmentFolders(segmentFolders);
       setRoutesFolders(routeFolders);
       setLifecycleFolders(lifecycleFolders);
@@ -371,13 +382,13 @@ export const useAssignSegmentsAndRoutes = ({
       const routeFoldersList =
         getGroupsRes?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
         [];
+      const rawLifecycleFolders: FolderItem[] =
+        getGroupsRes?.data?.find(
+          (x: any) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
+        )?.folders ?? [];
+
       const lifecycleFoldersList =
-        getGroupsRes?.data
-          ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-          ?.folders?.map((x) => ({
-            ...x,
-            customerGroups: x?.customerGroups?.filter((y) => !y?.isAutomatic),
-          })) ?? [];
+        deepFilterAutomaticGroups(rawLifecycleFolders);
 
       if (!searchText) {
         setRoutesFolders(routeFoldersList);
