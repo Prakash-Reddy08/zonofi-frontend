@@ -157,6 +157,7 @@ export const AssignSegmentsAndRoutes: React.FC<
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('lifecycle', id, select)
               }
+              isSingleSelection={true}
             />
           );
         } else {
