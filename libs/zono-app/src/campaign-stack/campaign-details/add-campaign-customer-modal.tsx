@@ -24,6 +24,7 @@ interface AddCampaignCustomerModalProps {
   onCustomerPress: (item: AllContactsData) => void;
   onClearAllPress: () => void;
 }
+
 export const AddCampaignCustomerModal = forwardRef(
   (props: AddCampaignCustomerModalProps, ref: Ref<BottomSheetModal>) => {
     const {
