@@ -34,7 +34,7 @@ interface tableListType {
   productTitle: string;
   productPts: string;
   productPtr: string;
-  priceListItems: string;
+  priceListItems: any[];
   toBeProcessed: boolean;
   sNo: string;
   customers: {
@@ -175,58 +175,69 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   const getColumnData = () => {
     let tableList: tableListType[] = [];
 
-    getPriceListsPreviewAPIResponse?.data?.records?.forEach((item, index) => {
-      let isEdited = editedRecords?.[item?.id];
+    // Group by price list code
+    const grouped = getPriceListsPreviewAPIResponse?.data?.records?.reduce(
+      (acc, item) => {
+        const key = `${item.code}-${item.name}`;
+        if (!acc[key]) {
+          acc[key] = { parent: item, children: [] };
+        }
+        acc[key].children.push(item);
+        return acc;
+      },
+      {} as Record<string, { parent: any; children: any[] }>
+    );
 
-      if (isEdited) {
-        item = editedRecords[item?.id];
-      }
+    // Flatten into parent + child rows
+    Object.values(grouped).forEach(({ parent, children }, index) => {
+      const isEdited = editedRecords?.[parent?.id];
+      const parentData = isEdited ? editedRecords[parent?.id] : parent;
 
-      tableList?.push({
-        id: item?.id,
+      // Parent row
+      tableList.push({
+        id: parentData?.id,
         rowType: 'parent',
-        code: item?.code,
-        name: item?.name,
+        code: parentData?.code,
+        name: parentData?.name,
         productSku: '-',
         productTitle: '-',
         productPts: '-',
         productPtr: '-',
-        priceListItems: item?.priceListItems,
-        toBeProcessed: item?.toBeProcessed,
-        sNo: (index + 1)?.toString(),
-        customers: item?.customers,
-        mapping_status: item?.mapping_status,
-        upload_status: item?.upload_status,
-        mdmerror: item?.mdmerror,
+        priceListItems: children, // keep raw children if needed
+        toBeProcessed: parentData?.toBeProcessed,
+        sNo: (index + 1).toString(),
+        customers: parentData?.customers,
+        mapping_status: parentData?.mapping_status,
+        upload_status: parentData?.upload_status,
+        mdmerror: parentData?.mdmerror,
       });
-      try {
-        JSON.parse(item?.priceListItems || '[]')?.forEach((product) => {
-          tableList?.push({
-            id: '',
-            rowType: 'child',
-            code: '',
-            name: '',
-            productSku: product?.skuCode || '-',
-            productTitle: product?.productName || '-',
-            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
-            priceListItems: '',
-            toBeProcessed: false,
-            sNo: '',
-            customers: item?.customers,
-            mapping_status: null,
-            upload_status: item?.upload_status,
-            mdmerror: item?.mdmerror,
-          });
+
+      // Child rows (products)
+      children.forEach((product) => {
+        tableList.push({
+          id: product?.id,
+          rowType: 'child',
+          code: '',
+          name: '',
+          productSku: product?.skuCode || '-',
+          productTitle: product?.productName || '-',
+          productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
+          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+          priceListItems: [],
+          toBeProcessed: false,
+          sNo: '',
+          customers: product?.customers,
+          mapping_status: null,
+          upload_status: product?.upload_status,
+          mdmerror: product?.mdmerror,
         });
-      } catch (error) {
-        console.log(error);
-      }
+      });
     });
 
     console.log('tableList: ', tableList);
 
-    return tableList?.map((item, index) => {
+    // Format for table UI
+    return tableList.map((item) => {
       return {
         sNo: item?.rowType === 'parent' ? item?.sNo : '',
         updateData: item?.rowType === 'parent' ? renderCheckbox(item) : '',
@@ -262,14 +273,19 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
                   : item?.mapping_status
               }
               entity="PRICE LIST"
-              subText={''} // getMappingBasedOnText(item?.mapping_criteria?.criteria)
+              subText={''}
             />
           ) : (
             <></>
           ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>

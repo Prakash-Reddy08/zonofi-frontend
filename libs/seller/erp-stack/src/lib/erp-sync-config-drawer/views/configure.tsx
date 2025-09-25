@@ -3,13 +3,7 @@ import React from 'react';
 import { useConfigure } from '../hooks/use-configure';
 import '../erp-sync-config-drawer.scss';
 import { Toast } from '@zonofi/seller-design-system';
-import {
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  Radio,
-  RadioGroup,
-} from '@mui/material';
+import { FormControlLabel, Radio, RadioGroup } from '@mui/material';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 export const Configure: React.FC = () => {

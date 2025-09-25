@@ -38,6 +38,20 @@ export const handleProductListFilters = (
       'cfaId',
       'supplierName'
     );
+
+    const segmentInputItems = mapDataToInputItems(
+      data?.segmentsSummary,
+      'segmentId',
+      'segmentName'
+    );
+
+    dispatch(
+      addListInputItems({
+        inputItems: segmentInputItems,
+        key: ListInputItemOptions.ProductSegments,
+      })
+    );
+
     dispatch(
       addListInputItems({
         inputItems: cfaInputItems,

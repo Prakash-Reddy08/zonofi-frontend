@@ -12,7 +12,7 @@ import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 // import { Tooltip } from '@zonofi/shared/tooltip/tooltip';
 // import { CustomSvg, Tooltip } from '@zonofi/shared';
 import _, { isEmpty } from 'lodash';

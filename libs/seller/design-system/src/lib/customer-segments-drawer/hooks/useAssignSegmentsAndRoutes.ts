@@ -31,10 +31,16 @@ interface UseAssignSegmentsAndRoutes {
   onSave?: ({
     selectedRoutes,
     selectedSegments,
-  }: {
+    selectedLifecycles,
+  }?: {
     selectedSegments: CustomerGroupListItem[];
     selectedRoutes: CustomerGroupListItem[];
+    selectedLifecycles: CustomerGroupListItem[];
   }) => void;
+  inviteIdExt?: string;
+  selectedRoutes?: string[];
+  selectedSegments?: string[];
+  selectedLifecycles?: string[];
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
@@ -42,40 +48,52 @@ export const useAssignSegmentsAndRoutes = ({
   tab,
   onClose,
   onSave,
+  inviteIdExt,
+  selectedRoutes = [],
+  selectedSegments = [],
+  selectedLifecycles = [],
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
-  const userId = user?.id;
-  const inviteId = user?.inviteId;
+  const inviteId = inviteIdExt ? inviteIdExt : user?.inviteId;
   const [selectedTab, setSelectedTab] = useState<number>(tab ?? 0);
   const [routes, setRoutes] = useState<Folder>();
-  const [routeFolders, setRoutesFolders] = useState<FolderItem[]>([]);
   const [routeGroups, setRouteGroups] = useState<CustomerGroupListItem[]>([]);
-  const [segmentFolders, setSegmentFolders] = useState<FolderItem[]>([]);
   const [segmentGroups, setSegmentGroups] = useState<CustomerGroupListItem[]>(
     []
   );
+  const [routeFolders, setRoutesFolders] = useState<FolderItem[]>([]);
+  const [segmentFolders, setSegmentFolders] = useState<FolderItem[]>([]);
+  const [lifecycleFolders, setLifecycleFolders] = useState<FolderItem[]>([]);
+
   const [customerSegments, setCustomerSegments] = useState<Folder>();
   const [routesSearchText, setRoutesSearchText] = useState('');
   const [segmentsSearchText, setSegmentsSearchText] = useState('');
   const [routesAddText, setRoutesAddText] = useState('');
   const [segmentsAddText, setSegmentsAddText] = useState('');
-  const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
-    []
-  );
-  const [creatingNewChannel, setCreatingNewChannel] = useState(false);
-  const [createChannel, createChannelResponse] = useCreateChannelMutation();
+  const [selectedCustomerRoutes, setSelectedCustomerRoutes] = useState<
+    string[]
+  >([...selectedRoutes]);
+
   const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
     string[]
-  >([]);
+  >([...selectedSegments]);
+
+  const [selectedCustomerLifecycles, setSelectedCustomerLifecycles] = useState<
+    string[]
+  >([...selectedLifecycles]);
+
+  const [creatingNewChannel, setCreatingNewChannel] = useState(false);
+  const [createChannel, createChannelResponse] = useCreateChannelMutation();
+
   const [isAssigningCustomers, setIsAssigningCustomers] = useState(false);
   const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
-  const [getRoutesReq, getRoutesRes] = useLazyGetAllGroupsQuery();
-  const [getSegmentsReq, getSegmentsRes] = useLazyGetAllGroupsQuery();
+  const [getGroupsReq, getGroupsRes] = useLazyGetAllGroupsQuery();
   const [addGroupMemberReq, addGroupMemberRes] = useAddGroupMemberMutation();
   const clearAllSelected = () => {
     setSelectedCustomerSegments([]);
-    setSelectedRouteSegments([]);
+    setSelectedCustomerLifecycles([]);
+    setSelectedCustomerRoutes([]);
   };
 
   const searchText = selectedTab === 0 ? routesSearchText : segmentsSearchText;
@@ -87,8 +105,8 @@ export const useAssignSegmentsAndRoutes = ({
     () => [
       {
         tabName: `Routes${
-          selectedRouteSegments.length > 0
-            ? ' (' + selectedRouteSegments.length + ')'
+          selectedCustomerRoutes.length > 0
+            ? ' (' + selectedCustomerRoutes.length + ')'
             : ''
         }`,
       },
@@ -99,8 +117,19 @@ export const useAssignSegmentsAndRoutes = ({
             : ''
         }`,
       },
+      {
+        tabName: `Customer lifeCycle${
+          selectedCustomerLifecycles.length > 0
+            ? ' (' + selectedCustomerLifecycles.length + ')'
+            : ''
+        }`,
+      },
     ],
-    [selectedCustomerSegments, selectedRouteSegments]
+    [
+      selectedCustomerSegments,
+      selectedCustomerRoutes,
+      selectedCustomerLifecycles,
+    ]
   );
 
   const createNewChannel = async (value: string) => {
@@ -136,9 +165,11 @@ export const useAssignSegmentsAndRoutes = ({
         })
       );
       if (selectedTab === 0) {
-        setSelectedRouteSegments([...selectedRouteSegments, id]);
-      } else {
+        setSelectedCustomerRoutes([...selectedCustomerRoutes, id]);
+      } else if (selectedTab === 1) {
         setSelectedCustomerSegments([...selectedCustomerSegments, id]);
+      } else {
+        setSelectedCustomerLifecycles([...selectedCustomerLifecycles, id]);
       }
       setAddText('');
       setCreatingNewChannel(false);
@@ -229,23 +260,32 @@ export const useAssignSegmentsAndRoutes = ({
         return value !== null;
       }
 
-      const customerSegmentRoutes = selectedCustomerSegments
+      const customerSegments = selectedCustomerSegments
         .map((id) => findChannelById(segmentFolders[0], id))
         .filter(isNotNull);
 
-      const routeSegments = selectedRouteSegments
+      const customerRoutes = selectedCustomerRoutes
         .map((id) => findChannelById(routeFolders[0], id))
         .filter(isNotNull);
 
+      const customerLifecycles = selectedCustomerLifecycles
+        .map((id) => findChannelById(lifecycleFolders[0], id))
+        .filter(isNotNull);
+
       onSave?.({
-        selectedRoutes: routeSegments,
-        selectedSegments: customerSegmentRoutes,
+        selectedRoutes: customerRoutes,
+        selectedSegments: customerSegments,
+        selectedLifecycles: customerLifecycles,
       });
     }
   };
   const addCustomersToChannels = async () => {
     triggerOnSave();
-    const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
+    const channelIds = [
+      ...selectedCustomerSegments,
+      ...selectedCustomerRoutes,
+      ...selectedCustomerLifecycles,
+    ];
     try {
       setIsAssigningCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
@@ -253,17 +293,18 @@ export const useAssignSegmentsAndRoutes = ({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
       });
-      addMembersAndCustomers(channelIds, selectedCustomerIds);
-
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: `Successfully assigned ${selectedRouteSegments.length} routes and ${selectedCustomerSegments.length} segments to ${selectedCustomerIds.length} customers.`,
-          type: MultiToastType.SUCCESS,
-        })
-      );
-      refreshCustomerScreen?.();
+      addMembersAndCustomers(channelIds, selectedCustomerIds)?.then((res) => {
+        console.log('all customers added to channels successfully !!');
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: `Successfully assigned ${selectedCustomerRoutes.length} routes, ${selectedCustomerSegments.length} segments & ${selectedCustomerLifecycles?.length} groups to ${selectedCustomerIds.length} customers.`,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+        refreshCustomerScreen?.();
+      });
     } catch (error) {
       console.log(error);
     } finally {
@@ -272,80 +313,105 @@ export const useAssignSegmentsAndRoutes = ({
     onClose();
   };
   const toggleSelectedSegments = (
-    type: 'routes' | 'segments',
+    type: 'routes' | 'segments' | 'lifecycle',
     id: string,
     select: boolean
   ) => {
     const setter =
       type === 'routes'
-        ? setSelectedRouteSegments
+        ? setSelectedCustomerRoutes
+        : type === 'lifecycle'
+        ? setSelectedCustomerLifecycles
         : setSelectedCustomerSegments;
     if (select) {
-      setter((prev) => [...prev, id]);
+      setter((prev) => (type === 'lifecycle' ? [id] : [...prev, id]));
     } else {
       setter((prev) => prev.filter((i) => i !== id));
     }
   };
   useEffect(() => {
     getChannelsAPI({
-      inviteId,
+      inviteId: inviteIdExt ? inviteIdExt : inviteId,
       workspaceId,
       sellerWorkspaceId: workspaceId,
     });
 
-    getRoutesReq({
+    getGroupsReq({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: ['ROUTE'],
-    });
-    getSegmentsReq({
-      sellerWorkspaceId: workspaceId,
-      customerGroupTypes: ['SEGMENT'],
+      customerGroupTypes: ['ROUTE', 'SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
     });
   }, []);
 
   useEffect(() => {
-    if (getRoutesRes?.isSuccess && getRoutesRes?.data) {
-      setRoutesFolders(getRoutesRes?.data?.[0]?.folders ?? []);
-      setRouteGroups([]);
+    if (getGroupsRes?.isSuccess && getGroupsRes?.data) {
+      const segmentFolders =
+        getGroupsRes?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
+        [];
+      const routeFolders =
+        getGroupsRes?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
+        [];
+      const lifecycleFolders =
+        getGroupsRes?.data
+          ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+          ?.folders?.map((x) => ({
+            ...x,
+            customerGroups: x?.customerGroups?.filter((y) => !y?.isAutomatic),
+          })) ?? [];
+      setSegmentFolders(segmentFolders);
+      setRoutesFolders(routeFolders);
+      setLifecycleFolders(lifecycleFolders);
     }
-  }, [getRoutesRes]);
-
-  useEffect(() => {
-    if (getSegmentsRes?.isSuccess && getSegmentsRes?.data) {
-      setSegmentFolders(getSegmentsRes?.data?.[0]?.folders ?? []);
-      setSegmentGroups([]);
-    }
-  }, [getSegmentsRes]);
+  }, [getGroupsRes]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      const routeFolderList = getRoutesRes?.data?.[0]?.folders ?? [];
-      const segmentFolderList = getSegmentsRes?.data?.[0]?.folders ?? [];
+      const segmentFoldersList =
+        getGroupsRes?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
+        [];
+      const routeFoldersList =
+        getGroupsRes?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
+        [];
+      const lifecycleFoldersList =
+        getGroupsRes?.data
+          ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+          ?.folders?.map((x) => ({
+            ...x,
+            customerGroups: x?.customerGroups?.filter((y) => !y?.isAutomatic),
+          })) ?? [];
 
       if (!searchText) {
-        setRoutesFolders(routeFolderList);
-        setSegmentFolders(segmentFolderList);
+        setRoutesFolders(routeFoldersList);
+        setSegmentFolders(segmentFoldersList);
+        setLifecycleFolders(lifecycleFoldersList);
       }
 
       if (searchText) {
         if (routeFolders) {
           const filteredRoutes = filterFolderByName(
-            routeFolderList,
+            routeFoldersList,
             searchText
           );
           setRoutesFolders(filteredRoutes || []);
         }
         if (segmentFolders) {
           const filteredSegments = filterFolderByName(
-            segmentFolderList,
+            segmentFoldersList,
             searchText
           );
           setSegmentFolders(filteredSegments || []);
         }
+
+        if (lifecycleFolders) {
+          const filteredLifeCycle = filterFolderByName(
+            lifecycleFoldersList,
+            searchText
+          );
+          setSegmentFolders(filteredLifeCycle || []);
+        }
       }
     }, 300);
     return () => clearTimeout(timeout);
-  }, [searchText, getSegmentsRes, getRoutesRes]);
+  }, [searchText, getGroupsRes]);
 
   return {
     clearAllSelected,
@@ -355,9 +421,11 @@ export const useAssignSegmentsAndRoutes = ({
     setSelectedTab,
     tabs,
     searchText,
-    selectedRouteSegments,
-    setSelectedRouteSegments,
+    selectedCustomerRoutes,
+    setSelectedCustomerRoutes,
     selectedCustomerSegments,
+    selectedCustomerLifecycles,
+    setSelectedCustomerLifecycles,
     setSelectedCustomerSegments,
     toggleSelectedSegments,
     addCustomersToChannels,
@@ -372,5 +440,6 @@ export const useAssignSegmentsAndRoutes = ({
     routeGroups,
     segmentFolders,
     segmentGroups,
+    lifecycleFolders,
   };
 };

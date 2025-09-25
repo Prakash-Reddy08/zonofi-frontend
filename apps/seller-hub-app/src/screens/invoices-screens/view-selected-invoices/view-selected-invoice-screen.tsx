@@ -10,8 +10,9 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
 
   const getTitle = () => {
     if (sendInvoicesType === 'paymentRequest') return 'Send Payment Request';
-    else if (sendInvoicesType === 'sendInvoices') return 'Send Invoices';
-    else return 'Send Invoices';
+    else if (sendInvoicesType === 'sendInvoices')
+      return 'Send Selected Invoices';
+    else return 'Send Selected Invoices';
   };
 
   const onContinuePress = () => {
@@ -22,20 +23,15 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
   };
 
   return (
-    <>
-      <ScreenWrapper
-        headerProps={{
-          title: getTitle(),
-          onLeftPress: () => {
-            navigate(-1);
-          },
-        }}
-      >
-        <ViewSelectedInvoices
-          onButtonPress={onContinuePress}
-          bottonText={'Continue'}
-        />
-      </ScreenWrapper>
-    </>
+    <ScreenWrapper
+      headerProps={{
+        title: getTitle(),
+      }}
+    >
+      <ViewSelectedInvoices
+        onButtonPress={onContinuePress}
+        bottonText={'Send'}
+      />
+    </ScreenWrapper>
   );
 };

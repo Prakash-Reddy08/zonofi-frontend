@@ -359,6 +359,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </div>
           </div>
         </div>
+        {/* <div className="content-divider-horizontal" /> */}
         <div className="primary-font-regular top-up-modal-content-main-policyPage">
           <a target="_blank" href="//www.zotok.ai/privacypolicy">
             Privacy Policy

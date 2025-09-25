@@ -1,7 +1,16 @@
 import React from 'react';
-import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  ProductFilters,
+  ProductList,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
-import { ProductCardVariant, FilterRoute } from '@zonofi/zono-money-store';
+import {
+  ProductCardVariant,
+  FilterRoute,
+  CategoryTreeItem,
+} from '@zonofi/zono-money-store';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const ProductShareScreen: React.FC = () => {
@@ -26,6 +35,8 @@ export const ProductShareScreen: React.FC = () => {
     onSelectProduct,
     filterIndex,
     setFilterIndex,
+    segmentFilters,
+    setSelectedSegment,
   } = useProductList();
 
   return (
@@ -45,14 +56,26 @@ export const ProductShareScreen: React.FC = () => {
             },
           },
         ],
-        showSearch,
-        placeholderText: 'Search for Product',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Product',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: (
+          <ProductFilters
+            segments={segmentFilters}
+            categories={categoryTree as CategoryTreeItem}
+            updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
+          />
+        ),
+      }}
     >
       <ProductList
         data={productsData}
@@ -63,8 +86,6 @@ export const ProductShareScreen: React.FC = () => {
         variant={ProductCardVariant.SHARE_PRODUCT}
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
         isLoading={isLoading}
         filterIndex={filterIndex}

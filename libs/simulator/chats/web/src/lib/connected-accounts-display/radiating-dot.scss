@@ -1,0 +1,81 @@
+.radiating-dot {
+  position: relative;
+  display: flex;
+
+  &.small {
+    width: 8px;
+    height: 8px;
+    .dot {
+      width: 8px;
+      height: 8px;
+    }
+  }
+
+  &.medium {
+    width: 12px;
+    height: 12px;
+    .dot {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  &.large {
+    width: 16px;
+    height: 16px;
+    .dot {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &.active {
+    .dot {
+      background-color: #22c55e;
+      &:before,
+      &:after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        background-color: #22c55e;
+        animation: radiating 1.5s infinite;
+      }
+
+      &:before {
+        top: -4px;
+        left: -4px;
+        right: -4px;
+        bottom: -4px;
+        opacity: 0.5;
+      }
+
+      &:after {
+        top: -8px;
+        left: -8px;
+        right: -8px;
+        bottom: -8px;
+        opacity: 0.25;
+      }
+    }
+  }
+
+  .dot {
+    position: relative;
+    border-radius: 50%;
+    background-color: #9ca3af;
+  }
+}
+
+@keyframes radiating {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}

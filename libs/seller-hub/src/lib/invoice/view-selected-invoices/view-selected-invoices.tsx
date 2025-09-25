@@ -10,9 +10,6 @@ import {
 } from '@zonofi/zono-money-store';
 import { InvoiceCard } from '../invoice-card';
 import { CommonButton } from '../../components';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
-import { useNavigate } from 'react-router-dom';
-import { useInvoiceList } from '../hooks';
 
 interface ViewSelectedInvoicesProps {
   bottonText: string;

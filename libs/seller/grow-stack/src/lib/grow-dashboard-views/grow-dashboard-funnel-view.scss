@@ -1,0 +1,28 @@
+.grow-dashboard-load-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid #32a7e8;
+  color: #32a7e8;
+  font-size: 12px;
+  background-color: #fff;
+  border-radius: 6px;
+  padding: 10px 12px;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+}
+.grow-dashboard-category-faded-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  opacity: 0.5;
+  background-color: #a1b8cb;
+  border-radius: 8px;
+  cursor: not-allowed;
+}

@@ -8,7 +8,9 @@ interface SegmentGroupProps {
   folders?: SubFolders[];
   channels?: RootCustomerGroups[];
   selectedChannelIds: string[];
+  preSelectedChIds?: string[];
   toggleChecked: (id: string, value: boolean) => void;
+  isSingleSelection?: boolean;
 }
 
 const getSelectedChannelsCount = (
@@ -35,7 +37,9 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   folders,
   channels,
   selectedChannelIds,
+  preSelectedChIds = [],
   toggleChecked,
+  isSingleSelection,
 }) => {
   const [expandedFolderId, setExpandedFolderIds] = useState<string[]>([]);
 
@@ -76,7 +80,9 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
                   folders={item.subFolders}
                   channels={item.customerGroups}
                   selectedChannelIds={selectedChannelIds}
+                  preSelectedChIds={preSelectedChIds}
                   toggleChecked={toggleChecked}
+                  isSingleSelection={isSingleSelection}
                 />
               </div>
             )}
@@ -85,13 +91,23 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
       })}
       {channels?.map((c, id) => {
         const checked = selectedChannelIds.includes(c.id);
+        const disabled = preSelectedChIds.includes(c.id);
+        console.log('disabled, checked : ', {
+          disabled,
+          checked,
+          preSelectedChIds,
+        });
         return (
           <Channel
             id={c.id}
             name={c.name}
             isSelected={checked}
-            onClick={() => toggleChecked(c.id, !checked)}
+            onClick={() =>
+              toggleChecked(c.id, isSingleSelection ? true : !checked)
+            }
             key={c.id + id}
+            isSingleSelection={isSingleSelection}
+            disabled={disabled}
           />
         );
       })}

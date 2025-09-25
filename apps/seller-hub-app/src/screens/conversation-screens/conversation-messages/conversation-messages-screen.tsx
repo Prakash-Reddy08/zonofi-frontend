@@ -1,6 +1,6 @@
 import { ScreenWrapper } from '../../../layout';
 import React, { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import {
   ConversationsModalGroup,
@@ -16,28 +16,45 @@ import {
   dispatch,
   getChannel,
   getCurrentConversation,
+  getSellerWorkspaceId,
   updateCurrentConversation,
   useAppSelector,
+  useLazyGetConversationsQuery,
 } from '@zonofi/zono-money-store';
 
 export const ConversationMessagesScreen: React.FC = () => {
-  const navigate = useNavigate();
   const params = useParams();
   const conversationId = params['conversationId'] ?? '';
   const currentConversation = useAppSelector(getCurrentConversation);
   const channel = useAppSelector(getChannel);
+  const [fetchConversations, conversationsResponse] =
+    useLazyGetConversationsQuery();
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   useEffect(() => {
     console.log('currentConversation', currentConversation);
     if (conversationId !== currentConversation?.conversationId) {
-      dispatch(updateCurrentConversation(null));
-      navigate(-1);
+      fetchConversations({
+        sellerWorkspaceId: workspaceId,
+        conversationId,
+        limit: 1,
+      });
     }
   }, [conversationId, currentConversation]);
 
-  const { messages, isLoading, handleSendMsg } = useGetConversationMessageList({
-    conversationId,
-  });
+  useEffect(() => {
+    if (conversationsResponse.isSuccess && conversationsResponse.data?.data) {
+      const conversation = Array.isArray(conversationsResponse.data.data[0])
+        ? conversationsResponse.data.data[0][0]
+        : conversationsResponse.data.data[0];
+      dispatch(updateCurrentConversation(conversation));
+    }
+  }, [conversationsResponse]);
+
+  const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
+    useGetConversationMessageList({
+      conversationId,
+    });
   const phoneNumber = currentConversation?.customerPhone?.slice(1);
   const {
     findStatusCategory,
@@ -45,13 +62,13 @@ export const ConversationMessagesScreen: React.FC = () => {
     updateSelectedConversation,
     modalState,
     onCloseModal,
+    findTagType,
   } = useGetCommonConverationFunctions();
 
   return (
     <ScreenWrapper
       headerProps={{
         title: currentConversation?.customerName ?? '-',
-        onLeftPress: () => navigate(-1),
         rightIcons: phoneNumber
           ? [
               {
@@ -70,16 +87,28 @@ export const ConversationMessagesScreen: React.FC = () => {
       {currentConversation && (
         <ConversationSummary
           findStatusCategory={findStatusCategory}
+          findTagType={findTagType}
           onAssignTeamMember={() =>
             onActionPress({
               action: 'assign',
               conversation: currentConversation,
             })
           }
+          onAddTag={() =>
+            onActionPress({
+              action: 'tags',
+              conversation: currentConversation,
+            })
+          }
           {...currentConversation}
         />
       )}
-      <MessageList data={messages} isLoading={isLoading} />
+      <MessageList
+        data={messages}
+        isLoading={isLoading}
+        oldestFirst={oldestFirst}
+        setOldestFirst={setOldestFirst}
+      />
       <MessageInput
         channelId={channel?.id}
         conversationId={conversationId}
@@ -90,6 +119,7 @@ export const ConversationMessagesScreen: React.FC = () => {
         onCloseModal={onCloseModal}
         updateConversations={updateSelectedConversation}
         onActionPress={onActionPress}
+        findTagType={findTagType}
       />
     </ScreenWrapper>
   );

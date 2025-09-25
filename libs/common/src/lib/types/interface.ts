@@ -28,6 +28,15 @@ export interface BannerProps {
   color: string;
 }
 
+export interface PresignedUrlPayload {
+  cntType: string;
+  name: string;
+  messageId: string;
+  method: 'get' | 'put';
+  channelId?: string;
+  type?: string;
+}
+
 export type GenerateLinkParams =
   | {
       documentType: string;
@@ -36,7 +45,11 @@ export type GenerateLinkParams =
       subType?: string;
     }
   | { id: string; waConfigId: string }
-  | undefined;
+  | {
+      cntType: string;
+      name: string;
+      messageId: string;
+    };
 
 export interface FileParams {
   link?: string;

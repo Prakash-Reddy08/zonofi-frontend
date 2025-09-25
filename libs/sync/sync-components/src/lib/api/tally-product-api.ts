@@ -6,6 +6,8 @@ import {
 import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
+  sanitizeCompanyName,
+  replaceSpecialCharacters,
 } from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
@@ -25,10 +27,19 @@ export const TallyProductAPI = async ({
   toDate,
   companyName,
 }: TallyProductAPIProps) => {
-  // toast.info('Initiated fetching Products from Tally');
+  const SPECIAL_PREFIX = '&#4;';
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
-
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+  const excludedStockGroups = Array.isArray(pref?.settings?.excludeStockGroup)
+    ? replaceSpecialCharacters(pref?.settings?.excludeStockGroup).map(
+        (item) => {
+          const isPrimary = item?.toLowerCase().includes('primary');
+          return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
+        }
+      )
+    : [];
   let productsResponse = null;
   if (
     PRODUCT_ALTERID &&
@@ -37,7 +48,8 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      companyName || pref?.settings?.companyNamePrev
+      replacedCompanyName,
+      excludedStockGroups
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -45,15 +57,18 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId: pref?.userData?.workspaceId,
-      companyName: companyName || pref?.settings?.companyNamePrev,
+      companyName: replacedCompanyName,
     });
   } else {
     // @ts-ignore
-    const pref = await window.electron?.getPreferences();
+    const prefs = await window.electron?.getPreferences();
+    const resolvedCompanyName = companyName || prefs?.settings?.companyNamePrev;
+    const replacedCompanyNames = sanitizeCompanyName(resolvedCompanyName || '');
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      companyName || pref?.settings?.companyName
+      replacedCompanyNames,
+      excludedStockGroups
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
@@ -62,7 +77,7 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId: pref?.userData?.workspaceId,
-      companyName: companyName || pref?.settings?.companyNamePrev,
+      companyName: replacedCompanyNames,
     });
     console.log('productsResponse: ', productsResponse);
   }
@@ -72,8 +87,5 @@ export const TallyProductAPI = async ({
     productsResponse = addStockItemTags(productsResponse);
   }
   console.log('productsResponseAfterReplacement', productsResponse);
-
-  // toast.success('Successfully fetched Products from Tally');
-
   return { productsResponse };
 };

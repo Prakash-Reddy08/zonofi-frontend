@@ -15,16 +15,6 @@ export const SecondarySidebar: Record<
   [SellerPrimarySidebarKeys.Home]: [],
   [SellerPrimarySidebarKeys.Sales]: [
     {
-      key: 'grow',
-      path: ALL_ROUTES.GROW_DASHBOARD.path,
-      displayText: 'Grow',
-      permissions: [],
-      icon: 'Threads',
-      section: 'section1',
-      activePaths: [ALL_ROUTES.GROW_DASHBOARD.path],
-      isHidden: getConfigValue('APP_ENV') !== 'QA',
-    },
-    {
       key: 'threads',
       path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
       displayText: 'Threads',
@@ -32,6 +22,24 @@ export const SecondarySidebar: Record<
       icon: 'Threads',
       section: 'section1',
       activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
+    },
+    {
+      key: 'grow',
+      path: '/admin/grow-dashboard',
+      displayText: 'Grow',
+      permissions: [],
+      icon: 'Grow',
+      section: 'section1',
+      activePaths: [
+        '/admin/grow-dashboard',
+        '/admin/grow-dashboard/Marketing',
+        '/admin/grow-dashboard/Sales',
+        '/admin/grow-dashboard/Conversations',
+        '/admin/grow-dashboard/Conversations/customer',
+        '/admin/grow-dashboard/Marketing/customer',
+        '/admin/grow-dashboard/Sales/customer',
+        ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
+      ],
     },
     {
       key: 'campaigns',
@@ -214,6 +222,16 @@ export const SecondarySidebar: Record<
       icon: 'SalesTeam',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
       activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS],
+    },
+    {
+      key: 'salesTeamClockInReport',
+      displayText: 'Sales Team ClockIn Report',
+      permissions: [],
+      icon: 'SalesTeam',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT,
+      activePaths: [
+        PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT,
+      ],
     },
     {
       key: 'checkins',

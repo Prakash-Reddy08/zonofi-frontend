@@ -35,7 +35,8 @@ export type ColumnKey =
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
   | CfaReportsColumnKey
-  | SendInvoicedProductsColumnKey;
+  | SendInvoicedProductsColumnKey
+  | SalesTeamClockInReportColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -444,12 +445,12 @@ export type CfaOrdersColumnKey =
 
 export type PrincipalSchemesColumnKey =
   | 'schemeName'
-  | 'schemeCode'
   | 'status'
   // | 'skuCode'
   | 'schemeTitle'
   // | 'schemeType'
   | 'pts'
+  | 'ptr'
   | 'minQty'
   | 'freeQty'
   | 'discount'
@@ -468,7 +469,6 @@ export type CFASchemesColumnKey =
 
 export type CustomerSchemesColumnKey =
   | 'schemeName'
-  | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
   | 'schemeTitle'
@@ -1034,6 +1034,24 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
+export type SalesTeamClockInReportColumnKey =
+  | 'sNo'
+  | 'salespersonName'
+  | 'clockIns'
+  | 'clockOuts'
+  | 'salesLeaderNoOfClickIn'
+  | 'salesLeaderNoOfClickOut'
+  | 'customers'
+  | 'checkIns'
+  | 'noOfOrders'
+  | 'totalSKU'
+  | 'orderValue'
+  | 'invoices'
+  | 'totalPaymentsCollected'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
+
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
@@ -1363,7 +1381,8 @@ export type TableKey =
   | 'customerSegmentsReportConfig'
   | 'productCFATableKey'
   | 'agentAudienceConfig'
-  | 'agentKnowledgeConfig';
+  | 'agentKnowledgeConfig'
+  | 'salesTeamClockInReportConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1490,6 +1509,7 @@ export interface ColumnConfig {
     | 'space-around'
     | 'space-evenly';
   isHyperlink?: boolean;
+  enableGroup?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;

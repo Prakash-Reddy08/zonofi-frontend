@@ -58,8 +58,10 @@ export const ConversationListScreen: React.FC = () => {
         ],
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: <ChipFilters sections={chips} />,
+      }}
     >
-      <ChipFilters sections={chips} />
       <ConversationList
         data={conversationsData}
         onActionPress={onActionPress}
@@ -75,6 +77,7 @@ export const ConversationListScreen: React.FC = () => {
         onCloseModal={onCloseModal}
         updateConversations={updateConversations}
         onActionPress={onActionPress}
+        findTagType={findTagType}
         filterState={{
           open: showFilter,
           page: filterPage ?? '',

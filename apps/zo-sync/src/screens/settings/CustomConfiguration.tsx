@@ -27,6 +27,8 @@ interface Props {
   isPriceListMapped: boolean;
   isCfaMapped: boolean;
   isDivisionMapped: boolean;
+  isTrialBalanceMapped: boolean;
+  isOrderInboundMapped: boolean;
 }
 
 const CustomConfiguration: React.FC<Props> = ({
@@ -45,6 +47,8 @@ const CustomConfiguration: React.FC<Props> = ({
   isPriceListMapped,
   isCfaMapped,
   isDivisionMapped,
+  isTrialBalanceMapped,
+  isOrderInboundMapped,
   salesOrderDate,
   isSyncing,
   isChanged,
@@ -125,6 +129,16 @@ const CustomConfiguration: React.FC<Props> = ({
       icon: ZO_SYNC_PNGS.divisionIcon,
       name: 'Divisions',
       isMapped: isDivisionMapped,
+    },
+    {
+      icon: ZO_SYNC_PNGS.trialBalance,
+      name: 'Trial Balance',
+      isMapped: isTrialBalanceMapped,
+    },
+    {
+      icon: ZO_SYNC_PNGS.orderInbound,
+      name: 'Order Inbound',
+      isMapped: isOrderInboundMapped,
     },
   ];
 
@@ -208,9 +222,10 @@ const CustomConfiguration: React.FC<Props> = ({
                 >
                   {process.env.NX_APP_ENV === 'PROD' ? (
                     <>
-                      <option value="1">Every 1 hour</option>
-                      <option value="3">Every 3 hours</option>
-                      <option value="6">Every 6 hours</option>
+                      <option value="30">Every 30 minutes</option>
+                      <option value="60">Every 1 hour</option>
+                      <option value="180">Every 3 hours</option>
+                      <option value="360">Every 6 hours</option>
                     </>
                   ) : (
                     <>
@@ -329,6 +344,26 @@ const CustomConfiguration: React.FC<Props> = ({
                       }
                     />
                     Divisions
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncTrialBalance}
+                      onChange={(e) =>
+                        onChangeVal('isSyncTrialBalance', e.target.checked)
+                      }
+                    />
+                    Trial Balance
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncOrderInbound}
+                      onChange={(e) =>
+                        onChangeVal('isSyncOrderInbound', e.target.checked)
+                      }
+                    />
+                    Order Inbound
                   </label>
                 </div>
               </div>

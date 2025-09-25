@@ -55,6 +55,8 @@ export interface UserAuthState {
     isSyncLedger: boolean;
     isSyncCfa: boolean;
     isSyncDivisions: boolean;
+    isSyncTrialBalance: boolean;
+    isSyncOrderInbound: boolean;
     isAll: boolean;
     latestAuditLogDate: string | undefined;
     isTallyConnected: boolean;
@@ -63,6 +65,7 @@ export interface UserAuthState {
     voucherProductAlterID: string;
     voucherAlterId: string;
     voucherCustomerAlterId: string;
+    excludeStockGroup: string[];
     companyName: string;
     companyNamePrev: string;
     totalBatches: string;
@@ -125,6 +128,8 @@ export const initialUserAuthState: UserAuthState = {
     isSyncInvoices: false,
     isSyncLedger: false,
     isSyncDivisions: false,
+    isSyncTrialBalance: false,
+    isSyncOrderInbound: false,
     isSyncCfa: false,
     isAll: false,
     isSalesOrder: false,
@@ -135,6 +140,7 @@ export const initialUserAuthState: UserAuthState = {
     voucherProductAlterID: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
+    excludeStockGroup: [],
     companyName: '',
     companyNamePrev: '',
     totalBatches: '0',

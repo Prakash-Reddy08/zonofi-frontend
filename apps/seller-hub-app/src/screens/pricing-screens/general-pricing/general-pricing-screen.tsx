@@ -3,6 +3,7 @@ import './general-pricing-screen.scss';
 import {
   CommonButton,
   FilterButton,
+  ProductFilters,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
@@ -11,6 +12,7 @@ import {
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import {
+  CategoryTreeItem,
   dispatch,
   FilterRoute,
   ProductCardVariant,
@@ -51,6 +53,8 @@ export const GeneralPricingScreen: React.FC = () => {
     onSelectProduct,
     filterIndex,
     setFilterIndex,
+    segmentFilters,
+    setSelectedSegment,
   } = useProductList();
 
   const navigate = useNavigate();
@@ -59,6 +63,9 @@ export const GeneralPricingScreen: React.FC = () => {
     <BaseLayout
       headerProps={{
         title: 'Global Product Prices',
+        layout: {
+          usingBaseLayout: !sharing,
+        },
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -75,27 +82,41 @@ export const GeneralPricingScreen: React.FC = () => {
             ? [
                 {
                   icon: <ShareIcon color="#ffffff" />,
-                  onPress: () => setSharing((prev) => !prev),
+                  onPress: () => setSharing(true),
                 },
               ]
             : []),
         ],
         ...(sharing && {
-          leftIcon: <BackArrow color="#ffffff" />,
-          onLeftPress: () => {
-            setSharing(false);
-            setSelectedProducts(new Set());
-            dispatch(updateSelectedProducts([]));
+          leftIcon: {
+            icon: <BackArrow color="#ffffff" />,
+            onPress: () => {
+              setSharing(false);
+              setSelectedProducts(new Set());
+              dispatch(updateSelectedProducts([]));
+            },
           },
         }),
-        showSearch,
-        placeholderText: 'Search for Product',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Product',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: (
+          <ProductFilters
+            segments={segmentFilters}
+            categories={categoryTree as CategoryTreeItem}
+            updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
+          />
+        ),
+      }}
     >
       <ProductList
         data={productsData}
@@ -110,8 +131,6 @@ export const GeneralPricingScreen: React.FC = () => {
         }
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
         isLoading={isLoading}

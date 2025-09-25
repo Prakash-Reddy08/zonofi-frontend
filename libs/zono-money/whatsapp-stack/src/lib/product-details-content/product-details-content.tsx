@@ -1,9 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
 import { isNumber } from 'lodash';
-import { ProductDetails, ProductFacetMap } from '@zonofi/zono-money-store';
+import {
+  ProductDetails,
+  ProductFacetMap,
+  ProductSegmentMetric,
+} from '@zonofi/zono-money-store';
 import './product-details-content.scss';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { SVGS, SegmentTag } from '@zonofi/zono-money-design-system';
 import { ProductDetailsFacets } from '../product-details-facets/product-details-facets';
 
 interface ProductDetailsContentProps {
@@ -48,14 +52,30 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
       >
         <div className="product-title-description">
           <div className="product-header">
-            <div className="product-details-categories">
-              {productDetails?.tags.map((category, index) => (
-                <CategoryTag key={index} category={category} />
-              ))}
-            </div>
             <div className="product-title font-primary-semibold">
               {productDetails?.title}
             </div>
+            <div className="product-details-categories-container">
+              <div className="product-details-categories">
+                {productDetails?.segments
+                  ?.filter(
+                    (x) =>
+                      x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
+                      x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
+                  )
+                  ?.map((item, index) =>
+                    item ? (
+                      <SegmentTag key={index} mainText={item.segmentName} />
+                    ) : null
+                  )}
+              </div>
+              <div className="product-details-categories">
+                {productDetails?.tags.map((category, index) => (
+                  <CategoryTag key={index} category={category} />
+                ))}
+              </div>
+            </div>
+
             {productDetails?.promotions &&
               productDetails?.promotions?.length !== 0 && (
                 <div className="catalog-list-item-promotion">

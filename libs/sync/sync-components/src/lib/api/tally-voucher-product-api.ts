@@ -8,6 +8,8 @@ import moment from 'moment';
 import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
+  sanitizeCompanyName,
+  replaceSpecialCharacters,
 } from '../helpers/xml-helpers';
 
 interface TallyAPIVoucherProductsProps {
@@ -31,16 +33,28 @@ export const TallyAPIVoucherProducts = async ({
 }: TallyAPIVoucherProductsProps) => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const SPECIAL_PREFIX = '&#4;';
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
+  const excludedStockGroups = Array.isArray(pref?.settings?.excludeStockGroup)
+    ? replaceSpecialCharacters(pref?.settings?.excludeStockGroup).map(
+        (item) => {
+          const isPrimary = item?.toLowerCase().includes('primary');
+          return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
+        }
+      )
+    : [];
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
     getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.companyNamePrev
+      replacedCompanyName,
+      excludedStockGroups
     )
   );
 
@@ -50,10 +64,11 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.companyNamePrev
+      replacedCompanyName,
+      excludedStockGroups
     ),
     workspaceId: pref?.userData?.workspaceId,
-    companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
+    companyGuid: replacedCompanyName,
   });
   if (voucherProductsResponse) {
     voucherProductsResponse = await replaceXmlSpecialCharacters(

@@ -14,6 +14,9 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CustomBeacon,
   Tooltip,
+  SegmentTag,
+  globalStyles,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -121,6 +124,7 @@ export const useProductsList = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -143,6 +147,22 @@ export const useProductsList = ({
     isPopupOpen: false,
     id: 0,
   });
+
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => window.removeEventListener('resize', updateVisibleTags);
+  }, []);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -425,7 +445,8 @@ export const useProductsList = ({
   const getProductTitle = (
     name: string,
     isActiveForOrder: boolean,
-    id: number
+    id: number,
+    segments: any[] = []
   ) => (
     <div
       style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}
@@ -910,7 +931,8 @@ export const useProductsList = ({
                     getProductTitle(
                       _.startCase(variant?.name.toLowerCase()),
                       isActiveForOrder,
-                      variant?.id
+                      variant?.id,
+                      variant?.segments ?? []
                     )
                   ) : (
                     <View
@@ -1061,6 +1083,37 @@ export const useProductsList = ({
                     ) : null}
                   </div>
                 ) : null,
+                variant?.segments && variant?.segments?.length > 0
+                  ? (() => {
+                      const segments = variant?.segments || [];
+                      const visibleSegments = segments.slice(
+                        0,
+                        visibleTagsCount
+                      );
+                      const moreSegments = segments.slice(visibleTagsCount);
+
+                      return (
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.alignItemsCenter,
+                            gap: '6px',
+                            marginTop: '8px',
+                          }}
+                        >
+                          {visibleSegments.map((item, index) => (
+                            <SegmentTag
+                              key={index}
+                              mainText={item.segmentName}
+                            />
+                          ))}
+                          {moreSegments.length > 0 && (
+                            <SegmentTagsPopup tags={moreSegments} />
+                          )}
+                        </div>
+                      );
+                    })()
+                  : null,
               ],
               scheme: promotion?.promotion ?? 'N.A',
               pts: (
@@ -1264,6 +1317,12 @@ export const useProductsList = ({
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
     return data.map((product, index) => {
+      const segments = product?.segments || [];
+
+      const visibleSegments = segments.slice(0, visibleTagsCount);
+
+      const moreSegments = segments.slice(visibleTagsCount);
+
       const productInACart =
         orderLines.find(
           (x: POLineData) => Number(x?.productVariantId) === product?.id
@@ -1357,15 +1416,15 @@ export const useProductsList = ({
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
 
-                    /**
-                         *   ? SVGS.CheckBoxGrey
-                          : categoryActionType === 'remove' &&
-                            product?.categories?.length === 0
-                            ? SVGS.CheckBoxGrey
-                            : selectedIds?.includes(product?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
-                         */
+                    // /**
+                    //      *   ? SVGS.CheckBoxGrey
+                    //       : categoryActionType === 'remove' &&
+                    //         product?.categories?.length === 0
+                    //         ? SVGS.CheckBoxGrey
+                    //         : selectedIds?.includes(product?.productVariantId)
+                    //           ? SVGS.Checked
+                    //           : SVGS.DefaultCheck,
+                    //      */
                   }}
                   style={{
                     height: 16,
@@ -1561,7 +1620,8 @@ export const useProductsList = ({
               getProductTitle(
                 _.startCase(product?.name.toLowerCase()),
                 isActiveForOrder,
-                product?.id
+                product?.id,
+                product?.segments ?? []
               )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1619,19 +1679,39 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
-          <Tooltip
-            title={(product?.facets || [])
-              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
-              .join(' • ')}
-          >
-            <span className="primary-font-regular product-title-with-image-facets">
-              {(product?.facets || [])?.map((item, i, arr) => {
-                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
-                  i < arr.length - 1 ? ' • ' : ''
-                }`;
-              })}
-            </span>
-          </Tooltip>,
+          // <Tooltip
+          //   title={(product?.facets || [])
+          //     ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+          //     .join(' • ')}
+          // >
+          //   <span className="primary-font-regular product-title-with-image-facets">
+          //     {(product?.facets || [])?.map((item, i, arr) => {
+          //       return `${item?.name}: ${item?.values?.[0]?.facetValue}${i < arr.length - 1 ? ' • ' : ''
+          //         }`;
+          //     })}
+          //   </span>
+          // </Tooltip>,
+          (product?.facets?.filter((item) => item?.values?.[0]?.facetValue)
+            .length ?? 0) > 0 ? (
+            <Tooltip
+              title={(product?.facets || [])
+                .filter((item) => item?.values?.[0]?.facetValue)
+                .map(
+                  (item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                )
+                .join(' • ')}
+            >
+              <span className="primary-font-regular product-title-with-image-facets">
+                {(product?.facets || [])
+                  .filter((item) => item?.values?.[0]?.facetValue)
+                  .map((item, i, arr) => {
+                    return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                      i < arr.length - 1 ? ' • ' : ''
+                    }`;
+                  })}
+              </span>
+            </Tooltip>
+          ) : null,
           !_.isEmpty(allOffers) ? (
             <div
               style={{
@@ -1719,6 +1799,24 @@ export const useProductsList = ({
                 />
               ) : null}
             </div>
+          ) : null,
+          product?.segments && product?.segments?.length > 0 ? (
+            <>
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.alignItemsCenter,
+                  gap: '6px',
+                }}
+              >
+                {visibleSegments?.map((item, index) => (
+                  <SegmentTag key={index} mainText={item.segmentName} />
+                ))}
+                {moreSegments.length > 0 && (
+                  <SegmentTagsPopup tags={moreSegments} />
+                )}
+              </div>
+            </>
           ) : null,
         ],
         scheme: promotion?.promotion ?? 'N.A',

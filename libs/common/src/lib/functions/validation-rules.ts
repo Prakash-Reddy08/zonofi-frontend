@@ -1,5 +1,8 @@
+import React, { ReactElement } from 'react';
 import { ERROR_MESSAGES, REGEX } from '../constants';
 import { ValidationResult, ValidationRule } from '../types';
+
+type AnyProps = Record<string, unknown>;
 
 export const valueRequired: ValidationRule = (
   value: string,
@@ -131,4 +134,50 @@ export const vechileValidate: ValidationRule = (
   value: string
 ): ValidationResult => {
   return onValidate(value, REGEX.VEHICLE, ERROR_MESSAGES.VEHICLE);
+};
+
+function deepEqual(a: any, b: any): boolean {
+  if (Object.is(a, b)) return true;
+  if (
+    typeof a !== 'object' ||
+    a === null ||
+    typeof b !== 'object' ||
+    b === null
+  )
+    return false;
+
+  const ak = Reflect.ownKeys(a);
+  const bk = Reflect.ownKeys(b);
+  if (ak.length !== bk.length) return false;
+
+  for (const k of ak) {
+    if (!bk.includes(k)) return false;
+    if (!deepEqual(a[k], b[k])) return false;
+  }
+  return true;
+}
+
+export const stableJSON = (obj: AnyProps): string =>
+  JSON.stringify(obj, Object.keys(obj).sort(), 0);
+
+export const elementSignature = (el: unknown): string => {
+  if (!React.isValidElement(el)) return String(el);
+
+  const { type, key, props = {} } = el as ReactElement<any>;
+  const { children, ...rest } = props as AnyProps;
+
+  // Drop function props (unstable across renders) & sort keys
+  const cleaned: AnyProps = {};
+  for (const k of Object.keys(rest).sort()) {
+    if (typeof rest[k] !== 'function') cleaned[k] = rest[k];
+  }
+
+  const typeName =
+    typeof type === 'string'
+      ? type // intrinsic, e.g. "div"
+      : // function or object component
+        // @ts-expect-error: displayName/name not in typings for all component kinds
+        type.displayName || type.name || String(type);
+
+  return `type:${typeName}|key:${key ?? ''}|props:${stableJSON(cleaned)}`;
 };

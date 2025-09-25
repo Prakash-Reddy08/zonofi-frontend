@@ -117,7 +117,7 @@
 
         li {
           font-size: 12px;
-          padding: 4px 8px;
+          padding: 2px 6px;
           margin: 0px;
           background-color: #f0f0f0;
           border-radius: 4px;
@@ -139,6 +139,11 @@
         li.segment_item {
           border: 1px solid #f0f0f0;
           text-transform: capitalize;
+
+          &:focus {
+            border: 1px solid #32A7E8;
+          }
+          
         }
 
         // li.segment_item:hover {

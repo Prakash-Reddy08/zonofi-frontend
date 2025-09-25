@@ -161,6 +161,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     waConfig,
     waGroup,
     media = [],
+    actionBy,
+    reply,
   } = message || {};
 
   const type =
@@ -212,7 +214,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     fName,
     firstName,
     mobile,
-  } = user || userDetails || data?.user || data?.userDetails || {};
+  } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
   const userName = fName || firstName || mobile?.slice(3) || '-';
   const isBot = userName === 'bot';
@@ -419,7 +421,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         waConfigId: media?.[0]?.waConfigId || waConfig?.id,
       } as RedingtonMediaRequest;
     }
-    const payload = generateMediaParams(msgType, data, mimeType);
+    const payload = generateMediaParams(
+      msgType,
+      data,
+      mimeType,
+      media[0],
+      msgId
+    );
     return payload;
   };
 
@@ -470,6 +478,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     channelId: channel,
     generateFileUrlPayload,
     customerId,
+    intent,
+    reply,
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
   };
