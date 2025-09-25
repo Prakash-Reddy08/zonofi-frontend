@@ -830,6 +830,8 @@ import LocationPinCircle from './svgs/location-pin-circle.svg';
 import RemoveMinusRedIcon from './svgs/remove-minus-red.svg';
 import { ReactComponent as PriceTag } from './svgs/price-tag.svg';
 import EmptyState from './svgs/empty-state.svg';
+import DeleteBucketLargeImage from './pngs/delete-bucket-large-icon.png';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -987,6 +989,7 @@ export const SHARED_PNGS = {
   WabaSetupNudgeIcon,
   SFTPIcon,
   EmptyConversation,
+  DeleteBucketLargeImage,
 };
 
 export const SHARED_SVGS = {

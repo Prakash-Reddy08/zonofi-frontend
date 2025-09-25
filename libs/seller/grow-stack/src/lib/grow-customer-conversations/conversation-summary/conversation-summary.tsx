@@ -1,23 +1,23 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import './conversation-summary.scss';
 import {
   ConversationData,
-  ConversationStatusAssigned,
-  ConversationStatusGroup,
-  getConversationStatusMap,
   getCurrentConversation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, kebabCase, startCase } from 'lodash';
-import { SHARED_SVGS, Spinner } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
 import { findTagType, StatusDisplayMap } from '../../helpers';
 import { TagsIcon } from '../constants';
 import { useAssignTeamMember, useUpdateStatus } from '../hooks';
 import { ConversationModalState, ModalContentItemData } from '../types';
-import { ToastMessageProps } from '@zonofi/zo-components';
+import { ToastMessageProps, ZoButton } from '@zonofi/zo-components';
 import { CreateConversationTagsModal } from '../create-convresation-tags-modal/create-conversation-tags-modal';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
+import { Modal } from '@mui/material';
 
 interface ConversationSummaryProps {
   onAssignTeamMember: () => void;
@@ -26,12 +26,9 @@ interface ConversationSummaryProps {
   setToast: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
   loading?: boolean;
   setLoading?: (val: boolean) => void;
-  updateConversationTags?: (
-    tagsMap: Record<string, string>,
-    tags: string[]
-  ) => void;
   createNewTag?: (tag: string) => void;
-  removeCurrentTag?: (tag: string) => void;
+  removeCurrentTag?: (tag: string, fn?: () => void) => void;
+  editCurrentTag?: (tag: string, updatedTag: string, fn: () => void) => void;
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
@@ -41,11 +38,11 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   setToast,
   loading = false,
   setLoading = () => {},
-  updateConversationTags = () => {},
   createNewTag = () => {},
   removeCurrentTag = () => {},
+  editCurrentTag = () => {},
 }) => {
-  const statusMap = useAppSelector(getConversationStatusMap);
+  const tagsContainerRef = useRef<PopupActions>(null);
 
   const currentConversation = useAppSelector(
     getCurrentConversation
@@ -89,18 +86,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   const [changeStatusDropdownOpen, setChangeStatusDropdownOpen] =
     useState<boolean>(false);
   const [showAddTagsModal, setShowAddTagsModal] = useState<boolean>(false);
-  const [showTagsModal, setShowTagsModal] = useState<boolean>(false);
-
-  const findStatusCategory = useCallback(
-    (status: string): ConversationStatusGroup | ConversationStatusAssigned => {
-      return (Object.entries(statusMap).find(([_, values]) =>
-        values.includes(status)
-      )?.[0] ?? ConversationStatusGroup.OPEN) as
-        | ConversationStatusGroup
-        | ConversationStatusAssigned;
-    },
-    [statusMap]
-  );
+  const [tagToEdit, setTagtoEdit] = useState<string | undefined>();
+  const [tagToDelete, setTagToDelete] = useState<string | undefined>();
+  const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false);
 
   const statusClassName = kebabCase(status)?.toLowerCase();
 
@@ -114,15 +102,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
             ? lastMessage
             : ''}
         </div>
-        <div
-          className="conversation-summary-top-tags"
-          onMouseEnter={() => {
-            setShowTagsModal(true);
-          }}
-          onMouseLeave={() => {
-            setShowTagsModal(false);
-          }}
-        >
+        <div className="conversation-summary-top-tags">
           <div className="conversation-summary-add-tags-container">
             <div
               className="conversation-summary-add-tags-btn"
@@ -144,29 +124,47 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                 onCreate={(tag: string) => {
                   createNewTag(tag);
                 }}
+                onEdit={(tag, updatedTag) => {
+                  editCurrentTag(tag, updatedTag, () => {
+                    setTagtoEdit(undefined);
+                  });
+                }}
+                tagToEdit={tagToEdit}
               />
             )}
           </div>
-          {tags.map((x, idx) => {
-            const tagKey = findTagType(x);
-            return (
-              <div
-                key={idx}
-                className={`conversation-summary-tags conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
-              >
-                {TagsIcon[tagKey]} {startCase(camelCase(x))}
-                <SHARED_SVGS.CloseIconNewComp
-                  width={12}
-                  height={12}
-                  className={`conversation-tags-${tagKey} same-background`}
-                  onClick={() => {
-                    removeCurrentTag(x);
-                  }}
-                />
+          <Popup
+            ref={tagsContainerRef}
+            closeOnEscape
+            arrow={false}
+            on={['hover']}
+            position="bottom left"
+            className="conversation-tags-modal-container"
+            trigger={
+              <div className="conversation-summary-display-tags">
+                {tags?.map((x, idx) => {
+                  const tagKey = findTagType(x);
+                  return (
+                    <div
+                      key={idx}
+                      className={`conversation-summary-tags conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
+                    >
+                      {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                      <SHARED_SVGS.CloseIconNewComp
+                        width={12}
+                        height={12}
+                        className={`conversation-tags-${tagKey} same-background`}
+                        onClick={() => {
+                          setTagToDelete(x);
+                          setOpenDeleteModal(true);
+                        }}
+                      />
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
-          {showTagsModal && (
+            }
+          >
             <div className="conversation-tags-modal">
               {tags?.map((x, idx) => {
                 const tagKey = findTagType(x);
@@ -174,17 +172,41 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                   <span className="conversation-tags-modal-each">
                     <span
                       key={`key-${idx}`}
-                      className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
+                      className={`conversation-tags-${tagKey} conversation-tags-modal-each-tag primary-font-semibold seller-font-size-small`}
                     >
                       {TagsIcon[tagKey]} {startCase(camelCase(x))}
                     </span>
+                    <div className="conversation-tags-modal-each-options">
+                      <SHARED_SVGS.EditIcon
+                        width={16}
+                        height={16}
+                        className="conversation-tags-modal-each-options-edit"
+                        onClick={() => {
+                          setTagtoEdit(x);
+                          setShowAddTagsModal(true);
+                          tagsContainerRef?.current?.close();
+                        }}
+                      />
+                      <SHARED_SVGS.DeleteNewIcon
+                        width={16}
+                        height={16}
+                        color="#DD360C"
+                        className="conversation-tags-modal-each-options-delete"
+                        onClick={() => {
+                          setTagToDelete(x);
+                          setOpenDeleteModal(true);
+                          tagsContainerRef?.current?.close();
+                        }}
+                      />
+                    </div>
                   </span>
                 );
               })}
               <span
                 className="conversation-tags-modal-each"
                 onClick={() => {
-                  setShowTagsModal(false);
+                  setTagtoEdit(undefined);
+                  setTagToDelete(undefined);
                   setShowAddTagsModal(true);
                 }}
               >
@@ -198,7 +220,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                 </span>
               </span>
             </div>
-          )}
+          </Popup>
         </div>
       </div>
       {((summary && summary?.length > 0) ||
@@ -207,7 +229,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
       )}
       <div className="conversation-summary-assignee">
         <div
-          className={`status-details same-background ${statusClassName} primary-font-semibold conversation-summary-status-dropdown seller-font-size-small`}
+          className={`status-details ${
+            changeStatusDropdownOpen ? 'same-background' : ''
+          } ${statusClassName} primary-font-semibold conversation-summary-status-dropdown seller-font-size-small`}
           onClick={() => {
             setChangeStatusDropdownOpen((prev) => !prev);
           }}
@@ -311,6 +335,57 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
             loading={loading}
           />
         )}
+        <Modal
+          open={openDeleteModal}
+          onClose={() => {
+            setOpenDeleteModal(false);
+          }}
+          children={
+            <div className="delete-tags-modal">
+              <img
+                src={SHARED_PNGS.DeleteBucketLargeImage}
+                width={120}
+                height={120}
+                alt="delete bucket"
+              />
+              <div className="delete-tags-modal-text">
+                <span className="delete-tags-modal-text-header seller-font-size-heading-large primary-font-semibold">
+                  Delete “
+                  <span role="img" aria-label="warning">
+                    🚨
+                  </span>{' '}
+                  Urgent” Tag
+                </span>
+                <span className="delete-tags-modal-text-description seller-font-size-regular primary-font-regular">
+                  Are you sure you want to delete this Tag?
+                </span>
+              </div>
+              <div className="delete-tags-modal-btn-container">
+                <ZoButton
+                  label="Cancel"
+                  variant="secondary"
+                  onClick={() => {
+                    setOpenDeleteModal(false);
+                    setTagToDelete(undefined);
+                  }}
+                  className="seller-font-size-regular primary-font-regular delete-tags-modal-btn-container-cancel"
+                />
+                <ZoButton
+                  label="Delete"
+                  variant="primary"
+                  onClick={() => {
+                    tagToDelete &&
+                      removeCurrentTag(tagToDelete, () => {
+                        setOpenDeleteModal(false);
+                        setTagToDelete(undefined);
+                      });
+                  }}
+                  className="seller-font-size-regular primary-font-regular delete-tags-modal-btn-container-delete"
+                />
+              </div>
+            </div>
+          }
+        />
       </div>
     </div>
   );
