@@ -6,6 +6,9 @@ import {
   useAppSelector,
   useLazyGetConversationStatusesQuery,
   useUpdateStatusMutation,
+  showToast,
+  dispatch,
+  ErrorVariants,
 } from '@zonofi/zono-money-store';
 import { useEffect, useCallback, useMemo } from 'react';
 import { SVGS } from '../../assets';
@@ -38,6 +41,15 @@ export const useUpdateStatus = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       status,
+    }).then(() => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Status updated successfully!',
+          responseStatus: 'success',
+          type: ErrorVariants.SUCCESS,
+        }),
+      );
     });
   };
 
