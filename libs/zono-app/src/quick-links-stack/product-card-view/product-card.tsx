@@ -204,7 +204,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         </View>
 
         {!!item?.categories?.length && (
-          <View style={[globalStyles.mT4]}>
+          <View style={[globalStyles.mT4, globalStyles.alignSelfFlexStart]}>
             <CategoryTagList items={item.categories} isExpandable />
           </View>
         )}

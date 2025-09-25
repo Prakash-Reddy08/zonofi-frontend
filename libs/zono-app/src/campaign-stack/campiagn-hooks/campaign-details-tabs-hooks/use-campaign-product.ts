@@ -13,11 +13,12 @@ import {
   getSelectedIds,
   updateSelectedIds,
   useRemoveProductFromCampaignMutation,
+  useCreateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
-import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Strings } from '../../../locales';
 
 export const useCampaignProduct = (campaignId: string) => {
   const addProductModalRef = useRef<BottomSheetModal>(null);
@@ -39,6 +40,8 @@ export const useCampaignProduct = (campaignId: string) => {
     useGetCampaignProductsMutation();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
     useRemoveProductFromCampaignMutation();
+  const [createCampaignApi, createCampaignApiResponse] =
+    useCreateCampaignMutation();
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -119,7 +122,7 @@ export const useCampaignProduct = (campaignId: string) => {
       if (type === 'single' && item?.productVariantId) {
         productIds = [item.productVariantId];
       } else if (type === 'multi') {
-        productIds = selectedProductItems;
+        productIds = localSelectedProductIds;
       }
 
       removeProductFromCampaign({
@@ -128,7 +131,7 @@ export const useCampaignProduct = (campaignId: string) => {
         productVariantIds: productIds,
       });
     },
-    [campaignId, selectedProductItems]
+    [campaignId, localSelectedProductIds]
   );
 
   useEffect(() => {
@@ -172,7 +175,53 @@ export const useCampaignProduct = (campaignId: string) => {
     addProductModalRef.current?.present();
   }, [campaignProduct]);
 
-  const handleAddProducts = () => {};
+  const addCampaignProducts = () => {
+    const formData = new FormData();
+    formData.append('id', campaignId);
+    // @ts-ignore
+    formData.append('sendNow', false);
+
+    if (localSelectedProductIds.length > 0) {
+      localSelectedProductIds.forEach((id) => {
+        formData.append('productVariants[]', String(id));
+      });
+    }
+
+    createCampaignApi({
+      workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignApiResponse.isSuccess && createCampaignApiResponse.data) {
+      handleModalClose();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${localSelectedProductIds.length} Product(s) Added Successfully`,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      fetchCampaignProductApi();
+    } else if (createCampaignApiResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createCampaignApiResponse]);
+
+  const handleModalClose = () => {
+    setLocalSelectedProductIds([]);
+    addProductModalRef.current?.close();
+  };
 
   return {
     campaignProduct,
@@ -185,10 +234,11 @@ export const useCampaignProduct = (campaignId: string) => {
     isLoading: pageNo === 1 && config.loading,
     pageLoading: pageNo !== 1 && config.paginatedLoading,
     deleteLoader: removeProductFromCampaignResponse.isLoading,
+    addLoader: createCampaignApiResponse.isLoading,
     addProductModalRef,
     localSelectedProductIds,
     setLocalSelectedProductIds,
     handleProductSelection,
-    handleAddProducts,
+    addCampaignProducts,
   };
 };

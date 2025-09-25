@@ -1,6 +1,5 @@
 import React from 'react';
 import { FlatList, View } from 'react-native';
-import { useAppSelector, getSelectedIds } from '@zonofi/seller-rtk-store';
 import { ListShimmerLoader, Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
@@ -33,7 +32,8 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
     localSelectedProductIds,
     setLocalSelectedProductIds,
     handleProductSelection,
-    handleAddProducts,
+    addCampaignProducts,
+    addLoader,
   } = useCampaignProduct(campaignId);
 
   return (
@@ -228,8 +228,8 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
           setLocalSelectedProductIds([]);
           addProductModalRef?.current?.close();
         }}
-        onAddCampaignProuducts={handleAddProducts}
-        showLoader={false}
+        onAddCampaignProuducts={addCampaignProducts}
+        showLoader={addLoader}
         toggleProductIds={localSelectedProductIds}
         onProductPress={handleProductSelection}
         onClearAllPress={() => setLocalSelectedProductIds([])}

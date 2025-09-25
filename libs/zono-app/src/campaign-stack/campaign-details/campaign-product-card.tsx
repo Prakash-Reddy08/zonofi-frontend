@@ -88,7 +88,7 @@ export const CampaignProductCard: React.FC<CampaignProductCardProps> = ({
           {item?.isLocked && <SVGS.LockIcon width={12} height={12} />}
         </View>
         {!!item?.categories?.length && (
-          <View style={[globalStyles.mT4]}>
+          <View style={[globalStyles.mT4, globalStyles.alignSelfFlexStart]}>
             <CategoryTagList items={item.categories} isExpandable />
           </View>
         )}
