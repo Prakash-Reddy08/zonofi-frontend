@@ -12,6 +12,7 @@ import {
   getEpochRangeWithScreen,
   EpochScreenType,
   getCurrentConversation,
+  ConversationStatusAssigned,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -36,7 +37,11 @@ export const StatusClassMap: Record<string, string> = {
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
-  { id: 'assigned', value: 'Assigned', selected: false },
+  {
+    id: ConversationStatusAssigned.ASSIGNED,
+    value: 'Assigned',
+    selected: false,
+  },
   { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
   {
     id: ConversationStatusGroup.INPROGRESS,
@@ -201,6 +206,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
                 .startOf('day')
                 .toISOString(),
             }),
+        ...(appliedStatus === '' ? {} : { status: appliedStatus }),
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
           ? { tag: appliedFilters.tagIds }
           : {}),
@@ -238,7 +244,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         //   .startOf('day')
         //   .toISOString(),
 
-        category: 'Close',
+        status: 'Close',
         ...(customerId ? { customerId } : {}),
       });
     },
