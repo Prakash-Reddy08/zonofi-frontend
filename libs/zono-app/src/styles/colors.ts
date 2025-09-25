@@ -56,6 +56,7 @@ const common = {
   royalViolet: '#632BB5',
   categoryTagBg: ['#CEEAF9', '#C9E0FF', '#FCE0EC', '#FFEBC2', '#F4ECFF'],
   categoryTagText: ['#164B68', '#0D3A6A', '#8A2C52', '#734D00', '#3F1B73'],
+  warmSand: '#FFEBC2',
   goldenOak: '#734d00',
   mysticIndigo: '#3f1b73',
   paleLilac: '#F4ECFF',

@@ -35,12 +35,12 @@ const messageTypes = [
   {
     key: 'customer',
     icon: <SVGS.UserSmall />,
-    title: 'Send to Customer',
+    title: Strings.SEND_TO_CUSTOMER,
   },
   {
     key: 'note',
     icon: <SVGS.Notepad />,
-    title: 'Internal notes',
+    title: Strings.INTERNAL_NOTES,
   },
 ];
 
