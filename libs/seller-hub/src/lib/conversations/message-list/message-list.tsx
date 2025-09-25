@@ -37,12 +37,13 @@ export const MessageList: React.FC<MessageListProps> = ({
           {!oldestFirst ? <ArrowUpwardIcon /> : <ArrowDownwardIcon />}
         </span>
       </div>
-      {data.map(({ pubnubMessage, timetoken, stats }) => (
+      {data.map(({ isInternalNote, pubnubMessage, timetoken, stats }) => (
         <MessageCard
           key={timetoken}
           message={pubnubMessage}
           timetoken={timetoken}
           stats={stats}
+          isInternalNote={isInternalNote}
         />
       ))}
     </div>
