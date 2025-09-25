@@ -150,40 +150,49 @@ export const useConversationDetails = (
   }, [conversationId, messagesState]);
 
   /** send new message */
-  const onSendMessagePress = useCallback(async () => {
-    setSendLoader(true);
-    if (!isValidInputText()) return;
+  const onSendMessagePress = useCallback(
+    async (selectedType: string) => {
+      setSendLoader(true);
+      if (!isValidInputText()) return;
 
-    const messageId = uuidv4() as string;
-    const message: MessagePayload = {
-      _id: messageId,
-      text: messageInput,
-      type: MessageType.TEXT,
-      source: 'system',
-      sId: user?.id,
-      cId: channelId,
-      cAt: moment().valueOf(),
-      user: {
-        firstName: user?.firstName ?? '',
-        lastName: user?.lastName ?? '',
-        mobile: user?.mobile ?? '',
-        email: user?.email ?? '',
-        id: user?.id,
-      },
-      waConfigId,
-      chnType: 'C',
-      _v: 2,
-    };
+      const messageId = uuidv4() as string;
+      const message: MessagePayload = {
+        _id: messageId,
+        text: messageInput,
+        type: MessageType.TEXT,
+        source: 'system',
+        sId: user?.id,
+        cId: channelId,
+        cAt: moment().valueOf(),
+        user: {
+          firstName: user?.firstName ?? '',
+          lastName: user?.lastName ?? '',
+          mobile: user?.mobile ?? '',
+          email: user?.email ?? '',
+          id: user?.id,
+        },
+        waConfigId,
+        chnType: 'C',
+        _v: 2,
+      };
 
-    try {
-      setListLoader(false);
-      await publishMessage(channelId, message, [], conversationId);
-      handleSendMsg();
-    } finally {
-      setMessageInput('');
-      setSendLoader(false);
-    }
-  }, [conversationId, messageInput, customerId]);
+      try {
+        setListLoader(false);
+        await publishMessage(
+          channelId,
+          message,
+          [],
+          conversationId,
+          selectedType === 'note'
+        );
+        handleSendMsg();
+      } finally {
+        setMessageInput('');
+        setSendLoader(false);
+      }
+    },
+    [conversationId, messageInput, customerId]
+  );
 
   const handleSortOrderChange = () => {
     setSortOrder((prev) => (prev === 'latest' ? 'oldest' : 'latest'));

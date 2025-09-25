@@ -164,7 +164,7 @@ export const ConversationDetailsScreen: React.FC<
       <MessageInputBar
         value={messageInput}
         onChangeText={(item) => setMessageInput(item)}
-        onSend={onSendMessagePress}
+        onSend={(type) => onSendMessagePress?.(type as string)}
         sendLoader={sendLoader}
         sendDisable={sendLoader || isEmpty(messageInput)}
       />
