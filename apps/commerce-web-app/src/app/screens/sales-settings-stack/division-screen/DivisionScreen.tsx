@@ -84,13 +84,13 @@ export const DivisionScreen: React.FC = () => {
     type: 'new',
   });
   const headDivisionDrawerConfig = useAppSelector(
-    getConfigByDrawerKey('HeadDivisionDrawer'),
+    getConfigByDrawerKey('HeadDivisionDrawer')
   );
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const divisionDrawerConfig = useAppSelector(
-    getConfigByDrawerKey('DivisionDrawer'),
+    getConfigByDrawerKey('DivisionDrawer')
   );
   const [selectedDivisionDetails, setSelectedDivisionDetails] =
     useState<Division>();
@@ -99,7 +99,7 @@ export const DivisionScreen: React.FC = () => {
 
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const headDivisionColumnConfig = useAppSelector(
-    getConfigByTableKey('headDivisions'),
+    getConfigByTableKey('headDivisions')
   );
 
   const columnConfig = useMemo(() => {
@@ -371,30 +371,32 @@ export const DivisionScreen: React.FC = () => {
                     {props.label}
                   </Text>
                 </Pressable>
-                {/* <Pressable
-                  onPress={() => {
-                    onBulkUploadClick(props.name);
-                  }}
-                  style={[]}
-                >
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable> */}
+                {props.name === 'division' && (
+                  <Pressable
+                    onPress={() => {
+                      onBulkUploadClick(props.name);
+                    }}
+                    style={[]}
+                  >
+                    <View style={[styles.listItem]}>
+                      <CustomSvg
+                        svg={SVGS.UploadIcon}
+                        colors={{ fill: theme.text.primary }}
+                      />
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Bulk Upload
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
               </View>
             }
           />
@@ -411,13 +413,13 @@ export const DivisionScreen: React.FC = () => {
 
     if (selectedTab === 0) {
       const selectedHeadDivision = listHeadDivisionAPIResponse?.data?.filter(
-        (division) => division?.id === selectedDivisionId,
+        (division) => division?.id === selectedDivisionId
       )[0];
 
       setSelectedHeadDivisionDetails(selectedHeadDivision);
     } else {
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
-        (division) => division?.id === selectedDivisionId,
+        (division) => division?.id === selectedDivisionId
       )[0];
 
       setSelectedDivisionDetails(selectedDivision);
@@ -467,7 +469,7 @@ export const DivisionScreen: React.FC = () => {
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
-                listDivisionAPIResponse?.data?.totalRecords / pageDetails,
+                listDivisionAPIResponse?.data?.totalRecords / pageDetails
               ),
               setPageSize: onSelectPage,
               pageSize: pageDetails,
@@ -579,8 +581,8 @@ export const DivisionScreen: React.FC = () => {
             <DivisionList
               data={
                 isSearchShow
-                  ? (searchEnterResponse?.data?.divisions ?? [])
-                  : (listDivisionAPIResponse?.data?.divisions ?? [])
+                  ? searchEnterResponse?.data?.divisions ?? []
+                  : listDivisionAPIResponse?.data?.divisions ?? []
               }
               setSortBy={setSortBy}
               sortDirection={sortDirection}
