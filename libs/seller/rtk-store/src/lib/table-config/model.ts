@@ -48,7 +48,8 @@ export type PriceListColumnKey =
   | 'filterby'
   | 'numProducts'
   | 'cfa'
-  | 'customer';
+  | 'customer'
+  | 'segment';
 
 export type PriceProductListColumnKey =
   // | 'sNo'
