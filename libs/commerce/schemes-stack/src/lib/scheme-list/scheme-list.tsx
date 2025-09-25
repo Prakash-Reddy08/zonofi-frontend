@@ -81,6 +81,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const [openPopupId, setOpenPopupId] = useState<number | null>(null);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -204,8 +205,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const isExpired = endMoment.isBefore(moment());
 
       console.log(item?.enabled, item?.name, 'enabled Status');
-
-      const [openPopupId, setOpenPopupId] = useState<number | null>(null);
 
       return {
         id: item?.id,
