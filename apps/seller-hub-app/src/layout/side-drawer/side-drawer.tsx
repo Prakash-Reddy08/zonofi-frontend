@@ -137,7 +137,10 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           canInstall={canInstall}
           handleInstall={handleInstall}
           onSwitchWorkspace={() => setSwitchWorkspace(true)}
-          onLogOutPress={() => dispatch(logOut())}
+          onLogOutPress={() => {
+            dispatch(logOut());
+            logoutApi();
+          }}
         />
       )}
     </Drawer>
