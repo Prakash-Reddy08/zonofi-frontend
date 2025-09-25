@@ -925,7 +925,7 @@ export const useThreadsFilter = () => {
           teamMemberIds: localAppliedFilters?.teamMember,
           divisionIds: localAppliedFilters?.divisionList,
           cfaIds: localAppliedFilters?.cfaList,
-          dynamicSegment: localAppliedFilters?.dynamicSegments,
+          dynamicSegment: localAppliedFilters?.dynamicSegment,
           customerLifeCycle: localAppliedFilters?.customerLifeCycle,
           status: {
             ...localAppliedFilters?.transactionStatus,
