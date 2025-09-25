@@ -9,16 +9,17 @@ interface TagChipProps {
   tagName: string;
   needTagIcon?: boolean;
   variant?: TagChipVariant;
+  containerClass?: string;
+  textClass?: string;
 }
 
 export const TagChip: React.FC<TagChipProps> = ({
   tagName,
   needTagIcon = true,
   variant,
+  containerClass = 'tag-chip-card default-chip',
+  textClass = 'tag-chip-card-text font-regular default-text',
 }) => {
-  let containerClass = 'tag-chip-card default-chip';
-  let textClass = 'tag-chip-card-text font-regular default-text';
-
   if (variant === 'gray') {
     containerClass = 'tag-chip-card bg-gray-tag';
     textClass = 'tag-chip-card-text font-regular text-gray-tag';

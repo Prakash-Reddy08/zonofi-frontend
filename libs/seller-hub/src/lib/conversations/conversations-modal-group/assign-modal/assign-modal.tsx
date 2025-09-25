@@ -12,6 +12,8 @@ import { Avatar, EmptyStateView, SearchBar } from '../../../components';
 import './assign-modal.scss';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { useAssignTeamMember } from '../../hooks/assign-team-member';
+import { ToastMessageProps } from '@zonofi/zo-components/toast/zo-toast';
+import { SVGS } from '../../../assets';
 
 interface AssignModalProps {
   open: boolean;
@@ -20,6 +22,8 @@ interface AssignModalProps {
   conversationId: string;
   assignedTeamMembers: ConversationAssignee[];
   updateConversations: (item: ConversationData) => void;
+  toast?: ToastMessageProps;
+  setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
 export const AssignModal: React.FC<AssignModalProps> = ({
@@ -30,11 +34,12 @@ export const AssignModal: React.FC<AssignModalProps> = ({
   assignedTeamMembers,
   updateConversations,
 }) => {
-  const { teamMemberData, onUpdateAssignee } = useAssignTeamMember({
-    assigned: assignedTeamMembers,
-    open,
-    updateConversations,
-  });
+  const { teamMemberData, onUpdateAssignee, onRemoveAssignee } =
+    useAssignTeamMember({
+      assigned: assignedTeamMembers,
+      open,
+      updateConversations,
+    });
 
   const onCloseModal = () => {
     dispatch(updateSearchKey(''));
@@ -47,7 +52,10 @@ export const AssignModal: React.FC<AssignModalProps> = ({
         ? assignedTeamMembers.map(({ teamMemberId, teamMemberName }) => ({
             title: teamMemberName,
             icon: <Avatar id={teamMemberId} title={teamMemberName} />,
-            onPress: () => {},
+            onPress: () => {
+              onRemoveAssignee({ conversationId, teamMemberId });
+              onCloseModal();
+            },
           }))
         : [
             {
@@ -99,7 +107,15 @@ export const AssignModal: React.FC<AssignModalProps> = ({
       </div>
       <div className="assign-modal-section">
         <div className="assign-modal-section-title font-semibold">ASSIGNED</div>
-        <ModalContentsList data={assignedData} showSelection={false} />
+        <ModalContentsList
+          data={assignedData}
+          showSelection={false}
+          endIcon={
+            assignedTeamMembers.length > 0 ? (
+              <img src={SVGS.Remove} alt="" />
+            ) : undefined
+          }
+        />
       </div>
       <div className="assign-modal-section">
         <div className="assign-modal-section-title font-semibold">

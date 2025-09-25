@@ -13,7 +13,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
+import { ERPDataSyncColumnMappingConfig } from '../ERPDataSyncPreviewColumnMapping/hooks/use-erp-data-sync-preview-column-mapping';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 type Steps = 'Customers' | 'Column Mapping' | 'Upload File' | 'ERROR';
@@ -85,24 +85,13 @@ export const useCustomersUpload = () => {
     }
     return 0;
   }, [JSON.stringify(listData)]);
-  console.log(listData, 'listData');
+
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
-      let count = 0;
-      if (masterColumnNames) {
-        Object.entries(masterColumnNames).forEach(([key, value]) => {
-          if (key === 'customAttributes') {
-            count += Object.entries(value).length;
-          } else {
-            count += 1;
-          }
-        });
-      }
-      return count;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);

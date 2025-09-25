@@ -2,34 +2,76 @@ import React from 'react';
 import './grow-dashboard.scss';
 import {
   GrowDashboardHeader,
-  GrowDashboardSalesView,
   GrowDashboardConversationView,
-  GrowDashboardMarketingView,
+  GrowDashboardFunnelView,
+  GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
 
 export const GrowDashboard: React.FC = () => {
   const {
-    activeTab,
-    setActiveTab,
-    salesId,
-    marketingId,
+    activeTabId,
+    setActiveTabName,
     conversationId,
     getCustomerFunnelAPIResponse,
+    tabs,
+    onDragEnd,
+    initalizeFunnels,
+    initalizeFunnelsAPIResponse,
+    fetchFunnelsData,
+    isListView,
+    onChangeActiveTab,
+    setIsListView,
   } = useGrowDashboard();
-  return getCustomerFunnelAPIResponse.isFetching ? (
-    <LoadingSpinner size={'large'} />
-  ) : (
+
+  if (
+    getCustomerFunnelAPIResponse.isLoading ||
+    getCustomerFunnelAPIResponse.isUninitialized
+  ) {
+    return <LoadingSpinner size={'large'} />;
+  }
+
+  console.log('activeTabId : ', activeTabId);
+
+  return (
     <div className="grow-dashboard primary-font-regular">
-      <GrowDashboardHeader activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="divider" />
-      {activeTab === 1 ? (
-        <GrowDashboardSalesView id={salesId} />
-      ) : activeTab === 2 ? (
-        <GrowDashboardMarketingView id={marketingId} />
+      {(getCustomerFunnelAPIResponse?.data?.data?.funnels || []).length ===
+      0 ? (
+        <GrowDashboardInitView
+          initalizeFunnels={initalizeFunnels}
+          initalizeFunnelsAPIResponse={initalizeFunnelsAPIResponse}
+          fetchFunnelsData={fetchFunnelsData}
+        />
+      ) : !activeTabId ? (
+        <LoadingSpinner size={'large'} />
       ) : (
-        <GrowDashboardConversationView id={conversationId} />
+        <>
+          <GrowDashboardHeader
+            activeTabId={activeTabId}
+            setActiveTabId={onChangeActiveTab}
+            setActiveTabName={setActiveTabName}
+            tabs={tabs}
+            onDragEnd={onDragEnd}
+            setIsListView={setIsListView}
+            isListView={isListView}
+            showViewType={true}
+          />
+          {/* <div className="divider" /> */}
+          {activeTabId === conversationId ? (
+            <GrowDashboardConversationView
+              id={conversationId}
+              isListView={isListView}
+            />
+          ) : (
+            <GrowDashboardFunnelView
+              id={activeTabId}
+              funnelsData={
+                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
+              }
+            />
+          )}
+        </>
       )}
     </div>
   );

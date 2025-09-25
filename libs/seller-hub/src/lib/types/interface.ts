@@ -51,10 +51,26 @@ export type ConvervationModalVariant =
   | 'none'
   | 'assign'
   | 'update-status'
+  | 'tags'
   | 'more';
 
 export interface ConversationModalState {
   variant: ConvervationModalVariant;
   open: boolean;
   conversation: ConversationData;
+}
+
+export interface DisplayNotificationObject
+  extends ConversationAssignmentNotificationData {
+  title: string;
+  body: string;
+  type: 'conversation_assignment';
+}
+
+export interface ConversationAssignmentNotificationData {
+  type: string;
+  customerId: string;
+  notificationType: string;
+  conversationId: string;
+  customerName: string;
 }

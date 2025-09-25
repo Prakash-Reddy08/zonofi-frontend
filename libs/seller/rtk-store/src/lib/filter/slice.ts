@@ -126,6 +126,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().endOf('week').toDate()),
     },
+    [EpochScreenType.GROW_CONVERSATION_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format()),
+    },
   },
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
@@ -140,6 +144,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_ATTEMPTS]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
+    [SiftScreenEnum.SALES_CLOCKIN_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,

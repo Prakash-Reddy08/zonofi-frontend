@@ -1,3 +1,5 @@
+import { ConversationData, ConversationPagination } from '../conversations';
+
 export type CustomerGroupType =
   | 'ROUTE'
   | 'SEGMENT'
@@ -295,23 +297,13 @@ export interface CustomerGroupMember {
   mobileNumber: string;
   totalPaymentValue: string;
   daysSinceLastOrder: string;
-  conversations: CustomerGroupConversations[];
+  conversations: CustomerGroupConversations;
 }
 export interface CustomerGroupConversations {
-  customerId: string;
-  workspaceId: string;
-  status: string;
-  createdAt: string;
-  lastMessageAt: string;
-  summary: string;
-  metadata: {
-    tags: string[];
-    assignedTo?: {
-      teamMemberName: string;
-      teamMemberId: string;
-    }[];
-    customerType?: string;
-  };
+  success: boolean;
+  data: ConversationData[];
+  pagination: ConversationPagination;
+  message: string;
 }
 export interface GetGroupMembersRequest {
   groupId: string;
@@ -322,6 +314,8 @@ export interface GetGroupMembersRequest {
   cfaIds?: string[];
   divisionIds?: string[];
   isConversation?: boolean;
+  status?: string;
+  tag?: string;
 }
 
 export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}

@@ -1,0 +1,60 @@
+.tag-modal {
+  &-search {
+    &-container {
+      display: flex;
+    }
+    &-bar {
+      border-radius: 8px !important;
+    }
+  }
+
+  &-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &-title {
+      font-size: 12px;
+      color: #8c8c8c;
+      letter-spacing: 2%;
+      text-transform: uppercase;
+      padding: 0 16px;
+    }
+
+    .assigned-none {
+      height: 32px;
+      width: 32px;
+      border-radius: 16px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &-create-view {
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+
+    &-not-found {
+      font-size: 16px;
+      color: var(--black);
+      text-align: center;
+    }
+
+    &-btn {
+      background: white;
+      border: 1px solid black;
+      padding: 6px 32px;
+      border-radius: 4px;
+
+      &-text {
+        color: black;
+      }
+    }
+  }
+}

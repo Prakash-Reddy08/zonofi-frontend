@@ -1,0 +1,23 @@
+.conversation-msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  align-items: center;
+  width: 100%;
+
+  &-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #262626;
+
+    .sort-order {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+}

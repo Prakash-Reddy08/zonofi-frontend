@@ -3,8 +3,7 @@ import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useErpSyncConfigDrawer } from './hooks/use-erp-sync-config-drawer';
 import { Configure } from './views/configure';
-import { Mapping } from './views/mapping';
-import { Download } from './views/download';
+import { ERPSyncConfigMapping } from './views/erp-sync-config-mapping';
 import './erp-sync-config-drawer.scss';
 import { MasterEnum } from '@zonofi/seller-rtk-store';
 
@@ -62,19 +61,15 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
 
   const renderSelectedContent = () => {
     switch (selectedTab) {
-      case 'configure':
-        return <Configure />;
       case 'configSetting':
         return <Configure />;
       case 'columnMapping':
         return (
-          <Mapping
+          <ERPSyncConfigMapping
             onMappingComplete={onCloseDrawer}
             defaultSelectedMaster={selectedMaster}
           />
         );
-      case 'download':
-        return <Download />;
       default:
         return null;
     }

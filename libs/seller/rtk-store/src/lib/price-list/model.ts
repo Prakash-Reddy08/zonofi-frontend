@@ -1,5 +1,5 @@
 import { ProductVariant } from '../orders';
-import { ProductVariants } from '../products/model';
+import { ProductSegment, ProductVariants } from '../products/model';
 
 export type PriceListResponse = PriceListItem;
 export interface PriceListSearchResponse {
@@ -253,6 +253,7 @@ export interface ModifiedList {
   marginPrice: string;
   price?: string;
   ptr?: string;
+  segments?: ProductSegment[];
 }
 
 export interface PriceListState {

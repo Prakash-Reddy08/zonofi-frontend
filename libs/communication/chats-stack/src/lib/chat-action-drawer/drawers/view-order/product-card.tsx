@@ -51,6 +51,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         skuCode: product.sku,
         title: product.name,
         total: 0,
+        segments: product.segments ?? [],
         poFileLineId: poFileLineId,
         discountedPrice: product.price / 100,
         discountedTotal: 0,

@@ -2,7 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import React, { useContext } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -12,6 +12,9 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  globalStyles,
+  SegmentTag,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
@@ -54,6 +57,24 @@ export const ChatActionCreateOrderAllProducts: React.FC<
     fetchProductsResponse,
     productVariantIdToEditStateMap,
   } = useAllProducts({ editOrderResponse, addToCartAPIResponse });
+
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
+
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => window.removeEventListener('resize', updateVisibleTags);
+  }, []);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -137,6 +158,10 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                       };
                     }) || [];
 
+                  const segments = productVariant?.segments || [];
+                  const visibleSegments = segments.slice(0, visibleTagsCount);
+                  const moreSegments = segments.slice(visibleTagsCount);
+
                   const disc = Number(
                     productVariant?.promotions?.[0]?.discount
                   );
@@ -189,11 +214,45 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                                 })}
                               </span>
                             </Tooltip>
-                            {categoryChips.length > 0 && (
-                              <div className="product-category-section">
-                                <Chips tags={categoryChips} />
-                              </div>
-                            )}
+
+                            <div
+                              style={{
+                                ...globalStyles.displayFlex,
+                                ...globalStyles.flexRowAlCenter,
+                                gap: 6,
+                              }}
+                            >
+                              {visibleSegments.map((item, index) =>
+                                item ? (
+                                  <div
+                                    key={index}
+                                    style={{
+                                      marginBottom: '4px',
+                                    }}
+                                  >
+                                    <SegmentTag
+                                      key={index}
+                                      mainText={item.segmentName}
+                                      style={{
+                                        paddingTop: 3,
+                                        paddingBottom: 3,
+                                      }}
+                                    />
+                                  </div>
+                                ) : null
+                              )}
+
+                              {moreSegments.length > 0 && (
+                                <SegmentTagsPopup tags={moreSegments} />
+                              )}
+
+                              {categoryChips.length > 0 && (
+                                <div className="product-category-section">
+                                  <Chips tags={categoryChips} />
+                                </div>
+                              )}
+                            </div>
+
                             <div className="product-promotion primary-font-regular">
                               {productVariant?.promotions &&
                                 productVariant?.promotions?.length !== 0 &&

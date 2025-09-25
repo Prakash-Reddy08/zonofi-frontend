@@ -150,6 +150,7 @@ export interface InputTextProps {
   max?: number;
   maxLength?: number;
   containerStyles?: CSSProperties;
+  inputStyles?: CSSProperties;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -189,6 +190,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   max,
   maxLength,
   containerStyles,
+  inputStyles,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -337,6 +339,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
             paddingRight: 12,
             fontSize: 16,
             fontFamily: 'Segoe-UI-VF',
+            ...(inputStyles || {}),
           },
           startAdornment: startAdornment && (
             <span className="custom-adornment-class">{startAdornment}</span>

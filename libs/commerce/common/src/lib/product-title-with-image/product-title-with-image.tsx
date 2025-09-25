@@ -1,18 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './product-title-with-image.scss';
 import {
   ProductImage,
+  SegmentTag,
   TexWithTruncate,
   Tooltip,
+  colors,
   getTagItem,
+  globalStyles,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
   ProductVariants,
   Scheme,
   SchemeProduct,
   SchemeTypes,
+  ProductSegmentMetric,
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
+import Popup from 'reactjs-popup';
 
 type Product = ProductVariants | SchemeProduct;
 
@@ -37,6 +43,60 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
 }) => {
   const additionalOffers =
     (product && 'promotions' in product && product.promotions?.slice(2)) || [];
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
+
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => window.removeEventListener('resize', updateVisibleTags);
+  }, []);
+
+  const segments = product?.segments || [];
+
+  const visibleSegments = segments.slice(0, visibleTagsCount);
+
+  const moreSegments = segments.slice(visibleTagsCount);
+
+  const MoreSegments: React.FC<{
+    tags: { segmentName: ProductSegmentMetric; segmentId: string }[];
+  }> = ({ tags }) => {
+    return (
+      <Popup
+        trigger={
+          <div
+            className="more-chip-tags-count font-primary"
+            style={{ zIndex: 99999999 }}
+          >
+            {`+ ${tags.length}`}
+          </div>
+        }
+        on={['hover']}
+        closeOnEscape
+        arrow={false}
+        position="bottom left"
+      >
+        <div
+          className="more-chip-tags-popup"
+          style={{ width: 'auto', minWidth: '80px' }}
+        >
+          {tags.map((tag, index) => (
+            <SegmentTag key={index} mainText={tag.segmentName} />
+          ))}
+        </div>
+      </Popup>
+    );
+  };
+
   return (
     <div
       className={
@@ -163,6 +223,26 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                 getTagItem(item['categoryName'], 20, false, false, () => null)
             )}
         </span>
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
+        >
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '6px' }}
+          >
+            {visibleSegments.map((item, index) =>
+              item ? (
+                <SegmentTag key={index} mainText={item.segmentName} />
+              ) : null
+            )}
+            {moreSegments.length > 0 && (
+              <SegmentTagsPopup tags={moreSegments} />
+            )}
+          </span>
+        </div>
       </div>
     </div>
   );

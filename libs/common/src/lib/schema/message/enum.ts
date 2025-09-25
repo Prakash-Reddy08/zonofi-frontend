@@ -24,6 +24,9 @@ export enum MessageType {
   ORDER_RECEIPT = 'orderReceipt',
   PAYMENT_RECEIPT = 'paymentReceipt',
   SURVEY_FORM = 'survey-form',
+  UNKNOWN = 'unknown',
+  TRIAL = 'trial',
+  CONTACTS = 'contacts',
 }
 
 export const ImageFileExtentions = [

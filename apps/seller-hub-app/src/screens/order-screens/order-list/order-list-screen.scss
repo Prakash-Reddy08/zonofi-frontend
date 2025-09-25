@@ -5,11 +5,14 @@
   flex: 1;
   gap: 8px;
   padding: 14px 16px;
+  box-sizing: border-box;
+  width: 100%;
 
   &-search-result {
     align-self: flex-start;
     font-size: 10px;
     line-height: 14px;
     color: #595959;
+    text-transform: uppercase;
   }
 }

@@ -89,6 +89,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   orderSaving: getFormattedAmount(
     Number(line?.linePrice) - Number(line?.discountedLinePrice)
   ),
+  segments: line?.productVariant?.segments ?? [],
   packSize: line?.packSize,
   orderedQty: line?.quantity,
   uploadedQty: line?.uploadedQty ?? 0,
@@ -323,6 +324,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            segments={item?.productVariant?.segments ?? []}
             facets={item?.productVariant?.facetValues || []}
             discountDetails={
               //@ts-ignore

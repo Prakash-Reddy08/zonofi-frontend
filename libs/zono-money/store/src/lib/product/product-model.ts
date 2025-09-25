@@ -39,6 +39,7 @@ export interface ProductsRequestBody {
   productVariantIds?: number[];
   groupByProduct?: boolean;
   schemeType?: string[];
+  segmentIds?: string[];
 }
 
 export interface CategoryFilterItem {
@@ -89,6 +90,7 @@ export interface ProductListResponse {
   status: string;
   statusCode: number;
   input: ProductInput;
+  segmentsSummary: ProductSegment[];
 }
 
 export interface ProductCfa {
@@ -194,6 +196,7 @@ export interface ProductVariant {
   popularity: number;
   isDefault?: boolean;
   newQty?: number;
+  segments?: ProductSegment[];
 }
 
 export interface ProductPromotion {
@@ -226,6 +229,19 @@ export interface LineInOrder {
   orderLineId?: number;
 }
 
+export enum ProductSegmentMetric {
+  NON_MOVING = 'Non Moving',
+  NEW_LAUNCH = 'New Launch',
+  SLOW_MOVING = 'Slow Moving',
+  FAST_MOVING = 'Fast Moving',
+  TOP_GROSSING = 'Top Grossing',
+}
+
+export interface ProductSegment {
+  segmentId: string;
+  segmentName: ProductSegmentMetric;
+}
+
 export interface CatalogListData {
   sku: string;
   name: string;
@@ -252,6 +268,7 @@ export interface CatalogListData {
   pvIds: number[];
   accQty: number;
   facets: Facets[];
+  segments: ProductSegment[];
 }
 
 export interface ProductVariantCategory {
@@ -365,6 +382,7 @@ export interface ProductDetails {
   productVariantId: number;
   promotions: ProductPromotion[] | undefined;
   facets: Facets[];
+  segments: ProductSegment[];
 }
 
 export interface ProductFacetDetails {

@@ -13,9 +13,20 @@ export const WorkspaceAvatar: React.FC<WorkspaceAvatarProps> = ({
   id,
   shadow = false,
 }) => {
+  const removeQueryParams = (url) => {
+    try {
+      const cleanUrl = new URL(url);
+      return cleanUrl.origin + cleanUrl.pathname;
+    } catch {
+      return '';
+    }
+  };
+
   const avatarBackground = colors.avatarColors;
   const avatarText = colors.avatarTextColors;
   const index = hash(id, avatarBackground.length);
+
+  const cleanUrl = profilePic ? removeQueryParams(profilePic) : '';
 
   return (
     <div className="avatar-hover-backdrop">
@@ -27,7 +38,7 @@ export const WorkspaceAvatar: React.FC<WorkspaceAvatarProps> = ({
         }}
       >
         {profilePic ? (
-          <img src={profilePic} alt="workspace-profile" />
+          <img src={cleanUrl} alt="workspace-profile" />
         ) : (
           <span
             className="primary-font-semibold profile-initials"

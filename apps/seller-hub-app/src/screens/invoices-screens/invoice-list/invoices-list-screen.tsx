@@ -15,6 +15,7 @@ import {
   SELLER_WEBAPP_ROUTES,
   CommonButton,
   InvoiceActions,
+  ChipFilters,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -44,6 +45,8 @@ export const InvoiceListScreen: React.FC = () => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
 
+  console.log({ sendInvoicesType });
+
   const {
     invoiceData,
     pageNo,
@@ -60,7 +63,6 @@ export const InvoiceListScreen: React.FC = () => {
     isLoading,
     filterPage,
     setFilterPage,
-    selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
     setAppliedStatus,
@@ -69,7 +71,7 @@ export const InvoiceListScreen: React.FC = () => {
     onSearchCancel,
   } = useInvoiceList();
 
-  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const chips = useMemo(
@@ -125,21 +127,52 @@ export const InvoiceListScreen: React.FC = () => {
     navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES);
   };
 
+  const renderSelectAllInvoicesCheckboxInHeader = () => {
+    return (
+      <View className="select-option-container">
+        <TouchableOpacity
+          className="select-option-container--left"
+          onPress={handleToggleSelectAll}
+        >
+          {isSelectedAll ? (
+            <Checked color="#0067FF" width={20} height={20} />
+          ) : (
+            <Checkbox color="#8C8C8C" width={20} height={20} />
+          )}
+          <Text className="select-option-container--left-text font-semibold">
+            {isSelectedAll ? 'Unselect All' : 'Select All'}
+          </Text>
+        </TouchableOpacity>
+
+        {selectedInvoiceIds?.length > 0 && (
+          <Text className="select-option-container--right-text font-semibold">
+            {`${selectedInvoiceIds.length} Selected`}
+          </Text>
+        )}
+      </View>
+    );
+  };
+
   return (
     <>
       <BaseLayout
         headerProps={{
           title: getTitle(),
-          leftIcon: <ArrowLeft color="#ffffff" />,
-          ...(sendInvoicesType?.length !== 0 && {
-            onLeftPress: () => {
-              setSelectInvoice(false);
-              dispatch(updateSendInvoiceType(''));
-              dispatch(clearSelectedItemIds());
-              dispatch(clearSelectedItemsMap());
-            },
-          }),
-          usingBaseLayout: sendInvoicesType?.length === 0,
+          leftIcon: {
+            icon: <ArrowLeft color="#ffffff" />,
+            onPress:
+              sendInvoicesType?.length !== 0
+                ? () => {
+                    setSelectInvoice(false);
+                    dispatch(updateSendInvoiceType(''));
+                    dispatch(clearSelectedItemIds());
+                    dispatch(clearSelectedItemsMap());
+                  }
+                : undefined,
+          },
+          layout: {
+            usingBaseLayout: sendInvoicesType?.length === 0,
+          },
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
@@ -169,38 +202,22 @@ export const InvoiceListScreen: React.FC = () => {
               ),
             },
           ],
-          showSearch,
-          onSearchLeft: () => setShowSearch(false),
+          search: {
+            enabled: showSearch,
+            onSearchAction: () => setShowSearch(false),
+          },
         }}
         screenProps={{ onScroll }}
+        filterProps={{
+          chipFilters: <ChipFilters sections={chips} />,
+          ...(sendInvoicesType?.length !== 0 && {
+            selectCheckbox: renderSelectAllInvoicesCheckboxInHeader(),
+          }),
+        }}
       >
-        {sendInvoicesType?.length !== 0 && (
-          <View className="select-option-container">
-            <TouchableOpacity
-              className="select-option-container--left"
-              onPress={handleToggleSelectAll}
-            >
-              {isSelectedAll ? (
-                <Checked color="#0067FF" width={20} height={20} />
-              ) : (
-                <Checkbox color="#8C8C8C" width={20} height={20} />
-              )}
-              <Text className="select-option-container--left-text font-semibold">
-                {isSelectedAll ? 'Unselect All' : 'Select All'}
-              </Text>
-            </TouchableOpacity>
-
-            {selectedInvoiceIds?.length > 0 && (
-              <Text className="select-option-container--right-text font-semibold">
-                {`${selectedInvoiceIds.length} Selected`}
-              </Text>
-            )}
-          </View>
-        )}
         <InvoiceList
           isLoading={isLoading}
           invoiceData={invoiceData}
-          chips={chips}
           lastPath={lastPath}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}
@@ -216,7 +233,10 @@ export const InvoiceListScreen: React.FC = () => {
         />
         {selectedInvoiceIds?.length > 0 && (
           <View className="continue-bottom-button">
-            <CommonButton text="Continue" onPress={onContinuePress} />
+            <CommonButton
+              text="View Selected Invoices"
+              onPress={onContinuePress}
+            />
           </View>
         )}
       </BaseLayout>

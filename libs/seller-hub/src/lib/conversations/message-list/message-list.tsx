@@ -4,15 +4,20 @@ import { MessageCard } from '../message-card/message-card';
 import './message-list.scss';
 import { ListSkeleton } from '../../components';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 
 interface MessageListProps {
   data: ConversationMessage[];
   isLoading: boolean;
+  oldestFirst?: boolean;
+  setOldestFirst?: (val: boolean) => void;
 }
 
 export const MessageList: React.FC<MessageListProps> = ({
   data,
   isLoading,
+  oldestFirst = false,
+  setOldestFirst = () => {},
 }) => {
   useEffect(() => {
     if (data) {
@@ -24,22 +29,23 @@ export const MessageList: React.FC<MessageListProps> = ({
     <div className="conversation-msg-list">
       <div className="conversation-msg-list-header font-semibold">
         <span>Comments</span>
-        <span className="sort-order">
-          Latest First <ArrowUpwardIcon />
+        <span
+          className="sort-order"
+          onClick={() => setOldestFirst(!oldestFirst)}
+        >
+          {!oldestFirst ? 'Latest First' : 'Oldest First'}{' '}
+          {!oldestFirst ? <ArrowUpwardIcon /> : <ArrowDownwardIcon />}
         </span>
       </div>
-      {isLoading ? (
-        <ListSkeleton />
-      ) : (
-        data.map(({ pubnubMessage, timetoken, stats }) => (
-          <MessageCard
-            key={timetoken}
-            message={pubnubMessage}
-            timetoken={timetoken}
-            stats={stats}
-          />
-        ))
-      )}
+      {data.map(({ isInternalNote, pubnubMessage, timetoken, stats }) => (
+        <MessageCard
+          key={timetoken}
+          message={pubnubMessage}
+          timetoken={timetoken}
+          stats={stats}
+          isInternalNote={isInternalNote}
+        />
+      ))}
     </div>
   );
 };

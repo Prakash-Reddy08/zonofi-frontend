@@ -1,15 +1,31 @@
 .whatsapp-chat-item {
-  background-color: #ffffff;
   max-width: 250px;
   min-width: 50px;
-  border-radius: 12px 12px 0px 12px;
+  position: relative;
+
+  &.extra-padding {
+    padding: 12px 8px;
+  }
 
   &.extra-padding {
     padding: 12px 8px;
   }
 
   &.sender {
+    padding-bottom: 30px;
+  }
+
+  .sender-chat-item {
+    background-color: #ffffff;
     border-radius: 12px 12px 12px 0px;
+  }
+
+  .receiver-chat-item {
+    background-color: #d0fed0;
+    border-radius: 12px 12px 0px 12px;
+  }
+
+  &-body {
   }
 
   &-time {
@@ -98,6 +114,42 @@
   .message-item .image-wrapper {
     margin-top: 0px !important;
   }
+
+  &-feedback {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    position: absolute;
+    bottom: 0;
+    right: 5px;
+
+    .feedback-button {
+      display: flex;
+      gap: 4px;
+      padding: 10px 16px;
+      border: 1px solid #d9d9d9;
+      border-radius: 50px;
+      align-items: center;
+      background-color: #ffffff;
+      cursor: pointer;
+
+      &:hover {
+        background-color: #f7f7f7;
+      }
+
+      &-text {
+        font-size: 14px;
+        padding: 0px 6px;
+      }
+    }
+  }
+}
+
+.divider {
+  display: flex;
+  width: 100%;
+  height: 1px;
+  background-color: #f0f0f0;
 }
 
 .divider {

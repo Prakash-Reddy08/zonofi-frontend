@@ -81,7 +81,7 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
                   )}
                 </span>
                 <span className="icon">
-                  <img src={cat.icon} width={48} height={48} />
+                  <img src={cat.icon} width={55} height={55} alt="" />
                 </span>
                 <div>
                   <div className="primary-font-semibold cat_list-title">
@@ -98,7 +98,7 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
           <Button className="backbutton" variant="text" onClick={goBack}>
             <span>
               <img
-                src={SVGS.ArrowLeft}
+                src={SVGS.ArrowLeftBlue}
                 width={20}
                 height={20}
                 className="ArrowLeft"

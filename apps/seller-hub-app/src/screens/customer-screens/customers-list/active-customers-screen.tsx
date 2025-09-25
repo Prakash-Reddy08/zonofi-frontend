@@ -18,12 +18,14 @@ import {
 import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
+  clearSelectedItemsMap,
   dispatch,
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
@@ -58,6 +60,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
   });
 
+  const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
 
   return (
@@ -68,6 +71,18 @@ export const ActiveCustomersScreen: React.FC = () => {
             excludedCustomerIds?.length > 0
               ? `${excludedCustomerIds.length} Selected`
               : 'Active Customers',
+          ...(selectedActiveCustomers?.length > 0 && {
+            leftIcon: {
+              icon: <BackArrow color="#ffffff" />,
+              onPress: () => {
+                dispatch(clearSelectedItemIds());
+                dispatch(clearSelectedItemsMap());
+              },
+            },
+            layout: {
+              usingBaseLayout: selectedActiveCustomers?.length === 0,
+            },
+          }),
           subtitle:
             excludedCustomerIds?.length > 0
               ? ''
