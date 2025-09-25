@@ -31,6 +31,7 @@ import {
   Facet,
   ProductSegment,
   useLazyGetPriceListCriteriaListQuery,
+  PriceConditions,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -358,64 +359,92 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
   // Create price list
   const createPriceList = () => {
-    let removedCFAIds = [];
-    let removedCustomerIds = [];
-    let removedSegmentIds = [];
+    let removedCFAIds: string[] = [];
+    let removedCustomerIds: string[] = [];
+    let removedSegmentIds: string[] = [];
+    let addedCFAIds: string[] = [];
+    let addedCustomerIds: string[] = [];
+    let addedSegmentIds: string[] = [];
     if (
       priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
       CriteriaEnum.CFA
     ) {
-      removedCFAIds = getPriceListAllDataAPIResponse?.data?.data?.filter(
-        (data) => !priceListData?.cfaIds?.includes(data?.cfaId)
+      removedCFAIds = getPriceListAllDataAPIResponse?.data?.data
+        ?.filter((data) => !priceListData?.cfaIds?.includes(data?.cfaId))
+        ?.map((data) => data?.cfaId);
+      addedCFAIds = priceListData?.cfaIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.cfaId === id
+          )
       );
     }
     if (
       priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
       CriteriaEnum.CUSTOMER
     ) {
-      removedCustomerIds = getPriceListAllDataAPIResponse?.data?.data?.filter(
-        (data) => !priceListData?.customerIds?.includes(data?.inviteId)
+      removedCustomerIds = getPriceListAllDataAPIResponse?.data?.data
+        ?.filter(
+          (data) => !priceListData?.customerIds?.includes(data?.inviteId)
+        )
+        .map((data) => data?.inviteId);
+      addedCustomerIds = priceListData?.customerIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.inviteId === id
+          )
       );
     }
     if (
       priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
       CriteriaEnum.SEGMENT
     ) {
-      removedSegmentIds = getPriceListAllDataAPIResponse?.data?.data?.filter(
-        (id) => !priceListData?.segmentIds?.includes(id?.channelId)
+      removedSegmentIds = getPriceListAllDataAPIResponse?.data?.data
+        ?.filter((id) => !priceListData?.segmentIds?.includes(id?.channelId))
+        .map((data) => data?.channelId);
+      addedSegmentIds = priceListData?.segmentIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.channelId === id
+          )
       );
     }
-    let updatedCfaData = priceListData?.cfaIds?.map((id) => ({
+
+    let updatedCfaData: PriceConditions[] = removedCFAIds?.map((data) => ({
       criteria: CriteriaEnum.CFA,
-      id: id,
+      id: data,
+      tobedeleted: true,
     }));
     updatedCfaData = updatedCfaData.concat(
-      removedCFAIds?.map((id) => ({
+      addedCFAIds?.map((data) => ({
         criteria: CriteriaEnum.CFA,
-        id: id,
-        tobedeleted: true,
+        id: data,
       }))
     );
-    let updatedCustomerData = priceListData?.customerIds?.map((id) => ({
-      criteria: CriteriaEnum.CUSTOMER,
-      id: id,
-    }));
-    updatedCustomerData = updatedCustomerData.concat(
-      removedCustomerIds?.map((id) => ({
+    let updatedCustomerData: PriceConditions[] = removedCustomerIds?.map(
+      (data) => ({
         criteria: CriteriaEnum.CUSTOMER,
-        id: id,
+        id: data,
         tobedeleted: true,
+      })
+    );
+    updatedCustomerData = updatedCustomerData.concat(
+      addedCustomerIds?.map((data) => ({
+        criteria: CriteriaEnum.CUSTOMER,
+        id: data,
       }))
     );
-    let updatedSegmentData = priceListData?.segmentIds?.map((id) => ({
-      criteria: CriteriaEnum.SEGMENT,
-      id: id,
-    }));
-    updatedSegmentData = updatedSegmentData.concat(
-      removedSegmentIds?.map((id) => ({
+    let updatedSegmentData: PriceConditions[] = removedSegmentIds?.map(
+      (data) => ({
         criteria: CriteriaEnum.SEGMENT,
-        id: id,
+        id: data,
         tobedeleted: true,
+      })
+    );
+    updatedSegmentData = updatedSegmentData.concat(
+      addedSegmentIds?.map((data) => ({
+        criteria: CriteriaEnum.SEGMENT,
+        id: data,
       }))
     );
     createPriceListReq({
