@@ -13,6 +13,7 @@ export interface ConversationListRequest {
   customerId?: string;
   conversationId?: string;
   status?: string;
+  startKey?: StartKeyCursor;
 }
 
 export interface ConversationListResponse {
@@ -52,7 +53,14 @@ export interface ConversationPagination {
 
 interface NextCursor {
   lastMessageAt: string;
-  startKey: string;
+  startKey: StartKeyCursor;
+}
+
+export interface StartKeyCursor {
+  createdAt: string;
+  workspaceId: string;
+  customerId: string;
+  lastMessageAt: string;
 }
 
 export interface UpdateConversationStatusRequest {
