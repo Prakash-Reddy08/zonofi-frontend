@@ -88,6 +88,7 @@ export const useMobileWhatsappSimulator = () => {
                 _id: uuidv4(),
                 type: response?.data?.data?.[0].type ?? MessageType.TEXT,
                 text: response?.data?.data?.[0].text?.body ?? '',
+                template: response?.data?.data?.[0].interactive ?? {},
               },
             };
             console.log('test: incomingMessage: ', incomingMessage);
