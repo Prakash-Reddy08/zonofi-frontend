@@ -30,6 +30,7 @@ import {
   getSearchActive,
   Facet,
   ProductSegment,
+  useLazyGetPriceListCriteriaListQuery,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -97,6 +98,7 @@ const initialState = {
   cfaName: [],
   customerName: [],
   modifiedList: [],
+  totalCount: 0,
 };
 
 export const usePriceListHook = (priceListIdFromProps?: string) => {
@@ -178,6 +180,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [priceListDetails, priceListDetailsResponse] =
     useProductPriceListMutation();
+  const [getPriceListAllDataAPI, getPriceListAllDataAPIResponse] =
+    useLazyGetPriceListCriteriaListQuery();
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
@@ -354,6 +358,66 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
   // Create price list
   const createPriceList = () => {
+    let removedCFAIds = [];
+    let removedCustomerIds = [];
+    let removedSegmentIds = [];
+    if (
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
+      CriteriaEnum.CFA
+    ) {
+      removedCFAIds = getPriceListAllDataAPIResponse?.data?.data?.filter(
+        (data) => !priceListData?.cfaIds?.includes(data?.cfaId)
+      );
+    }
+    if (
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
+      CriteriaEnum.CUSTOMER
+    ) {
+      removedCustomerIds = getPriceListAllDataAPIResponse?.data?.data?.filter(
+        (data) => !priceListData?.customerIds?.includes(data?.inviteId)
+      );
+    }
+    if (
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
+      CriteriaEnum.SEGMENT
+    ) {
+      removedSegmentIds = getPriceListAllDataAPIResponse?.data?.data?.filter(
+        (id) => !priceListData?.segmentIds?.includes(id?.channelId)
+      );
+    }
+    let updatedCfaData = priceListData?.cfaIds?.map((id) => ({
+      criteria: CriteriaEnum.CFA,
+      id: id,
+    }));
+    updatedCfaData = updatedCfaData.concat(
+      removedCFAIds?.map((id) => ({
+        criteria: CriteriaEnum.CFA,
+        id: id,
+        tobedeleted: true,
+      }))
+    );
+    let updatedCustomerData = priceListData?.customerIds?.map((id) => ({
+      criteria: CriteriaEnum.CUSTOMER,
+      id: id,
+    }));
+    updatedCustomerData = updatedCustomerData.concat(
+      removedCustomerIds?.map((id) => ({
+        criteria: CriteriaEnum.CUSTOMER,
+        id: id,
+        tobedeleted: true,
+      }))
+    );
+    let updatedSegmentData = priceListData?.segmentIds?.map((id) => ({
+      criteria: CriteriaEnum.SEGMENT,
+      id: id,
+    }));
+    updatedSegmentData = updatedSegmentData.concat(
+      removedSegmentIds?.map((id) => ({
+        criteria: CriteriaEnum.SEGMENT,
+        id: id,
+        tobedeleted: true,
+      }))
+    );
     createPriceListReq({
       createPriceListBody: {
         name: priceListData?.name,
@@ -376,25 +440,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           };
         }),
         priceConditions: [
-          ...(!_.isEmpty(priceListData?.cfaIds)
-            ? priceListData?.cfaIds.map((id) => ({
-                criteria: CriteriaEnum.CFA,
-                id: id,
-              }))
-            : []),
-          ...(!_.isEmpty(priceListData?.customerIds)
-            ? priceListData?.customerIds.map((id) => ({
-                criteria: CriteriaEnum.CUSTOMER,
-                id: id,
-              }))
-            : []),
-          ...(!_.isEmpty(priceListData?.segmentIds)
-            ? priceListData?.segmentIds.map((id) => ({
-                criteria: CriteriaEnum.SEGMENT,
-                id: id,
-              }))
-            : []),
+          ...(!_.isEmpty(updatedCfaData) ? updatedCfaData : []),
+          ...(!_.isEmpty(updatedCustomerData) ? updatedCustomerData : []),
+          ...(!_.isEmpty(updatedSegmentData) ? updatedSegmentData : []),
         ],
+        doMerge: priceListId ? true : false,
       },
     });
   };
@@ -583,6 +633,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         customerIds: customerValue?.map((item) => item.id),
         cfaName: cfaValue?.map((item) => item.name),
         customerName: customerValue?.map((item) => item.name),
+        totalCount: responseData?.totalCount,
       };
 
       setPriceListData(newState);
@@ -844,6 +895,26 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
     }
   }, [priceListId, updatePriceList]);
+  useEffect(() => {
+    if (priceListId && priceListDetailsResponse?.isSuccess) {
+      const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
+      getPriceListAllDataAPI({
+        params: {
+          limit: 100,
+          page: 1,
+          type:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customers'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfas'
+              : 'channels',
+          sellerWorkspaceId: selectedPrincipal,
+        },
+        priceListId,
+        workspaceId: selectedPrincipal,
+      });
+    }
+  }, [priceListId, priceListDetailsResponse]);
 
   useEffect(() => {
     if (page === 2) {
