@@ -1,5 +1,5 @@
 import { checkIsValidFile } from '@zonofi/common';
-import { Z_PNGS } from '@zonofi/seller-design-system';
+import { Z_PNGS, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ErrorVariants,
   dispatch,
@@ -17,10 +17,10 @@ import {
   getFileSize,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-export const useERPDataSyncSetup = (goToList) => {
+export const useERPDataSyncSetup = (goToList: () => void) => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -78,64 +78,71 @@ export const useERPDataSyncSetup = (goToList) => {
   const masters = [
     {
       id: 'customer',
-      title: 'Customer Master',
-      onClick: () => onSelectAnyMaster('customer'),
+      title: 'Customer',
+      icon: Z_SVGS.CustomerIcon,
     },
     {
       id: 'product',
-      title: 'Product Master',
-      onClick: () => onSelectAnyMaster('product'),
+      title: 'Product',
+      icon: Z_SVGS.ProductIcon,
     },
     {
       id: 'invoice',
-      title: 'Invoice Master',
-      onClick: () => onSelectAnyMaster('invoice'),
+      title: 'Invoice',
+      icon: Z_SVGS.InvoiceIcon,
     },
     {
       id: 'ledger',
-      title: 'Ledger Master',
-      onClick: () => onSelectAnyMaster('ledger'),
+      title: 'Ledger',
+      icon: Z_SVGS.LedgerIcon,
     },
     {
       id: 'pricelist',
       title: 'Price List',
-      onClick: () => onSelectAnyMaster('pricelist'),
-    },
-    {
-      id: 'order_inbound',
-      title: 'Order Master',
-      onClick: () => onSelectAnyMaster('order_inbound'),
+      icon: Z_SVGS.PriceListIcon,
     },
     {
       id: 'cart',
-      title: 'Cart Order Master',
-      onClick: () => onSelectAnyMaster('cart'),
+      title: 'Cart Upload',
+      description:
+        'Upload SKU, Customer, and Quantity. Prices will be picked from catalogue and totals will be auto-calculated.',
+      icon: Z_SVGS.CartIcon,
+      children: [
+        {
+          id: 'cart',
+          title: 'Regular File',
+          description: 'Simple rows with SKUs, Customer, and Quantity.',
+          image: Z_SVGS.ExcelFile,
+        },
+        {
+          id: 'cart',
+          title: 'Pivot File',
+          description:
+            'Customers in rows, SKUs in columns, quantities in the grid.',
+          image: Z_SVGS.PivotFile,
+        },
+      ],
     },
     {
-      id: 'cfa',
-      title: 'Cfa Master',
-      onClick: () => onSelectAnyMaster('cfa'),
+      id: 'order_inbound',
+      title: 'Universal Order Upload',
+      description:
+        'Upload full order file with SKU, customer, price, tax, and quantity, etc. System uses values from the import directly.',
+      icon: Z_SVGS.OrdersIcon,
     },
-    {
-      id: 'division',
-      title: 'Division Master',
-      onClick: () => onSelectAnyMaster('division'),
-    },
+    { id: 'cfa', title: 'CFA', icon: Z_SVGS.CFAIcon },
+    { id: 'division', title: 'Divisions', icon: Z_SVGS.DivisionIcon },
     {
       id: 'customer beat plan',
       title: 'Customer Beat Plan',
-      onClick: () => onSelectAnyMaster('customer beat plan'),
+      icon: Z_SVGS.CustomerBeatPlanIcon,
     },
     {
       id: 'route beat plan',
       title: 'Route Beat Plan',
-      onClick: () => onSelectAnyMaster('route beat plan'),
+      icon: Z_SVGS.OrdersIcon,
     },
-    {
-      id: 'trial balance',
-      title: 'Trial Balance',
-      onClick: () => onSelectAnyMaster('trial balance'),
-    },
+    { id: 'trial balance', title: 'Trial Balance', icon: Z_SVGS.OrdersIcon },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {

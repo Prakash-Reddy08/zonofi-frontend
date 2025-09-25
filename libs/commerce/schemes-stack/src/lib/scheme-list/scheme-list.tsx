@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import './scheme-list.scss';
 import {
   AllInclusiveTable,
   KeyboardItemMetaData,
@@ -25,7 +26,6 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
-import { borderRadius, lineHeight } from '@mui/system';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -204,8 +204,20 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
       return {
         id: item?.id,
-        schemeName: item?.name || '-',
-        schemeCode: item?.promotionCode,
+        schemeName: (
+          <div
+            className="scheme-list-name-container"
+            onClick={() => onOpenDrawer(item?.id)}
+          >
+            <span className="scheme-list-name-container-title primary-font-regular">
+              {item?.name || '-'}
+            </span>
+            <span className="scheme-list-name-container-code primary-font-regular">
+              {item?.promotionCode}
+            </span>
+          </div>
+        ),
+
         customerSchemeCode: {
           title: item?.promotionCode,
           image: (
@@ -243,7 +255,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               />
             </ProtectedTouchableOpacity>
           ),
-          isHyperLink: true,
+
           navigate: () => {
             onOpenDrawer(Number(item?.id));
           },
@@ -259,6 +271,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           />
         ),
         pts: item.pts ? `₹${(Number(item.pts ?? 0) / 100).toFixed(2)}` : '-',
+        ptr: item.ptr ? `₹${(Number(item.ptr ?? 0) / 100).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
         discount: isBuyXGetY
@@ -514,10 +527,10 @@ export const getToolTipMap = (scheme: Scheme) => {
       ? '#e6564c'
       : '#4f9e52';
   const image = isComingSoon
-    ? SVGS.CommingSoon
+    ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? SVGS.Expired
-      : SVGS.Active;
+      ? SHARED_SVGS.Expired
+      : SHARED_SVGS.Active;
   const bgColor = isComingSoon
     ? '#99c9f0'
     : isExpired || !scheme?.enabled

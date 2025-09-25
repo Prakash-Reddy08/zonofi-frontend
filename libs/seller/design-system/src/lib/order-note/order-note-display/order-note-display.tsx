@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './order-note-display.scss';
 import { isEmpty } from 'lodash';
 import {
@@ -7,10 +7,10 @@ import {
   UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useOrderNote } from '../order-note-editor/use-order-note';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
 import { getShippingAddress } from '../helpers';
+import EmptyView from '../../empty-view/empty-view';
 
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;
@@ -45,6 +45,35 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   const [inputError, setInputError] = useState<Record<string, string>>(
     {} as Record<string, string>
   );
+
+  const inputRefs = useRef<Record<string, HTMLInputElement>>(
+    {} as Record<string, HTMLInputElement>
+  );
+
+  const autoResize = (input: HTMLInputElement) => {
+    if (!input) return;
+
+    const temp = document.createElement('span');
+    temp.style.visibility = 'hidden';
+    temp.style.position = 'absolute';
+    temp.style.fontSize = getComputedStyle(input).fontSize;
+    temp.style.fontFamily = getComputedStyle(input).fontFamily;
+    temp.textContent = input.value || '';
+
+    document.body.appendChild(temp);
+    const width = Math.max(120, temp.offsetWidth + 20);
+    document.body.removeChild(temp);
+
+    input.style.width = `${width}px`;
+  };
+
+  useEffect(() => {
+    Object.keys(inputRefs.current).forEach((key) => {
+      if (inputRefs.current[key] as HTMLInputElement) {
+        autoResize(inputRefs.current[key]);
+      }
+    });
+  }, [inputValues]);
 
   console.log(
     'orderNoteFromEditor : ',
@@ -87,6 +116,13 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
             </span>{' '}
             <div className="order-note-display-item-input">
               <input
+                ref={(el) => {
+                  if (el) {
+                    inputRefs.current[key] = el;
+                  } else {
+                    delete inputRefs.current[key];
+                  }
+                }}
                 className={`order-note-display-item-input-input ${
                   inputError[key] && inputError[key]?.length > 0 ? 'error' : ''
                 } primary-font-regular seller-font-size-medium`}
@@ -100,6 +136,12 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 required={required}
                 onChange={(e) => {
                   const inputVal = e.target.value;
+
+                  e.target.style.width = 'auto';
+                  e.target.style.width = `${Math.max(
+                    160,
+                    e.target.scrollWidth
+                  )}px`;
 
                   // always update UI value
                   setInputValues((prev) => ({

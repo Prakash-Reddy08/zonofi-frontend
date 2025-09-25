@@ -4,6 +4,7 @@ import {
   ConversationListResponse,
   ConversationMessagesRequest,
   ConversationMessagesResponse,
+  ConversationStatusAssigned,
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
@@ -11,6 +12,8 @@ import {
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
+  UpdateConversationTagsRequest,
+  UpdateConversationTagsResponse,
 } from './model';
 import { loadConversationStatusMap } from './slice';
 
@@ -54,6 +57,19 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
+    removeAssignee: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationAssigneeRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { teamMemberId },
+        };
+      },
+    }),
     getConversationStatuses: build.query<
       ConversationStatusResponse,
       { sellerWorkspaceId: string }
@@ -69,13 +85,24 @@ export const conversationApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const statusMap: Record<ConversationStatusGroup, string[]> = {
+            const statusMap: Record<
+              ConversationStatusGroup | ConversationStatusAssigned,
+              string[]
+            > = {
               [ConversationStatusGroup.OPEN]: [],
               [ConversationStatusGroup.INPROGRESS]: [],
               [ConversationStatusGroup.CLOSED]: [],
+              [ConversationStatusAssigned.ASSIGNED]: [],
             };
             data.statuses.forEach(({ category, status }) => {
-              statusMap[category].push(status);
+              if (
+                category === ConversationStatusGroup.INPROGRESS &&
+                status === ConversationStatusAssigned.ASSIGNED
+              ) {
+                statusMap[ConversationStatusAssigned.ASSIGNED].push(status);
+              } else {
+                statusMap[category].push(status);
+              }
             });
             dispatch(loadConversationStatusMap(statusMap));
           })
@@ -123,16 +150,30 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
+    updateConversationTags: build.mutation<
+      UpdateConversationTagsResponse,
+      UpdateConversationTagsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/conversations-tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
+          method: 'PUT',
+          body: { tags: args.tags, workspaceId: args.workspaceId },
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetConversationsQuery,
   useUpdateAssigneeMutation,
+  useRemoveAssigneeMutation,
   useUpdateStatusMutation,
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,
   useGetMessageMediaUrlMutation,
   usePublishMessageZoGrowMutation,
   useLazyGetWhatsappConfigQuery,
+  useUpdateConversationTagsMutation,
 } = conversationApi;

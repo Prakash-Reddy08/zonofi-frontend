@@ -32,12 +32,12 @@ import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
-import { PaymentNudge } from '../../components/PaymentNudge';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import {
   BookSlotDrawer,
   EmbeddedSignupScreen,
   WabaSetupDrawerNew,
+  PaymentNudge,
 } from '@zonofi/seller-components';
 
 function Routes() {

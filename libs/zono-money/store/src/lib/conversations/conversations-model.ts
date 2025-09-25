@@ -140,7 +140,7 @@ export interface ConversationMessage {
 export interface MessageMediaRequest {
   fileName: string;
   type: string;
-  method: 'GET' | 'PUT';
+  method: 'GET' | 'PUT' | 'get';
   channelId?: string;
   messageId?: string;
   contentType: string;

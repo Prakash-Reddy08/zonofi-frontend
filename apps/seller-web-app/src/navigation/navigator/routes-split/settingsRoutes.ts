@@ -1,24 +1,21 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { SalesTeamScreen } from '@zonofi/seller-components';
 import { lazy } from 'react';
-import {
-  CampaignJTBDFacebookSimulatorScreen,
-  CampaignTypeSelectionScreen,
-  CampaignJTBDWhatsappSimulatorScreen,
-  CampaignJTBDCreation,
-} from '../../../screens';
-
-const SentTeamInviteListLayout = lazy(() =>
-  import('../../../screens').then((m) => ({
-    default: m.SentTeamInviteListLayout,
+const TeamMembersListLayout = lazy(() =>
+  import('../../../screens/team-members-list/team-list').then((m) => ({
+    default: m.TeamMembersListLayout,
   }))
 );
 const SettingsLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.SettingsLayout }))
+  import('../../../screens/Settings/settings-layout').then((m) => ({
+    default: m.SettingsLayout,
+  }))
 );
-const ImportSettingsLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ImportSettingsLayout }))
-);
+// const ImportSettingsLayout = lazy(() =>
+//   import('../../../screens/ImportSettingsLayout/import-settings').then((m) => ({
+//     default: m.ImportSettingsLayout,
+//   }))
+// );
 const WhatsAppOnboardingScreen = lazy(() =>
   import(
     '../../../screens/onboarding-stack/whatsapp-onboarding-screen/WhatsAppOnboardingScreen'
@@ -34,15 +31,21 @@ const WhatsappTemplateScreen = lazy(() =>
   }))
 );
 const BankDetailsScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.BankDetailsScreen }))
+  import('../../../screens/BankDetails/bank-details-screen').then((m) => ({
+    default: m.BankDetailsScreen,
+  }))
 );
 const WhatsappTemplateManagerScreen = lazy(() =>
-  import('../../../screens').then((m) => ({
+  import(
+    '../../../screens/TemplateEditOrCreate/template-create-or-update'
+  ).then((m) => ({
     default: m.WhatsappTemplateManagerScreen,
   }))
 );
 const MessageBotsSetting = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.MessageBotsSetting }))
+  import('../../../screens/MessageBotsSetting/message-bot-setting').then(
+    (m) => ({ default: m.MessageBotsSetting })
+  )
 );
 const ZoFileManager = lazy(() =>
   import('../../../screens/seller-file-manager/seller-file-manager').then(
@@ -52,19 +55,54 @@ const ZoFileManager = lazy(() =>
   )
 );
 const AiAgentScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
+  import('../../../screens/ai-agent/ai-agent').then((m) => ({
+    default: m.AiAgentScreen,
+  }))
 );
 const MessageBotsResponsesScreen = lazy(() =>
-  import('../../../screens').then((m) => ({
+  import(
+    '../../../screens/message-bots-responses-screen/message-bots-responses-screen'
+  ).then((m) => ({
     default: m.MessageBotsResponsesScreen,
   }))
 );
-
 const BotLibrary = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.BotLibrary }))
+  import('../../../screens/bot-library/bot-library').then((m) => ({
+    default: m.BotLibrary,
+  }))
 );
 const PreviewFlowScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.PreviewFlowScreen }))
+  import('../../../screens/preview-flow-screen/preview-flow-screen').then(
+    (m) => ({ default: m.PreviewFlowScreen })
+  )
+);
+const CampaignTypeSelectionScreen = lazy(() =>
+  import(
+    '../../../screens/campaign-type-selection-screen/campaign-type-selection-screen'
+  ).then((m) => ({
+    default: m.CampaignTypeSelectionScreen,
+  }))
+);
+const CampaignJTBDWhatsappSimulatorScreen = lazy(() =>
+  import(
+    '../../../screens/campaign-jtbd-whatsapp-simulator-screen/campaign-jtbd-whatsapp-simulator-screen'
+  ).then((m) => ({
+    default: m.CampaignJTBDWhatsappSimulatorScreen,
+  }))
+);
+const CampaignJTBDFacebookSimulatorScreen = lazy(() =>
+  import(
+    '../../../screens/campaign-jtbd-facebook-simulator-screen/campaign-jtbd-facebook-simulator-screen'
+  ).then((m) => ({
+    default: m.CampaignJTBDFacebookSimulatorScreen,
+  }))
+);
+const CampaignJTBDCreation = lazy(() =>
+  import(
+    '../../../screens/campaign-jtbd-creation/campaign-jtbd-creation/campaign-jtbd-creation'
+  ).then((m) => ({
+    default: m.CampaignJTBDCreation,
+  }))
 );
 
 const settingsRoutes = [
@@ -85,7 +123,7 @@ const settingsRoutes = [
   },
   {
     value: ALL_ROUTES.TEAM_INVITES_LIST.path,
-    element: SentTeamInviteListLayout,
+    element: TeamMembersListLayout,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
   {
@@ -93,11 +131,11 @@ const settingsRoutes = [
     element: SalesTeamScreen,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
-  {
-    value: ALL_ROUTES.BULK_IMPORTS.path,
-    element: ImportSettingsLayout,
-    permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
-  },
+  // {
+  //   value: ALL_ROUTES.BULK_IMPORTS.path,
+  //   element: ImportSettingsLayout,
+  //   permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
+  // },
   {
     value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     element: WhatsAppOnboardingScreen,
@@ -143,7 +181,6 @@ const settingsRoutes = [
     element: BotLibrary,
     permissions: ALL_ROUTES.BOTLIBRARY.permissions,
   },
-
   {
     value: ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
     element: MessageBotsSetting,

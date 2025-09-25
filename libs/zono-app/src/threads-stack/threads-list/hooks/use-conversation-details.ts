@@ -10,6 +10,7 @@ import {
   useLazyGetConversationsQuery,
   dispatch,
   ConversationMessage,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
@@ -29,11 +30,15 @@ export const useConversationDetails = (
   const [messageInput, setMessageInput] = useState('');
   const [listLoader, setListLoader] = useState(true);
   const [sendLoader, setSendLoader] = useState(false);
+  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
+  const [channelId, setChannelId] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
+  const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
   const { publishMessage } = usePublishMessage();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -67,6 +72,22 @@ export const useConversationDetails = (
     }
   }, [conversationsApiResponse]);
 
+  useEffect(() => {
+    if (customerId) {
+      const payload = {
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        channelType: 'C',
+      };
+      channelDetailsApi(payload)?.then((res) => {
+        if (res?.data) {
+          setChannelId(res?.data?.id);
+        }
+      });
+    }
+  }, [customerId]);
+
   /** cleanup poll on unmount */
   useEffect(() => {
     return () => {
@@ -89,9 +110,20 @@ export const useConversationDetails = (
 
   useEffect(() => {
     if (messagesApiResponse.isSuccess && messagesApiResponse.data?.data) {
-      setMessagesState(messagesApiResponse.data.data ?? []);
+      const messages = messagesApiResponse.data.data ?? [];
+
+      const sortedMessages =
+        sortOrder === 'latest'
+          ? [...messages].sort(
+              (a, b) => Number(b.timetoken) - Number(a.timetoken)
+            )
+          : [...messages].sort(
+              (a, b) => Number(a.timetoken) - Number(b.timetoken)
+            );
+
+      setMessagesState(sortedMessages);
     }
-  }, [messagesApiResponse]);
+  }, [messagesApiResponse, sortOrder]);
 
   /** input validation */
   const isValidInputText = useCallback(() => {
@@ -118,39 +150,62 @@ export const useConversationDetails = (
   }, [conversationId, messagesState]);
 
   /** send new message */
-  const onSendMessagePress = useCallback(async () => {
-    setSendLoader(true);
-    if (!isValidInputText()) return;
+  const onSendMessagePress = useCallback(
+    async (selectedType: string) => {
+      setSendLoader(true);
+      if (!isValidInputText()) return;
 
-    const messageId = uuidv4() as string;
-    const message: MessagePayload = {
-      _id: messageId,
-      text: messageInput,
-      type: MessageType.TEXT,
-      source: 'system',
-      sId: user?.id,
-      cAt: moment().valueOf(),
-      user: {
-        firstName: user?.firstName ?? '',
-        lastName: user?.lastName ?? '',
-        mobile: user?.mobile ?? '',
-        email: user?.email ?? '',
-        id: user?.id,
-      },
-      waConfigId,
-      chnType: 'C',
-      _v: 2,
-    };
+      const messageId = uuidv4() as string;
+      const message: MessagePayload = {
+        _id: messageId,
+        text: messageInput,
+        type: MessageType.TEXT,
+        source: 'system',
+        sId: user?.id,
+        cId: channelId,
+        cAt: moment().valueOf(),
+        user: {
+          firstName: user?.firstName ?? '',
+          lastName: user?.lastName ?? '',
+          mobile: user?.mobile ?? '',
+          email: user?.email ?? '',
+          id: user?.id,
+        },
+        waConfigId,
+        chnType: 'C',
+        _v: 2,
+      };
 
-    try {
-      setListLoader(false);
-      await publishMessage('', message, [customerId], conversationId);
-      handleSendMsg();
-    } finally {
-      setMessageInput('');
-      setSendLoader(false);
-    }
-  }, [conversationId, messageInput, customerId]);
+      try {
+        setListLoader(false);
+        await publishMessage(
+          channelId,
+          message,
+          [],
+          conversationId,
+          selectedType === 'note'
+        );
+        handleSendMsg();
+      } finally {
+        setMessageInput('');
+        setSendLoader(false);
+      }
+    },
+    [conversationId, messageInput, customerId]
+  );
+
+  const handleSortOrderChange = () => {
+    setSortOrder((prev) => (prev === 'latest' ? 'oldest' : 'latest'));
+  };
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    getMessages();
+
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  }, []);
 
   return {
     currentConversation,
@@ -164,5 +219,10 @@ export const useConversationDetails = (
       (messagesApiResponse.isUninitialized ||
         messagesApiResponse.isLoading ||
         messagesApiResponse.isFetching),
+    sortOrder,
+    handleSortOrderChange,
+    channelId,
+    onRefresh,
+    refreshing,
   };
 };

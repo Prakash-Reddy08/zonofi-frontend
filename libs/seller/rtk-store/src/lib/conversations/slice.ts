@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   ConversationAssignee,
   ConversationData,
+  ConversationStatusAssigned,
   ConversationStatusGroup,
 } from './model';
 import { RootState } from '../root';
@@ -10,7 +11,10 @@ import { ChannelDetails } from '../channel';
 export const CONVERSATION_FETAURE_KEY = 'conversations';
 
 export interface ConversationSliceState {
-  conversationStatusMap: Record<ConversationStatusGroup, string[]>;
+  conversationStatusMap: Record<
+    ConversationStatusGroup | ConversationStatusAssigned,
+    string[]
+  >;
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
   waConfig: any;
@@ -20,6 +24,7 @@ export interface ConversationSliceState {
 export const initialConversationDataState: ConversationSliceState = {
   conversationStatusMap: {
     [ConversationStatusGroup.OPEN]: [],
+    [ConversationStatusAssigned.ASSIGNED]: [],
     [ConversationStatusGroup.INPROGRESS]: [],
     [ConversationStatusGroup.CLOSED]: [],
   },
@@ -35,7 +40,9 @@ export const conversationSlice = createSlice({
   reducers: {
     loadConversationStatusMap(
       state,
-      action: PayloadAction<Record<ConversationStatusGroup, string[]>>
+      action: PayloadAction<
+        Record<ConversationStatusGroup | ConversationStatusAssigned, string[]>
+      >
     ) {
       state.conversationStatusMap = action.payload;
     },

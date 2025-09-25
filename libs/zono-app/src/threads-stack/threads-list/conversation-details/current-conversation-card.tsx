@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
-import { Text } from '../../../common';
+import { Text, TouchableEvent } from '../../../common';
 import {
   findStatusCategory,
   findTagType,
@@ -12,15 +12,22 @@ import {
 import { ConversationData, TagsIcon, TagsKey } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../../../locales';
+import { SVGS } from 'libs/zono-app/src/assets';
 
 interface CurrentConversationCard {
   conversation: ConversationData;
   onAssignMemberPress: () => void;
+  onAddTagPress?: () => void;
+  needRemoveTag?: boolean;
+  onRemoveTagPress?: (tagName: string) => void;
 }
 
 export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   conversation,
   onAssignMemberPress,
+  onAddTagPress,
+  needRemoveTag = true,
+  onRemoveTagPress,
 }) => {
   const {
     status = '',
@@ -28,7 +35,10 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
     metadata: { assignedTo = [], tags = [] },
   } = conversation;
 
+  const [showAllTags, setShowAllTags] = useState(false);
+
   const statusClass = StatusClassMap[findStatusCategory(status)];
+  const visibleTags = showAllTags ? tags : tags.slice(0, 2);
 
   return (
     <View
@@ -48,7 +58,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
       ]}
     >
       <Text
-        style={[globalStyles.ttHovesDemiBold12, { color: statusClass.color }]}
+        style={[globalStyles.ttHovesDemiBold12, { color: statusClass?.color }]}
       >
         {startCase(status)}
       </Text>
@@ -71,40 +81,109 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
           {summary}
         </Text>
       )}
-      {tags.length > 0 && (
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.mT4,
-            globalStyles.gap6,
-          ]}
-        >
-          {tags?.map((tag, index) => {
-            const tagKey = TagClassMap[findTagType(tag)];
 
-            return (
-              <View
-                key={index}
-                style={[
-                  globalStyles.pH6,
-                  globalStyles.pV2,
-                  globalStyles.borderRd4,
-                  { backgroundColor: tagKey.backgroundColor },
-                ]}
-              >
-                <Text
+      <View
+        style={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.gap6,
+          globalStyles.flexShrink1,
+          globalStyles.flexWrap,
+        ]}
+      >
+        {tags.length > 0 && (
+          <View
+            style={[
+              globalStyles.gap6,
+              globalStyles.mT4,
+              globalStyles.flexShrink1,
+              globalStyles.flexWrap,
+              globalStyles.flexRowAlCenter,
+            ]}
+          >
+            {visibleTags?.map((tag, index) => {
+              const tagKey = TagClassMap[findTagType(tag)];
+
+              return (
+                <View
+                  key={index}
                   style={[
-                    globalStyles.ttHovesDemiBold12,
-                    { color: tagKey.color },
+                    globalStyles.pH6,
+                    globalStyles.pV4,
+                    globalStyles.borderRd4,
+                    globalStyles.flexRowAlCenter,
+                    globalStyles.gap6,
+                    { backgroundColor: tagKey.backgroundColor },
                   ]}
                 >
-                  {TagsIcon[tagKey?.key as TagsKey]} {startCase(camelCase(tag))}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      )}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: tagKey.color },
+                    ]}
+                  >
+                    {TagsIcon[tagKey?.key as TagsKey]}{' '}
+                    {startCase(camelCase(tag))}
+                  </Text>
+                  {needRemoveTag && (
+                    <TouchableEvent onPress={() => onRemoveTagPress?.(tag)}>
+                      <SVGS.CrossBlack width={18} height={18} />
+                    </TouchableEvent>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {tags.length > 2 && !showAllTags && (
+          <TouchableEvent
+            style={[
+              globalStyles.pH6,
+              globalStyles.pV4,
+              globalStyles.borderRd4,
+              { backgroundColor: colors['lightTheme'].black },
+            ]}
+            onPress={() => setShowAllTags(true)}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                { color: colors['lightTheme'].white },
+              ]}
+            >
+              +{tags.length - 2}
+            </Text>
+          </TouchableEvent>
+        )}
+
+        <TouchableEvent
+          onPress={onAddTagPress}
+          style={[
+            globalStyles.pH8,
+            globalStyles.pV4,
+            globalStyles.mT4,
+            globalStyles.gap4,
+            globalStyles.borderRd4,
+            globalStyles.flexRowAlCenter,
+            { backgroundColor: colors['lightTheme'].cyanLight },
+          ]}
+        >
+          <Icon
+            type={'feather'}
+            name={'plus-circle'}
+            size={14}
+            color={colors['lightTheme'].dodgerBlue}
+          />
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold12,
+              { color: colors['lightTheme'].dodgerBlue },
+            ]}
+          >
+            {'Add Tag'}
+          </Text>
+        </TouchableEvent>
+      </View>
 
       {assignedTo?.length === 0 ? (
         <TouchableOpacity

@@ -10,7 +10,7 @@ import './message-actions.scss';
 import { colors } from '@zonofi/common';
 import { ChatSVGS } from '@zonofi/chats-common';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
-import { useOuterClick } from '../helpers';
+import { useOuterClick } from '@zonofi/shared';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;

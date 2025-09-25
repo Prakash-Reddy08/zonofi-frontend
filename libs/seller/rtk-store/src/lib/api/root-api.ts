@@ -6,7 +6,6 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-// eslint-disable-next-line @nx/enforce-module-boundaries
 import {
   getIsInvite,
   getRefreshToken,
@@ -15,15 +14,11 @@ import {
   onRefreshToken,
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
-  getWorkspaceId,
-} from '@zonofi/seller-rtk-store';
+} from '../auth/slice';
+import { getWorkspaceId } from '../workspace/slice';
 import { getConfigValue } from '@zonofi/common';
 import { RootState } from '../root/root-types';
-
-interface RefreshTokenResponse {
-  refreshToken: string;
-  token: string;
-}
+import { UserTokens } from '../auth';
 
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
@@ -80,7 +75,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       extraOptions
     );
     if (refreshResult.data) {
-      const tokens = refreshResult.data as RefreshTokenResponse;
+      const tokens = refreshResult.data as UserTokens;
       api.dispatch(onRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
     } else {

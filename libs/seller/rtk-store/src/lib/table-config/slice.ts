@@ -274,6 +274,7 @@ export const initialTableConfigState: TableConfig = {
     customerSegmentsReportConfig: CustomerSegmentsReportConfig,
     agentAudienceConfig: agentAudienceConfig,
     agentKnowledgeConfig: agentKnowledgeConfig,
+    salesTeamClockInReportConfig: salesTeamCheckInReportConfig,
   },
 };
 

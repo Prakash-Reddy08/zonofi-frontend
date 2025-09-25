@@ -1,9 +1,9 @@
 import { colors } from '../colors/colors';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { KeyboardItemMetaData } from '../hooks/useKeyPress';
-import { scrollToItem } from '../hooks/useKeyPress';
+import { KeyboardItemMetaData } from '../helpers/useKeyPress';
+import { scrollToItem } from '../helpers/useKeyPress';
 import { Tag } from '../tag/tag';
-import { KeyboardAction } from '../hooks/useKeyPress';
+import { KeyboardAction } from '../helpers/useKeyPress';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 
 import _, { debounce } from 'lodash';

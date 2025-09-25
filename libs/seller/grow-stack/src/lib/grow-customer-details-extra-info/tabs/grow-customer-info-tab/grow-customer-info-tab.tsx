@@ -32,6 +32,8 @@ export const GrowCustomerInfoTab: React.FC<{
     shippingAddress,
     showShippingAddress,
     setShowShippingAddress,
+    stateOptions,
+    stateLookup,
   } = useGrowCustomerInfoTab({
     customerData,
     updateCustomerDetails,
@@ -49,7 +51,10 @@ export const GrowCustomerInfoTab: React.FC<{
         <div className="grow-customer-details-info-column">
           {otherDetails1?.map((i) => {
             return (
-              <div className="grow-customer-details-info-column-container">
+              <div
+                className="grow-customer-details-info-column-container"
+                key={i?.name}
+              >
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
@@ -70,7 +75,10 @@ export const GrowCustomerInfoTab: React.FC<{
           {otherDetails2?.map((i) => {
             if (i?.name === 'isActive' && isBoolean(i?.value)) {
               return (
-                <div className="grow-customer-details-info-column-container">
+                <div
+                  className="grow-customer-details-info-column-container"
+                  key={i?.name}
+                >
                   <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
                     {i?.label}
                   </span>
@@ -82,7 +90,7 @@ export const GrowCustomerInfoTab: React.FC<{
               );
             }
             return (
-              <div>
+              <div key={i?.name}>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
@@ -124,50 +132,91 @@ export const GrowCustomerInfoTab: React.FC<{
       </span>
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
-          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+          <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
             Physical Address
           </span>
           {physicalAddress?.map((i) => {
             return (
-              <div className="grow-customer-details-info-column-container">
+              <div
+                className="grow-customer-details-info-column-container"
+                key={i?.name}
+              >
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i.label}
                 </span>
-                <Input
-                  inputVal={i?.value?.toString()}
-                  name={i?.name}
-                  disabled={i?.disabled}
-                  onBlur={(key, val) => {
-                    if (key === 'address1' || key === 'address2') {
-                      onBlur(key, val, key);
-                    } else if (key === 'name') {
-                      onBlur(key, val, 'stateDetails');
-                    } else onBlur(key, val);
-                  }}
-                  isLoading={isLoading}
-                />
+                {i?.name === 'stateCode' && i?.value ? (
+                  <Select
+                    onSelect={(key, val) => {
+                      onBlur(key, val);
+                    }}
+                    options={stateOptions}
+                    selectedField={{
+                      label: stateLookup[i?.value],
+                      value: i?.value,
+                    }}
+                    disabled={false}
+                    isLoading={isLoading}
+                    callbackKey={i?.name}
+                    stateLookup={stateLookup}
+                  />
+                ) : (
+                  <Input
+                    inputVal={i?.value?.toString()}
+                    name={i?.name}
+                    disabled={i?.disabled}
+                    onBlur={(key, val) => {
+                      if (key === 'address1' || key === 'address2') {
+                        onBlur(key, val, key);
+                      } else if (key === 'name') {
+                        onBlur(key, val, 'stateDetails');
+                      } else onBlur(key, val);
+                    }}
+                    isLoading={isLoading}
+                  />
+                )}
               </div>
             );
           })}
         </div>
         {showShippingAddress && (
           <div className="grow-customer-details-info-column">
-            <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+            <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
               Shipping Address
             </span>
             {shippingAddress?.map((i) => {
               return (
-                <div className="grow-customer-details-info-column-container">
+                <div
+                  className="grow-customer-details-info-column-container"
+                  key={i.name}
+                >
                   <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                     {i.label}
                   </span>
-                  <Input
-                    inputVal={i?.value?.toString()}
-                    name={i?.name}
-                    disabled={false}
-                    onBlur={(key, val) => onBlur(key, val, 'shippingAddress')}
-                    isLoading={isLoading}
-                  />
+                  {i?.name === 'state' ? (
+                    <Select
+                      onSelect={(key, val) =>
+                        onBlur(key, val, 'shippingAddress')
+                      }
+                      options={stateOptions}
+                      selectedField={
+                        i?.value
+                          ? { label: i?.value, value: stateLookup[i?.value] }
+                          : { label: '', value: '' }
+                      }
+                      disabled={false}
+                      isLoading={isLoading}
+                      callbackKey={i.name}
+                      stateLookup={stateLookup}
+                    />
+                  ) : (
+                    <Input
+                      inputVal={i?.value?.toString()}
+                      name={i?.name}
+                      disabled={i?.disabled || false}
+                      onBlur={(key, val) => onBlur(key, val, 'shippingAddress')}
+                      isLoading={isLoading}
+                    />
+                  )}
                 </div>
               );
             })}
@@ -180,6 +229,7 @@ export const GrowCustomerInfoTab: React.FC<{
           label={'Save Changes'}
           variant="primary"
           size="small"
+          className="primary-font-regular seller-font-size-regular"
           isLoading={isLoadingSave}
         />
       </div>
@@ -187,11 +237,98 @@ export const GrowCustomerInfoTab: React.FC<{
   );
 };
 
+const Select = ({
+  selectedField,
+  options,
+  disabled = false,
+  minWidth = 22,
+  onSelect,
+  isLoading,
+  callbackKey = 'state',
+  stateLookup,
+}: {
+  selectedField: { label: string; value: string };
+  options: { label: string; value: string }[];
+  onSelect: (key: string, val: string) => void;
+  disabled?: boolean;
+  minWidth?: number;
+  isLoading: boolean;
+  callbackKey?: string;
+  stateLookup: Record<string, string>;
+}) => {
+  const [selectedState, setSelectedState] = useState<{
+    label: string;
+    value: string;
+  }>();
+
+  console.log('key : ', callbackKey, selectedField);
+
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectElement = e.target;
+
+    const selectedOption = selectElement.options[selectElement.selectedIndex];
+
+    console.log('state option to select : ', {
+      label: selectedOption.text,
+      value: selectElement.value,
+    });
+    setSelectedState({
+      label: selectedOption.text,
+      value: selectElement.value,
+    });
+    onSelect(callbackKey, selectElement.value);
+  };
+
+  useEffect(() => {
+    if (selectedField) {
+      setSelectedState(selectedField);
+    }
+  }, []);
+
+  if (isLoading) {
+    return (
+      <Skeleton
+        animation="wave"
+        variant="text"
+        width={170}
+        height={16}
+        sx={{ padding: '3px 0' }}
+      />
+    );
+  }
+
+  return (
+    <select
+      disabled={disabled}
+      className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input"
+      value={selectedState?.value || ''}
+      onChange={(e) => handleChange(e)}
+      style={{ minWidth }}
+    >
+      <option
+        value=""
+        disabled
+        className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input-options"
+      >
+        Select State
+      </option>
+      {options?.map((opt) => (
+        <option
+          className="seller-font-size-regular primary-font-regular grow-customer-details-info-column-input-options"
+          key={opt.label}
+          value={opt.value}
+        >
+          {opt.label}
+        </option>
+      ))}
+    </select>
+  );
+};
 const Input = ({
   inputVal,
   disabled = false,
   name,
-  minWidth,
+  minWidth = 22,
   onBlur,
   isLoading,
   maxLength,
@@ -237,6 +374,7 @@ const Input = ({
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
       className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"
+      style={{ minWidth }}
     />
   );
 };

@@ -1,15 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BackHandler,
-  Keyboard,
   Linking,
-  Platform,
+  RefreshControl,
   ScrollView,
   View,
 } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  ConversationData,
   dispatch,
   updateAlreadyAssignedMembers,
 } from '@zonofi/seller-rtk-store';
@@ -18,9 +15,7 @@ import {
   ScreenWrapper,
   ThreadsStackNavProps,
   TopHeader,
-  AssignTeamMembersModal,
   CurrentConversationCard,
-  ConversationInfoModal,
   ConversationMessageList,
   globalStyles,
   Text,
@@ -28,6 +23,10 @@ import {
   Strings,
   ZONOAPPROUTES,
   useConversationDetails,
+  TouchableEvent,
+  ConversationDetailsModalGroup,
+  ConversationDetailsModalRef,
+  useConversationTags,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
@@ -36,9 +35,7 @@ export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation, route }) => {
   const { conversationId = '', isNotification = false } = route?.params;
-  const assignMembersModalRef = useRef<BottomSheetModal>(null);
-  const conversationInfoModalRef = useRef<BottomSheetModal>(null);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const ref = useRef<ConversationDetailsModalRef>(null);
 
   const {
     currentConversation,
@@ -48,6 +45,11 @@ export const ConversationDetailsScreen: React.FC<
     sendLoader,
     onSendMessagePress,
     listLoading,
+    handleSortOrderChange,
+    sortOrder,
+    channelId,
+    onRefresh,
+    refreshing,
   } = useConversationDetails(conversationId, isNotification);
 
   const {
@@ -56,6 +58,9 @@ export const ConversationDetailsScreen: React.FC<
     metadata: { assignedTo = [] } = {},
   } = currentConversation ?? {};
 
+  const { onCreateNewTagPress, onRemoveTagPress, createLoading } =
+    useConversationTags(conversationId, () => ref.current?.closeAddTagsModal());
+
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -63,20 +68,6 @@ export const ConversationDetailsScreen: React.FC<
     );
 
     return () => backHandler.remove();
-  }, []);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
-      setKeyboardHeight(e.endCoordinates.height);
-    });
-    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardHeight(0);
-    });
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
   }, []);
 
   const handleGoBack = () => {
@@ -95,7 +86,7 @@ export const ConversationDetailsScreen: React.FC<
       <TopHeader
         headerText={customerName}
         onGoBack={handleGoBack}
-        onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
+        onClikInfoIcon={() => ref.current?.onConversationInfoModal()}
         onshowCallClick={() => {
           Linking.openURL(`tel:${customerPhone?.slice(3) || ''}`);
         }}
@@ -113,8 +104,12 @@ export const ConversationDetailsScreen: React.FC<
           conversation={currentConversation}
           onAssignMemberPress={() => {
             dispatch(updateAlreadyAssignedMembers(assignedTo));
-            assignMembersModalRef.current?.present();
+            ref.current?.onAssignMembersModal();
           }}
+          onAddTagPress={() => {
+            ref.current?.onAddTagsModal();
+          }}
+          onRemoveTagPress={onRemoveTagPress}
         />
       )}
 
@@ -131,73 +126,54 @@ export const ConversationDetailsScreen: React.FC<
             {Strings.COMMENTS}
           </Text>
 
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+          <TouchableEvent
+            onPress={handleSortOrderChange}
+            style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+          >
             <Text
               style={[
                 globalStyles.ttHovesDemiBold14,
                 { color: colors['lightTheme'].jetBlack },
               ]}
             >
-              {Strings.LATEST_FIRST}
+              {sortOrder === 'latest' ? Strings.LATEST_FIRST : 'Oldest First'}
             </Text>
             <Icon
               type={'feather'}
-              name={'arrow-up'}
+              name={sortOrder === 'latest' ? 'arrow-up' : 'arrow-down'}
               color={colors['lightTheme'].jetBlack}
               size={17}
             />
-          </View>
+          </TouchableEvent>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.pB100]}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
           <ConversationMessageList
             messages={messagesState}
             loading={listLoading}
+            channelId={channelId}
           />
         </ScrollView>
       </View>
-      {Platform.OS === 'android' && Platform.Version > 34 ? (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            {
-              bottom: keyboardHeight,
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          <MessageInputBar
-            value={messageInput}
-            onChangeText={(item) => setMessageInput(item)}
-            onSend={onSendMessagePress}
-            sendLoader={sendLoader}
-            sendDisable={sendLoader || isEmpty(messageInput)}
-          />
-        </View>
-      ) : (
-        <MessageInputBar
-          value={messageInput}
-          onChangeText={(item) => setMessageInput(item)}
-          onSend={onSendMessagePress}
-          sendLoader={sendLoader}
-          sendDisable={sendLoader || isEmpty(messageInput)}
-        />
-      )}
 
-      <AssignTeamMembersModal
-        ref={assignMembersModalRef}
-        onClose={() => {
-          assignMembersModalRef?.current?.dismiss();
-        }}
-        id={conversationId}
-        name={customerName}
+      <MessageInputBar
+        value={messageInput}
+        onChangeText={(item) => setMessageInput(item)}
+        onSend={(type) => onSendMessagePress?.(type as string)}
+        sendLoader={sendLoader}
+        sendDisable={sendLoader || isEmpty(messageInput)}
       />
-
-      <ConversationInfoModal
-        ref={conversationInfoModalRef}
-        handleClose={() => conversationInfoModalRef.current?.dismiss()}
-        conversation={currentConversation as ConversationData}
+      <ConversationDetailsModalGroup
+        ref={ref}
+        conversationId={conversationId}
+        customerName={customerName}
+        onCreateLoading={createLoading}
+        onCreateNewTagPress={onCreateNewTagPress}
       />
     </ScreenWrapper>
   );

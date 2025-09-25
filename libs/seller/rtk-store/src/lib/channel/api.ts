@@ -46,7 +46,7 @@ import {
   GetBotResponsesResponse,
 } from './model';
 import {
-  commsSlice,
+  updateActionToastData,
   updateChannelGroups,
   updateChannelMemberRoleLoader,
   updateZoaiChannel,
@@ -190,7 +190,7 @@ export const communicationApi = Api.injectEndpoints({
               entity: 'channel',
             });
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
@@ -215,7 +215,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -247,7 +247,7 @@ export const communicationApi = Api.injectEndpoints({
           entity: 'channel',
         });
         dispatch(
-          commsSlice.actions.updateActionToastData({
+          updateActionToastData({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
@@ -282,7 +282,7 @@ export const communicationApi = Api.injectEndpoints({
           });
           if (request.id)
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
@@ -311,7 +311,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -340,7 +340,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,

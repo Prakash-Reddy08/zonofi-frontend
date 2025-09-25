@@ -45,6 +45,7 @@ const headerSchema = z
   );
 
 const bodySchema = z.object({
+  type: z.literal('text').optional(),
   text: z.string(),
 });
 
@@ -101,10 +102,15 @@ export const ctaUrlSchema = z.object({
   parameters: parametersSchema,
 });
 
+export const locationActionSchema = z.object({
+  name: z.literal('send_location'),
+});
+
 const actionSchema = flowActionSchema
   .or(buttonsActionSchema)
   .or(listActionSchema)
-  .or(ctaUrlSchema);
+  .or(ctaUrlSchema)
+  .or(locationActionSchema);
 
 const footerSchema = z.object({
   text: z.string(),
@@ -121,6 +127,7 @@ export const interactiveSchema = baseInteractiveSchema.extend({
     z.literal('flow'),
     z.literal('list'),
     z.literal('cta_url'),
+    z.literal('location_request_message'),
   ]),
   header: headerSchema.optional(),
   body: bodySchema,

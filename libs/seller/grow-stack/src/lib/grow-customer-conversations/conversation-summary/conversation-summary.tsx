@@ -1,37 +1,95 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import './conversation-summary.scss';
 import {
   ConversationData,
+  ConversationStatusAssigned,
   ConversationStatusGroup,
+  getConversationStatusMap,
   getCurrentConversation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { GetStatus } from '../../components';
+import { SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
-import { findTagType } from '../../helpers';
+import { findTagType, StatusClassMap, StatusDisplayMap } from '../../helpers';
 import { TagsIcon } from '../constants';
+import { useAssignTeamMember, useUpdateStatus } from '../hooks';
+import { ConversationModalState, ModalContentItemData } from '../types';
+import { ToastMessageProps } from '@zonofi/zo-components';
 
 interface ConversationSummaryProps {
   onAssignTeamMember: () => void;
-  findStatusCategory: (status: string) => ConversationStatusGroup;
+  updateConversations?: (val: ConversationData) => void;
+  modalState?: ConversationModalState;
+  setToast: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
+  loading?: boolean;
+  setLoading?: (val: boolean) => void;
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   onAssignTeamMember,
-  findStatusCategory,
+  updateConversations = () => {},
+  modalState = {} as ConversationModalState,
+  setToast,
+  loading = false,
+  setLoading = () => {},
 }) => {
-  const [expanded, setExpanded] = useState<boolean>(false);
+  const statusMap = useAppSelector(getConversationStatusMap);
+
   const currentConversation = useAppSelector(getCurrentConversation);
+
   const {
     lastMessage,
-    isAssigned,
     status,
     metadata: { assignedTo = [], tags = [] },
     summary,
+    conversationId,
   } = currentConversation ?? ({} as ConversationData);
+
+  const { onUpdateAssignee } = useAssignTeamMember({
+    updateConversations,
+    modalState,
+    setToast,
+    setLoading,
+  });
+
+  const { statusData, onUpdateStatus } = useUpdateStatus({
+    updateConversations: (item: ConversationData) => {
+      updateConversations(item);
+    },
+  });
+
+  const statuses: ModalContentItemData[] = useMemo(
+    () =>
+      statusData.map(({ title, image }) => ({
+        title,
+        icon: <img src={image} alt={title} />,
+        onPress: () => {
+          onUpdateStatus({ conversationId, status: title });
+        },
+        isSelected: title === status,
+      })),
+    [status, conversationId]
+  );
+
+  const [expanded, setExpanded] = useState<boolean>(false);
+  const [changeStatusDropdownOpen, setChangeStatusDropdownOpen] =
+    useState<boolean>(false);
+
+  const findStatusCategory = useCallback(
+    (status: string): ConversationStatusGroup | ConversationStatusAssigned => {
+      return (Object.entries(statusMap).find(([_, values]) =>
+        values.includes(status)
+      )?.[0] ?? ConversationStatusGroup.OPEN) as
+        | ConversationStatusGroup
+        | ConversationStatusAssigned;
+    },
+    [statusMap]
+  );
+
+  const statusClassName = StatusClassMap[findStatusCategory(status)];
+
   return (
     <div className="conversation-summary primary-font-semibold">
       <div className="conversation-summary-top">
@@ -61,11 +119,66 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         <div className="conversation-summary-divider" />
       )}
       <div className="conversation-summary-assignee">
-        <GetStatus status={status} isAssigned={isAssigned} />
+        <div
+          className={`status-details same-background ${statusClassName} primary-font-semibold conversation-summary-status-dropdown seller-font-size-small`}
+          onClick={() => {
+            setChangeStatusDropdownOpen((prev) => !prev);
+          }}
+        >
+          <div className={`marker ${statusClassName}`} />
+          {StatusDisplayMap[findStatusCategory(startCase(status))]}
+          {changeStatusDropdownOpen ? (
+            <ExpandLess className={`${statusClassName}`} />
+          ) : (
+            <ExpandMore className={`${statusClassName}`} />
+          )}
+          {changeStatusDropdownOpen && (
+            <React.Fragment>
+              <div className="conversation-summary-status-dropdown-container">
+                <span className="conversation-summary-status-dropdown-container-header primary-font-regular seller-font-size-regular">
+                  Change Status
+                </span>
+                {statuses?.map((status) => {
+                  const statusClassName =
+                    StatusClassMap[findStatusCategory(status?.title)];
+                  return (
+                    <div
+                      key={status?.id}
+                      className={`conversation-summary-status-dropdown-container-item ${
+                        status?.isSelected ? 'selected' : ''
+                      }`}
+                      onClick={() => {
+                        !status?.isSelected && status?.onPress();
+                      }}
+                    >
+                      <div
+                        className={`status-details ${statusClassName} conversation-summary-status-dropdown-container-item-block primary-font-regular seller-font-size-medium`}
+                      >
+                        <div className={`marker ${statusClassName}`} />
+                        {StatusDisplayMap[findStatusCategory(status?.title)]}
+                      </div>
+                      {status?.isSelected && (
+                        <SHARED_SVGS.CheckComp width={20} height={20} />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div
+                className="conversation-summary-status-dropdown-backdrop"
+                onClick={() => {
+                  setChangeStatusDropdownOpen(false);
+                }}
+              />
+            </React.Fragment>
+          )}
+        </div>{' '}
         {assignedTo.length === 0 ? (
           <div
             className="conversation-summary-assignee-btn"
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={() => {
+              onAssignTeamMember();
+            }}
           >
             <img
               src={SHARED_SVGS.AssignTeamMemberBtn}
@@ -77,6 +190,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               Assign Team Member
             </span>
           </div>
+        ) : loading ? (
+          <Spinner color="#32A7E8" size="small" />
         ) : (
           <div
             className="conversation-summary-assignee-btn green"
@@ -98,8 +213,11 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         {expanded && (
           <AssignedTeamMembersModal
             assignedTeamMembers={assignedTo}
+            conversationId={conversationId}
+            onDeleteTeamMember={onUpdateAssignee}
             onAssignTeamMembers={onAssignTeamMember}
             onClose={() => setExpanded(false)}
+            loading={loading}
           />
         )}
       </div>

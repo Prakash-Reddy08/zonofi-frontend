@@ -25,11 +25,11 @@ export const useDummySmartFilter = ({
   };
   const tabs = useMemo(() => {
     const allOptions = [
-      ...booleanInputItemOptions,
-      ...arithmeticInputItemOptions,
-      ...treeInputItemOptions,
-      ...listInputItemOptions,
-      ...listInputItemOptionsWithSearch,
+      ...(booleanInputItemOptions ?? []),
+      ...(arithmeticInputItemOptions ?? []),
+      ...(treeInputItemOptions ?? []),
+      ...(listInputItemOptions ?? []),
+      ...(listInputItemOptionsWithSearch ?? []),
     ];
     const baseTabs = stringInputItemOptions
       ? [

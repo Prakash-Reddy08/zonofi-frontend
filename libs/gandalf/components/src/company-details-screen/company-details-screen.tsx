@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ZoButton,
-  // ZoSelect,
-  // ZoTooltip,
-} from '@zonofi/zo-components/input/zo-button/zo-button';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { ZoTooltip } from '../zo-tooltip-temp/zo-tooltip-temp';
 import './company-details-screen.scss';
@@ -11,14 +7,14 @@ import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
+import {
+  useLazyGetAllStatesQuery,
+  useEventTracking,
+} from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
-// import { Tooltip } from '@zonofi/shared/tooltip/tooltip';
-// import { CustomSvg, Tooltip } from '@zonofi/shared';
 import _, { isEmpty } from 'lodash';
 import { ZoSelect } from '../zo-select-temp/zo-select-temp';
 import { JTBDEventType } from '@zonofi/seller-rtk-store';
-import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;

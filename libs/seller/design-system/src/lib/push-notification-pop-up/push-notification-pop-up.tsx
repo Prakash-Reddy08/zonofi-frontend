@@ -1,10 +1,11 @@
 import React, { useContext } from 'react';
-import { toast } from 'react-toastify';
+import { ToastOptions, toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import {
   ALL_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -23,13 +24,15 @@ import { Z_SVGS } from '../assets';
 // import 'react-toastify/dist/ReactToastify.min.css';
 interface triggerToastProps {
   title: string;
-  body: string;
-  orderId: string | undefined;
-  inviteId: string | undefined;
-  notificationType: NotificationTypeEnum;
-  channelId: string | undefined;
-  poFileId: string | undefined;
-  orderType: string | undefined;
+  body?: string;
+  orderId?: string | undefined;
+  inviteId?: string | undefined;
+  notificationType?: NotificationTypeEnum;
+  channelId?: string | undefined;
+  poFileId?: string | undefined;
+  orderType?: string | undefined;
+  showDefault?: boolean;
+  options?: ToastOptions;
 }
 
 const notificationColors = {
@@ -47,6 +50,8 @@ export const triggerToast = ({
   channelId,
   poFileId,
   orderType,
+  showDefault,
+  options,
 }: triggerToastProps) => {
   const currentChannelId = store.getState().commsData.currentChannelId;
 
@@ -54,29 +59,33 @@ export const triggerToast = ({
     return;
   }
 
-  toast(
-    <ToastContent
-      title={title}
-      body={body}
-      orderId={orderId}
-      inviteId={inviteId}
-      notificationType={notificationType}
-      channelId={channelId}
-      poFileId={poFileId}
-      orderType={orderType}
-    />,
-    {
-      className:
-        notificationType === NotificationTypeEnum.CUSTOMERTHREAD ||
-        notificationType === NotificationTypeEnum.TEXT
-          ? 'customer_thread'
-          : notificationType === NotificationTypeEnum.REMINDER
-            ? 'reminder'
-            : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED
-              ? 'wapp_groups_synced'
-              : 'transaction',
-    }
-  );
+  if (showDefault) {
+    toast(title, options);
+  } else {
+    toast(
+      <ToastContent
+        title={title}
+        body={body}
+        orderId={orderId}
+        inviteId={inviteId}
+        notificationType={notificationType}
+        channelId={channelId}
+        poFileId={poFileId}
+        orderType={orderType}
+      />,
+      {
+        className:
+          notificationType === NotificationTypeEnum.CUSTOMERTHREAD ||
+          notificationType === NotificationTypeEnum.TEXT
+            ? 'customer_thread'
+            : notificationType === NotificationTypeEnum.REMINDER
+              ? 'reminder'
+              : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED
+                ? 'wapp_groups_synced'
+                : 'transaction',
+      }
+    );
+  }
 };
 
 export const ToastContent: React.FC<any> = ({
@@ -243,17 +252,5 @@ export const ToastContent: React.FC<any> = ({
 };
 
 export const PushNotificationPopUp = () => {
-  return (
-    <ToastContainer
-      position="top-right"
-      autoClose={5000}
-      hideProgressBar={true}
-      closeOnClick={false}
-      newestOnTop={true}
-      pauseOnFocusLoss
-      draggable
-      pauseOnHover
-      theme="light"
-    />
-  );
+  return <ToastContainer />;
 };

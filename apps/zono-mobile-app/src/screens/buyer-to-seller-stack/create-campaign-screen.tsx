@@ -62,7 +62,7 @@ export const CreateCampaignScreen: React.FC<
 
   useEffect(() => {
     const isCampaignDataEmpty = Object.values(getCampaignData).every(
-      (value) => value.trim() === '',
+      (value) => value.trim() === ''
     );
     if (!isCampaignDataEmpty) {
       fetchCustomers({
@@ -94,8 +94,8 @@ export const CreateCampaignScreen: React.FC<
         String(
           (fetchCustomersResponse?.data?.totalCount ?? 0) > 9
             ? fetchCustomersResponse?.data?.totalCount
-            : `0${fetchCustomersResponse?.data?.totalCount ?? 0}`,
-        ),
+            : `0${fetchCustomersResponse?.data?.totalCount ?? 0}`
+        )
       ),
     },
     {
@@ -106,8 +106,8 @@ export const CreateCampaignScreen: React.FC<
         String(
           productForCampaign?.length > 9
             ? productForCampaign?.length
-            : `0${productForCampaign?.length ?? 0}`,
-        ),
+            : `0${productForCampaign?.length ?? 0}`
+        )
       ),
     },
   ];
@@ -127,7 +127,7 @@ export const CreateCampaignScreen: React.FC<
           message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: 'Error',
-        }),
+        })
       );
     }
   };
@@ -139,7 +139,7 @@ export const CreateCampaignScreen: React.FC<
         description: inputs.description,
         path: String(mediafile?.path),
         type: String(mediafile?.type),
-      }),
+      })
     );
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {

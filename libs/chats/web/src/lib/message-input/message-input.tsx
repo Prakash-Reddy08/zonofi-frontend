@@ -15,7 +15,7 @@ import './message-input.scss';
 import { ReplyTo } from './reply-to';
 import { FileUploadOutput, theme } from '@zonofi/common';
 import { ChatActionsMenu } from '../chat-actions-menu';
-import { useOuterClick } from '../helpers';
+import { useOuterClick } from '@zonofi/shared';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';

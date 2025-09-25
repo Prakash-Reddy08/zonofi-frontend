@@ -42,17 +42,19 @@ export const FilterHeader: React.FC<FilterHeaderProps> = ({
           {Strings.CLOSE}
         </Text>
       </TouchableOpacity>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold18,
-          {
-            color: colors['lightTheme'].textPrimary,
-          },
-          globalStyles.mL16,
-        ]}
-      >
-        {isEmpty(sortFilter) ? Strings.FILTER : Strings.FILTERS_SORT}
-      </Text>
+      <View style={globalStyles.centerItem}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold18,
+            {
+              color: colors['lightTheme'].textPrimary,
+            },
+            globalStyles.mL16,
+          ]}
+        >
+          {isEmpty(sortFilter) ? Strings.FILTER : Strings.FILTERS_SORT}
+        </Text>
+      </View>
       {!loading && (
         <TouchableOpacity
           onPress={() => {

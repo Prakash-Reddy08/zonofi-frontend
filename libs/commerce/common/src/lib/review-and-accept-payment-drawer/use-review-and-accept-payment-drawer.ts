@@ -27,7 +27,6 @@ import {
 } from '@zonofi/chats-common';
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { isEmpty } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import axios from 'axios';
 import dayjs from 'dayjs';

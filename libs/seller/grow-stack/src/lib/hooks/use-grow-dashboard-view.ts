@@ -15,23 +15,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
+import { triggerToastMessage } from '../utils/toast-utils';
 
-export enum FunnelTypeEnum {
-  MARKETING = 'MARKETING',
-  SALES = 'SALES',
-  CONVERSATION = 'CONVERSATION',
-}
 interface UseGrowDashboardViewProps {
   funnelId: string;
-  funnelType: FunnelTypeEnum;
   funnelsData?: CustomerFunnelResponse['data']['funnels'];
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
 }
 
 interface GroupMembersData {
@@ -86,12 +74,11 @@ export interface AppliedCustomerFilters {
   tagIds: string[];
   teamMemberIds: string[];
   searchKey: string;
+  groupById?: string;
 }
 export const useGrowDashboardView = ({
   funnelId,
-  funnelType,
   funnelsData,
-  setToastState,
 }: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getGroupAPI, getGroupAPIResponse] =
@@ -123,6 +110,7 @@ export const useGrowDashboardView = ({
     tagIds: [],
     teamMemberIds: [],
     searchKey: '',
+    groupById: 'default',
   });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
@@ -351,20 +339,23 @@ export const useGrowDashboardView = ({
       }));
     }
   };
-  const onAddGroup = useCallback((groupIds: string[]) => {
-    addNewGroupAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        action: 'add_group',
-        data: {
-          funnelId,
-          groupIds,
+  const onAddGroup = useCallback(
+    (groupIds: string[]) => {
+      addNewGroupAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
         },
-      },
-    });
-  }, []);
+        body: {
+          action: 'add_group',
+          data: {
+            funnelId,
+            groupIds,
+          },
+        },
+      });
+    },
+    [funnelId]
+  );
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
@@ -401,25 +392,22 @@ export const useGrowDashboardView = ({
         if (!data.success) {
           setItems(tempItems);
           setItems(tempItems);
-          setToastState({
-            isOpen: true,
-            message: 'Failed to rearranged tabs',
-            type: 'failure',
+          triggerToastMessage({
+            message: 'Failed to rearranged groups',
+            type: 'error',
           });
           return;
         }
-        setToastState({
-          isOpen: true,
-          message: 'Tabs rearranged successfully',
+        triggerToastMessage({
+          message: 'Groups rearranged successfully',
           type: 'success',
         });
       } catch (error) {
         console.error('Failed to update group order:', error);
         setItems(tempItems);
-        setToastState({
-          isOpen: true,
-          message: 'Failed to rearranged tabs',
-          type: 'failure',
+        triggerToastMessage({
+          message: 'Failed to rearranged Groups',
+          type: 'error',
         });
       }
     },
@@ -483,8 +471,7 @@ export const useGrowDashboardView = ({
           },
           sellerWorkspaceId: workspaceId,
         }).unwrap();
-        setToastState({
-          isOpen: true,
+        triggerToastMessage({
           message: `Customer ${itemToMove.companyName} moved successfully`,
           type: 'success',
         });
@@ -499,12 +486,11 @@ export const useGrowDashboardView = ({
           [sourceGroupId]: sourceGroupCustomerMetadata,
           [destinationGroupId]: destinationGroupCustomerMetadata,
         }));
-        setToastState({
-          isOpen: true,
+        triggerToastMessage({
           message:
             (error as any)?.data?.message ??
             `Failed to move Customer ${itemToMove.companyName}`,
-          type: 'failure',
+          type: 'error',
         });
       }
     }
@@ -629,8 +615,7 @@ export const useGrowDashboardView = ({
         sellerWorkspaceId: workspaceId,
       }).unwrap();
 
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: `Customer ${
           customerData?.companyName ?? customerId
         } moved successfully`,
@@ -648,12 +633,11 @@ export const useGrowDashboardView = ({
         [sourceGroupId]: sourceGroupCustomerMetadata,
         [destinationGroupId]: destinationGroupCustomerMetadata,
       }));
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message:
           (error as any)?.data?.message ??
           `Failed to move Customer ${customerData?.companyName ?? customerId}`,
-        type: 'failure',
+        type: 'error',
       });
     }
   };
@@ -719,6 +703,7 @@ export const useGrowDashboardView = ({
       const remainingFunnels = funnelsData?.filter(
         (funnel) => funnel.id !== funnelId && funnel.type !== 'conversation'
       );
+      const newData: RemainingFunnelGroups[] = [];
       remainingFunnels.forEach(async (data) => {
         const groups = await getRemainingGroupsAPI({
           sellerWorkspaceId: workspaceId,
@@ -727,17 +712,14 @@ export const useGrowDashboardView = ({
             funnel_id: data.id,
           },
         }).unwrap();
-        setRemainingFunnelGroups((prev) => {
-          const newData = [...prev];
-          newData.push({
-            funnelId: data.id,
-            funnelName: data.name,
-            type: data.type,
-            groups: groups.data?.groups || [],
-          });
-          return newData;
+        newData.push({
+          funnelId: data.id,
+          funnelName: data.name,
+          type: data.type,
+          groups: groups.data?.groups || [],
         });
       });
+      setRemainingFunnelGroups(newData);
     }
   }, [funnelsData, funnelId]);
   useEffect(() => {
@@ -749,8 +731,7 @@ export const useGrowDashboardView = ({
           sellerWorkspaceId: workspaceId,
         },
       });
-      setToastState({
-        isOpen: true,
+      triggerToastMessage({
         message: 'Group added successfully',
         type: 'success',
       });

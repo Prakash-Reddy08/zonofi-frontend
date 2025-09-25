@@ -1200,5 +1200,8 @@
   "THREADS_AND_CONVERSATIONS": "Threads & Conversations",
   "UNREAD": "Unread",
   "CLOSED": "Closed",
-  "ITEMS": "Items"
+  "ITEMS": "Items",
+  "INTERNAL_NOTE": "Internal Note",
+  "INTERNAL_NOTES": "Internal Notes",
+  "SEND_TO_CUSTOMER": "Send to Customer"
 }

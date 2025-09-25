@@ -79,20 +79,18 @@ export const DocumentView: React.FC<FileParams> = ({
           <div style={chatStyles.fontRegular10Secondary}>{ext}</div>
         </div>
       </div>
-      {generateLinkParams &&
-        !isRedingtonMedia(generateLinkParams) &&
-        (loading || isLoading ? (
-          <ActivityIndicator size={20} color={theme.text.secondary} />
-        ) : (
-          <div onClick={download}>
-            <Icon
-              name="download"
-              type="material-community"
-              size={20}
-              color={theme.text.secondary}
-            />
-          </div>
-        ))}
+      {loading || isLoading ? (
+        <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : (
+        <div onClick={download}>
+          <Icon
+            name="download"
+            type="material-community"
+            size={20}
+            color={theme.text.secondary}
+          />
+        </div>
+      )}
     </div>
   );
 };

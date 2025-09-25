@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 import {
   addToken,
@@ -76,7 +76,13 @@ export const AssignSegmentsAndRoutes: React.FC<
     selectedSegments,
   });
 
-  const renderTab = () => {
+  console.log(
+    'selectedRoutes, selectedSegments: ',
+    selectedRoutes,
+    selectedSegments
+  );
+
+  const renderTab = useMemo(() => {
     switch (selectedTab) {
       case 0:
         if (!isEmpty(routeFolders) || !isEmpty(routeGroups)) {
@@ -85,6 +91,7 @@ export const AssignSegmentsAndRoutes: React.FC<
               folders={routeFolders}
               channels={routeGroups}
               selectedChannelIds={selectedRouteSegments}
+              preSelectedChIds={selectedRoutes}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('routes', id, select)
               }
@@ -111,6 +118,7 @@ export const AssignSegmentsAndRoutes: React.FC<
               folders={segmentFolders}
               channels={segmentGroups}
               selectedChannelIds={selectedCustomerSegments}
+              preSelectedChIds={selectedSegments}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('segments', id, select)
               }
@@ -133,7 +141,17 @@ export const AssignSegmentsAndRoutes: React.FC<
       default:
         return null;
     }
-  };
+  }, [
+    selectedTab,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
+    selectedRouteSegments,
+    selectedRoutes,
+    selectedCustomerSegments,
+    selectedSegments,
+  ]);
 
   return (
     <SegmentsAndRoutes
@@ -147,6 +165,8 @@ export const AssignSegmentsAndRoutes: React.FC<
       primaryBtnAction={addCustomersToChannels}
       onClose={onClose}
       type={type}
+      preSelectedSegmentIds={selectedSegments}
+      preSelectedRoutesIds={selectedSegments}
     >
       <SearchOrAddSegment
         setSearchText={setSearchText}
@@ -157,7 +177,7 @@ export const AssignSegmentsAndRoutes: React.FC<
         searchText={searchText}
         selectedTab={selectedTab}
       />
-      {renderTab()}
+      {renderTab}
     </SegmentsAndRoutes>
   );
 };

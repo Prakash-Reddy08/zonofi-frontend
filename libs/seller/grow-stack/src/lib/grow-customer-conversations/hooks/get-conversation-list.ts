@@ -1,18 +1,23 @@
 import {
   ConversationData,
   ConversationStatusGroup,
+  dispatch,
   getWorkspaceId,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
+  getConversationStatusMap,
 } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   useCustomDateRange,
   useTokenizedPaginatedList,
   useUrlDateRange,
-} from '.';
+} from '../hooks';
 import { ChipDataItem, ChipFilterSection } from '../types';
+import _ from 'lodash';
 // import moment from 'moment';
 // import { getTextFromRange } from '../helpers';
 
@@ -24,7 +29,7 @@ export const StatusClassMap: Record<string, string> = {
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
-  { id: 'assigned', value: 'Assigned To Me', selected: false },
+  { id: 'assigned', value: 'Assigned', selected: false },
   { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
   {
     id: ConversationStatusGroup.INPROGRESS,
@@ -33,11 +38,26 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
   },
 ];
 
-export const useGetConversationList = ({
-  customerId,
-}: {
-  customerId: string;
-}) => {
+export interface AppliedCustomerFilters {
+  status: string;
+  tagIds: string[];
+  teamMemberIds: string[];
+  searchKey: string;
+  groupById?: string;
+}
+
+interface GetConversationListProps {
+  isListView?: boolean;
+  appliedFilters?: AppliedCustomerFilters;
+}
+
+export const useGetConversationList = (props: GetConversationListProps) => {
+  const { isListView, appliedFilters } = props;
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
+
+  const statusMap = useAppSelector(getConversationStatusMap);
+
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
@@ -56,6 +76,23 @@ export const useGetConversationList = ({
   const [filterPage, setFilterPage] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
 
+  console.log('appliedFilters', appliedFilters);
+
+  const getStatus = (status: string) => {
+    switch (status) {
+      case 'all':
+        return '';
+      case 'open':
+        return 'Open';
+      case 'assigned':
+        return 'Assigned';
+      case 'in_progress':
+        return 'InProgress';
+      default:
+        return status;
+    }
+  };
+
   const getConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
       fetchConversations({
@@ -69,16 +106,27 @@ export const useGetConversationList = ({
         //   .add(1, 'days')
         //   .startOf('day')
         //   .toISOString(),
+        ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
+          ? { tag: appliedFilters.tagIds }
+          : {}),
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
             ? { assignedToMe: true }
             : { category: appliedStatus }),
-        customerId: customerId,
+        ...(appliedFilters &&
+        !_.isEmpty(getStatus(appliedFilters?.status)) &&
+        getStatus(appliedFilters?.status) !== 'closed'
+          ? { status: getStatus(appliedFilters?.status) }
+          : appliedFilters && getStatus(appliedFilters?.status) === 'closed'
+            ? { category: 'Close' }
+            : {}),
+        ...(customerId ? { customerId } : {}),
       });
     },
-    [appliedStatus, customerId]
+    [appliedStatus, appliedFilters, appliedDateRange, customerId, isListView]
   );
+
   const getClosedConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
       fetchClosedConversations({
@@ -94,7 +142,7 @@ export const useGetConversationList = ({
         //   .toISOString(),
 
         category: 'Close',
-        customerId: customerId,
+        ...(customerId ? { customerId } : {}),
       });
     },
     [appliedDateRange, customerId]
@@ -126,6 +174,7 @@ export const useGetConversationList = ({
       appliedStatus,
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      appliedFilters,
     ],
     isError: conversationsResponse.isError,
     nextToken: conversationsResponse.data?.pagination?.nextCursor
@@ -157,6 +206,9 @@ export const useGetConversationList = ({
   });
 
   const updateConversations = (data: ConversationData) => {
+    console.log('called updateConversations');
+    dispatch(updateCurrentConversation(data));
+
     const updated = conversations.map((item) =>
       item.conversationId === data.conversationId ? data : item
     );
@@ -180,7 +232,7 @@ export const useGetConversationList = ({
     ],
     [appliedStatus]
   );
-
+  console.log('appliedStatus', appliedStatus);
   console.log(
     'currentToken, nextToken',
     { currentToken, nextToken },
@@ -212,6 +264,7 @@ export const useGetConversationList = ({
     showFilter,
     setShowFilter,
     loadMoreData,
+    statusMap,
     hasMoreData:
       conversationsResponse?.data?.pagination?.nextCursor?.lastMessageAt !==
         currentToken && (conversationsResponse?.data?.data || [])?.length >= 20,

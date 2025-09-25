@@ -6,11 +6,14 @@ export interface ConversationListRequest {
   lastMessageAt?: string;
   assigneeId?: string;
   category?: string;
+  tags?: string[];
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
   customerId?: string;
   conversationId?: string;
+  status?: string;
+  startKey?: StartKeyCursor;
 }
 
 export interface ConversationListResponse {
@@ -50,7 +53,14 @@ export interface ConversationPagination {
 
 interface NextCursor {
   lastMessageAt: string;
-  startKey: string;
+  startKey: StartKeyCursor;
+}
+
+export interface StartKeyCursor {
+  createdAt: string;
+  workspaceId: string;
+  customerId: string;
+  lastMessageAt: string;
 }
 
 export interface UpdateConversationStatusRequest {
@@ -88,6 +98,10 @@ export enum ConversationStatusGroup {
   CLOSED = 'Close',
 }
 
+export enum ConversationStatusAssigned {
+  ASSIGNED = 'Assigned',
+}
+
 interface Status {
   status: string;
   category: ConversationStatusGroup;
@@ -121,23 +135,11 @@ export interface MsgStats {
 }
 
 export interface ConversationMessage {
-  entityType: string;
   stats: MsgStats;
-  workspace_entityType_entityId: string;
-  created_at: string;
-  attemptId: string;
-  entityId: string;
   pubnubMessage: MessagePayload;
-  message: any;
-  conversationId: string;
-  workspaceId: string;
-  sid: string;
-  entityType_entityId: string;
-  update_at: string;
-  channelId: string;
   timetoken: string;
-  workspace_entityType: string;
   customerId: string;
+  isInternalNote?: boolean;
 }
 
 export interface MessageMediaRequest {
@@ -205,4 +207,16 @@ export const TagsIcon: Record<TagsKey, string> = {
 export enum CustomerTypeKey {
   NEW = 'new',
   NEW_LEAD = 'new_lead',
+}
+
+export interface UpdateConversationTagsRequest {
+  tags: string[];
+  workspaceId: string;
+  conversationId: string;
+}
+
+export interface UpdateConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
 }
