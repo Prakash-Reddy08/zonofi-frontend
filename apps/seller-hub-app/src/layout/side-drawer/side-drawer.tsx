@@ -15,6 +15,7 @@ import {
   useLogoutMutation,
   useRegenerateTokenMutation,
   Workspace,
+  logOut,
 } from '@zonofi/zono-money-store';
 
 import { useInstaller } from '@zonofi/seller-hub';
@@ -136,7 +137,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           canInstall={canInstall}
           handleInstall={handleInstall}
           onSwitchWorkspace={() => setSwitchWorkspace(true)}
-          onLogOutPress={() => logoutApi()}
+          onLogOutPress={() => dispatch(logOut())}
         />
       )}
     </Drawer>
