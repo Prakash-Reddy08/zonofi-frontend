@@ -176,11 +176,20 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   };
 
   const getConversations = useCallback(
-    ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+    ({
+      pageSize,
+      nextToken,
+      startKey,
+    }: {
+      startKey?: string;
+      nextToken?: string;
+      pageSize: number;
+    }) => {
       fetchConversations({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
+        startKey: startKey,
         ...(customerId
           ? {}
           : {
@@ -265,6 +274,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     nextToken: conversationsResponse.data?.pagination?.nextCursor
       ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
       : 'stop',
+    startKey: conversationsResponse.data?.pagination?.nextCursor?.startKey,
   });
 
   const {

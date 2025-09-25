@@ -1,16 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './create-conversation-tags-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 
 interface CreateConversationModalProps {
-  onCreate: (tag: string) => void;
-  onClose: () => void;
+  onCreate?: (tag: string) => void;
+  onClose?: () => void;
+  onEdit?: (tag: string, updatedTag: string) => void;
+  tagToEdit?: string | undefined;
 }
 export const CreateConversationTagsModal: React.FC<
   CreateConversationModalProps
-> = ({ onClose = () => {}, onCreate = () => {} }) => {
-  const [inputTag, setInputTag] = useState<string>('');
+> = ({
+  onClose = () => {},
+  onCreate = () => {},
+  tagToEdit = undefined,
+  onEdit = () => {},
+}) => {
+  const [inputTag, setInputTag] = useState<string>(tagToEdit || '');
+
+  useEffect(() => {
+    setInputTag(tagToEdit || '');
+  }, [tagToEdit]);
+
   return (
     <>
       <div className="create-conversation-tags-modal-container">
@@ -59,7 +71,11 @@ export const CreateConversationTagsModal: React.FC<
           />
           <ZoButton
             onClick={() => {
-              onCreate(inputTag);
+              if (tagToEdit !== undefined) {
+                onEdit(inputTag, tagToEdit);
+              } else {
+                onCreate(inputTag);
+              }
               setInputTag('');
             }}
             variant="primary"

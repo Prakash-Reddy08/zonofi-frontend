@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  getSellerWorkspaceId,
+  StartKeyCursor,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 interface UseTokenizedPaginatedListProps<T> {
   fetchDataApiCall: (params: { nextToken?: string; pageSize: number }) => void;
@@ -10,6 +14,7 @@ interface UseTokenizedPaginatedListProps<T> {
   uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
+  startKey?: StartKeyCursor;
 }
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -23,6 +28,7 @@ export const useTokenizedPaginatedList = <T>({
   uniqueKey,
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
+  startKey,
 }: UseTokenizedPaginatedListProps<T>) => {
   const [data, setData] = useState<T[]>([]);
   const [currentToken, setCurrentToken] = useState<string>();

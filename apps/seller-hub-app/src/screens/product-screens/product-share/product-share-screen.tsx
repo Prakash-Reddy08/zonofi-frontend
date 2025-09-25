@@ -36,6 +36,7 @@ export const ProductShareScreen: React.FC = () => {
     filterIndex,
     setFilterIndex,
     segmentFilters,
+    setSelectedSegment,
   } = useProductList();
 
   return (
@@ -71,6 +72,7 @@ export const ProductShareScreen: React.FC = () => {
             segments={segmentFilters}
             categories={categoryTree as CategoryTreeItem}
             updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
           />
         ),
       }}
