@@ -2,6 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Avatar, CustomSvg } from '@zonofi/shared';
 import React from 'react';
 import './channel.scss';
+import { Radio } from '@mui/material';
 
 interface ChannelProps {
   id: string;
@@ -9,6 +10,7 @@ interface ChannelProps {
   isSelected: boolean;
   onClick: () => void;
   disabled?: boolean;
+  isSingleSelection?: boolean;
 }
 export const Channel: React.FC<ChannelProps> = ({
   id,
@@ -16,7 +18,9 @@ export const Channel: React.FC<ChannelProps> = ({
   isSelected,
   onClick,
   disabled = false,
+  isSingleSelection = false,
 }) => {
+  console.log('isSingleSelection', isSingleSelection);
   return (
     <div
       className={`channel ${disabled ? 'disabled' : ''} primary-font-regular`}
@@ -24,13 +28,27 @@ export const Channel: React.FC<ChannelProps> = ({
         !disabled && onClick();
       }}
     >
-      <CustomSvg
-        svg={isSelected ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
-        colors={{}}
-        className={`channel-checkbox ${disabled ? 'disabled' : ''}`}
-        height={15}
-        width={15}
-      />
+      {isSingleSelection ? (
+        <Radio
+          checked={isSelected}
+          size="small"
+          value={name}
+          onChange={() => {}}
+          style={{
+            padding: '0px',
+            color: `${isSelected ? '#32A7E8' : '#758195'}`,
+          }}
+        />
+      ) : (
+        <CustomSvg
+          svg={isSelected ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
+          colors={{}}
+          className={`channel-checkbox ${disabled ? 'disabled' : ''}`}
+          height={15}
+          width={15}
+        />
+      )}
+
       <Avatar title={name} cfa={true} profileUrl={''} size={24} />
       <span className="label">{name}</span>
     </div>

@@ -49,6 +49,8 @@ export const GrowCustomerDetailsConversation: React.FC<
     createNewConversationTag,
     removeCurrentTag,
     editCurrentTag,
+    selectedOption,
+    setSelectedOption,
   } = useGetConversationMessageList({
     conversationId,
   });
@@ -110,6 +112,8 @@ export const GrowCustomerDetailsConversation: React.FC<
           channelId={channel?.id}
           conversationId={conversationId}
           handleSendMsg={handleSendMsg}
+          selectedOption={selectedOption}
+          setSelectedOption={setSelectedOption}
         />
       </div>
       {/* <MessageInput

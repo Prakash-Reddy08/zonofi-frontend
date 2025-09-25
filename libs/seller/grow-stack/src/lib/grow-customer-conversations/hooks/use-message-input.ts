@@ -55,7 +55,7 @@ export const useMessageInput = ({
     setText('');
   };
 
-  const sendMessage = async () => {
+  const sendMessage = async (internalNote?: boolean) => {
     if (loader) return;
     try {
       if (!isValidInputText()) return;
@@ -84,6 +84,7 @@ export const useMessageInput = ({
       const payload = {
         channelId,
         conversationId,
+        ...(internalNote ? { isInternalNote: true } : {}),
         message,
         sellerWorkspaceId,
       };
