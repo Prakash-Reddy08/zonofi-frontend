@@ -1425,6 +1425,7 @@ export enum DataTypeEnum {
   Dropdown = 'picklist',
   Checkbox = 'multi_picklist',
   Time = 'time',
+  List = 'list',
 }
 
 export enum TimeFormatEnum {

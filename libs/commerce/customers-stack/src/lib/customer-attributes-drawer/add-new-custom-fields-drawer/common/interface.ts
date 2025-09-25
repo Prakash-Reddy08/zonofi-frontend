@@ -48,6 +48,7 @@ export enum FieldTypeEnum {
   PICKLIST = 'picklist',
   MULTI_PICKLIST = 'multi_picklist',
   TIME = 'time',
+  LIST = 'list',
 }
 
 export enum ToastType {
