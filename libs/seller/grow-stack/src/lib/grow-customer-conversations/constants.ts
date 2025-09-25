@@ -68,3 +68,8 @@ export enum MessageType {
   PAYMENT_RECEIPT = 'paymentReceipt',
   SURVEY_FORM = 'survey-form',
 }
+
+export enum ConversationSendMessageDropdown {
+  SEND_TO_CUSTOMER = 'sendToCustomer',
+  INTERNAL_NOTES = 'internalNotes',
+}
