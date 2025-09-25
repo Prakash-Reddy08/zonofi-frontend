@@ -12,7 +12,6 @@ import {
   ProductVariants,
   getSelectedIds,
   updateSelectedIds,
-  removeSelectedIds,
   useRemoveProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
@@ -42,14 +41,6 @@ export const useCampaignProduct = (campaignId: string) => {
     useRemoveProductFromCampaignMutation();
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(removeSelectedIds());
-      };
-    }, [])
-  );
 
   useEffect(() => {
     resetPageNo();
@@ -107,21 +98,19 @@ export const useCampaignProduct = (campaignId: string) => {
   const onSelectAllPress = useCallback(() => {
     if (isSelectedAll) {
       setIsSelectedAll(false);
-      dispatch(removeSelectedIds());
+      setLocalSelectedProductIds([]);
     } else {
       setIsSelectedAll(true);
-      const allIds = campaignProduct.map((item) => item.productVariantId);
-      allIds.forEach((productVariantId) => {
-        if (!selectedProductItems.includes(Number(productVariantId))) {
-          dispatch(updateSelectedIds(Number(productVariantId)));
-        }
-      });
+      const allIds = campaignProduct
+        .map((item) => item.productVariantId)
+        .filter((id): id is number => id !== undefined);
+      setLocalSelectedProductIds(allIds);
     }
   }, [isSelectedAll, campaignProduct, selectedProductItems]);
 
   const onClearAllPress = () => {
     setIsSelectedAll(false);
-    dispatch(removeSelectedIds());
+    setLocalSelectedProductIds([]);
   };
 
   const onDeletePress = useCallback(
@@ -155,7 +144,7 @@ export const useCampaignProduct = (campaignId: string) => {
           responseStatus: 'Success',
         })
       );
-      dispatch(removeSelectedIds());
+      setLocalSelectedProductIds([]);
       fetchCampaignProductApi();
     }
   }, [removeProductFromCampaignResponse]);
@@ -171,6 +160,7 @@ export const useCampaignProduct = (campaignId: string) => {
   }, []);
 
   const onAddProductPress = useCallback(() => {
+    setLocalSelectedProductIds([]);
     if (campaignProduct.length > 0) {
       const productDataIds = campaignProduct
         .map((item) => item?.productVariantId)
@@ -179,7 +169,6 @@ export const useCampaignProduct = (campaignId: string) => {
       dispatch(updateSelectedIds(productDataIds));
     }
 
-    setLocalSelectedProductIds([]);
     addProductModalRef.current?.present();
   }, [campaignProduct]);
 

@@ -1,20 +1,15 @@
 import React from 'react';
 import { FlatList, View } from 'react-native';
-import {
-  dispatch,
-  useAppSelector,
-  getSelectedIds,
-  updateSelectedIds,
-} from '@zonofi/seller-rtk-store';
+import { useAppSelector, getSelectedIds } from '@zonofi/seller-rtk-store';
 import { ListShimmerLoader, Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { ActivityIndicator } from 'react-native-paper';
-import { ProductCard } from '../../../quick-links-stack';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { useCampaignProduct } from '../../campiagn-hooks';
 import { AddCampaignProductsModal } from '../add-campaign-products-modal';
+import { CampaignProductCard } from '../campaign-product-card';
 
 interface CampaignProductViewProps {
   campaignId: string;
@@ -23,8 +18,6 @@ interface CampaignProductViewProps {
 export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
   campaignId,
 }) => {
-  const selectedProductItems = useAppSelector(getSelectedIds);
-
   const {
     campaignProduct,
     isSelectedAll,
@@ -142,23 +135,19 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
               data={campaignProduct}
               renderItem={({ item }) => {
                 return (
-                  <ProductCard
+                  <CampaignProductCard
                     key={item.productVariantId}
                     item={item}
-                    isHideAddToCartOrOrder
-                    showCheckBox
                     onProductCardPress={() =>
-                      dispatch(
-                        updateSelectedIds(Number(item?.productVariantId))
-                      )
+                      handleProductSelection(Number(item.productVariantId))
                     }
-                    showRemove
-                    onRemovePress={() => onDeletePress('single', item)}
                     removeIconFill={
                       isSelectedAll
                         ? colors['lightTheme'].ashGray
                         : colors['lightTheme'].red70Opacity
                     }
+                    productIds={localSelectedProductIds}
+                    onRemovePress={() => onDeletePress('single', item)}
                   />
                 );
               }}
@@ -185,7 +174,7 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
           </>
         )}
 
-        {selectedProductItems.length > 0 && (
+        {localSelectedProductIds.length > 0 && (
           <View
             style={[
               globalStyles.posAbsolute,
