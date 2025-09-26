@@ -3,6 +3,7 @@ import {
   ConversationData,
   ConversationStatusAssigned,
   ConversationStatusGroup,
+  WaConfigData,
 } from './model';
 import { RootState } from '../root';
 import { ChannelDetails } from '../channel';
@@ -16,7 +17,7 @@ export interface ConversationSliceState {
   >;
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
-  waConfig: any;
+  waConfig: WaConfigData[];
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -84,7 +85,6 @@ export const getChannel = createSelector(
   (state) => state.channel
 );
 
-export const getWaConfig = createSelector(
-  getConversationSliceState,
-  (state) => state.waConfig
+export const getWaConfig = createSelector(getConversationSliceState, (state) =>
+  state.waConfig?.find((x) => x.isDefault)
 );
