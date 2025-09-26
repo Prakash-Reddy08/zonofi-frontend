@@ -112,7 +112,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomerFiledTypeList
                   id={item?.id || ''}
-                  value={(item?.value as string) || ''}
+                  value={(item?.value as string[]) || []}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
                   updateCustomFieldValue={updateCustomFieldValue}

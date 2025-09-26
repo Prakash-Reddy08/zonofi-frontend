@@ -32,13 +32,15 @@ export const TallyProductAPI = async ({
   const pref = await window.electron?.getPreferences();
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
-  const excludedStockGroups = Array.isArray(pref?.settings?.excludeStockGroup)
-    ? replaceSpecialCharacters(pref?.settings?.excludeStockGroup).map(
-        (item) => {
-          const isPrimary = item?.toLowerCase().includes('primary');
-          return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
-        }
-      )
+  const excludedProductCategories = pref?.settings?.excludedProductCategories
+    ? replaceSpecialCharacters(
+        pref?.settings?.excludedProductCategories
+          .split(',')
+          .map((s: string) => s.trim())
+      ).map((item) => {
+        const isPrimary = item?.toLowerCase().includes('primary');
+        return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
+      })
     : [];
   let productsResponse = null;
   if (
@@ -49,7 +51,7 @@ export const TallyProductAPI = async ({
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
       replacedCompanyName,
-      excludedStockGroups
+      excludedProductCategories
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -68,7 +70,7 @@ export const TallyProductAPI = async ({
       fromDate,
       toDate,
       replacedCompanyNames,
-      excludedStockGroups
+      excludedProductCategories
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 

@@ -83,16 +83,16 @@ export const getTallyVoucherProducts = (
   fromDate: string,
   alterId?: string,
   companyName?: string,
-  excludeStockGroup?: string[]
+  excludedProductCategories?: string[]
 ) => {
   // const alterIdNumber = Number(alterId);
   // const alterIdCondition =
   //   alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
 
   const excludeConditionSuffix =
-    excludeStockGroup && excludeStockGroup?.length > 0
+    excludedProductCategories && excludedProductCategories?.length > 0
       ? ' AND NOT (' +
-        excludeStockGroup
+        excludedProductCategories
           .map((stockGroup) => `$PARENT = "${stockGroup}"`)
           .join(' OR ') +
         ')'

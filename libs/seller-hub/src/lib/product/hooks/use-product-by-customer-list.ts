@@ -36,7 +36,7 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { orderId } = useParams();
+  const { customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -207,7 +207,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId,
+        orderId: customerId,
         lines: [
           {
             ...(operator && { operator }),
@@ -259,7 +259,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId,
+        orderId: customerId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },

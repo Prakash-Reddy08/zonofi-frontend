@@ -437,6 +437,7 @@ export const EditPriceList = () => {
             totalCount={
               priceListDetailsResponse?.data?.priceList?.[0]?.totalCount
             }
+            onShowMore={() => setIsCriteriaDrawerOpen(true)}
           />
         </div>
         <div className="edit-column-header">
