@@ -496,6 +496,52 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   }, [createPriceListres]);
 
   useEffect(() => {
+    if (
+      !priceListDetailsResponse.isLoading &&
+      priceListDetailsResponse.isSuccess &&
+      getPriceListAllDataAPIResponse.isSuccess
+    ) {
+      let cfaValue = [];
+      let customerValue = [];
+      let segmentValue = [];
+      const criteria = priceListDetailsResponse.data.priceList[0].criteria;
+      if (criteria === CriteriaEnum.CFA) {
+        cfaValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          id: item.cfaId,
+          name: item.cfaName,
+        }));
+      }
+      if (criteria === CriteriaEnum.CUSTOMER) {
+        customerValue = getPriceListAllDataAPIResponse.data.data.map(
+          (item) => ({
+            id: item.inviteId,
+            name: item.firstName,
+          })
+        );
+      }
+      if (criteria === CriteriaEnum.SEGMENT) {
+        segmentValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          id: item.channelId,
+          name: item.channelName,
+        }));
+      }
+      setPriceListData((prev) => {
+        return {
+          ...prev,
+          segmentValue: segmentValue,
+          segmentIds: segmentValue?.map((item) => item.id),
+          cfaValue: cfaValue,
+          customerValue: customerValue,
+          cfaIds: cfaValue?.map((item) => item.id),
+          customerIds: customerValue?.map((item) => item.id),
+          cfaName: cfaValue?.map((item) => item.name),
+          customerName: customerValue?.map((item) => item.name),
+        };
+      });
+    }
+  }, [priceListDetailsResponse, getPriceListAllDataAPIResponse]);
+
+  useEffect(() => {
     if (page === 2) {
       dispatch(
         updateMultipleColumnsState({
@@ -583,25 +629,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   useEffect(() => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
-      const cfaValue = Array.isArray(responseData?.cfas)
-        ? responseData?.cfas?.map((item) => ({
-            id: item.cfaId,
-            name: item.cfaName,
-          }))
-        : [];
-      const customerValue = Array.isArray(responseData?.customers)
-        ? responseData?.customers?.map((item) => ({
-            id: item.customerId,
-            name: item.customerName,
-          }))
-        : [];
-      const segmentValue =
-        responseData?.segments?.map((segment, index) => {
-          return {
-            id: segment.channelId,
-            name: segment.channelName,
-          };
-        }) ?? [];
+
       setPriceListDetailsRes({
         startDate: responseData?.startDate
           ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
@@ -616,6 +644,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
 
       const newState = {
+        ...priceListData,
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
@@ -654,14 +683,14 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               segments: pvItems?.segments || [],
             };
           }),
-        segmentValue: segmentValue,
-        segmentIds: segmentValue?.map((item) => item.id),
-        cfaValue: cfaValue,
-        customerValue: customerValue,
-        cfaIds: cfaValue?.map((item) => item.id),
-        customerIds: customerValue?.map((item) => item.id),
-        cfaName: cfaValue?.map((item) => item.name),
-        customerName: customerValue?.map((item) => item.name),
+        // segmentValue: segmentValue,
+        // segmentIds: segmentValue?.map((item) => item.id),
+        // cfaValue: cfaValue,
+        // customerValue: customerValue,
+        // cfaIds: cfaValue?.map((item) => item.id),
+        // customerIds: customerValue?.map((item) => item.id),
+        // cfaName: cfaValue?.map((item) => item.name),
+        // customerName: customerValue?.map((item) => item.name),
         totalCount: responseData?.totalCount,
       };
 
