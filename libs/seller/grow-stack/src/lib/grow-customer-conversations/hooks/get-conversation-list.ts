@@ -77,7 +77,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const statusMap = useAppSelector(getConversationStatusMap);
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+    getEpochRangeWithScreen(EpochScreenType.GROW_CONVERSATION_LIST)
   );
   const currentConversation = useAppSelector(getCurrentConversation);
 
@@ -92,13 +92,9 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
 
-  const {
-    userViewPreference,
-    updatePreferences,
-    getPreferences,
-    getUserViewPreferenceResponse,
-    pageNo,
-  } = useUserViewPreferenceUtils(ScreenNameEnums.GROW_CONVERSATION_LIST);
+  const { userViewPreference, updatePreferences } = useUserViewPreferenceUtils(
+    ScreenNameEnums.GROW_CONVERSATION_LIST
+  );
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
@@ -175,6 +171,8 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     setClosedConversations(updatedClosed);
   };
 
+  console.log('dateRange', dateRange);
+
   const getConversations = useCallback(
     ({
       pageSize,
@@ -219,14 +217,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         ...(customerId ? { customerId } : {}),
       });
     },
-    [
-      appliedStatus,
-      appliedFilters,
-      appliedDateRange,
-      customerId,
-      isListView,
-      dateRange,
-    ]
+    [appliedStatus, appliedFilters, customerId, isListView, dateRange]
   );
 
   const getClosedConversations = useCallback(
@@ -267,6 +258,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       appliedStatus,
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      dateRange,
       appliedFilters,
       currentConversation,
     ],
