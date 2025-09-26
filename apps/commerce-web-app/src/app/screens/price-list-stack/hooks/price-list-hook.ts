@@ -365,13 +365,13 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     let addedCFAIds: string[] = [];
     let addedCustomerIds: string[] = [];
     let addedSegmentIds: string[] = [];
-    if (
-      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
-      CriteriaEnum.CFA
-    ) {
-      removedCFAIds = getPriceListAllDataAPIResponse?.data?.data
-        ?.filter((data) => !priceListData?.cfaIds?.includes(data?.cfaId))
-        ?.map((data) => data?.cfaId);
+    const criteria =
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria || getCriteria();
+    if (criteria === CriteriaEnum.CFA) {
+      removedCFAIds =
+        getPriceListAllDataAPIResponse?.data?.data
+          ?.filter((data) => !priceListData?.cfaIds?.includes(data?.cfaId))
+          ?.map((data) => data?.cfaId) || [];
       addedCFAIds = priceListData?.cfaIds?.filter(
         (id) =>
           !getPriceListAllDataAPIResponse?.data?.data?.find(
@@ -379,15 +379,13 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           )
       );
     }
-    if (
-      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
-      CriteriaEnum.CUSTOMER
-    ) {
-      removedCustomerIds = getPriceListAllDataAPIResponse?.data?.data
-        ?.filter(
-          (data) => !priceListData?.customerIds?.includes(data?.inviteId)
-        )
-        .map((data) => data?.inviteId);
+    if (criteria === CriteriaEnum.CUSTOMER) {
+      removedCustomerIds =
+        getPriceListAllDataAPIResponse?.data?.data
+          ?.filter(
+            (data) => !priceListData?.customerIds?.includes(data?.inviteId)
+          )
+          .map((data) => data?.inviteId) || [];
       addedCustomerIds = priceListData?.customerIds?.filter(
         (id) =>
           !getPriceListAllDataAPIResponse?.data?.data?.find(
@@ -395,13 +393,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           )
       );
     }
-    if (
-      priceListDetailsResponse?.data?.priceList?.[0]?.criteria ===
-      CriteriaEnum.SEGMENT
-    ) {
-      removedSegmentIds = getPriceListAllDataAPIResponse?.data?.data
-        ?.filter((id) => !priceListData?.segmentIds?.includes(id?.channelId))
-        .map((data) => data?.channelId);
+    if (criteria === CriteriaEnum.SEGMENT) {
+      removedSegmentIds =
+        getPriceListAllDataAPIResponse?.data?.data
+          ?.filter((id) => !priceListData?.segmentIds?.includes(id?.channelId))
+          .map((data) => data?.channelId) || [];
       addedSegmentIds = priceListData?.segmentIds?.filter(
         (id) =>
           !getPriceListAllDataAPIResponse?.data?.data?.find(
