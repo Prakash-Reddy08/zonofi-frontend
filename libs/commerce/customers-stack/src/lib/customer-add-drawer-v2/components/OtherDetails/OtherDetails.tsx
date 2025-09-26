@@ -338,10 +338,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   const updateLocalCfaDivisionToSelectedDivision = () => {
+    const filtered = Object.fromEntries(
+      Object.entries(assignCfaScreenList).filter(
+        ([, divisions]) => divisions.length > 0
+      )
+    );
+
     setSelectedDivisions((prev) => {
       return {
         ...prev,
-        ...assignCfaScreenList,
+        ...filtered,
       };
     });
     setAssignCfaScreenList([]);
@@ -458,7 +464,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </button>
           <div className="header-content">
             <h2>
-              {isSwitchEnabled ? 'Other details (Optional)' : 'Assign CFAs'}
+              {isSwitchEnabled
+                ? 'Other details (Optional)'
+                : "Assign CFA's/Divisions"}
             </h2>
             <div className="breadcrumb">
               <button
