@@ -695,6 +695,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 ? attribute
                 : '';
             break;
+          case FieldTypeEnum.LIST:
+            value = Array.isArray(attribute) ? attribute : [];
+            break;
           case FieldTypeEnum.MULTI_PICKLIST:
             value =
               item?.attributeOptions?.map((option) => ({
