@@ -489,45 +489,6 @@ const TallyConfiguration: React.FC<Props> = ({
               </div> */}
             </div>
             <div
-              className={`form-group excludeStock ${
-                !config.isProductMaster ? 'disabled-field' : ''
-              }`}
-            >
-              <label>Exclude Stock Groups</label>
-              <ToolTip
-                title={
-                  'Stock items from the specified groups will not be fetched from Tally'
-                }
-              >
-                <img
-                  src={ZO_SVGS.info2}
-                  alt="info"
-                  className="info-icon"
-                  style={{ cursor: 'pointer' }}
-                />
-              </ToolTip>
-
-              <input
-                type="text"
-                id="excludeStockGroup"
-                name="excludeStockGroup"
-                placeholder="Enter comma separated values (e.g., BAR, BASE)"
-                value={
-                  Array.isArray(config?.excludeStockGroup)
-                    ? config.excludeStockGroup.join(', ')
-                    : config?.excludeStockGroup || ''
-                }
-                onChange={(e) => {
-                  const value = e.target.value;
-                  onChangeVal('excludeStockGroup', value);
-                }}
-                // disabled={config.isVoucherProductMaster}
-                // className={
-                //   !config.isVoucherProductMaster ? 'disabled-field' : ''
-                // }
-              />
-            </div>
-            <div
               className="line"
               style={{ marginTop: '30px', marginBottom: '30px' }}
             ></div>
