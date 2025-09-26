@@ -5,7 +5,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 
 interface CustomFieldTypeTextProps {
   id: string;
-  value: string;
+  value: string[];
   displayName: string;
   description: string;
 
@@ -22,7 +22,7 @@ export const CustomerFiledTypeList: React.FC<CustomFieldTypeTextProps> = ({
   displayName,
   updateCustomFieldValue,
 }) => {
-  const [listOptions, setListOptions] = useState<string[]>([]);
+  const [listOptions, setListOptions] = useState<string[]>(value);
   const [inputText, setInputText] = useState<string>('');
   const AddList = () => {
     setListOptions((prev) => [...prev, inputText]);
