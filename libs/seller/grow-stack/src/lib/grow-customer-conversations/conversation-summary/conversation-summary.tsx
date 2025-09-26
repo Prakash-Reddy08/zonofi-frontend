@@ -108,6 +108,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               className="conversation-summary-add-tags-btn"
               onClick={() => {
                 setShowAddTagsModal(true);
+                setTagtoEdit(undefined);
+                setTagToDelete(undefined);
+                tagsContainerRef.current?.close();
               }}
             >
               <SHARED_SVGS.AddCircleUnfilled
@@ -135,6 +138,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           </div>
           <Popup
             ref={tagsContainerRef}
+            onOpen={() => {
+              setShowAddTagsModal(false);
+            }}
             closeOnEscape
             arrow={false}
             on={['hover']}
@@ -208,9 +214,10 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                   setTagtoEdit(undefined);
                   setTagToDelete(undefined);
                   setShowAddTagsModal(true);
+                  tagsContainerRef?.current?.close();
                 }}
               >
-                <span className="conversation-tags-modal-each-add primary-font-size-regular">
+                <span className="conversation-tags-modal-each-add primary-font-regular seller-font-size-mini">
                   <SHARED_SVGS.AddCircleUnfilled
                     width={9}
                     height={9}

@@ -47,6 +47,7 @@ export const useCustomFieldsDrawer = ({
     date: 'Date',
     picklist: 'Dropdown',
     multi_picklist: 'Checkbox',
+    list: 'List',
     time: 'Time',
   };
 

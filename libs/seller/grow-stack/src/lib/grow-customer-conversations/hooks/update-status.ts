@@ -44,7 +44,7 @@ export const useUpdateStatus = ({
       ?.then((res) => {
         triggerToastMessage({
           message: `Status changed to ${status} successfully`,
-          type: 'error',
+          type: 'success',
         });
       })
       ?.catch((e) => {

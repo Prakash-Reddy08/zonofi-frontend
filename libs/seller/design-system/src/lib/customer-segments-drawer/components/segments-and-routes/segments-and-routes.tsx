@@ -87,10 +87,11 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
       text = `${
         selectedRoutes - (preSelectedRoutesIds?.length || 0)
       } Routes Selected`;
-    } else selectedCustomerLifecycles > 0;
-    return (text = `${
-      selectedCustomerLifecycles - (preSelectedLifecyclesIds?.length || 0)
-    } Groups Selected`);
+    } else if (selectedCustomerLifecycles > 0)
+      text = `${
+        selectedCustomerLifecycles - (preSelectedLifecyclesIds?.length || 0)
+      } Groups Selected`;
+    return text;
   }, [
     selectedCustomerSegments,
     selectedRoutes,

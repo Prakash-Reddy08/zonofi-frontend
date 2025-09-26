@@ -123,7 +123,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           </div>
           <div className="grow-customer-details-info-column">
             <div className="grow-customer-details-info-column-container">
-              <span className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Segments
               </span>
               {isLoading ? (
@@ -238,7 +238,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                     </ul>
                     {assignedInfoMap?.[1]?.value?.length > 3 && (
                       <div className="more_segment_wrapper">
-                        <span className="more_segment">
+                        <span className="grow-customer-details-popup-trigger seller-font-size-small primary-font-regular">
                           + {assignedInfoMap?.[1]?.value?.length - 3}
                         </span>
                         <div className="hover_segments">
@@ -264,8 +264,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       }}
                       className={`head_sec_icon`}
                       onClick={onAddRoutes}
-                      width={13}
-                      height={13}
+                      width={16}
+                      height={16}
                     />
                     {assignedInfoMap[1]?.value?.length > 0 && (
                       <CustomSvg
