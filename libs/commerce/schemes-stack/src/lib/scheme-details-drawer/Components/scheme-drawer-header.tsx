@@ -72,19 +72,21 @@ const getToolTip = (scheme: Scheme) => {
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 4,
-          paddingRight: 3,
-          paddingLeft: 3,
-          paddingTop: 2,
-          paddingBottom: 2,
-          width: '5vw',
+          // paddingRight: 3,
+          // paddingLeft: 3,
+          // paddingTop: 2,
+          // paddingBottom: 2,
+          padding: '4px 8px',
+          width: 'fit-content',
           gap: 2,
+          // ...value.styles,
         }}
       >
         <img src={value.image} style={{ height: 16, width: 16 }} alt="" />
         <p
           style={{
             ...theme.fontConfig.regular,
-            fontSize: 10,
+            fontSize: 12,
             color: value.color,
             margin: 0,
             padding: 0,
