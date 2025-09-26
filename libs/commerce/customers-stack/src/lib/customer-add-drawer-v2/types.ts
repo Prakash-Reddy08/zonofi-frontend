@@ -122,7 +122,7 @@ export interface CustomerAttribute {
   fieldType?: string;
   attributeOptions?: AttributeOption[];
   isRequired?: boolean;
-  value: string | number | AttributeOptionValue[];
+  value: string | number | AttributeOptionValue[] | string[];
   timeFormat?: TimeFormatEnum;
 }
 

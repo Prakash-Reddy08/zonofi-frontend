@@ -14,12 +14,13 @@ import { CustomFieldTypeDropdown } from './custom-field-type-dropdown';
 import { CustomFieldTypeCheckbox } from './custom-field-type-checkbox';
 import { CustomFieldTypeDate } from './custom-field-type-date';
 import { CustomFieldTypeTime } from './custom-field-type-time';
+import { CustomerFiledTypeList } from './custom-filed-type-list';
 
 interface CustomFieldsTabFormProps {
   customFields: CustomerAttribute[];
   updateCustomFieldValue: (
     id: string,
-    value: string | AttributeOptionValue[]
+    value: string | AttributeOptionValue[] | string[]
   ) => void;
   openCustomFieldsDrawer: () => void;
 }
@@ -104,6 +105,16 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
                   id={item?.id || ''}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
+                  updateCustomFieldValue={updateCustomFieldValue}
+                />
+              );
+            case FieldTypeEnum.LIST:
+              return (
+                <CustomerFiledTypeList
+                  id={item?.id || ''}
+                  value={(item?.value as string) || ''}
+                  displayName={item?.displayName || ''}
+                  description={item?.description || ''}
                   updateCustomFieldValue={updateCustomFieldValue}
                 />
               );
