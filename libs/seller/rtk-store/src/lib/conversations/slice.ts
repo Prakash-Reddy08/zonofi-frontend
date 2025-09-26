@@ -29,7 +29,7 @@ export const initialConversationDataState: ConversationSliceState = {
   },
   currentConversation: null,
   channel: {} as ChannelDetails,
-  waConfig: {},
+  waConfig: [] as WaConfigData[],
 };
 
 export const conversationSlice = createSlice({
