@@ -179,3 +179,37 @@ export interface UpdateConversationTagsResponse {
   conversationId: string;
   totalCount: number;
 }
+
+export interface WaConfigData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string;
+  whatsappPhoneNoId: null;
+  whatsappPhoneNo: string;
+  namespaceId: null;
+  metaBusinessToken: null;
+  provider: string;
+  sid: null;
+  qualityRating: string;
+  messageLimit: number;
+  isDefault: boolean;
+  isShared: boolean;
+  isDeleted: boolean;
+  deletedAt: null;
+  status: string;
+  displayName: string;
+  authCode: null;
+  profilePic: null;
+  projectId: string;
+  isCoexistence: boolean;
+  branch: string;
+  tag: string;
+  esLinkID: string;
+  info: {
+    step: string;
+    message: string;
+  };
+  isCatalogueSyncEnable: boolean;
+}
