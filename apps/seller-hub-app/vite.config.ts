@@ -1,12 +1,17 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-import svgr from 'vite-plugin-svgr';
+import { createViteConfig } from '../../tools/vite.common';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
+  strategies: 'injectManifest',
+  srcDir: 'public',
+  filename: 'sw.js',
+  injectManifest: {
+    swSrc: 'apps/seller-hub-app/public/sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
   includeAssets: [
     'favicon.ico',
     'favicon-16x16.png',
@@ -19,12 +24,12 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     description: 'Seller Hub PWA App',
     icons: [
       {
-        src: '/seller/android-chrome-192x192.png',
+        src: '/seller/icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/seller/android-chrome-512x512.png',
+        src: '/seller/icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },
@@ -43,19 +48,13 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   },
   devOptions: {
     enabled: true,
-  },
-  // strategies: 'injectManifest',
-  workbox: {
-    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
-    cleanupOutdatedCaches: true,
-    clientsClaim: true,
-    skipWaiting: true,
+    type: 'module',
   },
 };
 
-export default defineConfig({
+const config = createViteConfig({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/seller-hub',
+  appName: 'seller-hub',
   base: '/seller/',
   server: {
     host: true,
@@ -68,40 +67,17 @@ export default defineConfig({
     },
   },
   plugins: [
-    react(),
-    svgr({
-      svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
-    }),
-    nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
-      // srcDir: '.',
-      // // filename: 'custom-sw.js',
-      // injectManifest: {
-      //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-      //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-      // },
-      // injectRegister: false,
-      // devOptions: {
-      //   enabled: false,
-      //   type: 'module',
-      // },
     }),
   ],
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-  },
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
+  svgrOptions: {
+    exportType: 'named',
+    include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
   },
 });
+
+export default config;

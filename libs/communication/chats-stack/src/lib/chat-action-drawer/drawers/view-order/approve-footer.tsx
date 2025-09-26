@@ -18,13 +18,13 @@ import {
   OrderDiscount,
   updateCurrentTooltipIndex,
   getIsJTBDTourActive,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, SHARED_SVGS, colors, CustomSvg } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _, { fill } from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderData, OrderDataLine } from './interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { Button } from '@mui/material';
 
 export interface OrderSummaryDetails {
@@ -445,9 +445,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                     marginRight: '8px',
                   }}
                 >
-                  {` Scheme Savings ₹${
-                    orderSummaryDetails?.schemeSavings?.toLocaleString() || 0
-                  } `}
+                  {` Scheme Savings ₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} `}
                 </span>
                 <span>|&nbsp;&nbsp;</span>
               </div>

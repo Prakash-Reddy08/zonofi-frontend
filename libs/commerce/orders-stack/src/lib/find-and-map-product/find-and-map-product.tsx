@@ -241,9 +241,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: `Not Mapped: Status Code: ${
-            (manualMappingResponse?.error as any)?.status
-          }`,
+          message: `Not Mapped: Status Code: ${(manualMappingResponse?.error as any)?.status}`,
           responseStatus: 'FAILED',
           type: ErrorVariants.DANGER,
         })
@@ -261,9 +259,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: `Not Re-Mapped: Status Code: ${
-            (updatePOFileResponse?.error as any)?.status
-          }`,
+          message: `Not Re-Mapped: Status Code: ${(updatePOFileResponse?.error as any)?.status}`,
           responseStatus: 'FAILED',
           type: ErrorVariants.DANGER,
         })

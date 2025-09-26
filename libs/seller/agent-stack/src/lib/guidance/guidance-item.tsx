@@ -57,12 +57,16 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   const [promptsData, setPromptsData] = useState<GuidancePromptData[]>([]);
 
   useEffect(() => {
-    setPromptsData(
-      prompts?.map((item) => ({
-        ...item,
-        isNew: false,
-      }))
-    );
+    if (prompts.length === 0) {
+      addEmptyPrompt();
+    } else {
+      setPromptsData(
+        prompts?.map((item) => ({
+          ...item,
+          isNew: false,
+        }))
+      );
+    }
   }, [prompts]);
 
   const addEmptyPrompt = () => {

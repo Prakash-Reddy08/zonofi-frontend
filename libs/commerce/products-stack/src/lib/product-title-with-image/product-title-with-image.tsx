@@ -7,6 +7,8 @@ import {
   colors,
   ThemeContext,
   CustomBeacon,
+  globalStyles,
+  SegmentTag,
 } from '@zonofi/shared';
 import {
   Facet,
@@ -15,6 +17,7 @@ import {
   ProductVariants,
   SchemeTypes,
   useAppSelector,
+  ProductSegmentMetric,
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
@@ -59,8 +62,12 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   }, []);
 
   const categories = product?.categories || [];
+  const segments = product?.segments || [];
   const visibleTags = categories.slice(0, visibleTagsCount);
+  const visibleSegments = segments.slice(0, visibleTagsCount);
+
   const moreTags = categories.slice(visibleTagsCount);
+  const moreSegments = segments.slice(visibleTagsCount);
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -127,28 +134,63 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span
-          className="product-title-with-image-categories  primary-font-regular"
-          style={{ gap: '4px' }}
+
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
         >
-          {/* {product?.categories?.map(
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '6px' }}
+          >
+            {visibleSegments.map((item, index) =>
+              item ? (
+                <SegmentTag key={index} mainText={item.segmentName} />
+              ) : null
+            )}
+            {moreSegments.length > 0 && <MoreSegments tags={moreSegments} />}
+          </span>
+          {product?.segments && product?.segments?.length > 0 && (
+            <div
+              style={{
+                width: 2,
+                height: 20,
+                backgroundColor: '#D9D9D9',
+                marginLeft: 8,
+                marginRight: 8,
+                display: 'inline-block',
+              }}
+            />
+          )}
+
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '4px' }}
+          >
+            {/* {product?.categories?.map(
             (item: any) =>
               item &&
               getTagItem(item['categoryName'], 20, false, false, () => null)
           )} */}
-          {isEmpty(visibleTags) && (
-            <CategoriesModal productId={product?.productId || 0} />
-          )}
-          {visibleTags.map((item, index) =>
-            item ? (
-              <TagItem
-                key={index}
-                mainText={_.startCase(_.toLower(item.categoryName))}
-              />
-            ) : null
-          )}
-          {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
-        </span>
+
+            {isEmpty(visibleTags) && (
+              <CategoriesModal productId={product?.productId || 0} />
+            )}
+
+            {visibleTags.map((item, index) =>
+              item ? (
+                <TagItem
+                  key={index}
+                  mainText={_.startCase(_.toLower(item.categoryName))}
+                />
+              ) : null
+            )}
+
+            {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
+          </span>
+        </div>
       </div>
       {activeTourTooltipIndex === 1 &&
         isTourActive &&
@@ -180,7 +222,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 12,
+          fontSize: 10,
           ...theme.fontConfig.regular,
         }}
       >
@@ -201,7 +243,11 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
       trigger={
         <div
           className="more-chip-tags-count"
-          style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
+          style={{
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+            zIndex: 99999999,
+          }}
         >
           {`+ ${tags.length}`}
         </div>
@@ -217,6 +263,42 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
       >
         {tags.map((tag, index) => (
           <TagItem key={index} mainText={tag.categoryName} />
+        ))}
+      </div>
+    </Popup>
+  );
+};
+
+const MoreSegments: React.FC<{
+  tags: { segmentName: ProductSegmentMetric; segmentId: string }[];
+}> = ({ tags }) => {
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <Popup
+      trigger={
+        <div
+          className="more-chip-tags-count"
+          style={{
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+            zIndex: 99999999,
+          }}
+        >
+          {`+ ${tags.length}`}
+        </div>
+      }
+      on={['hover']}
+      closeOnEscape
+      arrow={false}
+      position="bottom left"
+    >
+      <div
+        className="more-chip-tags-popup"
+        style={{ width: 'auto', minWidth: '80px' }}
+      >
+        {tags.map((tag, index) => (
+          <SegmentTag key={index} mainText={tag.segmentName} />
         ))}
       </div>
     </Popup>

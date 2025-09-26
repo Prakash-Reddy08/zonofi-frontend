@@ -71,7 +71,7 @@ export const useOrderDetailsReport = () => {
     // ]
     //   ?.filter((item) => item.selected)
     //   ?.map((item) => item.value);
-    const customer = appliedSiftFilters?.customer;
+    const customer = appliedSiftFilters?.customers;
     // const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
     //   ?.filter((item) => item.selected)
     //   ?.map((item) => item.value);
@@ -112,8 +112,8 @@ export const useOrderDetailsReport = () => {
       type === 'search'
         ? orderReportSearchReq
         : type === 'enter'
-        ? orderReportEnterReq
-        : orderReportReq;
+          ? orderReportEnterReq
+          : orderReportReq;
     apiRequest && apiRequest(payload);
   };
   console.log('orderFilters', appliedSiftFilters);
@@ -315,9 +315,7 @@ export const useOrderDetailsReport = () => {
       );
     } else if (loggedInUserType === 'principal') {
       navigate(
-        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-          id
-        )}?customerId=${customerId}`,
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${customerId}`,
         {
           state: {
             pageNo,

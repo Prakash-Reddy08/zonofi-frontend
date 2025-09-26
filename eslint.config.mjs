@@ -25,7 +25,7 @@ export default [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: [],
+          allow: ['tools/*'],
           depConstraints: [
             {
               sourceTag: '*',
@@ -62,4 +62,10 @@ export default [
         'no-extra-semi': 'off',
       },
     })),
+  {
+    files: ['*.d.ts'],
+    rules: {
+      'no-var': 'off',
+    },
+  },
 ];

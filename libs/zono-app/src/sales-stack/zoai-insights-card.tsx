@@ -38,7 +38,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         },
       ],
     ],
-    [zoAiInsightsData],
+    [zoAiInsightsData]
   );
 
   return (

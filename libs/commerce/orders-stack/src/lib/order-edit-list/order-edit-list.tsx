@@ -124,8 +124,8 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             item?.sequence === 0
               ? item?.sequence + 1
               : item?.sequence
-              ? item?.sequence + 1
-              : '-',
+                ? item?.sequence + 1
+                : '-',
           skuCode: {
             title: item?.skuCode ?? '-',
             image: <></>,
@@ -142,6 +142,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             <TextWithOffer
               text={item?.productTitle?.text}
               promotionId={item?.productTitle?.promotionId ?? 0}
+              segments={item?.segments ?? []}
               discountDetails={
                 item?.status &&
                 //@ts-ignore

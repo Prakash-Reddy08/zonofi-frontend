@@ -9,7 +9,6 @@ import {
   globalStyles,
   ZONOAPPROUTES,
   SendCampaignList,
-  useGetIsUserPermitted,
   ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
@@ -22,6 +21,7 @@ import {
   updateScreenRoute,
   updateTemplateCampaignData,
   updateTemplateData,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 

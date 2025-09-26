@@ -108,7 +108,7 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
           'X',
           isImage
             ? 'IMAGE'
-            : getFileExtension(sharedIntent?.type)?.toUpperCase(),
+            : getFileExtension(sharedIntent?.type)?.toUpperCase()
         )}
       </Text>
       <View

@@ -18,12 +18,13 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface MappingProps {
   onMappingComplete: () => any;
@@ -47,12 +48,12 @@ export const Mapping: React.FC<MappingProps> = ({
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
     useUpdateColumnMappingMutation();
-
+  const isInitialRender = useRef(true);
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
     () => {},
@@ -183,6 +184,13 @@ export const Mapping: React.FC<MappingProps> = ({
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       return Object.entries(
         getErpColumnMappingResponse?.data?.masterColumnNames || {}
       ).length;
@@ -242,20 +250,21 @@ export const Mapping: React.FC<MappingProps> = ({
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-          ? codeToMaster['TrialBalance']
-          : // @ts-ignore
-            codeToMaster[selectedMaster?.split(' ')?.[0]],
+            ? codeToMaster['TrialBalance']
+            : // @ts-ignore
+              codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
         customAttributes: customAttributes,
+        headerRowNumber: rowNumber,
       },
     });
   };
 
-  useEffect(() => {
+  const getColumnMapping = (headerRowNumber: number) => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
     let master = selectedMaster?.split(' ')?.[0];
@@ -274,8 +283,12 @@ export const Mapping: React.FC<MappingProps> = ({
         workspaceId,
         ...(beatType ? { beatPlanType: beatType } : {}),
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
+        headerRowNumber,
       },
     });
+  };
+  useEffect(() => {
+    getColumnMapping(rowNumber);
   }, [selectedMaster]);
 
   useEffect(() => {
@@ -293,6 +306,8 @@ export const Mapping: React.FC<MappingProps> = ({
           case MasterEnum.PRICE_LIST:
             return 'Price List';
           case MasterEnum.CART_INBOUND:
+            return 'Cart Order Master';
+          case MasterEnum.ORDER_INBOUND:
             return 'Order Master';
           default:
             return 'Customer Master';
@@ -301,6 +316,7 @@ export const Mapping: React.FC<MappingProps> = ({
       setSelectedMaster(master());
     }
   }, [defaultSelectedMaster]);
+
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 
@@ -326,7 +342,11 @@ export const Mapping: React.FC<MappingProps> = ({
       setError(false);
 
       const combinedOptions = [
-        ...(columnMapping ? Object.values(columnMapping) : []),
+        ...(columnMapping ? Object.values(columnMapping) : []).filter(
+          (item) => {
+            return typeof item !== 'object';
+          }
+        ),
         ...(fileColumnNames ? fileColumnNames : []),
       ];
 
@@ -504,6 +524,13 @@ export const Mapping: React.FC<MappingProps> = ({
                 sx={{ margin: 0 }}
               />
             </MenuItem>
+            <MenuItem key={'cart'} value={'Cart Order Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Cart Order Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
             <MenuItem key={'cfa'} value={'Cfa Master'}>
               <ListItemText
                 disableTypography
@@ -579,6 +606,27 @@ export const Mapping: React.FC<MappingProps> = ({
               />
             </div>
           </div> */}
+          <div className="column-mapping-row-input primary-font-regular">
+            <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+            Header starts from Row
+            <ZoInputText
+              customZoInputContainerStyle={{
+                width: '44px',
+              }}
+              name=""
+              onBlur={() => {}}
+              inputFieldProps={{
+                onChange: (e) => {
+                  setRowNumber(e.target.valueAsNumber);
+                  if (e.target.valueAsNumber && e.target.valueAsNumber > 0) {
+                    getColumnMapping(e.target.valueAsNumber);
+                  }
+                },
+                type: 'number',
+                value: rowNumber,
+              }}
+            />
+          </div>
           <div className="erp-config-mapping-table">
             <AllInclusiveTable
               columns={columns}

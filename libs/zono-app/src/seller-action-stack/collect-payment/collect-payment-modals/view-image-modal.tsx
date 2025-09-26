@@ -58,5 +58,5 @@ export const ViewImageModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

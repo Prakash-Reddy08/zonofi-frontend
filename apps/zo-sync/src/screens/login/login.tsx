@@ -443,9 +443,7 @@ export const Login: React.FC = () => {
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(
-      remainingSeconds
-    ).padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
   };
 
   const handleImageClick = () => {
@@ -581,9 +579,7 @@ export const Login: React.FC = () => {
                 )}
                 {showResendOtpButton && (
                   <button
-                    className={`resendOtpButton ${
-                      !resendEnabled ? 'disabled' : 'enabled'
-                    }`}
+                    className={`resendOtpButton ${!resendEnabled ? 'disabled' : 'enabled'}`}
                     onClick={ResendOtp}
                     disabled={!resendEnabled}
                   >

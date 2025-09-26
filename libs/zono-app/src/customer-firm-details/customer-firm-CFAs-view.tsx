@@ -86,7 +86,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         </>
       );
     },
-    [divisionData?.divisions, editCfaId, onDivisionSelection],
+    [divisionData?.divisions, editCfaId, onDivisionSelection]
   );
 
   const renderCFADivisonListItem = useCallback(
@@ -112,7 +112,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
       editCfaId,
       onSaveCfaDivisionsPress,
       onRemoveCfaPress,
-    ],
+    ]
   );
 
   if (loading) {

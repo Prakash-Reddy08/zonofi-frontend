@@ -18,11 +18,7 @@ export const getTallyCustomerAlterIdsWithinDateRange = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                 <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                ${
-                  companyName
-                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                    : ''
-                }
+                ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -53,16 +49,13 @@ export const getTallyCustomersWithinAlterIds = (
         <BODY>
             <DESC>
                         <STATICVARIABLES>
-                ${
-                  companyName
-                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                    : ''
-                }
+                ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
                         <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMERDATA">
                             <TYPE>LEDGER</TYPE>
+                            <CHILDOF>$$GroupSundryDebtors</CHILDOF>
                             <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERPHONE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETAILS.LIST,ADDRESS.LIST,ADDRESS,PINCODE,PRICELEVEL</FETCH>
                             <FILTER>Masterfilter</FILTER>
                         </COLLECTION>
@@ -129,16 +122,13 @@ export const getTallyCustomersWithAlterId = (
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                     ${
-                       companyName
-                         ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                         : ''
-                     }
+                     ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
                     <COLLECTION NAME="ActiveDebtors" ISMODIFY="No" ISFIXED="No">
                         <TYPE>Ledger</TYPE>
+                        <CHILDOF>$$GroupSundryDebtors</CHILDOF>
                         <FETCH>GUID,Name,Parent,OpeningBalance,ClosingBalance,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERPHONE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETAILS.LIST,ADDRESS.LIST,ADDRESS,PINCODE,PRICELEVEL</FETCH>
                         <FILTER>Masterfilter</FILTER>
                     </COLLECTION>
@@ -211,11 +201,7 @@ export const getTallyCustomerWithDateRange = (
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                       <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                      ${
-                        companyName
-                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                          : ''
-                      }
+                      ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
                   </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>

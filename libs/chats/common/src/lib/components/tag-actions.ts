@@ -66,7 +66,7 @@ export const useGetTagActions = ({
     actionEvents: actionEvents || {},
   });
   const chatActionsMap = Object.fromEntries(
-    chatActions.map((action) => [action.id, action]),
+    chatActions.map((action) => [action.id, action])
   );
   const actions =
     tagType === 'order'
@@ -89,7 +89,7 @@ export const useGetTagActions = ({
       return merged;
     })
     .filter(({ hideInWeb = false, hideInMobile = false }) =>
-      isWeb() ? !hideInWeb : !hideInMobile,
+      isWeb() ? !hideInWeb : !hideInMobile
     );
   const quick = allActions.length > 0 ? allActions.slice(0, 2) : [];
   const more = allActions.length > 2 ? allActions.slice(2) : [];

@@ -1,4 +1,3 @@
-import { getAgentFlowProgress } from './../../../../../tour-stack/src/lib/firebase-controller';
 import {
   authenticate,
   ConfigModule,
@@ -30,7 +29,7 @@ import {
   useLazyGetTeamInviteQuery,
   TeamInvite,
   getAgentDataFromFirebase,
-  AgentFlowOptIn,
+  getAgentFlowProgress,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -38,7 +37,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
@@ -104,9 +103,7 @@ export const useSignUpNow = ({
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(
-      remainingSeconds
-    ).padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
   };
   const validateInput = (val: string): boolean => {
     const isValidEmail = (email: string): boolean => {
@@ -132,8 +129,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-          ? 'Invalid Mobile Number'
-          : '',
+            ? 'Invalid Mobile Number'
+            : '',
       });
       return isValid;
     }

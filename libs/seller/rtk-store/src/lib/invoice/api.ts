@@ -48,12 +48,16 @@ import {
   ListInputItemOptions,
   Mappings,
   MobileSiftScreen,
+} from '../filter/model';
+import {
   addListInputItems,
+  updateMobileFiltersByScreen,
+} from '../filter/slice';
+import {
   createListFiltersData,
   getStatusFilters,
   mapDataToInputItems,
-  updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/helpers';
 import { getConfigValue, getQueryParams, isWeb } from '@zonofi/common';
 
 let INVITE_ID: string;
@@ -306,9 +310,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-invoice-aging-report`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-invoice-aging-report`,
           method: 'GET',
           params: params,
         };
@@ -320,9 +322,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-daily-invoice-reports`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-daily-invoice-reports`,
           method: 'GET',
           params: params,
         };
@@ -373,9 +373,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
-            args.body
-          )}`,
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(args.body)}`,
           method: 'get',
         };
       },

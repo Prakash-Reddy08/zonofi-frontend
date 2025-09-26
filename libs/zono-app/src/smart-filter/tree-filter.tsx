@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react';
+import React, { Fragment, memo, useCallback } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import {
   TreeFilterKeys,
@@ -34,11 +34,11 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
     (dataId: string) => {
       const updatedData = handleSelectTreeInput(
         { applyParent, value: data },
-        dataId,
+        dataId
       );
       onItemPress(filterKey, updatedData);
     },
-    [data, filterKey, applyParent, onItemPress],
+    [data, filterKey, applyParent, onItemPress]
   );
 
   const renderItem = useCallback(
@@ -47,7 +47,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
       const isExpanded = expandAll || item?.selected;
       if (isExpandable) {
         return (
-          <>
+          <Fragment key={item.id}>
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => onPress(item?.id)}
@@ -94,11 +94,12 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
             {isExpanded && (
               <View
                 style={applyParent ? [globalStyles.pL20] : [globalStyles.pL10]}
+                key={item.id}
               >
                 {item?.data?.map((child) => renderItem({ item: child }))}
               </View>
             )}
-          </>
+          </Fragment>
         );
       }
 
@@ -115,7 +116,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
         </View>
       );
     },
-    [applyParent, filterKey, onPress, expandAll],
+    [applyParent, filterKey, onPress, expandAll]
   );
 
   return (

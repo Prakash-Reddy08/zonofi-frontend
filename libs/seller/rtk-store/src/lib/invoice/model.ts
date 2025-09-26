@@ -280,7 +280,7 @@ export interface InvoicesEntity {
   pendingAmount?: number;
   amountCleared: number;
   status: string;
-  outStandingAmount?: Number;
+  outStandingAmount?: number;
 }
 export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;

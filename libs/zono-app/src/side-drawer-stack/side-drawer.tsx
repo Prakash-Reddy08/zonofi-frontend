@@ -13,7 +13,6 @@ import {
 } from '@react-navigation/drawer';
 import { Text, Avatar } from '../common';
 import {
-  DevicePlatform,
   dispatch,
   getUserData,
   getUserId,
@@ -31,9 +30,9 @@ import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { useGetHeaderText } from '../hooks';
-import { titleTruncate } from '@zonofi/common';
+import { AppName, DevicePlatform, titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { AppName, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
 import { Strings } from '../locales';
 import { upperCase } from 'lodash';
@@ -364,7 +363,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
                   'X',
-                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`,
+                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`
                 )}`}
               </Text>
             )}

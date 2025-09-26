@@ -1,6 +1,5 @@
 import { configureStore, Middleware } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
-import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { localAppStorage } from './local-storage';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
@@ -9,14 +8,13 @@ import appReducer from './appReducer';
 import { inviteSlice } from '../invite';
 import { getAppVersion, updateAppVersion } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
-import { miscellaneousSlice } from '../miscellaneous';
 import { customersSlice } from '../customers';
 import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
-import { tourSlice } from '../tour';
-import { store as signupStore } from './signupStore';
+import { tourSlice } from '../tour/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
+import { commonDataSlice } from '../common';
 import { isWeb } from '@zonofi/common';
 
 // ✅ Redux Persist Config
@@ -34,9 +32,9 @@ const persistConfig = {
     tripSlice.name,
     tourSlice.name,
     jtbdTourSlice.name,
+    commonDataSlice.name,
   ],
-  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
-  // stateReconciler: autoMergeLevel2,
+  blacklist: [Api.reducerPath],
   timeout: 10000,
 };
 
@@ -54,7 +52,7 @@ const pReducer = persistReducer(persistConfig, rootReducer);
 const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
   const result = next(action);
   const appVersion = getAppVersion(store.getState());
-  const version = process.env.VERSION;
+  const version = process.env['VERSION'];
   if (version && appVersion !== version) {
     console.log('versionUpdated', version);
     store.dispatch(updateAppVersion(version));
@@ -63,11 +61,12 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
   return result;
 };
 
-// ✅ Middleware Setup
+// ✅ Middleware Setup - keep it simple
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
+// ✅ Create enhancers with Reactotron
 const createEnhancers = (getDefaultEnhancers: any) => {
-  if (__DEV__) {
+  if (__DEV__ && !isWeb()) {
     const reactotron =
       require('../../../../../../tools/reactotron-config').default;
     return getDefaultEnhancers().concat(reactotron.createEnhancer());
@@ -84,17 +83,29 @@ const reduxStore = configureStore({
       immutableCheck: false,
       serializableCheck: false,
     }).concat(middlewares),
-  enhancers: createEnhancers,
+  ...(!isWeb() ? { enhancers: createEnhancers } : {}),
   devTools: __DEV__,
 });
+
+// ✅ Subscribe to state changes and manually send to Reactotron
+if (__DEV__ && !isWeb()) {
+  const reactotron =
+    require('../../../../../../tools/reactotron-config').default;
+
+  // Subscribe to store changes and display state
+  reduxStore.subscribe(() => {
+    const currentState = reduxStore.getState();
+
+    // Display current state in Reactotron
+    reactotron.display({
+      name: 'Redux State',
+      value: currentState,
+      preview: Object.keys(currentState || {}).join(', '),
+    });
+  });
+}
 
 // ✅ Exports
 export const store = reduxStore;
 export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
-
-// ✅ Typed Selector Hook
-export type RootState = ReturnType<
-  typeof store.getState | typeof signupStore.getState
->;
-export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

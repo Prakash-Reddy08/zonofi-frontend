@@ -1,5 +1,5 @@
-import { SiftScreenEnum } from '../filter';
-import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
+import { SiftScreenEnum } from '../filter/model';
+import { InvoiceStatusEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 export enum BusinessMetricsEnum {
   TOTAL_REVENUE = 'totalRevenue',
@@ -1639,6 +1639,7 @@ export interface LedgerCustomerResponse {
     sNo: number;
     inviteId: string;
     customerName: string;
+    customerFirmName: string;
     customerCode: string;
     creditLimit: number;
     outstandingAmount: number;

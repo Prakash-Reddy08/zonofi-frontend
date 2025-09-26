@@ -154,7 +154,16 @@ export interface ThreadScreenModalRef {
     address?: string;
     routeName?: string;
   }) => void;
+  onChangeStatusModal: (val: {
+    id: string;
+    name: string;
+    status: string;
+  }) => void;
+  onAssignMembersModal: (val: { id: string; name: string }) => void;
+  onConversationFilterPress: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
 }
+
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;
@@ -412,4 +421,17 @@ export interface MappedPaymentDetailsState {
   mappedPaymentDetails: PaymentFieldState[];
   paymentMediaFiles: CollectMediaItem[];
   mappedPaymentInvoice: Invoice[];
+}
+
+export interface MessageTypeData {
+  key: string;
+  icon: React.ReactNode;
+  title: string;
+}
+
+export interface ConversationDetailsModalRef {
+  onAssignMembersModal: () => void;
+  onConversationInfoModal: () => void;
+  onAddTagsModal: () => void;
+  closeAddTagsModal: () => void;
 }

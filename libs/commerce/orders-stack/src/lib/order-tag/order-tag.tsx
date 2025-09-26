@@ -1225,7 +1225,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     maxHeight: 190,
     overflow: 'hidden',
-    overflowY: 'scroll',
+    // overflowY: 'scroll',
   },
   tagRow: {
     flexDirection: 'row',
@@ -1255,7 +1255,7 @@ const styles = StyleSheet.create({
     color: 'black',
     marginRight: 5,
     width: '58%',
-    border: 'none',
+    // border: 'none',
     backgroundColor: '#E8F4FA',
   },
   button: {

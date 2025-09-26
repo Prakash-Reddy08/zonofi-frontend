@@ -46,7 +46,7 @@ export const MessageActions = forwardRef<
         />
       </TouchableOpacity>
     ),
-    [],
+    []
   );
 
   const handleEmojiPress = (emoji: string | EmojiType) => {

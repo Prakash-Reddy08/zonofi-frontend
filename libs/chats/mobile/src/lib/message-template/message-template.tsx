@@ -251,15 +251,15 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'list'
                       : type === TemplateButtonTypeEnum.URL
-                      ? 'launch'
-                      : 'reply'
+                        ? 'launch'
+                        : 'reply'
                   }
                   type={
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'feather'
                       : type === TemplateButtonTypeEnum.URL
-                      ? 'material'
-                      : 'entypo'
+                        ? 'material'
+                        : 'entypo'
                   }
                   size={16}
                   color={
@@ -302,9 +302,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             >
               {`${messageCount} replies `}
             </Text>
-            {` Last reply ${displayDateTime(
-              connectedThread?.latestMessageTimeToken || '0'
-            )}`}
+            {` Last reply ${displayDateTime(connectedThread?.latestMessageTimeToken || '0')}`}
           </Text>
           <Icon
             type={'octicon'}

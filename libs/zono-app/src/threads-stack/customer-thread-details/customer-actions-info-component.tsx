@@ -106,11 +106,9 @@ export const CustomerActionsInfoScroll: React.FC = () => {
   const FetchPaymentsValueApi = async () => {
     await fetchPaymentsVlaue({
       startDate: `${moment(defaultDateRange?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
-      endDate: `${moment(defaultDateRange?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
-      )} 23:59:59`,
+      endDate: `${moment(defaultDateRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`,
       pageNo: 1,
       pageSize: 1,
       sellerWorkspaceId:
@@ -135,7 +133,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
   }, []);
 
   const lastOrderValue = String(
-    parseInt(fetchLastOrdersValueResponse?.data?.order[0]?.total ?? '0', 10),
+    parseInt(fetchLastOrdersValueResponse?.data?.order[0]?.total ?? '0', 10)
   );
   const submittedOrders = fetchSubmittedOrdersResponse?.data?.totalRecords ?? 0;
   const paymentDone =
@@ -144,9 +142,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
   const customerInfoArray = [
     {
       icon: <SVGS.IconRupee />,
-      text: `Last order value ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-        lastOrderValue,
-      )}`,
+      text: `Last order value ${Strings.RUPEE_SIGN}${formatToIndianCurrency(lastOrderValue)}`,
     },
     {
       icon: <SVGS.IconProduct />,

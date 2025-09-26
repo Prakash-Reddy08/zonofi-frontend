@@ -55,6 +55,8 @@ export interface UserAuthState {
     isSyncLedger: boolean;
     isSyncCfa: boolean;
     isSyncDivisions: boolean;
+    isSyncTrialBalance: boolean;
+    isSyncOrderInbound: boolean;
     isAll: boolean;
     latestAuditLogDate: string | undefined;
     isTallyConnected: boolean;
@@ -125,6 +127,8 @@ export const initialUserAuthState: UserAuthState = {
     isSyncInvoices: false,
     isSyncLedger: false,
     isSyncDivisions: false,
+    isSyncTrialBalance: false,
+    isSyncOrderInbound: false,
     isSyncCfa: false,
     isAll: false,
     isSalesOrder: false,

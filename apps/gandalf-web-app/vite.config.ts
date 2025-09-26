@@ -1,36 +1,13 @@
-/// <reference types='vitest' />
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import svgr from 'vite-plugin-svgr';
+import { createViteConfig } from '../../tools/vite.common';
+import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 
-export default defineConfig({
-  cacheDir: '../../node_modules/.vite/gandalf',
-
-  server: {
-    port: 4200,
-    host: 'localhost',
+export default createViteConfig({
+  root: __dirname,
+  appName: 'gandalf',
+  plugins: [nxCopyAssetsPlugin(['*.md'])],
+  svgrOptions: {
+    exportType: 'default',
   },
-
-  preview: {
-    port: 4300,
-    host: 'localhost',
-  },
-
-  plugins: [
-    svgr({
-      svgrOptions: {
-        exportType: 'default',
-      },
-    }),
-    react(),
-    nxViteTsPaths(),
-  ],
-
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
   resolve: {
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
@@ -43,7 +20,13 @@ export default defineConfig({
       { find: 'victory-native', replacement: 'victory' },
     ],
   },
-
+  build: {
+    emptyOutDir: true,
+    reportCompressedSize: true,
+    commonjsOptions: {
+      transformMixedEsModules: true,
+    },
+  },
   optimizeDeps: {
     include: [
       'use-sync-external-store',
@@ -53,15 +36,5 @@ export default defineConfig({
       'hoist-non-react-statics',
     ],
     exclude: ['react-native'],
-  },
-
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
   },
 });

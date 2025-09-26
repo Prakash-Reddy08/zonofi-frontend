@@ -10,6 +10,8 @@ interface TouchableOpacityProps {
   onTouchStart?: (event: React.TouchEvent<HTMLDivElement>) => void;
   onTouchEnd?: (event: React.TouchEvent<HTMLDivElement>) => void;
   onTouchCancel?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  allowAnimation?: boolean;
+  dataAction?: string;
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
@@ -21,6 +23,8 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   onTouchStart,
   onTouchEnd,
   onTouchCancel,
+  allowAnimation = true,
+  dataAction = '',
 }) => {
   const rippleRef = useRef<HTMLDivElement>(null);
 
@@ -35,12 +39,8 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
     const radius = diameter / 2;
 
     circle.style.width = circle.style.height = `${diameter}px`;
-    circle.style.left = `${
-      event.clientX - container.getBoundingClientRect().left - radius
-    }px`;
-    circle.style.top = `${
-      event.clientY - container.getBoundingClientRect().top - radius
-    }px`;
+    circle.style.left = `${event.clientX - container.getBoundingClientRect().left - radius}px`;
+    circle.style.top = `${event.clientY - container.getBoundingClientRect().top - radius}px`;
     circle.className = 'ripple';
 
     const existingRipple = container.getElementsByClassName('ripple')[0];
@@ -54,7 +54,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!disabled) {
       event.stopPropagation();
-      createRipple(event);
+      allowAnimation && createRipple(event);
       onPress?.(event);
     }
   };
@@ -69,6 +69,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
       onTouchCancel={(e) => onTouchCancel?.(e)}
       onTouchStart={(e) => onTouchStart?.(e)}
       onTouchEnd={(e) => onTouchEnd?.(e)}
+      data-action={dataAction}
     >
       {children}
     </div>

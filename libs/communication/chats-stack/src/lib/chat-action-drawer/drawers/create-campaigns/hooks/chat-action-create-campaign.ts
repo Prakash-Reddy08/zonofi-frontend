@@ -44,12 +44,12 @@ import {
   CampaignMessage,
   WhatsappTemplateData,
   useUploadOrgsWorkspaceDocumentsMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import _ from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 
 export interface fileData {
@@ -366,8 +366,8 @@ export const useChatActionCreateCampaign = () => {
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
           ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
           : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE'
-          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
-          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+            ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+            : Strings.DOC_SIZE_EXCEEDED_ERROR;
       if (
         (videoValidation || imageValidation || docformatValidation) &&
         fileSize.unit === 'mb'
@@ -967,7 +967,7 @@ export const useChatActionCreateCampaign = () => {
           type: selectedCampaignType,
           sellerName:
             loggedInUserType === 'distributor'
-              ? selectedSeller?.spaceName ?? ''
+              ? (selectedSeller?.spaceName ?? '')
               : workspace?.spaceName,
           assetUrl: campaignItem?.source,
           products: products,

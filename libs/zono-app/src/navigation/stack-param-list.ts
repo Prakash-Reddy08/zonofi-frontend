@@ -185,7 +185,7 @@ export type BottomNavigationStackParamList = {
  *   - The type of the route prop corresponds to the navigation parameters defined in BottomNavigationStackParamList for the given screen.
  */
 export type BottomNavigationStackNavProps<
-  T extends keyof BottomNavigationStackParamList
+  T extends keyof BottomNavigationStackParamList,
 > = {
   navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
   route: RouteProp<BottomNavigationStackParamList, T>;
@@ -230,7 +230,7 @@ export type PrincipalSideBarStackParamList = {
  *   - The type of the route prop corresponds to the navigation parameters defined in PrincipalSideBarStackParamList for the given screen.
  */
 export type PrincipalSideBarStackNavProps<
-  T extends keyof PrincipalSideBarStackParamList
+  T extends keyof PrincipalSideBarStackParamList,
 > = {
   navigation: NativeStackNavigationProp<PrincipalSideBarStackParamList, T>;
   route: RouteProp<PrincipalSideBarStackParamList, T>;
@@ -557,6 +557,10 @@ export type ThreadsStackParamList = {
       address?: string;
     };
   };
+  ConversationDetailsScreen: {
+    conversationId: string;
+    isNotification?: boolean;
+  };
 };
 
 /**
@@ -710,7 +714,7 @@ export type SellerActionStackParamList = {
  */
 
 export type SellerActionStackNavProps<
-  T extends keyof SellerActionStackParamList
+  T extends keyof SellerActionStackParamList,
 > = {
   navigation: NativeStackNavigationProp<SellerActionStackParamList, T>;
   route: RouteProp<SellerActionStackParamList, T>;
@@ -754,7 +758,7 @@ export type BuyerToSellerStackParamList = {
  *   - The type of the route prop corresponds to the navigation parameters defined in BuyerToSellerStackParamList for the given screen.
  */
 export type BuyerToSellerStackNavProps<
-  T extends keyof BuyerToSellerStackParamList
+  T extends keyof BuyerToSellerStackParamList,
 > = {
   navigation: NativeStackNavigationProp<BuyerToSellerStackParamList, T>;
   route: RouteProp<BuyerToSellerStackParamList, T>;

@@ -50,7 +50,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
 }) => {
   const partyType = React.useMemo(
     () => (isSeller ? PartyType.SELLER : PartyType.BUYER),
-    [isSeller],
+    [isSeller]
   );
 
   const currentNotification = React.useMemo(() => {
@@ -58,7 +58,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       (notification) =>
         notification.appId === appId &&
         notification.partyType ===
-          (isSeller ? PartyType.SELLER : PartyType.BUYER),
+          (isSeller ? PartyType.SELLER : PartyType.BUYER)
     );
   }, [allNotifications, isSeller]);
 
@@ -84,7 +84,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       | 'isSms'
       | 'isWeb'
       | 'isWhatsappNotificationEnabled'
-    >,
+    >
   ) => {
     if (isDefined(currentNotification?.[key])) {
       const value = currentNotification?.[key];
@@ -109,7 +109,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         });
       }
     },
-    [appId],
+    [appId]
   );
 
   const notificationOptions = React.useMemo(
@@ -147,7 +147,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         },
       ],
     ],
-    [currentNotification],
+    [currentNotification]
   );
 
   return (

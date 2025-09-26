@@ -127,7 +127,7 @@ export interface TeamMember {
   isArchive: boolean;
   createdDate: string;
   updatedDate: string;
-  userType: UserType;
+  userType: UserTypeZoGrow | UserType;
   senderWorkspace: {
     id: string;
     spaceName: string;
@@ -159,6 +159,15 @@ export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
   MEMBER = 'Member',
+  OWNER = 'TeamOwner',
+  MEMBER_S = 'M',
+}
+
+export enum UserTypeZoGrow {
+  CFA = 'CFA',
+  SALES = 'Sales',
+  MEMBER = 'M',
+  OWNER = 'TeamOwner',
 }
 
 enum InviteStatus {

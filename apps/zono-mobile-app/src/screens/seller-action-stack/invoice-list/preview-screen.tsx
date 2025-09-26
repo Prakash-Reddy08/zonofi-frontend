@@ -84,9 +84,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   };
 
   const formatCountText = (count: number) => {
-    return `${count} ${count > 1 ? Strings.INVOICES : Strings.INVOICE} ${
-      Strings.SELECTED
-    }`;
+    return `${count} ${count > 1 ? Strings.INVOICES : Strings.INVOICE} ${Strings.SELECTED}`;
   };
 
   const renderItem = ({ item }: { item: Invoice }) => (

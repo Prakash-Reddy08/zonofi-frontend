@@ -51,17 +51,17 @@ export const Tag: React.FC<TagProps> = ({
           variant === 'small'
             ? theme.fontConfig.regular
             : isBold
-            ? theme.fontConfig.bold
-            : theme.fontConfig.semiBold,
+              ? theme.fontConfig.bold
+              : theme.fontConfig.semiBold,
           { color: text, fontSize: fontSize },
           letterSpacing && { letterSpacing: 1.2 },
           iconLeft && iconRight
             ? { marginHorizontal: 4 }
             : iconLeft
-            ? { marginLeft: 4 }
-            : iconRight
-            ? { marginRight: 4 }
-            : { marginHorizontal: 0 },
+              ? { marginLeft: 4 }
+              : iconRight
+                ? { marginRight: 4 }
+                : { marginHorizontal: 0 },
         ]}
       >
         {truncate ? titleTruncate(label, truncate) : label}

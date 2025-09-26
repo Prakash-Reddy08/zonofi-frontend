@@ -84,7 +84,7 @@ export const SelectProductListComponent: React.FC<
       productsResponse?.data?.products
     ) {
       const newVariants = transformProducts(
-        productsResponse?.data?.products || [],
+        productsResponse?.data?.products || []
       );
 
       setProductVariantsData((prevData) => {
@@ -126,7 +126,7 @@ export const SelectProductListComponent: React.FC<
           message: Strings.UNABLE_TO_FETCH,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   }, [productsResponse]);
@@ -142,7 +142,7 @@ export const SelectProductListComponent: React.FC<
         getProductsByBuyerApiResponse?.originalArgs?.pageNo || 0;
 
       const newVariants = transformNewProductVariants(
-        getProductsByBuyerApiResponse?.data?.productVariants || [],
+        getProductsByBuyerApiResponse?.data?.productVariants || []
       );
 
       setProductVariantsData((prevData) => {
@@ -162,7 +162,7 @@ export const SelectProductListComponent: React.FC<
     paginate(
       getProductsByBuyerApiResponse,
       getProductsByBuyerApiResponse?.data?.productVariants,
-      () => {},
+      () => {}
     );
   }, [getProductsByBuyerApiResponse]);
 
@@ -184,8 +184,8 @@ export const SelectProductListComponent: React.FC<
       prevData.map((variant) =>
         variant.productVariantId === productVariantId
           ? { ...variant, productVariantPrice: newPrice }
-          : variant,
-      ),
+          : variant
+      )
     );
   };
 
@@ -236,7 +236,7 @@ export const SelectProductListComponent: React.FC<
           data={productVariantsData}
           renderItem={({ item, index }) => {
             const isSelected = allSelectedProductIds?.includes(
-              Number(item?.productVariantId),
+              Number(item?.productVariantId)
             );
             return (
               <ProductListItem

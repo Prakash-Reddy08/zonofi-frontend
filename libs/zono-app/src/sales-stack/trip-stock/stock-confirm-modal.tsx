@@ -53,7 +53,7 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
               Strings.SOMETHING_WENT_WRONG,
             type: ErrorVariants.DANGER,
             responseStatus: '',
-          }),
+          })
         );
       }
     }, [createTripStockResponse]);
@@ -68,5 +68,5 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
         onClose={onClose}
       />
     );
-  },
+  }
 );

@@ -83,9 +83,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
     ]);
     return (
       <div
-        className={`threads-spotlight-search-dropdown-item ${
-          isFocusedItem ? 'focused' : ''
-        }`}
+        className={`threads-spotlight-search-dropdown-item ${isFocusedItem ? 'focused' : ''}`}
         onMouseEnter={() => handleMouseEnter(index)}
         ref={ref}
         onClick={() => handleCustomerClick(item?.channelId || '')}

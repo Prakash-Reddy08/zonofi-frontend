@@ -1,7 +1,4 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { productsList } from '../configs/products';
 import {
   getPaginationKey,
@@ -10,7 +7,6 @@ import {
   useAppSelector,
   useGetCampaignProductsMutation,
   Product,
-  SchemeTypes,
   CategoryFilterItem,
   ProductVariants,
   useRemoveProductFromCampaignMutation,
@@ -26,24 +22,15 @@ import {
   actionToastContent,
   ColumnKey,
   ColumnConfig,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
-import { debounce, remove } from 'lodash';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-  colors,
-  Tag,
-  getTagItem,
-} from '@zonofi/shared';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { SHARED_SVGS, getTagItem } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { OfferTooltip } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 interface ProductsListProps {

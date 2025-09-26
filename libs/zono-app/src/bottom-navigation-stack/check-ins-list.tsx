@@ -90,7 +90,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
   const ordersCount = item?.activities?.orders?.length || 0;
   const paymentCollected = item?.activities?.payments?.reduce(
     (acc, value) => acc + (value?.amountPaid || 0),
-    0,
+    0
   );
   return (
     <Pressable
@@ -169,9 +169,9 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
                 ? startCase(
                     camelCase(
                       Object.values(
-                        item?.customerDetails?.physicalAddress,
-                      ).join(' '),
-                    ),
+                        item?.customerDetails?.physicalAddress
+                      ).join(' ')
+                    )
                   )
                 : '-'}
             </Text>

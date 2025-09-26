@@ -40,6 +40,7 @@ interface ButtonProps {
   border?: string;
   borderRadius?: string;
   icon?: any;
+  endIcon?: any;
   styles?: React.CSSProperties;
   font?: 'regular' | 'semibold' | 'bold';
   isLoading?: boolean;
@@ -62,8 +63,8 @@ export const DualButton = (props: DualButtonProps) => {
     primary.font === 'regular'
       ? 'primary-font-regular'
       : primary.font === 'semibold'
-      ? 'primary-font-semibold'
-      : 'primary-font-bold';
+        ? 'primary-font-semibold'
+        : 'primary-font-bold';
   return (
     <div
       style={{
@@ -82,9 +83,7 @@ export const DualButton = (props: DualButtonProps) => {
         startIcon={
           props?.primary?.showTick && <img src={SHARED_SVGS.TickDoneCheck} />
         }
-        className={`${
-          primary?.font ? font : 'primary-font-regular'
-        } campaign-btn`}
+        className={`${primary?.font ? font : 'primary-font-regular'} campaign-btn`}
         style={{
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
@@ -138,6 +137,7 @@ export const DualButton = (props: DualButtonProps) => {
           <>
             {primary.icon && primary.icon}
             {primary.text}
+            {primary.endIcon && primary.endIcon}
           </>
         )}
       </Button>

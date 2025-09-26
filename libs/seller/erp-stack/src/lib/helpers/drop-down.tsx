@@ -122,9 +122,7 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
       </div>
       {showOption && (
         <div
-          className={`drop-down-option-list ${
-            dropUp ? 'drop-down-drop-up' : ''
-          }`}
+          className={`drop-down-option-list ${dropUp ? 'drop-down-drop-up' : ''}`}
           ref={optionListRef}
         >
           {showCreateNew && (

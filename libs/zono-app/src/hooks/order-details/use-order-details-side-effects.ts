@@ -55,7 +55,7 @@ export const useOrderDetailsSideEffects = ({
       () => {
         onGoBack();
         return true;
-      },
+      }
     );
     return () => backHandler.remove();
   }, []);
@@ -83,7 +83,7 @@ export const useOrderDetailsSideEffects = ({
         ...orderDetailsSummary,
         total: Number(editOrderResponse?.data?.order?.total || '0'),
         totalWithTax: Number(
-          editOrderResponse?.data?.order?.totalWithTax || '0',
+          editOrderResponse?.data?.order?.totalWithTax || '0'
         ),
         tax: editOrderResponse?.data?.order?.taxAmount,
         discount: editOrderResponse?.data?.order?.discount,
@@ -91,13 +91,13 @@ export const useOrderDetailsSideEffects = ({
       });
 
       const formattedEditResponse = extractDataFromOrder(
-        editOrderResponse?.data?.order,
+        editOrderResponse?.data?.order
       );
 
       const updatedLine = formattedEditResponse?.lines?.[0];
 
       const foundUpdatedLineIndex = editLines.findIndex(
-        (line) => line.productVariantId === updatedLine?.productVariantId,
+        (line) => line.productVariantId === updatedLine?.productVariantId
       );
       if (updatedLine && editOrderResponse?.data?.order?.lines?.length >= 1) {
         if (foundUpdatedLineIndex > -1) {
@@ -134,7 +134,7 @@ export const useOrderDetailsSideEffects = ({
           message: errorMessage,
           canDisplay: true,
           responseStatus: '',
-        }),
+        })
       );
     }
   }, [editOrderResponse]);
@@ -148,7 +148,7 @@ export const useOrderDetailsSideEffects = ({
         ...orderDetailsSummary,
         total: Number(replaceOrderLineResponse?.data?.order?.total || '0'),
         totalWithTax: Number(
-          replaceOrderLineResponse?.data?.order?.totalWithTax || '0',
+          replaceOrderLineResponse?.data?.order?.totalWithTax || '0'
         ),
         tax: replaceOrderLineResponse?.data?.order?.taxAmount,
         discount: replaceOrderLineResponse?.data?.order?.discount,
@@ -157,13 +157,13 @@ export const useOrderDetailsSideEffects = ({
       });
 
       const formattedEditResponse = extractDataFromOrder(
-        replaceOrderLineResponse?.data?.order,
+        replaceOrderLineResponse?.data?.order
       );
 
       const updatedLine = formattedEditResponse?.lines?.[0];
 
       const foundUpdatedLineIndex = editLines.findIndex(
-        (line) => line.productVariantId === updatedLine?.productVariantId,
+        (line) => line.productVariantId === updatedLine?.productVariantId
       );
       if (
         updatedLine &&
@@ -205,7 +205,7 @@ export const useOrderDetailsSideEffects = ({
           message: errorMessage,
           canDisplay: true,
           responseStatus: '',
-        }),
+        })
       );
     }
   }, [replaceOrderLineResponse]);
@@ -240,7 +240,7 @@ export const useOrderDetailsSideEffects = ({
                     approveOrderResponse.data?.[0]?.orderMetaData
                       ?.refOrderNumber,
                 },
-        }),
+        })
       );
     } else if (
       approveOrderResponse.isError ||
@@ -250,12 +250,10 @@ export const useOrderDetailsSideEffects = ({
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: `Order Failed to ${
-            isSubmitOrder ? 'Submitted' : 'Approved'
-          } please try again`,
+          message: `Order Failed to ${isSubmitOrder ? 'Submitted' : 'Approved'} please try again`,
           canDisplay: true,
           responseStatus: '',
-        }),
+        })
       );
     }
   }, [isPOFile, checkoutResponse, approvePoResponse, approveOrderResponse]);

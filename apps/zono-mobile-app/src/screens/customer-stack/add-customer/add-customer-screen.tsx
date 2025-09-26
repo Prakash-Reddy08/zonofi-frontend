@@ -87,7 +87,7 @@ export const AddCustomerScreen: React.FC<
         multiline: true,
       },
     ],
-    [],
+    []
   );
 
   const {
@@ -241,7 +241,7 @@ export const AddCustomerScreen: React.FC<
                 : Strings.SAVE
             }
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient,
+              colors['lightTheme'].secondaryGradient
             )}
             disabled={validateCustomerForm()}
             isLoading={hasBothDefaultCfasAndDivision && isLoading}

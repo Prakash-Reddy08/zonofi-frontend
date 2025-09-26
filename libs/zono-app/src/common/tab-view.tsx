@@ -54,6 +54,7 @@ interface TabViewProps {
     onCalendarClick?: (() => void) | false;
     onMenuOptionClick?: (() => void) | false;
     onPlusIconPress?: (() => void) | false;
+    onReorderClick?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -89,6 +90,7 @@ interface headerProp extends TopHeaderProps {
   subHeaderText?: string;
   headerTextWidth?: number;
   onGoBack?: () => void;
+  showReorder?: boolean;
 }
 
 export const TabView: React.FC<TabViewProps> = ({
@@ -116,7 +118,7 @@ export const TabView: React.FC<TabViewProps> = ({
       setActiveTabIndex(index);
       isUpdatePageScrollPosition && pagerRef.current?.setPage(index);
     },
-    [],
+    []
   );
 
   useFocusEffect(
@@ -129,11 +131,11 @@ export const TabView: React.FC<TabViewProps> = ({
               screen: activeRoute.title as MobileSiftScreen,
               searchKey: '',
               active: false,
-            }),
+            })
           );
         }
       }
-    }, [SceneList, activeTabIndex]),
+    }, [SceneList, activeTabIndex])
   );
 
   const navigateToCart = () => {
@@ -155,7 +157,7 @@ export const TabView: React.FC<TabViewProps> = ({
         if (initialPagePosition !== activeTabIndex)
           activeTabHandle(initialPagePosition);
       };
-    }, [activeTabHandle, initialPagePosition]),
+    }, [activeTabHandle, initialPagePosition])
   );
 
   const goBack = () => {
@@ -187,7 +189,7 @@ export const TabView: React.FC<TabViewProps> = ({
     onWhatsAppClick: headerProps?.showWhatsapp
       ? () =>
           Linking.openURL(
-            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`,
+            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
       : false,
     onCalendarClick: headerProps?.showCalender
@@ -200,6 +202,9 @@ export const TabView: React.FC<TabViewProps> = ({
     filterScreen: headerProps?.filterScreen,
     onPlusIconPress: headerProps?.showAddIcon
       ? tabBarConfig?.onPlusIconPress
+      : false,
+    onReorderClick: headerProps?.showReorder
+      ? tabBarConfig?.onReorderClick
       : false,
     ...(!showBelowTabHeader
       ? {

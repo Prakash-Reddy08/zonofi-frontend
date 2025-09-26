@@ -34,7 +34,7 @@ export const CampaignTemplateMessageBody: React.FC<
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
           const matchingData = bodyPartKeysData?.find(
-            (data) => data.key === part,
+            (data) => data.key === part
           );
 
           // Render TextInput for custom_message
@@ -117,9 +117,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     flexWrap: 'wrap',
     flexShrink: 1,
-  },
-  link: {
-    textDecorationLine: 'underline',
   },
   highlight: {
     ...globalStyles.ttHovesMedium12,

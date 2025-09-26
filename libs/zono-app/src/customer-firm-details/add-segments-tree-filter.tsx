@@ -37,7 +37,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
 
   const toggleExpand = (id: string) => {
     setExpandedFolderIds((prev) =>
-      prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id],
+      prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id]
     );
   };
 

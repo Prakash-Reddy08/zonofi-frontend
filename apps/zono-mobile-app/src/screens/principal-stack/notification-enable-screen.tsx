@@ -65,7 +65,7 @@ export const NotificationEnableScreen: React.FC<
           },
         },
       ],
-      { cancelable: false },
+      { cancelable: false }
     );
   };
 

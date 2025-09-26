@@ -35,10 +35,10 @@ export const InvoiceMedia: React.FC<InvoiceMediaProps> = ({
         {docs?.map(({ url }) => {
           let fileName = url.substring(
             url.lastIndexOf('/') + 1,
-            url.indexOf('?'),
+            url.indexOf('?')
           );
           const fileExtension = fileName.substring(
-            fileName.lastIndexOf('.') + 1,
+            fileName.lastIndexOf('.') + 1
           );
           fileName = fileName.slice(0, fileName.lastIndexOf('.'));
           const isImage =

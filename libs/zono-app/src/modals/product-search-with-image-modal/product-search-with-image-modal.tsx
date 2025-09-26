@@ -44,7 +44,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           message: Strings.IMAGE_SIZE_LIMIT,
           responseStatus: '',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     } else {
       dispatch(
@@ -53,7 +53,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           type: media.mime,
           width: media.width,
           height: media.height,
-        }),
+        })
       );
       setTimeout(onCloseHandler, 100);
     }
@@ -77,7 +77,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
         onPress: onGalleryOpen,
       },
     ],
-    [],
+    []
   );
 
   return (

@@ -6,7 +6,6 @@ import {
   getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
-  getUser,
   getUserId,
   getWorkspaceId,
   getWorkspaceTimezone,
@@ -24,6 +23,7 @@ import {
   updateIsEmbeddedSignupScreenOpen,
   getWorkspace,
   getOverlay,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -32,12 +32,12 @@ import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
-import { PaymentNudge } from '../../components/PaymentNudge';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import {
   BookSlotDrawer,
   EmbeddedSignupScreen,
   WabaSetupDrawerNew,
+  PaymentNudge,
 } from '@zonofi/seller-components';
 
 function Routes() {
@@ -65,7 +65,7 @@ function Routes() {
   const loginTracked = useAppSelector(getLogInTracked);
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userData = useAppSelector(getUser);
+  const userData = useAppSelector(getUserData);
   const dontShowOverlay = useAppSelector(getOverlay);
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const intercomAppId = getConfigValue('INTERCOM_APP_ID');

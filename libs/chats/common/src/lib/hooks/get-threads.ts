@@ -24,7 +24,7 @@ import {
   useGetUnreadCount,
 } from './get-unread-count';
 import { sortThreads } from '../functions';
-import Pubnub from 'pubnub';
+import Pubnub, { AppContext } from 'pubnub';
 
 interface ThreadsListPayload {
   type: ChannelCustomType;
@@ -134,9 +134,9 @@ export const useGetThreads = () => {
         );
       else
         processResponse(
-          response.data as Pubnub.ChannelMembershipObject<
-            Pubnub.ObjectCustom,
-            Pubnub.ObjectCustom
+          response.data as AppContext.MembershipsObject<
+            AppContext.CustomData,
+            AppContext.CustomData
           >[],
           processChannelMetaData
         );

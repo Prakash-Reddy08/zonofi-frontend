@@ -16,6 +16,7 @@ import {
   GuidanceAssistantId,
   GuidanceKey,
   AgentGuidanceGetResponse,
+  kycApi,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useState } from 'react';
@@ -219,7 +220,7 @@ export const useAgentSettings = () => {
           title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
           prompts,
           expanded: expandedItems.includes(key as AgentGuidanceAssistantIdEnum),
-        } as GuidanceContent)
+        }) as GuidanceContent
     );
   };
 
@@ -374,6 +375,7 @@ export const useAgentSettings = () => {
   }): Partial<AgentGuidance> => {
     const acc: Partial<AgentGuidance> = {};
     const olderState = currentState?.[assistantId] || [];
+    console.log('oldState : ', olderState);
     const expandedItems = Object.entries(response?.guidance || {})
       .map(([key, prompts]) => ({
         id: key as AgentGuidanceTaskEnum,
@@ -381,7 +383,14 @@ export const useAgentSettings = () => {
         prompts,
         expanded: olderState.find((x) => x.id === key)?.expanded ?? false,
       }))
-      .filter(({ prompts }) => prompts.length > 0);
+      .filter(
+        ({ prompts, id }) =>
+          prompts.length > 0 ||
+          [
+            AgentGuidanceTaskEnum.COMMUNICATION_STYLE,
+            AgentGuidanceTaskEnum.HANDOVER_ESCALATION,
+          ].includes(id)
+      );
     if (assistantId?.length === 0 && response.id === 'common-guidance') {
       expandedItems.forEach((item) => {
         const id = item.id as GuidanceAssistantId;
@@ -392,6 +401,27 @@ export const useAgentSettings = () => {
       acc[assistantId] = expandedItems;
     }
     return acc;
+  };
+
+  const convertAgentGuidanceToResponseStructure = (
+    agentGuidance: AgentGuidance
+  ) => {
+    const agentGuidanceResponseStructure: Partial<AgentGuidanceGetResponse>[] =
+      Object.entries(agentGuidance)?.map(([key, val]) => {
+        const guidanceObj = val?.reduce(
+          (acc, item) => {
+            acc[item.id as GuidanceKey] = item.prompts as AgentPrompt[];
+            return { ...acc };
+          },
+          {} as Record<GuidanceKey, AgentPrompt[]>
+        );
+
+        return {
+          assistantId: key as GuidanceAssistantId,
+          guidance: guidanceObj,
+        };
+      });
+    return agentGuidanceResponseStructure;
   };
 
   return {
@@ -410,5 +440,6 @@ export const useAgentSettings = () => {
     onDeletePrompt,
     onDeleteGuidance,
     manipulateAgentGuidanceResponse,
+    convertAgentGuidanceToResponseStructure,
   };
 };

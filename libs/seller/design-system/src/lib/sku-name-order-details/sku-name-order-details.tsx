@@ -6,10 +6,17 @@ import {
   ThemeContext,
   Tooltip,
   colors,
+  globalStyles,
+  SegmentTag,
 } from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
-import { Asset, FacetValues, LineDiscount } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  Asset,
+  FacetValues,
+  LineDiscount,
+  useGetIsUserPermitted,
+  ProductSegment,
+} from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -54,6 +61,7 @@ export interface SkuNameOrderDetailsProps {
   discountDetails: DiscountDetails | undefined;
   assets?: Asset[];
   facets?: FacetValues[];
+  segments?: ProductSegment[];
 }
 
 export interface DiscountDetails {
@@ -81,6 +89,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   discountDetails,
   assets,
   facets,
+  segments,
 }) => {
   const currentTheme = useContext(ThemeContext);
 
@@ -277,13 +286,25 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       >
         <span className="primary-font-regular product-title-with-image-facets">
           {facets?.map((item, i, arr) => {
-            return `${item?.facet?.name}: ${item?.name}${
-              i < arr.length - 1 ? ' • ' : ''
-            }`;
+            return `${item?.facet?.name}: ${item?.name}${i < arr.length - 1 ? ' • ' : ''}`;
           })}
         </span>
       </Tooltip>
+
       {promotionName && promotionNameRender()}
+
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.alignItemsCenter,
+          gap: '6px',
+        }}
+      >
+        {segments?.map((item, index) => (
+          <SegmentTag key={index} mainText={item.segmentName} />
+        ))}
+      </div>
+
       {discountDetails && isUserAllowedToEditDiscount && (
         <DiscountDetailsBelowSKU
           handleApplyDiscount={handleApplyDiscount}

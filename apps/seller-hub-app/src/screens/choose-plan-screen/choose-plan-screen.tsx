@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import './choose-plan-screen.scss';
-import { CustomCarousal, PNGS, Text, View } from '@zonofi/seller-hub';
+import {
+  choosePlanCarousalImages,
+  CustomCarousal,
+  Text,
+  View,
+} from '@zonofi/seller-hub';
 import ZotokLogo from '@zonofi/svg-kit/zotok-logo.svg';
 import { ReactComponent as WhatsappIcon } from '@zonofi/svg-icons/whatsapp-icon.svg';
 import { ReactComponent as CopyIcon } from '@zonofi/svg-icons/copy.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 import { useNavigate } from 'react-router-dom';
-
-const choosePlanCarousalImages = [
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-];
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const ChoosePlan: React.FC = () => {
   const navigate = useNavigate();
@@ -25,9 +23,7 @@ export const ChoosePlan: React.FC = () => {
     setTimeout(async () => {
       if (navigator.clipboard)
         await navigator.clipboard.writeText(
-          `https://app-${
-            process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'
-          }.zono.digital/login`,
+          `${getConfigValue('APP_ENDPOINT')}/login`
         );
       setCopied(false);
     }, 1500);
@@ -42,7 +38,7 @@ export const ChoosePlan: React.FC = () => {
         await navigator.share({
           title: 'WABA Setup Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: `https://app-${process.env.NX_APP_ENV}.zono.digital/login`,
+          url: `${getConfigValue('APP_ENDPOINT')}/login`,
         });
       } catch (error) {
         console.error('Error sharing:', error);
@@ -50,7 +46,7 @@ export const ChoosePlan: React.FC = () => {
     } else {
       // Fallback for browsers that don't support Web Share API
       alert(
-        'Share functionality is not supported in this browser. You can copy the link manually.',
+        'Share functionality is not supported in this browser. You can copy the link manually.'
       );
     }
   };
@@ -101,12 +97,9 @@ export const ChoosePlan: React.FC = () => {
             <View className="choose-plan-container-content-link font-semibold">
               <a
                 className="choose-plan-container-content-link-text"
-                href={`https://app-${
-                  process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'
-                }.zono.digital/login`}
+                href={`${getConfigValue('APP_ENDPOINT')}/login`}
               >
-                https://app-{process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'}
-                .zono.digital/login
+                {`${getConfigValue('APP_ENDPOINT')}/login`}
               </a>
             </View>
             <View className="choose-plan-container-content-btns">

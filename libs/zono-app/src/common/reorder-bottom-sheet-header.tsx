@@ -23,9 +23,7 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
 
   const selectedProducts = () => {
     dispatch(
-      updateReOrderProductList(
-        products?.map((i) => ({ ...i, selected: true })),
-      ),
+      updateReOrderProductList(products?.map((i) => ({ ...i, selected: true })))
     );
   };
 
@@ -82,7 +80,7 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
         hideCancel={true}
         placeholder={Strings.SEARCH_FROM_SKU.replace(
           'X',
-          totalProductsCount?.toString(),
+          totalProductsCount?.toString()
         )}
       />
     </View>

@@ -26,7 +26,7 @@ export const TripConfirmModalWrapper = forwardRef(
       subText,
       onPanClose,
     }: TripConfirmModalWrapperProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     const handleSheetChange = useCallback(
       (index: number) => {
@@ -34,7 +34,7 @@ export const TripConfirmModalWrapper = forwardRef(
           onPanClose?.();
         }
       },
-      [onPanClose],
+      [onPanClose]
     );
 
     return (
@@ -96,5 +96,5 @@ export const TripConfirmModalWrapper = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

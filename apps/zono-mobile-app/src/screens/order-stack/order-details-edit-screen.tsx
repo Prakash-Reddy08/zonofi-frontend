@@ -1,5 +1,6 @@
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
-import { isIos } from '@zonofi/common';
 import {
   ComOrderData,
   ComOrderDataLine,
@@ -7,7 +8,6 @@ import {
   OrderImportSourceEnum,
   OrderStatusEnum,
   OrderedUserType,
-  TrackEventType,
   PoOrderDetailsResponse,
   closeChatActionDrawer,
   dispatch,
@@ -20,22 +20,22 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  ACTUAL_WIDTH,
   AddProductToOrderModalType,
   ListShimmerLoader,
   MediaReferencesComponent,
-  MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
   OrderDetailsEditModalGroupRefObject,
   OrderDetailsFooter,
   OrderDiscountLevel,
+  OrderOtherDetailsCard,
   OrderStackNavProps,
   ProductEditCard,
-  SVGS,
   ScreenWrapper,
   Strings,
+  TabView,
   Text,
-  TopHeader,
   ZONOAPPROUTES,
   colors,
   getFormattedNumber,
@@ -48,9 +48,12 @@ import {
 } from '@zonofi/zono-app';
 import { isUndefined } from 'lodash';
 import moment from 'moment';
-import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import PagerView from 'react-native-pager-view';
 import { ActivityIndicator } from 'react-native-paper';
+
+const SLIDER_MARGIN = 25;
+const SLIDER_HEIGHT = 36;
+const SAFE_MARGINS = SLIDER_MARGIN * 2;
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -98,7 +101,6 @@ export const OrderDetailsEditScreen: React.FC<
   const [orderDiscountType, setOrderDiscountType] =
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
-  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
 
   const subHeaderText = React.useMemo(() => {
     const todayDate = moment().format('DD-MM-YYYY');
@@ -177,47 +179,13 @@ export const OrderDetailsEditScreen: React.FC<
     return poFileResponse.isLoading || poFileResponse.isUninitialized;
   }, [orderResponse, poFileResponse]);
 
-  const moreOptionActionItems = React.useMemo(
-    () => [
-      {
-        text: Strings.ORDER_STATUS,
-        onPress: () => {
-          setMoreOptionsOpen(false);
-          handlePresentModalPress();
-        },
-        icon: <SVGS.OrderStatus />,
-        eventType: TrackEventType.CLICKS_ORDER_STATUS,
-      },
-      ...(currentOrderId
-        ? [
-            {
-              text: Strings.DOWNLOAD,
-              onPress: () => {
-                setMoreOptionsOpen(false);
-                showInvoiceDownloadModal();
-              },
-              icon: <SVGS.DownloadArrow />,
-              eventType: TrackEventType.CLICKS_DOWNLOAD,
-            },
-          ]
-        : []),
-    ],
-    [currentOrderId]
-  );
-
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>(null);
 
   // callbacks
-  const handlePresentModalPress = React.useCallback(() => {
-    orderDetailsEditModalGroupRef?.current?.showStatusHistory();
-  }, []);
   const handleReorderModalPress = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showReorderModal();
-  }, []);
-  const showInvoiceDownloadModal = React.useCallback(() => {
-    orderDetailsEditModalGroupRef?.current?.showDownloadModal();
   }, []);
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
@@ -280,10 +248,6 @@ export const OrderDetailsEditScreen: React.FC<
     dispatch(closeChatActionDrawer());
   }, [isCreateOrderFlow, navigation]);
 
-  const onMenuOptionClick = () => {
-    setMoreOptionsOpen(!moreOptionsOpen);
-  };
-
   // side effects
   useOrderDetailsSideEffects({
     data,
@@ -304,7 +268,7 @@ export const OrderDetailsEditScreen: React.FC<
     onGoBack,
   });
 
-  const renderHeader = () => (
+  const RenderHeader = () => (
     <View>
       {isLoading ? (
         <ListShimmerLoader listItemCount={1} />
@@ -320,13 +284,11 @@ export const OrderDetailsEditScreen: React.FC<
               style={[
                 globalStyles.pL16,
                 globalStyles.pT10,
-                globalStyles.pB4,
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.lineHeight18,
                 globalStyles.letterSpaceOneAndtwoTenth,
-                {
-                  color: colors['lightTheme'].primaryTextBlack,
-                },
+                globalStyles.pB4,
+                { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
               {`${getFormattedNumber(editLines?.length || 0)} ${
@@ -340,10 +302,11 @@ export const OrderDetailsEditScreen: React.FC<
       )}
     </View>
   );
-  const renderFooter = () => {
+
+  const RenderFooter = () => {
     return (
       <OrderDetailsFooter
-        netOrderValue={orderDetailsSummary?.totalWithTax || '0'}
+        netOrderValue={String(orderDetailsSummary?.totalWithTax) || '0'}
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
         isAcceptOrder={isAcceptOrder}
@@ -357,75 +320,117 @@ export const OrderDetailsEditScreen: React.FC<
     );
   };
 
+  const scenelist = [
+    { key: 'first', title: Strings.ITEMS },
+    { key: 'second', title: Strings.ORDER_DETAILS },
+  ];
+
+  const renderList = (route: { key: any }) => {
+    switch (route.key) {
+      case 'first':
+        return (
+          <View key={route.key} style={[globalStyles.flex1]}>
+            {poOrderSourceFiles.length > 0 && (
+              <MediaReferencesComponent
+                sourceFiles={poOrderSourceFiles}
+                onViewPress={() =>
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                    screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+                  })
+                }
+                onItemPress={(item) => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                    screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+                    params: { data: item },
+                  });
+                }}
+              />
+            )}
+            <RenderHeader />
+            <FlashList
+              data={isLoading ? [] : editLines}
+              renderItem={({ item }) => {
+                return (
+                  <ProductEditCard
+                    data={item}
+                    onSave={onSaveChanges}
+                    onDelete={onDelete}
+                    isEditable={allowEdit}
+                    isRemapable={
+                      allowEdit &&
+                      data?.importSource !== OrderImportSourceEnum.MANUAL
+                    }
+                    onRemap={onOpenRemapProductModal}
+                    onOpenDiscountModal={onOpenDiscountModal}
+                    onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
+                  />
+                );
+              }}
+              estimatedItemSize={40}
+              keyboardShouldPersistTaps={'never'}
+              ListEmptyComponent={
+                isLoading ? (
+                  <ActivityIndicator size={'small'} style={globalStyles.mT16} />
+                ) : null
+              }
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ ...globalStyles.pB10 }}
+            />
+          </View>
+        );
+      case 'second':
+        return <OrderOtherDetailsCard data={data} />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
       backgroundColor={colors['lightTheme'].white}
     >
-      <TopHeader
-        headerText={Strings.ORDER_DETAILS}
-        subHeaderText={subHeaderText}
-        showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={onGoBack}
-        onAddIconClick={allowEdit && onOpenAddProductModal}
-        onReorderClick={
-          !isUndefined(orderDetailsSummary?.status) &&
-          getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
-          !isDaybook &&
-          handleReorderClick
-        }
-        onMenuOptionClick={onMenuOptionClick}
-      />
-      {poOrderSourceFiles.length > 0 && (
-        <MediaReferencesComponent
-          sourceFiles={poOrderSourceFiles}
-          onViewPress={() =>
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
-            })
-          }
-          onItemPress={(item) => {
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
-              params: { data: item },
-            });
-          }}
-        />
-      )}
-      <FlashList
-        data={isLoading ? [] : editLines}
-        ListHeaderComponent={renderHeader}
-        contentContainerStyle={{
-          paddingTop: poOrderSourceFiles.length > 0 ? 0 : 16,
+      <TabView
+        currScreenName={ZONOAPPROUTES.ORDER_DETAILS_SCREEN}
+        SceneList={scenelist}
+        renderScene={renderList}
+        tabBarConfig={{
+          height: SLIDER_HEIGHT,
+          safeMargins: SAFE_MARGINS,
+          tabContainerStyle: { marginTop: 20 },
+          tabsTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
+          tabViewTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
+          internalItemPaddingHorizontal: 20,
+          showHeader: true,
+          onPlusIconPress: allowEdit && onOpenAddProductModal,
+          onReorderClick:
+            !isUndefined(orderDetailsSummary?.status) &&
+            getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
+            !isDaybook &&
+            handleReorderClick,
         }}
-        renderItem={({ item }) => {
-          return (
-            <ProductEditCard
-              data={item}
-              onSave={onSaveChanges}
-              onDelete={onDelete}
-              isEditable={allowEdit}
-              isRemapable={
-                allowEdit && data?.importSource !== OrderImportSourceEnum.MANUAL
-              }
-              onRemap={onOpenRemapProductModal}
-              onOpenDiscountModal={onOpenDiscountModal}
-              onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
-            />
-          );
+        headerProps={{
+          headerText: Strings.ORDER_DETAILS,
+          showNavigator: true,
+          headerTextWidth: ACTUAL_WIDTH * 0.7,
+          truncateText: false,
+          onGoBack: onGoBack,
+          subHeaderText: subHeaderText,
+          showAddIcon: true,
+          showReorder: true,
         }}
-        estimatedItemSize={40}
-        keyboardShouldPersistTaps={'never'}
-        ListEmptyComponent={
-          isLoading ? (
-            <ActivityIndicator size={'small'} style={globalStyles.mT16} />
-          ) : null
-        }
-        showsVerticalScrollIndicator={false}
       />
-      {isRenderFooter && renderFooter()}
+      {isRenderFooter && <RenderFooter />}
       <OrderDetailsEditModalGroup
         ref={orderDetailsEditModalGroupRef}
         status={data?.status}
@@ -442,11 +447,6 @@ export const OrderDetailsEditScreen: React.FC<
         orderId={currentOrderId}
         getOrder={getOrder}
         orderLevelDiscount={data?.orderDiscount}
-      />
-      <MoreOptionTootlip
-        showToolTip={moreOptionsOpen}
-        onClose={() => setMoreOptionsOpen(false)}
-        tooltipItems={moreOptionActionItems}
       />
     </ScreenWrapper>
   );

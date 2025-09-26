@@ -49,7 +49,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     screen,
     onTotalInvoicesUpdate,
     filterPending,
-    customer_Id,
+    customer_Id
   );
 
   const renderItem = useMemo(
@@ -64,7 +64,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           }}
         />
       ),
-    [screen],
+    [screen]
   );
 
   return (

@@ -16,6 +16,9 @@ import {
   ThemeContext,
   ThemeContextInterface,
   Tooltip,
+  globalStyles,
+  SegmentTag,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -38,6 +41,7 @@ import {
   InputItem,
   FilterInputs,
   Facet,
+  ProductSegment,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -62,6 +66,7 @@ interface ColumnData {
   ptr?: string;
   isModified?: boolean;
   facets?: Facet[];
+  segments?: ProductSegment[];
 }
 interface InputSet {
   id: string;
@@ -195,6 +200,23 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   setIsSearchFocused,
   isSearchFocused,
 }) => {
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1460) {
+      setVisibleTagsCount(1);
+    } else {
+      setVisibleTagsCount(2);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => {
+      window.removeEventListener('resize', updateVisibleTags);
+    };
+  }, []);
+
   // const [temp, setTemp] = useState<ColumnData[]>([]);
   // const [columnData, setColumnData] = useState<ColumnData[]>([]);
   // const [modifiedRows, setModifiedRow] = useState<number[]>([]);
@@ -797,6 +819,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         modifiedColumns.find((col) => col.id === item?.id) || {};
       const priceInputKey = `price-input-${index}`;
       const marginInputKey = `margin-input-${index}`;
+      const segments = item?.segments || [];
+      const visibleSegments = segments.slice(0, visibleTagsCount);
+      const moreSegments = segments.slice(visibleTagsCount);
+
       return {
         sNo: item?.sNo,
         productTitle: (
@@ -817,6 +843,22 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 })}
               </span>
             </Tooltip>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: 8,
+              }}
+            >
+              {visibleSegments.map((item, index) =>
+                item ? (
+                  <SegmentTag key={index} mainText={item.segmentName} />
+                ) : null
+              )}
+              {moreSegments.length > 0 && (
+                <SegmentTagsPopup tags={moreSegments} />
+              )}
+            </div>
           </>
         ),
         newBuyingPrice: getFormattedAmount(
@@ -951,9 +993,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
 
   return (
     <div
-      className={`price-product-list ${
-        page === 3 && 'price-product-list-page-3'
-      }`}
+      className={`price-product-list ${page === 3 && 'price-product-list-page-3'}`}
     >
       <CustomHeader
         left={['heading']}

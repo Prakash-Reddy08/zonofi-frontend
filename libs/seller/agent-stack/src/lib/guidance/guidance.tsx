@@ -11,6 +11,7 @@ import {
 } from '../agent-settings/use-agent-settings';
 import {
   AgentGuidanceTaskEnum,
+  AgentGuidanceUpdateRequest,
   AgentPrompt,
   GuidanceAssistantId,
   GuidanceKey,
@@ -35,6 +36,7 @@ export const Guidance: React.FC = () => {
     onDeletePrompt,
     onDeleteGuidance,
     manipulateAgentGuidanceResponse,
+    convertAgentGuidanceToResponseStructure,
   } = useAgentSettings();
 
   const [agentGuidance, setAgentGuidance] = useState<AgentGuidance>();
@@ -142,6 +144,13 @@ export const Guidance: React.FC = () => {
     key: AgentGuidanceTaskEnum
   ) => {
     console.log('adding new guidnace for : ', { assistantId, key });
+    // const promptName = '1';
+    // const prompt = {
+    //   isNew: true,
+    //   enabled: true,
+    //   name: `Prompt ${promptName}`,
+    //   prompt: '',
+    // };
     const newGuidance: GuidanceContent = {
       expanded: true,
       id: key,

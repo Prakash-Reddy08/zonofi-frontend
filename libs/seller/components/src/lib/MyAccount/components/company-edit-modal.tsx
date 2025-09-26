@@ -11,8 +11,8 @@ import {
 import './company-edit-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ErrorMessage } from '../ErrroMessage';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { CircularProgress } from '@mui/material';
+
 interface CompanyEditModalProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -215,7 +215,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                           </div>
                         ) : (
                           <div>
-                            <img src={SVGS.Approval} alt="" />
+                            <img src={SHARED_SVGS.Verified} alt="" />
                           </div>
                         )}
                       </div>
@@ -315,7 +315,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
           <img src={SHARED_SVGS.InfoIconBlack} alt="" />
           The Company Name, GSTIN, and Valid Till date are verified credentials
           from the GST portal and cannot be edited. For any further assistance,
-          please contact Zötok Support.
+          please contact ZöTok Support.
         </div>
         <div className="company-address">
           <div className="company-address-title primary-font-semibold">

@@ -11,9 +11,7 @@ import {
   useLazyGetPaymentStatusQuery,
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
-  useLazyGetHierarchyListQuery,
   TrackEventType,
-  useLazyGetBillingAndPlanDetailsQuery,
   updateAccountBalance,
   finService,
 } from '@zonofi/seller-rtk-store';
@@ -103,7 +101,6 @@ export const MyAccount: React.FC = () => {
     null
   );
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);

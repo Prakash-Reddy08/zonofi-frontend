@@ -661,9 +661,7 @@ export const useZoFileManager = () => {
         }
         let target = `${destination?.documentType}/${
           destination?.subType ? destination?.subType + '/' : ''
-        }${
-          destination?.suffix ? destination?.suffix?.replace(/^\/+/, '') : ''
-        }`;
+        }${destination?.suffix ? destination?.suffix?.replace(/^\/+/, '') : ''}`;
         target = target.replace(/\/+$/, '');
         if (!isEmpty(selectedFiles)) {
           handleZoFileMove({

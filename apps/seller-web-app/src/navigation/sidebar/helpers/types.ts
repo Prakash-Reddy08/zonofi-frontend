@@ -27,7 +27,8 @@ export interface SecondarySidebarItem {
   permissions: string[];
   section?: SecondarySidebarSections;
   trackFinEvent?: FIN_EVENTS;
-  activePaths: string[];
+  activePaths: SidebarPath[];
+  isHidden?: boolean;
 }
 
 type SalesItemsKeys =
@@ -45,7 +46,8 @@ type SalesItemsKeys =
   | 'schemes'
   | 'pricelist'
   | 'returns'
-  | 'surveys';
+  | 'surveys'
+  | 'grow';
 
 type ReportKey =
   | 'customerAnalysis'
@@ -57,7 +59,8 @@ type ReportKey =
   | 'invoiceReport'
   | 'paymentReport'
   | 'supplyTracker'
-  | 'dynamicSegments';
+  | 'dynamicSegments'
+  | 'salesTeamClockInReport';
 
 type SettingsMenuKey =
   | 'account'

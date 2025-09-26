@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isArray, defaultTo } from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
 import { WhatsappTemplateData } from '../channel';
 import { CampaignDataProps, RepeatTypeEnum } from './model';
@@ -10,7 +10,6 @@ export interface campaignState {
   campaignProducts: ProductVariants[];
   headerSteps: { id: number; label: string }[];
   bodyPartKeysData: { key: string; label: string; value: string }[];
-  ctwaInfo: { [key: string]: string };
   campaignType: string;
   mediafile: {
     path: string;
@@ -92,7 +91,6 @@ export const initialcampaignState: campaignState = {
   campaignProducts: [],
   headerSteps: [],
   bodyPartKeysData: [],
-  ctwaInfo: {},
   campaignType: '',
   mediafile: null,
   templateData: null,
@@ -147,7 +145,6 @@ export const campaignSlice = createSlice({
       state,
       action: PayloadAction<{
         bodyPartKeysData?: { key: string; label: string; value: string }[];
-        ctwaInfo?: { [key: string]: string };
         mediafile?: {
           path: string;
           type: string;
@@ -156,16 +153,10 @@ export const campaignSlice = createSlice({
         campaignName?: string;
       }>
     ) {
-      const {
-        bodyPartKeysData,
-        ctwaInfo,
-        mediafile,
-        campaignType,
-        campaignName,
-      } = action.payload;
+      const { bodyPartKeysData, mediafile, campaignType, campaignName } =
+        action.payload;
 
       state.bodyPartKeysData = defaultTo(bodyPartKeysData, []);
-      state.ctwaInfo = defaultTo(ctwaInfo, {});
       state.mediafile = defaultTo(mediafile, null);
       state.campaignType = defaultTo(campaignType, '');
       state.campaignName = defaultTo(campaignName, '');
@@ -234,11 +225,6 @@ export const getHeaderSteps = createSelector(
 export const getBodyPartKeysData = createSelector(
   getcampaignState,
   (state) => state.bodyPartKeysData
-);
-
-export const getCtwaInfo = createSelector(
-  getcampaignState,
-  (state) => state.ctwaInfo
 );
 
 export const getMediafile = createSelector(

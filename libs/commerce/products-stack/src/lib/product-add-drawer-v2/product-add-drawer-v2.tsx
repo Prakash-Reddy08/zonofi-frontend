@@ -21,16 +21,14 @@ import {
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
   ProductVariants,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
 
 interface TostMsg {

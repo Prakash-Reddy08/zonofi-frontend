@@ -1,7 +1,5 @@
 export * from './types/interfaces';
 export * from './types/enum';
-export * from './assits/plaform-check';
-export { default as Strings } from './constants/strings';
 export * from './constants/routes';
 export * from './assits/date-formatter';
 export * from './constants/searchParams';
@@ -10,7 +8,6 @@ export * from './assits/functions';
 export * from './assits/zcoins-provider';
 export * from './hooks/useReduxHooks';
 export * from './hooks/usePagination';
-export * from './utils/file-share-service';
 export * from './utils/hash';
 export * from './assits/get-order-card-variant';
 export * from './assits/extract-common-order-data';

@@ -156,10 +156,6 @@ export enum NotificationPreference {
   IS_WHATSAPP = 'isWhatsappNotificationEnabled',
 }
 
-export enum AppName {
-  SELLER = 'SELLER',
-}
-
 export enum InviteUserType {
   CFA = 'CFA',
   SALES = 'Sales',
@@ -306,8 +302,8 @@ export enum CheckoutModalType {
 
 export enum ThreadsScreenTabs {
   Routes = 'Routes',
+  Conversations = 'Conversations',
   Customers = 'Customers',
-  Issues = 'Issues',
   Groups = 'Groups',
 }
 

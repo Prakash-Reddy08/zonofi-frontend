@@ -1,6 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
 import { fontConfig } from '../fonts/fonts';
+import Popup from 'reactjs-popup';
+import './status-tag.scss';
+import { ProductSegmentMetric } from '@zonofi/seller-rtk-store';
 
 interface StatusTagProps {
   mainText: string;
@@ -14,32 +16,111 @@ export const StatusTag: React.FC<StatusTagProps> = ({
   color,
 }) => {
   return (
-    <View
-      style={[
-        {
-          backgroundColor: background,
-          borderColor: 'transparent',
-          borderRadius: 5,
-        },
-        styles.tagContainer,
-      ]}
+    <div
+      style={{
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 3,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 17,
+      }}
     >
-      <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
-    </View>
+      <span
+        style={{
+          color: color,
+          fontSize: 12,
+          lineHeight: 25,
+          ...fontConfig.default.regular,
+        }}
+      >
+        {mainText}
+      </span>
+    </div>
   );
 };
 
-const styles = StyleSheet.create({
-  tagContainer: {
-    borderRadius: 3,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 17,
-  },
-  tagText: {
-    fontSize: 12,
-    lineHeight: 25,
-    ...fontConfig.default.regular,
-  },
-});
+const getProductSegmentStyle = (
+  metric: ProductSegmentMetric
+): { background: string; color: string; emoji: string } => {
+  switch (metric) {
+    case ProductSegmentMetric.FAST_MOVING:
+      return { background: '#F0A997', color: '#000', emoji: '⚡' };
+    case ProductSegmentMetric.NEW_LAUNCH:
+      return { background: '#A3E2C8', color: '#000', emoji: '🚀' };
+    case ProductSegmentMetric.TOP_GROSSING:
+      return { background: '#CEABFF', color: '#000', emoji: '🏆' };
+    case ProductSegmentMetric.NON_MOVING:
+      return { background: '#D9D9D9', color: '#000', emoji: '⏸️' };
+    case ProductSegmentMetric.SLOW_MOVING:
+      return { background: '#91BEFF', color: '#000', emoji: '😴' };
+    default:
+      return { background: '#E0E0E0', color: '#000', emoji: '' };
+  }
+};
+
+export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
+  mainText,
+}) => {
+  // const backGrounds = getProductSegmentColorGradient(mainText);
+  // const gradientOne = backGrounds[0];
+  // const gradientTwo = backGrounds[1];
+  const { background, color, emoji } = getProductSegmentStyle(mainText);
+
+  return (
+    <div
+      className="product-segment-tag"
+      // style={{
+      //   backgroundImage: `linear-gradient(90deg, ${gradientOne} 5.66%, ${gradientTwo} 93.86%)`,
+      // }}
+      style={{ backgroundColor: background }}
+    >
+      <div
+        style={{
+          color,
+          fontSize: 11,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          width: 'max-content',
+          ...fontConfig.default.regular,
+        }}
+        // className="font-primary"
+      >
+        <span>{emoji}</span>
+        <span>{mainText}</span>
+      </div>
+    </div>
+  );
+};
+
+export const SegmentTagsPopup: React.FC<{
+  tags: { segmentName: ProductSegmentMetric; segmentId: string }[];
+}> = ({ tags }) => {
+  return (
+    <Popup
+      trigger={
+        <div
+          className="more-chip-tags-count font-primary"
+          style={{ zIndex: 99999999 }}
+        >
+          {`+ ${tags.length}`}
+        </div>
+      }
+      on={['hover']}
+      closeOnEscape
+      arrow={false}
+      position="bottom left"
+    >
+      <div
+        className="more-chip-tags-popup"
+        style={{ width: 'auto', minWidth: '80px' }}
+      >
+        {tags.map((tag, index) => (
+          <SegmentTag key={index} mainText={tag.segmentName} />
+        ))}
+      </div>
+    </Popup>
+  );
+};

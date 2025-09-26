@@ -342,8 +342,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -382,8 +382,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -417,8 +417,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -453,8 +453,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -566,9 +566,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                 >
                   {`${
                     item?.mobile
-                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
-                          3
-                        )} `
+                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(3)} `
                       : ''
                   }`}
                 </Text>

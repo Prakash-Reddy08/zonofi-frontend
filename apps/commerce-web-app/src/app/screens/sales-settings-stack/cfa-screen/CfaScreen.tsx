@@ -25,6 +25,7 @@ import {
   useLazyGetLocationDetailsByIdQuery,
   ListInputItemOptions,
   isOpenDrawerProps,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -44,7 +45,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getConfigValue } from '@zonofi/common';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 import { ZoButton } from '@zonofi/zo-components';
 
@@ -467,8 +467,8 @@ export const CfaScreen: React.FC = () => {
           onOpenDrawer={onOpenDrawer}
           data={
             isSearchShow
-              ? searchEnterResponse?.data?.cfas ?? []
-              : response?.data?.cfas ?? []
+              ? (searchEnterResponse?.data?.cfas ?? [])
+              : (response?.data?.cfas ?? [])
           }
           columnConfig={cfaListColumnConfig}
           setSortBy={setSortBy}

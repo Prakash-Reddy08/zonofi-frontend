@@ -30,7 +30,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
     clockinTime as string,
     clockoutTime as string,
     totalWorkingHours,
-    lastClockin as string,
+    lastClockin as string
   );
 
   const onCardPress = () => {

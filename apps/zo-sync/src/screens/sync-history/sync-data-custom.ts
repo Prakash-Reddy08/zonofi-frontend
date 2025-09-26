@@ -12,14 +12,12 @@ import {
   useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { textAlign } from '@mui/system';
-import { useCompanies } from '../companies/useCompanies';
+import { convertToString } from '../helper/utils';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { fetchAndUploadLocalFiles, uploadLogFiles } = useUploadFiles();
-  const { fetchCompaniesData } = useCompanies();
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -62,6 +60,8 @@ export const useSyncNowCustom = () => {
       'PRICE_LIST',
       'CFA_MASTER',
       'DIVISION_MASTER',
+      'TRIALBALANCE_MASTER',
+      'ORDER_INBOUND',
     ];
 
     try {
@@ -158,18 +158,8 @@ export const useSyncNowCustom = () => {
   }, [erpFileUploadAPIResponse]);
 
   const syncNow = async () => {
-    // Fetch companies data before sync
-    await fetchCompaniesData();
-
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
-    if (configData?.settings?.isInvoicedDocumentCustom) {
-      await fetchAndUploadLocalFiles('INVOICE_INBOUND');
-    } else {
-      // toast.warning('Please select invoice document from settings!', {
-      //   position: 'top-right',
-      // });
-    }
     if (
       !configData?.settings?.isSyncCustomer &&
       !configData?.settings?.isSyncProducts &&
@@ -177,10 +167,13 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncInvoices &&
       !configData?.settings?.isSyncLedger &&
       !configData?.settings?.isSyncCfa &&
-      !configData?.settings?.isSyncDivisions
+      !configData?.settings?.isSyncDivisions &&
+      !configData?.settings?.isSyncTrialBalance &&
+      !configData?.settings?.isSyncOrderInbound &&
+      !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
-        'Please select atleast one master for importing the file from configurations'
+        'Please select at least one master for importing the file from configurations'
       );
       return;
     }
@@ -197,6 +190,8 @@ export const useSyncNowCustom = () => {
         'PRICE_LIST',
         'CFA_MASTER',
         'DIVISION_MASTER',
+        'TRIALBALANCE_MASTER',
+        'ORDER_INBOUND',
       ];
 
       const mappedMasters = allMasters.filter(
@@ -213,6 +208,8 @@ export const useSyncNowCustom = () => {
         LEDGER_DETAILS: 'Ledger',
         CFA_MASTER: 'CFA',
         DIVISION_MASTER: 'Division',
+        TRIALBALANCE_MASTER: 'Trial Balance',
+        ORDER_INBOUND: 'Order_Inbound',
       };
 
       const missingMasters = [
@@ -237,6 +234,12 @@ export const useSyncNowCustom = () => {
         configData?.settings?.isSyncDivisions &&
           !mappedMasters.includes('DIVISION_MASTER') &&
           'DIVISION_MASTER',
+        configData?.settings?.isSyncTrialBalance &&
+          !mappedMasters.includes('TRIALBALANCE_MASTER') &&
+          'TRIALBALANCE_MASTER',
+        configData?.settings?.isSyncOrderInbound &&
+          !mappedMasters.includes('ORDER_INBOUND') &&
+          'ORDER_INBOUND',
       ].filter(Boolean);
 
       // @ts-ignore
@@ -245,7 +248,7 @@ export const useSyncNowCustom = () => {
           folderPath: configData?.settings?.folderPath,
         })
         .then(
-          (response: {
+          async (response: {
             success: boolean;
             message: string;
             files: {
@@ -255,6 +258,9 @@ export const useSyncNowCustom = () => {
             }[];
           }) => {
             console.log('Raw API Response:', response);
+            if (configData?.settings?.isInvoicedDocumentCustom) {
+              await fetchAndUploadLocalFiles('INVOICE_INBOUND', true);
+            }
             if (missingMasters.length > 0) {
               const formattedMissingMasters = missingMasters
                 .map((master) => masterNamesMap[master])
@@ -295,6 +301,7 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
+              toast.success(`Upload successful`);
               uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);
@@ -322,16 +329,15 @@ export const useSyncNowCustom = () => {
   };
 
   const SyncOrderCustom = async (isManual?: boolean) => {
-    // Fetch companies data before sync
-    await fetchCompaniesData();
-
     // @ts-ignore
     const configDataOrder = await window.electron?.getPreferences();
     try {
       if (!configDataOrder?.settings?.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
+          {
+            position: 'top-right',
+          }
         );
         return;
       }
@@ -380,38 +386,68 @@ export const useSyncNowCustom = () => {
         response.length &&
         selectedErpType === 'CUSTOM'
       ) {
+        const allNotesFields = new Set<string>();
+        response.forEach((order: any) => {
+          if (order.notes && typeof order.notes === 'object') {
+            Object.keys(order.notes).forEach((field) =>
+              allNotesFields.add(field)
+            );
+          }
+        });
+
         const formattedData = response.flatMap(
           (order: any) =>
-            order.lines?.map((line: any) => ({
-              OrderID: order?.id || '',
-              OrderNumber: order?.refOrderNumber || '',
-              poNumber: order?.poNumber || '',
-              OrderDate: order?.date || '',
-              Status: order?.state || '',
-              CustomerName: order?.customerFirmName || '',
-              customerCode: order?.customerCode || '',
-              cfaName: order?.cfaCode || '',
-              ProductTitle: line?.name || '',
-              SKUCode: line?.sku || '',
-              Price: line?.listPrice || '',
-              OrderedQTY: line?.quantity || '',
-              LineTotal: line?.linePrice || '',
-              LineTax: line?.proratedLineTax || '',
-              LineTotalWithTax: line?.linePriceWithTax || '',
-              LineTaxCategory: line?.taxCategory || '',
-              LineDiscount: line?.discount || '',
-              OrderedAMT: line?.proratedLinePriceWithTax || '',
-              OrderSavings: order?.discount || '',
-              NetOrderValue: order?.subTotalWithTax || '',
-            })) || []
+            order.lines?.map((line: any) => {
+              const baseData = {
+                OrderID: order?.id || '',
+                OrderNumber: order?.refOrderNumber || '',
+                poNumber: order?.poNumber || '',
+                OrderDate: order?.date || '',
+                Status: (order?.state || '')
+                  .replace(/By.*$/, '')
+                  .replace(/^Approved$/, 'Accepted'),
+                CustomerName: order?.customerFirmName || '',
+                customerCode: order?.customerCode || '',
+                cfaName: order?.cfaCode || '',
+                ProductTitle: line?.name || '',
+                SKUCode: line?.sku || '',
+                Price: line?.listPrice || '',
+                OrderedQTY: line?.quantity || '',
+                LineTotal: line?.linePrice || '',
+                LineTax: line?.proratedLineTax || '',
+                LineTotalWithTax: line?.linePriceWithTax || '',
+                LineTaxCategory: line?.taxCategory || '',
+                LineDiscount: line?.discount || '',
+                OrderedAMT: line?.proratedLinePriceWithTax || '',
+                OrderSavings: order?.discount || '',
+                NetOrderValue: order?.subTotalWithTax || '',
+                Facets: `"${JSON.stringify(line?.facets || [])
+                  .replace(/\\/g, '\\\\')
+                  .replace(/"/g, '\\"')}"`,
+
+                shippingAddress: `"${JSON.stringify(
+                  order?.shippingAddress || {}
+                )
+                  .replace(/\\/g, '\\\\')
+                  .replace(/"/g, '\\"')}"`,
+                billingAddress: `"${JSON.stringify(order?.billingAddress || {})
+                  .replace(/\\/g, '\\\\')
+                  .replace(/"/g, '\\"')}"`,
+              };
+              const notesData: Record<string, string> = {};
+              allNotesFields.forEach((field) => {
+                notesData[field] = convertToString(order?.notes?.[field]);
+              });
+
+              return { ...baseData, ...notesData };
+            }) || []
         );
 
         console.log('Formatted Data for Excel:', formattedData);
 
-        // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
+        const { success, filePath } =
+          // @ts-ignore
+          await window.electron.saveSalesOrdersCSV(formattedData);
 
         const updatedResponse = response.map((order: any) => ({
           ...order,
@@ -439,11 +475,13 @@ export const useSyncNowCustom = () => {
 
           return;
         }
+        setIsOrder(false);
       } else {
         toast.error('No valid orders found in the response.');
 
         // Upload log files
         await uploadLogFiles();
+        setIsOrder(false);
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);

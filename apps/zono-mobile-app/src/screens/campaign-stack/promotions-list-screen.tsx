@@ -12,7 +12,6 @@ import {
   SendCampaignList,
   OfferSchemesView,
   useGetHeaderText,
-  useGetIsUserPermitted,
   BottomNavigationStackNavProps,
   SmartFilterRef,
   SmartFilter,
@@ -35,6 +34,7 @@ import {
   updateTemplateData,
   MobileSiftScreen,
   getTabsCurrentIndex,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions } from '@react-navigation/native';
 import { isAndroid } from '@zonofi/common';
@@ -162,7 +162,7 @@ export const PromotionsListScreen: React.FC<
             subHeaderText={subHeaderText}
             onSearchClick={handlePresentSearchModalPress}
             onFilterClick={handlePresentModalPress}
-            // onPlusIconPress={campaignWritePermitted && onPlusIconPress}
+            onPlusIconPress={campaignWritePermitted && onPlusIconPress}
           />
           <View style={{ backgroundColor: colors['lightTheme'].white }}>
             {appliedFilterComponent()}
@@ -194,7 +194,7 @@ export const PromotionsListScreen: React.FC<
             handlePresentModalPress,
             handlePresentSearchModalPress,
             onMenuOptionClick,
-            // onPlusIconPress,
+            onPlusIconPress,
             handleAppliedFilterPress: appliedFilterComponent,
           }}
           headerProps={{

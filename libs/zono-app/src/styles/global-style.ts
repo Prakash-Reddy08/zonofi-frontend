@@ -271,6 +271,9 @@ export const globalStyles = StyleSheet.create({
   m8: {
     margin: 8,
   },
+  m12: {
+    margin: 12,
+  },
   m16: {
     margin: 16,
   },
@@ -378,6 +381,9 @@ export const globalStyles = StyleSheet.create({
   },
   mV10: {
     marginVertical: 10,
+  },
+  mV0: {
+    marginVertical: 0,
   },
   mV2: {
     marginVertical: 2,
@@ -651,6 +657,9 @@ export const globalStyles = StyleSheet.create({
   pH14: {
     paddingHorizontal: 14,
   },
+  pH15: {
+    paddingHorizontal: 16,
+  },
   pH16: {
     paddingHorizontal: 16,
   },
@@ -781,7 +790,7 @@ export const globalStyles = StyleSheet.create({
     paddingBottom: 4,
   },
   pB6: {
-    paddingBottom: 8,
+    paddingBottom: 6,
   },
   pB7: {
     paddingBottom: 6,
@@ -821,6 +830,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB50: {
     paddingBottom: 50,
+  },
+  pB60: {
+    paddingBottom: 60,
   },
   pB70: {
     paddingBottom: 70,
@@ -928,6 +940,9 @@ export const globalStyles = StyleSheet.create({
   /*  ---  Borders --- */
   borderBWith1: {
     borderBottomWidth: 1,
+  },
+  borderBWith2: {
+    borderBottomWidth: 2,
   },
   borderWidth1: {
     borderWidth: 1,
@@ -1708,7 +1723,7 @@ export const globalStyles = StyleSheet.create({
   },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
   campaignTemplateHitslop: { left: 15, right: 15, top: 5, bottom: 5 },
-  campaignImage: { width: 80, height: 78, borderRadius: 6 },
+  campaignImage: { width: 80, height: 100, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,
     backgroundColor: colors['lightTheme'].silverSand,

@@ -1,4 +1,3 @@
-import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -38,17 +37,16 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
-  GetDynamicSegmentsResponse,
-  GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
-  WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
+  GetBotResponsesRequest,
+  GetBotResponsesResponse,
 } from './model';
 import {
-  commsSlice,
+  updateActionToastData,
   updateChannelGroups,
   updateChannelMemberRoleLoader,
   updateZoaiChannel,
@@ -56,8 +54,12 @@ import {
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
-import { updateShowRoutes } from '../thread';
+import { updateShowRoutes } from '../thread/slice';
 import { isNull } from 'lodash';
+import { updateSiftByScreen } from '../filter/slice';
+import { SiftScreenEnum } from '../filter/model';
+import { actionToastContent } from '../utils/helpers/action-toast-content';
+import { MultiToastType } from '../utils/helpers/enum';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -188,7 +190,7 @@ export const communicationApi = Api.injectEndpoints({
               entity: 'channel',
             });
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
@@ -213,7 +215,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -245,7 +247,7 @@ export const communicationApi = Api.injectEndpoints({
           entity: 'channel',
         });
         dispatch(
-          commsSlice.actions.updateActionToastData({
+          updateActionToastData({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
@@ -278,9 +280,9 @@ export const communicationApi = Api.injectEndpoints({
             actionPerformed: request.id ? 'edited' : 'created',
             entity: 'channel',
           });
-          request.id &&
+          if (request.id)
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
@@ -309,7 +311,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -338,7 +340,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -727,18 +729,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse,
-      GetDynamicSegmentsRequest
-    >({
-      query(arg) {
-        return {
-          url: `hub/orgs/api/segment`,
-          method: 'GET',
-          params: arg?.params,
-        };
-      },
-    }),
+
     getMediaFromRedington: builder.query<
       { url: string },
       RedingtonMediaRequest
@@ -771,6 +762,30 @@ export const communicationApi = Api.injectEndpoints({
         params: args.params,
         body: args.body,
       }),
+    }),
+    getBotResponses: builder.query<
+      GetBotResponsesResponse,
+      GetBotResponsesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebot/results/${arg?.id}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+      onQueryStarted(req, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+              filters: {
+                customers: [],
+              },
+            })
+          );
+        });
+      },
     }),
   }),
 });
@@ -810,8 +825,8 @@ export const {
   useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
-  useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,
+  useLazyGetBotResponsesQuery,
 } = communicationApi;

@@ -1,4 +1,5 @@
 import {
+  ImageFileExtentions,
   Media,
   MessageEnvelope,
   MessageType,
@@ -25,12 +26,12 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
-import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
+import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData, getPresignedUrl } from '../functions';
-// import { useSetMessageStatus } from './set-message-status';
+import { formatChannelMetaData } from '../functions';
 import { ChannelMetaData } from '../types';
+import { useGetPresignedUrl } from './get-presigned-url';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
@@ -41,6 +42,7 @@ export const usePubnubListener = () => {
   const userId = useAppSelector(getUserId);
   const channelGroups = useAppSelector(getUserChannelGroups);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   // const { setMessageDelivered } = useSetMessageStatus();
 
@@ -62,18 +64,22 @@ export const usePubnubListener = () => {
   const processMediaFiles = useCallback(
     async (media: Media[], channelId: string, messageId: string) => {
       try {
-        return await Promise.all(
-          media.map(async (file) => {
-            const f = { name: file.name, cntType: file.cntType };
-            const presignedUrl = await getPresignedUrl(
-              channelId,
-              messageId,
-              f,
-              'get'
-            );
-            return { ...file, cUrl: presignedUrl };
-          })
-        );
+        const filePromises = media.map(async (file) => {
+          const { path, cUrl, cntType, name, provider } = file;
+          const isImage =
+            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+          if (provider === 'redington' || path || cUrl || !isImage) return file;
+          const presignedUrl = await getPresignedUrl({
+            name: name ?? '',
+            cntType,
+            messageId,
+            method: 'get',
+            channelId,
+          });
+          return { ...file, cUrl: presignedUrl };
+        });
+        const allFiles = await Promise.all(filePromises);
+        return allFiles;
       } catch (error) {
         console.error('Error processing media files:', error);
         return media;
@@ -94,11 +100,8 @@ export const usePubnubListener = () => {
 
   // Handle PubNub messages
   const handleMessage = useCallback(
-    async (
-      envelope: Required<
-        Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
-      >
-    ) => {
+    async (m: Subscription.Message) => {
+      const envelope = m as unknown as MessageEnvelope;
       console.log('pubnub-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
@@ -201,7 +204,7 @@ export const usePubnubListener = () => {
 
   // Handle message actions
   const handleAction = useCallback(
-    (action: MessageActionEvent) => {
+    (action: Subscription.MessageAction) => {
       console.log('pubnub-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
@@ -256,7 +259,7 @@ export const usePubnubListener = () => {
 
   // Handle objects events
   const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
+    (event: Subscription.AppContextObject) => {
       console.log(
         'pubnub-listener Debug: handleObjectsEvent function: ',
         event
@@ -291,16 +294,9 @@ export const usePubnubListener = () => {
   // Memoize listener object
   const listener = useMemo(
     () => ({
-      message: (
-        m: Required<
-          Pick<
-            MessageEnvelope,
-            'channel' | 'message' | 'timetoken' | 'publisher'
-          >
-        >
-      ) => handleMessage(m),
-      messageAction: (m: MessageActionEvent) => handleAction(m),
-      objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
+      message: (m: Subscription.Message) => handleMessage(m),
+      messageAction: (m: Subscription.MessageAction) => handleAction(m),
+      objects: (e: Subscription.AppContextObject) => handleObjectsEvent(e),
       // presence: (e: PresenceEvent) => handlePresenceEvent(e),
       // signal: (e: SignalEvent) => handleSignalEvent(e),
       // status: (e: StatusEvent) => handleStatusEvent(e),

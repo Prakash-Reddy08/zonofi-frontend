@@ -11,7 +11,7 @@ export const createCustomerMemberList = (
   subDescProp: string | number,
   onPressHandler: (arg0: any, type: string) => any,
   type: string,
-  extraRole?: string,
+  extraRole?: string
 ) => {
   return data?.map((item) => {
     let subDescText = !!item[subDescProp]
@@ -25,7 +25,7 @@ export const createCustomerMemberList = (
         subSubDescText = Strings.ASSIGNEE;
       } else if (extraRole !== 'issueRole') {
         subDescText = `${subDescText} ${Strings.DOT_SEPERATOR_M} ${startCase(
-          camelCase(item[extraRole]),
+          camelCase(item[extraRole])
         )}`;
       }
     }

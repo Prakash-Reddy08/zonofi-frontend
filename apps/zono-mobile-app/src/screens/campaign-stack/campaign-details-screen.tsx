@@ -21,7 +21,6 @@ import {
   CampaignCustomerView,
   CampaignProductsView,
   CampaignStackNavProps,
-  useGetIsUserPermitted,
   useCreateCampaign,
   ScreenWrapper,
   SelectedTabData,
@@ -39,6 +38,7 @@ import {
   updateHeaderSteps,
   updateMobileFiltersByScreen,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
@@ -69,7 +69,7 @@ export const CampaignDetailsScreen: React.FC<
   // API Hooks
   const { fetchCampaignByIdApiCall, campaignDetails } = useCampaignDetails(
     campaignId,
-    selectedHeaderOptionId,
+    selectedHeaderOptionId
   );
 
   const {
@@ -144,12 +144,12 @@ export const CampaignDetailsScreen: React.FC<
                 },
               },
             },
-          }),
+          })
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
-          }),
+          })
         );
 
         dispatch(
@@ -163,15 +163,15 @@ export const CampaignDetailsScreen: React.FC<
                 },
               },
             },
-          }),
+          })
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
-          }),
+          })
         );
       };
-    }, []),
+    }, [])
   );
 
   // Handlers
@@ -196,7 +196,7 @@ export const CampaignDetailsScreen: React.FC<
       prevTabs.map((tab) => ({
         ...tab,
         isSelected: tab.id === item.id,
-      })),
+      }))
     );
   }, []);
 
@@ -215,25 +215,23 @@ export const CampaignDetailsScreen: React.FC<
         text: Strings.EDIT,
         icon: <SVGS.EditBlack />,
         onPress: () => {
-          timeoutRef.current = setTimeout(() => {
-            setMenuOptionsOpen(false);
-            dispatch(
-              updateHeaderSteps(
-                fromScreen === ZONOAPPROUTES.THREAD_SCREEN
-                  ? fromThreadsteps
-                  : fromPromotionsteps,
-              ),
-            );
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-              screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
-              params: { campaignId, isEdit: true },
-            });
-          }, 200);
+          setMenuOptionsOpen(false);
+          dispatch(
+            updateHeaderSteps(
+              fromScreen === ZONOAPPROUTES.THREAD_SCREEN
+                ? fromThreadsteps
+                : fromPromotionsteps
+            )
+          );
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
+            params: { campaignId, isEdit: true },
+          });
         },
       },
     ],
-    [campaignId, fromScreen],
+    [campaignId, fromScreen]
   );
 
   const subHeaderText = useMemo(
@@ -241,9 +239,9 @@ export const CampaignDetailsScreen: React.FC<
       campaignDetails?.isLoading
         ? '....'
         : moment(campaignDetails.data?.createdDate).format(
-            'MMMM D, YYYY h:mm A',
+            'MMMM D, YYYY h:mm A'
           ),
-    [campaignDetails],
+    [campaignDetails]
   );
 
   const tabViews = useMemo(
@@ -291,7 +289,7 @@ export const CampaignDetailsScreen: React.FC<
       productCount,
       productConfig,
       allSendCampaignApiLoading,
-    ],
+    ]
   );
 
   return (

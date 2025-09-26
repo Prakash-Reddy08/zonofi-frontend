@@ -319,10 +319,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
                 </Text>
                 <Text style={[styles.regular24, { paddingVertical: 10 }]}>
                   {isEmailAvailable
-                    ? `${Strings.MOBILE_PREFIX} ${newContact.slice(
-                        0,
-                        5
-                      )} ${newContact.slice(5)}`
+                    ? `${Strings.MOBILE_PREFIX} ${newContact.slice(0, 5)} ${newContact.slice(5)}`
                     : newContact}
                 </Text>
                 <Text style={styles.regular14Light}>

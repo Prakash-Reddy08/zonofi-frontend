@@ -32,7 +32,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     const [localImages, setLocalImages] = React.useState<UploadFile[]>([]);
     const undeletedImgs = React.useMemo(
       () => localImages.filter((img) => !img?.isArchive) || [],
-      [localImages],
+      [localImages]
     );
 
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
@@ -62,7 +62,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
           .then((image: CropImage) => {
             const tempImages = [...localImages];
             const imageIndex = localImages?.findIndex(
-              (img) => img?.id === imgId,
+              (img) => img?.id === imgId
             );
             if (tempImages?.[imageIndex]) {
               if (tempImages[imageIndex]?.isNew) {
@@ -166,7 +166,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         onPress: () => {
           onCropPress(
             undeletedImgs?.[currentImageIndex]?.id,
-            undeletedImgs?.[currentImageIndex]?.path,
+            undeletedImgs?.[currentImageIndex]?.path
           );
         },
       },
@@ -240,7 +240,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

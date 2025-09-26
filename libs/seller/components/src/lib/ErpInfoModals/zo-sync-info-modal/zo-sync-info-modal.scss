@@ -114,6 +114,10 @@
         color: #32a7e8;
         font-size: 14px;
         line-height: 20px;
+
+        &.closeBtn:hover {
+          background-color: #ebf6fd;
+        }
       }
     }
   }

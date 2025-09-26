@@ -131,9 +131,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
               {industry.map((ind) => (
                 <div
                   key={ind.id}
-                  className={`ind_list ${
-                    sellerDetails?.industry === ind.id ? 'active' : ''
-                  }`}
+                  className={`ind_list ${sellerDetails?.industry === ind.id ? 'active' : ''}`}
                   onClick={() => onUpdateValue('industry', ind.id)}
                 >
                   <div>

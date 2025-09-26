@@ -5,6 +5,7 @@ import {
   getBottomTabBarHeight,
   useAppSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { BlurBackground, Text } from '../common';
@@ -12,7 +13,6 @@ import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InviteUserType } from '../types';
 import { Strings } from '../locales';
-import { useGetIsUserPermitted } from '../hooks';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -28,7 +28,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
-      [bottomTabBarHeight],
+      [bottomTabBarHeight]
     );
 
     const {
@@ -109,7 +109,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
       ?.filter((item) =>
         isNotDistributor
           ? item.key.includes('sales')
-          : item.key.includes('distributor'),
+          : item.key.includes('distributor')
       );
 
     return (
@@ -171,7 +171,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheet>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

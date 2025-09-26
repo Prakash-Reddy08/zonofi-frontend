@@ -216,9 +216,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
 
   return (
     <div
-      className={`bussiness-metric-card-root ${
-        !showHr ? 'border-width-zero' : '/'
-      }`}
+      className={`bussiness-metric-card-root ${!showHr ? 'border-width-zero' : '/'}`}
     >
       <div className="bussiness-metric-card-info">
         <div
@@ -289,8 +287,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                       ? metricsData?.data?.currTotal / 100
                       : 0
                     : metricsData?.data?.currTotal
-                    ? metricsData?.data?.currTotal
-                    : 0
+                      ? metricsData?.data?.currTotal
+                      : 0
                 }
                 popupLabel={metricsData?.title}
               />
@@ -344,14 +342,14 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     </div>
                     <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
                       {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                        ? getAmountFormatted(
+                        ? (getAmountFormatted(
                             metricsData?.data?.prevTotal / 100
-                          ) ?? '0'
+                          ) ?? '0')
                         : metricsData?.type ===
-                          BusinessMetricsEnum.NO_OF_INVOICES_SENT
-                        ? metricsData?.data?.prevTotal
-                        : getAmountFormatted(metricsData?.data?.prevTotal) ??
-                          '0'}
+                            BusinessMetricsEnum.NO_OF_INVOICES_SENT
+                          ? metricsData?.data?.prevTotal
+                          : (getAmountFormatted(metricsData?.data?.prevTotal) ??
+                            '0')}
                     </div>
                   </span>
                 </span>

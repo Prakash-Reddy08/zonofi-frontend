@@ -261,9 +261,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         <div className="custom-toolbar__left">
           <div className="formatting-buttons-container">
             <div
-              className={`formatting-buttons ${
-                isComponentDisabled ? 'disabled' : 'clickable'
-              }`}
+              className={`formatting-buttons ${isComponentDisabled ? 'disabled' : 'clickable'}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -273,17 +271,13 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
               B
             </div>
             <div
-              className={`formatting-buttons ${
-                isComponentDisabled ? 'disabled' : 'clickable'
-              }`}
+              className={`formatting-buttons ${isComponentDisabled ? 'disabled' : 'clickable'}`}
               onClick={() => applyFormatting('italic')}
             >
               <i>I</i>
             </div>
             <div
-              className={`formatting-buttons ${
-                isComponentDisabled ? 'disabled' : 'clickable'
-              }`}
+              className={`formatting-buttons ${isComponentDisabled ? 'disabled' : 'clickable'}`}
               onClick={() => applyFormatting('strikethrough')}
             >
               <s>S</s>

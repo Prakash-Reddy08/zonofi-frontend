@@ -1,4 +1,9 @@
-import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
+import {
+  ImageFileExtentions,
+  MessageEnvelope,
+  MessagePayload,
+  MessageType,
+} from '@zonofi/common';
 import {
   getChannelMessages,
   useAppSelector,
@@ -16,14 +21,14 @@ import {
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
 } from '@zonofi/seller-rtk-store';
-import { FetchMessagesResponse } from 'pubnub';
+import PubNub from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getPresignedUrl, groupMessagesByDay } from '../functions';
-import { usePrevious, useSetMessageStatus } from '../hooks';
+import { groupMessagesByDay } from '../functions';
+import { useGetPresignedUrl, usePrevious } from '../hooks';
 import { isEmpty } from 'lodash';
 
-interface ProperFetchMessagesResponse extends FetchMessagesResponse {
+type ProperFetchMessagesResponse = PubNub.History.FetchMessagesResponse & {
   error: boolean;
   error_message: string;
   status: number;
@@ -32,7 +37,7 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
     start: string;
     url: string;
   };
-}
+};
 
 interface MessageListCoreProps {
   channelId: string;
@@ -43,7 +48,6 @@ interface MessageListCoreProps {
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
-  listRefGroupMessages,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   // const { setMessageDelivered } = useSetMessageStatus();
@@ -54,14 +58,13 @@ export const useMessageListCore = ({
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
-    getChannelMessages(channelId),
+    getChannelMessages(channelId)
   ) as MessageEnvelope[];
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const { sessionId, messageId, timestamp } = useAppSelector(getWaGroupDetails);
   const { topMessageTimestamp, bottomMessageTimestamp } = useAppSelector(
-    getWaGroupMessageBoundries,
+    getWaGroupMessageBoundries
   );
 
   const prevMessages = usePrevious(messages);
@@ -69,7 +72,7 @@ export const useMessageListCore = ({
     (messages: MessageEnvelope[]) => {
       dispatch(updateMessagesByChannelId({ channelId, messages }));
     },
-    [channelId],
+    [channelId]
   );
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channelId));
   const setPaginationEnd = useCallback(
@@ -78,10 +81,10 @@ export const useMessageListCore = ({
         updateChannelPagination({
           channelId,
           pagination: value,
-        }),
+        })
       );
     },
-    [channelId],
+    [channelId]
   );
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
@@ -94,14 +97,15 @@ export const useMessageListCore = ({
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
     const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
         msgList.some(({ actions }) =>
-          isEmpty(Object.keys(actions?.['deleted'] || {})),
-        ),
+          isEmpty(Object.keys(actions?.['deleted'] || {}))
+        )
       )
       .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
         acc.push(...v);
@@ -136,13 +140,16 @@ export const useMessageListCore = ({
       try {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
-          if (provider === 'redington' || path || cUrl) return file;
-          const presignedUrl = await getPresignedUrl(
-            channelId,
+          const isImage =
+            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+          if (provider === 'redington' || path || cUrl || !isImage) return file;
+          const presignedUrl = await getPresignedUrl({
+            name: name ?? '',
+            cntType,
             messageId,
-            { name, cntType, type: file?.type, _id: file?._id },
-            'get',
-          );
+            method: 'get',
+            channelId,
+          });
           return { ...file, cUrl: presignedUrl };
         });
         const allFiles = await Promise.all(filePromises);
@@ -163,17 +170,17 @@ export const useMessageListCore = ({
       const options = {
         channels: [channelId],
         count: 25,
-        start: (messages?.[0]?.timetoken as number) || undefined,
+        start: (messages?.[0]?.timetoken as string) || undefined,
         includeMessageActions: true,
       };
       const response = (await pubnub.fetchMessages(
-        options,
+        options
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
           // setMessageDelivered(m);
-          return updateMediaUrl(m);
-        }) as unknown as MessageEnvelope[],
+          return updateMediaUrl(m as MessageEnvelope);
+        }) as unknown as MessageEnvelope[]
       );
       const allMessages = [
         ...messages,
@@ -181,7 +188,7 @@ export const useMessageListCore = ({
       ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
       setMessages(allMessages);
       setPaginationEnd(
-        !response.more && (!allMessages.length || newMessages.length !== 25),
+        !response.more && (!allMessages.length || newMessages.length !== 25)
       );
     } catch (error) {
       console.error(error);
@@ -222,7 +229,7 @@ export const useMessageListCore = ({
           updateWaGroupMessagesInfo({
             ...response,
             isNewMessage: !scrolledTop,
-          }),
+          })
         );
       }
 
@@ -265,7 +272,7 @@ export const useMessageListCore = ({
 
   useEffect(() => {
     dispatch(
-      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading),
+      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
     );
   }, [getWaGroupMessagesResponse?.isLoading]);
 

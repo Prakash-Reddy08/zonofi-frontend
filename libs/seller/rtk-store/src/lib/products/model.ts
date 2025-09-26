@@ -1,6 +1,14 @@
 import { Location } from '../cfa';
 import { existingProductList, Pricing } from '../price-list';
 
+export enum ProductSegmentMetric {
+  NON_MOVING = 'Non Moving',
+  NEW_LAUNCH = 'New Lanuch',
+  SLOW_MOVING = 'Slow Moving',
+  FAST_MOVING = 'Fast Moving',
+  TOP_GROSSING = 'Top Grossing',
+}
+
 export interface CategoryFilterItem {
   categoryCode: string;
   categoryId: number;
@@ -24,6 +32,7 @@ export interface Products {
   statusCode?: number;
   input?: Input;
   priceList: Pricing[];
+  segmentsSummary: ProductSegment[];
   modifiedProducts: Product[];
   existingProductList: existingProductList[];
   totalRecords: number;
@@ -192,6 +201,11 @@ export interface Product {
   isModified?: boolean;
 }
 
+export interface ProductSegment {
+  segmentId: string;
+  segmentName: ProductSegmentMetric;
+}
+
 export interface ProductVariants {
   name: string;
   sku: string;
@@ -210,7 +224,7 @@ export interface ProductVariants {
   grossWeight?: number;
   netWeight?: number;
   volume?: number;
-
+  segments?: ProductSegment[];
   warrentyInformation?: string;
   condition?: string;
   facets?: Facet[];
@@ -684,6 +698,7 @@ export interface DownloadProductListRequest {
     skuCode: string;
     sortDirection: string;
     sortBy: string;
+    segmentIds?: string[];
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: any[];

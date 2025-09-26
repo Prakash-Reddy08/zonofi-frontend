@@ -9,6 +9,7 @@ import {
   useAppSelector,
   getCatalogConfig,
   CatalogueView,
+  clearExtraDetails,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
@@ -125,6 +126,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                       data?.filter((i) => selectedProducts?.has(i?.id)) || []
                     )
                   );
+                  dispatch(clearExtraDetails());
                   navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);
                 }}
               >
@@ -152,7 +154,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                 )}
                 <View className="view-selected-items-container">
                   <Text className="view-selected-items-container-text font-semibold">
-                    View Selected
+                    Share Selected
                   </Text>
                   <Text className="view-selected-items-container-sub-text font-semibold">{`${
                     selectedProducts?.size

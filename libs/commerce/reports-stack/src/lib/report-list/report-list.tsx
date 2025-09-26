@@ -147,7 +147,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       ),
       checkInTime: item?.isFooter
         ? ''
-        : moment(item?.checkInDate).format('hh:mm A') ?? '-',
+        : (moment(item?.checkInDate).format('hh:mm A') ?? '-'),
       orderStatus: item?.isFooter ? null : (
         <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
       ),
@@ -242,9 +242,41 @@ export const ReportList: React.FC<ReportListProps> = ({
         <span className="primary-font-regular">{item?.productname}</span>
       ),
       orderDate:
-        item?.orderdate && !_.isEmpty(item?.orderdate)
+        item?.date && !_.isEmpty(item?.date)
           ? moment(item?.orderdate).format('Do MMM, YYYY')
-          : item?.orderdate,
+          : item?.date,
+      // clockIns: item?.isFooter
+      //   ? ''
+      //   : item?.clockInTime
+      //     ? moment(item?.clockInTime).format('Do MMM YYYY, hh:mm A')
+      //     : '-',
+      clockIns: item?.isFooter ? (
+        ''
+      ) : item?.clockInTime ? (
+        <>
+          {moment(item?.clockInTime).format('Do MMM YYYY')}
+          <br />
+          <span style={{ fontSize: '14px' }}>
+            {moment(item?.clockInTime).format('hh:mm A')}
+          </span>
+        </>
+      ) : (
+        '-'
+      ),
+
+      clockOuts: item?.isFooter ? (
+        ''
+      ) : item?.clockOutTime ? (
+        <>
+          {moment(item?.clockOutTime).format('Do MMM YYYY')}
+          <br />
+          <span style={{ fontSize: '14px' }}>
+            {moment(item?.clockOutTime).format('hh:mm A')}
+          </span>
+        </>
+      ) : (
+        '-'
+      ),
       orderQty: item?.totalqty,
       orders:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
@@ -253,14 +285,14 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customers=${item?.customerId}`
                 );
             }}
             title={item?.totalOrders ?? '0'}
             truncateValue={20}
           />
         ) : (
-          item?.totalOrders ?? item?.totalorders ?? '0'
+          (item?.totalOrders ?? item?.totalorders ?? '0')
         ),
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
       orderNumber: item?.refordernumber ?? item?.orderNumber ?? '-',
@@ -285,15 +317,15 @@ export const ReportList: React.FC<ReportListProps> = ({
       totalSku: item?.isFooter
         ? item?.skucount
         : item?.skucount
-        ? Math.trunc(item?.skucount)
-        : '-',
+          ? Math.trunc(item?.skucount)
+          : '-',
       totalOrderValue: item?.netordervalue
         ? typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
-          : item?.netordervalue ?? '-'
+          : (item?.netordervalue ?? '-')
         : typeof item?.totalOrderValue === 'string'
-        ? getFormattedAmount(Number(item?.totalOrderValue))
-        : item?.totalOrderValue ?? '-',
+          ? getFormattedAmount(Number(item?.totalOrderValue))
+          : (item?.totalOrderValue ?? '-'),
       salespersonName:
         typeof item?.name === 'string' ? (
           <TexWithTruncate
@@ -348,7 +380,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.customers ?? '-'
+          (item?.customers ?? '-')
         ),
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
@@ -370,27 +402,27 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.checkins ?? '-'
+          (item?.checkins ?? '-')
         ),
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
       orderValue: item?.isFooter
         ? item?.totalValue
         : typeof item?.totalValue === 'string' ||
-          item?.orderValue === 'string' ||
-          item?.totalvalue === 'string'
-        ? getFormattedAmount(
-            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-              100
-          )
-        : getFormattedAmount(
-            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-              100
-          ) ?? '-',
+            item?.orderValue === 'string' ||
+            item?.totalvalue === 'string'
+          ? getFormattedAmount(
+              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+                100
+            )
+          : (getFormattedAmount(
+              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+                100
+            ) ?? '-'),
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
           ? getFormattedAmount(Number(item?.orderValue) / 100)
-          : item?.orderValue ?? '-',
+          : (item?.orderValue ?? '-'),
       invoices: item?.totalInvoices ?? '-',
       paymentCollectedValue: item?.paymentCollected ?? '-',
 
@@ -463,12 +495,12 @@ export const ReportList: React.FC<ReportListProps> = ({
               ) {
                 index - 1 !== reportsData.length &&
                   navigate(
-                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customers=${item?.customerId}`
                   );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
-                    value: { customer: [item?.customerId] },
+                    value: { customers: [item?.customerId] },
                   })
                 );
               } else if (
@@ -519,7 +551,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalOrders ?? item?.noOfOrders ?? item?.totalorders ?? '-'
+          (item?.totalOrders ?? item?.noOfOrders ?? item?.totalorders ?? '-')
         ),
       noOfInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
@@ -528,12 +560,12 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customers=${item?.customerId}`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
-                  value: { customer: [item?.customerId] },
+                  value: { customers: [item?.customerId] },
                 })
               );
             }}
@@ -541,7 +573,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalInvoices ?? '-'
+          (item?.totalInvoices ?? '-')
         ),
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
@@ -555,13 +587,13 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customers=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
                   value: {
-                    customer: [item?.customerId],
+                    customers: [item?.customerId],
                     invoiceStatus: ['P', 'PP'],
                   },
                 })
@@ -571,7 +603,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalPendingInvoices ?? '-'
+          (item?.totalPendingInvoices ?? '-')
         ),
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
@@ -603,16 +635,16 @@ export const ReportList: React.FC<ReportListProps> = ({
       avgOrderValue:
         typeof item?.averageOrderValue === 'string'
           ? getFormattedAmount(Number(item?.averageOrderValue ?? 0))
-          : item?.averageOrderValue ?? '-',
+          : (item?.averageOrderValue ?? '-'),
       avgItemsPerOrder: item?.averageItemsPerOrder ?? '-',
       totalInvoiceValue:
         typeof item?.totalInvoiceValue === 'string'
           ? getFormattedAmount(Number(item?.totalInvoiceValue ?? 0))
-          : item?.totalInvoiceValue ?? 0,
+          : (item?.totalInvoiceValue ?? 0),
       avgInvoiceValue:
         typeof item?.averageInvoiceValue === 'string'
           ? getFormattedAmount(Number(item?.averageInvoiceValue ?? 0))
-          : item?.averageInvoiceValue ?? 0,
+          : (item?.averageInvoiceValue ?? 0),
       noOfSkus: item?.noOfSkus ?? '-',
       dispatchDate: item?.dispatchDate ?? '-',
       avgSellingPrice: item?.asp
@@ -658,7 +690,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(
               Number(item?.invoiceValue || item?.totalValue) / 100
             )
-          : item?.invoiceValue ?? item?.totalValue ?? '-',
+          : (item?.invoiceValue ?? item?.totalValue ?? '-'),
       dueDate: item?.dueDate
         ? moment(item?.dueDate).format('Do MMM, YYYY')
         : '-',
@@ -674,7 +706,11 @@ export const ReportList: React.FC<ReportListProps> = ({
       checkInDate:
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
-          : item?.checkInDate ?? '-',
+          : (item?.checkInDate ?? '-'),
+      checkOutDate:
+        item?.checkOutDate && typeof item?.checkOutDate === 'string'
+          ? moment(item?.checkOutDate).format('Do MMM, YYYY')
+          : (item?.checkOutDate ?? '-'),
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
@@ -686,7 +722,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         typeof item?.referenceNumber === 'string' ? (
           <TexWithTruncate title={item?.referenceNumber} truncateValue={20} />
         ) : (
-          item?.referenceNumber ?? '-'
+          (item?.referenceNumber ?? '-')
         ),
       bankTransactionID: item?.bankTransactionId ?? '-',
       paymentMode: item?.paymentMode ?? '-',
@@ -699,7 +735,7 @@ export const ReportList: React.FC<ReportListProps> = ({
                 ? Number(item?.transactionValue)
                 : 0) / 100
             )
-          : item?.transactionValue ?? '-',
+          : (item?.transactionValue ?? '-'),
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />

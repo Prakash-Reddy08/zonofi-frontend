@@ -44,8 +44,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     text: offerApplied
       ? theme.status.success
       : offerMissed
-      ? theme.status.danger
-      : theme.text.primary,
+        ? theme.status.danger
+        : theme.text.primary,
     borderColor:
       offerApplied || offerMissed
         ? colors.transparent.color
@@ -54,20 +54,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       !highlight && (offerApplied || offerMissed)
         ? colors.transparent.color
         : offerApplied
-        ? theme.status.background.success
-        : offerMissed
-        ? theme.status.background.danger
-        : theme.primary,
+          ? theme.status.background.success
+          : offerMissed
+            ? theme.status.background.danger
+            : theme.primary,
     borderRadius: 4,
   };
 
   const icon = offerApplied
     ? SHARED_SVGS.DoubleTick
     : offerMissed
-    ? SHARED_SVGS.Danger
-    : variant === 'Free Product'
-    ? SHARED_SVGS.Free
-    : SHARED_SVGS.Offer;
+      ? SHARED_SVGS.Danger
+      : variant === 'Free Product'
+        ? SHARED_SVGS.Free
+        : SHARED_SVGS.Offer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {
@@ -113,8 +113,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           <DetailsItem
             heading="Min Qty"
             value={
-              schemeResponse.data?.minimumQty ??
-              !_.isEmpty(schemeResponse.data?.slabs)
+              (schemeResponse.data?.minimumQty ??
+              !_.isEmpty(schemeResponse.data?.slabs))
                 ? schemeResponse.data?.slabs[0]?.args[0].value
                 : '-'
             }

@@ -49,6 +49,9 @@ export interface OrderDetailsResponse {
   estimatedDeliveryDate: null;
   showPrice: boolean;
   invoiceSummary: OrderInvoiceSummary;
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface Division {
@@ -281,6 +284,9 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName: string;
   tags: any[];
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface AllStatus {
@@ -533,6 +539,9 @@ export interface OrderCheckoutRequest {
   customerId: string;
   sellerWorkspaceId: string;
   poFileIds?: string[];
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
+  notes?: CheckoutNotes;
 }
 
 export interface CheckoutOrder {
@@ -824,6 +833,9 @@ export interface POFileDetailsByIdResponse {
     taxCategory: string;
   }[];
   freeQuantity: number;
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface GetCartRequest {
@@ -1110,4 +1122,57 @@ export interface OrderSearchParameter {
   parameterId: string;
   value: string;
   updateSearchValue?: string | string[];
+}
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export type CheckoutNotes = Record<string, any>;
+
+export interface AddressParam {
+  latitude: number;
+  longitude: number;
+  address: string;
+  name: string;
+  url: string;
+}
+
+export interface JsonSchema {
+  type: string;
+  required?: string[];
+  format?: string;
+  properties?: Record<string, JsonSchema>;
+  maxLength?: number;
+  minLength?: number;
+}
+
+export interface FieldDefinition {
+  required: boolean;
+  type: string;
+  format?: string;
+  constraints?: {
+    maxLength?: number;
+    minLength?: number;
+  };
+}
+
+export type SchemaFields = Record<string, FieldDefinition>;
+
+export interface CreateOrderNoteRequest {
+  sellerWorkspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: JsonSchema;
 }

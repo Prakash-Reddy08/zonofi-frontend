@@ -20,6 +20,7 @@ import {
   CriteriaEnum,
   CreatePriceListRequest,
   updateSelectedProducts,
+  updateSearchKey,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -92,10 +93,13 @@ export const useProductByCustomerList = () => {
       return prevCategoryTreeRef?.current;
 
     const hasSingleChildWithChildren =
+      rootCategory &&
       rootCategory.children?.length === 1 &&
+      rootCategory.children[0]?.children?.length &&
       rootCategory.children[0]?.children?.length > 0;
 
-    const hasMultipleChildren = rootCategory?.children?.length > 1;
+    const hasMultipleChildren =
+      rootCategory?.children?.length && rootCategory?.children?.length > 1;
 
     if (hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;
@@ -169,9 +173,8 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     if (
-      totalRef.current === null &&
-      getProductsListApiResponse?.data &&
-      getProductsListApiResponse?.data?.total > 0
+      getProductsListApiResponse?.data?.total &&
+      totalRef.current !== getProductsListApiResponse?.data?.total
     ) {
       totalRef.current = getProductsListApiResponse.data.total;
     }
@@ -304,6 +307,7 @@ export const useProductByCustomerList = () => {
 
   const onSearchCancel = () => {
     debouncedFunction('');
+    dispatch(updateSearchKey(''));
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {

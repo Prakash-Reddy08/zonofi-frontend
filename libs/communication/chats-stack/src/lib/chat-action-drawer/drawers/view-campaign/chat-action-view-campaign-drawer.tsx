@@ -280,9 +280,9 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                           ? 'Remove All'
                           : 'Remove'
                         : productsdata?.selectedIds?.length ===
-                          productsdata?.productIds?.length
-                        ? ' Remove All'
-                        : ' Remove'
+                            productsdata?.productIds?.length
+                          ? ' Remove All'
+                          : ' Remove'
                     }`,
                     styles: { fontWeight: '600' },
                     onClick: () => {
@@ -295,9 +295,9 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                               ? `“All” Delete ${selectedTab}`
                               : `Delete ${selectedTab}`
                             : productsdata?.selectedIds?.length ===
-                              productsdata?.productIds?.length
-                            ? `“All” Delete ${selectedTab}`
-                            : `Delete ${selectedTab}`
+                                productsdata?.productIds?.length
+                              ? `“All” Delete ${selectedTab}`
+                              : `Delete ${selectedTab}`
                         }`,
                         description: `${
                           selectedTab === 'Customers'
@@ -307,12 +307,12 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                               ? `${customersData?.selectedIds?.length}`
                               : `${customersData?.selectedIds?.length}`
                             : productsdata?.selectedIds?.every((x) =>
-                                productsdata?.productIds?.includes(
-                                  x?.toString()
+                                  productsdata?.productIds?.includes(
+                                    x?.toString()
+                                  )
                                 )
-                              )
-                            ? `${productsdata?.selectedIds?.length}`
-                            : `${productsdata?.selectedIds?.length}`
+                              ? `${productsdata?.selectedIds?.length}`
+                              : `${productsdata?.selectedIds?.length}`
                         }  ${selectedTab} will be removed from the campaign`,
                         onClick: () => {
                           if (selectedTab === 'Customers') {

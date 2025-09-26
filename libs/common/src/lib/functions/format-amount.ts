@@ -22,9 +22,5 @@ export const getCalculatedAmount = (val: string) => {
     i++;
   }
 
-  return `₹${
-    amount?.toString()?.includes('.')
-      ? amount.toFixed(2) + units[i]
-      : amount + units[i]
-  }`;
+  return `₹${amount?.toString()?.includes('.') ? amount.toFixed(2) + units[i] : amount + units[i]}`;
 };

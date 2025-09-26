@@ -1,4 +1,4 @@
-import { DualButton, ZoInputText } from '@zonofi/zo-components';
+import { DualButton, GetString, ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { useConfigure } from '../hooks/use-configure';
 import '../erp-sync-config-drawer.scss';
@@ -10,18 +10,19 @@ import {
   Radio,
   RadioGroup,
 } from '@mui/material';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 export const Configure: React.FC = () => {
   const {
     priceLevel,
     setPriceLevel,
-    updateConfig,
-    isSaveDisabled,
     toastMsg,
     setToastMsg,
     productCategory,
     setProductCategory,
     onUpdateProductCategory,
+    orderOutbound,
+    setOrderOutbound,
   } = useConfigure();
   return (
     <div className="erp-sync-configure-setting">
@@ -40,27 +41,12 @@ export const Configure: React.FC = () => {
           onFocus={() => {}}
           onBlur={() => {}}
         />
-
-        <DualButton
-          primary={{
-            text: 'Save',
-            onClick: () => {
-              updateConfig();
-            },
-            disabled: isSaveDisabled,
-            backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-            width: '72px',
-            height: '44px',
-            fontColor: '#fff',
-            borderRadius: '4px',
-          }}
-        />
       </div>
 
       <div className="erp-sync-configure-setting-input">
         <div>
           <span className="zo-input-text-container">
-            <span className={`input_text__title`}>
+            <span className={`input_text__title`} style={{ color: '#8C8C8C' }}>
               Include Product Category
               <span className="input_text__asterisk">*</span>
             </span>
@@ -89,12 +75,80 @@ export const Configure: React.FC = () => {
             />
           </RadioGroup>
         </div>
+      </div>
+
+      <div className="erp-sync-configure-setting-input">
+        <div>
+          <span className="zo-input-text-container" style={globalStyles.mB10}>
+            <span className={`input_text__title`} style={{ color: '#8C8C8C' }}>
+              Order Outbound
+              <span className="input_text__asterisk">*</span>
+            </span>
+          </span>
+
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              gap: 12,
+            }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.alignItemsCenter,
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                setOrderOutbound({
+                  ...orderOutbound,
+                  accepted: !orderOutbound.accepted,
+                });
+              }}
+            >
+              <img
+                src={
+                  orderOutbound.accepted
+                    ? SHARED_SVGS.CheckBoxZonoBlue
+                    : SHARED_SVGS.CheckBoxDefault
+                }
+                style={globalStyles.mR4}
+              />
+              <GetString text="Accepted" fontSize="16px" />
+            </div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.alignItemsCenter,
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                setOrderOutbound({
+                  ...orderOutbound,
+                  submitted: !orderOutbound.submitted,
+                });
+              }}
+            >
+              <img
+                src={
+                  orderOutbound.submitted
+                    ? SHARED_SVGS.CheckBoxZonoBlue
+                    : SHARED_SVGS.CheckBoxDefault
+                }
+                style={globalStyles.mR4}
+              />
+              <GetString text="Submitted" fontSize="16px" />
+            </div>
+          </div>
+        </div>
+
         <DualButton
           primary={{
             text: 'Save',
             onClick: () => {
               onUpdateProductCategory();
             },
+            ...globalStyles.mT12,
             backgroundColor: '#32A7E8',
             width: '72px',
             height: '44px',

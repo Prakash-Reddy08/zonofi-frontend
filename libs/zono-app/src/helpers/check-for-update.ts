@@ -73,9 +73,7 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
 
   try {
     console.log(
-      `Checking for app updates (attempt ${retryCount + 1}/${
-        maxRetries + 1
-      })...`
+      `Checking for app updates (attempt ${retryCount + 1}/${maxRetries + 1})...`
     );
 
     // Add timeout to prevent hanging

@@ -28,7 +28,7 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
     return selectedCfaDivisions.some(
       (cfa) =>
         cfa.id === cfaId &&
-        cfa.division.some((division) => division.id === divisionId),
+        cfa.division.some((division) => division.id === divisionId)
     );
   };
 

@@ -3,7 +3,6 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   useLazyValidateGSTDetailsQuery,
   useCreateSellerMutation,
-  SignUpStepEnum,
   useRegenerateTokenMutation,
   getToken,
   getRefreshToken,
@@ -11,9 +10,9 @@ import {
   JTBDEventType,
   authenticate,
   dispatch,
+  useEventTracking,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
-import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { AGENT_SETUP_ROUTE } from '../navigation';
@@ -131,7 +130,7 @@ export const useLoginSignupScreen = () => {
         ? {
             gstValidityEndDate: moment(
               sellerDetails?.gstValidTill,
-              'DD/MM/YYYY',
+              'DD/MM/YYYY'
             ).format('YYYY-MM-DD'),
           }
         : {}),
@@ -215,7 +214,7 @@ export const useLoginSignupScreen = () => {
               reference_link: sellerDetails?.referenceLink,
             },
           }),
-        },
+        }
       );
 
       const text = await response.json();
@@ -281,7 +280,7 @@ export const useLoginSignupScreen = () => {
     };
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
-      sellerDetails?.utmSource,
+      sellerDetails?.utmSource
     );
     setTagIds(tagIdsRes);
   }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
@@ -309,7 +308,7 @@ export const useLoginSignupScreen = () => {
       };
       const fullMessage = error?.data?.message;
       const match = fullMessage?.match(
-        /(?:Error while creating workspace:\s*)+(.*)/,
+        /(?:Error while creating workspace:\s*)+(.*)/
       );
       const finalMessage = match ? match[1] : fullMessage;
       setErrorObj({

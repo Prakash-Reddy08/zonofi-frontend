@@ -177,9 +177,7 @@ export const BulkImports: React.FC = () => {
             upcCode: i?.upcCode ?? '',
             hsnCode: i?.hsnCode ?? '',
             headDivisionCode: '',
-            divisionCode: `"${i?.divisionCFACodes
-              ?.map((i) => i?.divisionCode)
-              ?.join(',')}"`,
+            divisionCode: `"${i?.divisionCFACodes?.map((i) => i?.divisionCode)?.join(',')}"`,
             manufacturingDate: i?.manufacturingDate
               ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
               : '',
@@ -227,9 +225,7 @@ export const BulkImports: React.FC = () => {
             grossCreditLimit: i?.grossCreditLimit ?? '',
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
             cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
-            division: `"${i?.cfa?.[0]?.divisionCodes
-              ?.map((i) => i?.code)
-              .join(',')}"`,
+            division: `"${i?.cfa?.[0]?.divisionCodes?.map((i) => i?.code).join(',')}"`,
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
             pinCode: i?.postalCode ?? '',
@@ -309,8 +305,8 @@ export const BulkImports: React.FC = () => {
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records?.[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {

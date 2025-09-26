@@ -30,7 +30,7 @@ export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
           />
         </TouchableOpacity>
       ),
-      [],
+      []
     );
 
     return (
@@ -77,7 +77,7 @@ export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
         </View>
       </BottomSheetModal>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

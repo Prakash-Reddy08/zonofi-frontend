@@ -73,7 +73,7 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
               ]}
               onPress={() => collectPaymentModalRef.current?.uploadFilesModal()}
             >
-              <SVGS.UploadFile />
+              <SVGS.UploadFile fill={colors['lightTheme'].brandiesBlue} />
               <Text
                 style={[
                   globalStyles.ttHovesRegular14,
@@ -110,5 +110,5 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
           </View>
         </View>
       );
-    },
+    }
   );

@@ -319,3 +319,27 @@ export const combineCustomerGroupsAndTrialBalance = (
     return trialBalanceResponse || '';
   }
 };
+
+export const replaceSpecialCharacters = (
+  voucherTypeNames: string[]
+): string[] => {
+  if (!Array.isArray(voucherTypeNames)) return [];
+  return voucherTypeNames.map((name) =>
+    (name || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+  );
+};
+
+export const sanitizeCompanyName = (companyName: string): string => {
+  if (!companyName || typeof companyName !== 'string') return '';
+  return companyName
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};

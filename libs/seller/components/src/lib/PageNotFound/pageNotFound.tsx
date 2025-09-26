@@ -6,8 +6,8 @@ import {
   Button,
   fontConfig,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
+import { useContext } from 'react';
+import { StyleSheet, View, Text, Image } from 'react-native';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDP as hp,

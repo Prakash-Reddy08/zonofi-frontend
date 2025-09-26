@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './expression-dropdown.scss';
 import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
-import { ZoInputText } from '@zonofi/zo-components';
+import { ZoInputText, ZoInputTextArea } from '@zonofi/zo-components';
 
 interface ExpressionOption {
   label: string;
@@ -10,7 +10,7 @@ interface ExpressionOption {
 
 interface ExpressionDropdownProps {
   value?: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, isCustom?: boolean) => void;
   placeholder?: string;
   options: ExpressionOption[];
 }
@@ -27,6 +27,7 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
   const [selectedOption, setSelectedOption] = useState<ExpressionOption | null>(
     null
   );
+  const [isInValidRegex, setIsInValidRegex] = useState(false);
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.expression-dropdown')) return;
     setIsOpen(false);
@@ -48,15 +49,28 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
   };
 
   const handleCustomSubmit = () => {
-    if (customExpression.trim()) {
-      onChange(customExpression);
+    if (
+      customExpression.trim() &&
+      validateIfStringIsValidRegex(customExpression)
+    ) {
+      onChange(customExpression, true);
       setSelectedOption(null);
       setIsOpen(false);
       setCustomExpression('');
       setShowCustomInput(false);
     }
   };
-
+  const validateIfStringIsValidRegex = (pattern: string) => {
+    try {
+      new RegExp(pattern);
+      const isValid = /(\\.|[\^\$\*\+\?\[\]\(\)\{\}\|])/.test(pattern);
+      setIsInValidRegex(!isValid);
+      return isValid;
+    } catch {
+      setIsInValidRegex(true);
+      return false;
+    }
+  };
   const handleCustomCancel = () => {
     setCustomExpression('');
     setShowCustomInput(false);
@@ -118,30 +132,32 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
             </div>
           ) : (
             <div className="custom-input-container">
-              <ZoInputText
-                placeholder="Enter Custom Expression"
-                name=""
-                inputFieldProps={{
-                  value: customExpression,
-                  onChange: (e) => setCustomExpression(e.target.value),
-                  autoFocus: true,
-                }}
-                onBlur={() => {}}
-              />
-              <div className="custom-actions">
-                <img
-                  src={SHARED_SVGS.CloseRed}
-                  alt=""
-                  onClick={handleCustomCancel}
-                  width={24}
+              <div className="custom-input-container-top">
+                <ZoInputTextArea
+                  placeholder="Enter Custom Expression"
+                  onBlur={() => {}}
+                  onChange={(e) => setCustomExpression(e.target.value)}
                 />
-                <img
-                  src={SHARED_SVGS.VerificationSuccessIcon}
-                  alt=""
-                  onClick={handleCustomSubmit}
-                  width={28}
-                />
+                <div className="custom-actions">
+                  <img
+                    src={SHARED_SVGS.CloseRed}
+                    alt=""
+                    onClick={handleCustomCancel}
+                    width={24}
+                  />
+                  <img
+                    src={SHARED_SVGS.VerificationSuccessIcon}
+                    alt=""
+                    onClick={handleCustomSubmit}
+                    width={28}
+                  />
+                </div>
               </div>
+              {isInValidRegex && (
+                <div className="custom-input-container-error-message primary-font-regular">
+                  Invalid RegularExpression Pattern
+                </div>
+              )}
             </div>
           )}
         </div>

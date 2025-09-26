@@ -188,8 +188,8 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
               error
                 ? 'datepicker_title__error'
                 : open
-                ? 'datepicker_title__active'
-                : ''
+                  ? 'datepicker_title__active'
+                  : ''
             }`}
             style={{ color: open ? '#32a7e8' : '#000000' }}
           >
@@ -215,8 +215,8 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
                 borderColor: open
                   ? '#32a7e8'
                   : disabled
-                  ? '#f0f0f0'
-                  : '#dcdcdc',
+                    ? '#f0f0f0'
+                    : '#dcdcdc',
                 borderWidth: '1px',
                 borderRadius: '6px',
                 backgroundColor: '#fff',

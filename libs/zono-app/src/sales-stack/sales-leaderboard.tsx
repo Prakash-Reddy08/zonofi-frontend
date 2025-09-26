@@ -28,7 +28,7 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
   const filteredData = React.useMemo(() => {
     return (
       salesLeaderBoard?.data?.filter(
-        (salesPerson) => Number(salesPerson?.totalValue) > 0,
+        (salesPerson) => Number(salesPerson?.totalValue) > 0
       ) || []
     );
   }, [salesLeaderBoard]);
@@ -123,7 +123,7 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
                       ]}
                     >
                       {getCalculatedAmount(
-                        String(Number(data.totalValue || '0') / 100),
+                        String(Number(data.totalValue || '0') / 100)
                       )}
                     </Text>
                   </View>
@@ -169,8 +169,8 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
                 {getCalculatedAmount(
                   String(
                     Number(salesLeaderBoard?.teamMember?.totalValue || '0') /
-                      100,
-                  ),
+                      100
+                  )
                 )}
               </Text>
             </View>

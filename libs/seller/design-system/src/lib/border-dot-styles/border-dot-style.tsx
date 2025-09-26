@@ -1,25 +1,41 @@
-import React from 'react';
+import React, { CSSProperties } from 'react';
 import { Box } from '@mui/material';
 
-export const BorderDotStyle: React.FC = () => {
+interface BorderDotStyleProps {
+  borderWidth?: number;
+  endPointShape?: 'box' | 'circle';
+  endpointDimentions?: number;
+  marginVertical?: number;
+  marginHorizontal?: number;
+}
+export const BorderDotStyle: React.FC<BorderDotStyleProps> = ({
+  borderWidth = 2,
+  endPointShape = 'box',
+  endpointDimentions = 6,
+  marginVertical = 1,
+  marginHorizontal = 1,
+}) => {
   return (
-    <div>
+    <div style={{ width: '100%' }}>
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
-          my: 1,
+          my: marginVertical,
         }}
       >
         {/* Left diamond */}
         <Box
           sx={{
-            width: 6,
-            height: 6,
+            width: `${endpointDimentions}px`,
+            height: `${endpointDimentions}px`,
             backgroundColor: 'grey.400',
             transform: 'rotate(45deg)',
+            ...(endPointShape === 'circle' && {
+              borderRadius: '50%',
+            }),
           }}
         />
 
@@ -27,18 +43,21 @@ export const BorderDotStyle: React.FC = () => {
         <Box
           sx={{
             flex: 1,
-            borderBottom: '2px dashed lightgrey',
-            mx: 1,
+            borderBottom: `${borderWidth}px dashed lightgrey`,
+            mx: marginHorizontal,
           }}
         />
 
         {/* Right diamond */}
         <Box
           sx={{
-            width: 6,
-            height: 6,
+            width: `${endpointDimentions}px`,
+            height: `${endpointDimentions}px`,
             backgroundColor: 'grey.400',
             transform: 'rotate(45deg)',
+            ...(endPointShape === 'circle' && {
+              borderRadius: '50%',
+            }),
           }}
         />
       </Box>

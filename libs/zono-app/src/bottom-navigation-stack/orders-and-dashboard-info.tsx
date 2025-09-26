@@ -77,9 +77,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         pageSize: 1,
         sortBy: 'invoiceDate',
         sortDirection: SortDirection.DESCENDING,
-        startDate: `${moment(dateRange.startDate).format(
-          'YYYY-MM-DD'
-        )} 00:00:00`,
+        startDate: `${moment(dateRange.startDate).format('YYYY-MM-DD')} 00:00:00`,
         endDate: `${moment(dateRange.endDate).format('YYYY-MM-DD')} 23:59:59`,
       });
     }, [selectedPrincipal])

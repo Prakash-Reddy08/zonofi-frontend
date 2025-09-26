@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ALL_ROUTES,
   CustomBeacon,
   CustomSvg,
   globalStyles,
@@ -12,9 +11,6 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
-  getChecklistSidebarCompletionStatus,
-  getShowChecklistSidebar,
-  getUserId,
   PublishStatus,
   updateSearchActive,
   updateSearchKey,
@@ -26,18 +22,14 @@ import {
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
-
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
-import { useNavigate } from 'react-router-dom';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -321,11 +313,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Settings') {
                       onClickPublish(
-                        campaignData.scheduleEnable ? false : true,
+                        campaignData.scheduleEnable ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
-                          _.isEmpty(campaignData.startDate) ? true : false,
+                          _.isEmpty(campaignData.startDate) ? true : false
                         );
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
@@ -337,11 +329,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         if (activeTourStepIndex === 10) {
                           dispatch(
                             updateActiveTourTooltipIndex(
-                              activeTourStepIndex + 1,
-                            ),
+                              activeTourStepIndex + 1
+                            )
                           );
                           const checklistItemId = tourDataFromFirebase?.find(
-                            (item) => item?.order === activeChecklistItemIndex,
+                            (item) => item?.order === activeChecklistItemIndex
                           )?.id;
                           checklistItemId &&
                             updateTourProgress(checklistItemId);
@@ -351,7 +343,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         updateTourItemsThroughNormalFlow(
                           false,
                           tourDataFromFirebase,
-                          9,
+                          9
                         );
                       }
                       onButtonClick();
@@ -395,21 +387,21 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       if (isTourActive) {
                         if (activeTourStepIndex === 8) {
                           const checklistItemId = tourDataFromFirebase?.find(
-                            (tour) => tour.order === activeChecklistItemIndex,
+                            (tour) => tour.order === activeChecklistItemIndex
                           )?.id;
                           checklistItemId &&
                             updateTourProgress(checklistItemId);
                           dispatch(
                             updateActiveTourTooltipIndex(
-                              activeTourStepIndex + 1,
-                            ),
+                              activeTourStepIndex + 1
+                            )
                           );
                         }
                       } else {
                         updateTourItemsThroughNormalFlow(
                           false,
                           tourDataFromFirebase,
-                          8,
+                          8
                         );
                       }
                     },

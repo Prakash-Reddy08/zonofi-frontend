@@ -11,9 +11,7 @@ import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
 import { Toast } from '@zonofi/seller-design-system';
 import { SHARED_SVGS, Avatar } from '@zonofi/shared';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import Clipboard from '@react-native-clipboard/clipboard';
 
 interface DetailsProps {
   salesManData?: SalesManData;
@@ -57,7 +55,12 @@ export const Details = (props: DetailsProps) => {
   };
 
   const handleCopy = async (text: string) => {
-    Clipboard.setString(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      console.log('Copied to clipboard:', text);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
   };
   const countryCode = '+91 ';
 
@@ -124,11 +127,7 @@ export const Details = (props: DetailsProps) => {
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                {`${
-                  countryCode?.startsWith('0')
-                    ? `+${countryCode.slice(1)}`
-                    : countryCode
-                }`}
+                {`${countryCode?.startsWith('0') ? `+${countryCode.slice(1)}` : countryCode}`}
               </span>
             )}
             {!editPhnEmail ? (

@@ -140,7 +140,7 @@ export const useOrderList = () => {
   }, [ordersApiResponse?.data?.order]);
 
   const searchResult = useMemo(() => {
-    if (!searchParameter?.parameterId) {
+    if (!searchParameter?.parameterId || !searchParameter?.value) {
       return [];
     }
 
@@ -158,6 +158,7 @@ export const useOrderList = () => {
     }
   }, [
     searchParameter?.parameterId,
+    searchParameter?.value,
     customerSearchApiResponse,
     teamMemberSearchApiResponse,
     orderSearchApiResponse,

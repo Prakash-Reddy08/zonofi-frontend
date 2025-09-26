@@ -48,7 +48,7 @@ export const usePaymentReport = () => {
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    const customer = appliedSiftFilters?.customer;
+    const customer = appliedSiftFilters?.customers;
     const paymentStatus = appliedSiftFilters?.paymentStatus;
     const orderNumber = appliedSiftFilters?.orderNumber;
     // const customer = appliedFilters?.listInputItemWithSearch?.[
@@ -65,8 +65,8 @@ export const usePaymentReport = () => {
       type === 'search'
         ? paymentSearchReq
         : type === 'enter'
-        ? paymentEnterReq
-        : paymentReq;
+          ? paymentEnterReq
+          : paymentReq;
     apiRequest &&
       apiRequest({
         startDate: moment(startDate).format('YYYY-MM-DD').toString(),

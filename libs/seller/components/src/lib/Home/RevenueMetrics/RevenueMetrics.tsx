@@ -166,10 +166,7 @@ export const RevenueMetrics: React.FC<any> = () => {
           </div>
           {getValue(
             fetchRevenueReportResponse?.data?.revenueCurrentMonth?.totalValue,
-            `Revenue Current Month (${moment()
-              .startOf('month')
-              .format('MMMM')
-              ?.substring(0, 3)})`
+            `Revenue Current Month (${moment().startOf('month').format('MMMM')?.substring(0, 3)})`
           )}
 
           {getPercentage(

@@ -3,7 +3,7 @@ import { MediaCopyRequest, MediaHeadersRequest, MediaRequest } from './model';
 
 export const mediaApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getSignUrl: builder.mutation<any, MediaRequest>({
+    getSignUrl: builder.mutation<{ presignedUrl: string }, MediaRequest>({
       query(MediaRequest) {
         return {
           url: `sign/url`,

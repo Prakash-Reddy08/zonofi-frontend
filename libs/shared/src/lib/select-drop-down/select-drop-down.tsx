@@ -120,7 +120,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             fontSize: 14,
             ...(inlineView ? theme.fontConfig.bold : theme.fontConfig.regular),
             backgroundColor: inlineView
-              ? backgroundColor ?? theme.primary
+              ? (backgroundColor ?? theme.primary)
               : 'transparent',
           },
           selectedOption: {

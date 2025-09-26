@@ -5,7 +5,6 @@ import {
   getIsAuthenticated,
   getOtp,
   getUserData,
-  logOut,
 
   // Auth API
   useResendOTPMutation,
@@ -30,24 +29,15 @@ import {
   getWorkspaceId,
   JTBDEventType,
   onAuthSuccess,
-  User,
+  useEventTracking,
+  AuthChannel,
 } from '@zonofi/seller-rtk-store';
-import type { AuthChannel } from '@zonofi/seller-rtk-store';
-
 import { SellerDetails } from '@zonofi/zo-types';
-
-import {
-  ALL_ROUTES,
-  SUPER_ADMIN_ROUTES,
-  SUPPORT_USER_ROUTES,
-} from '@zonofi/shared/routes/routes';
-// import { finService } from '@zonofi/shared/finService'
+import { ALL_ROUTES } from '@zonofi/shared/routes/routes';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import moment from 'moment';
 import _ from 'lodash';
-import { useEventTracking } from '../use-track-event/use-track-event';
 import { AGENT_SETUP_ROUTE } from '../navigation';
 
 export const useSignUpNow = ({
@@ -107,9 +97,7 @@ export const useSignUpNow = ({
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(
-      remainingSeconds
-    ).padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
   };
 
   const handleInputChange = (e: { target: { value: string } }) => {
@@ -191,8 +179,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-          ? 'Invalid Mobile Number'
-          : '',
+            ? 'Invalid Mobile Number'
+            : '',
       });
       return isValid;
     }

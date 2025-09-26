@@ -64,9 +64,9 @@ export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
             <Text style={{ color: colors['lightTheme'].textSecondary }}>
               {titleTruncate(
                 getFormattedName(
-                  String(item?.customerDetails?.distributorCode),
+                  String(item?.customerDetails?.distributorCode)
                 ),
-                30,
+                30
               )}
             </Text>
           </Text>

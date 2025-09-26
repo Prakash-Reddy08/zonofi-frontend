@@ -2,7 +2,6 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import {
   LoadingSpinner,
@@ -10,12 +9,11 @@ import {
   loadFacebookSDK,
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
-import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase.config';
-import { getMessaging } from '@firebase/messaging';
+import { getMessaging, isSupported } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
@@ -33,26 +31,27 @@ EStyleSheet.build({
   $rem: rem,
 });
 
-window.onerror = (msg, url, lineNo, columnNo, error) => {
-  console.log(error);
-  bugsnagService.notify({
-    error,
-  });
-};
-
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
-try {
-  (async () => {
-    globalThis.sellerFirebaseMessaging = await getMessaging(
-      globalThis.sellerFirebaseApp
-    );
-  })();
-  console.log('No Error.');
-} catch (error) {
-  console.error('Error initilizing messaging service : ', error);
-}
+
+const getFirebaseMessaging = async () => {
+  try {
+    const supported = await isSupported();
+    if (supported) {
+      globalThis.sellerFirebaseMessaging = getMessaging(
+        globalThis.sellerFirebaseApp
+      );
+      console.log('Messaging initialized.');
+    } else {
+      console.warn('Firebase messaging is not supported in this browser.');
+    }
+  } catch (error) {
+    console.error('Error initializing messaging service:', error);
+  }
+};
+
+getFirebaseMessaging();
 
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
@@ -84,7 +83,12 @@ const App: React.FC = () => {
     loadFacebookSDK();
   }, []);
 
-  if (!i18nReady) return <div>Loading...</div>;
+  if (!i18nReady)
+    return (
+      <div className="app-fallback">
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
 
   return (
     <Suspense
@@ -100,11 +104,9 @@ const App: React.FC = () => {
             <ThemeContextProvider>
               <Router>
                 <Routes />
-                <Controller />
+                {/* <Controller /> */}
               </Router>
             </ThemeContextProvider>
-            <ToastComponent />
-            <ToastComponent />
           </PersistGate>
         </ReduxProvider>
       </div>

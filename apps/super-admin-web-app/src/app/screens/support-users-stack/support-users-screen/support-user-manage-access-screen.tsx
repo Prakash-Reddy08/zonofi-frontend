@@ -106,8 +106,8 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       selectedIds?.length === customersResponse?.data?.workspaces?.length
         ? SHARED_SVGS.CheckBoxBlueSVG
         : selectedIds?.length > 0
-        ? SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
+          ? SHARED_SVGS.Neutral
+          : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (selectedIds?.length > 0) {
         setSelectedIds([]);

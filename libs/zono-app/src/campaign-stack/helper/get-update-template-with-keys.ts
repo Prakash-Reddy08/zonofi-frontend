@@ -6,8 +6,8 @@ export function updateTemplateWithHighlightedKeys(
   highlightedKeysData: { key: string; label: string; value: string }[]
 ) {
   const bodyTextArray = highlightedKeysData.map((item) => {
-    if (item.label === 'custom_message') return `${item.value}`;
-    return `{{${item.label}}}`;
+    if (item.value === 'custom_message') return `${item.label}`;
+    return `{{${item.value}}}`;
   });
 
   const updatedComponents = template.components.map((component) => {

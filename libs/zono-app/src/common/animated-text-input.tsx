@@ -117,7 +117,7 @@ export const AnimatedTextInput = forwardRef(
     const { checkValue } = useInput();
     const [errors, setErrors] = useState('');
     const [inputHeight, setInputHeight] = useState<number | undefined>(
-      typeof textInputheight === 'number' ? textInputheight : undefined,
+      typeof textInputheight === 'number' ? textInputheight : undefined
     );
 
     const textRef = useRef<RNTextInput>(null);
@@ -178,7 +178,7 @@ export const AnimatedTextInput = forwardRef(
     const animatedStyle = {
       animatedText: useAnimatedStyle(() => {
         const topVal =
-          heights.containerHeight / 2 - heights.labelHeight / 2 + 15;
+          heights.containerHeight / 2 - heights.labelHeight / 2 + 14;
         return {
           top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
           fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -380,5 +380,5 @@ export const AnimatedTextInput = forwardRef(
           )}
       </>
     );
-  },
+  }
 );

@@ -240,7 +240,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                       title: actionToastContentData.title,
                       description: actionToastContentData.description,
                       type: MultiToastType.SUCCESS,
-                    }),
+                    })
                   );
                 }}
                 getCampaignFrequencyText={getCampaignFrequencyText}
@@ -259,7 +259,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                       title: actionToastContentData.title,
                       description: actionToastContentData.description,
                       type: MultiToastType.SUCCESS,
-                    }),
+                    })
                   );
                 }}
               />

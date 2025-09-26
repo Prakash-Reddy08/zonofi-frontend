@@ -49,13 +49,13 @@ export const PrincipleInviteModal = forwardRef(
         'keyboardDidShow',
         () => {
           setKeyboardSelected(true);
-        },
+        }
       );
       const keyboardDidHideListener = Keyboard.addListener(
         'keyboardDidHide',
         () => {
           setKeyboardSelected(false);
-        },
+        }
       );
 
       return () => {
@@ -209,7 +209,7 @@ export const PrincipleInviteModal = forwardRef(
                 text={Strings.CONNECT_NOW}
                 isLoading={isLoading}
                 gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient,
+                  colors['lightTheme'].secondaryGradient
                 )}
                 containerStyle={[
                   globalStyles.borderRd10,
@@ -223,5 +223,5 @@ export const PrincipleInviteModal = forwardRef(
         </KeyboardAwareScrollView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

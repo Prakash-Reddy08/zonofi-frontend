@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 
@@ -21,6 +21,7 @@ export interface LedgerState {
   listLength: number;
   selectedTransactionType: keyValue;
   creditLimit: number;
+  lastUpdatedDate: string;
 }
 
 export const initialLedgerState: LedgerState = {
@@ -35,6 +36,7 @@ export const initialLedgerState: LedgerState = {
   listLength: 0,
   selectedTransactionType: { id: '', value: 'All' },
   creditLimit: 0,
+  lastUpdatedDate: '',
 };
 
 export const ledgerSlice = createSlice({
@@ -61,7 +63,7 @@ export const ledgerSlice = createSlice({
       action: PayloadAction<{
         startDate: Date;
         endDate: Date;
-      }>,
+      }>
     ) {
       state.dateRange = action.payload;
     },
@@ -70,6 +72,9 @@ export const ledgerSlice = createSlice({
     },
     updateLedgerCreditLimit(state, action: PayloadAction<number>) {
       state.creditLimit = action.payload;
+    },
+    updateLedgerLastUpdatedDate(state, action: PayloadAction<string>) {
+      state.lastUpdatedDate = action.payload;
     },
   },
 });
@@ -85,6 +90,7 @@ export const {
   updateLedgerDateRange,
   updateListLength,
   updateLedgerCreditLimit,
+  updateLedgerLastUpdatedDate,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -92,40 +98,44 @@ export const getLedgerSliceState = (rootState: RootState): LedgerState =>
 
 export const getLedgerSearchView = createSelector(
   getLedgerSliceState,
-  (state) => state.searchView,
+  (state) => state.searchView
 );
 
 export const getLedgerSearchKey = createSelector(
   getLedgerSliceState,
-  (state) => state.searchKey,
+  (state) => state.searchKey
 );
 
 export const getLedgerFilters = createSelector(
   getLedgerSliceState,
-  (state) => state.filter,
+  (state) => state.filter
 );
 
 export const getCustomerLedgerSearchKey = createSelector(
   getLedgerSliceState,
-  (state) => state.customerLedgerSearchKey,
+  (state) => state.customerLedgerSearchKey
 );
 
 export const getLedgerDateRange = createSelector(
   getLedgerSliceState,
-  (state) => state.dateRange,
+  (state) => state.dateRange
 );
 
 export const getListLength = createSelector(
   getLedgerSliceState,
-  (state) => state.listLength,
+  (state) => state.listLength
 );
 
 export const getSelectedTransactionType = createSelector(
   getLedgerSliceState,
-  (state) => state.selectedTransactionType,
+  (state) => state.selectedTransactionType
 );
 
 export const getLedgerCreditLimit = createSelector(
   getLedgerSliceState,
-  (state) => state.creditLimit,
+  (state) => state.creditLimit
+);
+export const getLedgerLastUpdatedDate = createSelector(
+  getLedgerSliceState,
+  (state) => state.lastUpdatedDate
 );

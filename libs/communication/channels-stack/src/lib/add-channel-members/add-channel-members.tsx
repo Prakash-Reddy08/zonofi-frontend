@@ -299,8 +299,8 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
                       ? 'Customers'
                       : 'Customer'
                     : selectedIds?.length > 1
-                    ? 'Team Members'
-                    : 'Team Member'
+                      ? 'Team Members'
+                      : 'Team Member'
                 } Selected`}
               </div>
             }

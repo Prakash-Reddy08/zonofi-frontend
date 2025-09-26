@@ -63,7 +63,7 @@ export const dispatchNoteInitialState: DispatchNoteState = {
   isFileUploaded: false,
 };
 
-const CreateDispatchNote = () => {
+export const CreateDispatchNote = () => {
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
   const [toastMsg, setToastMsg] = React.useState<TostMsg>({
@@ -130,5 +130,3 @@ const CreateDispatchNote = () => {
     </>
   );
 };
-
-export default CreateDispatchNote;

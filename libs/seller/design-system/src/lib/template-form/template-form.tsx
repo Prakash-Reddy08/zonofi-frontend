@@ -277,15 +277,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   ...(field === 'text'
                     ? { ...component, format: 'TEXT', text: `${value}` }
                     : field === 'format'
-                    ? {
-                        ...component,
-                        format: value as HeaderComponent['format'],
-                        example: { header_handle: [] },
-                      }
-                    : {
-                        ...component,
-                        example: { header_handle: [value] },
-                      }),
+                      ? {
+                          ...component,
+                          format: value as HeaderComponent['format'],
+                          example: { header_handle: [] },
+                        }
+                      : {
+                          ...component,
+                          example: { header_handle: [value] },
+                        }),
                 } as HeaderComponent)
               : { ...component, [field]: value }),
           };

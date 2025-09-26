@@ -1,18 +1,14 @@
 import { SHARED_PNGS } from '@zonofi/shared';
-import { ZoButton, ZoSelect } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
-  getWorkspaceId,
   updateChosenPlanInMyAccount,
   updateIsPaymentModalOpen,
   updateOverlay,
-  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
-  useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import * as React from 'react';
 import './PlanSelection.scss';
-import { PlanAndSubscriptionDetails } from '../../../../rtk-store/src/lib/workspace/model';
 
 interface IPlanSelectionProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -120,9 +116,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
         {plans.map((plan, index) => (
           <div
             key={plan.id}
-            className={`plan-card-in-my-account ${
-              index === 0 ? 'suggested' : ''
-            }`}
+            className={`plan-card-in-my-account ${index === 0 ? 'suggested' : ''}`}
           >
             {index === 0 && (
               <div className="suggested-badge primary-font-regular">

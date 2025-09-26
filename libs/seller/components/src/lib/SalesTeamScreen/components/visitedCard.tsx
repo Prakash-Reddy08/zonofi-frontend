@@ -4,12 +4,11 @@ import { Button, Radio } from '@mui/material';
 import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
-import _ from 'lodash';
 // import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface VisitedCarsProps {
@@ -183,9 +182,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(order.orderPlacedAt).format(
-                    'h:mm A'
-                  )} Order Placed`}
+                  {`${moment(order.orderPlacedAt).format('h:mm A')} Order Placed`}
                 </span>
                 <span>
                   <span
@@ -234,9 +231,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).format(
-                    'h:mm A'
-                  )} Payment Collected`}
+                  {`${moment(payment.paymentDate).format('h:mm A')} Payment Collected`}
                 </span>
                 <span>
                   <span
@@ -280,9 +275,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           />
           <div className="visited-card-location-detail">
             <GetString
-              text={`${moment(visits?.visitedDateTime).format(
-                'h:mm A'
-              )} Check In`}
+              text={`${moment(visits?.visitedDateTime).format('h:mm A')} Check In`}
               fontSize="12px"
               fontColor="#151515"
               fontStyle="semibold"
@@ -442,7 +435,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           </div>
           {/* here */}
 
-          {!_.isNull(visits?.checkoutTime) && (
+          {!isNull(visits?.checkoutTime) && (
             <div className="visited-card-loaction">
               <img
                 alt="location"
@@ -452,9 +445,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               />
               <div className="visited-card-location-detail">
                 <GetString
-                  text={`${moment(visits?.checkoutTime).format(
-                    'h:mm A'
-                  )} Check Out`}
+                  text={`${moment(visits?.checkoutTime).format('h:mm A')} Check Out`}
                   fontSize="12px"
                   fontColor="#151515"
                   fontStyle="semibold"

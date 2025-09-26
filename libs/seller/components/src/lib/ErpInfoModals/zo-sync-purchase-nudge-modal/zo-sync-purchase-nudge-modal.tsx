@@ -9,7 +9,6 @@ import {
   updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import { PNGS } from '../../Assets';
-import { plans } from '../../MyAccount';
 
 interface ZoSyncPaymentNudgeModalProps {
   setContentIndex: (val: number) => void;
@@ -27,7 +26,10 @@ export const ZoSyncPaymentNudgeModal: React.FC<
       <div className="zo-sync-payment-nudge-modal">
         <div className="zo-sync-payment-nudge-modal-text">
           <img src={PNGS.MagicStar} width={140} height={140} alt="magic star" />
-          <div className="zo-sync-payment-nudge-modal-text">
+          <div
+            className="zo-sync-payment-nudge-modal-text"
+            style={{ paddingTop: '36px' }}
+          >
             <span className="zo-sync-payment-nudge-modal-text-header primary-font-semibold">
               ZoSync is part of our Premium Plans
             </span>
@@ -42,7 +44,7 @@ export const ZoSyncPaymentNudgeModal: React.FC<
             onClick={() => {
               dispatch(updateInfoModal(null));
             }}
-            className="zo-sync-payment-nudge-modal-footer-secondary primary-font-semibold"
+            className="zo-sync-payment-nudge-modal-footer-secondary primary-font-semibold closeBtn"
             label={'Close'}
           />
           <ZoButton

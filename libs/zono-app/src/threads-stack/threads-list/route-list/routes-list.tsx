@@ -1,3 +1,5 @@
+import React, { useCallback, useState } from 'react';
+import { RefreshControl } from 'react-native';
 import { LegendList } from '@legendapp/list';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -7,8 +9,6 @@ import {
   useAppSelector,
   useLazyGetRouteScheduleQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useState } from 'react';
-import { RefreshControl } from 'react-native';
 import { RouteItem } from './route-item';
 import { ItemSeparator } from '../list-common/item-separator';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
@@ -31,7 +31,7 @@ export const RoutesList: React.FC = () => {
       if (teamMemberId) {
         fetch({ sellerWorkspaceId: workspaceId, teamMemberId });
       }
-    }, []),
+    }, [])
   );
 
   if (response.isUninitialized || response.isFetching || response.isLoading)

@@ -1,12 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import './search-bar.scss';
 import { TouchableOpacity, View } from '../../common';
 import { SVGS } from '../../assets';
-import { useLocation } from 'react-router-dom';
 import {
   dispatch,
   getSearchKey,
-  removeSearchKey,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -22,6 +20,7 @@ interface SearchBarProps {
   handleClick?: (e: React.MouseEvent<HTMLInputElement, MouseEvent>) => void;
   handleFocus?: (e: React.FocusEvent<HTMLInputElement, Element>) => void;
   handleClear?: (e: React.MouseEvent<SVGSVGElement, MouseEvent>) => void;
+  handleEnterPress?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
 }
 
@@ -33,16 +32,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   handleClick = (e) => {},
   handleFocus = (e) => {},
   handleClear = (e) => {},
+  handleEnterPress = (e) => {},
   className = '',
 }) => {
   const searchKey = useAppSelector(getSearchKey);
-  const location = useLocation();
-
-  useEffect(() => {
-    return () => {
-      dispatch(removeSearchKey());
-    };
-  }, [location.pathname]);
 
   return (
     <div className="search-bar-with-cancel">
@@ -59,12 +52,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           value={searchKey}
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
           inputMode="search"
-          onClick={(e) => {
-            handleClick(e);
-          }}
-          onFocus={(e) => {
-            handleFocus(e);
-          }}
+          onClick={handleClick}
+          onFocus={handleFocus}
+          onKeyDown={handleEnterPress}
         />
         {!isEmpty(searchKey) && (
           <CrossIcon
