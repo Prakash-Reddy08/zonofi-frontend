@@ -53,7 +53,7 @@ export const conversationSlice = createSlice({
     updateChannel(state, action: PayloadAction<ChannelDetails>) {
       state.channel = action.payload;
     },
-    updateWaConfig(state, action: PayloadAction<string>) {
+    updateWaConfig(state, action: PayloadAction<WaConfigData[]>) {
       state.waConfig = action.payload;
     },
   },

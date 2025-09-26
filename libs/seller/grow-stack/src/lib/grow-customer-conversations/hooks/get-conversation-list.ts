@@ -13,6 +13,8 @@ import {
   EpochScreenType,
   getCurrentConversation,
   ConversationStatusAssigned,
+  useLazyGetWhatsappConfigQuery,
+  updateWaConfig,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -78,6 +80,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
     useLazyGetConversationsQuery();
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   const statusMap = useAppSelector(getConversationStatusMap);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -310,6 +313,16 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   useEffect(() => {
     fetchStatuses({ sellerWorkspaceId: workspaceId });
   }, []);
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
 
   return {
     conversationsData,
