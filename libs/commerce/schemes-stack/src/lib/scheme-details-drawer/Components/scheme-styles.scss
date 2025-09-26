@@ -15,9 +15,9 @@
     align-items: center;
 
     &-title {
-      font-family: 'Segoe-UI-Bold';
-      font-weight: 600;
-      font-size: 14px;
+      font-family: 'Segoe-UI-semiBold';
+      font-weight: 500;
+      font-size: 16px;
       line-height: 20px;
       color: #000000;
     }
@@ -58,6 +58,7 @@
 
     .editIcon {
       display: flex;
+      border-radius: 4px;
 
       &:hover {
         background-color: #ebf6fd;
@@ -66,6 +67,7 @@
 
     .closeIcon {
       display: flex;
+      border-radius: 4px;
 
       &:hover {
         background-color: #ebf6fd;

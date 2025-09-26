@@ -554,27 +554,27 @@ export const getToolTipMap = (scheme: Scheme) => {
   const isExpired = endMoment.isBefore(moment());
 
   const text = isComingSoon
-    ? 'COMING SOON'
+    ? 'Coming Soon'
     : isExpired
-    ? 'EXPIRED'
+    ? 'Expired'
     : scheme?.enabled
-    ? 'ACTIVE'
-    : 'INACTIVE';
+    ? 'Active'
+    : 'Inactive';
   const color = isComingSoon
-    ? '#4481B4'
+    ? '#262626'
     : isExpired || !scheme?.enabled
-    ? '#e6564c'
-    : '#4f9e52';
+    ? '#631805'
+    : '#135439';
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
     ? SVGS.Expired
     : SVGS.Active;
   const bgColor = isComingSoon
-    ? '#99c9f0'
+    ? '#c2dbff'
     : isExpired || !scheme?.enabled
-    ? '#F2c9c7'
-    : '#Dffffb';
+    ? '#fcebe7'
+    : '#ccefe0';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
@@ -582,7 +582,7 @@ export const getToolTipMap = (scheme: Scheme) => {
     : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
         'Do MMMM YYYY'
       )}`;
-  const className = 'primary-font-regular';
+  const className = 'primary-font-regular statusTag';
 
   const styles = {
     padding: '4px 8px',
