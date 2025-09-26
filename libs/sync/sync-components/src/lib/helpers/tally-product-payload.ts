@@ -80,11 +80,11 @@ export const getTallyProductsWithinAlterIds = (
 export const getTallyProductsWithAlterId = (
   alterId: string,
   companyName: string,
-  excludeStockGroup?: string[]
+  excludedProductCategories?: string[]
 ) => {
   const excludeCondition =
-    excludeStockGroup && excludeStockGroup?.length > 0
-      ? excludeStockGroup
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? excludedProductCategories
           .map((stockGroup) => `$PARENT = "${stockGroup}"`)
           .join(' OR ')
       : '';
@@ -131,11 +131,11 @@ export const getTallyProductsWithDateRange = (
   fromDate: string,
   toDate: string,
   companyName?: string,
-  excludeStockGroup?: string[]
+  excludedProductCategories?: string[]
 ) => {
   const excludeCondition =
-    excludeStockGroup && excludeStockGroup?.length > 0
-      ? `NOT ( ${excludeStockGroup
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? `NOT ( ${excludedProductCategories
           .map((stockGroup) => `$PARENT = "${stockGroup}"`)
           .join(' OR ')} )`
       : '';
