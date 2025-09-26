@@ -1037,11 +1037,10 @@ export type SalesLeaderboardReportColumnKey =
 
 export type SalesTeamClockInReportColumnKey =
   | 'sNo'
+  | 'salesLeaderBoardDate'
   | 'salespersonName'
   | 'clockIns'
   | 'clockOuts'
-  | 'salesLeaderNoOfClickIn'
-  | 'salesLeaderNoOfClickOut'
   | 'customers'
   | 'checkIns'
   | 'noOfOrders'
