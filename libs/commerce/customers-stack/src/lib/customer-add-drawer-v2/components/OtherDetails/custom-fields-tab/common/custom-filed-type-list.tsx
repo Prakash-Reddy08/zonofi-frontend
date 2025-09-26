@@ -25,9 +25,12 @@ export const CustomerFiledTypeList: React.FC<CustomFieldTypeTextProps> = ({
   const [listOptions, setListOptions] = useState<string[]>(value);
   const [inputText, setInputText] = useState<string>('');
   const AddList = () => {
-    setListOptions((prev) => [...prev, inputText]);
-    updateCustomFieldValue(id, listOptions);
-    setInputText('');
+    if (inputText?.length > 0) {
+      const newList = [...listOptions, inputText];
+      setListOptions(newList);
+      updateCustomFieldValue(id, newList);
+      setInputText('');
+    }
   };
   const removeFromList = (each) => {
     const updatedList = listOptions.filter((listOp) => listOp !== each);
@@ -57,6 +60,7 @@ export const CustomerFiledTypeList: React.FC<CustomFieldTypeTextProps> = ({
         <ZoButton
           label="Add"
           className="custom-filed-type-list-container-button"
+          style={{ marginTop: description !== '' ? '0px' : '20px' }}
           startIcon={<img src={SHARED_SVGS.AddCircle} width={16} height={16} />}
           onClick={() => {
             AddList();
