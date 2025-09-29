@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   TextField,
   InputAdornment,
-  Button,
   Checkbox,
   Avatar,
   Typography,
@@ -12,12 +11,10 @@ import {
   ListItemAvatar,
   ListItemText,
   ListItemSecondaryAction,
-  Switch,
 } from '@mui/material';
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
-import { styled } from '@mui/system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -64,9 +61,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
-  const [divisionsApiResponse, setDivisionApiResponse] = useState<
-    selectedDivisionList[]
-  >([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [suppliers, setSupplier] = useState<Supplier[]>([]);
   const [searchKey, setSearchKey] = useState('');
@@ -103,43 +97,31 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   useEffect(() => {
     if (cfaSearchAPIResponse.isSuccess) {
-      if (divisionsAPIResponse.isSuccess) {
-        const divisionsRes = divisionsAPIResponse?.data?.divisions.map(
-          (eachDivision) => {
-            return {
-              code: eachDivision?.code,
-              name: eachDivision?.name,
-            };
-          }
-        );
-        const avatarColors = [
-          '#F9D5FE',
-          '#FDF7BC',
-          '#FFE1D9',
-          '#E5EFFF',
-          '#FEE2BE',
-        ];
-        setDivisionApiResponse(divisionsRes);
+      const avatarColors = [
+        '#F9D5FE',
+        '#FDF7BC',
+        '#FFE1D9',
+        '#E5EFFF',
+        '#FEE2BE',
+      ];
 
-        const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
-          (eachCfaRes, index) => {
-            const eachCfaResId = eachCfaRes?.id ? hashCode(eachCfaRes.id) : 0;
-            return {
-              id: eachCfaResId,
-              name: eachCfaRes?.supplierName,
-              mobile: eachCfaRes?.phone,
-              // backgroundColor: '#F9D5FE',
-              backgroundColor: avatarColors[index % avatarColors.length],
-              isLocked: !eachCfaRes?.isActive,
-              divisions: divisionsRes,
-              cfaCode: eachCfaRes?.fulfillmentLocationCode,
-            };
-          }
-        );
-        setSupplier(cfaRes);
-      }
+      const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
+        (eachCfaRes, index) => {
+          const eachCfaResId = eachCfaRes?.id ? hashCode(eachCfaRes.id) : 0;
+          return {
+            id: eachCfaResId,
+            name: eachCfaRes?.supplierName,
+            mobile: eachCfaRes?.phone,
+            backgroundColor: avatarColors[index % avatarColors.length],
+            isLocked: !eachCfaRes?.isActive,
+            divisions: [],
+            cfaCode: eachCfaRes?.fulfillmentLocationCode,
+          };
+        }
+      );
+      setSupplier(cfaRes);
     }
-  }, [cfaSearchAPIResponse, divisionsAPIResponse]);
+  }, [cfaSearchAPIResponse]);
 
   // Handle toggle of IOSSwitch
 
@@ -147,9 +129,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const filteredSuppliers = suppliers.filter((supplier) => {
     return true;
   });
-
-  // Filter suppliers based on the search term
-  const searchFilteredSuppliers = suppliers;
 
   const deleteDivisionList = (supplierId: number) => {
     if (supplierId) {
