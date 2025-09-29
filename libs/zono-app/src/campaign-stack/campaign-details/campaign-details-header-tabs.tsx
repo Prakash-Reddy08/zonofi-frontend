@@ -1,5 +1,10 @@
 import React, { cloneElement, useMemo, useRef, useEffect } from 'react';
-import { ScrollView, View, findNodeHandle } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  View,
+  findNodeHandle,
+} from 'react-native';
 import { CampaignTabActions, CampaignTabEnums } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { TouchableEvent, Text, AnimatedSearchBar } from '../../common';
@@ -20,6 +25,7 @@ interface CampaignDetailsHeaderTabsProps {
   onFilterPress?: () => void;
   showSearch?: boolean;
   placeholder?: string;
+  downloadLoader?: boolean;
 }
 
 export const CampaignDetailsHeaderTabs: React.FC<
@@ -33,6 +39,7 @@ export const CampaignDetailsHeaderTabs: React.FC<
   onFilterPress,
   showSearch = false,
   placeholder = Strings.SEARCH,
+  downloadLoader = false,
 }) => {
   const scrollRef = useRef<ScrollView>(null);
   const tabRefs = useRef<Partial<Record<CampaignTabEnums, View>>>({});
@@ -43,7 +50,8 @@ export const CampaignDetailsHeaderTabs: React.FC<
     () => ({
       [CampaignTabEnums.ANALYTICS]: ['search', 'filter', 'download'],
       [CampaignTabEnums.STATS]: ['search'],
-      [CampaignTabEnums.AUDIENCE]: ['filter'],
+      [CampaignTabEnums.AUDIENCE]: ['filter', 'download'],
+      [CampaignTabEnums.PRODUCTS]: ['download'],
     }),
     []
   );
@@ -162,11 +170,25 @@ export const CampaignDetailsHeaderTabs: React.FC<
               <SVGS.FilterCircle />
             </TouchableEvent>
           )}
-          {isActionVisible(activeTab, 'download') && (
-            <TouchableEvent onPress={onDownloadPress}>
-              <SVGS.DownloadCircle />
-            </TouchableEvent>
-          )}
+          {isActionVisible(activeTab, 'download') &&
+            (downloadLoader ? (
+              <View
+                style={[
+                  globalStyles.p8,
+                  globalStyles.borderRd50,
+                  { backgroundColor: colors['lightTheme'].snowColor },
+                ]}
+              >
+                <ActivityIndicator
+                  size={20}
+                  color={colors['lightTheme'].black}
+                />
+              </View>
+            ) : (
+              <TouchableEvent onPress={onDownloadPress}>
+                <SVGS.DownloadCircle />
+              </TouchableEvent>
+            ))}
         </>
       )}
     </View>

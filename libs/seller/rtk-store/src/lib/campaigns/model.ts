@@ -963,8 +963,8 @@ export interface CampaignCustomerUploadRequest {
 
 export interface CampaignCustomerReportDownloadRequest {
   sellerWorkspaceId: string;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   campaignId: string;
   filters: {
     campaignStatus?: string[];

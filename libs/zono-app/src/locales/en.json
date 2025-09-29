@@ -1207,5 +1207,9 @@
   "SEND_TO_CUSTOMER": "Send to Customer",
   "LATEST_CUSTOMER_WISE_SUMMARY": "Latest Customer Wise Summary",
   "RESEND": "Resend",
-  "LATEST_PRODUCT_WISE_SUMMARY": "Latest Product Wise Summary"
+  "LATEST_PRODUCT_WISE_SUMMARY": "Latest Product Wise Summary",
+  "CUSTOMER_STATS_ACTIVITY": "Customer Stats Activity",
+  "ANALYTICS": "Analytics",
+  "CUSTOMER_STATS": "Customer Stats",
+  "AUDIENCE": "Audience"
 }

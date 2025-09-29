@@ -11,7 +11,6 @@ import {
   CampaignStackNavProps,
   ScreenWrapper,
   Divider,
-  Text,
   CampaignTabEnums,
   CampaignDetailsHeaderTabs,
   CampaignDetailsAnalytics,
@@ -21,13 +20,17 @@ import {
   SmartFilter,
   CampaignAudienceView,
   CampaignProductView,
+  useDownloadFile,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
   getUserData,
+  getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
   useGetIsUserPermitted,
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 
 const CAMPAIGN_FILTER_SCREEN = (): Record<
@@ -39,6 +42,7 @@ const CAMPAIGN_FILTER_SCREEN = (): Record<
   [CampaignTabEnums.AUDIENCE]: undefined,
   [CampaignTabEnums.PRODUCTS]: MobileSiftScreen.CAMPAIGN_PRODUCTS,
 });
+const DOWNLOAD_FORMAT = 'xlsx';
 
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
@@ -52,8 +56,13 @@ export const CampaignDetailsScreen: React.FC<
   const filterRef = useRef<SmartFilterRef>(null);
 
   // Redux Selectors
+  const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { isLockedCustomer } = channel || {};
+
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS)
+  );
 
   const userData = useAppSelector(getUserData);
   const { workspaceRoles } = userData || {};
@@ -64,9 +73,17 @@ export const CampaignDetailsScreen: React.FC<
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
+
   // API Hooks
   const { headerText, subHeaderText, isCTWAEnabled } =
     useGetCampaignDetailsApi(campaignId);
+
+  const { downloadFile, isLoading } = useDownloadFile({
+    downloadFormat: DOWNLOAD_FORMAT,
+    onClose: () => {},
+    onSuccess: () => {},
+    errorMessage: Strings.DOWNLOAD_FAILED,
+  });
 
   // Handlers
   const handleGoBack = () => {
@@ -94,13 +111,13 @@ export const CampaignDetailsScreen: React.FC<
     return [
       {
         key: CampaignTabEnums.ANALYTICS,
-        label: 'Analytics',
+        label: Strings.ANALYTICS,
         icon: <SVGS.CampaignGraph />,
         component: <CampaignDetailsAnalytics />,
       },
       {
         key: CampaignTabEnums.STATS,
-        label: 'Customer Stats',
+        label: Strings.CUSTOMER_STATS,
         icon: <SVGS.CampaignReports />,
         component: <CampaignCustomersStats campaignId={campaignId} />,
       },
@@ -108,7 +125,7 @@ export const CampaignDetailsScreen: React.FC<
         ? [
             {
               key: CampaignTabEnums.AUDIENCE,
-              label: 'Audience',
+              label: Strings.AUDIENCE,
               icon: <SVGS.CampaignCustomers />,
               component: <CampaignAudienceView campaignId={campaignId} />,
             },
@@ -116,7 +133,7 @@ export const CampaignDetailsScreen: React.FC<
         : []),
       {
         key: CampaignTabEnums.PRODUCTS,
-        label: 'Products',
+        label: Strings.PRODUCTS,
         icon: <SVGS.CampaignProducts />,
         component: <CampaignProductView campaignId={campaignId} />,
       },
@@ -132,6 +149,28 @@ export const CampaignDetailsScreen: React.FC<
     const screen = CAMPAIGN_FILTER_SCREEN()[tab];
     return screen;
   }, [activeTab]);
+
+  const onDowloadPress = () => {
+    const campaignStatus =
+      appliedFilters?.listFilter?.[ListFilterKeys.CampaignStatus] || [];
+
+    downloadFile({
+      filename: headerText,
+      method: 'POST',
+      url: `hub/reports/api/v2/campaign/download`,
+      body: {
+        sellerWorkspaceId: workspaceId,
+        campaignId,
+        filters: {
+          ...(campaignStatus?.length > 0
+            ? { campaignStatus: [campaignStatus[0]?.id] }
+            : {}),
+        },
+      },
+      isShare: true,
+      shareTitle: Strings.CUSTOMER_STATS_ACTIVITY,
+    });
+  };
 
   return (
     <ScreenWrapper
@@ -160,10 +199,11 @@ export const CampaignDetailsScreen: React.FC<
           setActiveTab(tab);
           setShowSearchBar(false);
         }}
-        onDownloadPress={() => {}}
+        onDownloadPress={onDowloadPress}
         onFilterPress={() => filterRef.current?.openFilterModal()}
         onSearchPress={() => setShowSearchBar((prev) => !prev)}
         showSearch={showSearchBar}
+        downloadLoader={isLoading}
       />
 
       <View style={[globalStyles.flex1]}>{renderTabContent}</View>
