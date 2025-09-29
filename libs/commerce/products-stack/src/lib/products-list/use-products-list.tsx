@@ -443,7 +443,8 @@ export const useProductsList = ({
   const getProductTitle = (
     name: string,
     isActiveForOrder: boolean,
-    id: number
+    id: number,
+    segments: any[] = []
   ) => (
     <div
       style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}
@@ -928,7 +929,8 @@ export const useProductsList = ({
                     getProductTitle(
                       _.startCase(variant?.name.toLowerCase()),
                       isActiveForOrder,
-                      variant?.id
+                      variant?.id,
+                      variant?.segments ?? []
                     )
                   ) : (
                     <View
@@ -1079,6 +1081,37 @@ export const useProductsList = ({
                     ) : null}
                   </div>
                 ) : null,
+                variant?.segments && variant?.segments?.length > 0
+                  ? (() => {
+                      const segments = variant?.segments || [];
+                      const visibleSegments = segments.slice(
+                        0,
+                        visibleTagsCount
+                      );
+                      const moreSegments = segments.slice(visibleTagsCount);
+
+                      return (
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.alignItemsCenter,
+                            gap: '6px',
+                            marginTop: '8px',
+                          }}
+                        >
+                          {visibleSegments.map((item, index) => (
+                            <SegmentTag
+                              key={index}
+                              mainText={item.segmentName}
+                            />
+                          ))}
+                          {moreSegments.length > 0 && (
+                            <SegmentTagsPopup tags={moreSegments} />
+                          )}
+                        </div>
+                      );
+                    })()
+                  : null,
               ],
               scheme: promotion?.promotion ?? 'N.A',
               pts: (
@@ -1585,7 +1618,8 @@ export const useProductsList = ({
               getProductTitle(
                 _.startCase(product?.name.toLowerCase()),
                 isActiveForOrder,
-                product?.id
+                product?.id,
+                product?.segments ?? []
               )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1643,19 +1677,39 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
-          <Tooltip
-            title={(product?.facets || [])
-              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
-              .join(' • ')}
-          >
-            <span className="primary-font-regular product-title-with-image-facets">
-              {(product?.facets || [])?.map((item, i, arr) => {
-                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
-                  i < arr.length - 1 ? ' • ' : ''
-                }`;
-              })}
-            </span>
-          </Tooltip>,
+          // <Tooltip
+          //   title={(product?.facets || [])
+          //     ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+          //     .join(' • ')}
+          // >
+          //   <span className="primary-font-regular product-title-with-image-facets">
+          //     {(product?.facets || [])?.map((item, i, arr) => {
+          //       return `${item?.name}: ${item?.values?.[0]?.facetValue}${i < arr.length - 1 ? ' • ' : ''
+          //         }`;
+          //     })}
+          //   </span>
+          // </Tooltip>,
+          (product?.facets?.filter((item) => item?.values?.[0]?.facetValue)
+            .length ?? 0) > 0 ? (
+            <Tooltip
+              title={(product?.facets || [])
+                .filter((item) => item?.values?.[0]?.facetValue)
+                .map(
+                  (item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                )
+                .join(' • ')}
+            >
+              <span className="primary-font-regular product-title-with-image-facets">
+                {(product?.facets || [])
+                  .filter((item) => item?.values?.[0]?.facetValue)
+                  .map((item, i, arr) => {
+                    return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                      i < arr.length - 1 ? ' • ' : ''
+                    }`;
+                  })}
+              </span>
+            </Tooltip>
+          ) : null,
           !_.isEmpty(allOffers) ? (
             <div
               style={{

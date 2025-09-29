@@ -74,11 +74,21 @@ export const getTallyVoucherProductsWithAlterId = (
 export const getTallyVoucherProducts = (
   fromDate: string,
   alterId?: string,
-  companyName?: string
+  companyName?: string,
+  excludedProductCategories?: string[]
 ) => {
   // const alterIdNumber = Number(alterId);
   // const alterIdCondition =
   //   alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
+
+  const excludeConditionSuffix =
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? ' AND NOT (' +
+        excludedProductCategories
+          .map((stockGroup) => `$PARENT = "${stockGroup}"`)
+          .join(' OR ') +
+        ')'
+      : '';
 
   return `
   <ENVELOPE>
@@ -104,7 +114,7 @@ export const getTallyVoucherProducts = (
               <FILTER>HasTransaction</FILTER>
             </COLLECTION>
             <SYSTEM TYPE="Formula" NAME="HasTransaction">
-              (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)
+              (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)${excludeConditionSuffix}
             </SYSTEM>
           </TDLMESSAGE>
         </TDL>

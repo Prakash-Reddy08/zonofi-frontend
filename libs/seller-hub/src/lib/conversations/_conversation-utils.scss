@@ -57,6 +57,7 @@ $tag-colors: (
     flex-direction: row;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
 
     @each $key, $bg in $tag-bg {
       $color: map.get($tag-color, $key);

@@ -233,3 +233,48 @@
 .css-eqpfi5-MuiAccordionSummary-content {
   margin: 0px !important;
 }
+
+.cfa-divisions-list-expanded {
+  display: flex;
+  max-height: 370px;
+  gap: 8px;
+  overflow: scroll;
+  &-title {
+    display: flex;
+    font-size: 12px;
+    padding: 4px 8px;
+    justify-content: 'center';
+    align-items: 'center';
+    background-color: #f0f0f0;
+    border-radius: 4px;
+  }
+}
+
+.cfaDivison-details-button-container {
+  display: flex;
+  margin-top: 12px;
+  gap: 12px;
+  justify-content: 'space-between';
+  &-cancel {
+    color: black;
+
+    background-color: transparent;
+    border-radius: 4px;
+    border: 1px solid #32a7e8;
+    height: 30px;
+    &:hover {
+      background-color: transparent;
+      color: black;
+    }
+  }
+  &-save {
+    height: 30px;
+  }
+}
+
+.customer-cfa-division-details-avtarTitl {
+  color: #000;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+}

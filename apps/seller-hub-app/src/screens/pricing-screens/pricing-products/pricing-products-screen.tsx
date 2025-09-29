@@ -8,6 +8,7 @@ import {
   SuccessModal,
   SELLER_WEBAPP_SHARE_ROUTES,
   View,
+  ProductFilters,
 } from '@zonofi/seller-hub';
 import '../general-pricing/general-pricing-screen.scss';
 import { ScreenWrapper } from '../../../layout';
@@ -15,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import {
+  CategoryTreeItem,
   FilterRoute,
   getExtraDetails,
   ProductCardVariant,
@@ -48,6 +50,8 @@ export const PricingProductScreen: React.FC = () => {
     successState,
     setSuccessState,
     priceLoading,
+    segmentFilters,
+    setSelectedSegment,
   } = useProductByCustomerList();
 
   return (
@@ -55,13 +59,17 @@ export const PricingProductScreen: React.FC = () => {
       headerProps={{
         title: 'Customer Pricing',
         subtitle: customerName,
-        onLeftPress: () => navigate(-1),
-        leftIcon: <BackArrow color="#ffffff" />,
-        showSearch,
-        placeholderText: 'Search for Products',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        leftIcon: {
+          icon: <BackArrow color="#ffffff" />,
+          onPress: () => navigate(-1),
+        },
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Products',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
         rightIcons: [
           {
@@ -74,6 +82,14 @@ export const PricingProductScreen: React.FC = () => {
           },
         ],
       }}
+      chipFilters={
+        <ProductFilters
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
+        />
+      }
     >
       <ProductList
         data={productsData}
@@ -84,8 +100,6 @@ export const PricingProductScreen: React.FC = () => {
         variant={ProductCardVariant.EDIT_PRICE}
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}

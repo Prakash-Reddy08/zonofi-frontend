@@ -18,7 +18,11 @@ import {
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dispatch, updateExtraDetails } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  updateExtraDetails,
+  updateSearchKey,
+} from '@zonofi/zono-money-store';
 
 export const PricingScreen: React.FC = () => {
   const { pathname } = useLocation();
@@ -49,9 +53,11 @@ export const PricingScreen: React.FC = () => {
             onPress: () => setShowSearch((prev) => !prev),
           },
         ],
-        showSearch,
-        onSearchLeft: () => setShowSearch((prev) => !prev),
-        placeholderText: texts.searchPlaceholder,
+        search: {
+          enabled: showSearch,
+          onSearchAction: () => setShowSearch((prev) => !prev),
+          placeholderText: texts.searchPlaceholder,
+        },
       }}
       screenProps={{ onScroll }}
     >
@@ -115,6 +121,7 @@ export const PricingScreen: React.FC = () => {
                     customerName: selectedItems?.companyName,
                   })
                 );
+                dispatch(updateSearchKey(''));
                 navigate(
                   `${SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}/${selectedItems?.id}`
                 );

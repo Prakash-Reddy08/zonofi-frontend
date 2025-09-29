@@ -7,7 +7,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
-  useSalesLeaderboardReportMutation,
+  useSalesLeaderClockinsReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
 import {
@@ -34,11 +34,11 @@ export const useSalesLeaderboardCheckinReport = () => {
 
   const [inviteId, setInviteId] = useState('');
   const [salesLeaderboardReq, salesLeaderboardResponse] =
-    useSalesLeaderboardReportMutation();
+    useSalesLeaderClockinsReportMutation();
   const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
-    useSalesLeaderboardReportMutation();
+    useSalesLeaderClockinsReportMutation();
   const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
-    useSalesLeaderboardReportMutation();
+    useSalesLeaderClockinsReportMutation();
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =

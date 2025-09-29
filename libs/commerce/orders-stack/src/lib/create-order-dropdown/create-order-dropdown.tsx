@@ -1,32 +1,23 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getNavigateFunctions,
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomPopUp,
-  CustomSvg,
-  ThemeContext,
-  colors,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-  Environment,
-} from '@zonofi/shared';
-import React, { useContext, useState, useRef } from 'react';
-import Popup from 'reactjs-popup';
-import { Pressable, Text, View } from 'react-native';
+import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
+import React, { useContext, useState, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@mui/material';
+import {
+  Box,
+  Button,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  Typography,
+} from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { Hoverable } from 'react-native-web-hover';
-import { IoSearchOutline } from 'react-icons/io5';
-import { BsUpload } from 'react-icons/bs';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { getConfigValue } from '@zonofi/common';
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
@@ -41,305 +32,277 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const userType = useGetLoggedInUserType();
   const navigate = useNavigate();
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const selectedPrincipalName = useAppSelector(
     getPrincipalWorkspaceDetails
   ).spaceName;
-  const goToUploadOrder = () => {
+
+  const goToUploadOrder = (m) => {
     dispatch(updateHeaderVisible(false));
-    navigateFunctions.navigateToUploadOrderFromCreateOrderDropdown();
+    navigate(ALL_ROUTES.ORDER_UPLOAD.path + '?m=' + m);
   };
   const goToProductsPage = () => {
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
 
-  const goToRecommendedProducts = () => {
-    navigate(
-      CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(selectedPrincipalName),
-      {
-        state: { selectedTab: 1 },
-      }
-    );
+  const [headerOpened, setHeaderOpened] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [submenuAnchorEl, setSubmenuAnchorEl] = useState(null);
+
+  const handleOpenMenu = (event) => {
+    setAnchorEl(event.currentTarget);
   };
 
-  // const handleAssignTags = () => {
-  //   setShowCheckboxes(true);
-  // };
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+    setSubmenuAnchorEl(null);
+  };
 
-  const [headerOpened, setHeaderOpened] = useState(false);
+  const handleOpenSubmenu = (event) => {
+    setSubmenuAnchorEl(event.currentTarget);
+  };
+
+  const handleCloseSubmenu = () => {
+    setSubmenuAnchorEl(null);
+  };
   // const [showCheckboxes, setShowCheckboxes] = useState(false);
   const popupRef = useRef<{ close: () => void } | null>(null);
 
-  return (
-    <CustomPopUp
-      icon={
-        isPharmConnect ? (
-          <>
-            Create Order&nbsp;&nbsp;
-            <CustomSvg
-              svg={SVGS.DropDown}
-              colors={{
-                fill: isCfa ? colors.white.color : colors.steelBlue.color,
-              }}
-            />
-          </>
-        ) : (
-          // <View
-          //   style={{
-          //     backgroundColor: '#E8F4FA',
-          //     borderWidth: 2,
-          //     borderColor: '#2C9AD9',
-          //     borderRadius: 4,
-          //     borderStyle: 'solid',
-          //     padding: 8,
-          //     flexDirection: 'row',
-          //     alignItems: 'center',
-          //   }}
-          // >
-          //   <Text
-          //     style={{
-          //       color: '#2C9AD9',
-          //       fontSize: 15,
-          //       fontFamily: theme.fontConfig.bold.fontFamily,
-          //       fontWeight: theme.fontConfig.semiBold.fontWeight,
-          //     }}
-          //   >
-          //     Create Order&nbsp;&nbsp;
-          //   </Text>
-          //   <CustomSvg
-          //     svg={SVGS.SmallDropdown}
-          //     width={10}
-          //     height={8}
-          //     colors={{
-          //       fill: '#2C9AD9',
-          //     }}
-          //   />
-          // </View>
-          <Button
-            variant="outlined"
-            startIcon={<AddCircleOutlineIcon />}
-            sx={{
-              color: '#33A7E8',
-              textTransform: 'none',
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              marginRight: '4px',
-              marginLeft: '4px',
-              backgroundColor: headerOpened ? '#e8f4fb' : '#e8f4fb',
-              borderColor: headerOpened ? '#78c4ef' : 'transparent',
-              '&:hover': {
-                backgroundColor: '#e0f2fe',
-                borderColor: '#33A7E8',
-              },
-              fontSize: {
-                xs: 14, // Default for extra small screens
-                sm: 14, // Small screens
-                md: 14, // Medium screens
-                lg: 14, // Large screens (up to 1440px)
-                xl: 16, // Extra large screens (1441px and above)
-              },
-            }}
-          >
-            Create Order
-          </Button>
-        )
-      }
-      iconStyles={{
-        paddingHorizontal: 0,
-        fontFamily: theme.fontConfig.bold.fontFamily,
-        color: isCfa ? colors.white.color : colors.steelBlue.color,
-        cursor: 'pointer',
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        backgroundColor: isCfa
-          ? colors.steelBlue.color
-          : headerOpened
-            ? theme.dropDown.primary
-            : 'inherit',
-        borderRadius: 4,
-      }}
-      event="click"
-      arrow={false}
-      popupRef={popupRef}
-      onOpen={() => setHeaderOpened(true)}
-      onClose={() => setHeaderOpened(false)}
-      position={['bottom right', 'bottom right']}
-      content={
-        <View
-          style={{
-            backgroundColor: theme.dropDown.background,
-            borderWidth: 1,
-            borderColor: colors.chineseWhite.primary,
-            borderRadius: 6,
-            borderStyle: 'solid',
-            paddingVertical: 8,
-          }}
-        >
-          <Hoverable>
-            {({ hovered }) => (
-              <Pressable
-                onPress={goToProductsPage}
-                style={{
-                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered ? '#78c4ef' : 'transparent',
-                }}
-              >
-                <View style={[styles.listItem]}>
-                  {/* <CustomSvg
-                    svg={SVGS.SearchLarge}
-                    height={16}
-                    width={16}
-                    colors={{ fill: theme.text.primary }}
-                  /> */}
-                  <IoSearchOutline
-                    name="magnify"
-                    size={20}
-                    color={hovered ? '#33A7E8' : theme.text.primary}
-                  />
-                  <Text
-                    // style={[
-                    //   styles.listText,
-                    //   {
-                    //     color: theme.text.primary,
-                    //     fontFamily: theme.fontConfig.regular.fontFamily,
-                    //   },
-                    // ]}
-                    style={[
-                      styles.listText,
-                      {
-                        color: hovered ? '#33A7E8' : theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Search and Add Products
-                  </Text>
-                </View>
-              </Pressable>
-            )}
-          </Hoverable>
-          {/* {isPharmConnect && ( */}
-          <Hoverable>
-            {({ hovered }) => (
-              <Pressable
-                onPress={goToUploadOrder}
-                style={{
-                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered ? '#78c4ef' : 'transparent',
-                }}
-              >
-                <View style={[styles.listItem]}>
-                  <CustomSvg
-                    svg={SVGS.UploadIcon}
-                    colors={{
-                      fill: hovered ? '#33A7E8' : theme.text.primary,
-                    }}
-                    height={20}
-                    width={20}
-                  />
-                  <Text
-                    style={[
-                      styles.listText,
-                      {
-                        color: hovered ? '#33A7E8' : theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Bulk Upload
-                  </Text>
-                </View>
-              </Pressable>
-            )}
-          </Hoverable>
-          {/* )} */}
-          <Hoverable>
-            {({ hovered }) => (
-              <Pressable
-                // onPress={()=>setHandleCheckBox?.(!showCheckbox)}
-                onPress={() => {
-                  setHandleCheckBox?.(true);
-                  popupRef.current?.close(); // Close the popup on click
-                }}
-                style={{
-                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered ? '#78c4ef' : 'transparent',
-                }}
-              >
-                <View style={[styles.listItem]}>
-                  {/* <CustomSvg
-                    svg={SVGS.UploadIcon}
-                    height={16}
-                    width={16}
-                    colors={{ fill: theme.text.primary }}
-                  /> */}
-                  <CustomSvg
-                    svg={Z_SVGS.PencilLarge}
-                    colors={{
-                      fill: hovered ? '#33A7E8' : theme.text.primary,
-                    }}
-                    height={22}
-                    width={22}
-                  />
-                  <Text
-                    style={[
-                      styles.listText,
-                      {
-                        color: hovered ? '#33A7E8' : theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Assign Tags
-                  </Text>
-                </View>
-              </Pressable>
-            )}
-          </Hoverable>
+  const dropdownOptions: {
+    title: string;
+    description: string;
+    action: any;
+    icon?: string;
+    children?: {
+      id: string;
+      title: string;
+      description: string;
+      action: any;
+      image: string;
+    }[];
+    id: string;
+  }[] = useMemo(() => {
+    return [
+      {
+        id: 'manual',
+        title: 'Search and Add Products',
+        description:
+          'Choose customer and add products by searching SKUs, names or categories',
+        icon: Z_SVGS.SearchNewIcon,
+        action: goToProductsPage,
+      },
+      {
+        id: 'cart',
+        title: 'Cart Order Upload',
+        description:
+          'Upload SKU, Customer and Quantity. Prices will be picked from catalog and totals will be auto-calculated',
+        icon: Z_SVGS.CartIcon,
+        action: () => {},
+        children: [
+          {
+            id: 'cart1',
+            title: 'Regular File',
+            description: 'Simple rows with SKUs, Customer, and Quantity.',
+            image: Z_SVGS.ExcelFile,
+            action: () => goToUploadOrder('cart'),
+          },
+          {
+            id: 'cart2',
+            title: 'Pivot File',
+            description:
+              'Customers in rows, SKUs in columns, quantities in the grid.',
+            image: Z_SVGS.PivotFile,
+            action: () => goToUploadOrder('cart'),
+          },
+        ],
+      },
+      {
+        id: 'universal',
+        title: 'Universal Order Upload',
+        description:
+          'Upload full order file with SKU, Customer, Price, Tax, and Quantity. System uses values from the import directly.',
+        icon: Z_SVGS.OrdersIcon,
+        action: () => goToUploadOrder('order'),
+      },
+      {
+        id: 'tags',
+        title: 'Assign Tags',
+        description: 'Assign tags to orders',
+        icon: '',
+        action: () => {
+          setHandleCheckBox?.(true);
+          popupRef.current?.close(); // Close the popup on click
+        },
+      },
+    ];
+  }, [goToProductsPage, goToUploadOrder, setHandleCheckBox]);
 
-          {isPharmConnect && userType === 'distributor' && (
-            <Pressable onPress={goToRecommendedProducts} style={[]}>
-              <View style={[styles.listItem]}>
-                <CustomSvg
-                  svg={SVGS.SearchLarge}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
+  return (
+    <>
+      <Button
+        variant="outlined"
+        onClick={handleOpenMenu}
+        startIcon={<AddCircleOutlineIcon />}
+        sx={{
+          color: '#33A7E8',
+          textTransform: 'none',
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          marginRight: '4px',
+          marginLeft: '4px',
+          backgroundColor: headerOpened ? '#e8f4fb' : '#e8f4fb',
+          borderColor: headerOpened ? '#78c4ef' : 'transparent',
+          '&:hover': {
+            backgroundColor: '#e0f2fe',
+            borderColor: '#33A7E8',
+          },
+          fontSize: {
+            xs: 14, // Default for extra small screens
+            sm: 14, // Small screens
+            md: 14, // Medium screens
+            lg: 14, // Large screens (up to 1440px)
+            xl: 16, // Extra large screens (1441px and above)
+          },
+        }}
+      >
+        Create Order
+      </Button>
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleCloseMenu}
+        slotProps={{
+          paper: {
+            style: {
+              borderRadius: 8,
+            },
+          },
+        }}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+      >
+        {dropdownOptions?.map((item) =>
+          item?.children ? (
+            <MenuItem
+              key={item.id}
+              onClick={handleOpenSubmenu}
+              sx={{
+                alignItems: 'center',
+                width: 380,
+                gap: 1.5,
+              }}
+            >
+              <ListItemIcon>
+                <img src={item.icon} width={25} alt="" />
+              </ListItemIcon>
+              <Box>
+                <Typography
+                  className="seller-font-size-subheading primary-font-regular"
+                  sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                 >
-                  Recommended Orders
-                </Text>
-              </View>
-            </Pressable>
-          )}
-        </View>
-      }
-    />
+                  {item.title}
+                </Typography>
+                {item.description && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    className="seller-font-size-small primary-font-regular"
+                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                  >
+                    {item.description}
+                  </Typography>
+                )}
+              </Box>
+              <ListItemIcon sx={{ justifyContent: 'flex-end' }}>
+                <img alt="right-btn" src={Z_SVGS.RightArrowBlack} />
+              </ListItemIcon>
+            </MenuItem>
+          ) : (
+            <MenuItem
+              key={item.id}
+              onClick={() => {
+                item.action();
+                handleCloseMenu();
+              }}
+              sx={{
+                alignItems: 'center',
+                width: 380,
+                gap: 1.5,
+              }}
+            >
+              <ListItemIcon>
+                <div>
+                  <img src={item.icon} width={25} alt="" />
+                </div>
+              </ListItemIcon>
+              <Box sx={{ flex: 1 }}>
+                <Typography className="seller-font-size-subheading primary-font-regular">
+                  {item.title}
+                </Typography>
+                {item.description && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    className="seller-font-size-small primary-font-regular"
+                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                  >
+                    {item.description}
+                  </Typography>
+                )}
+              </Box>
+            </MenuItem>
+          )
+        )}
+      </Menu>
+
+      <Menu
+        anchorEl={submenuAnchorEl}
+        open={Boolean(submenuAnchorEl)}
+        onClose={handleCloseSubmenu}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      >
+        {dropdownOptions
+          ?.find((m) => m?.id === 'cart')
+          ?.children?.map((child) => (
+            <MenuItem
+              key={child.id}
+              onClick={() => {
+                child.action();
+                handleCloseMenu();
+              }}
+              sx={{ alignItems: 'center', gap: 1, width: 250 }}
+            >
+              <ListItemIcon>
+                <img src={child.image} alt={child.title} width={32} />
+              </ListItemIcon>
+              <Box>
+                <Typography className="seller-font-size-subheading primary-font-regular">
+                  {child.title}
+                </Typography>
+                {child.description && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    className="seller-font-size-small primary-font-regular"
+                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                  >
+                    {child.description}
+                  </Typography>
+                )}
+              </Box>
+            </MenuItem>
+          ))}
+      </Menu>
+    </>
   );
 };
-
-const styles = EStyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
-});
 
 export default CreateOrderDropdown;

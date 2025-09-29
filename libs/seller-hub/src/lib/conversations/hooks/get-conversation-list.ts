@@ -15,6 +15,7 @@ import {
 import { ChipDataItem, ChipFilterSection } from '../../types';
 import moment from 'moment';
 import { getTextFromRange } from '../../helper';
+import { isUndefined } from 'lodash';
 
 export const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
@@ -47,12 +48,23 @@ export const useGetConversationList = () => {
   const [filterPage, setFilterPage] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
 
+  const startKey = useMemo(() => {
+    if (
+      conversationsResponse.data?.pagination?.nextCursor &&
+      conversationsResponse.data?.pagination?.nextCursor?.startKey
+    ) {
+      return conversationsResponse.data?.pagination?.nextCursor?.startKey;
+    }
+    return undefined;
+  }, [conversationsResponse?.data?.pagination]);
+
   const getConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
       fetchConversations({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
+        ...(nextToken && !isUndefined(startKey) ? { startKey } : {}),
         startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
           .startOf('day')
           .toISOString(),
@@ -67,7 +79,7 @@ export const useGetConversationList = () => {
             : { category: appliedStatus }),
       });
     },
-    [appliedDateRange, appliedStatus]
+    [appliedDateRange, appliedStatus, startKey]
   );
 
   useEffect(() => {

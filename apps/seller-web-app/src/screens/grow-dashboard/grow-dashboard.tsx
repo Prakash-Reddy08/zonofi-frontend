@@ -12,11 +12,7 @@ import { LoadingSpinner } from '@zonofi/shared';
 export const GrowDashboard: React.FC = () => {
   const {
     activeTabId,
-    setActiveTabId,
-    activeTabName,
     setActiveTabName,
-    salesId,
-    marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
@@ -25,11 +21,12 @@ export const GrowDashboard: React.FC = () => {
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
     isListView,
+    onChangeActiveTab,
     setIsListView,
   } = useGrowDashboard();
 
   if (
-    getCustomerFunnelAPIResponse.isFetching ||
+    getCustomerFunnelAPIResponse.isLoading ||
     getCustomerFunnelAPIResponse.isUninitialized
   ) {
     return <LoadingSpinner size={'large'} />;
@@ -46,11 +43,13 @@ export const GrowDashboard: React.FC = () => {
           initalizeFunnelsAPIResponse={initalizeFunnelsAPIResponse}
           fetchFunnelsData={fetchFunnelsData}
         />
+      ) : !activeTabId ? (
+        <LoadingSpinner size={'large'} />
       ) : (
         <>
           <GrowDashboardHeader
             activeTabId={activeTabId}
-            setActiveTabId={setActiveTabId}
+            setActiveTabId={onChangeActiveTab}
             setActiveTabName={setActiveTabName}
             tabs={tabs}
             onDragEnd={onDragEnd}

@@ -23,6 +23,11 @@ switch (appName) {
   case 'gandalf':
     patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
 
+  case 'chat-simulator-app':
+    patterns = [
+      `./dist/apps/chat-simulator-app/*.js`,
+      `./dist/apps/chat-simulator-app/assets/*.js`,
+    ];
     break;
 
   case 'seller-hub-app':
@@ -84,7 +89,7 @@ async function compressFiles() {
     try {
       await gzipFile(file);
     } catch (e) {
-      console.error(`❌ Failed to compress ${file}:`, e);
+      console.error(`❌ Failed to compress ${file}:`, e.message);
     }
   }
 

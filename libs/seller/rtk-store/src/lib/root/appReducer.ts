@@ -42,6 +42,8 @@ import { userViewPreferenceSlice } from '../user-view-preference';
 import { agentSlice } from '../agent';
 import { beatPlanSlice } from '../beat-plans/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
+import { signupJTBDSlice } from '../signup-jtbd';
+import { simulatorSlice } from '../simulator/slice';
 import { conversationSlice } from '../conversations';
 import { dateStateSlice } from '../date';
 import { commonDataSlice } from '../common';
@@ -90,9 +92,9 @@ const appReducer = combineReducers({
   [agentSlice.name]: agentSlice.reducer,
   [beatPlanSlice.name]: beatPlanSlice.reducer,
   [jtbdTourSlice.name]: jtbdTourSlice.reducer,
+  [signupJTBDSlice.name]: signupJTBDSlice.reducer,
+  [simulatorSlice.name]: simulatorSlice.reducer,
   [conversationSlice.name]: conversationSlice.reducer,
-  [dateStateSlice.name]: dateStateSlice?.reducer,
-  [commonDataSlice.name]: commonDataSlice?.reducer,
 });
 
 export default appReducer;

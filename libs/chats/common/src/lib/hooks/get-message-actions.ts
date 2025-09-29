@@ -21,14 +21,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
-import Clipboard from '@react-native-clipboard/clipboard';
+// import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
 import { MessageTagData } from '../types';
 import { isArray } from 'lodash';
 import i18next from 'i18next';
 
 const handleCopy = async (text: string) => {
-  Clipboard.setString(text);
+  // Clipboard.setString(text);
 };
 
 interface MsgActionToast {

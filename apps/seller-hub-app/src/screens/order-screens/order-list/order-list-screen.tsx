@@ -46,7 +46,6 @@ export const OrderListScreen: React.FC = () => {
     selectedCriteria,
     setSelectedCriteria,
     updateSearchParameter,
-    fetchSearchListApi,
     searchResult,
     searchParameter,
     showSearchWindow,
@@ -124,37 +123,39 @@ export const OrderListScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          showSearch,
-          showSearchWindow,
-          setShowSearchWindow,
-          searchElement: (
-            <SearchByCriteria
-              criterias={searchCriterias}
-              onSelectCriteria={setSelectedCriteria}
-              selectedCriteria={selectedCriteria}
-              onUpdateSearchParameter={updateSearchParameter}
-              searchKey={searchFilterKey}
-              setSearchKey={setSearchFilterKey}
-              onRemoveSearchKey={() => {
-                onSearchCancel();
-              }}
-              onSearchCancel={() => {
-                setShowSearch(false);
-                onSearchCancel();
-              }}
-            />
-          ),
-          searchResults: searchResult &&
-            searchResult.length > 0 &&
-            searchParameter?.parameterId !== 'searchKeyword' && (
-              <OrderSearchResult
-                searchResults={searchResult}
-                searchParameter={searchParameter}
+          search: {
+            enabled: showSearch,
+            showWindow: showSearchWindow,
+            setShowWindow: setShowSearchWindow,
+            customElement: (
+              <SearchByCriteria
+                criterias={searchCriterias}
+                onSelectCriteria={setSelectedCriteria}
+                selectedCriteria={selectedCriteria}
                 onUpdateSearchParameter={updateSearchParameter}
-                setShowSearchWindow={setShowSearchWindow}
-                isLoading={isSearchListApiLoading}
+                searchKey={searchFilterKey}
+                setSearchKey={setSearchFilterKey}
+                onRemoveSearchKey={() => {
+                  onSearchCancel();
+                }}
+                onSearchCancel={() => {
+                  setShowSearch(false);
+                  onSearchCancel();
+                }}
               />
             ),
+            results: searchResult &&
+              searchResult.length > 0 &&
+              searchParameter?.parameterId !== 'searchKeyword' && (
+                <OrderSearchResult
+                  searchResults={searchResult}
+                  searchParameter={searchParameter}
+                  onUpdateSearchParameter={updateSearchParameter}
+                  setShowSearchWindow={setShowSearchWindow}
+                  isLoading={isSearchListApiLoading}
+                />
+              ),
+          },
         }}
         filterProps={{ chipFilters: <ChipFilters sections={chips} /> }}
         screenProps={{ onScroll }}

@@ -1,3 +1,5 @@
+import { TemplateKeys } from '@zonofi/common';
+
 export type ThreadInfo =
   | undefined
   | { threadId: string; timetoken: string; latestMessageTimeToken: string };
@@ -14,3 +16,5 @@ export type TemplateButtonKeys =
   | 'review_invoice'
   | 'view_dispatch'
   | 'view_survey_response';
+
+export type TemplateButtonsMapType = Record<TemplateKeys, TemplateButtonKeys[]>;

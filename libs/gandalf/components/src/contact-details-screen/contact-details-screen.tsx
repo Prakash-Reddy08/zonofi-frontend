@@ -13,7 +13,7 @@ import {
   useAppSelector,
   useEventTracking,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
 
 interface ContactDetailsScreenProps {

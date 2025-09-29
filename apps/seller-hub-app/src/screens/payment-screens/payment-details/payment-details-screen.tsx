@@ -76,7 +76,6 @@ export const PaymentDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Payment Details',
-        onLeftPress: () => navigate(-1),
         ...(isPermittedToAcceptReject && {
           rightIcons: [
             {

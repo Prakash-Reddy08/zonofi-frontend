@@ -201,7 +201,6 @@ export const OrderDetailsScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Order Details',
-          onLeftPress: () => navigate(-1),
           ...(poDetailsData?.orderState === 'Approved' ||
           poDetailsData?.orderState === 'Billed'
             ? {}

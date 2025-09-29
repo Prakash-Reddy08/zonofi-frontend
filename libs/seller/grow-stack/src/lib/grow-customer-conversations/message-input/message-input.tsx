@@ -5,23 +5,23 @@ import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
-
-enum ConversationSendMessageDropdown {
-  SEND_TO_CUSTOMER = 'sendToCustomer',
-  INTERNAL_NOTES = 'internalNotes',
-}
+import { ConversationSendMessageDropdown } from '../constants';
 
 interface MessageInputProps {
   channelId: string;
   conversationId: string;
   handleSendMsg: () => void;
   isLoading?: boolean;
+  selectedOption: ConversationSendMessageDropdown;
+  setSelectedOption: (val: ConversationSendMessageDropdown) => void;
 }
 export const MessageInput: React.FC<MessageInputProps> = ({
   channelId,
   conversationId,
   handleSendMsg,
   isLoading,
+  selectedOption,
+  setSelectedOption,
 }) => {
   const {
     sendMessage,
@@ -36,10 +36,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const workspace = useAppSelector(getWorkspace);
 
   const [isMultiline, setIsMultiline] = useState<boolean>(false);
-  const [selectedOption, setSelectedOption] =
-    useState<ConversationSendMessageDropdown>(
-      ConversationSendMessageDropdown.SEND_TO_CUSTOMER
-    );
+
   const [expandedDropdownOptions, setExpandedDropdownOptions] =
     useState<boolean>(false);
 
@@ -109,27 +106,35 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             )}
           </span>
           {expandedDropdownOptions && (
-            <div className="message-input-input-dropdown-container">
-              {Object.entries(dropDownOptions).map(([key, value]) => (
-                <span
-                  className={`message-input-input-dropdown-container-item ${
-                    selectedOption === key ? 'selected' : ''
-                  } primary-font-regular seller-font-size-regular`}
-                  key={key}
-                  onClick={() => {
-                    selectedOption !== key &&
-                      (() => {
-                        setSelectedOption(
-                          key as ConversationSendMessageDropdown
-                        );
-                        setExpandedDropdownOptions(false);
-                      })();
-                  }}
-                >
-                  {value}
-                </span>
-              ))}
-            </div>
+            <>
+              <div className="message-input-input-dropdown-container">
+                {Object.entries(dropDownOptions).map(([key, value]) => (
+                  <span
+                    className={`message-input-input-dropdown-container-item ${
+                      selectedOption === key ? 'selected' : ''
+                    } primary-font-regular seller-font-size-regular`}
+                    key={key}
+                    onClick={() => {
+                      selectedOption !== key &&
+                        (() => {
+                          setSelectedOption(
+                            key as ConversationSendMessageDropdown
+                          );
+                          setExpandedDropdownOptions(false);
+                        })();
+                    }}
+                  >
+                    {value}
+                  </span>
+                ))}
+              </div>
+              <div
+                className="message-input-input-dropdown-backdrop"
+                onClick={() => {
+                  setExpandedDropdownOptions(false);
+                }}
+              />
+            </>
           )}
         </div>
         <textarea
@@ -150,7 +155,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           <button
             aria-label="Send Message Button"
             className={`message-input-input-activity-send primary-font-semibold seller-font-size-medium`}
-            onClick={sendMessage}
+            onClick={() =>
+              selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
+                ? sendMessage(true)
+                : sendMessage()
+            }
             disabled={text?.length === 0}
           >
             {isLoading ? (

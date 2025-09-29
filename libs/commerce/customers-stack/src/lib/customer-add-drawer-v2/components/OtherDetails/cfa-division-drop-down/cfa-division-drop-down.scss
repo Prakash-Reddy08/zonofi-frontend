@@ -1,0 +1,31 @@
+.cfa-division-drop-down {
+  width: 100%;
+}
+.cfa-divison-modal-header {
+  color: #8c8c8c;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+}
+.cfa-divison-modal-right-section {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  &-all {
+    color: #32a7e8;
+    font-size: 14px;
+    &:hover{
+        cursor: pointer;
+    }
+  }
+  &-clear {
+    color: #dd360c;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0;
+    &:hover{
+        cursor: pointer;
+    }
+  }
+}

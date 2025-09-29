@@ -122,7 +122,7 @@ export interface CustomerAttribute {
   fieldType?: string;
   attributeOptions?: AttributeOption[];
   isRequired?: boolean;
-  value: string | number | AttributeOptionValue[];
+  value: string | number | AttributeOptionValue[] | string[];
   timeFormat?: TimeFormatEnum;
 }
 
@@ -133,4 +133,23 @@ export interface AttributeOptionValue extends AttributeOption {
 export interface AttributeOption {
   optionId?: string;
   textOptionValue: string;
+}
+
+export interface selectedDivisionList {
+  code: string;
+  name: string;
+}
+
+export type SelectedDivisions = {
+  [key: number]: selectedDivisionList[];
+};
+
+export interface Supplier {
+  cfaCode: any;
+  id: number;
+  name: string;
+  mobile: string;
+  backgroundColor: string;
+  isLocked: boolean;
+  divisions: selectedDivisionList[];
 }

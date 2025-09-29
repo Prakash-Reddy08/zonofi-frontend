@@ -261,8 +261,10 @@ import DivisionIcon from './svgs/Divisions.svg';
 
 import ExcelFile from './svgs/excel-file.svg';
 import PivotFile from './svgs/pivot-file.svg';
+import RightArrowBlack from './svgs/right-arrow.svg';
 
 export const Z_SVGS = {
+  RightArrowBlack,
   CartIcon,
   CustomerBeatPlanIcon,
   CFAIcon,
