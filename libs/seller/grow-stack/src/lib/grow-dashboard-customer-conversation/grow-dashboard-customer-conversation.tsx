@@ -59,11 +59,11 @@ export const GrowDashboardCustomerConversation: React.FC<
                   arrow={false}
                   position="bottom left"
                 >
-                  <div className="grow-customer-more-chip-tags">
+                  <div className="grow-customer-more-chip-users">
                     {assignedTo.slice(1).map((x, idx) => {
                       return (
                         <div
-                          className="grow-customer-more-chip-tag primary-font-regular seller-font-size-small"
+                          className="grow-customer-more-chip-user primary-font-regular seller-font-size-small"
                           key={idx}
                         >
                           <SHARED_SVGS.UserFilledComponent color="#249F6C" />
@@ -79,7 +79,7 @@ export const GrowDashboardCustomerConversation: React.FC<
         </div>
         {tags?.length > 0 && (
           <div className="grow-dashboard-customer-conversation-right-bottom">
-            {tags.map((x, idx) => {
+            {tags.slice(0, 2).map((x, idx) => {
               const tagKey = findTagType(x);
               return (
                 <div
@@ -90,6 +90,33 @@ export const GrowDashboardCustomerConversation: React.FC<
                 </div>
               );
             })}
+            {tags.length > 2 && (
+              <Popup
+                trigger={
+                  <span className="grow-customer-more-chip primary-font-regular seller-font-size-small">
+                    {`+ ${tags.length - 2}`}
+                  </span>
+                }
+                on={['hover']}
+                closeOnEscape
+                arrow={false}
+                position="bottom left"
+                className="grow-customer-more-chip-tags"
+              >
+                {tags.slice(2).map((x, idx) => {
+                  const tagKey = findTagType(x);
+                  return (
+                    <div className={`grow-customer-more-chip-tag`} key={idx}>
+                      <div
+                        className={`conversation-tags-${tagKey} primary-font-regular seller-font-size-small`}
+                      >
+                        {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </Popup>
+            )}
           </div>
         )}
       </div>

@@ -171,9 +171,9 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
             color: config.color ?? 'inherit',
           },
           headerClass: 'ag-custom-header',
-          sortable: true,
+          // sortable: true,
           resizable: true,
-          filter: true,
+          // filter: true,
           pinned: isGroupColumn ? 'left' : undefined,
           suppressMovable: isGroupColumn ? true : undefined,
           cellRenderer: isGroupColumn
@@ -207,16 +207,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
     }
   }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
 
-  useEffect(() => {
-    const resize = () => gridRef.current?.api?.sizeColumnsToFit();
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, []);
-
-  useEffect(() => {
-    autoSizeAll();
-  }, [rowData, autoSizeAll]);
-
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
       <AgGridReact
@@ -228,6 +218,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         groupDisplayType="custom"
         groupDefaultExpanded={0}
         onFirstDataRendered={autoSizeAll}
+        onGridSizeChanged={autoSizeAll}
         // onColumnEverythingChanged={autoSizeAll}
         // rowSelection="multiple"
         //@ts-ignore
@@ -246,10 +237,11 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         enableCellTextSelection
         getRowHeight={() => 56}
         defaultColDef={{
-          sortable: true,
+          // sortable: true,
           resizable: true,
-          filter: true,
+          // filter: true,
         }}
+        autoSizeStrategy={{ type: 'fitCellContents' }}
         suppressDragLeaveHidesColumns
         tooltipShowDelay={200}
         tooltipHideDelay={500}

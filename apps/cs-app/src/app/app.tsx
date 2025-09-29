@@ -59,13 +59,7 @@ const Simulator = () => {
   }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
   // const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
-  const channelId = urlParams?.channelId;
-  const inviteId = urlParams?.inviteId;
-  const userId = urlParams?.userId;
-  const token = urlParams?.token;
-  const refreshToken = urlParams?.refreshToken;
   const workspaceId = urlParams?.workspaceId;
-  const config = urlParams?.config;
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -92,22 +86,7 @@ const Simulator = () => {
               height: '100%',
             }}
           >
-            <MobileWhatsappSimulator
-              branding={{
-                primaryColor: '#589981',
-                homeScreenLogo:
-                  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-                launcherLogo:
-                  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-                headerBackground: '#F5F1EB',
-              }}
-              welcomeMessage={'Hi, How can I help you today?'}
-              launcher={{
-                position: 'right',
-                sideSpacing: 20,
-                bottomSpacing: 20,
-              }}
-            />
+            <MobileWhatsappSimulator />
           </div>
         </div>
       </BrowserRouter>

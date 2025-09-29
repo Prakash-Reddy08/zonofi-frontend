@@ -31,7 +31,7 @@ export const CustomFieldsView: React.FC<CustomFieldsViewProps> = ({
     {
       displayName: string;
       fieldType: FieldTypeEnum;
-      value: string | AttributeOptionValue[];
+      value: string | AttributeOptionValue[] | string[];
     }[]
   >([]);
   const [fetchCustomerAttributesReq, fetchCustomerAttributesRes] =
@@ -68,6 +68,9 @@ export const CustomFieldsView: React.FC<CustomFieldsViewProps> = ({
               typeof attribute === 'string' || typeof attribute === 'number'
                 ? attribute
                 : '';
+            break;
+          case FieldTypeEnum.LIST:
+            value = Array.isArray(attribute) ? attribute : [];
             break;
 
           case FieldTypeEnum.MULTI_PICKLIST:
@@ -156,6 +159,21 @@ export const CustomFieldsView: React.FC<CustomFieldsViewProps> = ({
                       </div>
                     );
                   })}
+                </div>
+              );
+            } else if (item?.fieldType === FieldTypeEnum.LIST) {
+              return (
+                <div className="custom-fields-view-body-item">
+                  <span className="custom-fields-view-body-item-name">
+                    {item?.displayName}
+                  </span>
+                  <div className="custom-fields-view-body-item-details">
+                    {(item?.value as string[])?.map((eachValue) => (
+                      <span className="custom-fields-view-body-item-details-title primary-font-regular">
+                        {eachValue}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               );
             } else {

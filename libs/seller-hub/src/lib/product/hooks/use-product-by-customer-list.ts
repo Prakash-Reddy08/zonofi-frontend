@@ -36,14 +36,14 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { orderId } = useParams();
+  const { customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
-    shallowEqual
+    shallowEqual,
   );
 
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
@@ -58,7 +58,7 @@ export const useProductByCustomerList = () => {
     CategoryTreeItem[]
   >([]);
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
-    {}
+    {},
   );
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -78,7 +78,7 @@ export const useProductByCustomerList = () => {
       debounce((value: string) => {
         setDebouncedSearchValue(value);
       }, 500),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export const useProductByCustomerList = () => {
 
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
-      (category) => category?.categoryCode === '__root_category__'
+      (category) => category?.categoryCode === '__root_category__',
     );
     if (!rootCategory || !isEmpty(selectedCategories))
       return prevCategoryTreeRef?.current;
@@ -142,7 +142,9 @@ export const useProductByCustomerList = () => {
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          segmentIds: selectedSegment.length > 0 ? [selectedSegment] : [],
+          ...(selectedSegment.length > 0
+            ? { segmentIds: [selectedSegment] }
+            : {}),
         },
       });
 
@@ -155,13 +157,13 @@ export const useProductByCustomerList = () => {
       selectedCategories,
       appliedFilters?.sortOptions,
       selectedSegment,
-    ]
+    ],
   );
 
   const memoizedProducts = useMemo(() => {
     return (
       getProductsListApiResponse?.data?.products?.flatMap(
-        ({ productVariants }) => productVariants
+        ({ productVariants }) => productVariants,
       ) ?? []
     );
   }, [getProductsListApiResponse?.data?.products]);
@@ -178,7 +180,12 @@ export const useProductByCustomerList = () => {
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue, selectedCategories, appliedFilters],
+    dependencies: [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters,
+      selectedSegment,
+    ],
     isError: getProductsListApiResponse.isError,
   });
 
@@ -194,13 +201,13 @@ export const useProductByCustomerList = () => {
   const handleEditOrder = (
     productVariantId: number,
     quantity: number,
-    operator?: 'add'
+    operator?: 'add',
   ) => {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId,
+        orderId: customerId,
         lines: [
           {
             ...(operator && { operator }),
@@ -219,7 +226,7 @@ export const useProductByCustomerList = () => {
 
   const onProductRemoveAndUpdate = (
     product: ProductVariant,
-    type: OrderProductActionType
+    type: OrderProductActionType,
   ) => {
     lastActionRef.current = 'updateOrRemove';
     if (type === OrderProductActionType.REMOVE) {
@@ -228,7 +235,7 @@ export const useProductByCustomerList = () => {
       handleEditOrder(
         product.productVariantId,
         product.newQty as number,
-        'add'
+        'add',
       );
     }
   };
@@ -252,7 +259,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId,
+        orderId: customerId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -273,7 +280,7 @@ export const useProductByCustomerList = () => {
           ...(lastActionRef.current === 'replaceProduct' && {
             replaceProductVariantId: orderInfo?.productVariantId,
           }),
-        })
+        }),
       );
 
       dispatch(updateProductLineItems(updatedItems));
@@ -285,7 +292,7 @@ export const useProductByCustomerList = () => {
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
-          })
+          }),
         );
       }
 
@@ -301,7 +308,7 @@ export const useProductByCustomerList = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
   }, [editRemoveOrderResponse]);
@@ -314,7 +321,12 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     initialLoadRef.current = true;
-  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+  }, [
+    debouncedSearchValue,
+    selectedCategories,
+    appliedFilters?.sortOptions,
+    selectedSegment,
+  ]);
 
   const onSearchCancel = () => {
     debouncedFunction('');
@@ -395,7 +407,7 @@ export const useProductByCustomerList = () => {
       const updatedProductVariantIds = Object.keys(updatedProducts).map(Number);
       const matchedProducts = productsData
         .filter((product) =>
-          updatedProductVariantIds.includes(product.productVariantId)
+          updatedProductVariantIds.includes(product.productVariantId),
         )
         .map((product) => {
           const update = updatedProducts[product.productVariantId];
@@ -415,7 +427,7 @@ export const useProductByCustomerList = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Danger',
-        })
+        }),
       );
     }
   }, [createUpdatePriceListres]);
@@ -469,5 +481,6 @@ export const useProductByCustomerList = () => {
     priceLoading:
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
+    setSelectedSegment,
   };
 };

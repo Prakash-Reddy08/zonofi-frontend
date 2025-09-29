@@ -17,9 +17,30 @@ const defaultConfig = {
   },
 };
 
+interface ScriptParameters {
+  workspaceId?: string;
+  port?: string;
+  [key: string]: string | undefined;
+}
+
+function buildConfigUrl(workspaceId) {
+  if (workspaceId) {
+    return `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  }
+  return defaultConfigUrl;
+}
+
 async function initChatWidget() {
   try {
-    const response = await fetch(defaultConfigUrl, { cache: 'no-store' });
+    // Get parameters from script URL first
+    const scriptParams = getScriptParameters();
+    const workspaceId = scriptParams?.workspaceId ?? '';
+
+    // Build config URL based on workspaceId
+    const configUrl = buildConfigUrl(workspaceId);
+    console.log('Using config URL:', configUrl);
+
+    const response = await fetch(configUrl, { cache: 'no-store' });
     let remoteConfig = {};
 
     if (response.ok) {
@@ -31,29 +52,31 @@ async function initChatWidget() {
 
     const finalConfig = { ...defaultConfig, ...remoteConfig };
 
-    createChatWidget(finalConfig);
+    // Pass both scriptParams and finalConfig to createChatWidget
+    createChatWidget(finalConfig, scriptParams);
   } catch (err) {
     console.error('Error fetching config:', err);
-    createChatWidget(defaultConfig);
+    // Fallback to default config with script params
+    const scriptParams = getScriptParameters();
+    createChatWidget(defaultConfig, scriptParams);
   }
 }
 
-function getScriptParameters() {
+function getScriptParameters(): ScriptParameters {
   const scripts = document.getElementsByTagName('script');
   const currentScript = scripts[scripts.length - 1]; // Get the current script (this launcher)
 
   if (currentScript && currentScript.src) {
     const url = new URL(currentScript.src);
-    const params = {};
+    const params: ScriptParameters = {};
 
     // Extract all query parameters
     url.searchParams.forEach((value, key) => {
       params[key] = value;
     });
 
-    const combinedParams = { ...params, config: defaultConfig };
-    console.log('Combined script parameters:', combinedParams);
-    return combinedParams;
+    console.log('Script parameters:', params);
+    return params;
   }
 
   return {};
@@ -65,7 +88,12 @@ function buildIframeUrl(baseUrl, params) {
 
   // Add parameters as query string
   Object.keys(params).forEach((key) => {
-    url.searchParams.set(key, params[key]);
+    // Handle objects by JSON stringifying them
+    const value =
+      typeof params[key] === 'object'
+        ? JSON.stringify(params[key])
+        : params[key];
+    url.searchParams.set(key, value);
   });
 
   console.log('Built iframe URL:', url.toString());
@@ -73,30 +101,24 @@ function buildIframeUrl(baseUrl, params) {
 }
 
 // Create the chat widget wrapper and button
-function createChatWidget(finalConfig) {
-  console.log('createChatWidget function called');
-
-  // Extract parameters from script URL
-  const scriptParams = getScriptParameters();
-
+function createChatWidget(finalConfig, scriptParams = {}) {
   // Create wrapper container
   const wrapper = document.createElement('div');
   wrapper.id = 'chat-widget-wrapper';
   wrapper.style.cssText = `
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: ${finalConfig?.launcher?.bottomSpacing}px;
+    ${finalConfig?.launcher?.position}: ${finalConfig?.launcher?.sideSpacing}px;
     z-index: 2147483000;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   `;
 
   // Create toggle button
+  const chatIconBase64 = finalConfig?.branding?.launcherLogo;
   const toggleButton = document.createElement('button');
   toggleButton.id = 'chat-toggle-btn';
   toggleButton.innerHTML = `
-    <svg id="chat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 2C6.48 2 2 6.48 2 12C2 13.54 2.38 14.99 3.06 16.26L2 22L7.74 20.94C9.01 21.62 10.46 22 12 22C17.52 22 22 17.52 22 12S17.52 2 12 2ZM12 20C10.74 20 9.54 19.68 8.5 19.1L7.26 19.74L8.24 18.76C7.46 17.87 7 16.74 7 15.5C7 12.46 9.46 10 12.5 10S18 12.46 18 15.5S15.54 21 12.5 21H12V20Z" fill="#589981"/>
-    </svg>
+    <img id="chat-icon" src="${chatIconBase64}" width="50" height="50" style="display: block;" alt="Chat Icon" />
     <svg id="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
       <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" fill="#589981"/>
     </svg>
@@ -133,13 +155,17 @@ function createChatWidget(finalConfig) {
   const iframe = document.createElement('iframe');
   console.log('Iframe created:', iframe);
 
-  // Set the source with parameters
+  // Set the source with parameters including the fetched config
   const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
   // const baseUrl = 'http://localhost:4209/';
-  iframe.src = buildIframeUrl(baseUrl, {
+
+  // Combine script params with config
+  const iframeParams = {
     ...scriptParams,
-    config: encodeURIComponent(JSON.stringify(defaultConfig)),
-  });
+    // config: finalConfig, // Pass the entire config object
+  };
+
+  iframe.src = buildIframeUrl(baseUrl, iframeParams);
 
   // Style the iframe (initially hidden)
   iframe.style.cssText = `
@@ -155,11 +181,12 @@ function createChatWidget(finalConfig) {
     pointer-events: all;
     position: absolute;
     bottom: 70px;
-    right: 0;
+    ${finalConfig?.launcher?.position}: 0;
     transform: scale(0);
     opacity: 0;
     visibility: hidden;
-    transform-origin: right bottom;
+    transform-origin: ${finalConfig?.launcher?.position} bottom;
+    background: white;
   `;
 
   // Track widget state
@@ -205,7 +232,10 @@ function createChatWidget(finalConfig) {
     if (iframe.contentWindow) {
       const message = {
         type: 'INIT_PARAMS',
-        params: scriptParams,
+        params: {
+          ...scriptParams,
+          config: finalConfig,
+        },
         source: 'launcher-script',
       };
 
@@ -244,11 +274,6 @@ function createChatWidget(finalConfig) {
 
   // Append wrapper to body
   document.body.appendChild(wrapper);
-
-  console.log(
-    'Chat widget created successfully with parameters:',
-    scriptParams
-  );
 }
 
 // Check if DOM is already loaded

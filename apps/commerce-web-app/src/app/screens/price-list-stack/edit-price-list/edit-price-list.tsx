@@ -19,6 +19,7 @@ import {
 } from '@zonofi/shared';
 import {
   Criteria,
+  CriteriaDrawer,
   Details,
   TexitWithBgColor,
 } from '@zonofi/commerce-price-list-stack';
@@ -92,7 +93,7 @@ export const EditPriceList = () => {
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const pagination = useAppSelector(getPaginationKey);
-
+  const [isCriteriaDrawerOpen, setIsCriteriaDrawerOpen] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const columnConfig = useAppSelector(
@@ -433,6 +434,10 @@ export const EditPriceList = () => {
             cfaNames={cfaNames}
             segments={segments}
             customerNames={customerNames}
+            totalCount={
+              priceListDetailsResponse?.data?.priceList?.[0]?.totalCount
+            }
+            onShowMore={() => setIsCriteriaDrawerOpen(true)}
           />
         </div>
         <div className="edit-column-header">
@@ -480,6 +485,18 @@ export const EditPriceList = () => {
             closeDrawer={onCloseDrawer}
             selectedId={selectedId}
           />
+          {isCriteriaDrawerOpen && priceListDetailsResponse?.data && (
+            <CriteriaDrawer
+              onCloseDrawer={() => {
+                setIsCriteriaDrawerOpen(false);
+              }}
+              priceListId={priceListId}
+              criteria={priceListDetailsResponse?.data?.priceList[0]?.criteria}
+              totalCount={
+                priceListDetailsResponse?.data?.priceList[0]?.totalCount || 0
+              }
+            />
+          )}
         </div>
       </div>
     </div>

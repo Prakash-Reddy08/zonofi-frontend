@@ -22,7 +22,7 @@ const defaultTabs = [
     tabName: 'Data Sync',
     tabIcon: SHARED_SVGS.Synchronize,
   },
-  { tabName: 'Imports' },
+  // { tabName: 'Imports' },
   {
     tabName: 'Apps',
     tabIcon: SHARED_SVGS.AppsAndConsent,
@@ -33,7 +33,7 @@ export const ImportSettingsLayout: React.FC = () => {
   const tab = location?.state;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(2);
+  const [selectedTab, setSelectedTab] = useState(1);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
   const [integrations, setIntegrations] = useState<AvailableApps[]>(
@@ -43,7 +43,7 @@ export const ImportSettingsLayout: React.FC = () => {
     setSelectedTab(0);
   };
   useEffect(() => {
-    if (selectedTab === 2) {
+    if (selectedTab === 1) {
       appsListAPI({
         params: {
           sellerWorkspaceId: workspaceId,
@@ -141,9 +141,9 @@ export const ImportSettingsLayout: React.FC = () => {
       {/* {selectedTab === 0 ? <BulkImports /> : <ERPDataSync />} */}
       {selectedTab === 0 ? (
         <ERPDataSync />
-      ) : selectedTab === 1 ? (
-        <BulkImports />
-      ) : selectedTab === 2 ? (
+      ) : // ) : selectedTab === 1 ? (
+      //   <BulkImports />
+      selectedTab === 1 ? (
         <AppsIntegration
           refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data?.apps}

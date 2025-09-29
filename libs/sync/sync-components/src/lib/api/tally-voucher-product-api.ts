@@ -39,13 +39,15 @@ export const TallyAPIVoucherProducts = async ({
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
-  const excludedStockGroups = Array.isArray(pref?.settings?.excludeStockGroup)
-    ? replaceSpecialCharacters(pref?.settings?.excludeStockGroup).map(
-        (item) => {
-          const isPrimary = item?.toLowerCase().includes('primary');
-          return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
-        }
-      )
+  const excludedStockGroups = pref?.settings?.excludedProductCategories
+    ? replaceSpecialCharacters(
+        pref?.settings?.excludedProductCategories
+          .split(',')
+          .map((s: string) => s.trim())
+      ).map((item) => {
+        const isPrimary = item?.toLowerCase().includes('primary');
+        return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
+      })
     : [];
 
   console.log(

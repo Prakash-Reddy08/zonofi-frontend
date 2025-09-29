@@ -971,3 +971,15 @@ export interface TriggerSFTPRequest {
     erpSystemCode: string;
   };
 }
+
+export interface OrderStatusSettings {
+  SubmittedByCustomer: boolean;
+  Approved: boolean;
+}
+
+export interface ErpSyncSettingsResponse {
+  priceLevel: string;
+  includeProductCategories: boolean;
+  excludedProductCategories: string;
+  orderStatus: OrderStatusSettings;
+}

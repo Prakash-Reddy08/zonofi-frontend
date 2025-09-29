@@ -16,6 +16,9 @@ import { conversationsConfig } from '../configs/conversations-config';
 import {
   ConversationStatusGroup,
   EpochScreenType,
+  ScreenNameEnums,
+  dispatch,
+  updateEpochTimeWithScreen,
 } from '@zonofi/seller-rtk-store';
 import { findTagType, StatusClassMap, StatusDisplayMap } from '../helpers';
 import { camelCase, kebabCase, startCase } from 'lodash';
@@ -293,13 +296,13 @@ export const GrowDashboardConversationView: React.FC<
         calendar={{
           dateSelectionRange: dateRange,
           setDateSelectionRange: (val) => {
-            // dispatch(
-            //   updateEpochTimeWithScreen({
-            //     startDate: val?.startDate,
-            //     endDate: val?.endDate,
-            //     screen: EpochScreenType.CAMPAIGN_LIST,
-            //   })
-            // );
+            dispatch(
+              updateEpochTimeWithScreen({
+                startDate: val?.startDate,
+                endDate: val?.endDate,
+                screen: EpochScreenType.GROW_CONVERSATION_LIST,
+              })
+            );
             updatePreferences({
               dateRange: {
                 startDate: val.startDate.toString(),
@@ -312,8 +315,10 @@ export const GrowDashboardConversationView: React.FC<
           setOpen: setOpenCalender,
         }}
       />
+
       <AppliedSiftFilterView
         epochScreenType={EpochScreenType.GROW_CONVERSATION_LIST}
+        preferenceScreenEnum={ScreenNameEnums.GROW_CONVERSATION_LIST}
       />
       <div className="grow-dashboard-conversation-table-view">
         <AgGridTable
@@ -331,7 +336,14 @@ export const GrowDashboardConversationView: React.FC<
           }}
         />
         {isLoading ? (
-          <ZoSpinner size="small" />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColAlCenterJcCenter,
+            }}
+          >
+            <ZoSpinner size="small" />
+          </div>
         ) : hasMoreData ? (
           <button
             type="button"
@@ -342,6 +354,7 @@ export const GrowDashboardConversationView: React.FC<
           </button>
         ) : null}
       </div>
+
       {/* {
         isListView ? (
           <div className="campaign-screen-container-view">
