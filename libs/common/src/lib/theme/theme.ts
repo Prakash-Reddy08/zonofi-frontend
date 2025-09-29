@@ -39,6 +39,7 @@ const themeConfig: ThemeConfig = {
           sender: colors.lavenderWeb,
           receiver: colors.white,
           failure: colors.msgFailure,
+          internalNote: colors.bisque,
         },
       },
       reply: {
