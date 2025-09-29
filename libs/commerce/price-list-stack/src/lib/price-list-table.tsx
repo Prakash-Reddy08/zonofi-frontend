@@ -306,11 +306,14 @@ export function PriceListTable(props: PriceListStackProps) {
         criteria: item.criteria,
         options: editAction(item.isActive, item.priceListId.toString()),
         cfa: `${item?.cfas[0]?.cfaName || '-'} ${
-          item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
+          item?.cfas?.length > 1 ? `+${item?.totalCount - 1}` : ''
         }`,
         customer: `${item?.customers[0]?.customerName || '-'} ${
-          item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
-        } `,
+          item?.customers?.length > 1 ? `+${item?.totalCount - 1}` : ''
+        }`,
+        segment: `${item?.segments[0]?.channelName || '-'} ${
+          item?.segments?.length > 1 ? `+${item?.totalCount - 1}` : ''
+        }`,
       };
     });
   };

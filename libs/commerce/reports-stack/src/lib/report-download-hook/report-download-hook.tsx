@@ -9,6 +9,7 @@ import {
   useOrderSummaryReportDownloadMutation,
   getAppliedFilters,
   useSalesLeaderboardReportDownloadMutation,
+  useSalesLeaderClockinDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
   useProductPerformanceReportDownloadMutation,
   getEpochRangeWithScreen,
@@ -47,6 +48,7 @@ const reportTypeToSiftScreenMap: Record<string, SiftScreenEnum> = {
     SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
   [ReportType.SALES_LEADERBOARD_REPORT]:
     SiftScreenEnum.SALES_LEADERBOARD_REPORT,
+  [ReportType.SALES_CLOCKIN_REPORT]: SiftScreenEnum.SALES_CLOCKIN_REPORT,
   [ReportType.SALES_TEAM_CHECKINS_REPORT]:
     SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
   [ReportType.ORDER_REPORT]: SiftScreenEnum.ORDER_DETAILS_REPORT,
@@ -92,6 +94,9 @@ export function useReportDownloadHook({
     salesLeaderboardReportDownload,
     SalesLeaderboardReportDownloadResponse,
   ] = useSalesLeaderboardReportDownloadMutation();
+
+  const [salesClockReportDownload, salesClockReportDownloadResponse] =
+    useSalesLeaderClockinDownloadMutation();
   const [
     customerPerformanceReportDownload,
     customerPerformanceReportDownloadResponse,
@@ -191,6 +196,18 @@ export function useReportDownloadHook({
       );
     }
   }, [SalesLeaderboardReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      salesClockReportDownloadResponse?.data &&
+      salesClockReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(
+        salesClockReportDownloadResponse?.data,
+        'sales_clockIn_report'
+      );
+    }
+  }, [salesClockReportDownloadResponse]);
 
   useEffect(() => {
     if (
@@ -342,6 +359,14 @@ export function useReportDownloadHook({
           filters: [{ range: totalRecords ?? 20 }],
         });
         break;
+      case ReportType.SALES_CLOCKIN_REPORT:
+        salesClockReportDownload({
+          ...commomParams,
+          pageNo: 1,
+          pageSize: totalRecords,
+          filters: [{ range: totalRecords ?? 20 }],
+        });
+        break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
         const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
         const pincodes = appliedSiftFilters?.pincode;
@@ -440,13 +465,15 @@ export function useReportDownloadHook({
       downloadCfaReportsResponse?.isLoading ||
       OrderReportDownloadResponse?.isLoading ||
       SalesLeaderboardReportDownloadResponse?.isLoading ||
-      customerPerformanceReportDownloadResponse?.isLoading
+      customerPerformanceReportDownloadResponse?.isLoading ||
+      salesClockReportDownloadResponse?.isLoading
     );
   }, [
     downloadCfaReportsResponse,
     OrderReportDownloadResponse,
     SalesLeaderboardReportDownloadResponse,
     customerPerformanceReportDownloadResponse,
+    salesClockReportDownloadResponse,
   ]);
 
   return {

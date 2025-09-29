@@ -118,7 +118,7 @@ export const AutoCompleteInput: React.FC<{
           variant="standard"
           InputProps={{
             ...params.InputProps,
-            disableUnderline: false,
+            disableUnderline: true,
           }}
           className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input"
           sx={{

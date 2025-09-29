@@ -72,10 +72,12 @@ export const AcceptPaymentsScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          showSearch,
-          placeholderText: 'Search for Payments',
-          onSearchLeft: () => {
-            setShowSearch(false);
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Payments',
+            onSearchAction: () => {
+              setShowSearch(false);
+            },
           },
         }}
         screenProps={{ onScroll }}

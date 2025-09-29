@@ -4,7 +4,7 @@
   flex: 1;
   margin: 8px 10px;
   overflow: hidden;
-
+  
   &-tab {
     text-transform: none !important;
     min-height: 60px !important;
@@ -25,7 +25,7 @@
   &-pay {
     color: #d62b00;
   }
-
+  
   &-span-black {
     color: #000;
   }
@@ -59,7 +59,7 @@
     flex-direction: column;
     margin: 4px;
     gap: 4px;
-
+    
     div {
       padding: 4px 8px;
       background-color: #f0f0f0;
@@ -80,6 +80,7 @@
     gap: 15px;
     padding: 10px 15px;
     align-items: center;
+    width: max-content;
     cursor: pointer;
   }
 
@@ -190,7 +191,7 @@
       }
 
       &-input:focus {
-        border-bottom: 1px solid #32A7E8;
+        border-bottom: 1px solid #32a7e8;
       }
 
       &-input {

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BulkImportDataMdmerror,
   getWorkspace,
   getWorkspaceId,
   ListData,
@@ -14,21 +13,17 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, isNull, isUndefined, startCase } from 'lodash';
+import { isNull, isUndefined } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncColumnMappingConfig } from '../../ERPColumnMapping/hooks/column-mapping';
+import { ERPDataSyncColumnMappingConfig } from '../ERPDataSyncPreviewColumnMapping/hooks/use-erp-data-sync-preview-column-mapping';
 import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
-import { getFormattedAmount } from '@zonofi/common';
-import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
-import { ALL_ROUTES } from '@zonofi/shared';
 
-export const useUploadOrderFlow = () => {
+export const useOrdersUpload = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [steps, setSteps] = useState(['Upload File']);
-  const [activeStep, setActiveStep] = useState('Upload File');
+
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -38,6 +33,10 @@ export const useUploadOrderFlow = () => {
     useErpUploadBatchUpdateMutation();
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
+  const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
+    useUpdateColumnMappingMutation();
+
+  const [activeStep, setActiveStep] = useState('Upload File');
   const [listData, setListData] = useState<ListData[]>([]);
   const [options, setOptions] = useState<
     {
@@ -48,8 +47,9 @@ export const useUploadOrderFlow = () => {
   const [rowNumber, setRowNumber] = useState<number>(1);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
-    useUpdateColumnMappingMutation();
+
+  const isCart = useMemo(() => params.get('m') === 'cart', [params]);
+
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
     () => {},
@@ -67,7 +67,11 @@ export const useUploadOrderFlow = () => {
   const isInitialRender = useRef(true);
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
-    formData.append('files', uploadedFile, `order-${uploadedFile?.name}`);
+    formData.append(
+      'files',
+      uploadedFile,
+      `${isCart ? 'cart' : 'order_inbound'}-${uploadedFile?.name}`
+    );
 
     uploadFile({
       workspaceId,
@@ -82,6 +86,11 @@ export const useUploadOrderFlow = () => {
   const onClickBack = () => {
     navigate(-1);
   };
+
+  const steps = useMemo(() => {
+    return ['Upload File', 'Column Mapping'];
+  }, []);
+
   const isScreenLoading = useMemo(() => {
     return getErpColumnMappingResponse?.isLoading;
   }, [getErpColumnMappingResponse]);
@@ -118,12 +127,10 @@ export const useUploadOrderFlow = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return Object.keys(
-        getErpColumnMappingResponse?.data?.masterColumnNames || {}
-      )?.length;
+      return listData?.length;
     }
     return 0;
-  }, [getErpColumnMappingResponse]);
+  }, [getErpColumnMappingResponse, listData]);
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
@@ -170,8 +177,6 @@ export const useUploadOrderFlow = () => {
       productTitle: string;
       quantity: string;
       tags: string;
-      //   mdmerror?: BulkImportDataMdmerror;
-      //   upload_status?: string;
       reason: string;
     }
 
@@ -188,15 +193,12 @@ export const useUploadOrderFlow = () => {
         tags: item?.tag,
         reason: '-',
         quantity: '-',
-        // mdmerror: item?.mdmerror,
-        // upload_status: item?.upload_status,
       });
 
       item?.itemList &&
         JSON.parse(item?.itemList)?.forEach((product) => {
           orderListTableList?.push({
             code: '-',
-            // customerName: ,
             sku: product?.productSku,
             productTitle: product?.productName,
             tags: '-',
@@ -219,13 +221,7 @@ export const useUploadOrderFlow = () => {
           ) : (
             <></>
           ),
-        reason:
-          //   item?.rowType === 'parent'
-          //     ? item?.mdmerror?.message
-          //       ? item?.mdmerror?.message
-          //       : '-'
-          //           :
-          '',
+        reason: '',
         tags: item?.rowType === 'parent' ? item?.tags : '',
       };
     });
@@ -234,7 +230,10 @@ export const useUploadOrderFlow = () => {
   const createBulkOrder = () => {
     const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
       (i) => {
-        return i.entity === MasterEnum.CART_INBOUND;
+        return (
+          i.entity === MasterEnum.CART_INBOUND ||
+          i.entity === MasterEnum.ORDER_INBOUND
+        );
       }
     )?.id;
     updateRecordAPI({
@@ -277,16 +276,28 @@ export const useUploadOrderFlow = () => {
       }
     });
 
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
+
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
-        master: MasterEnum.CART_INBOUND,
+        master: isCart ? MasterEnum.CART_INBOUND : MasterEnum.ORDER_INBOUND,
         workspaceId,
       },
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
         headerRowNumber: rowNumber,
+        orderNotes: customAttributes,
       },
     });
   };
@@ -306,7 +317,6 @@ export const useUploadOrderFlow = () => {
   };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      //   setActiveStep('Customer Product Mapping');
       navigate('/admin/orders', {
         state: {
           selectedTab: 3,
@@ -331,26 +341,7 @@ export const useUploadOrderFlow = () => {
           return prev;
         });
       }
-      if (
-        uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
-          MasterEnum.CART_INBOUND
-        )
-      ) {
-        setSteps((prev) => [
-          ...prev,
-          'Column Mapping',
-          //   'Customer Product Mapping',
-        ]);
-        setActiveStep('Column Mapping');
-      } else {
-        // setSteps((prev) => [...prev, 'Customer Product Mapping']);
-        // setActiveStep('Customer Product Mapping');
-        navigate('/admin/orders', {
-          state: {
-            selectedTab: 3,
-          },
-        });
-      }
+      setActiveStep('Column Mapping');
     }
   }, [uploadFileResponse]);
 
@@ -359,7 +350,7 @@ export const useUploadOrderFlow = () => {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
-          master: MasterEnum.CART_INBOUND,
+          master: isCart ? MasterEnum.CART_INBOUND : MasterEnum.ORDER_INBOUND,
           workspaceId,
         },
       });
@@ -380,13 +371,16 @@ export const useUploadOrderFlow = () => {
     ) {
       const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
         (i) => {
-          return i.entity === MasterEnum.CART_INBOUND;
+          return (
+            i.entity === MasterEnum.CART_INBOUND ||
+            i.entity === MasterEnum.ORDER_INBOUND
+          );
         }
       )?.id;
       fetchRecordsAPI({
         uploadBatchId: uploadBatchId || '',
         params: {
-          entity: MasterEnum.CART_INBOUND,
+          entity: isCart ? MasterEnum.CART_INBOUND : MasterEnum.ORDER_INBOUND,
           pageNo: 1,
           pageSize: pageSize,
         },
@@ -395,51 +389,120 @@ export const useUploadOrderFlow = () => {
   }, [erpBatchDetailsAPIResponse]);
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      if (
-        getErpColumnMappingResponse?.data?.headerRowNumber &&
-        isInitialRender.current
-      ) {
-        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+      const {
+        columnMapping,
+        fileColumnNames,
+        masterColumnNames,
+        mandatoryColumns,
+        orderNotes,
+        fileData,
+        headerRowNumber,
+      } = getErpColumnMappingResponse?.data || {};
+
+      if (headerRowNumber && isInitialRender.current) {
+        setRowNumber(headerRowNumber);
         isInitialRender.current = false;
       }
-      if (
-        !getErpColumnMappingResponse?.data?.fileColumnNames ||
-        !getErpColumnMappingResponse?.data?.masterColumnNames ||
-        // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
-        !getErpColumnMappingResponse?.data?.fileData
-      ) {
+      if (!fileColumnNames || !masterColumnNames || !fileData) {
         setActiveStep('ERROR');
         return;
       }
       setOptions(() => {
-        return getErpColumnMappingResponse?.data?.fileColumnNames?.map(
-          (i, index) => {
-            return {
-              label: i,
-              value: i,
-            };
-          }
-        );
+        return fileColumnNames?.map((i, index) => {
+          return {
+            label: i,
+            value: i,
+          };
+        });
       });
-      if (getErpColumnMappingResponse?.data?.masterColumnNames) {
-        const requiredColumns =
-          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
-        setListData(() => {
-          return Object.entries(
-            getErpColumnMappingResponse?.data?.masterColumnNames || {}
-          )?.map(([i, value], index) => {
+      if (masterColumnNames) {
+        const requiredColumnsSet = new Set(
+          mandatoryColumns?.mandatoryColumns || []
+        );
+
+        let newListData = [];
+
+        const baseListData = Object.entries(masterColumnNames)
+          ?.filter(([i, value]) => {
+            return i !== 'customAttributes' && i !== 'orderNotes';
+          })
+          ?.map(([columnLabel, columnDBName], index) => {
+            if (columnMapping) {
+              return {
+                id: index,
+                masterColumn: columnLabel,
+                masterColumnLabel: columnLabel,
+                selectedFileColumn: {
+                  label: columnMapping[columnDBName] || '',
+                  value: columnMapping[columnDBName] || '',
+                },
+                type: '',
+                required: requiredColumnsSet.has(columnDBName),
+                error: false,
+              };
+            }
             return {
               id: index,
-              masterColumn: i,
-              masterColumnLabel: i,
-              selectedFileColumn: null,
-              // type: 'Type: Value - 13 Char',
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
+              selectedFileColumn: {
+                label: '',
+                value: '',
+              },
               type: '',
-              required: requiredColumns?.includes(value),
+              required: requiredColumnsSet.has(columnDBName),
               error: false,
             };
           });
-        });
+
+        newListData = [...baseListData];
+
+        let orderNotesFields: {
+          id: number;
+          masterColumn: string;
+          masterColumnLabel: string;
+          selectedFileColumn: { label: any; value: any };
+          type: string;
+          required: boolean;
+          error: boolean;
+        }[] = [];
+
+        if (masterColumnNames['orderNotes']) {
+          orderNotesFields = Object?.entries?.(
+            masterColumnNames['orderNotes']
+          )?.map(([column, value], index) => {
+            if (columnMapping) {
+              return {
+                id: index + newListData?.length,
+                masterColumn: column,
+                masterColumnLabel: column,
+                selectedFileColumn: {
+                  label: orderNotes?.[value] || '',
+                  value: orderNotes?.[value] || '',
+                },
+                type: 'custom',
+                required: requiredColumnsSet.has(value),
+                error: false,
+              };
+            }
+            return {
+              id: index,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: '',
+                value: '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          });
+        }
+
+        newListData = [...newListData, ...orderNotesFields];
+
+        setListData([...newListData]);
       }
     }
     if (getErpColumnMappingResponse?.isError) {
@@ -452,15 +515,17 @@ export const useUploadOrderFlow = () => {
     fetchRecordsAPI({
       uploadBatchId: params.get('erpSyncBatchId') || '',
       params: {
-        entity: MasterEnum.CART_INBOUND,
+        entity: isCart ? MasterEnum.CART_INBOUND : MasterEnum.ORDER_INBOUND,
         pageNo: pageNo,
         pageSize: pageSize,
       },
     });
   }, [pageSize, pageNo]);
+
+  console.log('activeStep', activeStep);
+
   return {
     steps,
-    setSteps,
     activeStep,
     setActiveStep,
     onFileUpload,

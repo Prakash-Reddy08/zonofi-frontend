@@ -8,11 +8,14 @@ import {
   useUpdateCustomerFunnelGroupMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const useGrowDashboard = () => {
   const [activeTabId, setActiveTabId] = useState<string>('');
   const [activeTabName, setActiveTabName] = useState<string>('');
   const [tabs, setTabs] = useState<GrowDashboardTabs[]>([]);
+  const params = useParams();
+  const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
@@ -20,46 +23,48 @@ export const useGrowDashboard = () => {
     useInitialzeFunnelMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
-  const [toastState, setToastState] = useState<{
-    isOpen: boolean;
-    message: string;
-    type: 'success' | 'failure';
-  }>({
-    isOpen: false,
-    message: '',
-    type: 'success',
-  });
-  const { salesId, marketingId, conversationId } = useMemo(() => {
-    const data = {
-      salesId: '',
-      marketingId: '',
-      conversationId: '',
-    };
-
+  const conversationId = useMemo(() => {
+    let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
-      if (i.type === 'marketing') {
-        data['marketingId'] = i.id;
-      }
-      if (i.type === 'sales') {
-        data['salesId'] = i.id;
-      }
       if (i.type === 'conversation') {
-        data['conversationId'] = i.id;
+        conversationId = i.id;
       }
     });
-    setTabs(
-      [...(getCustomerFunnelAPIResponse?.data?.data?.funnels || [])].sort(
-        (a, b) => a.sequence - b.sequence
-      )
-    );
-    setActiveTabId(
-      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.id || ''
-    );
-    setActiveTabName(
-      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.name || ''
-    );
-    return data;
+    return conversationId;
   }, [getCustomerFunnelAPIResponse]);
+  const updateFunnelName = (newFunnelName: string) => {
+    if (params.funnelName !== newFunnelName) {
+      navigate(`/admin/grow-dashboard/${newFunnelName}`);
+    }
+  };
+  const onChangeActiveTab = (tabId: string) => {
+    const funnel = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
+      (i) => i.id === tabId
+    );
+    if (funnel) {
+      updateFunnelName(funnel.name);
+    }
+  };
+  useEffect(() => {
+    if (!getCustomerFunnelAPIResponse.isSuccess) return;
+
+    const funnels = getCustomerFunnelAPIResponse.data?.data?.funnels || [];
+    if (!funnels.length) return;
+
+    setTabs([...funnels].sort((a, b) => a.sequence - b.sequence));
+
+    const foundFunnel = funnels.find((f) => f.name === params.funnelName);
+
+    if (foundFunnel) {
+      setActiveTabId(foundFunnel.id);
+      setActiveTabName(foundFunnel.name);
+    } else {
+      const firstFunnel = funnels[0];
+      setActiveTabId(firstFunnel.id);
+      setActiveTabName(firstFunnel.name);
+      navigate(`/admin/grow-dashboard/${firstFunnel.name}`, { replace: true });
+    }
+  }, [getCustomerFunnelAPIResponse, params.funnelName, navigate]);
   useEffect(() => {
     getCustomerFunnelsAPI({
       sellerWorkspaceId: workspaceId,
@@ -116,6 +121,7 @@ export const useGrowDashboard = () => {
         message: 'Funnel sequence updated successfully',
         type: 'success',
       });
+      fetchFunnelsData();
     } catch (error) {
       setTabs(tempTabs);
       triggerToastMessage({
@@ -135,8 +141,6 @@ export const useGrowDashboard = () => {
     setActiveTabId,
     activeTabName,
     setActiveTabName,
-    salesId,
-    marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
@@ -147,5 +151,6 @@ export const useGrowDashboard = () => {
     fetchFunnelsData,
     isListView,
     setIsListView,
+    onChangeActiveTab,
   };
 };

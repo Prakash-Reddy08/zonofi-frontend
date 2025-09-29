@@ -51,6 +51,7 @@ export const PricingProductScreen: React.FC = () => {
     setSuccessState,
     priceLoading,
     segmentFilters,
+    setSelectedSegment,
   } = useProductByCustomerList();
 
   return (
@@ -58,13 +59,17 @@ export const PricingProductScreen: React.FC = () => {
       headerProps={{
         title: 'Customer Pricing',
         subtitle: customerName,
-        onLeftPress: () => navigate(-1),
-        leftIcon: <BackArrow color="#ffffff" />,
-        showSearch,
-        placeholderText: 'Search for Products',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        leftIcon: {
+          icon: <BackArrow color="#ffffff" />,
+          onPress: () => navigate(-1),
+        },
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Products',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
         rightIcons: [
           {
@@ -82,6 +87,7 @@ export const PricingProductScreen: React.FC = () => {
           segments={segmentFilters}
           categories={categoryTree as CategoryTreeItem}
           updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       }
     >

@@ -123,15 +123,15 @@ export const useAssignTeamMember = ({
     if (open) getTeamMembers();
   }, [open, searchKey, workspaceId]);
 
-  useEffect(() => {
-    if (teamMemberData && teamMemberData?.length > 0) {
-      setSelectedTeamMember({
-        id: teamMemberData?.[0]?.id,
-        title: teamMemberData?.[0]?.name,
-      });
-      console.log('teamMemberData : ', teamMemberData);
-    }
-  }, [teamMemberData]);
+  // useEffect(() => {
+  //   if (teamMemberData && teamMemberData?.length > 0) {
+  //     setSelectedTeamMember({
+  //       id: teamMemberData?.[0]?.id,
+  //       title: teamMemberData?.[0]?.name,
+  //     });
+  //     console.log('teamMemberData : ', teamMemberData);
+  //   }
+  // }, [teamMemberData]);
 
   useEffect(() => {
     if (updateAssigneeResponse.isSuccess && updateAssigneeResponse.data?.data) {

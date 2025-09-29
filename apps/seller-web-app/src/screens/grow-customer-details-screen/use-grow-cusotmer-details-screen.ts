@@ -11,25 +11,28 @@ import {
   updateWaConfig,
   useAppSelector,
   useInActiveCustomerMutation,
-  useLazyGetAllGroupsQuery,
   useLazyGetWhatsappConfigQuery,
   useLazySearchCustomerQuery,
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export const useGrowCustomerDetailsScreen = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const customerId = params?.get('id');
+  const location = useLocation();
+  const selectedPath = location?.pathname
+    ?.split('/customer')?.[0]
+    ?.split('/')
+    .filter(Boolean)
+    .pop();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
   const [conversationId, setConversationId] = useState<string>('');
-  const [showCustomerConversations, setShowCustomerConversations] =
-    useState<boolean>(false);
   const [selectedSegments, setSelectedSegments] = useState<string[]>([]);
   const [selectedRoutes, setSelectedRoutes] = useState<string[]>([]);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
@@ -140,12 +143,7 @@ export const useGrowCustomerDetailsScreen = () => {
   };
 
   const onBack = () => {
-    navigate(ALL_ROUTES.GROW_DASHBOARD.path);
-  };
-
-  const onConversationBackClick = () => {
-    setShowCustomerConversations(false);
-    setConversationId('');
+    navigate(ALL_ROUTES.GROW_DASHBOARD.method(selectedPath));
   };
 
   const updateCustomerDetails = (key: string, val: any, key2?: string) => {
@@ -336,10 +334,7 @@ export const useGrowCustomerDetailsScreen = () => {
     updateCustomerDetails,
     updateCustomerAPIResponse,
     toggleCustomerStatusAPIResponse,
-    showCustomerConversations,
     conversationId,
-    onConversationBackClick,
-    setShowCustomerConversations,
     setConversationId,
     setShippingAddressSameAsPhysical,
     refreshCustomerData: callCustomerDetails,

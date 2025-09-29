@@ -9,6 +9,7 @@ export interface ConversationListRequest {
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
+  startKey?: string;
   customerId?: string;
   status?: string;
 }
@@ -18,6 +19,12 @@ export interface ConversationListResponse {
   data: ConversationData[];
   message: string;
   pagination: ConversationPagination;
+}
+
+export interface InternalNotesApiResponse {
+  success: boolean;
+  data: ConversationMessage[];
+  message: string;
 }
 
 export interface ConversationData {
@@ -125,23 +132,11 @@ export interface MsgStats {
 }
 
 export interface ConversationMessage {
-  entityType: string;
   stats: MsgStats;
-  workspace_entityType_entityId: string;
-  created_at: string;
-  attemptId: string;
-  entityId: string;
   pubnubMessage: MessagePayload;
-  message: any;
-  conversationId: string;
-  workspaceId: string;
-  sid: string;
-  entityType_entityId: string;
-  update_at: string;
-  channelId: string;
   timetoken: string;
-  workspace_entityType: string;
   customerId: string;
+  isInternalNote?: boolean;
 }
 
 export interface MessageMediaRequest {
@@ -183,4 +178,38 @@ export interface UpdateConversationTagsResponse {
   tags: string[];
   conversationId: string;
   totalCount: number;
+}
+
+export interface WaConfigData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string;
+  whatsappPhoneNoId: null;
+  whatsappPhoneNo: string;
+  namespaceId: null;
+  metaBusinessToken: null;
+  provider: string;
+  sid: null;
+  qualityRating: string;
+  messageLimit: number;
+  isDefault: boolean;
+  isShared: boolean;
+  isDeleted: boolean;
+  deletedAt: null;
+  status: string;
+  displayName: string;
+  authCode: null;
+  profilePic: null;
+  projectId: string;
+  isCoexistence: boolean;
+  branch: string;
+  tag: string;
+  esLinkID: string;
+  info: {
+    step: string;
+    message: string;
+  };
+  isCatalogueSyncEnable: boolean;
 }

@@ -9,6 +9,7 @@ interface ModalContentsListProps {
   showSelection?: boolean;
   showArrow?: boolean;
   emptyView?: JSX.Element;
+  endIcon?: JSX.Element;
 }
 
 export const ModalContentsList: React.FC<ModalContentsListProps> = ({
@@ -16,6 +17,7 @@ export const ModalContentsList: React.FC<ModalContentsListProps> = ({
   showSelection = false,
   showArrow = false,
   emptyView,
+  endIcon,
 }) => {
   return (
     <div className="modal-contents-list">
@@ -28,6 +30,7 @@ export const ModalContentsList: React.FC<ModalContentsListProps> = ({
               showSelection={showSelection}
               showDivider={data.length - 1 !== index}
               showArrow={showArrow}
+              endIcon={endIcon}
             />
           ))}
     </div>

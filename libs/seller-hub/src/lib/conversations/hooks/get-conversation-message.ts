@@ -32,6 +32,7 @@ export interface ConversationMessageProps {
   message: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
+  isInternalNote?: boolean;
 }
 
 export const useGetConversationMessage = ({
@@ -57,7 +58,6 @@ export const useGetConversationMessage = ({
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
-    cId: channelId,
   } = message || {};
 
   const {
@@ -157,7 +157,7 @@ export const useGetConversationMessage = ({
     return result;
   }, [originalTemplate, type, text, media, fileUrl]);
 
-  console.log(timetoken, originalTemplate, template.template);
+  // console.log(timetoken, originalTemplate, template.template);
 
   return { userId, userName, isWhatsapp, msgTime, ...template };
 };

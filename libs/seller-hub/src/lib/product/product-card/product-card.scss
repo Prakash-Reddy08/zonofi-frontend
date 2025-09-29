@@ -4,6 +4,7 @@
   width: 100%;
   padding: 0px 16px 60px;
   box-sizing: border-box;
+  margin-top: 8px;
 
   &-header {
     flex-direction: row;
@@ -275,7 +276,7 @@
   align-items: center;
   gap: 4px;
   flex: 1;
-  overflow: visible;
+  flex-wrap: wrap;
 }
 
 .product-meta-divider {

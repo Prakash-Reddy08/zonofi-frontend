@@ -36,6 +36,7 @@ export const ProductShareScreen: React.FC = () => {
     filterIndex,
     setFilterIndex,
     segmentFilters,
+    setSelectedSegment,
   } = useProductList();
 
   return (
@@ -55,11 +56,13 @@ export const ProductShareScreen: React.FC = () => {
             },
           },
         ],
-        showSearch,
-        placeholderText: 'Search for Product',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Product',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
       }}
       screenProps={{ onScroll }}
@@ -69,6 +72,7 @@ export const ProductShareScreen: React.FC = () => {
             segments={segmentFilters}
             categories={categoryTree as CategoryTreeItem}
             updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
           />
         ),
       }}

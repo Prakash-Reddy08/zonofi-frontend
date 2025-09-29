@@ -1,6 +1,5 @@
 import {
   getSellerWorkspaceId,
-  getUserData,
   getWaConfig,
   getWorkspace,
   store,
@@ -27,7 +26,7 @@ export const useMessageInput = ({
   const workspace = useAppSelector(getWorkspace);
   const waConfig = useAppSelector(getWaConfig);
   const sellerWorkspaceId = getSellerWorkspaceId(store.getState());
-  const waConfigId = waConfig?.[0]?.id;
+  const waConfigId = waConfig?.id;
   console.log('waConfigId: ', waConfigId);
   const user = workspace?.user;
   const userId = user?.id;
@@ -55,12 +54,12 @@ export const useMessageInput = ({
     setText('');
   };
 
-  const sendMessage = async () => {
+  const sendMessage = async (selectedOption: string) => {
     if (loader) return;
     try {
       if (!isValidInputText()) return;
       const messageId = uuidv4() as string;
-      let message = {
+      const message = {
         _id: messageId,
         text,
         type: messageType,
@@ -82,10 +81,11 @@ export const useMessageInput = ({
       setLoader(true);
 
       const payload = {
-        channelId,
-        conversationId,
-        message,
         sellerWorkspaceId,
+        conversationId,
+        channelId,
+        message,
+        isInternalNote: selectedOption === 'internalNotes',
       };
 
       publish(payload);

@@ -93,7 +93,4 @@ export default defineConfig({
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
   },
-  build: {
-    sourcemap: true, // 👈 enables source maps in production build
-  },
 });

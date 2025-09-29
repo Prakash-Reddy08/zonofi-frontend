@@ -10,6 +10,7 @@ import {
   useGetConversationList,
 } from '@zonofi/grow-stack';
 import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
@@ -26,6 +27,9 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     loadMoreDataClosed,
     hasMoreDataClosed,
     updateConversations,
+    showCustomerConversations,
+    setShowCustomerConversations,
+    onConversationDetailsBackClick,
   } = useGetConversationList({});
 
   const {
@@ -35,12 +39,8 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     getCustomerDetailsAPIResponse,
     updateCustomerDetails,
     updateCustomerAPIResponse,
-    showCustomerConversations,
     conversationId,
-    onConversationBackClick,
-    setShowCustomerConversations,
     setConversationId,
-    setShippingAddressSameAsPhysical,
     refreshCustomerData,
     tab,
     segmentDrawerType,
@@ -63,7 +63,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           onBack();
         }}
       >
-        <Z_SVGS.CloseCross />
+        <img src={SHARED_SVGS.BackArrowLT} alt="" />
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
@@ -98,7 +98,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           {showCustomerConversations ? (
             <GrowCustomerDetailsConversation
               conversationId={conversationId}
-              onBackClick={onConversationBackClick}
+              onBackClick={onConversationDetailsBackClick}
               updateConversations={updateConversations}
             />
           ) : (

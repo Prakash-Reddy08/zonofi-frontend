@@ -33,8 +33,10 @@ export const RemoveSegmentsAndRoutes: React.FC<
     onSearch,
     routeChannels,
     customerSegmentChannels,
+    customerLifecycleChannels,
     searchText,
     selectedCustomerSegmentChannels,
+    selectedCustomerLifecycleChannels,
     selectedRouteChannels,
     toggleSelectedSegments,
     removeCustomersFromChannel,
@@ -51,6 +53,7 @@ export const RemoveSegmentsAndRoutes: React.FC<
       tabs={tabs}
       selectedRoutes={selectedRouteChannels.length}
       selectedCustomerSegments={selectedCustomerSegmentChannels.length}
+      selectedCustomerLifecycles={selectedCustomerLifecycleChannels.length}
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
       onClearSelection={clearAllSelected}
@@ -67,17 +70,25 @@ export const RemoveSegmentsAndRoutes: React.FC<
       />
       {(selectedTab === 0
         ? routeChannels || []
-        : customerSegmentChannels || []
+        : selectedTab === 1
+        ? customerSegmentChannels || []
+        : customerLifecycleChannels || []
       ).map((item) => {
         const isChecked =
           selectedTab === 0
             ? selectedRouteChannels.includes(item.id)
-            : selectedCustomerSegmentChannels.includes(item.id);
+            : selectedTab === 1
+            ? selectedCustomerSegmentChannels.includes(item.id)
+            : selectedCustomerLifecycleChannels.includes(item.id);
         return (
           <Channel
             onClick={() =>
               toggleSelectedSegments(
-                selectedTab === 0 ? 'routes' : 'segments',
+                selectedTab === 0
+                  ? 'routes'
+                  : selectedTab === 1
+                  ? 'segments'
+                  : 'lifecycle',
                 item.id,
                 !isChecked
               )

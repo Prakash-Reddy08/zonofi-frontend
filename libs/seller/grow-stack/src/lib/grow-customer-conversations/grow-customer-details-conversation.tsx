@@ -46,13 +46,13 @@ export const GrowCustomerDetailsConversation: React.FC<
     handleSendMsg,
     oldestFirst,
     setOldestFirst,
-    updateConversationTags,
-    conversationTags,
     createNewConversationTag,
     removeCurrentTag,
+    editCurrentTag,
+    selectedOption,
+    setSelectedOption,
   } = useGetConversationMessageList({
     conversationId,
-    tags: currentConversation?.metadata?.tags,
   });
   const { onActionPress, modalState } = useGetCommonConverationFunctions();
 
@@ -92,10 +92,9 @@ export const GrowCustomerDetailsConversation: React.FC<
             setToast={setToast}
             loading={loadingUpdateTeamMember}
             setLoading={setLoadingUpdateTeamMember}
-            conversationTags={conversationTags}
-            updateConversationTags={updateConversationTags}
             createNewTag={createNewConversationTag}
             removeCurrentTag={removeCurrentTag}
+            editCurrentTag={editCurrentTag}
             onAssignTeamMember={() => {
               onActionPress({
                 action: 'assign',
@@ -113,6 +112,8 @@ export const GrowCustomerDetailsConversation: React.FC<
           channelId={channel?.id}
           conversationId={conversationId}
           handleSendMsg={handleSendMsg}
+          selectedOption={selectedOption}
+          setSelectedOption={setSelectedOption}
         />
       </div>
       {/* <MessageInput

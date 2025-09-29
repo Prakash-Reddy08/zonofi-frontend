@@ -109,7 +109,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
       item?.segments?.filter(
         (x) =>
           x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
-          x?.segmentName === ProductSegmentMetric.TOP_GROSSING
+          x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
       ) || [];
 
     const visibleSegments = segments.slice(0, visibleTagsCount);

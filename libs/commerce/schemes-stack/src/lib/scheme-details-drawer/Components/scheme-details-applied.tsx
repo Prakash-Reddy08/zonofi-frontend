@@ -122,7 +122,7 @@ export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
     <div className="scheme-details-container">
       <div className="scheme-details-container-header">
         <span className="scheme-details-container-title">
-          Scheme Audience to
+          Scheme Applied to
         </span>
         <span className="scheme-details-container-text">
           {renderHeaderRight()}

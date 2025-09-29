@@ -19,6 +19,8 @@ import {
   UpdatePriceListReq,
   PriceListSearchRequest,
   PriceListSearchResponse,
+  GetPriceListCriteriaListResponse,
+  GetPriceListCriteriaListRequest,
 } from './model';
 import { updatePriceListSearchData } from './slice';
 
@@ -263,6 +265,16 @@ export const priceListApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getPriceListCriteriaList: builder.query<
+      GetPriceListCriteriaListResponse,
+      GetPriceListCriteriaListRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/pricing/related-data/${args.workspaceId}/${args.priceListId}`,
+        method: 'GET',
+        params: args.params,
+      }),
+    }),
   }),
 });
 
@@ -277,4 +289,5 @@ export const {
   useUpdatePriceListMutation,
   usePriceListSearchMutation,
   useLazySegementQuery,
+  useLazyGetPriceListCriteriaListQuery,
 } = priceListApi;
