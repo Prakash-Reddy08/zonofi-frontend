@@ -2,7 +2,6 @@ import { ProductSegment, ProductSegmentMetric } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Tag, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
-import { hash } from '@zonofi/common';
 
 interface SegmentTagListProps {
   items: ProductSegment[];
@@ -14,6 +13,24 @@ const SegmentsDisplayMap: Record<ProductSegmentMetric, string> = {
   [ProductSegmentMetric.SLOW_MOVING]: '😴',
   [ProductSegmentMetric.FAST_MOVING]: '⚡',
   [ProductSegmentMetric.TOP_GROSSING]: '🏆',
+};
+
+// background colors per segment
+const SegmentBgColors: Record<ProductSegmentMetric, string> = {
+  [ProductSegmentMetric.NON_MOVING]: '#d9d9d9',
+  [ProductSegmentMetric.NEW_LAUNCH]: '#a3e2c8',
+  [ProductSegmentMetric.SLOW_MOVING]: '#91beff',
+  [ProductSegmentMetric.FAST_MOVING]: '#f0a997',
+  [ProductSegmentMetric.TOP_GROSSING]: '#ceabff',
+};
+
+// text colors per segment
+const SegmentTextColors: Record<ProductSegmentMetric, string> = {
+  [ProductSegmentMetric.NON_MOVING]: '#132c45',
+  [ProductSegmentMetric.NEW_LAUNCH]: '#135439',
+  [ProductSegmentMetric.SLOW_MOVING]: '#002e73',
+  [ProductSegmentMetric.FAST_MOVING]: '#631805',
+  [ProductSegmentMetric.TOP_GROSSING]: '#3f1b73',
 };
 
 export const SegmentTagList: React.FC<SegmentTagListProps> = ({ items }) => {
@@ -33,13 +50,8 @@ export const SegmentTagList: React.FC<SegmentTagListProps> = ({ items }) => {
       ]}
     >
       {items.slice(0, isExpanded ? remaining + 1 : 1).map((segment, index) => {
-        const backGrounds = colors['lightTheme'].segmentTagBg;
-        const bgColor =
-          backGrounds[hash(segment.segmentName, backGrounds.length)];
-
-        const tagTextColors = colors['lightTheme'].segmentTagText;
-        const textColor =
-          tagTextColors[hash(segment.segmentName, tagTextColors.length)];
+        const bgColor = SegmentBgColors[segment.segmentName];
+        const textColor = SegmentTextColors[segment.segmentName];
 
         return (
           <Tag

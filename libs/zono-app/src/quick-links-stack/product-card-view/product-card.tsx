@@ -26,6 +26,7 @@ import { ProductPromotionsAndDiscountsSection } from './product-promotions-disco
 import { ProductStatusBadge } from './product-status-badge';
 import { ProductQuantityInput } from './product-quantity-input';
 import { SegmentTagList } from '../segment-tag-list';
+import { ACTUAL_HEIGHT } from '../../constants';
 
 interface ProductCardProps {
   item: ProductVariants;
@@ -202,21 +203,26 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           )}
         </View>
 
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-          {!!item?.segments?.length && (
-            <>
-              <SegmentTagList items={item.segments} />
-              <View
-                style={[
-                  globalStyles.width1,
-                  globalStyles.mH6,
-                  {
-                    height: '80%',
-                    backgroundColor: colors['lightTheme'].mistGray,
-                  },
-                ]}
-              />
-            </>
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.mT4,
+            globalStyles.flexShrink1,
+            globalStyles.flexWrap,
+            globalStyles.gap6,
+          ]}
+        >
+          {!!item?.segments?.length && <SegmentTagList items={item.segments} />}
+          {!!item?.segments?.length && !!item?.categories?.length && (
+            <View
+              style={[
+                globalStyles.width1,
+                {
+                  height: ACTUAL_HEIGHT * 0.016,
+                  backgroundColor: colors['lightTheme'].mistGray,
+                },
+              ]}
+            />
           )}
           {!!item?.categories?.length && (
             <CategoryTagList items={item.categories} />
