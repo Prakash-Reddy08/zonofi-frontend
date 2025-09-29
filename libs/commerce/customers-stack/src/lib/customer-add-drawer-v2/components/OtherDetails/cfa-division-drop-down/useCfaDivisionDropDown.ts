@@ -104,11 +104,16 @@ export const useCfaDivisionDropDown = ({
     }
   }, [divisionsAPIResponse]);
 
-  const handleSelectAllCheckBox = (status: boolean) => {
+  const handleSelectAllCheckBox = () => {
+    const updateSetVal = divisionDetails?.map((each) => ({
+      label: each?.name,
+      val: each?.code,
+    }));
+    setVal(updateSetVal);
     setSelectedDivisions((prev) => {
       return {
         ...prev,
-        [supplierId]: status ? [] : divisionDetails,
+        [supplierId]: divisionDetails,
       };
     });
   };
