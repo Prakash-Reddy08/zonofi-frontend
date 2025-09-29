@@ -17,6 +17,8 @@ export const Configure: React.FC = () => {
     onUpdateProductCategory,
     orderOutbound,
     setOrderOutbound,
+    excludedProductCategories,
+    setExcludedProductCategories,
   } = useConfigure();
   return (
     <div className="erp-sync-configure-setting">
@@ -41,7 +43,7 @@ export const Configure: React.FC = () => {
         <div>
           <span className="zo-input-text-container">
             <span className={`input_text__title`} style={{ color: '#8C8C8C' }}>
-              Include Product Category
+              Include Product Categories
               <span className="input_text__asterisk">*</span>
             </span>
           </span>
@@ -70,7 +72,22 @@ export const Configure: React.FC = () => {
           </RadioGroup>
         </div>
       </div>
-
+      <div className="erp-sync-configure-setting-input">
+        <ZoInputText
+          name="excludeProductCategories"
+          title="Exclude Product Categories"
+          value={excludedProductCategories}
+          inputFieldProps={{
+            name: 'excludeProductCategories',
+            value: excludedProductCategories,
+            onChange: (e) => setExcludedProductCategories(e.target.value),
+            type: 'text',
+          }}
+          required={true}
+          onFocus={() => {}}
+          onBlur={() => {}}
+        />
+      </div>
       <div className="erp-sync-configure-setting-input">
         <div>
           <span className="zo-input-text-container" style={globalStyles.mB10}>
