@@ -9,7 +9,7 @@ const defaultConfig = {
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     headerBackground: '#F5F1EB',
   },
-  welcomeMessage: 'Hi, How can I help you?',
+  welcomeMessage: 'Hi, How can I help you today?',
   launcher: {
     position: 'right',
     sideSpacing: 20,
