@@ -395,6 +395,7 @@ export enum TreeFilterKeys {
   Routes = 'Routes',
   Segments = 'Segments',
   Categories = 'Categories',
+  ProductStatus = 'Product Status',
 }
 
 export type BooleanFilterInput = {

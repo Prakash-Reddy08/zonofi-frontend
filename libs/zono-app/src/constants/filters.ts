@@ -323,7 +323,7 @@ export const CHIP_FILTER_MAP: Partial<
   [MobileSiftScreen.ORDERS]: ListFilterKeys.OrderStatus,
   [MobileSiftScreen.INVOICES]: ListFilterKeys.InvoiceStatus,
   [MobileSiftScreen.PAYMENTS]: ListFilterKeys.PaymentStatus,
-  [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.Categories,
+  [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.ProductStatus,
   [MobileSiftScreen.SCHEMES]: ListFilterKeys.SchemeStatus,
   [MobileSiftScreen.DISPATCH]: ListFilterKeys.DispatchStatus,
   [MobileSiftScreen.CONVERSATIONS]: ListFilterKeys.ConversationStatus,
