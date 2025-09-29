@@ -414,9 +414,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.customers ?? '-'
         ),
-      salesLeaderNoOfClickOut: item?.noOfClockOuts,
-      salesLeaderNoOfClickIn: item?.noOfClockIns,
-
+      salesLeaderBoardDate: item?.date
+        ? moment(item.date).format('Do MMM YYYY')
+        : '-',
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT ||
         reportType === ReportType.SALES_CLOCKIN_REPORT ? (
