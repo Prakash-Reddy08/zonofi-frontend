@@ -58,8 +58,6 @@ import {
   DeleteCampaignAudienceRequest,
 } from './model';
 import { isWeb } from '@zonofi/simulator-common';
-import { getIsTourActive } from '../tour';
-import { store } from '../root';
 
 export const campaginsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
