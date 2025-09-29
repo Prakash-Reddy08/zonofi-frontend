@@ -13,6 +13,7 @@ import {
   updateWaGroupMessageData,
   getChannelById,
   RedingtonMediaRequest,
+  getChatWidgetTheme,
 } from '@zonofi/simulator-store';
 import {
   ActionData,
@@ -167,6 +168,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const type =
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
+  const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
 
   const { customerId } = useGetCurrentChannelData();
   const messages = getAllMessages(store.getState());
@@ -453,5 +455,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     customerId,
     intent,
     reply,
+    chatWidgetTheme,
   };
 };

@@ -149,6 +149,7 @@ export interface MessageLabelProps {
 
 export interface MessageBodyProps {
   text: string;
+  variant: MessageVariant;
 }
 
 export interface ChannelUpdateMessageProps {

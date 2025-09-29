@@ -65,12 +65,18 @@ export const MobileWhatsappSimulator: React.FC<
     simulatorScreen,
     quickReply,
     zonoMoneyUrl,
+    chatWidgetTheme,
   } = useMobileWhatsappSimulator();
+
+  console.log(chatWidgetTheme);
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
       <div className="mobile-whatsapp-simulator-header">
-        <div className="profile-bar">
+        <div
+          className="profile-bar"
+          style={{ background: chatWidgetTheme?.branding?.primaryColor }}
+        >
           <div className="profile-bar-left">
             {/* <img
               src={JTBD_SVGS.BackBlackIcon}
@@ -98,7 +104,7 @@ export const MobileWhatsappSimulator: React.FC<
       <div
         className="mobile-whatsapp-simulator-body"
         style={{
-          background: `url(${JTBD_PNGS.MobileWhatsappBackground})`,
+          background: chatWidgetTheme?.colors?.chatBackgroundColor,
         }}
         ref={containerRef}
       >
@@ -130,13 +136,18 @@ export const MobileWhatsappSimulator: React.FC<
             />
           </div>
         )}
-        <div className="chat-bar">
-          <img
+        <div
+          className="chat-bar"
+          style={{
+            background: chatWidgetTheme?.colors?.senderTextColor,
+          }}
+        >
+          {/* <img
             src={JTBD_SVGS.AddGreenIcon}
             alt=""
             className="chat-bar-add"
             onClick={onOpenWelcomeMenu}
-          />
+          /> */}
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -148,12 +159,15 @@ export const MobileWhatsappSimulator: React.FC<
               adornmentPosition="bottom"
               inputTextAreaStyle={{
                 fontSize: '16px',
+                background:
+                  chatWidgetTheme?.colors?.inputTextAreaBackgroundColor,
                 resize: 'none',
                 overflow: 'hidden',
                 outline: 'none',
                 lineHeight: '24px',
                 letterSpacing: '0.2px',
-                marginLeft: '10px !important',
+                // marginLeft: '10px !important',
+                margin: '0px !important',
                 // padding: '0px 12px',
               }}
               inputFieldProps={{

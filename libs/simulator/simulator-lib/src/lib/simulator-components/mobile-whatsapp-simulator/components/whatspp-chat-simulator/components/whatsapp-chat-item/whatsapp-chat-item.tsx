@@ -13,12 +13,7 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
-import {
-  dispatch,
-  getIsTourActive,
-  updateActiveTourTooltipIndex,
-  useAppSelector,
-} from '@zonofi/simulator-store';
+import { dispatch, useAppSelector } from '@zonofi/simulator-store';
 import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/simulator-chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
@@ -61,6 +56,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     msgType,
     deleted,
     intent,
+    chatWidgetTheme,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -68,7 +64,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     bannerData,
     TemplateComponents(variant)
   );
-  const isTourActive = useAppSelector(getIsTourActive);
   const [msgHover, setMsgHover] = useState<boolean>(false);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
@@ -107,7 +102,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
           variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'
         }`}
-        style={variant !== 'sender' ? { paddingTop: '2px' } : {}}
+        style={
+          variant !== 'sender'
+            ? {
+                paddingTop: '2px',
+                background: chatWidgetTheme?.branding?.primaryColor,
+              }
+            : { background: '#F5F5F5' }
+        }
       >
         {isForwarded && (
           <div
@@ -138,9 +140,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
-        <span className="whatsapp-chat-item-time tertiary-font-regular">
+        {/* <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
-        </span>
+        </span> */}
         <div className="button-container">
           {buttons?.map(
             (
@@ -170,15 +172,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       changeToZonoMoneySimulator?.(navigateTo);
                     }
                     if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
-                      if (text === 'Know More' && isTourActive) {
-                        dispatch(updateActiveTourTooltipIndex(12));
-                      }
                       publishQuickReply(msgId, text);
                       isDisabled = true;
                     } else if (type === TemplateButtonTypeEnum.URL) {
-                      if (text === 'Order Now' && isTourActive) {
-                        dispatch(updateActiveTourTooltipIndex(13));
-                      }
                     } else if (
                       type === TemplateButtonTypeEnum.INTERACTIVE &&
                       menuItems

@@ -16,6 +16,7 @@ import {
   getGotCustomerDetails,
   updateGotCustomerDetails,
   getAllMessages,
+  getChatWidgetTheme,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,6 +52,7 @@ export const useMobileWhatsappSimulator = () => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const gotCustomerDetails = useAppSelector(getGotCustomerDetails);
+  const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
 
   useMessageListCore({ channelId });
   usePubnubListener();
@@ -414,5 +416,6 @@ export const useMobileWhatsappSimulator = () => {
     simulatorScreen,
     quickReply,
     zonoMoneyUrl,
+    chatWidgetTheme,
   };
 };

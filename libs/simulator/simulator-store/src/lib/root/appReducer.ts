@@ -42,18 +42,17 @@ import { buyerToSellerSlice } from '../buyer-to-seller';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { wahaSlice } from '../waha';
-import { tourSlice } from '../tour/slice';
 import { userViewPreferenceSlice } from '../user-view-preference';
 import { agentSlice } from '../agent';
 import { beatPlanSlice } from '../beat-plans/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
 import { signupJTBDSlice } from '../signup-jtbd';
 import { simulatorSlice } from '../simulator/slice';
+import { chatWidgetThemeSlice } from '../chat-widget-theme/slice';
 
 const appReducer = combineReducers({
   [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
   [Api.reducerPath]: Api.reducer,
-  [tourSlice.name]: tourSlice.reducer,
   [userSlice.name]: userSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
@@ -101,6 +100,7 @@ const appReducer = combineReducers({
   [jtbdTourSlice.name]: jtbdTourSlice.reducer,
   [signupJTBDSlice.name]: signupJTBDSlice.reducer,
   [simulatorSlice.name]: simulatorSlice.reducer,
+  [chatWidgetThemeSlice.name]: chatWidgetThemeSlice.reducer,
 });
 
 export default appReducer;
