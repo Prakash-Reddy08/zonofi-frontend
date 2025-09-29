@@ -1,3 +1,5 @@
+const defaultConfigUrl = `https://d3tuosqbpd8tx8.cloudfront.net/de0a1dc6-6593-4a1d-8604-7603ff733690/chat-widget/settings.json`;
+
 const defaultConfig = {
   branding: {
     primaryColor: '#589981',
@@ -15,7 +17,27 @@ const defaultConfig = {
   },
 };
 
-// Extract parameters from the current script tag
+async function initChatWidget() {
+  try {
+    const response = await fetch(defaultConfigUrl, { cache: 'no-store' });
+    let remoteConfig = {};
+
+    if (response.ok) {
+      remoteConfig = await response.json();
+      console.log('Fetched remote config:', remoteConfig);
+    } else {
+      console.warn('Failed to fetch remote config, using defaultConfig');
+    }
+
+    const finalConfig = { ...defaultConfig, ...remoteConfig };
+
+    createChatWidget(finalConfig);
+  } catch (err) {
+    console.error('Error fetching config:', err);
+    createChatWidget(defaultConfig);
+  }
+}
+
 function getScriptParameters() {
   const scripts = document.getElementsByTagName('script');
   const currentScript = scripts[scripts.length - 1]; // Get the current script (this launcher)
@@ -51,7 +73,7 @@ function buildIframeUrl(baseUrl, params) {
 }
 
 // Create the chat widget wrapper and button
-function createChatWidget() {
+function createChatWidget(finalConfig) {
   console.log('createChatWidget function called');
 
   // Extract parameters from script URL
@@ -232,8 +254,8 @@ function createChatWidget() {
 // Check if DOM is already loaded
 if (document.readyState === 'loading') {
   // DOM is still loading, wait for it
-  document.addEventListener('DOMContentLoaded', createChatWidget);
+  document.addEventListener('DOMContentLoaded', initChatWidget);
 } else {
   // DOM is already loaded
-  createChatWidget();
+  initChatWidget();
 }
