@@ -52,7 +52,7 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
               { color: colors['lightTheme'].black },
             ]}
           >
-            {'Latest Product Wise Summary'}
+            {Strings.LATEST_PRODUCT_WISE_SUMMARY}
           </Text>
 
           <TouchableEvent onPress={onAddProductPress}>

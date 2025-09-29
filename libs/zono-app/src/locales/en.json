@@ -1204,5 +1204,8 @@
   "ITEMS": "Items",
   "INTERNAL_NOTE": "Internal Note",
   "INTERNAL_NOTES": "Internal Notes",
-  "SEND_TO_CUSTOMER": "Send to Customer"
+  "SEND_TO_CUSTOMER": "Send to Customer",
+  "LATEST_CUSTOMER_WISE_SUMMARY": "Latest Customer Wise Summary",
+  "RESEND": "Resend",
+  "LATEST_PRODUCT_WISE_SUMMARY": "Latest Product Wise Summary"
 }

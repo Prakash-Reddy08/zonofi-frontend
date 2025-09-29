@@ -59,7 +59,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
               { color: colors['lightTheme'].black },
             ]}
           >
-            {'Latest Customer Wise Summary'}
+            {Strings.LATEST_CUSTOMER_WISE_SUMMARY}
           </Text>
 
           <TouchableEvent onPress={onAddCustomerPress}>
@@ -246,7 +246,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                       { color: colors['lightTheme'].white },
                     ]}
                   >
-                    {'Resend'}
+                    {Strings.RESEND}
                   </Text>
                 </>
               )}

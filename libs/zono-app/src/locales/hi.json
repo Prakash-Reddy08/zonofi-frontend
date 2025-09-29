@@ -1204,5 +1204,8 @@
   "ITEMS": "आइटम्स",
   "INTERNAL_NOTE": "आंतरिक नोट",
   "INTERNAL_NOTES": "आंतरिक नोट्स",
-  "SEND_TO_CUSTOMER": "ग्राहक को भेजें"
+  "SEND_TO_CUSTOMER": "ग्राहक को भेजें",
+  "LATEST_CUSTOMER_WISE_SUMMARY": "नवीनतम ग्राहकवार सारांश",
+  "RESEND": "पुनः भेजें",
+  "LATEST_PRODUCT_WISE_SUMMARY": "नवीनतम उत्पादवार सारांश"
 }
