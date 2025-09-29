@@ -361,15 +361,15 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
         </div>
         {/* <div className="content-divider-horizontal" /> */}
         <div className="primary-font-regular top-up-modal-content-main-policyPage">
-          <a target="_blank" href="//www.zotok.ai/privacypolicy">
+          <a target="_blank" href="/admin/privacyPolicy">
             Privacy Policy
           </a>
           <span className="lineDot"></span>
-          <a target="_blank" href="//www.zotok.ai/termsandconditions">
+          <a target="_blank" href="/admin/termsAndConditions">
             Terms and Conditions
           </a>
           <span className="lineDot"></span>
-          <a target="_blank" href="//www.zotok.ai/cancellationrefundpolicy">
+          <a target="_blank" href="/admin/cancellationRefundPolicy">
             Cancellation, Refund & Pricing Policy
           </a>
         </div>
