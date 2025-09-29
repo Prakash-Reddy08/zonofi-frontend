@@ -3,16 +3,21 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { selectedDivisionList } from '../../../types';
 import { debounce } from 'lodash';
+
+interface useCfaDivisionDropDown {
+  activeList: selectedDivisionList[];
+  setSelectedDivisions: (value: any) => void;
+  supplierId: number;
+}
 
 export const useCfaDivisionDropDown = ({
   activeList,
   setSelectedDivisions,
   supplierId,
-}) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+}: useCfaDivisionDropDown) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -57,7 +62,7 @@ export const useCfaDivisionDropDown = ({
   };
   const [val, setVal] = useState<
     { label: string; val: string; info?: string; icon?: any }[]
-  >([...cfaDivisionDrownfnProps?.value]);
+  >([...(cfaDivisionDrownfnProps?.value ?? [])]);
 
   const debounceSearch = React.useMemo(
     () =>
@@ -109,13 +114,10 @@ export const useCfaDivisionDropDown = ({
   };
 
   return {
-    inputRef,
-    searchTerm,
     setSearchTerm,
-    divisionDetails,
     cfaDivisionDrownfnProps,
     handleSelectAllCheckBox,
-    setVal,
     val,
+    setVal,
   };
 };
