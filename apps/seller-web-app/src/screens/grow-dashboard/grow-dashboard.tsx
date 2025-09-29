@@ -23,6 +23,9 @@ export const GrowDashboard: React.FC = () => {
     isListView,
     onChangeActiveTab,
     setIsListView,
+    createNewFunnel,
+    updateFunnel,
+    updateFunnelResponse,
   } = useGrowDashboard();
 
   if (
@@ -56,6 +59,9 @@ export const GrowDashboard: React.FC = () => {
             setIsListView={setIsListView}
             isListView={isListView}
             showViewType={true}
+            createNewFunnel={createNewFunnel}
+            updateFunnelResponse={updateFunnelResponse}
+            updateFunnel={updateFunnel}
           />
           {/* <div className="divider" /> */}
           {activeTabId === conversationId ? (
