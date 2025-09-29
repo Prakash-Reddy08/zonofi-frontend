@@ -268,7 +268,7 @@ export const AddNewCustomFieldsDrawer: React.FC<
           </div>
           <ZoSelect
             options={fieldTypes}
-            value={customFieldsFormData.fieldType.label}
+            value={customFieldsFormData?.fieldType?.label}
             startAdornment={<customFieldsFormData.fieldType.icon />}
             onSelectValue={(val) => {
               const selectedFieldType = fieldTypes.find(

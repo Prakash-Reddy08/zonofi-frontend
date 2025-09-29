@@ -144,7 +144,7 @@ interface OtherDetailsProps {
   customFields: CustomerAttribute[];
   updateCustomFieldValue: (
     id: string,
-    value: string | AttributeOptionValue[]
+    value: string | AttributeOptionValue[] | string[]
   ) => void;
   openCustomFieldsDrawer: () => void;
   submitForm: () => void;
