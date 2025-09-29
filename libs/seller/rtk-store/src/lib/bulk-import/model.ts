@@ -1044,6 +1044,7 @@ export interface GetErpSyncSettingResponse {
   };
   priceLevel: string;
   erpSystemCode: string;
+  excludedProductCategories: string;
   includeProductCategories: boolean;
 }
 
