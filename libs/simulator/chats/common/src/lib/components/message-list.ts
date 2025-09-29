@@ -28,7 +28,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isEmpty } from 'lodash';
 import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
-import { getPresignedUrl } from '../functions/get-presigned-url';
+// import { getPresignedUrl } from '../functions/get-presigned-url';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -142,13 +142,13 @@ export const useMessageListCore = ({
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
           if (provider === 'redington' || path || cUrl) return file;
-          const presignedUrl = await getPresignedUrl(
-            channelId,
-            messageId,
-            { name, cntType, type: file?.type, _id: file?._id },
-            'get'
-          );
-          return { ...file, cUrl: presignedUrl };
+          // const presignedUrl = await getPresignedUrl(
+          //   channelId,
+          //   messageId,
+          //   { name, cntType, type: file?.type, _id: file?._id },
+          //   'get'
+          // );
+          return { ...file, cUrl: '' };
         });
         const allFiles = await Promise.all(filePromises);
         message.media = allFiles;

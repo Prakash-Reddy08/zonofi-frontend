@@ -153,6 +153,8 @@ export const MobileWhatsappSimulator: React.FC<
                 outline: 'none',
                 lineHeight: '24px',
                 letterSpacing: '0.2px',
+                marginLeft: '10px !important',
+                // padding: '0px 12px',
               }}
               inputFieldProps={{
                 onKeyDown: handleKeyDown,

@@ -11,11 +11,10 @@ import {
 } from '@zonofi/simulator-store';
 import { titleTruncate } from '@zonofi/simulator-common';
 import { isEmpty, isNull } from 'lodash';
-import {
-  EMPTY_CHANNEL_MESSAGE,
-  EMPTY_CUSTOMER_THREAD_MESSAGE,
-  EMPTY_THREAD_MESSAGE,
-} from '../constants';
+import // EMPTY_CHANNEL_MESSAGE,
+// EMPTY_CUSTOMER_THREAD_MESSAGE,
+// EMPTY_THREAD_MESSAGE,
+'../constants';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -107,11 +106,12 @@ export const useGetCurrentChannelData = () => {
       workspaceId,
     locked: isLockedCustomer,
     isCustomerThread,
-    emptyChannelMessage: isChannel
-      ? EMPTY_CHANNEL_MESSAGE
-      : isCustomerThread
-      ? EMPTY_CUSTOMER_THREAD_MESSAGE
-      : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
+    emptyChannelMessage: '',
+    // emptyChannelMessage: isChannel
+    //   ? EMPTY_CHANNEL_MESSAGE
+    //   : isCustomerThread
+    //   ? EMPTY_CUSTOMER_THREAD_MESSAGE
+    //   : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
     issueStatus,
     transactionType,
     optedOut,

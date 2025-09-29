@@ -32,7 +32,7 @@ import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import {
   formatChannelMetaData,
-  getPresignedUrl,
+  // getPresignedUrl,
   isOwnMessage,
 } from '../functions';
 // import { useSetMessageStatus } from './set-message-status';
@@ -72,13 +72,13 @@ export const usePubnubListener = () => {
         return await Promise.all(
           media.map(async (file) => {
             const f = { name: file.name, cntType: file.cntType };
-            const presignedUrl = await getPresignedUrl(
-              channelId,
-              messageId,
-              f,
-              'get'
-            );
-            return { ...file, cUrl: presignedUrl };
+            // const presignedUrl = await getPresignedUrl(
+            //   channelId,
+            //   messageId,
+            //   f,
+            //   'get'
+            // );
+            return { ...file, cUrl: '' };
           })
         );
       } catch (error) {
