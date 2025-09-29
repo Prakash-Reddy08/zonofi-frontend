@@ -107,7 +107,7 @@ export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
                     <span
                       className="cfa-divison-modal-right-section-all primary-font-regular"
                       onClick={() => {
-                        handleSelectAllCheckBox(false);
+                        handleSelectAllCheckBox();
                       }}
                     >
                       Select All
