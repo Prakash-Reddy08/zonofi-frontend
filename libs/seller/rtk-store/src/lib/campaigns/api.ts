@@ -18,6 +18,7 @@ import {
 import {
   addListInputItems,
   getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   updateMobileFiltersByScreen,
   updateSiftByScreen,
 } from '../filter/slice';
@@ -74,7 +75,7 @@ import {
   DeleteCampaignAudienceResponse,
   DeleteCampaignAudienceRequest,
 } from './model';
-import { isWeb } from '@zonofi/common';
+import { isWeb, isNative } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
 import { RootState } from '../root/root-types';
 
@@ -247,7 +248,7 @@ export const campaginsApi = Api.injectEndpoints({
           body: body,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         dispatch(
           updateMobileFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
@@ -260,7 +261,11 @@ export const campaginsApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
 
-            if (!isWeb()) {
+            if (isNative()) {
+              const appliedList = getMobileAppliedFilterByScreen(
+                MobileSiftScreen.CAMPAIGN_PRODUCTS
+              )(getState() as any)?.listFilter;
+
               const categoryCodes =
                 data?.data?.categoryCodes?.map((item) => ({
                   id: item?.categoryCode,
@@ -285,6 +290,24 @@ export const campaginsApi = Api.injectEndpoints({
                   value: divisionCodes,
                 },
               };
+
+              Object.entries(appliedList || {}).forEach(([key, value]) => {
+                const filterKey = key as ListFilterKeys;
+                if (listFilter[filterKey]) {
+                  const data = listFilter[filterKey].value;
+                  value.forEach(({ id }) => {
+                    const index = data.findIndex((x) => x.id === id);
+                    if (index !== -1) {
+                      data[index].selected = true;
+                      const defaultIndex = data.findIndex((x) => x.isDefault);
+                      if (defaultIndex !== -1 && defaultIndex !== index) {
+                        data[defaultIndex].selected = false;
+                      }
+                    }
+                  });
+                  listFilter[filterKey].value = data;
+                }
+              });
 
               dispatch(
                 updateMobileFiltersByScreen({
@@ -686,6 +709,10 @@ export const campaginsApi = Api.injectEndpoints({
               })
             );
           } else {
+            const appliedList = getMobileAppliedFilterByScreen(
+              MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS
+            )(getState() as any)?.listFilter;
+
             const campaignStatus: InputItem[] =
               data?.data?.filters?.campaignStatus.map((status) => ({
                 id: status.key,
@@ -699,6 +726,24 @@ export const campaginsApi = Api.injectEndpoints({
                 value: campaignStatus,
               },
             };
+
+            Object.entries(appliedList || {}).forEach(([key, value]) => {
+              const filterKey = key as ListFilterKeys;
+              if (listFilter[filterKey]) {
+                const data = listFilter[filterKey].value;
+                value.forEach(({ id }) => {
+                  const index = data.findIndex((x) => x.id === id);
+                  if (index !== -1) {
+                    data[index].selected = true;
+                    const defaultIndex = data.findIndex((x) => x.isDefault);
+                    if (defaultIndex !== -1 && defaultIndex !== index) {
+                      data[defaultIndex].selected = false;
+                    }
+                  }
+                });
+                listFilter[filterKey].value = data;
+              }
+            });
 
             dispatch(
               updateMobileFiltersByScreen({
