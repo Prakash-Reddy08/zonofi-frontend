@@ -25,6 +25,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { ProductPromotionsAndDiscountsSection } from './product-promotions-discounts-section';
 import { ProductStatusBadge } from './product-status-badge';
 import { ProductQuantityInput } from './product-quantity-input';
+import { SegmentTagList } from '../segment-tag-list';
 
 interface ProductCardProps {
   item: ProductVariants;
@@ -130,7 +131,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         },
         globalStyles.flexRow,
       ]}
-      onPress={() => onProductCardPress?.(item?.id)}
+      onPress={() => onProductCardPress?.(Number(item?.id))}
       disabled={isDisabled && isProductSelected}
     >
       {showCheckBox && (
@@ -201,11 +202,27 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           )}
         </View>
 
-        {!!item?.categories?.length && (
-          <View style={[globalStyles.mT4]}>
-            <CategoryTagList items={item.categories} isExpandable />
-          </View>
-        )}
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
+          {!!item?.segments?.length && (
+            <>
+              <SegmentTagList items={item.segments} />
+              <View
+                style={[
+                  globalStyles.width1,
+                  globalStyles.mH6,
+                  {
+                    height: '80%',
+                    backgroundColor: colors['lightTheme'].mistGray,
+                  },
+                ]}
+              />
+            </>
+          )}
+          {!!item?.categories?.length && (
+            <CategoryTagList items={item.categories} />
+          )}
+        </View>
+
         {!hidePriceView && <ProductPriceMarginView item={item} />}
 
         {isUnMappedProduct && (
