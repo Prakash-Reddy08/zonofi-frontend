@@ -19,7 +19,6 @@ export const MobileWhatsappSimulator: React.FC = () => {
     chatContainerRef,
     clickOnReplyMessage,
     closeReplyToMessage,
-    config,
     containerRef,
     firmName,
     groupedMessages,
@@ -31,7 +30,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     onCloseWelcomeMenu,
     onMenuClick,
     onMenuItemClick,
-    onOpenWelcomeMenu,
+    // onOpenWelcomeMenu,
     onSendMenuClick,
     onSendWelcomeMenuOption,
     openMenu,
@@ -48,7 +47,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     chatWidgetTheme,
   } = useMobileWhatsappSimulator();
 
-  console.log(chatWidgetTheme);
+  console.log('test: chatWidgetTheme:', chatWidgetTheme);
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
@@ -57,7 +56,9 @@ export const MobileWhatsappSimulator: React.FC = () => {
         style={{ background: chatWidgetTheme?.branding?.primaryColor }}
       >
         <img
-          src={config?.branding?.homeScreenLogo ?? JTBD_PNGS.ProfileIcon}
+          src={
+            chatWidgetTheme?.branding?.homeScreenLogo ?? JTBD_PNGS.ProfileIcon
+          }
           alt=""
           className="profile-bar-icon"
         />
@@ -133,6 +134,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
                 // marginLeft: '10px !important',
                 margin: '0px !important',
                 // padding: '0px 12px',
+                borderRadius: '21px',
               }}
               inputFieldProps={{
                 onKeyDown: handleKeyDown,

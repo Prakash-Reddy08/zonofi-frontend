@@ -14,5 +14,5 @@ export interface ColorModel {
 
 export interface ChatWidgetThemeModel {
   branding: BrandingModel;
-  colors: ColorModel;
+  colors?: ColorModel;
 }

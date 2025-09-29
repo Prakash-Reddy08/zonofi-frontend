@@ -50,8 +50,7 @@ const Textarea = styled(BaseTextareaAutosize)`
   box-sizing: border-box;
   width: 100%;
   font-size: 14px;
-  padding: 6px;
-  margin: 2px;
+  padding: 8px;
   color: #000000;
   background: transparent;
   border: none;

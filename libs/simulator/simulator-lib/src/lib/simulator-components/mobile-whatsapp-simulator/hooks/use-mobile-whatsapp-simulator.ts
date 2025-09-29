@@ -17,6 +17,7 @@ import {
   updateGotCustomerDetails,
   getAllMessages,
   getChatWidgetTheme,
+  updateTheme,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -70,7 +71,6 @@ export const useMobileWhatsappSimulator = () => {
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
   );
-  const [config, setConfig] = useState<ConfigData | null>(null);
   const chatId = useAppSelector(getChatId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
@@ -424,9 +424,7 @@ export const useMobileWhatsappSimulator = () => {
 
         console.log('Received config:', receivedConfig);
 
-        setConfig(receivedConfig);
-
-        console.log('Config received:', receivedConfig);
+        dispatch(updateTheme({ branding: receivedConfig.branding }));
       }
     };
 
@@ -444,7 +442,6 @@ export const useMobileWhatsappSimulator = () => {
     chatContainerRef,
     clickOnReplyMessage,
     closeReplyToMessage,
-    config,
     containerRef,
     firmName: workspace?.spaceName || '',
     groupedMessages,
