@@ -57,6 +57,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       },
       routes: appliedFilter?.routes,
       customerSegment: appliedFilter?.customerSegment,
+      dynamicSegment: appliedFilter?.dynamicSegment,
+      customerLifeCycle: appliedFilter?.customerLifeCycle,
       customers: appliedFilter?.customer,
     }),
     [appliedFilter]
@@ -165,8 +167,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   useEffect(() => {
     const { status, ...restFilters } = threadFilters;
     const isApplied =
-      Object.values(status).some((x) => x.length > 0) ||
-      Object.values(restFilters).some((x) => x.length > 0);
+      Object.values(status).some((x) => (x?.length || 0) > 0) ||
+      Object.values(restFilters).some((x) => (x?.length || 0) > 0);
 
     if (!isApplied) {
       setThData(sortThreads(threadsData));

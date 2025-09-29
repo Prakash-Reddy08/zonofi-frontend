@@ -14,6 +14,10 @@
       background: #f7cfc5;
     }
 
+    &.internal_note {
+      background: #fff7e6;
+    }
+
     .msg-avatar {
       position: absolute;
       left: -24px;
@@ -40,6 +44,14 @@
 
           .customer-tag {
             background: #ecf0f5;
+            color: #595959;
+            padding: 2px 6px;
+            font-size: 12px;
+            border-radius: 4px;
+          }
+
+          .internal-note {
+            background: #ffebc2;
             color: #595959;
             padding: 2px 6px;
             font-size: 12px;

@@ -13,33 +13,13 @@ import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-vi
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
 
-interface MobileWhatsappSimulatorProps {
-  branding: {
-    primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
-    headerBackground: string;
-  };
-  welcomeMessage: string;
-  launcher: {
-    position: string;
-    sideSpacing: number;
-    bottomSpacing: number;
-  };
-}
-
-export const MobileWhatsappSimulator: React.FC<
-  MobileWhatsappSimulatorProps
-> = ({
-  branding: { primaryColor, homeScreenLogo, launcherLogo, headerBackground },
-  welcomeMessage,
-  launcher: { position, sideSpacing, bottomSpacing },
-}) => {
+export const MobileWhatsappSimulator: React.FC = () => {
   const {
     changeToZonoMoneySimulator,
     chatContainerRef,
     clickOnReplyMessage,
     closeReplyToMessage,
+    config,
     containerRef,
     firmName,
     groupedMessages,
@@ -72,33 +52,17 @@ export const MobileWhatsappSimulator: React.FC<
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
-      <div className="mobile-whatsapp-simulator-header">
-        <div
-          className="profile-bar"
-          style={{ background: chatWidgetTheme?.branding?.primaryColor }}
-        >
-          <div className="profile-bar-left">
-            {/* <img
-              src={JTBD_SVGS.BackBlackIcon}
-              alt=""
-              className="profile-bar-left-back"
-              onClick={() => {
-                openConfirmationModal?.();
-              }}
-            /> */}
-            <div className="profile-bar-left-data">
-              <img
-                src={JTBD_PNGS.ProfileIcon}
-                alt=""
-                className="profile-bar-left-data-icon"
-              />
-              <div className="profile-bar-left-data-details">
-                <span className="details-heading tertiary-font-medium">
-                  {firmName}
-                </span>
-              </div>
-            </div>
-          </div>
+      <div
+        className="profile-bar"
+        style={{ background: chatWidgetTheme?.branding?.primaryColor }}
+      >
+        <img
+          src={config?.branding?.homeScreenLogo ?? JTBD_PNGS.ProfileIcon}
+          alt=""
+          className="profile-bar-icon"
+        />
+        <div className="profile-bar-details">
+          <span className="details-heading tertiary-font-bold">{firmName}</span>
         </div>
       </div>
       <div

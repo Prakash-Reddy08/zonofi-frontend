@@ -248,6 +248,16 @@ export const useErpOrderInboundView = (
       });
       try {
         (item?.orderItems || [])?.forEach((product) => {
+          let discount = '-';
+
+          if (product?.discount && product?.discountType) {
+            if (product?.discountType === 'direct') {
+              discount = getFormattedAmount(Number(product?.discount));
+            } else {
+              discount = `${product?.discount}%`;
+            }
+          }
+
           tableList?.push({
             rowType: 'child',
             updateData: '',
@@ -259,9 +269,7 @@ export const useErpOrderInboundView = (
             price: product?.unitPrice
               ? getFormattedAmount(Number(product?.unitPrice))
               : '-',
-            discount: product?.discount
-              ? getFormattedAmount(Number(product?.discount))
-              : '-',
+            discount: discount,
             mappingStatus: (
               <MappingStatusTag
                 status={product?.mapping_status}

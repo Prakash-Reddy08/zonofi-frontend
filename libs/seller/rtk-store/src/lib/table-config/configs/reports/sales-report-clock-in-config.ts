@@ -7,20 +7,18 @@ export const salesLeaderboardClockInReportConfig: Record<
   sNo: {
     name: 'S.No',
   },
+  salesLeaderBoardDate: {
+    name: 'Date',
+  },
   salespersonName: {
     name: 'Salesperson Name',
   },
+
   clockIns: {
     name: 'Clock In',
   },
   clockOuts: {
     name: 'Clock Out',
-  },
-  noOfClockIns: {
-    name: 'Number of Clock In',
-  },
-  noOfClockOuts: {
-    name: 'Number of Clock Out',
   },
   customers: {
     name: 'Customers',

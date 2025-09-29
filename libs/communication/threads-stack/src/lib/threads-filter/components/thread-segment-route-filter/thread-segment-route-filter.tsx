@@ -2,11 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './thread-segment-route-filter.scss';
 import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-
-interface SegmentNode {
-  count: number;
-  children?: Record<string, SegmentNode>;
-}
+import { SegmentNode } from '@zonofi/seller-rtk-store';
 
 interface ThreadSegmentRouteFilterProps {
   node: SegmentNode;

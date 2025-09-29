@@ -28,6 +28,30 @@ import { getConfigValue } from '@zonofi/simulator-common/functions/get-config-va
 import { axiosWithAuth } from '../../../common/axios-config';
 import axios from 'axios';
 
+interface ConfigData {
+  branding: {
+    primaryColor: string;
+    homeScreenLogo: string;
+    launcherLogo: string;
+    closeLogo?: string;
+    headerBackground: string;
+  };
+  welcomeMessage: string;
+  launcher: {
+    position: string;
+    sideSpacing: number;
+    bottomSpacing: number;
+  };
+}
+
+interface LauncherMessage {
+  type: 'INIT_PARAMS';
+  params: {
+    config: ConfigData;
+  };
+  source: 'launcher-script';
+}
+
 export const useMobileWhatsappSimulator = () => {
   const [searchParams] = useSearchParams();
   const localhostPort = searchParams.get('port');
@@ -46,6 +70,7 @@ export const useMobileWhatsappSimulator = () => {
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
   );
+  const [config, setConfig] = useState<ConfigData | null>(null);
   const chatId = useAppSelector(getChatId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
@@ -384,11 +409,42 @@ export const useMobileWhatsappSimulator = () => {
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent<LauncherMessage>) => {
+      // In production, verify the origin for security
+      // if (event.origin !== 'https://your-parent-domain.com') return;
+
+      console.log('Received message in React app:', event.data, event);
+
+      if (
+        event.data.type === 'INIT_PARAMS' &&
+        event.data.source === 'launcher-script'
+      ) {
+        const { config: receivedConfig } = event.data.params;
+
+        console.log('Received config:', receivedConfig);
+
+        setConfig(receivedConfig);
+
+        console.log('Config received:', receivedConfig);
+      }
+    };
+
+    // Add event listener
+    window.addEventListener('message', handleMessage);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, []);
+
   return {
     changeToZonoMoneySimulator,
     chatContainerRef,
     clickOnReplyMessage,
     closeReplyToMessage,
+    config,
     containerRef,
     firmName: workspace?.spaceName || '',
     groupedMessages,

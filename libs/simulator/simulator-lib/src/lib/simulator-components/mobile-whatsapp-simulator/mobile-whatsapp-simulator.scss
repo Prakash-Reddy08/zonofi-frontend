@@ -18,102 +18,39 @@
   -webkit-font-smoothing: antialiased;
   box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
 
-  &-header {
-    @include flexGap(column, 0px);
-    align-items: flex-start;
-    align-self: stretch;
-    background: #f6f6f6;
-    box-shadow: 0px 0.33px 0px 0px #a6a6aa;
-    user-select: none;
+  .profile-bar {
+    @include flexGap(row, 12px);
+    padding: 10px 12px;
+    padding-right: 12px;
+    align-items: center;
     width: 100%;
     box-sizing: border-box;
-    z-index: 999;
+    background-color: #f5f1eb;
 
-    .status-bar {
-      @include flexGap(row, 0px);
-      justify-content: space-between;
-      padding: 12px 32px;
-      padding-bottom: 4px;
-      width: 100%;
-      box-sizing: border-box;
+    &-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50px;
+    }
 
-      &-left {
-        &-time {
-          width: 54px;
-          text-align: center;
-          color: #171717;
-          font-size: 15px;
-        }
+    &-details {
+      @include flexGap(column, 0px);
+
+      .details-heading {
+        font-size: 20px;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        width: 140px;
+        line-height: 22px;
       }
     }
 
-    .profile-bar {
-      @include flexGap(row, 0px);
-      padding: 10px 12px;
-      padding-right: 12px;
+    &-data {
+      @include flexGap(row, 8px);
       align-items: center;
-      width: 100%;
-      box-sizing: border-box;
-      background-color: #f5f1eb;
-
-      &-left {
-        @include flexGap(row, 8px);
-        flex: 1;
-        align-items: center;
-
-        &-back {
-          padding: 6px;
-          padding-right: 12px;
-          cursor: pointer;
-        }
-
-        &-data {
-          @include flexGap(row, 8px);
-          align-items: center;
-
-          &-icon {
-            width: 36px;
-            height: 36px;
-          }
-
-          &-details {
-            @include flexGap(column, 0px);
-
-            .details-heading {
-              font-size: 16px;
-              color: #000000;
-              letter-spacing: 0.3px;
-              text-overflow: ellipsis;
-              overflow: hidden;
-              white-space: nowrap;
-              width: 140px;
-            }
-
-            .details-description {
-              font-size: 10px;
-              color: #8e8e93;
-            }
-          }
-        }
-      }
-
-      &-right {
-        @include flexGap(row, 2px);
-        align-items: center;
-        cursor: pointer;
-
-        &-icon {
-          width: 20px;
-          height: 20px;
-        }
-
-        &-text {
-          font-size: 12px;
-          line-height: 16px;
-          letter-spacing: -0.24px;
-          color: #1dab62;
-        }
-      }
     }
   }
 

@@ -79,7 +79,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
           ? item.routes.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {
@@ -93,7 +93,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
           ? item.customer_segment.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {

@@ -48,7 +48,8 @@ export type PriceListColumnKey =
   | 'filterby'
   | 'numProducts'
   | 'cfa'
-  | 'customer';
+  | 'customer'
+  | 'segment';
 
 export type PriceProductListColumnKey =
   // | 'sNo'
@@ -1036,11 +1037,10 @@ export type SalesLeaderboardReportColumnKey =
 
 export type SalesTeamClockInReportColumnKey =
   | 'sNo'
+  | 'salesLeaderBoardDate'
   | 'salespersonName'
   | 'clockIns'
   | 'clockOuts'
-  | 'noOfClockIns'
-  | 'noOfClockOuts'
   | 'customers'
   | 'checkIns'
   | 'noOfOrders'

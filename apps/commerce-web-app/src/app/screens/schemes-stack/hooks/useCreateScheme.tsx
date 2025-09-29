@@ -238,6 +238,16 @@ export const useCreateScheme = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }, 3000);
       setCreateSchemeData(schemeInitialState);
       onClose();
     } else if (createSchemeFreeProductResponse?.isError) {
@@ -251,6 +261,16 @@ export const useCreateScheme = () => {
           type: MultiToastType.ERROR,
         })
       );
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }, 3000);
       setCreateSchemeData(schemeInitialState);
       onClose();
     }

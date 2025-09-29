@@ -203,6 +203,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     setTab?.(0);
   };
 
+  const handleAddLifecycle = () => {
+    setSegmentDrawerType?.('assign');
+    setIsCustomerDetailsDrawerOpen?.(false);
+    setTab?.(2);
+  };
+
   const [visibleSegments, setVisibleSegments] = useState(3);
 
   useEffect(() => {
@@ -888,24 +894,26 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   <span className="title">Life Cycle</span>
                   <CustomerDetailsTooltip tooltipKey="LifeCyle" />
                 </div>
-                <Tooltip title="Add">
-                  <CustomSvg
-                    svg={SHARED_SVGS.AddCircleComp}
-                    colors={{
-                      fill: ![2, 3].includes(activeTourStepIndex)
-                        ? '#32A7E8'
-                        : '#BFBFBF',
-                    }}
-                    className={`head_sec_icon${
-                      isTourActive && [2, 3].includes(activeTourStepIndex)
-                        ? '-disabled'
-                        : ''
-                    }`}
-                    // onClick={() => {
-                    //   !isTourActive && handleAddRoutes();
-                    // }}
-                  />
-                </Tooltip>
+                {customerLifeCycleGroupsList.length > 0 ? null : (
+                  <Tooltip title="Add">
+                    <CustomSvg
+                      svg={SHARED_SVGS.AddCircleComp}
+                      colors={{
+                        fill: ![2, 3].includes(activeTourStepIndex)
+                          ? '#32A7E8'
+                          : '#BFBFBF',
+                      }}
+                      className={`head_sec_icon${
+                        isTourActive && [2, 3].includes(activeTourStepIndex)
+                          ? '-disabled'
+                          : ''
+                      }`}
+                      onClick={() => {
+                        !isTourActive && handleAddLifecycle();
+                      }}
+                    />
+                  </Tooltip>
+                )}
               </div>
               <CustomerDetailsEmptySection
                 dataKey="LifeCyle"
@@ -923,6 +931,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             title={lifecycle?.name}
                             style={getRouteStyle(index)}
                           >
+                            <span style={{ fontSize: 10 }}>
+                              {lifecycle?.emojiId}
+                            </span>
                             {lifecycle?.name.length > 15
                               ? `${lifecycle?.name.slice(0, 15)}...`
                               : lifecycle?.name}

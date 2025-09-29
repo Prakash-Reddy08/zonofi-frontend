@@ -12,6 +12,9 @@ import {
   getEpochRangeWithScreen,
   EpochScreenType,
   getCurrentConversation,
+  ConversationStatusAssigned,
+  useLazyGetWhatsappConfigQuery,
+  updateWaConfig,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -36,7 +39,11 @@ export const StatusClassMap: Record<string, string> = {
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
-  { id: 'assigned', value: 'Assigned', selected: false },
+  {
+    id: ConversationStatusAssigned.ASSIGNED,
+    value: 'Assigned',
+    selected: false,
+  },
   { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
   {
     id: ConversationStatusGroup.INPROGRESS,
@@ -73,11 +80,12 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
     useLazyGetConversationsQuery();
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   const statusMap = useAppSelector(getConversationStatusMap);
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+    getEpochRangeWithScreen(EpochScreenType.GROW_CONVERSATION_LIST)
   );
   const currentConversation = useAppSelector(getCurrentConversation);
 
@@ -92,13 +100,9 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
 
-  const {
-    userViewPreference,
-    updatePreferences,
-    getPreferences,
-    getUserViewPreferenceResponse,
-    pageNo,
-  } = useUserViewPreferenceUtils(ScreenNameEnums.GROW_CONVERSATION_LIST);
+  const { userViewPreference, updatePreferences } = useUserViewPreferenceUtils(
+    ScreenNameEnums.GROW_CONVERSATION_LIST
+  );
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
@@ -175,12 +179,23 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     setClosedConversations(updatedClosed);
   };
 
+  console.log('dateRange', dateRange);
+
   const getConversations = useCallback(
-    ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+    ({
+      pageSize,
+      nextToken,
+      startKey,
+    }: {
+      startKey?: string;
+      nextToken?: string;
+      pageSize: number;
+    }) => {
       fetchConversations({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
+        startKey: startKey,
         ...(customerId
           ? {}
           : {
@@ -192,14 +207,10 @@ export const useGetConversationList = (props: GetConversationListProps) => {
                 .startOf('day')
                 .toISOString(),
             }),
+        ...(appliedStatus === '' ? {} : { status: appliedStatus }),
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
           ? { tag: appliedFilters.tagIds }
           : {}),
-        ...(appliedStatus === ''
-          ? ''
-          : appliedStatus === 'assigned'
-          ? { assignedToMe: true }
-          : { category: appliedStatus }),
         ...(appliedFilters &&
         !_.isEmpty(getStatus(appliedFilters?.status)) &&
         getStatus(appliedFilters?.status) !== 'closed'
@@ -210,14 +221,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         ...(customerId ? { customerId } : {}),
       });
     },
-    [
-      appliedStatus,
-      appliedFilters,
-      appliedDateRange,
-      customerId,
-      isListView,
-      dateRange,
-    ]
+    [appliedStatus, appliedFilters, customerId, isListView, dateRange]
   );
 
   const getClosedConversations = useCallback(
@@ -234,7 +238,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         //   .startOf('day')
         //   .toISOString(),
 
-        category: 'Close',
+        status: 'Close',
         ...(customerId ? { customerId } : {}),
       });
     },
@@ -258,6 +262,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
       appliedStatus,
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      dateRange,
       appliedFilters,
       currentConversation,
     ],
@@ -265,6 +270,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     nextToken: conversationsResponse.data?.pagination?.nextCursor
       ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
       : 'stop',
+    startKey: conversationsResponse.data?.pagination?.nextCursor?.startKey,
   });
 
   const {
@@ -299,6 +305,16 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   useEffect(() => {
     fetchStatuses({ sellerWorkspaceId: workspaceId });
   }, []);
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
 
   return {
     conversationsData,

@@ -390,7 +390,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           />
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
+        // eslint-disable-next-line no-constant-condition
+        (reportType === ReportType.SALES_LEADERBOARD_REPORT ||
+          reportType === ReportType.SALES_CLOCKIN_REPORT) &&
+        false ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
@@ -411,8 +414,12 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.customers ?? '-'
         ),
+      salesLeaderBoardDate: item?.date
+        ? moment(item.date).format('Do MMM YYYY')
+        : '-',
       checkIns:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ||
+        reportType === ReportType.SALES_CLOCKIN_REPORT ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
@@ -514,6 +521,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           ReportType.PRODUCT_PERFORMANCE_REPORT,
           ReportType.SALES_TEAM_CHECKINS_REPORT,
           ReportType.SALES_LEADERBOARD_REPORT,
+          ReportType.SALES_CLOCKIN_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
@@ -546,7 +554,9 @@ export const ReportList: React.FC<ReportListProps> = ({
                   })
                 );
               } else if (
-                reportType === ReportType.SALES_LEADERBOARD_REPORT &&
+                reportType ===
+                  (ReportType.SALES_LEADERBOARD_REPORT ||
+                    ReportType.SALES_CLOCKIN_REPORT) &&
                 (item?.salesTeamMemberId || item?.id)
               ) {
                 navigate(

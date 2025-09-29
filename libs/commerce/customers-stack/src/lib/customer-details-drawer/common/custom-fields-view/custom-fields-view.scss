@@ -20,12 +20,25 @@
     &-item {
       display: flex;
       flex-direction: column;
-      gap: 4x;
+      gap: 4px;
 
       &-name {
         font-size: 12px;
         line-height: 16px;
         color: #8c8c8c;
+      }
+      &-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        width: 100%;
+
+        &-title {
+          color: #000000;
+          background-color: #f5f5f5;
+          font-size: 12px;
+        }
       }
 
       &-value {

@@ -121,6 +121,7 @@ export const useGrowDashboard = () => {
         message: 'Funnel sequence updated successfully',
         type: 'success',
       });
+      fetchFunnelsData();
     } catch (error) {
       setTabs(tempTabs);
       triggerToastMessage({

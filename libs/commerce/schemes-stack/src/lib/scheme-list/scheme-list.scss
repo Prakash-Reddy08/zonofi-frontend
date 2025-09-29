@@ -40,3 +40,15 @@
   width: 44px;
   height: 44px;
 }
+
+.fixActionColumn.scheme-data-table table.generic-table.table .primary-font-regular.statusTag p {
+  font-size: 12px !important;
+}
+
+.fixActionColumn.scheme-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.scheme-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+}
