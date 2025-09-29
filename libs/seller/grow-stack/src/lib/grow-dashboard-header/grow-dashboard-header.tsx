@@ -13,7 +13,7 @@ import {
   DropResult,
 } from '@hello-pangea/dnd';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import { useCreateNewFunnelMutation } from '@zonofi/seller-rtk-store';
+import { useUpdateFunnelMutation } from '@zonofi/seller-rtk-store';
 
 export interface GrowDashboardTabs {
   id: string;
@@ -30,7 +30,7 @@ interface GrowDashboardHeaderProps {
   isListView: boolean;
   showViewType: boolean;
   createNewFunnel: (name: string) => void;
-  updateFunnelResponse: ReturnType<typeof useCreateNewFunnelMutation>[1];
+  updateFunnelResponse: ReturnType<typeof useUpdateFunnelMutation>[1];
   updateFunnel: (id: string, name: string) => void;
 }
 
