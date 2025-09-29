@@ -835,7 +835,7 @@ import AddGreenIcon from './svgs/add-green-icon.svg';
 import SendGreenIcon from './svgs/send-green-icon.svg';
 import ZoeyZoaiBlack from './svgs/zoey-zoai-black.svg';
 import ZotokBotIcon from './svgs/zotok-icon.svg';
-
+import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1666,6 +1666,7 @@ export const SHARED_SVGS = {
   SendGreenIcon,
   ZoeyZoaiBlack,
   ZotokBotIcon,
+  CloseBlackOutlineCircle,
 };
 
 export * from './svgs/sidebar-icons';
