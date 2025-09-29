@@ -1,5 +1,5 @@
 import { DynamicSegmentState } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
 
@@ -79,13 +79,14 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
               setIsEdit(true);
             },
             icon: (
-              <SHARED_SVGS.EditIcon
-                color="white"
-                style={{
-                  height: 20,
-                  width: 20,
-                  ...globalStyles.mR8,
+              <CustomSvg
+                svg={SHARED_SVGS.EditIcon}
+                colors={{
+                  fill: '#fff',
                 }}
+                height={16}
+                width={16}
+                style={globalStyles.mR8}
               />
             ),
             styles: { padding: '0px 16px' },

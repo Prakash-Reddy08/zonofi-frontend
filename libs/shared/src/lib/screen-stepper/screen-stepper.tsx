@@ -63,7 +63,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
               </span>
             </div>
             <span
-              className={`screen-stepper-step-text screen-stepper-step-text-1  ${
+              className={`screen-stepper-step-text primary-font-semibold seller-font-size-regular screen-stepper-step-text-1  ${
                 getClasses()?.text
               }`}
               onClick={() => {

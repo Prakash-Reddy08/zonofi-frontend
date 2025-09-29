@@ -1,6 +1,8 @@
 import { getConfigValue } from '@zonofi/common';
 import {
+  getActionToastData,
   getPaginationKey,
+  getRefreshToken,
   getSearchKey,
   getToken,
   getWorkspaceId,
@@ -17,12 +19,14 @@ export const useMessageBots = () => {
   const pagination = useAppSelector(getPaginationKey);
   const searchText = useAppSelector(getSearchKey);
   const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const tabs = ['Default', 'Custom Flows'];
   const queryTab = params.get('tab');
   const [selectedTab, setSelectedTab] = useState(0);
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
   const [deleteMessageBotAPI, deleteMessageBotAPIResponse] =
@@ -45,7 +49,7 @@ export const useMessageBots = () => {
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/create?token=${token}`
+      }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}`
     );
   };
 
@@ -120,5 +124,6 @@ export const useMessageBots = () => {
     setSelectedTab,
     handleKeyEnter,
     onCancelSearch,
+    actionToastData,
   };
 };

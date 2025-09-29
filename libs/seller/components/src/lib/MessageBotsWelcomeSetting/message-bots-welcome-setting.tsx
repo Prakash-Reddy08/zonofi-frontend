@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import './message-bots-welcome-setting.scss';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
@@ -27,6 +27,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { BotSettingsOptionInfo } from '@zonofi/seller-rtk-store';
 import { MarkdownEditor } from '../markdown-editor/markdown-editor';
 import { WelcomeBotWhatsappPreviewScreen } from './welcome-bot-whatsapp-preview-screen';
+import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 
 const DraggableMenuItem = ({
   item,
@@ -34,6 +35,7 @@ const DraggableMenuItem = ({
   onRemove,
   onChangeOption,
   selectedLanguage,
+  updateSelectedOptionDescription,
 }: {
   item: BotSettingsOptionInfo;
   remainingListOfOptions: BotSettingsOptionInfo[];
@@ -42,6 +44,7 @@ const DraggableMenuItem = ({
   selectedLanguage:
     | keyof BotSettingsOptionInfo['title']
     | keyof BotSettingsOptionInfo['description'];
+  updateSelectedOptionDescription: (value: string, type: string) => void;
 }) => {
   const {
     attributes,
@@ -56,6 +59,12 @@ const DraggableMenuItem = ({
     transform: CSS.Transform.toString(transform),
     transition,
   };
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const dropdownRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
+    setIsOpen(false);
+  });
 
   return (
     <div
@@ -71,27 +80,85 @@ const DraggableMenuItem = ({
         }`}
       />
       <div className="message-bots-welcome-setting-body-menu-item-inputs">
-        <ZoSelect
-          onSelectValue={(val) => {
-            console.log(val);
-            onChangeOption(val);
-          }}
-          options={remainingListOfOptions?.map((opt) => ({
-            label: opt?.title?.[selectedLanguage],
-            value: opt?.id,
-          }))}
-          placeholder=""
-          value={item?.title?.[selectedLanguage]}
-          renderValue={(selected) => (
-            <span className="primary-font-regular seller-font-size-medium">
-              {selected}
-            </span>
+        <div className="message-bot-welcome-menu" ref={dropdownRef}>
+          <ZoInputText
+            name="menu-option-title"
+            onBlur={() => {}}
+            inputFieldProps={{
+              name: 'Name',
+              value: item?.title?.[selectedLanguage],
+              onChange: (e) => {
+                if (e?.target?.value?.length < 25) {
+                  updateSelectedOptionDescription(e?.target?.value, 'title');
+                }
+              },
+              onClick: () => setIsOpen(true),
+            }}
+            endAdornment={
+              <div
+                className="message-bot-welcome-menu-endAdornment"
+                onClick={() => {
+                  setIsOpen(!isOpen);
+                }}
+              >
+                <div style={{ color: '#8c8c8c' }}>
+                  {item?.title?.[selectedLanguage]?.length}/24
+                </div>
+                <img
+                  src={
+                    isOpen
+                      ? SHARED_SVGS?.SelectArrowDown
+                      : SHARED_SVGS?.SelectArrowUp
+                  }
+                  width={22}
+                  height={22}
+                  alt="menu-options"
+                />
+              </div>
+            }
+          />
+          {isOpen && (
+            <div className="message-bot-welcome-menu__input-container">
+              {remainingListOfOptions?.map((each) => (
+                <div
+                  className="message-bot-welcome-menu__input-container-each"
+                  onClick={() => {
+                    onChangeOption(each?.id);
+                  }}
+                >
+                  <span className="primary-font-regular">
+                    {each?.title?.[selectedLanguage]}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
-        />
+        </div>
+
         <ZoInputText
           name="menu-option-description"
           onBlur={(e) => {}}
+          inputFieldProps={{
+            name: 'Name',
+            value: item?.description?.[selectedLanguage],
+            onChange: (e) => {
+              if (e?.target?.value?.length < 73) {
+                updateSelectedOptionDescription(
+                  e?.target?.value,
+                  'description'
+                );
+              }
+            },
+            style: {
+              width: '100%',
+            },
+          }}
           value={item?.description?.[selectedLanguage]}
+          endAdornment={
+            <div style={{ color: '#8c8c8c' }}>
+              {item?.description?.[selectedLanguage]?.length}/72
+            </div>
+          }
         />
       </div>
       <div>
@@ -126,9 +193,28 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     updateSelectedOptions,
     selectedLanguage,
     setSelectedLanguage,
+    intentOptions,
     languageOptions,
     isSaveDisabled,
+    isPlatForm,
+    selectedIntent,
+    setSelectIntent,
+    settingsOptions,
+    conditionDragEnd,
+    enableSettings,
+    handleEnableSettings,
+    logicalOperator,
+    handleLogicalOperatorChange,
+    handleAddCondition,
+    handleUpdateValue,
+    handleUpdateComparisonOperator,
+    handleRemoveCondition,
   } = useMessageBotWelcomeSetting();
+  const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+  const messageDropDownRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
+    setMessageIsOpen(false);
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -149,8 +235,6 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
       setSelectedOptions(arrayMove(selectedOptions, oldIndex, newIndex));
     }
   };
-
-  console.log('selectedOptions: ', selectedOptions);
 
   return (
     <div className="message-bots-welcome-setting primary-font-regular">
@@ -213,35 +297,149 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                   />
                   <div className="message-bot-welcome-setting-top-container-language">
                     <div className="message-bot-welcome-setting-top-container-language-top">
-                      <div className="primary-font-semibold seller-font-size-medium">
-                        Language
+                      <div className="message-bot-welcome-setting-top-container-language-top-container">
+                        <div className="primary-font-semibold seller-font-size-medium">
+                          Language
+                        </div>
+                        <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                          Choose language for your message template.
+                        </div>
                       </div>
-                      <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-description">
-                        Choose language for your message template.
-                      </div>
+                      <ZoSelect
+                        placeholder="Select Language"
+                        onBlur={() => {}}
+                        options={languageOptions}
+                        value={selectedLanguage}
+                        onSelectValue={(val) => {
+                          setSelectedLanguage(val);
+                        }}
+                        renderValue={(selected) => {
+                          const label = languageOptions?.find(
+                            (item) => item?.value === selected
+                          )?.label;
+                          return (
+                            <span className="primary-font-regular seller-font-size-medium">
+                              {label || selected}
+                            </span>
+                          );
+                        }}
+                      />
                     </div>
-                    <ZoSelect
-                      placeholder="Select Language"
-                      onBlur={() => {}}
-                      options={languageOptions}
-                      value={selectedLanguage}
-                      onSelectValue={(val) => {
-                        setSelectedLanguage(val);
-                      }}
-                      renderValue={(selected) => {
-                        const label = languageOptions?.find(
-                          (item) => item?.value === selected
-                        )?.label;
-                        return (
-                          <span className="primary-font-regular seller-font-size-medium">
-                            {label || selected}
-                          </span>
-                        );
-                      }}
+                    {isPlatForm === 'false' && (
+                      <div className="message-bot-welcome-setting-top-container-language-top">
+                        <div className="message-bot-welcome-setting-top-container-language-top-container">
+                          <div className="primary-font-semibold seller-font-size-medium">
+                            Bot Intent
+                          </div>
+                          <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                            Choose a message intent type.
+                          </div>
+                        </div>
+                        <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                          <div
+                            className="message-bot-welcome-menu"
+                            ref={messageDropDownRef}
+                          >
+                            <ZoInputText
+                              name="menu-option-title"
+                              onBlur={() => {}}
+                              inputFieldProps={{
+                                name: 'Name',
+                                value: selectedIntent,
+                                onChange: (e) => {
+                                  setSelectIntent(e?.target.value);
+                                },
+                                onClick: () => setMessageIsOpen(true),
+                              }}
+                              endAdornment={
+                                <div className="message-bot-welcome-menu-endAdornment">
+                                  <img
+                                    src={
+                                      messageIsOpen
+                                        ? SHARED_SVGS?.SelectArrowDown
+                                        : SHARED_SVGS?.SelectArrowUp
+                                    }
+                                    onClick={() => {
+                                      setMessageIsOpen(!messageIsOpen);
+                                    }}
+                                    alt="menu-options"
+                                  />
+                                </div>
+                              }
+                            />
+                            {messageIsOpen && (
+                              <div className="message-bot-welcome-menu__input-container">
+                                {intentOptions?.map((each) => (
+                                  <div
+                                    className="message-bot-welcome-menu__input-container-each"
+                                    onClick={() => {
+                                      setSelectIntent(each?.value);
+                                    }}
+                                  >
+                                    <span className="primary-font-regular">
+                                      {each?.value}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </MessageBotSettingContainer>
+                <MessageBotSettingContainer
+                  title="Start Bot Condition"
+                  description="Enter the text for your message in the language that you’ve selected."
+                  showSwitchButton={isPlatForm === 'true' ? false : true}
+                  switchButtonCurrentState={enableSettings}
+                  onToggleSwitchButton={handleEnableSettings}
+                  handleLogicalOperatorChange={handleLogicalOperatorChange}
+                  showLogicalConditionDropdown={true}
+                  currentLogicalCondition={logicalOperator}
+                >
+                  <div className="settings-wrapper">
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={conditionDragEnd}
+                    >
+                      <SortableContext
+                        items={settingsOptions}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {settingsOptions?.map((item, index) => (
+                          <BotDraggableMenuItem
+                            key={index}
+                            item={item}
+                            onRemove={() => {
+                              handleRemoveCondition(item.id);
+                            }}
+                            handleUpdateLogicalCondition={(condition) =>
+                              handleUpdateComparisonOperator(
+                                item.id,
+                                condition as any
+                              )
+                            }
+                            handleUpdateValue={(value) =>
+                              handleUpdateValue(item.id, value)
+                            }
+                          />
+                        ))}
+                      </SortableContext>
+                    </DndContext>
+                    <ZoButton
+                      onClick={handleAddCondition}
+                      label={'Add Condition'}
+                      variant="secondary"
+                      startIcon={
+                        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
+                      }
+                      className="message-bots-default-setting-body-add-condition-btn"
                     />
                   </div>
                 </MessageBotSettingContainer>
-
                 <div className="message-bots-welcome-setting-body-container-message">
                   <MarkdownEditor
                     text={botDetails?.message?.[selectedLanguage]}
@@ -279,6 +477,25 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                             onRemove={() => onDeleteOption(item?.id)}
                             onChangeOption={(newId) => {
                               updateSelectedOptions(item?.id, newId);
+                            }}
+                            updateSelectedOptionDescription={(
+                              updateDescriptionValue,
+                              selectedType
+                            ) => {
+                              setSelectedOptions((prev) =>
+                                prev.map((opt) =>
+                                  opt.id === item?.id
+                                    ? {
+                                        ...opt,
+                                        [selectedType]: {
+                                          ...opt[selectedType],
+                                          [selectedLanguage]:
+                                            updateDescriptionValue, // updates en or hi
+                                        },
+                                      }
+                                    : opt
+                                )
+                              );
                             }}
                           />
                         ))}

@@ -1,9 +1,10 @@
 .payment-failed-modal {
-  padding: 24px;
+  padding: 20px 40px 40px;
   display: flex;
   flex-direction: column;
   flex: 1;
   overflow: hidden;
+
   .header {
     display: flex;
     align-items: center;
@@ -25,6 +26,14 @@
     border-radius: 16px;
     border: 1px solid #d9d9d9;
     background: linear-gradient(274deg, #fff 37.14%, #ceeaf9 92.43%);
+
+    .payment-plan-card {
+      gap: 16px;
+    }
+
+    .failed-info {
+      padding: 12px 36px;
+    }
   }
 
   .failed-info {
@@ -36,6 +45,7 @@
     align-items: center;
     padding: 36px;
     gap: 12px;
+
     .failed-icon {
       font-size: 2rem;
       margin-bottom: 12px;
@@ -45,12 +55,14 @@
       width: 100%;
       background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
     }
+
     .payment-failed-explore-btn {
       width: 100%;
       border: none;
     }
   }
 }
+
 .payment-failed-error-container {
   display: flex;
   align-self: stretch;

@@ -578,13 +578,6 @@ export const campaginsApi = Api.injectEndpoints({
             })
           );
 
-          // const campaignStatusList = mapDataToInputItems(
-          //   campaignStatusArray,
-          //   'id',
-          //   'name',
-          //   'false'
-          // )?.filter((x: any) => x.value);
-
           const campaignStatus = mapDataToInputItemsFromAppliedFilter(
             campaignStatusArray,
             'id',

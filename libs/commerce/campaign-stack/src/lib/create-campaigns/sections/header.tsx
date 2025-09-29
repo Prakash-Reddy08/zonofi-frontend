@@ -88,8 +88,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setPublishNow,
   isSendCampaignLoading,
 }) => {
-  const userId = useAppSelector(getUserId);
-  const navigate = useNavigate();
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);

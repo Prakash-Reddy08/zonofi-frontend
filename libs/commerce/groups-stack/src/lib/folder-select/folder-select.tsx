@@ -109,7 +109,10 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
         <ListItem
           button
           selected={selectedId === node.id}
-          onClick={() => onSelect(node.id)}
+          onClick={(e) => {
+            toggleDropdown(e);
+            onSelect(node.id);
+          }}
           className="fs-list-item"
         >
           <ListItemIcon
@@ -193,8 +196,12 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
               onBlur={() => {}}
             />
             <div
-              onClick={() => {
-                setNewName('');
+              onClick={(e) => {
+                if (newName?.length > 0) {
+                  setNewName('');
+                } else {
+                  toggleDropdown(e);
+                }
               }}
               style={{
                 height: 30,

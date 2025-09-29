@@ -2,7 +2,7 @@ import { Ref, forwardRef, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import {
   Workspace,
   clearDataOnWorkspaceSwitch,
@@ -23,6 +23,7 @@ import { CurrentWorkspaceCard } from './current-workspace-card';
 import { WorkspaceItem } from './workspace-item-card';
 import { forceAppReload } from '../../helpers';
 import { isIos } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface WorkspacesListModalProps {
   onBackdropPress: () => void;

@@ -17,6 +17,8 @@ interface SegmentsAndRoutesProps {
   selectedCustomerSegments: number;
   type: 'assign' | 'remove';
   onClose: () => void;
+  preSelectedSegmentIds?: string[];
+  preSelectedRoutesIds?: string[];
 }
 
 export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
@@ -32,18 +34,40 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
   selectedCustomerSegments,
   type,
   onClose,
+  preSelectedSegmentIds,
+  preSelectedRoutesIds,
 }) => {
   const footerText = useMemo(() => {
+    console.log(
+      'preSelectedSegmentIds',
+      preSelectedSegmentIds,
+      ' preSelectedRoutesIds',
+      preSelectedRoutesIds
+    );
     let text = '';
     if (selectedCustomerSegments > 0 && selectedRoutes > 0) {
-      text = `${selectedCustomerSegments} Customer Segments, ${selectedRoutes} Routes Selected`;
+      text = `${
+        selectedCustomerSegments - (preSelectedSegmentIds?.length || 0)
+      } Customer Segments, ${
+        selectedRoutes - (preSelectedRoutesIds?.length || 0)
+      } Routes Selected`;
     } else if (selectedCustomerSegments > 0) {
-      text = `${selectedCustomerSegments} Customer Segments Selected`;
+      text = `${
+        selectedCustomerSegments - (preSelectedSegmentIds?.length || 0)
+      } Customer Segments Selected`;
     } else if (selectedRoutes > 0) {
-      text = `${selectedRoutes} Routes Selected`;
+      text = `${
+        selectedRoutes - (preSelectedRoutesIds?.length || 0)
+      } Routes Selected`;
     }
     return text;
-  }, [selectedCustomerSegments, selectedRoutes]);
+  }, [
+    selectedCustomerSegments,
+    selectedRoutes,
+    preSelectedRoutesIds,
+    preSelectedSegmentIds,
+  ]);
+
   return (
     <div className="drawer">
       <div className="drawer-header primary-font-semibold">

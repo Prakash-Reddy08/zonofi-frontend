@@ -29,6 +29,12 @@ const ProductsUpload = lazy(() =>
 const CustomersUpload = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.CustomersUpload }))
 );
+const CfasUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.CFAUpload }))
+);
+const DivisionsUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.DivisionsUpload }))
+);
 const ErpProductsUploadBatchDetails = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.ErpProductsUploadBatchDetails,
@@ -92,6 +98,16 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.PRODUCTS_UPLOAD.path,
     element: ProductsUpload,
     permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.CFA_UPLOAD.path,
+    element: CfasUpload,
+    permissions: ALL_ROUTES.CFA_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.DIVISION_UPLOAD.path,
+    element: DivisionsUpload,
+    permissions: ALL_ROUTES.DIVISION_UPLOAD.permissions,
   },
   {
     value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,

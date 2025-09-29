@@ -6,6 +6,7 @@ export enum ListInputItemOptions {
   tags = 'Tags',
   customers = 'Customers',
   campaignCustomers = ' Customers',
+  ProductSegments = 'Product Segments',
   status = 'status',
   priceListStatus = 'Status  ',
   routes = 'Routes',
@@ -39,6 +40,7 @@ export enum ListInputItemOptions {
   cfaStatus = 'CFA_Status',
   states = 'States',
   groups = 'Groups',
+  customerLifeCycleGroups = 'Lifecycle',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
   collections = 'Category',
@@ -108,6 +110,7 @@ export enum ListInputItemOptions {
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
+  threadCustomerLifeCycleGroups = 'Lifecycle',
 }
 
 export enum ListInputItemOptionsWithSearch {
@@ -263,6 +266,7 @@ export enum EpochScreenType {
   CREATE_BEAT_PLAN = 'CREATE_BEAT_PLAN',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
   CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
+  GROW_CONVERSATION_LIST = 'GROW_CONVERSATION_LIST',
 }
 
 export interface Epoch {
@@ -298,6 +302,7 @@ export enum SiftScreenEnum {
   DYNAMIC_SEGMENTS_REPORTS_DETAILS = 'DYNAMIC_SEGMENTS_REPORTS_DETAILS',
   BEAT_PLANS_SCREEN = 'BEAT_PLANS_SCREEN',
   CAMPAIGN_ATTEMPTS = 'CAMPAIGN_ATTEMPTS',
+  TYPEBOT_USER_RESPONSES = 'TYPEBOT_USER_RESPONSES',
 }
 
 type SiftScreenValueType = {

@@ -4,8 +4,9 @@ import {
   useLazyGetDocumentsQuery,
   useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
-import { isDocumentRequest, isRedingtonMedia } from '../functions';
+import { isDocumentRequest, isRedingtonMedia, isS3Media } from '../functions';
 import { GenerateLinkParams } from '@zonofi/common';
+import { useGetPresignedUrl } from './get-presigned-url';
 
 type FileAction = 'open' | 'download';
 
@@ -19,6 +20,7 @@ export const useHandleMediaDownload = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchDoc, docResponse] = useLazyGetDocumentsQuery();
   const [fetchMedia, mediaResponse] = useLazyGetMediaFromRedingtonQuery();
+  const { getPresignedUrl } = useGetPresignedUrl();
 
   const getMedia = async (
     generateLinkParams: GenerateLinkParams,
@@ -33,15 +35,22 @@ export const useHandleMediaDownload = ({
           if (url) onSuccess(url, action);
         })
         .catch((error) => onError(error));
-    // else if (isRedingtonMedia(generateLinkParams)) {
-    //   await fetchMedia({ workspaceId, ...generateLinkParams })
-    //     .unwrap()
-    //     .then(({ url }) => onSuccess(url, action))
-    //     .catch((error) => onError(error));
-    // }
-    // else if (link) {
-    //   onSuccess(link, action);
-    // }
+    else if (isS3Media(generateLinkParams)) {
+      const presignedUrl = await getPresignedUrl({
+        method: 'get',
+        ...generateLinkParams,
+      });
+      if (presignedUrl) {
+        onSuccess(presignedUrl, action);
+      }
+    } else if (isRedingtonMedia(generateLinkParams)) {
+      await fetchMedia({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then(({ url }) => onSuccess(url, action))
+        .catch((error) => onError(error));
+    } else if (link) {
+      onSuccess(link, action);
+    }
   };
 
   return {

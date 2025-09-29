@@ -43,6 +43,7 @@ import {
   updateShowChecklistCompletionModal,
   updateActiveTourTooltipIndex,
   useDeleteCampaignMutation,
+  getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -65,6 +66,7 @@ export const useCampaingScreen = () => {
     getUserViewPreferenceResponse,
     pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
+  const userPermissions = useAppSelector(getUserPermissions);
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)

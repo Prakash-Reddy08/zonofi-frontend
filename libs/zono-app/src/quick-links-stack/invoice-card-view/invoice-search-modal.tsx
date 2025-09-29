@@ -7,8 +7,8 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
-import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../locales';
 import { InvoiceSearchView } from './invoice-search-view';
 
 interface InvoiceSearchModalProps {}

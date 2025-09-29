@@ -843,20 +843,6 @@ export interface UpdateColumnMappingRequest {
   };
 }
 
-export const codeToMaster = {
-  Product: 'PRODUCT_MASTER',
-  Customer: 'CUSTOMER_MASTER',
-  Invoice: 'INVOICE_INBOUND',
-  Ledger: 'LEDGER_DETAILS',
-};
-
-export const mastersToCode = {
-  PRODUCT_MASTER: 'Product',
-  CUSTOMER_MASTER: 'Customer',
-  INVOICE_INBOUND: 'Invoice',
-  LEDGER_DETAILS: 'Ledger',
-};
-
 export interface ListData {
   id: number;
   masterColumn: string;
@@ -940,6 +926,7 @@ export interface UploadWorkspaceDocumentRequest {
   body: {
     files: UploadWorkspaceDocumentRequestBody[];
     entity?: string;
+    isSftpUpload?: boolean;
   };
 }
 export interface PresignedUrl {
@@ -964,6 +951,7 @@ export interface LocalFile {
   base64Content: string;
   fileName: string;
   fileType: string;
+  isSftpUpload?: boolean;
 }
 
 export interface UploadStatus {
@@ -974,4 +962,12 @@ export interface UploadStatus {
 export interface PresignedUrlResponse {
   fileName: string;
   presignedUrl: string;
+}
+
+export interface TriggerSFTPRequest {
+  params: {
+    workspaceId: string;
+    syncType: string;
+    erpSystemCode: string;
+  };
 }

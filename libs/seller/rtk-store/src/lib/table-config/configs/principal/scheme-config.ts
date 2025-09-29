@@ -4,19 +4,23 @@ export const principalSchemeConfig: Record<
   PrincipalSchemesColumnKey,
   ColumnConfig
 > = {
-  schemeCode: { name: 'Scheme Code' },
   schemeName: {
-    name: 'Scheme Name',
-    isHyperlink: true,
+    name: 'Scheme Name & Code',
   },
-  status: { name: 'Status', field: 'toolTip' },
+
   // schemeType: { name: 'Scheme Type', field: 'textWithImage' },
   // skuCode: { name: 'SKU Code' },
   schemeTitle: { name: 'Title', field: 'component' },
+  status: { name: 'Status', field: 'toolTip' },
 
   pts: {
-    name: 'PTS',
+    name: 'Price',
     sortField: 'ProductPrice',
+    alignment: 'flex-end',
+  },
+  ptr: {
+    name: 'Price With Margin',
+    sortField: 'ProductPriceMargin',
     alignment: 'flex-end',
   },
   minQty: {

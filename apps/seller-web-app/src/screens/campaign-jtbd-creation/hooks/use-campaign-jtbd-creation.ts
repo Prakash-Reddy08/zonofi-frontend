@@ -24,7 +24,7 @@ import {
   updateActiveTourTooltipIndex,
   updateOverlay,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import {
@@ -203,6 +203,8 @@ const getCampaignTemplateResponse = (
 
 export const useCampaignJtbdCreation = () => {
   const workspace = useAppSelector(getWorkspace);
+  const retryCountRef = useRef<number>(0);
+  const MAX_RETRIES = 3;
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
@@ -449,18 +451,24 @@ export const useCampaignJtbdCreation = () => {
   }, [selectedTrialImage]);
 
   useEffect(() => {
-    if (
-      createTrialCampaignRes?.isSuccess &&
-      createTrialCampaignRes?.data?.statusCode === 201
-    ) {
-      getCampaignList({
-        sellerWorkspaceId: workspace.id,
-        workspaceId: workspace.id,
-        body: {
-          imagePreview: ['LIST'],
-        },
-        params: {},
-      });
+    if (createTrialCampaignRes?.isSuccess) {
+      if (createTrialCampaignRes?.data?.statusCode === 201) {
+        getCampaignList({
+          sellerWorkspaceId: workspace.id,
+          workspaceId: workspace.id,
+          body: {
+            imagePreview: ['LIST'],
+          },
+          params: {},
+        });
+      } else if (createTrialCampaignRes?.data?.statusCode === 500) {
+        if (retryCountRef.current < MAX_RETRIES) {
+          retryCountRef.current += 1;
+          createTrialCampaign();
+        } else {
+          retryCountRef.current = 0;
+        }
+      }
     }
   }, [createTrialCampaignRes]);
 

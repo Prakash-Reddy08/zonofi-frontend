@@ -309,7 +309,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
       if (_.isEmpty(fetchOrderResponse?.data)) {
         setData(undefined);
       } else {
+        console.log('fetchOrderRes before : ', fetchOrderResponse?.data);
         const data = extractDataFromOrder(fetchOrderResponse?.data);
+        console.log('fetchOrderRes after : ', data);
         setData(data);
       }
     }
@@ -320,7 +322,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
       if (_.isEmpty(fetchPoFileResponse?.data)) {
         setData(undefined);
       } else {
+        console.log('fetchPoFileRes before : ', fetchOrderResponse?.data);
         const data = extractDataFromPO(fetchPoFileResponse?.data);
+        console.log('fetchPoFileRes after : ', data);
         setData(data);
       }
     }
@@ -665,6 +669,8 @@ const extractDataFromOrder = (
     notifyToBuyer,
     fullFillmentLocationId,
     userType,
+    notes,
+    shippingAddress,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -701,7 +707,7 @@ const extractDataFromOrder = (
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
-
+      segments: productVariant?.segments ?? [],
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,
@@ -736,6 +742,8 @@ const extractDataFromOrder = (
     notifyToBuyer,
     cfaId: fullFillmentLocationId,
     userType,
+    shippingAddress,
+    notes,
   };
 };
 
@@ -759,6 +767,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer,
     userType,
     orderDiscount,
+    notes,
+    shippingAddress,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -800,6 +810,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       isEdited: false,
       uploadedProductName: distributorProductName,
       uploadedQty,
+      segments: productVariant?.segments ?? [],
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,
@@ -835,6 +846,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer: notifyToBuyer,
     cfaId: lines[0]?.cfaId,
     userType,
+    shippingAddress,
+    notes,
   };
 };
 

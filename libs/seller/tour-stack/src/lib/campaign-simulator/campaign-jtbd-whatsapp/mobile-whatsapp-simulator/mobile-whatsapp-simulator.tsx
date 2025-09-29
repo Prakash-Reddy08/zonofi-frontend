@@ -136,8 +136,8 @@ export const MobileWhatsappSimulator: React.FC<
           chatContainerRef={chatContainerRef}
           groupedMessages={groupedMessages}
           onMenuClick={onMenuClick}
+          firmName={firmName}
           publishQuickReply={publishQuickReply}
-          publishReaction={publishReaction}
         />
         {showBottomStrip && (
           <div className="signup-onboarding-screen-body-bottom-strip">

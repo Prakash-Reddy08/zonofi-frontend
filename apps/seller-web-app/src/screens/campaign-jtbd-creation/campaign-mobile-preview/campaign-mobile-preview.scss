@@ -16,14 +16,14 @@
   }
 
   &-img {
-    border-radius: 8px;
-    margin-left: 8px;
-    margin-right: 8px;
-    margin-top: 10px;
-    background-color: #ebf6fd;
+    border-radius: 6px;
+    margin-left: 4px;
+    margin-right: 4px;
+    margin-top: 4px;
+    background-color: #F5F5F5;
     display: flex;
     align-items: center;
-    border: 1px dashed #cfd3d8;
+    border: 0px dashed #cfd3d8;
     justify-content: center;
     overflow: hidden;
   }
@@ -35,7 +35,7 @@
   }
 
   &-bottom-button {
-    color: #2abb7f;
+    color: #1E855A;
     height: 28px;
     display: flex;
     align-items: center;

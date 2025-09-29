@@ -1,0 +1,193 @@
+import { Api } from '../api';
+import {
+  ConversationListRequest,
+  ConversationListResponse,
+  ConversationMessagesRequest,
+  ConversationMessagesResponse,
+  ConversationStatusAssigned,
+  ConversationStatusGroup,
+  ConversationStatusResponse,
+  MessageMediaRequest,
+  PublishMessagePayloadZoGrow,
+  UpdateConversationAssigneeRequest,
+  UpdateConversationResponse,
+  UpdateConversationStatusRequest,
+  GetConversationTagsRequest,
+  GetConversationTagsResponse,
+  UpdateConversationTagsRequest,
+  UpdateConversationTagsResponse,
+} from './model';
+import { loadConversationStatusMap } from './slice';
+
+export const conversationApi = Api.injectEndpoints({
+  endpoints: (build) => ({
+    getConversations: build.query<
+      ConversationListResponse,
+      ConversationListRequest
+    >({
+      query({ sellerWorkspaceId, customerId, ...args }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId, customerId, ...args },
+        };
+      },
+    }),
+    updateStatus: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationStatusRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, status }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/status`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { status },
+        };
+      },
+    }),
+    updateAssignee: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationAssigneeRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/assign`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { teamMemberId },
+        };
+      },
+    }),
+    removeAssignee: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationAssigneeRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { teamMemberId },
+        };
+      },
+    }),
+    getConversationStatuses: build.query<
+      ConversationStatusResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `hub/communication-v2/api/conversation-status/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const statusMap: Record<
+              ConversationStatusGroup | ConversationStatusAssigned,
+              string[]
+            > = {
+              [ConversationStatusGroup.OPEN]: [],
+              [ConversationStatusGroup.INPROGRESS]: [],
+              [ConversationStatusGroup.CLOSED]: [],
+              [ConversationStatusAssigned.ASSIGNED]: [],
+            };
+            data.statuses.forEach(({ category, status }) => {
+              if (
+                category === ConversationStatusGroup.INPROGRESS &&
+                status === ConversationStatusAssigned.ASSIGNED
+              ) {
+                statusMap[ConversationStatusAssigned.ASSIGNED].push(status);
+              } else {
+                statusMap[category].push(status);
+              }
+            });
+            dispatch(loadConversationStatusMap(statusMap));
+          })
+          .catch((error) =>
+            console.log('getConversationStatuses error', error)
+          );
+      },
+    }),
+    getConversationMessage: build.query<
+      ConversationMessagesResponse,
+      ConversationMessagesRequest
+    >({
+      query: ({ conversationId, sellerWorkspaceId }) => ({
+        url: `hub/communication-v2/api/conversations/detail/${conversationId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId },
+      }),
+    }),
+    getMessageMediaUrl: build.mutation<string, MessageMediaRequest>({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: { destination: 'channels', ...arg },
+        };
+      },
+      transformResponse: (response: { presignedUrl: string }) => {
+        return response.presignedUrl;
+      },
+    }),
+    publishMessageZoGrow: build.mutation<void, PublishMessagePayloadZoGrow>({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: { ...arg },
+        };
+      },
+    }),
+    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getConversationTags: build.query<
+      GetConversationTagsResponse,
+      GetConversationTagsRequest
+    >({
+      query({ sellerWorkspaceId, conversationId }) {
+        return {
+          url: `hub/communication-v2/api/conversations-tags/${conversationId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateConversationTags: build.mutation<
+      UpdateConversationTagsResponse,
+      UpdateConversationTagsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/conversations-tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
+          method: 'PUT',
+          body: { tags: args.tags, workspaceId: args.workspaceId },
+        };
+      },
+    }),
+  }),
+});
+
+export const {
+  useLazyGetConversationsQuery,
+  useUpdateAssigneeMutation,
+  useRemoveAssigneeMutation,
+  useUpdateStatusMutation,
+  useLazyGetConversationStatusesQuery,
+  useLazyGetConversationMessageQuery,
+  useGetMessageMediaUrlMutation,
+  usePublishMessageZoGrowMutation,
+  useLazyGetWhatsappConfigQuery,
+  useLazyGetConversationTagsQuery,
+  useUpdateConversationTagsMutation,
+} = conversationApi;

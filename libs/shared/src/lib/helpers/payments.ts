@@ -45,8 +45,6 @@ export const getLedgerDocType = (type: string) => {
   switch (type) {
     case 'INV':
       return 'Sales Invoice';
-    case 'PYMNT':
-      return 'Payment Transaction';
     case 'CN':
       return 'Credit Note';
     case 'DN':
@@ -60,6 +58,8 @@ export const getLedgerDocType = (type: string) => {
     case 'SPMT':
       return 'Payment';
     case 'RCPT':
+    case 'PMNT':
+    case 'PYMNT':
       return 'Receipt';
     default:
       return '';

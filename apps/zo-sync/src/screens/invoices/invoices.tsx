@@ -1,23 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './invoices.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import Popup from 'reactjs-popup';
 import Pagination from '../helper/pagination';
-import {
-  getSelectedErpType,
-  getSettingsPreference,
-  getUserData,
-  getWorkspaceId,
-  ListErpUploadsStatus,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-  useLazyGetUploadBatchUploadQuery,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
-import moment from 'moment';
+import { ListErpUploadsStatus } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
 import { getStatusTag } from '../status-tag/status-tag';
+import { useInvoices } from '../../hooks/useInvoices';
 
 interface Invoice {
   invoiceNumber: string;
@@ -35,77 +25,27 @@ enum InviteStatus {
 }
 
 export const Invoices: React.FC = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
-  const workspace = useAppSelector(getUserData);
-  const sellerWorkspaceId = workspace.workspaceId;
-  const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
-    useLazyGetUploadBatchUploadQuery();
-  const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [dropdownOptions, setDropdownOptions] = useState([]);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const erpSystemCode = useAppSelector(getSelectedErpType);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
-  const config = useAppSelector(getSettingsPreference);
-  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
-  const [invoiceRecords, setInvoiceRecords] = useState<Invoice[]>(() => {
-    const savedInvoices = sessionStorage.getItem('invoices');
-    return savedInvoices ? JSON.parse(savedInvoices) : [];
-  });
-
-  const [loading, setLoading] = useState<boolean>(false);
-  const popupRef = useRef<any>(null);
   const navigate = useNavigate();
-
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [showFilter, setShowFilter] = useState(false);
-  const [tempStatusFilter, setTempStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
-  const applyFilter = () => {
-    setStatusFilter(tempStatusFilter);
-    setShowFilter(false);
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const clearFilter = () => {
-    setTempStatusFilter('all');
-    setStatusFilter('all');
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const filteredInvoiceRecords = invoiceRecords.filter((ledger) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'failed')
-      return ledger.status === ListErpUploadsStatus.FAILED;
-    if (statusFilter === 'successful')
-      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
-    return true;
-  });
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
+  const {
+    config,
+    erpSystemCode,
+    isOnline,
+    isInvoiceMapped,
+    loading,
+    selectedId,
+    dropdownOptions,
+    tempStatusFilter,
+    filteredInvoiceRecords,
+    currentPage,
+    totalPages,
+    popupRef,
+    setTempStatusFilter,
+    applyFilter,
+    clearFilter,
+    onDropdownClick,
+    handleDropdownChange,
+    setCurrentPage,
+  } = useInvoices();
 
   const renderStatus = (invoiceStatus: InviteStatus) => {
     switch (invoiceStatus) {
@@ -155,183 +95,6 @@ export const Invoices: React.FC = () => {
         return null;
     }
   };
-
-  const fetchInvoiceDetails = async () => {
-    setLoading(true);
-
-    try {
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'INVOICE_INBOUND',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      const response = await getUploadBatchDetails({ params });
-
-      const invoices: Invoice[] =
-        response?.data?.records?.map((item: any) => ({
-          invoiceNumber: item?.docNumber || 'N/A',
-          invoiceDate:
-            moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
-          customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount
-            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
-            : '-',
-          invoiceStatus: item?.invoiceStatus || '-',
-          status: item?.upload_status || '-',
-        })) || [];
-
-      setInvoiceRecords(invoices);
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setInvoiceRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchInvoiceDetails();
-  }, [currentPage]);
-
-  useEffect(() => {
-    const fetchInvoiceDetails = () => {
-      setLoading(true);
-
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'INVOICE_INBOUND',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const invoices: Invoice[] =
-            response?.data?.records?.map((item: any) => ({
-              invoiceNumber: item?.docNumber || 'N/A',
-              invoiceDate:
-                moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
-              customerName: item?.customerName || '-',
-              invoiceAmount: item?.invoiceAmount
-                ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
-                : '-',
-              invoiceStatus: item?.invoiceStatus || '-',
-              status: item?.upload_status || '-',
-            })) || [];
-          setInvoiceRecords(invoices);
-          setTotalPages(Math.ceil(response.data.totalRecords / 10));
-        })
-        .catch((error) => {
-          console.error('Error fetching batch details:', error);
-          setInvoiceRecords([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-
-    fetchInvoiceDetails();
-  }, []);
-
-  const listInvoiceCall = () => {
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: currentPage,
-        pageSize: 100,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    })
-      .unwrap()
-      .then((response: any) => {
-        const options =
-          response?.records?.map((record: any) => ({
-            id: record?.id,
-            fileName: record?.fileName,
-          })) || [];
-        setDropdownOptions(options);
-      })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
-        setDropdownOptions([]);
-      })
-      .finally(() => {});
-  };
-
-  const onDropdownClick = () => {
-    listInvoiceCall();
-  };
-
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedId = e.target.value;
-    setSelectedId(selectedId);
-
-    setLoading(true);
-    try {
-      const response: any = await getUploadBatchDetails({
-        params: {
-          pageNo: currentPage,
-          pageSize: 10,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'INVOICE_INBOUND',
-          erpSyncBatchId: selectedId,
-          sellerWorkspaceId,
-        },
-      });
-      const invoices: Invoice[] =
-        response?.data?.records?.map((item: any) => ({
-          invoiceNumber: item?.docNumber || '-',
-          invoiceDate:
-            moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
-          customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount
-            ? `₹${item.invoiceAmount.toFixed(2)}`
-            : '-',
-          invoiceStatus: item?.invoiceStatus || '-',
-          status: item?.upload_status || '-',
-        })) || [];
-      setInvoiceRecords(invoices);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setInvoiceRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    listInvoiceCall();
-  }, []);
-
-  useEffect(() => {
-    if (erpSystemCode !== 'CUSTOM') {
-      setIsInvoiceMapped(true);
-    } else {
-      const handleCheckCustomerMapping = async () => {
-        try {
-          const response = await erpColumnMapping({
-            params: {
-              master: 'INVOICE_INBOUND',
-              workspaceId,
-            },
-          }).unwrap();
-
-          setIsInvoiceMapped(response?.isMapped === true);
-        } catch (error) {
-          console.error('Error fetching CUSTOMER_MASTER mapping:', error);
-        }
-      };
-
-      handleCheckCustomerMapping();
-    }
-  }, [workspaceId, erpSystemCode]);
 
   const handleNavigation = () => {
     navigate('/home?screen=settings');
@@ -494,7 +257,7 @@ export const Invoices: React.FC = () => {
                 id="syncFrequency"
                 value={selectedId}
                 onClick={onDropdownClick}
-                onChange={handleDropdownChange}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -545,9 +308,7 @@ export const Invoices: React.FC = () => {
                 <>
                   {filteredInvoiceRecords.length > 0 ? (
                     filteredInvoiceRecords.map((invoice, index) => {
-                      let sNo =
-                        getUploadBatchDetailsResponse?.data?.startRecord +
-                        index;
+                      let sNo = index + 1;
                       return (
                         <tr key={invoice.invoiceNumber}>
                           <td style={{ paddingLeft: '20px' }}>{sNo}</td>

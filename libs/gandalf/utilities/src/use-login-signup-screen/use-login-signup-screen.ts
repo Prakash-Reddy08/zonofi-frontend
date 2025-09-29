@@ -214,6 +214,7 @@ export const useLoginSignupScreen = () => {
               x_content: sellerDetails?.utmContent,
               x_term: sellerDetails?.utmTerm,
               medium_id: sellerDetails?.utmId,
+              reference_link: sellerDetails?.referenceLink,
             },
           }),
         }

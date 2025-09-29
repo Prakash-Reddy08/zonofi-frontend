@@ -9,7 +9,7 @@ import moment from 'moment';
 import { upperCase } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { CampaignInfoCard } from './campiagn-info-card';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { CampaignFunnelCard } from './campaign-funnel-card';
 import { CampaignMoreDataCard } from './campaign-more-data-card';
 import { AddItemsView, GradientButton, Text } from '../../common';
@@ -17,6 +17,7 @@ import {
   ReturnOnInvestmentsDetails,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface CampaignDetailsViewProps {
@@ -215,7 +216,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             onPress={onCampaignPublishPress}
             text={
               campaignDetails.data?.publishedDate
-                ? `Re-${Strings.PUBLISH_CAMPAIGN}`
+                ? Strings.REPUBLISH_CAMPAIGN
                 : Strings.PUBLISH_CAMPAIGN
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}

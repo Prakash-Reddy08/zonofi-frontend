@@ -107,8 +107,8 @@ export const ZoSyncInfoModal: React.FC<ZoSyncInfoModalProps> = () => {
               onClick={() => {
                 dispatch(updateInfoModal(null));
               }}
-              className="zo-sync-info-modal-footer-button-secondary primary-font-semibold"
-              label={'Cancel'}
+              className="zo-sync-info-modal-footer-button-secondary primary-font-semibold closeBtn"
+              label={'Close'}
             />
             <ZoButton
               onClick={() => {

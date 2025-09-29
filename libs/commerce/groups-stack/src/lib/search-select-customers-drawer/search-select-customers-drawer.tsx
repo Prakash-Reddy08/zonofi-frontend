@@ -3,7 +3,7 @@ import {
   CustomHeader,
   EmptyView,
 } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AllInclusiveTable,
   Avatar,
@@ -24,6 +24,7 @@ import {
 } from '@zonofi/zo-components';
 import {
   CustomerData,
+  CustomerGroupType,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
@@ -52,6 +53,7 @@ interface SearchSelectCustomeersDrawerProps {
   isSearchAddCustomersLoading: boolean;
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   onAddGroupMember: (payload: { customerIds: string[] }) => void;
+  selectedCustomerGroupType: CustomerGroupType;
   selectedMember: {
     id: string;
     emojiId: string;
@@ -78,9 +80,16 @@ export const SearchSelectCustomersDrawer: React.FC<
   onSearchSelectEnter,
   handleSearchSelectCancelSearch,
   isSearchAddCustomersLoading,
+  selectedCustomerGroupType,
   onAddGroupMember,
   selectedMember,
 }) => {
+  useEffect(() => {
+    if (drawerOpen) {
+      setSelectedIds([]);
+    }
+  }, [drawerOpen]);
+
   const formatAddress = (obj: any) => {
     let addr: any = {};
     try {
@@ -131,6 +140,22 @@ export const SearchSelectCustomersDrawer: React.FC<
                 text: 'N.A',
               },
             ];
+      const groupChips: ChipsListItem[] =
+        item?.customerLifeCycleGroups &&
+        item?.customerLifeCycleGroups?.length > 0
+          ? item.customerLifeCycleGroups?.map((group) => ({
+              emoji: group?.emojiId,
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: group?.name,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
       const address = formatAddress({
         physicalAddress: item?.physicalAddress,
         postalCode: item?.postalCode,
@@ -159,7 +184,9 @@ export const SearchSelectCustomersDrawer: React.FC<
           image: (
             <img
               src={
-                customerIds?.includes(item.id)
+                customerIds?.includes(item.id) ||
+                (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                  item?.customerLifeCycleGroups?.length > 0)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
                   ? SHARED_SVGS.NeutralGrey
@@ -173,12 +200,22 @@ export const SearchSelectCustomersDrawer: React.FC<
               style={{
                 paddingRight: '12px',
                 cursor:
-                  customerIds?.includes(item.id) || item?.isActive === 0
+                  customerIds?.includes(item.id) ||
+                  item?.isActive === 0 ||
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? 'default'
                     : 'pointer',
               }}
               onClick={() => {
-                if (!customerIds?.includes(item.id) && item?.isActive === 1) {
+                if (
+                  !customerIds?.includes(item.id) &&
+                  item?.isActive === 1 &&
+                  !(
+                    selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0
+                  )
+                ) {
                   customersIds?.some((id) => item.id === id)
                     ? setSelectedIds(
                         customersIds?.filter((x) => x !== item?.id)
@@ -204,8 +241,33 @@ export const SearchSelectCustomersDrawer: React.FC<
             <GetString text={titleTruncate(item?.distributorCode ?? '', 24)} />
           </Tooltip>
         ),
-        routes: <Chips tags={routeChips} />,
-        segments: <Chips tags={segmentsChips} />,
+        routes: <Chips tags={routeChips} limit={2} />,
+        segments: (
+          <div
+            style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: 4,
+              }}
+            >
+              <GetString text={'S:'} fontColor="#8C8C8C" fontSize="8px" />
+              <Chips tags={segmentsChips} limit={2} />
+            </div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: 4,
+              }}
+            >
+              <GetString text={'LC:'} fontColor="#8C8C8C" fontSize="8px" />
+              <Chips tags={groupChips} limit={2} />
+            </div>
+          </div>
+        ),
         address:
           address?.length > 39 ? (
             <Tooltip
@@ -230,7 +292,10 @@ export const SearchSelectCustomersDrawer: React.FC<
             startIcon={
               <SHARED_SVGS.AddCircleUnfilled
                 color={
-                  item?.isActive === 0 || customersIds?.includes(item?.id)
+                  item?.isActive === 0 ||
+                  customersIds?.includes(item?.id) ||
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? '#8C8C8C'
                     : '#33a7e8'
                 }
@@ -238,7 +303,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                 height={20}
               />
             }
-            disabled={item?.isActive === 0 || customersIds?.includes(item?.id)}
+            disabled={
+              item?.isActive === 0 ||
+              customersIds?.includes(item?.id) ||
+              (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                item?.customerLifeCycleGroups?.length > 0)
+            }
             onClick={() => [
               onAddGroupMember({
                 customerIds: [item?.id],
@@ -247,7 +317,10 @@ export const SearchSelectCustomersDrawer: React.FC<
             endIcon={null}
             sx={{
               color:
-                item?.isActive === 0 || customersIds?.includes(item?.id)
+                item?.isActive === 0 ||
+                customersIds?.includes(item?.id) ||
+                (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                  item?.customerLifeCycleGroups?.length > 0)
                   ? '#8C8C8C'
                   : '#33A7E8',
               textTransform: 'none',
@@ -255,7 +328,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               borderColor: 'transparent',
               '&:hover': {
                 backgroundColor:
-                  item?.isActive === 0 || customersIds?.includes(item?.id)
+                  item?.isActive === 0 ||
+                  customersIds?.includes(item?.id) ||
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? 'transparent'
                     : '#e0f2fe',
                 borderColor: '#33A7E8',
@@ -384,6 +460,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                 treeInputItemOptions: [
                   TreeInputItemOptions.threadRoutes,
                   TreeInputItemOptions.threadSegments,
+                  TreeInputItemOptions.threadCustomerLifeCycleGroups,
                 ],
                 stringInputItemOptions: [
                   StringInputItemOptions.customerCode,

@@ -101,13 +101,26 @@ class FinService {
   trackEvent(event, data = {}) {
     import('../root').then(({ dispatch, store }) => {
       // Get workspace data
+      const userData = getUserData(store.getState());
       const workspace = getWorkspace(store.getState());
+      const userDataForMixpanel = removeEmptyStrings({
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName,
+        fullName:
+          userData?.firstName && userData?.lastName
+            ? userData?.firstName + ' ' + userData?.lastName
+            : '',
+        sellerWorkspaceId: userData?.workspaceId,
+        phoneNumber: userData?.mobile,
+      });
 
       dispatch(
         userApi.endpoints.trackEvent.initiate({
           eventType: event,
           event: {
             ...data,
+            ...userDataForMixpanel,
             ...workspace,
             ...workspace.user,
             ...workspace.businessDetails,
@@ -229,43 +242,5 @@ const removeEmptyStrings = (obj) => {
   );
 };
 
-export const finService = {
-  trackEvent: (event, data = {}) => {
-    import('../root').then(({ dispatch, store }) => {
-      // Get workspace data
-      const userData = getUserData(store.getState());
-      const workspace = getWorkspace(store.getState());
-      const userDataForMixpanel = removeEmptyStrings({
-        user_id: userData?.id,
-        email: userData?.email,
-        name: userData?.firstName,
-        fullName:
-          userData?.firstName && userData?.lastName
-            ? userData?.firstName + ' ' + userData?.lastName
-            : '',
-        sellerWorkspaceId: userData?.workspaceId,
-        phoneNumber: userData?.mobile,
-      });
-
-      dispatch(
-        userApi.endpoints.trackEvent.initiate({
-          eventType: event,
-          event: {
-            ...data,
-            ...userDataForMixpanel,
-            ...workspace,
-            ...workspace.user,
-            ...workspace.businessDetails,
-          },
-          // workspaceId: workspace?.id || data.workspaceId,
-          // workspaceName: workspace?.spaceName
-        })
-      );
-    });
-
-    // if (!this.isInitialized || !event) return;
-    // window.Intercom('trackEvent', event);
-
-    // Use the RTK Query API to track events
-  },
-};
+const finService = new FinService();
+export { finService };

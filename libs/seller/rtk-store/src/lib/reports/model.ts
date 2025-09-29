@@ -1639,6 +1639,7 @@ export interface LedgerCustomerResponse {
     sNo: number;
     inviteId: string;
     customerName: string;
+    customerFirmName: string;
     customerCode: string;
     creditLimit: number;
     outstandingAmount: number;
@@ -1648,7 +1649,9 @@ export interface LedgerCustomerResponse {
 
 export interface LedgerCustomerRequest {
   sellerWorkspaceId: string;
-  inviteIds: string[];
   pageNo: number;
   pageSize: number;
+  filters: { inviteIds: string[] };
+  sortBy: string;
+  sortOrder: string;
 }

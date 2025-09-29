@@ -8,6 +8,7 @@ import moment from 'moment';
 import {
   replaceXmlSpecialCharacters,
   addLedgerTags,
+  sanitizeCompanyName,
 } from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
@@ -33,7 +34,8 @@ export const TallyVoucherCustomersAPI = async ({
   let groupNames = null;
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
-
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
 
@@ -41,11 +43,9 @@ export const TallyVoucherCustomersAPI = async ({
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload(
-        companyName || pref?.settings?.companyNamePrev
-      ),
+      xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
       workspaceId: pref?.userData?.workspaceId,
-      companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
+      companyGuid: replacedCompanyName,
     });
 
     console.log(
@@ -59,7 +59,7 @@ export const TallyVoucherCustomersAPI = async ({
       getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.companyNamePrev
+        replacedCompanyName
       )
     );
 
@@ -69,10 +69,10 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.companyNamePrev
+        replacedCompanyName
       ),
       workspaceId: pref?.userData?.workspaceId,
-      companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
+      companyGuid: replacedCompanyName,
     });
 
     if (response) {

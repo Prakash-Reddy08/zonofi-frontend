@@ -26,6 +26,7 @@ export enum MessageType {
   SURVEY_FORM = 'survey-form',
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
+  CONTACTS = 'contacts',
 }
 
 export const ImageFileExtentions = [

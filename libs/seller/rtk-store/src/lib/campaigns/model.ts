@@ -1124,7 +1124,7 @@ export interface CampaignDataProps {
 export interface CreateTrialCampaignRequest {
   params: {
     sellerWorkspaceId: string;
-    doPublish: boolean;
+    doPublish?: boolean;
   };
 }
 

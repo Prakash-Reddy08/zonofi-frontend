@@ -1,5 +1,5 @@
 import { DispatchStatus } from '@zonofi/common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors } from '../../styles';
 
 export const getDispatchStatusName = (status: string) => {

@@ -13,7 +13,7 @@ import { MODAL_TYPES } from '../types';
 import { colors, globalStyles } from '../styles';
 import { Avatar, Text } from '../common';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface CfaItemViewProps {
   item: any;

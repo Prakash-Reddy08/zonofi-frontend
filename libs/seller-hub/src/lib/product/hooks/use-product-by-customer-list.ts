@@ -20,13 +20,19 @@ import {
   CriteriaEnum,
   CreatePriceListRequest,
   updateSelectedProducts,
+  updateSearchKey,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
-import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import {
+  ChipDataItem,
+  ChipFilterSection,
+  PriceUpdatedProduct,
+  ProductPriceUpdateMap,
+} from '../../types';
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
@@ -58,6 +64,7 @@ export const useProductByCustomerList = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [successState, setSuccessState] = useState(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const [selectedSegment, setSelectedSegment] = useState('');
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
@@ -92,10 +99,13 @@ export const useProductByCustomerList = () => {
       return prevCategoryTreeRef?.current;
 
     const hasSingleChildWithChildren =
+      rootCategory &&
       rootCategory.children?.length === 1 &&
+      rootCategory.children[0]?.children?.length &&
       rootCategory.children[0]?.children?.length > 0;
 
-    const hasMultipleChildren = rootCategory?.children?.length > 1;
+    const hasMultipleChildren =
+      rootCategory?.children?.length && rootCategory?.children?.length > 1;
 
     if (hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;
@@ -132,7 +142,7 @@ export const useProductByCustomerList = () => {
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          // schemeType,
+          segmentIds: selectedSegment.length > 0 ? [selectedSegment] : [],
         },
       });
 
@@ -140,7 +150,12 @@ export const useProductByCustomerList = () => {
         initialLoadRef.current = false;
       }
     },
-    [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
+    [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters?.sortOptions,
+      selectedSegment,
+    ]
   );
 
   const memoizedProducts = useMemo(() => {
@@ -169,9 +184,8 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     if (
-      totalRef.current === null &&
-      getProductsListApiResponse?.data &&
-      getProductsListApiResponse?.data?.total > 0
+      getProductsListApiResponse?.data?.total &&
+      totalRef.current !== getProductsListApiResponse?.data?.total
     ) {
       totalRef.current = getProductsListApiResponse.data.total;
     }
@@ -304,6 +318,7 @@ export const useProductByCustomerList = () => {
 
   const onSearchCancel = () => {
     debouncedFunction('');
+    dispatch(updateSearchKey(''));
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {
@@ -404,6 +419,24 @@ export const useProductByCustomerList = () => {
       );
     }
   }, [createUpdatePriceListres]);
+  const segmentFilters: ChipFilterSection[] = useMemo(() => {
+    const filters: ChipDataItem[] = (
+      getProductsListApiResponse.data?.segmentsSummary || []
+    )?.map(({ segmentId, segmentName }) => ({
+      id: segmentId,
+      selected: selectedSegment === segmentId,
+      value: segmentName,
+    }));
+    return [
+      {
+        items: [
+          { id: '', selected: selectedSegment === '', value: 'All' },
+          ...filters,
+        ],
+        onItemPress: ({ id }) => setSelectedSegment(id),
+      },
+    ];
+  }, [getProductsListApiResponse.data?.segmentsSummary, selectedSegment]);
 
   return {
     productsData,
@@ -435,5 +468,6 @@ export const useProductByCustomerList = () => {
     setSuccessState,
     priceLoading:
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
+    segmentFilters,
   };
 };

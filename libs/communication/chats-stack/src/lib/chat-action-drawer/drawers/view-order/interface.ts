@@ -3,6 +3,7 @@ import {
   FacetValues,
   LineDiscount,
   OrderDiscount,
+  ProductSegment,
 } from '@zonofi/seller-rtk-store';
 
 export interface OrderData {
@@ -17,6 +18,8 @@ export interface OrderData {
   lines: OrderDataLine[];
   importSource: string;
   poFileId: string;
+  shippingAddress?: any;
+  notes?: Record<string, any>;
   status: string;
   orderNumber?: string;
   customerId: string;
@@ -48,7 +51,7 @@ export interface OrderDataLine {
   uploadedQuantity?: number;
   packSize?: number;
   promotionNames: Array<string>;
-
+  segments: ProductSegment[];
   discountedPrice: number;
   discountedTotal: number;
   promotionIds: string[];

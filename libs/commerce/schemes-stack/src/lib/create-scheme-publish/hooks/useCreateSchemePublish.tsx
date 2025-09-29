@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import React from 'react';
 import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -9,7 +10,6 @@ import {
   CreateSchemeInitialState,
   CustomerSchemeSummary,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
 import { CustomSvg, TexWithTruncate } from '@zonofi/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';

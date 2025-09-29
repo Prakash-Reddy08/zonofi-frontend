@@ -26,9 +26,10 @@ import {
 import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { InviteUserType } from '../../types';
+import { Strings } from '../../locales';
 import { isUndefined } from 'lodash';
 
 interface ThreadItemProps {

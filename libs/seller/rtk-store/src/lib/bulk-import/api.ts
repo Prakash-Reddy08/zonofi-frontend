@@ -40,6 +40,8 @@ import {
   GetPdfCoordinatesRequest,
   GetPdfCoordinatesResponse,
   UpdateInvoicePdfTemplateMappingRequest,
+  GetSFTPCredentialsResponse,
+  GetColumnMappingStatusResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -455,6 +457,54 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    generateSFTPPassword: builder.mutation<
+      { password: string },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/credentials/sftp-password`,
+          params: arg.params,
+          method: 'POST',
+        };
+      },
+    }),
+    getSFTPCredentials: builder.query<
+      GetSFTPCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/sftp-credentials`,
+          params: arg?.params,
+          method: 'GET',
+        };
+      },
+    }),
+    getColumnMappingStatus: builder.query<
+      GetColumnMappingStatusResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/column-mapping/status`,
+          params: arg?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -483,4 +533,7 @@ export const {
   useLazyGetInvoicePdfTemplateQuery,
   useGetPdfCoordinatesMutation,
   useUpdateInvoicePdfTemplateMappingMutation,
+  useGenerateSFTPPasswordMutation,
+  useLazyGetSFTPCredentialsQuery,
+  useLazyGetColumnMappingStatusQuery,
 } = bulkImportApi;

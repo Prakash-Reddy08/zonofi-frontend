@@ -303,6 +303,26 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     },
   };
 
+  const getWarningVarName = (val: string) => {
+    const varName = val?.toLowerCase()?.includes('ledger')
+      ? 'Legder balance'
+      : val?.toLowerCase()?.includes('invoice')
+      ? 'Invoice records'
+      : 'Outstanding records';
+
+    console.log('varName : ', varName);
+
+    return varName;
+  };
+
+  const getPaymentErpNudgeButtonWarningText = (val: string) => {
+    const varName = getWarningVarName(val);
+
+    console.log('varName : ', varName);
+
+    return `${varName} unavailable as it’s not integrated. Integrate your ERP to view it.`;
+  };
+
   const isTextMessage = Object.keys(template)?.[0] === 'text';
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
   const bannerData = getCampaignStatus(templateName, statusMap);
@@ -401,7 +421,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         waConfigId: media?.[0]?.waConfigId || waConfig?.id,
       } as RedingtonMediaRequest;
     }
-    const payload = generateMediaParams(msgType, data, mimeType);
+    const payload = generateMediaParams(
+      msgType,
+      data,
+      mimeType,
+      media[0],
+      msgId
+    );
     return payload;
   };
 
@@ -454,5 +480,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     customerId,
     intent,
     reply,
+    getPaymentErpNudgeButtonWarningText,
+    getWarningVarName,
   };
 };

@@ -1,0 +1,210 @@
+@use '../../conversation-utils' as *;
+
+.conversation-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-bottom: 1px solid #f0f0f0;
+
+  &-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+
+    &-summary {
+      font-size: 20px;
+      color: #262626;
+    }
+
+    &-tags {
+      @include tags-styles($tag-bg, $tag-colors);
+      @include status-styles($statuses);
+
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      justify-content: flex-start;
+      align-self: flex-start;
+      align-items: center !important;
+      cursor: pointer;
+      position: relative;
+    }
+  }
+
+  &-divider {
+    width: 100%;
+    border-top: 1px dashed #bfbfbf;
+    stroke-linecap: square;
+  }
+
+  &-assignee {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+    position: relative;
+
+    @include status-styles($statuses);
+
+    &-btn {
+      display: flex;
+      flex-direction: row;
+      gap: 2px;
+      padding: 2px 4px;
+      border-radius: 2px;
+      box-sizing: border-box;
+      background-color: #ebf6fd;
+      color: #32a7e8;
+      align-items: center;
+      cursor: pointer;
+
+      &.green {
+        background-color: transparent;
+        color: #249f6c;
+      }
+    }
+  }
+
+  &-status-dropdown {
+    @include status-styles($statuses);
+    position: relative;
+    cursor: pointer;
+
+    &-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-block: 8px;
+      background-color: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #d9d9d9;
+      box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
+      position: absolute;
+      top: 30px;
+      left: 0;
+      z-index: 999;
+
+      &-header {
+        align-self: flex-start;
+        color: #595959;
+      }
+
+      &-item {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 12px !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 8px 16px !important;
+        box-sizing: border-box !important;
+        white-space: nowrap;
+        cursor: move !important;
+        background-color: #ffffff !important;
+
+        &.selected {
+          cursor: not-allowed;
+        }
+
+        &-block {
+          display: flex !important;
+          flex-direction: row !important;
+          gap: 8px !important;
+          align-items: center !important;
+        }
+
+        &:hover {
+          background-color: #ebf6fd !important;
+        }
+      }
+    }
+
+    &-backdrop {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 99;
+    }
+  }
+
+  &-add-tags-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+  }
+
+  &-add-tags-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4.5px 4.5px;
+    box-sizing: border-box;
+    background-color: #32a7e8;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+}
+
+.conversation-tags-modal {
+  display: flex;
+  flex-direction: column;
+  padding-block: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background-color: #ffffff;
+  box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
+  min-width: 140px;
+  position: absolute;
+  top: 18px;
+  left: 0;
+  z-index: 888;
+
+  &-each {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    padding: 5px 12px;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    align-items: center;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+
+    &-add {
+      display: flex;
+      flex-direction: row;
+      gap: 2px;
+      padding: 2px 4px;
+      background-color: #32a7e8;
+      align-items: center;
+      border-radius: 4px;
+      font-size: 10px;
+      line-height: 14px;
+      cursor: pointer;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+  }
+}
+
+.conversation-tags-modal-backdrop {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+}
+
+.conversation-summary-tags {
+  position: relative;
+}

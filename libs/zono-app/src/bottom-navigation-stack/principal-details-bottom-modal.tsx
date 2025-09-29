@@ -13,7 +13,8 @@ import { SVGS } from '../assets';
 import { Avatar, BlurBackground, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
+import { Strings } from '../locales';
 
 interface PrincipalDetailsBottomSheetModalProps {
   onChange: (index: number) => void;

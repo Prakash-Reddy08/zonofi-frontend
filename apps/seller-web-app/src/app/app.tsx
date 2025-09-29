@@ -14,8 +14,8 @@ import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { getMessaging } from 'firebase/messaging';
 import { firebaseConfig } from '../firebase.config';
-import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
@@ -84,7 +84,12 @@ const App: React.FC = () => {
     loadFacebookSDK();
   }, []);
 
-  if (!i18nReady) return <div>Loading...</div>;
+  if (!i18nReady)
+    return (
+      <div className="app-fallback">
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
 
   return (
     <Suspense

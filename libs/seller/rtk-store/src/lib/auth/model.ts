@@ -1,18 +1,5 @@
+import { AppName, DevicePlatform } from '@zonofi/common';
 import { Permission } from '../sent-team-invites/model';
-
-export enum AppName {
-  SELLER = 'SELLER',
-  FIELD_COLLECT = 'FIELD_COLLECT',
-  ZONO_MONEY = 'ZONO_MONEY',
-  ZONO_DIGITAL = 'zono-digital',
-}
-
-export enum DevicePlatform {
-  ANDROID = 'ANDROID',
-  IOS = 'IOS',
-  WEB = 'WEB',
-  APP = 'APP',
-}
 
 export interface User {
   newUser?: boolean;
@@ -522,6 +509,7 @@ export enum TrackEventType {
   SIGNUP_SIMULATOR_PLUS_CLICK = 'signup-simulator-plus-click',
   SIGNUP_SIMULATOR_SELECT_MENU_OPTION = 'signup-simulator-select-menu-option',
   SIGNUP_SIMULATOR_SEND_MENU_OPTION = 'signup-simulator-send-menu-option',
+  SIGNUP_SIMULATOR_SEND_ON_WHATSAPP = 'signup-simulator-send-on-whatsapp',
   SIGNUP_DESKTOP_LOGIN = 'signup-desktop-login',
   TOPUP_VIEW = 'topup-view',
   TOPUP_INITIATED = 'topup-intiated',

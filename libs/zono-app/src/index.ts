@@ -26,4 +26,5 @@ export * from './context';
 export * from './modals';
 export * from './error-boundary';
 export * from './campaign-stack';
+export * from './locales';
 export * from './customer-stack';

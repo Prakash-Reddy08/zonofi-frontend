@@ -9,18 +9,11 @@ frontend:
         - 'yarn install'
         - 'echo "Checking font files before build..."'
         - 'find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;'
-        - 'echo "Checking SVG files before build..."'
-        - 'find libs/simulator/src/assets/svgs -name "*.svg" | head -5 | xargs file'
     build:
       commands:
         - 'echo "Building cs-app..."'
         - 'export NODE_OPTIONS="--max-old-space-size=6144"'
         - 'yarn build-cs-app-zono-digital:qa'
-        - 'echo "Checking font files after build..."'
-        - 'find dist/apps/cs-app -name "*.otf" -exec file {} \;'
-        - 'echo "Checking SVG files after build..."'
-        - 'find dist/apps/cs-app -name "*.svg" | head -5 | xargs file'
-        - 'echo "Listing all asset files..."'
         - 'ls -la dist/apps/cs-app/assets/ | head -20'
     postBuild:
       commands:

@@ -15,7 +15,10 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  DynamicSegmentRule,
+  SegmentRule,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 interface GroupSidebarProps {
   createGroupResponse: any;
   setWarningModal: React.Dispatch<
@@ -28,13 +31,18 @@ interface GroupSidebarProps {
     }>
   >;
   lastPath: string;
+  foldersData: {
+    data: FolderItem[];
+    isLoading: boolean;
+    isError: boolean;
+  };
 }
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
-  const { createGroupResponse, setWarningModal, lastPath } = props;
+  const { createGroupResponse, setWarningModal, lastPath, foldersData } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -68,7 +76,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
+      customerGroupTypes:
+        lastPath === 'routes' ? ['ROUTE'] : ['CUSTOMER_LIFE_CYCLE', 'SEGMENT'],
     });
   };
 
@@ -112,7 +121,11 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       open: true,
       heading: `Delete Folder`,
       description: `Are you sure you want to delete this  folder & added ${
-        payload.type === 'ROUTE' ? 'Routes' : 'Segments'
+        payload.type === 'ROUTE'
+          ? 'Routes'
+          : payload.type === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
+          : 'Segments'
       }?`,
       onClick: () => {
         deleteFolder({
@@ -141,6 +154,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     name: string;
     type: CustomerGroupType;
     emojiId: string;
+    isAutomatic?: boolean;
+    customerGroupRules?: SegmentRule[];
   }) => {
     renameGroup({
       groupId: payload.groupId,
@@ -149,6 +164,10 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         name: payload.name,
         emojiId: payload.emojiId,
         customerGroupType: payload.type,
+        isActive: true,
+        isDefaultLifeCycle: false,
+        isAutomatic: payload?.isAutomatic ?? false,
+        customerGroupRules: payload?.customerGroupRules ?? [],
       },
     });
     setToastType('renameGroup');
@@ -160,9 +179,19 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }) => {
     setWarningModal({
       open: true,
-      heading: `Delete ${payload.type === 'ROUTE' ? 'Route' : 'Segment'}`,
+      heading: `Delete ${
+        payload.type === 'ROUTE'
+          ? 'Route'
+          : payload.type === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
+          : 'Segment'
+      }`,
       description: `Are you sure you want to delete this added ${
-        payload.type === 'ROUTE' ? 'Route' : 'Segment'
+        payload.type === 'ROUTE'
+          ? 'Route'
+          : payload.type === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
+          : 'Segment'
       }?`,
       onClick: () => {
         deleteGroup({
@@ -235,11 +264,15 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       successMsg: `${
         renameGroupRes?.data?.customerGroupType === 'ROUTE'
           ? 'Route'
+          : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
           : 'Segment'
       } renamed successfully`,
       errorMsg: `Failed to rename ${
         renameGroupRes?.data?.customerGroupType === 'ROUTE'
           ? 'Route'
+          : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
           : 'Segment'
       }`,
     },
@@ -248,6 +281,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         deleteGroupRes?.data?.customerGroupType
           ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
             ? 'Route'
+            : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? 'Group'
             : 'Segment'
           : 'Group'
       } deleted successfully`,
@@ -255,6 +290,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         deleteGroupRes?.data?.customerGroupType
           ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
             ? 'Route'
+            : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? 'Group'
             : 'Segment'
           : 'Group'
       }`,
@@ -333,22 +370,24 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
 
   useEffect(() => {
     if (searchText.trim()) {
-      setFilteredFolders(
-        filterFolderTree(allGroupsResponse?.data?.folders ?? [], searchText)
-      );
+      setFilteredFolders(filterFolderTree(foldersData?.data ?? [], searchText));
     } else {
       setFilteredFolders(null);
     }
   }, [searchText]);
 
-  const foldersData = {
-    data: filteredFolders ?? (allGroupsResponse?.data?.folders || []),
-    isLoading: allGroupsResponse?.isLoading,
-    isError: allGroupsResponse?.isError,
+  const finalData = {
+    ...foldersData,
+    data:
+      filteredFolders &&
+      filteredFolders &&
+      !_.isNull(filteredFolders) &&
+      !_.isEmpty(filteredFolders)
+        ? filteredFolders
+        : foldersData.data,
   };
 
   return {
-    foldersData,
     onCreateFolder,
     onMoveFolder,
     onDeleteFolder,
@@ -364,5 +403,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     setCreateSubFolderModalOpen,
     collapseOpenState,
     setCollapseOpenState,
+    finalData,
   };
 };

@@ -29,6 +29,7 @@ import {
   ModifiedList,
   getSearchActive,
   Facet,
+  ProductSegment,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -63,6 +64,7 @@ interface ColumnData {
   price?: string;
   ptr?: string;
   isModified?: boolean;
+  segments?: ProductSegment[];
   facets?: Facet[];
 }
 interface InputSet {
@@ -188,6 +190,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setSortDirection,
     SHARED_SVGS.SortIcon
   );
+  const totalProducts = location?.state?.totalProducts || 20;
 
   const handleInputChange = useCallback(
     (
@@ -516,7 +519,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       const segmentValue =
         responseData?.segments?.map((segment, index) => {
           return {
-            id: index?.toString(),
+            id: segment.channelId,
             name: segment.channelName,
           };
         }) ?? [];
@@ -569,6 +572,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               price: ((pvItems?.mPrice || 0) / 100)?.toString() || '',
               ptr: ((pvItems?.mPTR || 0) / 100)?.toString() || '',
               isModified: false,
+              segments: pvItems?.segments || [],
             };
           }),
         segmentValue: segmentValue,
@@ -644,6 +648,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
             ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
             facets: pvItems.facets || [],
+            segments: pvItems?.segments,
           };
         });
       setColumnData(data);
@@ -830,6 +835,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       priceListDetails({
         productPriceList: {
           sellerWorkspaceId: selectedPrincipal,
+          pageNo: 1,
+          pageSize: totalProducts,
         },
         dispatchFilters: false,
         priceListId: priceListId,

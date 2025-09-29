@@ -42,7 +42,7 @@ export const WelcomeModal: React.FC<{ open: boolean }> = ({ open }) => {
             </span>
           </div>
           <div className="welcome-modal-content-description primary-font-regular">
-            <span className="primary-font-semibold">Welcome to Zötok.</span> You
+            <span className="primary-font-semibold">Welcome to ZöTok.</span> You
             have successfully registered as a seller.
           </div>
         </div>

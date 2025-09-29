@@ -6,6 +6,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { SecondarySidebarItem, SellerPrimarySidebarKeys } from './types';
+import { getConfigValue } from '@zonofi/common';
 
 export const SecondarySidebar: Record<
   SellerPrimarySidebarKeys,
@@ -13,6 +14,19 @@ export const SecondarySidebar: Record<
 > = {
   [SellerPrimarySidebarKeys.Home]: [],
   [SellerPrimarySidebarKeys.Sales]: [
+    {
+      key: 'grow',
+      path: ALL_ROUTES.GROW_DASHBOARD.path,
+      displayText: 'Grow',
+      permissions: [],
+      icon: 'Grow',
+      section: 'section1',
+      activePaths: [
+        ALL_ROUTES.GROW_DASHBOARD.path,
+        ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
+      ],
+      isHidden: getConfigValue('APP_ENV') !== 'QA',
+    },
     {
       key: 'threads',
       path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
@@ -44,6 +58,7 @@ export const SecondarySidebar: Record<
       section: 'section1',
       activePaths: [
         ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+        ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path,
         ALL_ROUTES.AI_AGENT_TASKS.path,
         ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
         ALL_ROUTES.AI_AGENT_GUIDANCE.path,
@@ -51,6 +66,7 @@ export const SecondarySidebar: Record<
         ALL_ROUTES.AI_AGENT_SETTINGS.path,
         ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
         ALL_ROUTES.BOTLIBRARY.path,
+        ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path,
       ],
     },
     {
@@ -201,6 +217,16 @@ export const SecondarySidebar: Record<
       icon: 'SalesTeam',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
       activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS],
+    },
+    {
+      key: 'salesTeamClockInReport',
+      displayText: 'Sales Team ClockIn Report',
+      permissions: [],
+      icon: 'SalesTeam',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT,
+      activePaths: [
+        PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_CLOCKIN_REPORT,
+      ],
     },
     {
       key: 'checkins',

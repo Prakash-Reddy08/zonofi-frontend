@@ -13,7 +13,6 @@ import {
 } from '@react-navigation/drawer';
 import { Text, Avatar } from '../common';
 import {
-  DevicePlatform,
   dispatch,
   getUserData,
   getUserId,
@@ -25,24 +24,27 @@ import {
   useLogoutMutation,
   useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { useGetHeaderText } from '../hooks';
-import { titleTruncate } from '@zonofi/common';
+import { AppName, DevicePlatform, titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { AppName, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
+import { Strings } from '../locales';
 import { upperCase } from 'lodash';
 
-export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
+interface SideDrawerProps extends DrawerContentComponentProps {
+  onLanguageSelectionPress: () => void;
+}
+
+export const SideDrawer: React.FC<SideDrawerProps> = ({
+  onLanguageSelectionPress,
+  ...props
+}) => {
   const {
     workspaceRoles = [],
     firstName = '',
@@ -165,11 +167,31 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     >
       <BackButton />
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
-        <Avatar
-          title={firstName}
-          profileUrl={workspace?.profilePic}
-          size={56}
-        />
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <Avatar
+            title={firstName}
+            profileUrl={workspace?.profilePic}
+            size={56}
+          />
+          {/* <TouchableOpacity
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap4,
+              globalStyles.pH20,
+            ]}
+            onPress={onLanguageSelectionPress}
+          >
+            <SVGS.Language />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {Strings.LANGUAGE}
+            </Text>
+          </TouchableOpacity> */}
+        </View>
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.gap6]}

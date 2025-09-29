@@ -19,6 +19,7 @@
 
   &.sender {
     border-radius: 8px 8px 0px 8px;
+
     &.have-reply {
       border-radius: 8px 8px 0px 0px;
     }
@@ -26,10 +27,12 @@
 
   &.receiver {
     border-radius: 8px 8px 8px 0px;
+
     // max-width: 400px;
     &.have-reply {
       border-radius: 8px 8px 0px 0px;
     }
+
     &.text {
       max-width: 400px;
     }
@@ -61,11 +64,11 @@
   .image-wrapper {
     position: relative;
     object-fit: contain;
-    margin-top: 6px;
+    margin-top: 0px;
 
     img.template-image {
       width: 100%;
-      border-radius: 12px;
+      border-radius: 8px;
     }
 
     button.download-button {
@@ -120,7 +123,7 @@
   }
 
   .reply-view {
-    border-radius: 4px;
+    border-radius: 6px;
     background: #0000001a;
     border-left: 3px solid;
     padding: 8px;
@@ -128,6 +131,7 @@
     margin: 6px 6px 0;
     overflow: hidden;
     cursor: pointer;
+    background: #D9D9D959;
 
     .message-container {
       display: flex;
@@ -196,7 +200,7 @@
       line-height: 1;
       cursor: pointer;
       border-radius: 0;
-      color: #2abb7f;
+      color: #249F6C;
 
       &.disabled {
         cursor: not-allowed;
@@ -211,7 +215,7 @@
 
     @media screen and (min-width: 1441px) {
       button.template-button {
-        padding: 16px;
+        padding: 14px;
       }
     }
   }
@@ -225,6 +229,7 @@
     padding-block: 8px;
     // gap: 8px;
     cursor: pointer;
+
     .group-info-name {
       display: flex;
       flex-direction: column;
@@ -298,6 +303,14 @@
     color: #fff;
     align-items: center;
   }
+
+}
+
+.message-template.has-reply {
+  background: #D0FED0;
+  border-radius: 12px;
+  border-bottom-right-radius: 0;
+  padding: 0;
 }
 
 .action-button-message {

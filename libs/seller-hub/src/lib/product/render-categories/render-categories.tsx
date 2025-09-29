@@ -22,7 +22,7 @@ export const RenderCategories: React.FC<RenderCategoriesProps> = ({
       onClick={() => handleCategoryClick(category)}
     >
       {category?.name}
-      {category?.children?.length > 0 && (
+      {category?.children && category?.children?.length > 0 && (
         <KeyboardArrowRightIcon fontSize="small" />
       )}
     </button>

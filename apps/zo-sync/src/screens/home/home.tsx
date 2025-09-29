@@ -8,6 +8,8 @@ import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
 import { Invoices } from '../invoices/invoices';
 import { Ledger } from '../ledgers/ledger';
+import { TrialBalance } from '../trialBalance/trialBalance';
+import { OrderInbound } from '../orderInbound/orderInbound';
 import { PriceList } from '../pricelist/pricelist';
 import { SalesOrder } from '../sales-order/salesOrder';
 import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
@@ -17,8 +19,9 @@ import { SettingInstructions } from '../setting-instructions/setting-instruction
 import './home.scss';
 
 export const Home: React.FC = () => {
+  const [pref, setPref] = useState<any>(null);
   const [currScreen, setCurrScreen] = useState<string>('companies');
-  const erpSystemCode = useAppSelector(getSelectedErpType);
+  // const erpSystemCode = useAppSelector(getSelectedErpType);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -28,13 +31,21 @@ export const Home: React.FC = () => {
     setCurrScreen(erpSystemCode);
   }, [location]);
 
+  useEffect(() => {
+    (async () => {
+      // @ts-ignore
+      const result = await window?.electron?.getPreferences();
+      setPref(result);
+    })();
+  }, []);
+
   const handleScreenChange = (screen: string) => {
     setCurrScreen(screen);
     navigate(`/home?screen=${screen}`);
   };
 
   const renderScreen = () => {
-    if (erpSystemCode === 'CUSTOM') {
+    if (pref?.userData?.selectedErpType === 'CUSTOM') {
       switch (currScreen) {
         case 'syncHistory':
           return <Synchistory />;
@@ -50,6 +61,10 @@ export const Home: React.FC = () => {
           return <Invoices />;
         case 'ledgers':
           return <Ledger />;
+        case 'trialBalance':
+          return <TrialBalance />;
+        case 'orderInbound':
+          return <OrderInbound />;
         case 'pricelist':
           return <PriceList />;
         case 'salesOrders':
@@ -76,6 +91,10 @@ export const Home: React.FC = () => {
         return <Invoices />;
       case 'ledgers':
         return <Ledger />;
+      case 'trialBalance':
+        return <TrialBalance />;
+      case 'orderInbound':
+        return <OrderInbound />;
       case 'pricelist':
         return <PriceList />;
       case 'salesOrders':
