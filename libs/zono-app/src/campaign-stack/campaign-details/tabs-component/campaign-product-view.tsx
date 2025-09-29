@@ -194,10 +194,8 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
                 globalStyles.borderRd12,
                 globalStyles.borderWidth2,
                 globalStyles.flexRowAlCenterJcCenter,
-                {
-                  borderColor: colors['lightTheme'].red70Opacity,
-                  width: '100%',
-                },
+                globalStyles.width100,
+                { borderColor: colors['lightTheme'].red70Opacity },
               ]}
             >
               {deleteLoader ? (
