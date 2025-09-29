@@ -1,4 +1,5 @@
-import { FlatList, View } from 'react-native';
+import { ReactNode } from 'react';
+import { FlatList, StyleProp, View, ViewStyle } from 'react-native';
 import { getSelectedItemsIds, useAppSelector } from '@zonofi/seller-rtk-store';
 import { Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
@@ -13,6 +14,47 @@ import { AddCampaignCustomerModal } from '../add-campaign-customer-modal';
 interface CampaignAudienceViewProps {
   campaignId: string;
 }
+
+interface ActionButtonsProps {
+  loader: boolean;
+  icon: ReactNode;
+  title: string;
+  onPress: () => void;
+  titleColor?: string;
+  viewStyle?: StyleProp<ViewStyle>[];
+}
+
+const ActionButtons = ({
+  loader,
+  icon,
+  title,
+  onPress,
+  titleColor = colors['lightTheme'].white,
+  viewStyle = [],
+}: ActionButtonsProps) => {
+  return (
+    <TouchableEvent
+      style={[
+        globalStyles.borderRd12,
+        globalStyles.flexRowAlCenterJcCenter,
+        ...viewStyle,
+        { width: '48%' },
+      ]}
+      onPress={onPress}
+    >
+      {loader ? (
+        <ActivityIndicator size={20} color={titleColor} />
+      ) : (
+        <>
+          {icon}
+          <Text style={[globalStyles.ttHovesMedium16, { color: titleColor }]}>
+            {title}
+          </Text>
+        </>
+      )}
+    </TouchableEvent>
+  );
+};
 
 export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
   campaignId,
@@ -185,72 +227,30 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
               { backgroundColor: colors['lightTheme'].white, elevation: 10 },
             ]}
           >
-            <TouchableEvent
+            <ActionButtons
+              title={Strings.REMOVE}
+              loader={deleteLoader}
+              icon={<SVGS.RemoveThread />}
               onPress={() => onDeletePress('multi')}
-              style={[
+              titleColor={colors['lightTheme'].red70Opacity}
+              viewStyle={[
                 deleteLoader ? globalStyles.pV14 : globalStyles.pV10,
-                globalStyles.borderRd12,
                 globalStyles.borderWidth2,
-                globalStyles.flexRowAlCenterJcCenter,
-                {
-                  borderColor: colors['lightTheme'].red70Opacity,
-                  width: '48%',
-                },
+                { borderColor: colors['lightTheme'].red70Opacity },
               ]}
-            >
-              {deleteLoader ? (
-                <ActivityIndicator
-                  size={20}
-                  color={colors['lightTheme'].red70Opacity}
-                />
-              ) : (
-                <>
-                  <SVGS.RemoveThread />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].red70Opacity },
-                    ]}
-                  >
-                    {Strings.REMOVE}
-                  </Text>
-                </>
-              )}
-            </TouchableEvent>
+            />
 
-            <TouchableEvent
+            <ActionButtons
+              title={Strings.RESEND}
+              loader={publishLoader}
+              icon={<SVGS.Resend />}
               onPress={onResendPress}
-              style={[
+              viewStyle={[
                 globalStyles.pV16,
-                globalStyles.borderRd12,
-                globalStyles.flexRowAlCenterJcCenter,
-                globalStyles.width45per,
                 globalStyles.gap4,
-                {
-                  backgroundColor: colors['lightTheme'].black,
-                  width: '48%',
-                },
+                { backgroundColor: colors['lightTheme'].black },
               ]}
-            >
-              {publishLoader ? (
-                <ActivityIndicator
-                  size={20}
-                  color={colors['lightTheme'].white}
-                />
-              ) : (
-                <>
-                  <SVGS.Resend />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].white },
-                    ]}
-                  >
-                    {Strings.RESEND}
-                  </Text>
-                </>
-              )}
-            </TouchableEvent>
+            />
           </View>
         )}
       </View>
