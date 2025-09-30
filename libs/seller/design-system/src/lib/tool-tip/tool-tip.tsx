@@ -22,7 +22,7 @@ export const getToolTip = (scheme: any) => {
           gap: 2,
         }}
       >
-        <img src={value.image} style={{ height: 16, width: 16 }} alt="" />
+        {/* <img src={value.image} style={{ height: 16, width: 16 }} alt="" /> */}
         <p
           className="primary-font-regular"
           style={{
