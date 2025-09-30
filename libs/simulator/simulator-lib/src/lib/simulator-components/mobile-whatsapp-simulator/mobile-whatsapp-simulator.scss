@@ -121,16 +121,21 @@
 
 .reply-view-container {
   @include flexGap(row, 8px);
-  border-radius: 4px;
-  background: #0000001a;
+  border-radius: 8px;
+  background: #d9d9d9;
   padding: 12px;
   margin: 6px 6px 0;
   max-height: 75px;
+  border-left: 3px solid #589981;
 
   .reply-view {
     overflow: hidden;
     cursor: pointer;
     flex: 1;
+
+    .message-body {
+      color: #595959 !important;
+    }
 
     .message-container {
       display: flex;
