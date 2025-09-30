@@ -195,16 +195,18 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                 ) : (
                                   <>
                                     {tab.name}
-                                    <img
-                                      alt=""
-                                      src={SHARED_SVGS.EditIconBlack}
-                                      onClick={() => {
-                                        setShowAddFunnelInput(false);
-                                        setEditFunnelId(tab.id);
-                                        setFunnelName(tab.name);
-                                      }}
-                                      className="edit-funnel-icon"
-                                    />
+                                    {tab.name !== 'Conversations' && (
+                                      <img
+                                        alt=""
+                                        src={SHARED_SVGS.EditIconBlack}
+                                        onClick={() => {
+                                          setShowAddFunnelInput(false);
+                                          setEditFunnelId(tab.id);
+                                          setFunnelName(tab.name);
+                                        }}
+                                        className="edit-funnel-icon"
+                                      />
+                                    )}
                                   </>
                                 )}
                               </div>
