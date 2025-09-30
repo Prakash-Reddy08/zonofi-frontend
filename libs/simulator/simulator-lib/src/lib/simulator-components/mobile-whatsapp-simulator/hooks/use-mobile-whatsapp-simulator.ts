@@ -116,6 +116,9 @@ export const useMobileWhatsappSimulator = () => {
                 type: response?.data?.data?.[0].type ?? MessageType.TEXT,
                 text: response?.data?.data?.[0].text?.body ?? '',
                 template: response?.data?.data?.[0].interactive ?? {},
+                user: {
+                  fName: 'ZoAI • AI Agent',
+                },
               },
             };
             console.log('test: incomingMessage: ', incomingMessage);
@@ -443,7 +446,7 @@ export const useMobileWhatsappSimulator = () => {
     clickOnReplyMessage,
     closeReplyToMessage,
     containerRef,
-    firmName: workspace?.spaceName || '',
+    firmName: workspace?.spaceName || 'Kalavathi Traders',
     groupedMessages,
     handleKeyDown,
     inputRef,
