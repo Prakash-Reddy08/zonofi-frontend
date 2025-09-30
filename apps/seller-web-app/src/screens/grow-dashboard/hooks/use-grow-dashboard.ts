@@ -160,7 +160,9 @@ export const useGrowDashboard = () => {
   useEffect(() => {
     if (updateFunnelResponse.isSuccess) {
       triggerToastMessage({
-        message: `Funnel ${updateFunnelResponse.originalArgs?.body?.name} created successfully`,
+        message: updateFunnelResponse.originalArgs?.body?.id
+          ? `Funnel renamed to ${updateFunnelResponse.originalArgs?.body?.name} successfully`
+          : `Funnel ${updateFunnelResponse.originalArgs?.body?.name} created successfully`,
         type: 'success',
       });
       fetchFunnelsData();
