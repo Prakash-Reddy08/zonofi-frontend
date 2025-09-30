@@ -15,8 +15,8 @@ import CheckBoxIcon from '@mui/icons-material/CheckBox';
 
 interface cfaDivisionDropDownProps {
   isSwitchEnabled: boolean;
-  expandedSupplier: number | null;
-  supplierId: number;
+  expandedSupplier: string | null;
+  supplierId: string;
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
 }
