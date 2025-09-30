@@ -33,10 +33,7 @@ export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
 }) => {
   const activeList = selectedDivisions[supplierId];
   const {
-    inputRef,
-    searchTerm,
     setSearchTerm,
-    divisionDetails,
     cfaDivisionDrownfnProps,
     handleSelectAllCheckBox,
     val,
@@ -110,7 +107,7 @@ export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
                     <span
                       className="cfa-divison-modal-right-section-all primary-font-regular"
                       onClick={() => {
-                        handleSelectAllCheckBox(false);
+                        handleSelectAllCheckBox();
                       }}
                     >
                       Select All
