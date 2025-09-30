@@ -301,17 +301,17 @@ export const useMessageListCore = ({
         const options = {
           channels: [channelId],
           count: 25,
-          start: (messages?.[0]?.timetoken as number) || undefined,
+          start: (messages?.[0]?.timetoken as string) || undefined,
           includeMessageActions: true,
         };
 
         const response = (await pubnub.fetchMessages(
           options
-        )) as ProperFetchMessagesResponse;
+        )) as unknown as ProperFetchMessagesResponse;
 
         newMessages = await Promise.all(
           (response?.channels[channelId] || []).map((m) =>
-            updateMediaUrl(m)
+            updateMediaUrl(m as MessageEnvelope)
           ) as unknown as MessageEnvelope[]
         );
 
