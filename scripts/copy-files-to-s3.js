@@ -55,13 +55,13 @@ if (appName === 'seller-hub-app' && env === 'qa') {
 }
 
 // Define AWS CLI commands
-let command1 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
+let command1 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
   --cache-control max-age=0 \
   --recursive \
   --exclude '*.js' \
   --region ${region}`;
 
-let command2 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
+let command2 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
   --cache-control max-age=0 \
   --recursive \
   --exclude '*' \
