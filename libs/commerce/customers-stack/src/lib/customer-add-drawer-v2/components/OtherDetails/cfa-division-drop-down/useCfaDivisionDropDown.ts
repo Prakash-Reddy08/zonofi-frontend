@@ -119,6 +119,7 @@ export const useCfaDivisionDropDown = ({
   };
 
   return {
+    searchTerm,
     setSearchTerm,
     cfaDivisionDrownfnProps,
     handleSelectAllCheckBox,
