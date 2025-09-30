@@ -124,7 +124,7 @@ export const useMobileWhatsappSimulator = () => {
           if (response?.data?.chatId) {
             dispatch(updateChatId(response.data.chatId));
           }
-          if (response?.data?.data) {
+          if (response?.data?.messages) {
             console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
             const incomingMessage: MessageEnvelope = {
               channel: chatId ?? response.data.chatId ?? '',
