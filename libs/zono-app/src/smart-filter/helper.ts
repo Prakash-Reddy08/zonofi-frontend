@@ -512,7 +512,7 @@ const updateTreeItem = (
   return item;
 };
 
-let currentStatusType: 'segment' | 'category' | null = null;
+let currentStatusType: 'segment' | 'category';
 export const getProcessedTreeFilterStatus = (
   treeFilterStatus?: ListAppliedItem[]
 ): { type: 'segment' | 'category'; id: string } | null => {
