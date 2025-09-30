@@ -55,6 +55,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   isEdit,
 }) => {
   const { t } = useTranslation('customer');
+  const avatarColors = ['#F9D5FE', '#FDF7BC', '#FFE1D9', '#E5EFFF', '#FEE2BE'];
 
   const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
 
@@ -74,6 +75,20 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       sortBy: 'createdDate',
     });
+  }, []);
+  useEffect(() => {
+    const updateInitialSupplier = formData?.cfas?.map((each, index) => {
+      return {
+        cfaCode: each?.cfaCode,
+        id: each?.id,
+        name: each?.name,
+        mobile: '',
+        backgroundColor: avatarColors[index % avatarColors.length],
+        isLocked: false,
+        divisions: each?.divisions,
+      };
+    });
+    setSupplier(updateInitialSupplier ?? []);
   }, []);
   useEffect(() => {
     setSearchKey('');
@@ -98,14 +113,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   useEffect(() => {
     if (cfaSearchAPIResponse.isSuccess) {
-      const avatarColors = [
-        '#F9D5FE',
-        '#FDF7BC',
-        '#FFE1D9',
-        '#E5EFFF',
-        '#FEE2BE',
-      ];
-
       const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
         (eachCfaRes, index) => {
           return {
@@ -148,10 +155,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Handle division selection
 
   useEffect(() => {
-    const allDivisionCodes = new Set(
-      divisionsAPIResponse?.data?.divisions.map((division) => division.code)
-    );
-
     const filteredSelectedDivisions = (
       Object.entries(selectedDivisions) as [string, selectedDivisionList[]][]
     )
@@ -161,9 +164,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
         return supplier
           ? {
-              divisionCodes: divisions
-                ?.filter((division) => allDivisionCodes?.has(division.code)) // filter valid divisions
-                ?.map((division) => ({ code: division.code })),
+              divisionCodes: divisions?.map((division) => ({
+                code: division.code,
+              })),
               cfaCode: supplier?.cfaCode,
               salesOrg: '',
             }
