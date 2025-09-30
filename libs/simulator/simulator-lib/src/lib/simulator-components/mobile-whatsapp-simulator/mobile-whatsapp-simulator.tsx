@@ -47,13 +47,11 @@ export const MobileWhatsappSimulator: React.FC = () => {
     chatWidgetTheme,
   } = useMobileWhatsappSimulator();
 
-  console.log('test: chatWidgetTheme:', chatWidgetTheme);
-
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
       <div
         className="profile-bar"
-        style={{ background: chatWidgetTheme?.branding?.primaryColor }}
+        style={{ background: chatWidgetTheme?.branding?.headerBackground }}
       >
         <img
           src={
