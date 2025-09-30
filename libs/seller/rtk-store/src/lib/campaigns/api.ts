@@ -642,6 +642,7 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {
