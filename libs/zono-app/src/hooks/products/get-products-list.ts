@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import {
   useGetProductsListMutation,
   useGetCfaProductsListMutation,
@@ -13,8 +14,10 @@ import {
   SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
-import { useEffect, useMemo } from 'react';
-import { getSelectedFilterIds } from '../../smart-filter';
+import {
+  getSelectedFilterIds,
+  getProcessedTreeFilterStatus,
+} from '../../smart-filter';
 import { shallowEqual } from 'react-redux';
 
 interface GetProductsRequest {
@@ -93,9 +96,9 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     restFilters,
     ListFilterKeys.SchemeType
   );
-  const categoryCodes = getSelectedFilterIds(
-    appliedFilters,
-    TreeFilterKeys.Categories
+
+  const treeFilterStatus = getProcessedTreeFilterStatus(
+    treeFilter?.[TreeFilterKeys.ProductStatus]
   );
 
   const fetch = isByCustomer ? fetchProductsByCustomer : fetchProducts;
@@ -108,8 +111,14 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       schemeType: schemeTypeFilter,
       statusFilter,
       skuCode: '',
-      categoryCodes: categoryCodes,
+      ...(treeFilterStatus?.type === 'segment'
+        ? { segmentIds: [treeFilterStatus?.id] }
+        : {}),
+      ...(treeFilterStatus?.type === 'category'
+        ? { categoryCodes: [treeFilterStatus?.id] }
+        : {}),
     };
+
     fetch({
       params: {
         ...(isByCustomer ? { customerId } : {}),
@@ -167,7 +176,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     if (pageNo !== 1) {
       resetPageNo?.();
     }
-  }, [filtersHash]);
+  }, [filtersHash, treeFilterHash]);
 
   useEffect(() => {
     if (searchKey?.length && isSearchPaginated) {
@@ -181,7 +190,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     } else if (needApiCall) {
       getProducts();
     }
-  }, [searchKey, pageNo, filtersHash, needApiCall]);
+  }, [searchKey, pageNo, filtersHash, treeFilterHash, needApiCall]);
 
   return {
     getProducts,

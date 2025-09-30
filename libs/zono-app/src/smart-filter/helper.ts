@@ -511,3 +511,28 @@ const updateTreeItem = (
   }
   return item;
 };
+
+let currentStatusType: 'segment' | 'category' | null = null;
+export const getProcessedTreeFilterStatus = (
+  treeFilterStatus?: ListAppliedItem[]
+): { type: 'segment' | 'category'; id: string } | null => {
+  if (!treeFilterStatus?.length) return null;
+  const status = treeFilterStatus[0];
+
+  // ✅ First click → status selection
+  if (status.id === 'segments') {
+    currentStatusType = 'segment';
+    return null;
+  }
+
+  if (status.id === 'categories') {
+    currentStatusType = 'category';
+    return null;
+  }
+
+  // ✅ Second click → id selection
+  if (currentStatusType) {
+    return { type: currentStatusType, id: status.id };
+  }
+  return null;
+};
