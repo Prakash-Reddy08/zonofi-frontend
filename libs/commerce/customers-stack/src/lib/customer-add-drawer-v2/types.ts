@@ -141,12 +141,12 @@ export interface selectedDivisionList {
 }
 
 export type SelectedDivisions = {
-  [key: number]: selectedDivisionList[];
+  [key: string]: selectedDivisionList[];
 };
 
 export interface Supplier {
   cfaCode: any;
-  id: number;
+  id: string;
   name: string;
   mobile: string;
   backgroundColor: string;
