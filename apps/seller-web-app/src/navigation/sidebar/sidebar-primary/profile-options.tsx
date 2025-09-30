@@ -178,7 +178,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
               </a>
             </div>
             <div className="needatalink">
-              <a target="_blank">
+              <a target="_blank" href="https://wa.me/916301144640">
                 <img src={Z_SVGS.WhatsAppIcon} />
                 +91 6301144640
               </a>
