@@ -118,7 +118,8 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     divisionFilter?.join(','),
     schemeTypeFilter?.join(','),
     statusFilter,
-    JSON.stringify(treeFilterStatus),
+    treeFilterStatus?.type,
+    treeFilterStatus?.ids?.join(''),
   ]);
 
   const getProducts = () => {
