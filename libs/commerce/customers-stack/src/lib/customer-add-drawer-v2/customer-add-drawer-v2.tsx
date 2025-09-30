@@ -664,6 +664,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         creditLimit: details?.grossCreditLimit?.toString() || '',
         creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
         allCfa: transformData(details?.cfa) || [],
+        cfas: details?.cfa || [],
         language: details?.languageCode === 'en' ? 'English' : 'Hindi',
         // Ensure missing required fields are provided
         segments: details?.segments || [],
