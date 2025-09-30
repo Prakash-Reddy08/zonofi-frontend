@@ -13,42 +13,79 @@
     gap: 8px;
     display: flex;
     align-items: center;
+
     &-title {
-      font-family: 'Segoe-UI-Bold';
-      font-weight: 600;
-      font-size: 14px;
+      font-family: 'Segoe-UI-semiBold';
+      font-weight: 500;
+      font-size: 16px;
       line-height: 20px;
       color: #000000;
     }
+
     &-tag {
       padding: 2px 4px;
       border-radius: 4px;
       font-size: 12px;
       line-height: 20px;
       font-weight: 400;
+
       &.active {
         background-color: #ccefe0;
       }
+
       &.inactive {
         background-color: red;
       }
     }
   }
+
   &-right {
     gap: 4px;
     display: flex;
     align-items: center;
+
     &-edit {
       width: 20px;
       height: 20px;
       cursor: pointer;
     }
+
     &-close {
       width: 20px;
       height: 20px;
       cursor: pointer;
     }
+
+    .editIcon {
+      display: flex;
+      border-radius: 4px;
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      align-items: center;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+
+    .closeIcon {
+      display: flex;
+      border-radius: 4px;
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      align-items: center;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
   }
+}
+
+.scheme-details-container:first-child {
+  margin-top: 16px;
 }
 
 .scheme-details-container {
@@ -61,24 +98,28 @@
   padding: 16px;
   gap: 16px;
   margin: 0px 16px;
-  margin-top: 16px;
+  margin-top: 12px;
+
   &-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
+
   &-title {
     font-family: 'Segoe-UI-semiBold';
     font-size: 14px;
     line-height: 20px;
     color: #000000;
   }
+
   &-text {
     font-size: 12px;
     line-height: 16px;
     font-family: 'Segoe-UI';
     color: #8c8c8c;
   }
+
   &-list {
     display: flex;
     flex-direction: row;
@@ -86,11 +127,13 @@
     gap: 12px;
     justify-content: space-between;
   }
+
   &-row {
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
+
   &-label {
     font-family: 'Segoe-UI';
     font-size: 12px;
@@ -98,6 +141,7 @@
     line-height: 16px;
     color: #8c8c8c;
   }
+
   &-value {
     font-size: 14px;
     font-family: 'Segoe-UI';
@@ -116,9 +160,12 @@
   padding: 8px;
   gap: 8px;
   margin-bottom: 8px;
+
   &-qty {
     display: flex;
     flex-direction: column;
+    width: 33%;
+
     &-heading {
       font-family: 'Segoe-UI-semiBold';
       font-size: 12px;
@@ -126,6 +173,7 @@
       line-height: 16px;
       color: #000000;
     }
+
     &-details {
       font-weight: 400;
       font-size: 14px;
@@ -140,10 +188,12 @@
   display: flex;
   gap: 16px;
   align-items: center;
+
   &-desc {
     display: flex;
     flex-direction: column;
     gap: 4px;
+
     &-sku {
       font-family: 'Segoe-UI';
       font-weight: 400;
@@ -151,6 +201,7 @@
       line-height: 16px;
       color: #595959;
     }
+
     &-text {
       font-family: 'Segoe-UI-semiBold';
       font-weight: 600;
@@ -158,6 +209,7 @@
       line-height: 20px;
       color: #000000;
     }
+
     &-tag {
       display: inline-block;
       padding: 2px 4px;
@@ -177,16 +229,19 @@
   display: flex;
   gap: 12px;
   justify-content: space-between;
+
   &-each {
     display: flex;
     flex-direction: column;
     gap: 2px;
+
     &-label {
       font-family: 'Segoe-UI';
       font-size: 12px;
       line-height: 16px;
       color: #8c8c8c;
     }
+
     &-amount {
       color: #262626;
       font-family: 'Segoe-UI';
@@ -201,6 +256,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
+
   &-text {
     font-family: 'Segoe-UI';
     font-size: 14px;
@@ -214,9 +270,11 @@
   align-items: center;
   margin-bottom: 12px;
   gap: 12px;
+
   &-list {
     display: flex;
     flex-direction: column;
+
     &-name {
       font-family: 'Segoe-UI';
       font-size: 14px;
@@ -224,14 +282,17 @@
       color: #000000;
     }
   }
+
   &-extra {
     display: flex;
     gap: 4px;
+
     &-pair {
       display: inline-block;
       white-space: nowrap;
       gap: 2px;
     }
+
     &-code {
       font-family: 'Segoe-UI';
       font-size: 14px;
@@ -240,6 +301,7 @@
     }
   }
 }
+
 .slabs-container {
   display: flex;
   flex-direction: column;
@@ -250,6 +312,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+
   &-text {
     color: #8c8c8c;
     font-size: 12px;

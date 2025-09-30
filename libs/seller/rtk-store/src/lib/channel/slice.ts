@@ -76,6 +76,7 @@ export interface CommsState {
   notFoundChannelId: string;
   greaterThanChannelsFetchedForNotFoundChannel: boolean;
   lessThanChannelsFetchedForNotFoundChannel: boolean;
+  showTypingIndicator: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -115,6 +116,7 @@ export const initialCommsState: CommsState = {
   notFoundChannelId: '',
   greaterThanChannelsFetchedForNotFoundChannel: false,
   lessThanChannelsFetchedForNotFoundChannel: false,
+  showTypingIndicator: false,
 };
 
 export const commsSlice = createSlice({
@@ -238,6 +240,9 @@ export const commsSlice = createSlice({
       action: PayloadAction<boolean>
     ) {
       state.lessThanChannelsFetchedForNotFoundChannel = action.payload;
+    },
+    updateShowTypingIndicator(state, action: PayloadAction<boolean>) {
+      state.showTypingIndicator = action.payload;
     },
     upsertChannel(
       state,
@@ -459,6 +464,7 @@ export const {
   removeCustomerThreads,
   updateChannelGroups,
   updateZoaiChannel,
+  updateShowTypingIndicator,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -634,6 +640,11 @@ export const getCustomerIssueThreadsMap = createSelector(
 export const getUserChannelGroups = createSelector(
   getCommsSliceState,
   (state) => state.channelGroups
+);
+
+export const getShowTypingIndicator = createSelector(
+  getCommsSliceState,
+  (state) => state.showTypingIndicator
 );
 
 export const getChannelById = (channelId: string) =>

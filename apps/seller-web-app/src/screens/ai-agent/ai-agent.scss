@@ -18,9 +18,26 @@
   .agent-settings {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    padding-top: 12px;
+    padding-left: 64px;
     gap: 12px;
     overflow: scroll;
+
+    &-tabs {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+
+      &-chip {
+        display: flex;
+        flex-direction: row;
+        gap: 6px;
+        border-radius: 50px;
+        border: 1px solid #d9d9d9;
+        padding: 6px 8px;
+        cursor: pointer;
+      }
+    }
 
     &-item {
       background-color: white;

@@ -7,7 +7,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
-  useSalesLeaderboardReportMutation,
+  useSalesLeaderClockinsReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
 import {
@@ -25,17 +25,20 @@ export const useSalesLeaderboardReport = () => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('salesTeamClockInReportConfig')
+    getConfigByTableKey('salesLeaderboardReport')
   );
+  // const reportClockInColumnConfig = useAppSelector(
+  //   getConfigByTableKey('salesTeamClockInReportConfig')
+  // );
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [inviteId, setInviteId] = useState('');
   const [salesLeaderboardReq, salesLeaderboardResponse] =
-    useSalesLeaderboardReportMutation();
+    useSalesLeaderClockinsReportMutation();
   const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
-    useSalesLeaderboardReportMutation();
+    useSalesLeaderClockinsReportMutation();
   const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
-    useSalesLeaderboardReportMutation();
+    useSalesLeaderClockinsReportMutation();
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
@@ -349,6 +352,7 @@ export const useSalesLeaderboardReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    // reportClockInColumnConfig,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,

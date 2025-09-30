@@ -4,6 +4,7 @@
   @include flexGap(column-reverse, 12px);
   overflow: auto !important;
   padding: 10px;
+  flex: 1;
 
   .dateSeparator {
     display: flex;

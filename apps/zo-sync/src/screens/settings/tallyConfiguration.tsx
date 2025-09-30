@@ -3,6 +3,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
+import { ToolTip } from '../helper/toolTip';
 
 const AlterIdWarningTooltip: React.FC<{
   isVisible: boolean;

@@ -26,9 +26,6 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: getTitle(),
-        onLeftPress: () => {
-          navigate(-1);
-        },
       }}
     >
       <ViewSelectedInvoices

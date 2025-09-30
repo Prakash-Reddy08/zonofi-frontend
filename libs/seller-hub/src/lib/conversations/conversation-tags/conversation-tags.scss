@@ -1,0 +1,40 @@
+@use '../conversation-utils' as *;
+
+@include tags-styles($tag-bg, $tag-colors);
+
+.conversation-tags {
+  .separator {
+    display: none;
+  }
+
+  &-each {
+    padding: 2px 6px;
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  &-add {
+    background: #ceeaf9;
+    color: #32a7e8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  &-popup {
+    display: flex !important;
+    flex-direction: row !important;
+    padding: 8px !important;
+    gap: 4px !important;
+    position: fixed !important;
+    top: auto !important;
+    bottom: 40px !important;
+    flex-wrap: wrap;
+
+    &-item {
+      padding: 0 !important;
+      width: 100% !important;
+    }
+  }
+}

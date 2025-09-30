@@ -10,10 +10,10 @@ export interface ConversationListRequest {
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
+  startKey?: string;
   customerId?: string;
   conversationId?: string;
   status?: string;
-  startKey?: StartKeyCursor;
 }
 
 export interface ConversationListResponse {
@@ -21,6 +21,34 @@ export interface ConversationListResponse {
   data: ConversationData[];
   message: string;
   pagination: ConversationPagination;
+}
+
+export interface InternalNoteLastKey {
+  sid: string;
+  customerId_isInternalNote: string;
+  timetoken: string;
+}
+
+export interface InternalNotesApiRequest extends Partial<InternalNoteLastKey> {
+  customerId: string;
+  workspaceId: string;
+}
+
+export interface InternalNoteData {
+  isInternalNote: boolean;
+  message: InternalNoteMessage;
+  stats: MsgStats;
+  timetoken: string;
+}
+
+export interface InternalNoteMessage {
+  text: string;
+}
+
+export interface InternalNotesApiResponse {
+  success: boolean;
+  data: { messages: InternalNoteData[]; lastKey: InternalNoteLastKey };
+  message: string;
 }
 
 export interface ConversationData {
@@ -38,7 +66,7 @@ export interface ConversationData {
   summary?: string;
 }
 
-interface ConversationMetadata {
+export interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
   customerType?: 'new' | 'new_lead';
@@ -53,14 +81,7 @@ export interface ConversationPagination {
 
 interface NextCursor {
   lastMessageAt: string;
-  startKey: StartKeyCursor;
-}
-
-export interface StartKeyCursor {
-  createdAt: string;
-  workspaceId: string;
-  customerId: string;
-  lastMessageAt: string;
+  startKey: string;
 }
 
 export interface UpdateConversationStatusRequest {
@@ -208,6 +229,16 @@ export enum CustomerTypeKey {
   NEW = 'new',
   NEW_LEAD = 'new_lead',
 }
+export interface GetConversationTagsRequest {
+  sellerWorkspaceId: string;
+  conversationId: string;
+}
+
+export interface GetConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
+}
 
 export interface UpdateConversationTagsRequest {
   tags: string[];
@@ -219,4 +250,38 @@ export interface UpdateConversationTagsResponse {
   tags: string[];
   conversationId: string;
   totalCount: number;
+}
+
+export interface WaConfigData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string;
+  whatsappPhoneNoId: null;
+  whatsappPhoneNo: string;
+  namespaceId: null;
+  metaBusinessToken: null;
+  provider: string;
+  sid: null;
+  qualityRating: string;
+  messageLimit: number;
+  isDefault: boolean;
+  isShared: boolean;
+  isDeleted: boolean;
+  deletedAt: null;
+  status: string;
+  displayName: string;
+  authCode: null;
+  profilePic: null;
+  projectId: string;
+  isCoexistence: boolean;
+  branch: string;
+  tag: string;
+  esLinkID: string;
+  info: {
+    step: string;
+    message: string;
+  };
+  isCatalogueSyncEnable: boolean;
 }

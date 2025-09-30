@@ -22,8 +22,8 @@ export const conversationsConfig: Record<any, ColumnConfig> = {
     name: 'Assigned to',
     enableGroup: true,
   },
-  groups: {
-    name: 'Groups',
-    enableGroup: true,
-  },
+  // groups: {
+  //   name: 'Groups',
+  //   enableGroup: true,
+  // },
 };

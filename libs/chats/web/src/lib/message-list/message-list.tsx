@@ -25,9 +25,10 @@ import {
 import { MessageItem } from '../message-item';
 import {
   getChatActionDrawer,
-  getCurrentChannelId,
+  getCurrentChannel,
   getIsJTBDTourActive,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 export const MessageList: React.FC<MessageListProps> = ({
@@ -40,8 +41,11 @@ export const MessageList: React.FC<MessageListProps> = ({
   listRefGroupMessages,
   listRef,
 }) => {
-  const channel = useAppSelector(getCurrentChannelId);
-  const channelId = subChannelId || channel;
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = subChannelId || channel?.id || '';
+  const customerId = subChannelId ? undefined : channel?.customerId;
+  const loggedInUserType = useGetLoggedInUserType();
+  const includeInternalNotes = loggedInUserType !== 'distributor';
 
   const {
     prevChannelId,
@@ -61,7 +65,12 @@ export const MessageList: React.FC<MessageListProps> = ({
     getWaGroupMessages,
     getWaGroupMessagesResponse,
     toBottom,
-  } = useMessageListCore({ channelId, listRefGroupMessages });
+  } = useMessageListCore({
+    channelId,
+    customerId,
+    includeInternalNotes,
+    listRefGroupMessages,
+  });
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
@@ -70,12 +79,12 @@ export const MessageList: React.FC<MessageListProps> = ({
       const gMsgs = groupMessagesByDay(messages);
       const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
         .filter(([_, msgList]) =>
-          msgList.some(({ actions }) =>
+          (msgList as MessageEnvelope[]).some(({ actions }) =>
             isEmpty(Object.keys(actions?.['deleted'] || {}))
           )
         )
         .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-          acc.push(...v);
+          acc.push(...(v as MessageEnvelope[]));
           acc.push(k);
           return acc;
         }, []);
@@ -288,6 +297,12 @@ export const MessageList: React.FC<MessageListProps> = ({
       />
       {!fetchingMessages && isEmpty(groupedMessages) ? (
         <EmptyConversationView />
+      ) : fetchingMessages && isEmpty(groupedMessages) ? (
+        <div className="pn-msg-list-loading">
+          <p style={chatStyles.fontSemiBold16Secondary}>
+            {'Loading messages...'}
+          </p>
+        </div>
       ) : (
         <div
           ref={
@@ -319,6 +334,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             if (typeof item === 'string') {
               return (
                 <div
+                  key={item}
                   className="dateSeparator comms-font-size-regular"
                   style={{
                     ...chatStyles.fontSemiBold12Secondary,

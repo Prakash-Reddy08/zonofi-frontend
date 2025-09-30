@@ -27,9 +27,11 @@ export const SelectTemplateScreen = () => {
       <BaseLayout
         headerProps={{
           title: 'Select Template',
-          leftIcon: <ArrowLeft color="#ffffff" />,
-          onLeftPress: () => {
-            navigate(-1);
+          leftIcon: {
+            icon: <ArrowLeft color="#ffffff" />,
+            onPress: () => {
+              navigate(-1);
+            },
           },
         }}
         screenProps={{}}

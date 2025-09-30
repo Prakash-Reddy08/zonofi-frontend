@@ -3,13 +3,7 @@ import React from 'react';
 import { useConfigure } from '../hooks/use-configure';
 import '../erp-sync-config-drawer.scss';
 import { Toast } from '@zonofi/seller-design-system';
-import {
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  Radio,
-  RadioGroup,
-} from '@mui/material';
+import { FormControlLabel, Radio, RadioGroup } from '@mui/material';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 export const Configure: React.FC = () => {
@@ -23,6 +17,8 @@ export const Configure: React.FC = () => {
     onUpdateProductCategory,
     orderOutbound,
     setOrderOutbound,
+    excludedProductCategories,
+    setExcludedProductCategories,
   } = useConfigure();
   return (
     <div className="erp-sync-configure-setting">
@@ -47,7 +43,7 @@ export const Configure: React.FC = () => {
         <div>
           <span className="zo-input-text-container">
             <span className={`input_text__title`} style={{ color: '#8C8C8C' }}>
-              Include Product Category
+              Include Product Categories
               <span className="input_text__asterisk">*</span>
             </span>
           </span>
@@ -76,7 +72,22 @@ export const Configure: React.FC = () => {
           </RadioGroup>
         </div>
       </div>
-
+      <div className="erp-sync-configure-setting-input">
+        <ZoInputText
+          name="excludeProductCategories"
+          title="Exclude Product Categories"
+          value={excludedProductCategories}
+          inputFieldProps={{
+            name: 'excludeProductCategories',
+            value: excludedProductCategories,
+            onChange: (e) => setExcludedProductCategories(e.target.value),
+            type: 'text',
+          }}
+          required={true}
+          onFocus={() => {}}
+          onBlur={() => {}}
+        />
+      </div>
       <div className="erp-sync-configure-setting-input">
         <div>
           <span className="zo-input-text-container" style={globalStyles.mB10}>

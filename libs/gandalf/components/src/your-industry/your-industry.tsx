@@ -65,14 +65,14 @@ const industry = [
     description: 'Fashion, Footwear, Jewellery',
   },
   {
-    id: 'HEALTHCARE' as const,
-    title: 'Pharma & Wellness',
-    description: 'Medical Products, Ayurvedic, Health Equipment',
-  },
-  {
     id: 'MANUFACTURING' as const,
     title: 'Auto & Industrial',
     description: 'Auto Spares, Bearings, Lubricants',
+  },
+  {
+    id: 'HEALTHCARE' as const,
+    title: 'Pharma & Wellness',
+    description: 'Medical Products, Ayurvedic, Health Equipment',
   },
   {
     id: 'OTHERS' as const,
@@ -123,35 +123,35 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                   className={`ind_list ${sellerDetails?.industry === ind.id ? 'active' : ''}`}
                   onClick={() => onUpdateValue('industry', ind.id)}
                 >
-                  <div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
+                      flex: 1,
+                    }}
+                  >
                     <div className="industry_sec-title primary-font-semibold">
                       {ind.title}
                     </div>
-                    <p
+                    <span
                       style={{
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        fontSize: '14px',
+                        lineHeight: '16px',
+                        color: '#8c8c8c',
                       }}
                     >
-                      <span>{ind.description}</span>
-                      <span className="radio-icon">
-                        {sellerDetails?.industry === ind.id ? (
-                          <img
-                            src={SVGS.RadioCheckedIcon}
-                            width={24}
-                            height={24}
-                          />
-                        ) : (
-                          <img
-                            src={SVGS.RadioUncheckIcon}
-                            width={24}
-                            height={24}
-                          />
-                        )}
-                      </span>
-                    </p>
+                      {ind.description}
+                    </span>
                   </div>
+                  {sellerDetails?.industry === ind.id ? (
+                    <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
+                  ) : (
+                    <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
+                  )}
                 </div>
               ))}
               {sellerDetails?.industry === 'OTHERS' && (
@@ -171,10 +171,11 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
             <Button className="backbutton" variant="text" onClick={goBack}>
               <span>
                 <img
-                  src={SVGS.ArrowLeft}
+                  src={SVGS.ArrowLeftBlue}
                   width={20}
                   height={20}
                   className="ArrowLeft"
+                  alt=""
                 />
               </span>{' '}
               Back

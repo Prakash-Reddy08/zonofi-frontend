@@ -159,7 +159,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     }),
   };
 
-  const submitForm = (formData: CompleteCustomerFormData) => {
+  const submitForm = () => {
     let hasErrors = false;
     const newValidationState: CustomerDetailsValidation = {
       ...customerDetailsValidation,
@@ -179,9 +179,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
         }
       }
     });
-
+    if (hasErrors) {
+      setIsOtherDetailsOpen(false);
+    }
     setCustomerDetailsValidation(newValidationState);
-    console.log('hasErrors: ', hasErrors);
 
     if (!hasErrors) {
       onSubmit(formData);
@@ -302,7 +303,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          submitForm(formData);
+          submitForm();
         }}
         className="customer-form"
         style={{
@@ -655,7 +656,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                submitForm(formData);
+                submitForm();
               }}
             />
             {[4, 9].includes(currentTourStepIndex) && isTourActive && (
@@ -681,6 +682,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       isSwitchOn={isSwitchOn}
       isLoading={isLoading}
       setIsSwitchOn={setIsSwitchOn}
+      submitForm={submitForm}
       customFields={customFields}
       updateCustomFieldValue={updateCustomFieldValue}
       openCustomFieldsDrawer={openCustomFieldsDrawer}

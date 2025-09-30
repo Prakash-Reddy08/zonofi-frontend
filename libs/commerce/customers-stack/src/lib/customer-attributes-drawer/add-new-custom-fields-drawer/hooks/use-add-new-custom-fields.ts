@@ -61,6 +61,7 @@ export const useAddNewCustomFields = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [customFieldsFormData, setCustomFieldsFormData] =
     useState<CustomFieldsForm>(customFieldsFormInitialState);
+
   const [customFieldsFormErrors, setCustomFieldsFormErrors] =
     useState<CustomFieldsFormErrors>(customFieldsFormErrorsInitialState);
   const [isDisplayNameHover, setIsDisplayNameHover] = useState<boolean>(false);
@@ -107,6 +108,11 @@ export const useAddNewCustomFields = ({
       label: 'Time',
       value: 'time',
       icon: SHARED_SVGS.FieldTypeTimeIconComponent,
+    },
+    {
+      label: 'List',
+      value: 'list',
+      icon: SHARED_SVGS.FieldTypeDropdownIconComponent,
     },
   ];
 
@@ -161,6 +167,11 @@ export const useAddNewCustomFields = ({
       value: 'time',
       icon: SHARED_SVGS.FieldTypeTimeIconComponent,
     },
+    list: {
+      label: 'List',
+      value: 'list',
+      icon: SHARED_SVGS.FieldTypeDropdownIconComponent,
+    },
   };
 
   const fieldTypeToDataTypeMap: Record<string, DataTypeEnum> = {
@@ -169,6 +180,7 @@ export const useAddNewCustomFields = ({
     date: DataTypeEnum.Date,
     dropdown: DataTypeEnum.Dropdown,
     checkbox: DataTypeEnum.Checkbox,
+    list: DataTypeEnum.List,
     time: DataTypeEnum.Time,
   };
 
@@ -603,7 +615,12 @@ export const useAddNewCustomFields = ({
                 ? TimeFormatEnum.TWENTY_FOUR_HOUR
                 : '',
         };
+      } else if (data.dataType === FieldTypeEnum.LIST) {
+        fieldProps = {
+          isRequired: data?.isRequired,
+        };
       }
+
       const formData: CustomFieldsForm = {
         id: data?.id || '',
         displayName: data?.displayName || '',

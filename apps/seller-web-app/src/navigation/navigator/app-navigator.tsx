@@ -296,7 +296,7 @@ const AppNavigator: React.FC = () => {
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
-      {/* <OrdersCart /> */}
+      <OrdersCart />
       <PushNotificationPopUp />
     </>
   );

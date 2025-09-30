@@ -163,6 +163,17 @@
         &-img {
           cursor: 'pointer';
         }
+        .edit-funnel-icon {
+          opacity: 0;
+          margin-left: auto;
+          width: 12px;
+        }
+        &:hover {
+          background-color: #ebf6fd;
+        }
+        &:hover .edit-funnel-icon {
+          opacity: 1;
+        }
       }
     }
   }
@@ -175,4 +186,9 @@
     bottom: 0;
     z-index: 99;
   }
+}
+.add-new-funnel-input {
+  background-color: transparent;
+  border: none;
+  width: 147px;
 }

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import './grow-customer-details-conversation.scss';
-
 import { ConversationSummary } from './conversation-summary/conversation-summary';
 import {
   ConversationData,
-  getChannel,
+  getConversationChannel,
   getCurrentConversation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -16,7 +15,6 @@ import { MessageList } from './message-list/message-list';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AssignTeamMemberDrawer } from './assign-team-member-drawer/assign-team-member-drawer';
 import { ToastMessageProps, ZoToast } from '@zonofi/zo-components';
-import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
@@ -36,14 +34,24 @@ export const GrowCustomerDetailsConversation: React.FC<
   ) as ConversationData;
 
   console.log('currentConversation: ', currentConversation, conversationId);
-  const channel = useAppSelector(getChannel);
+  const channel = useAppSelector(getConversationChannel);
 
   console.log('channel: ', channel);
 
-  const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
-    useGetConversationMessageList({
-      conversationId,
-    });
+  const {
+    messages,
+    isLoading,
+    handleSendMsg,
+    oldestFirst,
+    setOldestFirst,
+    createNewConversationTag,
+    removeCurrentTag,
+    editCurrentTag,
+    selectedOption,
+    setSelectedOption,
+  } = useGetConversationMessageList({
+    conversationId,
+  });
   const { onActionPress, modalState } = useGetCommonConverationFunctions();
 
   const [open, setOpen] = useState<boolean>(false);
@@ -82,6 +90,9 @@ export const GrowCustomerDetailsConversation: React.FC<
             setToast={setToast}
             loading={loadingUpdateTeamMember}
             setLoading={setLoadingUpdateTeamMember}
+            createNewTag={createNewConversationTag}
+            removeCurrentTag={removeCurrentTag}
+            editCurrentTag={editCurrentTag}
             onAssignTeamMember={() => {
               onActionPress({
                 action: 'assign',
@@ -99,6 +110,8 @@ export const GrowCustomerDetailsConversation: React.FC<
           channelId={channel?.id}
           conversationId={conversationId}
           handleSendMsg={handleSendMsg}
+          selectedOption={selectedOption}
+          setSelectedOption={setSelectedOption}
         />
       </div>
       {/* <MessageInput

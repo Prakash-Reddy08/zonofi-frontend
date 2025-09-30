@@ -15,26 +15,21 @@ const devRemotes =
     ?.split(',')
     ?.map((r) => r.trim()) || [];
 
-const allRemotes = [
-  'commerce-web-app',
-  'comms-web-app',
-  'super-admin-web-app',
-  'support-web-app',
-];
+const allRemotes = ['commerce', 'comms', 'super-admin', 'support'];
 
 const staticRemotes = allRemotes.filter((r) => !devRemotes.includes(r));
 
 const remotesMapPath = path.resolve(
   __dirname,
-  '../apps/seller-web-app/remotes-map.json'
+  '../apps/seller-web-app/src/assets/module-federation.manifest.json'
 );
 
 const getHostUrl = (CDN) => {
-  return `https://${CDN}.cloudfront.net/remoteEntry.js`;
+  return `https://${CDN}.cloudfront.net/mf-manifest.json`;
 };
 
 const getLocalhostUrl = (port) => {
-  return `http://localhost:${port}/remoteEntry.js`;
+  return `http://localhost:${port}/mf-manifest.json`;
 };
 
 const generateRemotesMapContent = () => {
@@ -56,5 +51,5 @@ const generateRemotesMapContent = () => {
 
 fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
 console.log(
-  `Updated remotes-map.json with devRemotes: ${devRemotes.join(', ')}`
+  `Updated module-federation.manifest.json with devRemotes: ${devRemotes.join(', ')}`
 );

@@ -104,7 +104,7 @@ const App: React.FC = () => {
             <ThemeContextProvider>
               <Router>
                 <Routes />
-                {/* <Controller /> */}
+                <Controller />
               </Router>
             </ThemeContextProvider>
           </PersistGate>

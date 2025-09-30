@@ -244,12 +244,12 @@
     align-items: center;
     justify-content: space-between;
     flex: 1;
-    padding: 8px;
-    border-radius: 4px;
+    padding: 8px 16px;
+    border-radius: 0px;
     cursor: pointer;
     background-color: #fff;
     z-index: 99999999999999;
-    margin-bottom: 12px;
+    margin-bottom: 4px;
   }
 
   .scheme-drawer-search-card:hover {
@@ -316,7 +316,7 @@
     width: 100%;
     border: 1px solid #dcf0fb;
     background-color: #fff;
-    padding: 8px;
+    padding: 8px 0px;
     overflow: auto;
     border-radius: 4px;
     margin-top: 2px;
@@ -391,6 +391,7 @@
 .product-title-with-image-name {
   font-size: 14px;
 }
+
 .product-title-with-image:hover {
   .product-title-with-image-name {
     font-size: 14px;

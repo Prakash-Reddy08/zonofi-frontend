@@ -71,8 +71,20 @@ export const getTallyProductsWithinAlterIds = (
 // Gives data > given alterId
 export const getTallyProductsWithAlterId = (
   alterId: string,
-  companyName: string
+  companyName: string,
+  excludedProductCategories?: string[]
 ) => {
+  const excludeCondition =
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? excludedProductCategories
+          .map((stockGroup) => `$PARENT = "${stockGroup}"`)
+          .join(' OR ')
+      : '';
+
+  const filterCondition = excludeCondition
+    ? `$ALTERID > ${alterId} AND NOT (${excludeCondition})`
+    : `$ALTERID > ${alterId}`;
+
   return `
     <ENVELOPE>
         <HEADER>
@@ -94,7 +106,7 @@ export const getTallyProductsWithAlterId = (
                             <FETCH>NAME,PARENT,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST,STANDARDPRICELIST,STANDARDCOSTLIST,DENOMINATOR,ADDITIONALUNITS,BASEUNITS</FETCH>
                             <FILTER>Masterfilter</FILTER>
                         </COLLECTION>
-                        <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID > ${alterId}</SYSTEM>
+                        <SYSTEM TYPE="Formulae" NAME="Masterfilter">${filterCondition}</SYSTEM>
                     </TDLMESSAGE>
                 </TDL>
             </DESC>
@@ -106,8 +118,16 @@ export const getTallyProductsWithAlterId = (
 export const getTallyProductsWithDateRange = (
   fromDate: string,
   toDate: string,
-  companyName?: string
+  companyName?: string,
+  excludedProductCategories?: string[]
 ) => {
+  const excludeCondition =
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? `NOT ( ${excludedProductCategories
+          .map((stockGroup) => `$PARENT = "${stockGroup}"`)
+          .join(' OR ')} )`
+      : '';
+
   return `
     <ENVELOPE>
         <HEADER>
@@ -129,7 +149,19 @@ export const getTallyProductsWithDateRange = (
                         <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMSTOCKITEMCOL">
                             <TYPE>STOCKITEM</TYPE>
                             <FETCH>NAME,PARENT,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST,STANDARDPRICELIST,STANDARDCOSTLIST,DENOMINATOR,ADDITIONALUNITS,BASEUNITS</FETCH>
+                            ${
+                              excludeCondition
+                                ? '<FILTER>EXCLUDEGROUP</FILTER>'
+                                : ''
+                            }
                         </COLLECTION>
+                        ${
+                          excludeCondition
+                            ? `
+                        <SYSTEM TYPE="Formulae" NAME="EXCLUDEGROUP">${excludeCondition}</SYSTEM>
+                        `
+                            : ''
+                        }
                     </TDLMESSAGE>
                 </TDL>
             </DESC>

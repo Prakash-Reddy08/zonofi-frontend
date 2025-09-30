@@ -371,30 +371,32 @@ export const DivisionScreen: React.FC = () => {
                     {props.label}
                   </Text>
                 </Pressable>
-                <Pressable
-                  onPress={() => {
-                    onBulkUploadClick(props.name);
-                  }}
-                  style={[]}
-                >
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable>
+                {props.name === 'division' && (
+                  <Pressable
+                    onPress={() => {
+                      onBulkUploadClick(props.name);
+                    }}
+                    style={[]}
+                  >
+                    <View style={[styles.listItem]}>
+                      <CustomSvg
+                        svg={SVGS.UploadIcon}
+                        colors={{ fill: theme.text.primary }}
+                      />
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Bulk Upload
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
               </View>
             }
           />

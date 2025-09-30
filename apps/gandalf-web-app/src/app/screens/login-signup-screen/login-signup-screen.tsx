@@ -15,6 +15,7 @@ import {
 import { useLoginSignupScreen } from '@zonofi/gandalf-utilities';
 import './login-signup-screen.scss';
 import { SignupSplashScreen } from '../signup-splash-screen/signup-splash-screen';
+import ChatSimulatorApp from '../../../remote-apps/chat-simulator-app';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -201,6 +202,7 @@ const LoginSignupScreen: React.FC = () => {
         onLoad={() => setImageLoaded(true)}
       />
       {renderStep()}
+      {/* <ChatSimulatorApp /> */}
     </div>
   );
 };

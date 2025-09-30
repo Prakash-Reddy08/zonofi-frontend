@@ -63,6 +63,16 @@
       font-size: 14px;
       cursor: pointer;
     }
+    &-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      font-size: 14px;
+      color: #262626;
+    }
   }
   &-footer {
     display: flex;

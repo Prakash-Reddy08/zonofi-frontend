@@ -2,14 +2,16 @@ import {
   CustomerFunnelGroups,
   CustomerSearchResponse,
   getWorkspaceId,
+  useAddGroupMemberMutation,
   useAppSelector,
-  useLazyGetCustomerFunnelGroupsQuery,
+  useGetCustomerFunnelGroupsMutation,
   useLazyGetCustomerFunnelsQuery,
   useMoveGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { MoveLifecycleModal } from '../components';
 import { useSearchParams } from 'react-router-dom';
+import { triggerToastMessage } from '../utils/toast-utils';
 
 export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   customerData: CustomerSearchResponse;
@@ -32,11 +34,12 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   const [fetchFunnelsAPI, fetchFunnelsAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
   const [fetchFunnelGroupsAPI, fetchFunnelGroupsAPIResponse] =
-    useLazyGetCustomerFunnelGroupsQuery();
+    useGetCustomerFunnelGroupsMutation();
   const [
     moveCustomerToDifferentGroupAPI,
     moveCustomerToDifferentGroupAPIResponse,
   ] = useMoveGroupMembersMutation();
+  const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
 
   const onSelectGroup = (group: CustomerFunnelGroups, key: string) => {
     funnelGroups[key]?.forEach((group) => {
@@ -97,56 +100,104 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   }, [fetchFunnelsAPIResponse]);
 
   useEffect(() => {
-    if (moveCustomerToDifferentGroupAPIResponse.isSuccess) {
+    if (
+      moveCustomerToDifferentGroupAPIResponse.isSuccess ||
+      addGroupMemberResponse.isSuccess
+    ) {
       setShowWarning(false);
       refreshCustomerData();
     }
-  }, [moveCustomerToDifferentGroupAPIResponse]);
+  }, [moveCustomerToDifferentGroupAPIResponse, addGroupMemberResponse]);
 
   console.log('funnelGroups: ', funnelGroups);
-
+  const isCustomerNotInGroups = useMemo(() => {
+    if (customerData?.customerLifeCycleGroups?.length === 0) {
+      return true;
+    }
+    return false;
+  }, [customerData]);
+  const isCustomerInAutomaticGroup = useMemo(() => {
+    const groups: CustomerFunnelGroups[] = [];
+    if (customerData?.customerLifeCycleGroups?.find((i) => !i.id)) {
+      return true;
+    }
+    Object.keys(funnelGroups)?.forEach((key) => {
+      funnelGroups[key]?.forEach((group) => {
+        const found = customerData?.customerLifeCycleGroups?.find(
+          (i) => i?.id === group?.id
+        );
+        if (found) {
+          groups.push(group);
+        }
+      });
+    });
+    if (groups?.find((group) => group?.group_type === 'automatic')) {
+      return true;
+    }
+    return false;
+  }, [funnelGroups, customerData]);
+  //TODO : add the highlight for selected funnel group
+  console.log('isCustomerInAutomaticGroup', isCustomerInAutomaticGroup);
   return (
     <>
       <div className="grow-customer-details-ledger-lifecycle">
         {Object?.keys(funnelGroups)?.map((key, idx) => {
-          return (
+          const funnelGroup = funnelGroups?.[key];
+          return funnelGroup && funnelGroup?.length > 0 ? (
             <div
               className="grow-customer-details-ledger-lifecycle-container"
               key={idx}
             >
-              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular primary-font-semibold">
+              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular font-14-regular-tertiary">
                 {key}
               </span>
               <div className="grow-customer-details-ledger-lifecycle-groups seller-font-size-regular primary-font-regular">
-                {funnelGroups?.[key]
-                  ?.filter((g) => g?.group_type !== 'automatic')
-                  ?.map((group) => {
-                    let isActive = false;
-                    if (
-                      customerData?.customerLifeCycleGroups?.find(
-                        (i) => i?.id === group?.id
-                      )
-                    ) {
-                      isActive = true;
-                    }
-                    return (
-                      <div
-                        className={`grow-customer-details-ledger-lifecycle-group ${
-                          isActive
-                            ? 'grow-customer-details-ledger-lifecycle-group-active'
-                            : ''
-                        }`}
-                        key={group?.id}
-                        onClick={() => onSelectGroup(group, key)}
-                      >
-                        <div>{group?.icon}</div>
-                        <span>{group?.name}</span>
-                      </div>
+                {funnelGroup?.map((group) => {
+                  let isActive = false;
+                  const foundCustomer =
+                    customerData?.customerLifeCycleGroups?.find(
+                      (i) => i?.id === group?.id || i?.name === group?.name
                     );
-                  })}
+                  if (foundCustomer) {
+                    isActive = true;
+                  }
+                  return (
+                    <div
+                      className={`grow-customer-details-ledger-lifecycle-group ${
+                        isActive
+                          ? 'grow-customer-details-ledger-lifecycle-group-active'
+                          : ''
+                      }`}
+                      key={group?.id}
+                      onClick={() => {
+                        if (isCustomerInAutomaticGroup) {
+                          triggerToastMessage({
+                            type: 'error',
+                            message:
+                              'Cannot move customer from automatic group',
+                          });
+                          return;
+                        }
+                        if (group?.group_type === 'automatic') {
+                          triggerToastMessage({
+                            type: 'error',
+                            message: isCustomerNotInGroups
+                              ? 'Cannot add to automatic group'
+                              : 'Cannot move to automatic group',
+                          });
+                          return;
+                        }
+                        onSelectGroup(group, key);
+                      }}
+                    >
+                      <div>{group?.icon}</div>
+                      <span>{group?.name}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          );
+          ) : null;
         })}
       </div>
       <MoveLifecycleModal
@@ -155,6 +206,16 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
           setShowWarning(false);
         }}
         onMoveClick={() => {
+          if (isCustomerNotInGroups) {
+            addGroupMember({
+              sellerWorkspaceId: workspaceId,
+              groupId: selectedGroup?.id || '',
+              body: {
+                customerIds: [customerId || customerData?.inviteId],
+              },
+            });
+            return;
+          }
           moveCustomerToDifferentGroupAPI({
             body: {
               customerIds: [customerId || customerData?.inviteId],
@@ -166,7 +227,11 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
         }}
         oldGroup={currentGroup.name ?? ''}
         newGroup={selectedGroup?.name ?? ''}
-        isLoading={moveCustomerToDifferentGroupAPIResponse.isLoading}
+        isLoading={
+          moveCustomerToDifferentGroupAPIResponse.isLoading ||
+          addGroupMemberResponse.isLoading
+        }
+        isAddToGroup={isCustomerNotInGroups}
       />
     </>
   );

@@ -1,0 +1,121 @@
+import { isWeb } from '@zonofi/simulator-common';
+import { CategoryTreeItem, Products } from './model';
+import {
+  addListInputItems,
+  createListFiltersData,
+  ListFilterKeys,
+  ListInputItemOptions,
+  mapDataToInputItems,
+  Mappings,
+  MobileSiftScreen,
+  TreeFilterInput,
+  TreeFilterKeys,
+  TreeInputData,
+  updateMobileFiltersByScreen,
+} from '../filter';
+import { ThunkDispatch } from 'redux-thunk';
+import { AnyAction } from 'redux';
+import { isEmpty } from 'lodash';
+
+export const handleProductListFilters = (
+  dispatch: ThunkDispatch<any, any, AnyAction>,
+  data: Products
+) => {
+  if (isWeb()) {
+    const divisionInputItems = mapDataToInputItems(
+      data?.divisionSummary,
+      'divisionId',
+      'name'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: divisionInputItems,
+        key: ListInputItemOptions.divisions,
+      })
+    );
+    const cfaInputItems = mapDataToInputItems(
+      data?.cfaSummary,
+      'cfaId',
+      'supplierName'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: cfaInputItems,
+        key: ListInputItemOptions.cfa,
+      })
+    );
+    const categories = data?.categoryCodes;
+    const categoryInputItems = mapDataToInputItems(
+      categories,
+      'categoryCode',
+      'categoryName'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: categoryInputItems,
+        key: ListInputItemOptions.categories,
+      })
+    );
+  } else {
+    const mappings: Mappings<Products>[] = [
+      {
+        dataKey: 'divisionSummary',
+        idKey: 'divisionId',
+        valueKey: 'name',
+        filterKey: ListFilterKeys.Divisions,
+      },
+      {
+        dataKey: 'cfaSummary',
+        idKey: 'cfaId',
+        valueKey: 'supplierName',
+        filterKey: ListFilterKeys.Cfa,
+      },
+    ];
+
+    const listFilter = createListFiltersData(data, mappings);
+    const treeFilter: Partial<TreeFilterInput> = {
+      [TreeFilterKeys.Categories]: {
+        applyParent: true,
+        value: convertToTreeInput(data.categoryTree, '__root_category__'),
+      },
+    };
+    dispatch(
+      updateMobileFiltersByScreen({
+        screen: MobileSiftScreen.PRODUCTS,
+        filter: { listFilter, treeFilter },
+      })
+    );
+  }
+};
+
+const convertToTreeInput = (
+  input: CategoryTreeItem[],
+  root: string
+): TreeInputData[] => {
+  const data: TreeInputData[] = [];
+
+  input.forEach(({ categoryCode, children, name }) => {
+    if (!isEmpty(name)) {
+      if (children.length) {
+        const childrenData = convertToTreeInput(children, root);
+        if (name === root) {
+          data.push(...childrenData);
+        } else
+          data.push({
+            id: categoryCode,
+            value: name,
+            selected: false,
+            data: childrenData,
+          });
+      } else {
+        data.push({
+          id: categoryCode,
+          value: name,
+          selected: false,
+        });
+      }
+    }
+  });
+
+  return data;
+};

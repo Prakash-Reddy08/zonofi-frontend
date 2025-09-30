@@ -20,8 +20,6 @@ import { getConfigValue } from '@zonofi/common';
 import { RootState } from '../root/root-types';
 import { UserTokens } from '../auth';
 
-export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
-
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers, { getState }) => {
@@ -32,6 +30,8 @@ const baseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 export const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
