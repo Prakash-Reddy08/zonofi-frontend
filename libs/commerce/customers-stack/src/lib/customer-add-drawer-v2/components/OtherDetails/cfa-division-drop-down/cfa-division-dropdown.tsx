@@ -33,6 +33,7 @@ export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
 }) => {
   const activeList = selectedDivisions[supplierId];
   const {
+    searchTerm,
     setSearchTerm,
     cfaDivisionDrownfnProps,
     handleSelectAllCheckBox,
@@ -99,10 +100,12 @@ export const CfaDivisionDropDown: React.FC<cfaDivisionDropDownProps> = ({
                     padding: '0[x 16px 0px 16px',
                   }}
                 >
-                  <span className="cfa-divison-modal-header primary-font-regular">
-                    Divisions ({val?.length}/
-                    {cfaDivisionDrownfnProps?.options?.length})
-                  </span>
+                  {searchTerm?.length === 0 && (
+                    <span className="cfa-divison-modal-header primary-font-regular">
+                      Divisions ({val?.length}/
+                      {cfaDivisionDrownfnProps?.options?.length})
+                    </span>
+                  )}
                   <div className="cfa-divison-modal-right-section">
                     <span
                       className="cfa-divison-modal-right-section-all primary-font-regular"
