@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './grow-dashboard-header.scss';
 import {
   SHARED_SVGS,
@@ -52,6 +52,13 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   const [showAddFunnelInput, setShowAddFunnelInput] = useState(false);
   const [funnelName, setFunnelName] = useState('');
   const [editFunnelId, setEditFunnelId] = useState('');
+
+  useEffect(() => {
+    if (updateFunnelResponse.isSuccess) {
+      setEditFunnelId('');
+      setFunnelName('');
+    }
+  }, [updateFunnelResponse]);
   return (
     <div className="grow-dashboard-header">
       <div
@@ -95,6 +102,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
             onClick={() => {
               setShowManageTabs((prev) => !prev);
               setFunnelName('');
+              setActiveTabId('');
             }}
           />
 

@@ -57,7 +57,7 @@ const DivisionComponent = (props: {
     }));
   }, [data?.divisions]);
   const [selectedDivisions, setSelectedDivisions] = useState<SelectedDivisions>(
-    { [index]: selectedDivisionString }
+    { [data?.cfaCode ?? 0]: selectedDivisionString }
   );
 
   // Menu state
@@ -115,9 +115,11 @@ const DivisionComponent = (props: {
   }, [updateCustomerAPIResponse]);
 
   const updateSelectedCfa = () => {
-    const divisionsCodes = selectedDivisions[index]?.map((each) => ({
-      code: each?.code,
-    }));
+    const divisionsCodes = selectedDivisions[data?.cfaCode ?? 0]?.map(
+      (each) => ({
+        code: each?.code,
+      })
+    );
     const updatedCfaExistenData =
       customerDetails?.customerCfaDivisionCodes?.map((each) => {
         if (data?.cfaCode === each?.cfaCode) {
@@ -281,8 +283,8 @@ const DivisionComponent = (props: {
             <div className="listItems-edit">
               <CfaDivisionDropDown
                 isSwitchEnabled={true}
-                expandedSupplier={index}
-                supplierId={index}
+                expandedSupplier={data?.cfaCode}
+                supplierId={data?.cfaCode}
                 selectedDivisions={selectedDivisions}
                 setSelectedDivisions={setSelectedDivisions}
               />

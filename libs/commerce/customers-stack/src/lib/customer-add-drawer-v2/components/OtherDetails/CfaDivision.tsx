@@ -63,6 +63,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [suppliers, setSupplier] = useState<Supplier[]>([]);
+  const [unAssignedSupplier, setUnAssignedSupplier] = useState<Supplier[]>([]);
   const [searchKey, setSearchKey] = useState('');
 
   useEffect(() => {
@@ -119,7 +120,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           };
         }
       );
-      setSupplier(cfaRes);
+      const cfaResWithoutSelectedDivisions: Supplier[] = cfaRes.filter(
+        (sup) => !suppliers.some((each) => each.id === sup.id)
+      );
+
+      setSupplier([...suppliers, ...cfaResWithoutSelectedDivisions]);
+      setUnAssignedSupplier(cfaRes);
     }
   }, [cfaSearchAPIResponse]);
 
@@ -223,7 +229,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           suppliers.find((sup) => sup.id === Number(supplierId))
         )
         .filter(Boolean)
-    : suppliers.filter((sup) => !selectedDivisions[sup.id]);
+    : unAssignedSupplier.filter((sup) => !selectedDivisions[sup.id]);
 
   return (
     <div id="cfa_division">
@@ -479,7 +485,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             </span>
                             <span className="pointer">•</span>
                             <span className="divisionnumber">
-                              {supplier?.divisions.length} Divisions
+                              {divisionsAPIResponse?.data?.divisions?.length ??
+                                0}{' '}
+                              Divisions
                             </span>
                           </Typography>
                         }
