@@ -184,6 +184,18 @@ export const ALL_ROUTES = {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
   },
+  PRIVACYPOLICY_DETAILS: {
+    path: '/admin/privacyPolicy',
+    permissions: [],
+  },
+  TERMSANDCONDITIONS_DETAILS: {
+    path: '/admin/termsAndConditions',
+    permissions: [],
+  },
+  CANCELLATION_REFUND_DETAILS: {
+    path: '/admin/cancellationRefundPolicy',
+    permissions: [],
+  },
   CREDENTIALS: {
     path: '/admin/myAccount/credentials',
     permissions: ['workspace_write'],
