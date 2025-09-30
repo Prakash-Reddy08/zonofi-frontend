@@ -328,3 +328,31 @@ export interface GetFunnelGroupMembersResponse {
   totalPages: number;
   totalRecords: number;
 }
+
+export interface UpdateNewFunnelResponse {
+  success: boolean;
+  data: {
+    id: string;
+    name: string;
+    description: string;
+    sequence: number;
+    icon: string;
+    workspaceId: string;
+    createdAt: string;
+    updatedAt: string;
+    type: string;
+    hasGroups: boolean;
+  };
+}
+export interface UpdateNewFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    name: string;
+    description?: string;
+    sequence?: number;
+    type?: string;
+  };
+}

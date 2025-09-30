@@ -23,9 +23,31 @@ export interface ConversationListResponse {
   pagination: ConversationPagination;
 }
 
+export interface InternalNoteLastKey {
+  sid: string;
+  customerId_isInternalNote: string;
+  timetoken: string;
+}
+
+export interface InternalNotesApiRequest extends Partial<InternalNoteLastKey> {
+  customerId: string;
+  workspaceId: string;
+}
+
+export interface InternalNoteData {
+  isInternalNote: boolean;
+  message: InternalNoteMessage;
+  stats: MsgStats;
+  timetoken: string;
+}
+
+export interface InternalNoteMessage {
+  text: string;
+}
+
 export interface InternalNotesApiResponse {
   success: boolean;
-  data: ConversationMessage[];
+  data: { messages: InternalNoteData[]; lastKey: InternalNoteLastKey };
   message: string;
 }
 
