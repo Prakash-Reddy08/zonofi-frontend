@@ -43,6 +43,24 @@ interface ConfigData {
     sideSpacing: number;
     bottomSpacing: number;
   };
+  workspaceDetails: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    spaceName: string;
+    location: null;
+    address: null;
+    userId: string;
+    updatedBy: null;
+    profilePic: null;
+    timeZone: string;
+    defaultCurrencyCode: string;
+    isoLanguageCode: string;
+    isSelfOnboarded: number;
+    code: string;
+    isSeller: number;
+    isBuyer: number;
+  };
 }
 
 interface LauncherMessage {
@@ -71,6 +89,7 @@ export const useMobileWhatsappSimulator = () => {
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
   );
+  const [workspaceDetails, setWorkspaceDetails] = useState<any>(null);
   const chatId = useAppSelector(getChatId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
@@ -113,9 +132,9 @@ export const useMobileWhatsappSimulator = () => {
               message: {
                 sId: workspaceId ?? '',
                 _id: uuidv4(),
-                type: response?.data?.data?.[0].type ?? MessageType.TEXT,
-                text: response?.data?.data?.[0].text?.body ?? '',
-                template: response?.data?.data?.[0].interactive ?? {},
+                type: response?.data?.messages?.[0].type ?? MessageType.TEXT,
+                text: response?.data?.messages?.[0].text?.body ?? '',
+                template: response?.data?.messages?.[0].interactive ?? {},
                 user: {
                   fName: 'ZoAI • AI Agent',
                 },
@@ -428,6 +447,7 @@ export const useMobileWhatsappSimulator = () => {
         console.log('Received config:', receivedConfig);
 
         dispatch(updateTheme({ branding: receivedConfig.branding }));
+        setWorkspaceDetails(receivedConfig?.workspaceDetails ?? null);
       }
     };
 
@@ -446,7 +466,7 @@ export const useMobileWhatsappSimulator = () => {
     clickOnReplyMessage,
     closeReplyToMessage,
     containerRef,
-    firmName: workspace?.spaceName || 'Kalavathi Traders',
+    firmName: workspaceDetails?.spaceName || 'Your Company',
     groupedMessages,
     handleKeyDown,
     inputRef,
