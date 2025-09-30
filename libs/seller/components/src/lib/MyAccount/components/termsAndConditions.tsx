@@ -15,6 +15,9 @@ export const TermsAndConditions: React.FC = () => {
         setHtmlContent(text);
       } catch (error) {
         console.error('Error fetching HTML:', error);
+        setHtmlContent(
+          '<p class="error-message primary-font-regular">Something went wrong</p>'
+        );
       }
     };
 
