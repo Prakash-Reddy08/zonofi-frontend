@@ -26,10 +26,12 @@ if (appName === 'chat-simulator-app') {
   s3Bucket = s3Bucket + `/apps/chat-simulator`;
 }
 
+if (appName === 'super_admin') {
+  s3Bucket = s3Bucket + `/apps/super-admin`;
+}
+
 if (
-  appName !== 'seller' &&
-  appName !== 'gandalf' &&
-  appName !== 'chat-simulator-app'
+  !['seller', 'gandalf', 'chat-simulator-app', 'super_admin'].includes(appName)
 ) {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
