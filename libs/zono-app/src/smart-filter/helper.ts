@@ -515,24 +515,25 @@ const updateTreeItem = (
 let currentStatusType: 'segment' | 'category';
 export const getProcessedTreeFilterStatus = (
   treeFilterStatus?: ListAppliedItem[]
-): { type: 'segment' | 'category'; id: string } | null => {
+): { type: 'segment' | 'category'; ids: string[] } | null => {
   if (!treeFilterStatus?.length) return null;
-  const status = treeFilterStatus[0];
 
-  // ✅ First click → status selection
-  if (status.id === 'segments') {
+  const firstItem = treeFilterStatus[0];
+
+  // First click → status selection
+  if (firstItem.id === 'segments') {
     currentStatusType = 'segment';
     return null;
   }
-
-  if (status.id === 'categories') {
+  if (firstItem.id === 'categories') {
     currentStatusType = 'category';
     return null;
   }
 
-  // ✅ Second click → id selection
+  // Subsequent clicks → ids selections
   if (currentStatusType) {
-    return { type: currentStatusType, id: status.id };
+    const ids: string[] = treeFilterStatus.map((item) => item.id);
+    return { type: currentStatusType, ids };
   }
   return null;
 };

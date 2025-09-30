@@ -98,10 +98,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const response = isByCustomer ? productsByCustomerResponse : productsResponse;
 
   const filters = useMemo(() => {
-    const segmentId =
-      treeFilterStatus?.type === 'segment' ? treeFilterStatus.id : undefined;
-    const categoryId =
-      treeFilterStatus?.type === 'category' ? treeFilterStatus.id : undefined;
+    const segmentIds =
+      treeFilterStatus?.type === 'segment' ? treeFilterStatus.ids : undefined;
+    const categoryCodes =
+      treeFilterStatus?.type === 'category' ? treeFilterStatus.ids : undefined;
 
     return {
       cfaIds: orderCfaId ? orderCfaId : cfaFilter,
@@ -109,8 +109,8 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       schemeType: schemeTypeFilter,
       statusFilter,
       skuCode: '',
-      ...(segmentId ? { segmentIds: [segmentId] } : {}),
-      ...(categoryId ? { categoryCodes: [categoryId] } : {}),
+      ...(segmentIds ? { segmentIds } : {}),
+      ...(categoryCodes ? { categoryCodes } : {}),
     };
   }, [
     orderCfaId?.join(','),
@@ -118,8 +118,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     divisionFilter?.join(','),
     schemeTypeFilter?.join(','),
     statusFilter,
-    treeFilterStatus?.type,
-    treeFilterStatus?.id,
+    JSON.stringify(treeFilterStatus),
   ]);
 
   const getProducts = () => {
@@ -177,25 +176,25 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [response]);
 
   useEffect(() => {
+    if (!needApiCall) return;
+    if (searchKey?.length > 2) {
+      getProductsSearch();
+    } else {
+      getProducts();
+    }
+  }, [searchKey, pageNo, filters, needApiCall]);
+
+  useEffect(() => {
     if (pageNo !== 1) {
       resetPageNo?.();
     }
-  }, [filters]);
+  }, [filters, pageNo]);
 
   useEffect(() => {
     if (searchKey?.length && isSearchPaginated) {
       resetPageNo?.();
     }
   }, [searchKey, isSearchPaginated]);
-
-  useEffect(() => {
-    console.log('treeFilterStatus=-=--=-=<>>>22', treeFilterStatus);
-    if (searchKey) {
-      if (searchKey.length > 2 && needApiCall) getProductsSearch();
-    } else if (needApiCall) {
-      getProducts();
-    }
-  }, [searchKey, pageNo, filters, needApiCall]);
 
   return {
     getProducts,

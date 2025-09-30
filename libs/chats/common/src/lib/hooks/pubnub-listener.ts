@@ -205,7 +205,7 @@ export const usePubnubListener = () => {
   // Handle message actions
   const handleAction = useCallback(
     (action: Subscription.MessageAction) => {
-      console.log('pubnub-listener Debug: handleAction function: ', action);
+      // console.log('pubnub-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } = data;
