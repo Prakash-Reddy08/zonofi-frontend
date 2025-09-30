@@ -21,8 +21,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 
-import { CfaDivisionDropDown } from '../customer-add-drawer-v2/components/OtherDetails/cfa-division-drop-down/cfa-division-dropdown';
 import { SelectedDivisions } from '../customer-add-drawer-v2/types';
+import { CfaDivisionDropDown } from '../customer-add-drawer-v2/components/OtherDetails';
 
 const DivisionComponent = (props: {
   index: number;
@@ -57,7 +57,7 @@ const DivisionComponent = (props: {
     }));
   }, [data?.divisions]);
   const [selectedDivisions, setSelectedDivisions] = useState<SelectedDivisions>(
-    { [data?.cfaCode ?? 0]: selectedDivisionString }
+    { [data?.cfaCode ?? '0']: selectedDivisionString }
   );
 
   // Menu state
@@ -115,7 +115,7 @@ const DivisionComponent = (props: {
   }, [updateCustomerAPIResponse]);
 
   const updateSelectedCfa = () => {
-    const divisionsCodes = selectedDivisions[data?.cfaCode ?? 0]?.map(
+    const divisionsCodes = selectedDivisions[data?.cfaCode ?? '0']?.map(
       (each) => ({
         code: each?.code,
       })
