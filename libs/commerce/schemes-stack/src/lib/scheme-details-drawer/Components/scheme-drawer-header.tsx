@@ -29,6 +29,8 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
             <SHARED_SVGS.EditIcon
               color={'black'}
               className="edit-button-product"
+              width={17}
+              height={17}
               style={{
                 cursor: 'pointer',
                 padding: 8,
@@ -82,7 +84,7 @@ const getToolTip = (scheme: Scheme) => {
           // ...value.styles,
         }}
       >
-        <img src={value.image} style={{ height: 16, width: 16 }} alt="" />
+        {/* <img src={value.image} style={{ height: 16, width: 16 }} alt="" /> */}
         <p
           style={{
             ...theme.fontConfig.regular,

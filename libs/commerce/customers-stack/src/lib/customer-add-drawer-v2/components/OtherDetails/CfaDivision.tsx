@@ -56,7 +56,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 }) => {
   const { t } = useTranslation('customer');
 
-  const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
+  const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
 
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -108,9 +108,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
       const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
         (eachCfaRes, index) => {
-          const eachCfaResId = eachCfaRes?.id ? hashCode(eachCfaRes.id) : 0;
           return {
-            id: eachCfaResId,
+            id: eachCfaRes?.id ?? '',
             name: eachCfaRes?.supplierName,
             mobile: eachCfaRes?.phone,
             backgroundColor: avatarColors[index % avatarColors.length],
@@ -136,7 +135,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     return true;
   });
 
-  const deleteDivisionList = (supplierId: number) => {
+  const deleteDivisionList = (supplierId: string) => {
     if (supplierId) {
       setSelectedDivisions((prev) => {
         const updatedKey = { ...prev };
@@ -158,9 +157,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     )
       .map(([supplierId, divisions]) => {
         // Find the supplier based on supplierId
-        const supplier = suppliers.find(
-          (sup) => sup.id === parseInt(supplierId)
-        );
+        const supplier = suppliers.find((sup) => sup.id === supplierId);
 
         return supplier
           ? {
@@ -185,7 +182,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   // Clear selections
 
-  const handleSelectedCfa = (supplierId: number) => {
+  const handleSelectedCfa = (supplierId: string) => {
     if (expandedSupplier === supplierId) {
       setExpandedSupplier(null);
     } else {
@@ -194,7 +191,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   };
 
   const handleCheckboxClick = (
-    supplierId: number,
+    supplierId: string,
     allDivisions: selectedDivisionList[]
   ) => {
     if (assignCfaScreenList[supplierId]) {
@@ -225,9 +222,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   const searchFilteredSuppliersRes = isSwitchEnabled
     ? (Object.entries(selectedDivisions) as [string, selectedDivisionList[]][])
-        .map(([supplierId]) =>
-          suppliers.find((sup) => sup.id === Number(supplierId))
-        )
+        .map(([supplierId]) => suppliers.find((sup) => sup.id === supplierId))
         .filter(Boolean)
     : unAssignedSupplier.filter((sup) => !selectedDivisions[sup.id]);
 
@@ -534,7 +529,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                       selectedDivisions={
                         isSwitchEnabled
                           ? selectedDivisions
-                          : assignCfaScreenList ?? {}
+                          : (assignCfaScreenList ?? {})
                       }
                     />
                   </ListItem>

@@ -79,6 +79,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
   const [openPopupId, setOpenPopupId] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -322,10 +323,20 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     textAlign: 'center',
                     borderRadius: '4px',
                     backgroundColor:
-                      openPopupId === item.id ? '#EBF6FD' : 'transparent',
+                      hoveredId === item.id || openPopupId === item.id
+                        ? '#EBF6FD'
+                        : 'transparent',
                   }}
+                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseLeave={() => setHoveredId(null)}
                 >
-                  <img src={SHARED_SVGS.DotmenuIcon} />
+                  <img
+                    src={
+                      hoveredId === item.id || openPopupId === item.id
+                        ? SHARED_SVGS.DotmenuActiveIcon
+                        : SHARED_SVGS.DotmenuIcon
+                    }
+                  />
                 </span>
               }
               position={['bottom right']}
@@ -350,9 +361,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                          backgroundColor: hovered ? '#EBF6FD' : 'white',
                           paddingLeft: 16,
-                          paddingVertical: 8,
+                          paddingVertical: 10,
                           paddingRight: 16,
                           display: 'flex',
                           flexDirection: 'row',
@@ -390,9 +401,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       <TouchableOpacity
                         style={[
                           {
-                            backgroundColor: hovered ? '#4481B41F' : 'white',
+                            backgroundColor: hovered ? '#EBF6FD' : 'white',
                             paddingLeft: 16,
-                            paddingVertical: 8,
+                            paddingVertical: 10,
                             paddingRight: 16,
                           },
                         ]}
@@ -426,9 +437,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                          backgroundColor: hovered ? '#EBF6FD' : 'white',
                           paddingLeft: 16,
-                          paddingVertical: 8,
+                          paddingVertical: 10,
                           paddingRight: 16,
                           display: 'flex',
                           flexDirection: 'row',

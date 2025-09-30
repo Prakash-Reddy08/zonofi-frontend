@@ -10,7 +10,7 @@ import { debounce } from 'lodash';
 interface useCfaDivisionDropDown {
   activeList: selectedDivisionList[];
   setSelectedDivisions: (value: any) => void;
-  supplierId: number;
+  supplierId: string;
 }
 
 export const useCfaDivisionDropDown = ({
