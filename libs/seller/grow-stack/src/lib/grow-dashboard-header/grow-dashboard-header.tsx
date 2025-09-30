@@ -56,6 +56,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   useEffect(() => {
     if (updateFunnelResponse.isSuccess) {
       setEditFunnelId('');
+      setFunnelName('');
     }
   }, [updateFunnelResponse]);
   return (
