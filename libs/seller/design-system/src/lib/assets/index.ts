@@ -122,6 +122,10 @@ import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
 import DebitCardIcon from './svgs/debitCardIcon.svg';
 import DownloadApp from './svgs/download-app.svg';
+import DetailsIcon from './svgs/Details.svg';
+import EmailIcon from './svgs/email_Icon.svg';
+import WhatsAppIcon from './svgs/WhatsappIcon.svg';
+import ZotokIcon from './svgs/Zotok_Icon.svg';
 import UnReadBellIcon from './svgs/unread-bellicon.svg';
 import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
@@ -273,6 +277,10 @@ export const Z_SVGS = {
   CustomerIcon,
   PriceListIcon,
   DownloadApp: DownloadApp,
+  DetailsIcon: DetailsIcon,
+  EmailIcon: EmailIcon,
+  WhatsAppIcon: WhatsAppIcon,
+  ZotokIcon: ZotokIcon,
   UnReadBellIcon: UnReadBellIcon,
   BellIcon: BellIcon,
   ZonoMoneyIcon: Zono_Money_Icon,
