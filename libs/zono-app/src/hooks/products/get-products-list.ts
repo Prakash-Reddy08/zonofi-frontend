@@ -66,12 +66,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     return rest;
   }, [appliedFilters]);
 
-  const filtersHash = useMemo(() => JSON.stringify(restFilters), [restFilters]);
-  const treeFilterHash = useMemo(
-    () => JSON.stringify(treeFilter),
-    [treeFilter]
-  );
-
   const isByCustomer =
     (!isUndefined(props?.customerId) ||
       screen === 'product' ||
@@ -96,7 +90,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     restFilters,
     ListFilterKeys.SchemeType
   );
-
   const treeFilterStatus = getProcessedTreeFilterStatus(
     treeFilter?.[TreeFilterKeys.ProductStatus]
   );
@@ -104,21 +97,32 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const fetch = isByCustomer ? fetchProductsByCustomer : fetchProducts;
   const response = isByCustomer ? productsByCustomerResponse : productsResponse;
 
-  const getProducts = () => {
-    const filters = {
+  const filters = useMemo(() => {
+    const segmentId =
+      treeFilterStatus?.type === 'segment' ? treeFilterStatus.id : undefined;
+    const categoryId =
+      treeFilterStatus?.type === 'category' ? treeFilterStatus.id : undefined;
+
+    return {
       cfaIds: orderCfaId ? orderCfaId : cfaFilter,
       divisionIds: divisionFilter,
       schemeType: schemeTypeFilter,
       statusFilter,
       skuCode: '',
-      ...(treeFilterStatus?.type === 'segment'
-        ? { segmentIds: [treeFilterStatus?.id] }
-        : {}),
-      ...(treeFilterStatus?.type === 'category'
-        ? { categoryCodes: [treeFilterStatus?.id] }
-        : {}),
+      ...(segmentId ? { segmentIds: [segmentId] } : {}),
+      ...(categoryId ? { categoryCodes: [categoryId] } : {}),
     };
+  }, [
+    orderCfaId?.join(','),
+    cfaFilter?.join(','),
+    divisionFilter?.join(','),
+    schemeTypeFilter?.join(','),
+    statusFilter,
+    treeFilterStatus?.type,
+    treeFilterStatus?.id,
+  ]);
 
+  const getProducts = () => {
     fetch({
       params: {
         ...(isByCustomer ? { customerId } : {}),
@@ -176,7 +180,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     if (pageNo !== 1) {
       resetPageNo?.();
     }
-  }, [filtersHash, treeFilterHash]);
+  }, [filters]);
 
   useEffect(() => {
     if (searchKey?.length && isSearchPaginated) {
@@ -185,12 +189,13 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [searchKey, isSearchPaginated]);
 
   useEffect(() => {
+    console.log('treeFilterStatus=-=--=-=<>>>22', treeFilterStatus);
     if (searchKey) {
       if (searchKey.length > 2 && needApiCall) getProductsSearch();
     } else if (needApiCall) {
       getProducts();
     }
-  }, [searchKey, pageNo, filtersHash, treeFilterHash, needApiCall]);
+  }, [searchKey, pageNo, filters, needApiCall]);
 
   return {
     getProducts,
