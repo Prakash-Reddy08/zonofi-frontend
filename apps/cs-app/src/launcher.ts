@@ -1,5 +1,4 @@
-const defaultConfigUrl = `https://d3tuosqbpd8tx8.cloudfront.net/de0a1dc6-6593-4a1d-8604-7603ff733690/chat-widget/settings.json`;
-
+/* eslint-disable max-lines */
 const defaultConfig = {
   branding: {
     primaryColor: '#589981',
@@ -23,11 +22,11 @@ interface ScriptParameters {
   [key: string]: string | undefined;
 }
 
+const notificationSoundUrl =
+  'https://notificationsounds.com/storage/sounds/file-sounds-1150-pristine.mp3';
+
 function buildConfigUrl(workspaceId) {
-  if (workspaceId) {
-    return `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
-  }
-  return defaultConfigUrl;
+  return `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
 }
 
 async function initChatWidget() {
@@ -51,6 +50,7 @@ async function initChatWidget() {
     }
 
     const finalConfig = { ...defaultConfig, ...remoteConfig };
+    preloadSound();
 
     // Pass both scriptParams and finalConfig to createChatWidget
     createChatWidget(finalConfig, scriptParams);
@@ -98,6 +98,24 @@ function buildIframeUrl(baseUrl, params) {
 
   console.log('Built iframe URL:', url.toString());
   return url.toString();
+}
+
+let audio;
+
+function preloadSound() {
+  audio = new Audio(notificationSoundUrl);
+  audio.volume = 0; // muted initially
+  audio.play().catch((error) => {
+    console.warn('Could not play notification sound:', error);
+  });
+}
+
+function playNotificationSound() {
+  if (audio) {
+    audio.volume = 0.5; // unmute
+    audio.currentTime = 0;
+    audio.play();
+  }
 }
 
 // Create the chat widget wrapper and button
@@ -189,13 +207,72 @@ function createChatWidget(finalConfig, scriptParams = {}) {
     background: white;
   `;
 
+  const welcomeBubble = document.createElement('div');
+  welcomeBubble.id = 'welcome-bubble';
+  welcomeBubble.innerHTML = `
+  <div style="position: relative;">
+    <button id="close-welcome" 
+      style="position:absolute;right:-20px;border:none;cursor:pointer;font-size:16px;box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);width:25px;height:25px;display:flex;align-items:center;justify-content:center;border-radius:50%;top:-25px;background:#fff;">
+      ✕
+    </button>
+    <p style="margin:0; font-size:14px; color:#333;">
+      ${finalConfig?.launchMessage?.content || 'Hi, How can I help you today?'}
+    </p>
+  </div>
+`;
+
+  welcomeBubble.style.cssText = `
+  position: absolute;
+  bottom: 70px;
+  ${finalConfig?.launcher?.position}: 0;
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 280px;
+  opacity: ${finalConfig?.launchMessage?.enabled ? '1' : '0'};
+    visibility: ${finalConfig?.launchMessage?.enabled ? 'visible' : 'hidden'};
+    transform: ${
+      finalConfig?.launchMessage?.enabled
+        ? 'scale(1) translateY(0)'
+        : 'scale(0.8) translateY(10px)'
+    };
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: ${finalConfig?.launcher?.position} bottom;
+  z-index: 9999;
+`;
+
+  if (finalConfig?.launchMessage?.enabled) {
+    playNotificationSound();
+  }
+
   // Track widget state
   let isOpen = false;
+  let welcomeBubbleVisible = finalConfig?.launchMessage?.enabled;
+
+  // Function to hide welcome bubble
+  function hideWelcomeBubble() {
+    welcomeBubble.style.opacity = '0';
+    welcomeBubble.style.visibility = 'hidden';
+    welcomeBubble.style.transform = 'scale(0.8) translateY(10px)';
+    welcomeBubbleVisible = false;
+  }
+
+  // Close welcome bubble button
+  const closeWelcomeBtn = welcomeBubble.querySelector('#close-welcome');
+  closeWelcomeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideWelcomeBubble();
+  });
 
   // Toggle function
   function toggleWidget() {
     const chatIcon = document.getElementById('chat-icon');
     const closeIcon = document.getElementById('close-icon');
+
+    if (welcomeBubbleVisible) {
+      hideWelcomeBubble();
+    }
 
     if (isOpen) {
       // Close widget
@@ -220,6 +297,7 @@ function createChatWidget(finalConfig, scriptParams = {}) {
       closeIcon.style.display = 'block';
 
       isOpen = true;
+      // playNotificationSound();
       console.log('Chat widget opened');
     }
   }
@@ -266,6 +344,7 @@ function createChatWidget(finalConfig, scriptParams = {}) {
 
   // Append elements to wrapper
   wrapper.appendChild(iframe);
+  wrapper.appendChild(welcomeBubble);
   wrapper.appendChild(toggleButton);
 
   // Reset body styles (if needed)
