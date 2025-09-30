@@ -19,7 +19,7 @@ if (appName === 'web-app') {
 } else if (appName === 'chat-simulator-app') {
   directoryPath.push(path.resolve('./dist/apps/chat-simulator-app'));
 } else {
-  directoryPath.push(path.resolve(`./dist/apps/${appName}-web-app`));
+  directoryPath.push(path.resolve(`./dist/apps/${appName}`));
 }
 
 async function renameGzFilesInDir(dir) {

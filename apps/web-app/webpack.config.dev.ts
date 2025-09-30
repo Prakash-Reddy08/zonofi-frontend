@@ -15,6 +15,7 @@ export default composePlugins(
       experiments: { outputModule: true },
       externalsType: 'import',
       output: {
+        ...config.output,
         environment: { module: true, dynamicImport: true },
         filename: '[name].[contenthash].js',
       },

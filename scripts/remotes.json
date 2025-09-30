@@ -1,20 +1,20 @@
 {
   "localhost": {
-    "commerce-web-app": 4201,
-    "comms-web-app": 4202,
-    "super-admin-web-app": 4203,
-    "support-web-app": 4204
+    "commerce": 4201,
+    "comms": 4202,
+    "super-admin": 4203,
+    "support": 4204
   },
   "qa": {
-    "commerce-web-app": "d1zdrwk5cl2yz4",
-    "comms-web-app": "d2cw6sl2ssxnsz",
-    "super-admin-web-app": "dn7mvfq2zxejd",
-    "support-web-app": "d27auggpy3wbyi"
+    "commerce": "d1zdrwk5cl2yz4",
+    "comms": "d2cw6sl2ssxnsz",
+    "super-admin": "dn7mvfq2zxejd",
+    "support": "d27auggpy3wbyi"
   },
   "prod": {
-    "commerce-web-app": "d2r9fvj81yecf",
-    "comms-web-app": "d3abxyzhqog3bl",
-    "super-admin-web-app": "d335l6cyh7p5i",
-    "support-web-app": "d2xhrsyn4kr0kx"
+    "commerce": "d2r9fvj81yecf",
+    "comms": "d3abxyzhqog3bl",
+    "super-admin": "d335l6cyh7p5i",
+    "support": "d2xhrsyn4kr0kx"
   }
 }
