@@ -119,6 +119,14 @@ export const buildCustomerThreadFilter = (
     appliedFilters,
     TreeFilterKeys.Segments
   ) as string[];
+  const dynamicSegmentIds = getSelectedFilterIds(
+    appliedFilters,
+    TreeFilterKeys.DynamicSegments
+  ) as string[];
+  const customerLifeCycleIds = getSelectedFilterIds(
+    appliedFilters,
+    TreeFilterKeys.CustomerLifeCycle
+  ) as string[];
 
   const statusFilters =
     appliedFilters?.sectionFilter?.[SectionFilterKeys.Status] || [];
@@ -149,6 +157,8 @@ export const buildCustomerThreadFilter = (
     customerStatus: customerStatusFilter,
     type: typeFilter,
     whatsapp: whatsappFilter,
+    dynamicSegment: dynamicSegmentIds,
+    customerLifeCycle: customerLifeCycleIds,
   };
 };
 

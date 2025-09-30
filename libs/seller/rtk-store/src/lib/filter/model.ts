@@ -396,6 +396,8 @@ export enum TreeFilterKeys {
   Segments = 'Segments',
   Categories = 'Categories',
   ProductStatus = 'Product Status',
+  DynamicSegments = 'Dynamic Segments',
+  CustomerLifeCycle = 'Customer Life Cycle',
 }
 
 export type BooleanFilterInput = {
