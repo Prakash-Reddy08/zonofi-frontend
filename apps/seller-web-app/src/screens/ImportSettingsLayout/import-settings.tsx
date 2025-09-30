@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { NewSwitchTabs, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { BulkImports } from '../BulkImports/BulkImportedHistory';
+// import { BulkImports } from '../BulkImports/BulkImportedHistory';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';

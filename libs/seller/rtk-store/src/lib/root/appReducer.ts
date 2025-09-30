@@ -95,6 +95,8 @@ const appReducer = combineReducers({
   [signupJTBDSlice.name]: signupJTBDSlice.reducer,
   [simulatorSlice.name]: simulatorSlice.reducer,
   [conversationSlice.name]: conversationSlice.reducer,
+  [dateStateSlice.name]: dateStateSlice.reducer,
+  [commonDataSlice.name]: commonDataSlice.reducer,
 });
 
 export default appReducer;
