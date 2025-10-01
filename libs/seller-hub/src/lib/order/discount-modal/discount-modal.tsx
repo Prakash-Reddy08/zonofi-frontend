@@ -174,12 +174,11 @@ function DiscountModal({
       } Discount`,
       value:
         discountType === 'percent' && discountValue
-          ? `₹${(
-              (orderDiscountType === 'item'
-                ? Number(data?.price) * Number(discountValue)
-                : (Number(orderSummary?.total || 0) +
-                    Number(orderSummary?.discount || 0)) *
-                  Number(discountValue)) / 100
+          ? `₹${(orderDiscountType === 'item'
+              ? Number(data?.price) * Number(discountValue)
+              : (Number(orderSummary?.total || 0) +
+                  Number(orderSummary?.discount || 0)) *
+                Number(discountValue)
             ).toFixed(2)}`
           : orderDiscountType === 'item'
           ? `- ₹${discountPerQnty.toFixed(2)}`

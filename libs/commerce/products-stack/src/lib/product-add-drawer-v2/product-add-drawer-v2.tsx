@@ -449,11 +449,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             }) || [],
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
-          price: productDetails.price
-            ? (productDetails.price / 100).toString()
-            : '',
+          price: productDetails.price ? productDetails.price.toString() : '',
           sku: productDetails.sku || '',
-          ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
+          ptr: productDetails.PTR ? productDetails.PTR.toString() : '',
 
           categories:
             productDetails.categories?.map((cat) =>
@@ -480,7 +478,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             : '',
 
           // Pricing and tax
-          mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
+          mrp: productDetails.MRP ? productDetails.MRP.toString() : '',
           tax: productDetails.taxCategory
             ? {
                 value: productDetails.taxCategory.id?.toString() || '',

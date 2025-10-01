@@ -613,7 +613,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             </div>
           ) : null,
         ],
-        price: getFormattedAmount(product.price / 100 ?? 0),
+        price: getFormattedAmount(product.price ?? 0),
         addToCart: {
           ...product,
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },

@@ -149,9 +149,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     },
     {
       label: 'Buying Price',
-      value: schemeData?.ptr
-        ? `₹ ${(Number(schemeData?.ptr) / 100).toFixed(2)}`
-        : '-',
+      value: schemeData?.ptr ? `₹ ${Number(schemeData?.ptr).toFixed(2)}` : '-',
     },
   ];
 

@@ -145,7 +145,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       </text>
     );
   };
-  const divsionBy = metricsData?.data?.currTotal / 100;
+  const divsionBy = metricsData?.data?.currTotal;
 
   const getBarColor = (value: number, isComparison: boolean = false) => {
     if (value < 0) {
@@ -286,7 +286,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     metricsData?.type
                   )
                     ? metricsData?.data?.currTotal
-                      ? metricsData?.data?.currTotal / 100
+                      ? metricsData?.data?.currTotal
                       : 0
                     : metricsData?.data?.currTotal
                     ? metricsData?.data?.currTotal
@@ -333,7 +333,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                           (metricsData?.data?.percentageIncrease
                             ? metricsData?.data?.percentageIncrease
                             : 0 + Number.EPSILON) * 100
-                        ) / 100
+                        )
                       )}
                       {'% '}
                     </span>
@@ -344,9 +344,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     </div>
                     <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
                       {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                        ? getAmountFormatted(
-                            metricsData?.data?.prevTotal / 100
-                          ) ?? '0'
+                        ? getAmountFormatted(metricsData?.data?.prevTotal) ??
+                          '0'
                         : metricsData?.type ===
                           BusinessMetricsEnum.NO_OF_INVOICES_SENT
                         ? metricsData?.data?.prevTotal

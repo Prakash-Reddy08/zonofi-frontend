@@ -105,7 +105,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           />
           <DetailsItem
             heading="PTS"
-            value={getFormattedAmount((schemeResponse?.data?.pts ?? 0) / 100)}
+            value={getFormattedAmount(schemeResponse?.data?.pts ?? 0)}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}

@@ -99,7 +99,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     let showStrikeThroughPrice = false;
     let margin = 0;
     if (item?.ptr && item?.pts) {
-      margin = item.ptr / 100 - item.pts / 100;
+      margin = item.ptr - item.pts;
     }
     showStrikeThroughPrice = Boolean(
       item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
@@ -224,15 +224,15 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     {showStrikeThroughPrice ? (
                       <div className="catalog-list-item-info-price-container">
                         <span className="catalog-list-item-info-price-container font-primary-semibold">
-                          {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                          {getFormattedAmount(item?.pts ?? 0) ?? 0}
                         </span>
                         <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
-                          {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                          {getFormattedAmount(item?.mrp ?? 0) ?? 0}
                         </span>
                       </div>
                     ) : (
                       <span className="catalog-list-item-info-price-container font-primary-semibold">
-                        {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                        {getFormattedAmount(item?.pts ?? 0) ?? 0}
                       </span>
                     )}
                     {isNumber(item?.ptr) && item?.ptr > 1 && margin > 0 && (

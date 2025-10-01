@@ -450,9 +450,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                     id={item?.productVariants[0]?.id}
                     name={highlight(item?.productVariants[0]?.name, search)}
                     sku={highlight(item?.productVariants[0]?.sku, search)}
-                    pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(
-                      2
-                    )}
+                    pts={(item?.productVariants[0]?.price ?? 0)?.toFixed(2)}
                     currentStock={item?.productVariants[0]?.stock}
                     moq={item?.productVariants[0]?.minOrderQty}
                     collections={[
