@@ -165,7 +165,7 @@ export const useProductPerformanceReport = () => {
         productPerformanceReportAPIResponse?.data?.averageSellingPrice
           ? Number(
               productPerformanceReportAPIResponse?.data?.averageSellingPrice
-            ) / 100
+            )
           : 0,
         'Avg Selling Price (ASP)'
       ),
@@ -249,7 +249,7 @@ export const useProductPerformanceReport = () => {
           productPerformanceReportAPIResponse?.data?.averageSellingPrice
             ? Number(
                 productPerformanceReportAPIResponse?.data?.averageSellingPrice
-              ) / 100
+              )
             : 0
         ),
       },
@@ -271,9 +271,7 @@ export const useProductPerformanceReport = () => {
         title: 'Total Value',
         value: getFormattedAmount(
           productPerformanceReportAPIResponse?.data?.totalSalesValue
-            ? Number(
-                productPerformanceReportAPIResponse?.data?.totalSalesValue
-              ) / 100
+            ? Number(productPerformanceReportAPIResponse?.data?.totalSalesValue)
             : 0
         ),
       },

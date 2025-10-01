@@ -324,8 +324,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
       //  let discountedPrice;
       //  if (disc) {
-      //    const orgPrice = product?.price / 100;
-      //    const discAmt = (orgPrice / 100) * disc;
+      //    const orgPrice = product?.price ;
+      //    const discAmt = (orgPrice ) * disc;
       //    discountedPrice = orgPrice - discAmt;
       //  }
       return {
@@ -374,12 +374,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         },
         tax: product?.taxCategory?.name ?? '-',
         moq: product?.minOrderQty,
-        price: getFormattedAmount((product.price ?? 0) / 100),
+        price: getFormattedAmount(product.price ?? 0),
         margin: product?.margin ? (
           <div>
             <div style={{ color: '#24118A' }}>
               {product?.PTR &&
-                getFormattedAmount((product?.PTR - product?.price) / 100)}
+                getFormattedAmount(product?.PTR - product?.price)}
             </div>
             {!_.isNaN(disc) && (
               <div

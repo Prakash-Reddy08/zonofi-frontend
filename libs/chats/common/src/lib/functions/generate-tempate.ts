@@ -68,7 +68,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
+                    Number(data?.orderSaving) || 0
                   )}`
                 : ''
             } ${
@@ -107,7 +107,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
+                    Number(data?.orderSaving) || 0
                   )}`
                 : ''
             } ${
@@ -146,7 +146,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
+                    Number(data?.orderSaving) || 0
                   )}`
                 : ''
             } ${

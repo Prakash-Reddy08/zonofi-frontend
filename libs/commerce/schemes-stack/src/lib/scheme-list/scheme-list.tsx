@@ -275,8 +275,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             schemeItem={item}
           />
         ),
-        pts: item.pts ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
-        ptr: item.ptr ? `₹${(Number(item.ptr) / 100 ?? 0).toFixed(2)}` : '-',
+        pts: item.pts ? `₹${(Number(item.pts) ?? 0).toFixed(2)}` : '-',
+        ptr: item.ptr ? `₹${(Number(item.ptr) ?? 0).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
         discount: isBuyXGetY

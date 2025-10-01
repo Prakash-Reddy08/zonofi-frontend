@@ -101,7 +101,7 @@ export const CatalogImageSearchResult: React.FC<
                                 <div className="catalog-list-item-info-price-container">
                                   <span className="catalog-list-item-info-price-container-striked">
                                     {getFormattedAmount(
-                                      (matchedProduct?.price ?? 0) / 100
+                                      matchedProduct?.price ?? 0
                                     ) ?? 0}
                                   </span>
                                   {getFormattedAmount(
@@ -110,7 +110,7 @@ export const CatalogImageSearchResult: React.FC<
                                 </div>
                               ) : (
                                 getFormattedAmount(
-                                  (matchedProduct?.price ?? 0) / 100
+                                  matchedProduct?.price ?? 0
                                 ) ?? 0
                               )}
                             </span>

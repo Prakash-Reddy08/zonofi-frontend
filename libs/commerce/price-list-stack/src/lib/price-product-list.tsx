@@ -520,8 +520,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //             pvItems.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
   //             '-',
   //           id: pvItems.productVariantId,
-  //           sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-  //           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+  //           sellingPrice: ((pvItems.price || 0) ).toString() || '',
+  //           marginPrice: ((pvItems.PTR || 0) )?.toString() || '',
   //         };
   //       });
   //     setColumnData(data);
@@ -540,8 +540,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //             items.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
   //             '-',
   //           id: items.productVariantId,
-  //           sellingPrice: ((items.price || 0) / 100).toString() || '',
-  //           marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+  //           sellingPrice: ((items.price || 0) ).toString() || '',
+  //           marginPrice: ((items.PTR || 0) )?.toString() || '',
   //           isPreviouslyModified: true,
   //         }));
 
@@ -577,8 +577,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //           pvItems.categories?.map((category) => category.categoryName)[0] ||
   //           '-',
   //         id: pvItems.productVariantId,
-  //         sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-  //         marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+  //         sellingPrice: ((pvItems.price || 0) ).toString() || '',
+  //         marginPrice: ((pvItems.PTR || 0) )?.toString() || '',
   //       };
   //     });
   //   setColumnData(data);
@@ -597,8 +597,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //           items.categories?.map((category) => category.categoryName)[0] ||
   //           '-',
   //         id: items.productVariantId,
-  //         sellingPrice: ((items.price || 0) / 100).toString() || '',
-  //         marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+  //         sellingPrice: ((items.price || 0) ).toString() || '',
+  //         marginPrice: ((items.PTR || 0) )?.toString() || '',
   //         isPreviouslyModified: true,
   //       }));
 
