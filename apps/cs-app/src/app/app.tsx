@@ -1,5 +1,7 @@
 import {
+  clearAllMessageData,
   dispatch,
+  getCustomer,
   persistor,
   store,
   updateWorkspaceId,
@@ -30,6 +32,7 @@ export default function App() {
 
 const Simulator = () => {
   // Use the custom hook to get iframe parameters
+  const customerDetails = getCustomer(store.getState());
   const {
     urlParams,
     hashParams,
@@ -75,6 +78,18 @@ const Simulator = () => {
       dispatch(updateWorkspaceId(workspaceId || ''));
     }
   }, [workspaceId]);
+
+  useEffect(() => {
+    if (
+      !(
+        customerDetails?.id &&
+        customerDetails?.token &&
+        customerDetails?.channelId
+      )
+    ) {
+      dispatch(clearAllMessageData());
+    }
+  }, [customerDetails]);
 
   return (
     <PubNubProvider client={pubnub}>

@@ -18,6 +18,7 @@ import {
   getAllMessages,
   getChatWidgetTheme,
   updateTheme,
+  RegisteredCustomer,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -150,8 +151,17 @@ export const useMobileWhatsappSimulator = () => {
             dispatch(upsertMessage(incomingMessage));
           }
           if (response?.data?.customer) {
-            dispatch(updateGotCustomerDetails(true));
-            dispatch(updateCustomer(response?.data?.customer));
+            const customer: RegisteredCustomer = response.data.customer;
+
+            if (
+              customer.id &&
+              customer.channelId &&
+              customer.token &&
+              customer.refreshToken
+            ) {
+              dispatch(updateGotCustomerDetails(true));
+              dispatch(updateCustomer(customer));
+            }
           }
         }
       });
