@@ -6,7 +6,11 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18nConfig, SupportedCurrency, SupportedLanguage } from './types';
 import { i18nNamespaces, i18nResources } from './locales/i18n-resources';
-import { formatCurrency, getCurrencySymbol } from './formatters/currency';
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  getCurrencySymbol,
+} from './formatters/currency';
 import {
   createScopedTranslator,
   exists,
@@ -15,10 +19,8 @@ import {
 
 class I18nService {
   private static instance: I18nService;
-  private _locale: string = 'en-US';
   private _language: SupportedLanguage = SupportedLanguage.ENGLISH;
   private _currency: SupportedCurrency = 'INR';
-  private _timezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone;
   private _initialized = false;
   private _changeListeners: Set<() => void> = new Set();
 
@@ -61,14 +63,8 @@ class I18nService {
     if (config?.currency) {
       this._currency = config.currency;
     }
-    if (config?.timezone) {
-      this._timezone = config.timezone;
-    }
     if (config?.language) {
       this._language = config.language;
-    }
-    if (config?.locale) {
-      this._locale = config.locale;
     }
 
     this._initialized = true;
@@ -90,8 +86,6 @@ class I18nService {
     return {
       language: this._language,
       currency: this._currency,
-      timezone: this._timezone,
-      locale: this._locale,
     };
   }
 
@@ -104,12 +98,6 @@ class I18nService {
     }
     if (config.currency && config.currency !== this._currency) {
       this.setCurrency(config.currency);
-    }
-    if (config.timezone && config.timezone !== this._timezone) {
-      this._timezone = config.timezone;
-    }
-    if (config.locale && config.locale !== this._locale) {
-      this._locale = config.locale;
     }
   }
 
@@ -201,20 +189,26 @@ class I18nService {
   /**
    * Format number as currency
    * @param amount - Numeric amount
-   * @param options - Formatting options
    */
   formatCurrency(amount: number): string {
-    return formatCurrency(amount, this._currency, this._locale);
+    return formatCurrency(amount, this._currency);
+  }
+
+  /**
+   * Format number as compact currency
+   * @param amount - Numeric amount
+   */
+  formatCompactCurrency(amount: number): string {
+    return formatCompactCurrency(amount, this._currency);
   }
 
   /**
    * Get currency symbol
    */
   getCurrencySymbol(): string {
-    const formatted = getCurrencySymbol(this._currency, this._locale);
+    const formatted = getCurrencySymbol(this._currency);
     return formatted.replace(/\d/g, '').replace(/\s/g, '').trim();
   }
 }
 
 export const i18nService = I18nService.getInstance();
-export default i18nService;

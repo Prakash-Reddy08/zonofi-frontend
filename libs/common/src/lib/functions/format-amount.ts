@@ -8,19 +8,7 @@ export const getFormattedAmount = (amt?: number | null) => {
   return i18nService.getCurrencySymbol();
 };
 
-export const getCalculatedAmount = (val: string) => {
-  let amount = parseFloat(val);
-  const units = ['', 'K', 'M', 'B', 'T'];
-  let i = 0;
-
-  while (amount >= 1e3 && i < units.length - 1) {
-    amount /= 1e3;
-    i++;
-  }
-
-  return `₹${
-    amount?.toString()?.includes('.')
-      ? amount.toFixed(2) + units[i]
-      : amount + units[i]
-  }`;
+export const getCalculatedAmount = (val: string | number) => {
+  const amount = parseFloat(val.toString());
+  return i18nService.formatCompactCurrency(amount);
 };

@@ -13,6 +13,7 @@ import {
   GetFunnelGroupMembersRequest,
   UpdateNewFunnelResponse,
   UpdateNewFunnelRequest,
+  DeleteFunnelRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -114,6 +115,15 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteFunnel: builder.mutation<any, DeleteFunnelRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/${arg.funnelId}`,
+          method: 'DELETE',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -126,4 +136,5 @@ export const {
   useInitialzeFunnelMutation,
   useGetFunnelGroupMembersMutation,
   useUpdateFunnelMutation,
+  useDeleteFunnelMutation,
 } = growDashboardApi;
