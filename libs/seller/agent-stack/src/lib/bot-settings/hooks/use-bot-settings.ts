@@ -253,7 +253,7 @@ export const useBotSettings = () => {
 
   useEffect(() => {
     if (updateChatWidgetSettingsRes?.isSuccess && settingsJson) {
-      fetchSettings();
+      setSettingsJson(chatWidgetSettings);
     }
   }, [updateChatWidgetSettingsRes]);
 
