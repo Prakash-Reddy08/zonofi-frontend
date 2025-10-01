@@ -86,7 +86,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   );
 
   const formatPrice = (value: number | null) =>
-    value != null ? (value / 100).toString().replace(/\.0$/, '') : '-';
+    value != null ? value.toString().replace(/\.0$/, '') : '-';
 
   const getModifiedLogs = (data: Audit) => {
     return (

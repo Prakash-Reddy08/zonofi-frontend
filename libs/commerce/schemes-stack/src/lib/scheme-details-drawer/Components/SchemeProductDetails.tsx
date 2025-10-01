@@ -13,19 +13,19 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
     {
       label: 'Price',
       amount: schemeDetails?.pts
-        ? `₹ ${(Number(schemeDetails?.pts) / 100).toFixed(2)}`
+        ? `₹ ${Number(schemeDetails?.pts).toFixed(2)}`
         : '-',
     },
     {
       label: 'Price with Margin',
       amount: schemeDetails?.ptr
-        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+        ? `₹ ${Number(schemeDetails?.ptr).toFixed(2)}`
         : '',
     },
     {
       label: 'MRP',
       amount: schemeDetails?.mrp
-        ? `₹ ${(Number(schemeDetails?.mrp) / 100).toFixed(2)}`
+        ? `₹ ${Number(schemeDetails?.mrp).toFixed(2)}`
         : '',
     },
   ];

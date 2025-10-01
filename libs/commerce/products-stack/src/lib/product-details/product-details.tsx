@@ -312,7 +312,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               heading={isPharmConnect ? 'PTR' : 'Selling Price'}
               value={
                 productDetails.PTR && productDetails.PTR !== 0
-                  ? getFormattedAmount(productDetails.PTR / 100)
+                  ? getFormattedAmount(productDetails.PTR)
                   : '-'
               }
             />

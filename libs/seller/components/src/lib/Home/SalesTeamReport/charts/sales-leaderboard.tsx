@@ -97,7 +97,7 @@ export const SalesLeaderboard: React.FC<{
                       <span>{item?.name}</span>
                       <span>
                         {getCalculatedAmount(
-                          (Number(item?.totalValue) / 100)?.toString()
+                          Number(item?.totalValue)?.toString()
                         )}
                       </span>
                     </div>

@@ -43,7 +43,7 @@ export const useProductByCustomerList = () => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
-    shallowEqual,
+    shallowEqual
   );
 
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
@@ -58,7 +58,7 @@ export const useProductByCustomerList = () => {
     CategoryTreeItem[]
   >([]);
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
-    {},
+    {}
   );
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -78,7 +78,7 @@ export const useProductByCustomerList = () => {
       debounce((value: string) => {
         setDebouncedSearchValue(value);
       }, 500),
-    [],
+    []
   );
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export const useProductByCustomerList = () => {
 
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
-      (category) => category?.categoryCode === '__root_category__',
+      (category) => category?.categoryCode === '__root_category__'
     );
     if (!rootCategory || !isEmpty(selectedCategories))
       return prevCategoryTreeRef?.current;
@@ -157,13 +157,13 @@ export const useProductByCustomerList = () => {
       selectedCategories,
       appliedFilters?.sortOptions,
       selectedSegment,
-    ],
+    ]
   );
 
   const memoizedProducts = useMemo(() => {
     return (
       getProductsListApiResponse?.data?.products?.flatMap(
-        ({ productVariants }) => productVariants,
+        ({ productVariants }) => productVariants
       ) ?? []
     );
   }, [getProductsListApiResponse?.data?.products]);
@@ -201,7 +201,7 @@ export const useProductByCustomerList = () => {
   const handleEditOrder = (
     productVariantId: number,
     quantity: number,
-    operator?: 'add',
+    operator?: 'add'
   ) => {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
@@ -226,7 +226,7 @@ export const useProductByCustomerList = () => {
 
   const onProductRemoveAndUpdate = (
     product: ProductVariant,
-    type: OrderProductActionType,
+    type: OrderProductActionType
   ) => {
     lastActionRef.current = 'updateOrRemove';
     if (type === OrderProductActionType.REMOVE) {
@@ -235,7 +235,7 @@ export const useProductByCustomerList = () => {
       handleEditOrder(
         product.productVariantId,
         product.newQty as number,
-        'add',
+        'add'
       );
     }
   };
@@ -280,7 +280,7 @@ export const useProductByCustomerList = () => {
           ...(lastActionRef.current === 'replaceProduct' && {
             replaceProductVariantId: orderInfo?.productVariantId,
           }),
-        }),
+        })
       );
 
       dispatch(updateProductLineItems(updatedItems));
@@ -292,7 +292,7 @@ export const useProductByCustomerList = () => {
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
-          }),
+          })
         );
       }
 
@@ -308,7 +308,7 @@ export const useProductByCustomerList = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        }),
+        })
       );
     }
   }, [editRemoveOrderResponse]);
@@ -372,8 +372,8 @@ export const useProductByCustomerList = () => {
 
       const priceListItems = Object.values(updatedProducts).map((item) => ({
         productVariantId: item.pvId,
-        pts: Number(item.price) / 100,
-        ptr: Number(item.ptr) / 100,
+        pts: Number(item.price),
+        ptr: Number(item.ptr),
       }));
 
       const payload: CreatePriceListRequest = {
@@ -407,7 +407,7 @@ export const useProductByCustomerList = () => {
       const updatedProductVariantIds = Object.keys(updatedProducts).map(Number);
       const matchedProducts = productsData
         .filter((product) =>
-          updatedProductVariantIds.includes(product.productVariantId),
+          updatedProductVariantIds.includes(product.productVariantId)
         )
         .map((product) => {
           const update = updatedProducts[product.productVariantId];
@@ -427,7 +427,7 @@ export const useProductByCustomerList = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Danger',
-        }),
+        })
       );
     }
   }, [createUpdatePriceListres]);

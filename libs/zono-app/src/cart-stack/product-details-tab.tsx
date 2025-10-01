@@ -118,7 +118,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           ]}
         >
           <HeaderWithInfo
-            amount={productDetails?.price / 100}
+            amount={productDetails?.price}
             firstSub={Strings.PRICE}
             secondSub={Strings.X_GST_APPLICABLE.replace(
               'X',
@@ -130,7 +130,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <HeaderWithInfo
             amount={
               productDetails?.PTR
-                ? (productDetails?.PTR - productDetails?.price) / 100
+                ? productDetails?.PTR - productDetails?.price
                 : 0
             }
             firstSub={Strings.YOUR_MARGIN}
@@ -211,7 +211,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           >
             <HeaderWithSub
               header={Strings.PTR}
-              sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.PTR || 0)}
               isAmount={true}
             />
           </View>
@@ -220,7 +220,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           >
             <HeaderWithSub
               header={Strings.MRP}
-              sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.MRP || 0)}
               containerStyle={[]}
               isAmount={true}
             />

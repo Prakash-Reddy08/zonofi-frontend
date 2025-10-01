@@ -73,8 +73,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         ),
         image: null,
       },
-      buyingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
-      sellingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
+      buyingPrice: getFormattedAmount(Number(item?.price || '0')),
+      sellingPrice: getFormattedAmount(Number(item?.PTR || '0')),
       packSize: item?.packSize ?? '1',
       status: (
         <Tag
@@ -272,9 +272,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       </div>
                                       <span className="scheme-drawer-search-card-name primary-font-regular">
                                         {`Buying Price: ${getFormattedAmount(
-                                          Number(option?.price || '0') / 100
+                                          Number(option?.price || '0')
                                         )} | Selling Price: ${getFormattedAmount(
-                                          Number(option?.PTR || '0') / 100
+                                          Number(option?.PTR || '0')
                                         )} |  Pack Size: ${
                                           option?.packSize ?? '1'
                                         }`}
