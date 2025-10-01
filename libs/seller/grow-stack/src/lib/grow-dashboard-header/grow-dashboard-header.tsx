@@ -32,6 +32,7 @@ interface GrowDashboardHeaderProps {
   createNewFunnel: (name: string) => void;
   updateFunnelResponse: ReturnType<typeof useUpdateFunnelMutation>[1];
   updateFunnel: (id: string, name: string) => void;
+  deleteFunnel: (funnelId: string) => void;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
@@ -46,6 +47,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   createNewFunnel,
   updateFunnelResponse,
   updateFunnel,
+  deleteFunnel,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -187,6 +189,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                       style={{
                                         width: 16,
                                         marginRight: 8,
+                                        cursor: 'pointer',
                                       }}
                                     />
                                     <img
@@ -198,6 +201,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                       }}
                                       style={{
                                         width: 16,
+                                        cursor: 'pointer',
                                       }}
                                     />
                                   </>
