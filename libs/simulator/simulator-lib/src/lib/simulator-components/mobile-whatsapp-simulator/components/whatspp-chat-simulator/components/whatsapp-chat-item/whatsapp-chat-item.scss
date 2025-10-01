@@ -384,6 +384,19 @@
     }
   }
 
+  .inputs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+
+    .input-item {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+    }
+  }
+
   .group-info-container {
     display: flex;
     flex-direction: row;

@@ -19,7 +19,7 @@ import {
   displayDateTime,
   colors,
   elementInViewport,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   ChatActionType,
 } from '@zonofi/simulator-common';
 import { MessageItem } from '../message-item';
@@ -65,17 +65,17 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
-  const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
+  const allMessages: (string | WidgetMessageEnvelope)[] = useMemo(() => {
     if (showGroupMessages) {
       const gMsgs = groupMessagesByDay(messages);
-      const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+      const msgs: (string | WidgetMessageEnvelope)[] = Object.entries(gMsgs)
         .filter(([_, msgList]) =>
-          (msgList as MessageEnvelope[]).some(({ actions }) =>
+          (msgList as WidgetMessageEnvelope[]).some(({ actions }) =>
             isEmpty(Object.keys(actions?.['deleted'] || {}))
           )
         )
-        .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-          acc.push(...(v as MessageEnvelope[]));
+        .reduce((acc: (string | WidgetMessageEnvelope)[], [k, v]) => {
+          acc.push(...(v as WidgetMessageEnvelope[]));
           acc.push(k);
           return acc;
         }, []);

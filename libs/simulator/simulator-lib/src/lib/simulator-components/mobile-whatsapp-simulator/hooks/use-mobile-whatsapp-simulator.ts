@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { groupMessagesByDay } from '@zonofi/simulator-chats-common/functions/group-messages-by-day';
-import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
 import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
 import {
   dispatch,
@@ -90,9 +90,10 @@ export const useMobileWhatsappSimulator = () => {
     SimulatorScreenEnum.WHATSAPP
   );
   const [workspaceDetails, setWorkspaceDetails] = useState<any>(null);
+  const [hideInput, setHideInput] = useState<boolean>(false);
   const chatId = useAppSelector(getChatId);
   const channelId = useAppSelector(getCurrentChannelId);
-  const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
+  const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const gotCustomerDetails = useAppSelector(getGotCustomerDetails);
@@ -125,8 +126,12 @@ export const useMobileWhatsappSimulator = () => {
             dispatch(updateChatId(response.data.chatId));
           }
           if (response?.data?.messages) {
-            console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
-            const incomingMessage: MessageEnvelope = {
+            if (!isEmpty(response?.data?.inputs)) {
+              setHideInput(true);
+            } else {
+              setHideInput(false);
+            }
+            const incomingMessage: WidgetMessageEnvelope = {
               channel: chatId ?? response.data.chatId ?? '',
               timetoken: Date.now() + '0000',
               message: {
@@ -139,6 +144,7 @@ export const useMobileWhatsappSimulator = () => {
                   fName: 'ZoAI • AI Agent',
                 },
               },
+              inputs: response?.data?.inputs ?? [],
             };
             console.log('test: incomingMessage: ', incomingMessage);
             dispatch(upsertMessage(incomingMessage));
@@ -195,20 +201,20 @@ export const useMobileWhatsappSimulator = () => {
     gotCustomerDetails ? chatApiCall(message) : initChatApiCall(message);
   };
 
-  const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
+  const groupedMessages: (string | WidgetMessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
-    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+    const msgs: (string | WidgetMessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
-        (msgList as MessageEnvelope[]).some(({ actions }) =>
+        (msgList as WidgetMessageEnvelope[]).some(({ actions }) =>
           isEmpty(Object.keys(actions?.['deleted'] || {}))
         )
       )
-      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-        const temp = (v as MessageEnvelope[]).filter(
+      .reduce((acc: (string | WidgetMessageEnvelope)[], [k, v]) => {
+        const temp = (v as WidgetMessageEnvelope[]).filter(
           (item) => item.message.type !== MessageType.CHANNEL_UPDATE
         );
         if (temp.length > 0) {
-          acc.push(...(v as MessageEnvelope[]));
+          acc.push(...(v as WidgetMessageEnvelope[]));
           acc.push(k);
         }
         return acc;
@@ -388,7 +394,7 @@ export const useMobileWhatsappSimulator = () => {
     I;
     key: string;
     msgId: string;
-    replyForMessage: MessageEnvelope;
+    replyForMessage: WidgetMessageEnvelope;
   }) => {
     inputRef?.current?.focus();
     setReplyData({
@@ -469,6 +475,7 @@ export const useMobileWhatsappSimulator = () => {
     firmName: workspaceDetails?.spaceName || 'Your Company',
     groupedMessages,
     handleKeyDown,
+    hideInput,
     inputRef,
     menuItems,
     msgText,
@@ -482,6 +489,7 @@ export const useMobileWhatsappSimulator = () => {
     onSendWelcomeMenuOption,
     openMenu,
     openWelcomeMenu,
+    publishChatMessage,
     publishQuickReply,
     replyData,
     scrollToItem,

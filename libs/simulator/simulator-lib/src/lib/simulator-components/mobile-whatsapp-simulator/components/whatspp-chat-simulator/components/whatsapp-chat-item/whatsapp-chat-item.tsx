@@ -2,7 +2,7 @@ import { Button } from '@mui/material';
 import { chatStyles } from '@zonofi/simulator-chats-common/styles';
 import { useGetMessageData } from '@zonofi/simulator-chats-common/hooks/get-message-data';
 import { TemplateComponents } from '@zonofi/simulator-chats-web/message-template/template-components';
-import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
 import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
 import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/enum';
 import { theme } from '@zonofi/simulator-common/theme/theme';
@@ -17,17 +17,19 @@ import { dispatch, useAppSelector } from '@zonofi/simulator-store';
 import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/simulator-chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
+import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   clickOnReplyMessage: (val: {
     key: string;
     msgId: string;
-    replyForMessage: MessageEnvelope;
+    replyForMessage: WidgetMessageEnvelope;
   }) => void;
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
   key: string;
   onMenuClick: (val: any[], msgId: string) => void;
+  publishInputMessage: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
 }
@@ -38,6 +40,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   envelope,
   key,
   onMenuClick,
+  publishInputMessage,
   publishQuickReply,
   scrollToItem,
 }) => {
@@ -57,6 +60,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     deleted,
     intent,
     chatWidgetTheme,
+    inputs,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -65,6 +69,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     TemplateComponents(variant)
   );
   const [msgHover, setMsgHover] = useState<boolean>(false);
+  const [inputValues, setInputValues] = useState<string[]>([]);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -143,6 +148,49 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         {/* <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span> */}
+        <div className="inputs-container">
+          {inputs &&
+            inputs.map((input, index) => {
+              return (
+                <div key={index} className="input-item tertiary-font-regular">
+                  <CustomInputText
+                    name={`input-${index}`}
+                    value={inputValues[index] || ''}
+                    onBlur={(val) =>
+                      setInputValues((prev) => {
+                        const newValues = [...prev];
+                        newValues[index] = val;
+                        return newValues;
+                      })
+                    }
+                    inputFieldProps={{
+                      onChange: (e) => {
+                        setInputValues((prev) => {
+                          const newValues = [...prev];
+                          newValues[index] = e.target.value;
+                          return newValues;
+                        });
+                      },
+                    }}
+                    // startAdornment={
+                    //   <span className="primary-font-regular">+91</span>
+                    // }
+                    // inputType="number"
+                    // maxLength={10}
+                    placeholder={input.placeholder || 'Enter value'}
+                  />
+                  <img
+                    src={JTBD_SVGS.SendGreenIcon}
+                    alt=""
+                    className="input-item-icon"
+                    onClick={() => {
+                      publishInputMessage(inputValues[index] || '');
+                    }}
+                  />
+                </div>
+              );
+            })}
+        </div>
         <div className="button-container">
           {buttons?.map(
             (

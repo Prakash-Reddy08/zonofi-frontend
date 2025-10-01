@@ -1,6 +1,6 @@
 import React from 'react';
 import { chatStyles } from '@zonofi/simulator-chats-common/styles';
-import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
 import { displayDateTime } from '@zonofi/simulator-common/functions/datetime-operations';
 import { colors } from '@zonofi/simulator-common/theme/colors';
 import { WhatsappChatItem } from './components';
@@ -17,10 +17,11 @@ interface WhatsappChatSimulatorProps {
   clickOnReplyMessage: (val: {
     key: string;
     msgId: string;
-    replyForMessage: MessageEnvelope;
+    replyForMessage: WidgetMessageEnvelope;
   }) => void;
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
+  publishInputMessage?: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
 }
@@ -31,6 +32,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   clickOnReplyMessage,
   groupedMessages,
   onMenuClick,
+  publishInputMessage,
   publishQuickReply,
   scrollToItem,
 }) => {
@@ -58,7 +60,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   return (
     <div className="whatsapp-chat-simulator" ref={chatContainerRef}>
       {isTyping && typingIndicatorBubble()}
-      {groupedMessages.map((item: MessageEnvelope, index) => {
+      {groupedMessages.map((item: WidgetMessageEnvelope, index) => {
         if (typeof item === 'string') {
           return (
             <div
@@ -79,6 +81,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
               envelope={item}
               key={item.timetoken as string}
               onMenuClick={onMenuClick}
+              publishInputMessage={publishInputMessage}
               publishQuickReply={publishQuickReply}
               scrollToItem={scrollToItem}
             />

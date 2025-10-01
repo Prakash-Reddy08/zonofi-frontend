@@ -21,7 +21,7 @@ import {
   GenerateLinkParams,
   MessageActionType,
   MessageActionValue,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessageType,
   OrderMessage,
   PaymentMessage,
@@ -139,7 +139,7 @@ const processReactions = (reaction: MessageActionValue): ReactionList[] => {
 
 const MSG_ACTIONS_QUICK: MessageActionKeys[] = ['reply', 'forward'];
 
-export const useGetMessageData = (envelope: MessageEnvelope) => {
+export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
   const {
     channel,
     message,
@@ -147,6 +147,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     publisher = '',
     actions,
     timetoken = 0,
+    inputs,
   } = envelope || {};
   const {
     _id: msgId,
@@ -174,7 +175,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const messages = getAllMessages(store.getState());
   const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
-  ) as MessageEnvelope;
+  ) as WidgetMessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
     useGetMessageActionsMap(envelope);
@@ -456,5 +457,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     intent,
     reply,
     chatWidgetTheme,
+    inputs,
   };
 };

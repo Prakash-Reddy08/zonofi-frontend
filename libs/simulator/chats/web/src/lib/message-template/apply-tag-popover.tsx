@@ -9,7 +9,10 @@ import {
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/simulator-store';
-import { ChatActionType, MessageEnvelope } from '@zonofi/simulator-common';
+import {
+  ChatActionType,
+  WidgetMessageEnvelope,
+} from '@zonofi/simulator-common';
 import { Popup } from 'reactjs-popup';
 import {
   MessageSubTagType,
@@ -37,7 +40,7 @@ const TAG_MAP = {
 export const ApplyTagPopover: React.FC<{
   selectedTag: MessageTagData | null;
   setSelectedTag: React.Dispatch<React.SetStateAction<MessageTagData | null>>;
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
   trigger: any;
 }> = ({ selectedTag, setSelectedTag, envelope, trigger }) => {
   const { theme } = useContext(ThemeContext);

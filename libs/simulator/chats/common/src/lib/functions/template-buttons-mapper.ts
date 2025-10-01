@@ -1,21 +1,21 @@
 import {
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   PaymentInvoiceData,
   invoiceArraySchema,
   isWeb,
-} from '@zonofi/common';
+} from '@zonofi/simulator-common';
 import { ButtonPayload, TemplateButtonKeys } from '../types';
 import { OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 
 export const createButtonPropsMap = (
   msgData: any,
   msgCustomerId: string,
-  envelope: MessageEnvelope,
+  envelope: WidgetMessageEnvelope,
   actionOrderId: string,
   message: any,
   formId?: string,
   formAnswerId?: string
-): Record<TemplateButtonKeys, MessageEnvelope | ButtonPayload> => ({
+): Record<TemplateButtonKeys, WidgetMessageEnvelope | ButtonPayload> => ({
   view_order: isWeb()
     ? envelope
     : {

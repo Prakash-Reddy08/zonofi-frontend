@@ -2,7 +2,7 @@ import {
   ChatActionType,
   TemplateButtons,
   isWeb,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
 } from '@zonofi/common';
 import i18next from 'i18next';
 import { ButtonPayload, TemplateButtonKeys } from '../types';
@@ -10,7 +10,7 @@ import { onButtonPress } from '../functions/template-button-handlers';
 
 export const TemplateButtonsMap = (
   isDistributor: boolean,
-  props: MessageEnvelope | ButtonPayload,
+  props: WidgetMessageEnvelope | ButtonPayload,
   isLoading?: boolean,
   buttonText?: string
 ): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
@@ -62,8 +62,8 @@ export const TemplateButtonsMap = (
     onPress: () =>
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistributor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['accpetPayment', 'rejectPayment'].includes(x)
+    disabled: Object.keys((props as WidgetMessageEnvelope).actions || {}).some(
+      (x) => ['accpetPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -72,8 +72,8 @@ export const TemplateButtonsMap = (
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: !isDistributor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
+    disabled: Object.keys((props as WidgetMessageEnvelope).actions || {}).some(
+      (x) => ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },

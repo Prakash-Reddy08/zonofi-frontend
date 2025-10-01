@@ -23,6 +23,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     firmName,
     groupedMessages,
     handleKeyDown,
+    hideInput,
     inputRef,
     menuItems,
     msgText,
@@ -35,6 +36,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     onSendWelcomeMenuOption,
     openMenu,
     openWelcomeMenu,
+    publishChatMessage,
     publishQuickReply,
     replyData,
     scrollToItem,
@@ -77,6 +79,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
           clickOnReplyMessage={clickOnReplyMessage}
           groupedMessages={groupedMessages}
           onMenuClick={onMenuClick}
+          publishInputMessage={publishChatMessage}
           publishQuickReply={publishQuickReply}
           scrollToItem={scrollToItem}
         />
@@ -105,49 +108,47 @@ export const MobileWhatsappSimulator: React.FC = () => {
             background: chatWidgetTheme?.colors?.senderTextColor,
           }}
         >
-          {/* <img
-            src={JTBD_SVGS.AddGreenIcon}
-            alt=""
-            className="chat-bar-add"
-            onClick={onOpenWelcomeMenu}
-          /> */}
-          <div className="chat-bar-input">
-            <CustomInputTextArea
-              value={msgText}
-              onChange={(e) => {
-                setMsgText(e.target.value);
-              }}
-              minRows={1}
-              maxRows={4}
-              adornmentPosition="bottom"
-              inputTextAreaStyle={{
-                fontSize: '16px',
-                background:
-                  chatWidgetTheme?.colors?.inputTextAreaBackgroundColor,
-                resize: 'none',
-                overflow: 'hidden',
-                outline: 'none',
-                lineHeight: '24px',
-                letterSpacing: '0.2px',
-                // marginLeft: '10px !important',
-                margin: '0px !important',
-                // padding: '0px 12px',
-                borderRadius: '21px',
-              }}
-              inputFieldProps={{
-                onKeyDown: handleKeyDown,
-              }}
-              placeholder="Ask me anything"
-              ref={inputRef}
-            />
-          </div>
-          <img
-            src={JTBD_SVGS.SendGreenIcon}
-            alt=""
-            className="chat-bar-send"
-            height={38}
-            onClick={() => sendWhatsappMessage()}
-          />
+          {!hideInput && (
+            <>
+              <div className="chat-bar-input">
+                <CustomInputTextArea
+                  value={msgText}
+                  onChange={(e) => {
+                    setMsgText(e.target.value);
+                  }}
+                  minRows={1}
+                  maxRows={4}
+                  adornmentPosition="bottom"
+                  inputTextAreaStyle={{
+                    fontSize: '16px',
+                    background:
+                      chatWidgetTheme?.colors?.inputTextAreaBackgroundColor,
+                    resize: 'none',
+                    overflow: 'hidden',
+                    outline: 'none',
+                    lineHeight: '24px',
+                    letterSpacing: '0.2px',
+                    // marginLeft: '10px !important',
+                    margin: '0px !important',
+                    // padding: '0px 12px',
+                    borderRadius: '21px',
+                  }}
+                  inputFieldProps={{
+                    onKeyDown: handleKeyDown,
+                  }}
+                  placeholder="Ask me anything"
+                  ref={inputRef}
+                />
+              </div>
+              <img
+                src={JTBD_SVGS.SendGreenIcon}
+                alt=""
+                className="chat-bar-send"
+                height={38}
+                onClick={() => sendWhatsappMessage()}
+              />
+            </>
+          )}
         </div>
       </div>
       {openMenu && (
