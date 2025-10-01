@@ -265,7 +265,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                               </span>
                                             </div>
                                             <ZoInputText
-                                              title="Please enter Funnel to confirm"
+                                              title="Please enter funnel name to confirm"
                                               name="delete"
                                               placeholder=""
                                               required={true}
