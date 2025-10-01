@@ -450,7 +450,6 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                 status: 'all',
                 teamMemberIds: [],
                 tagIds: [],
-                searchKey: '',
               })
             }
           >
@@ -459,32 +458,27 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        {!fromConversation && (
-          <>
-            <ZoInputText
-              startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
-              placeholder="Search by customer name"
-              name="search"
-              onBlur={() => {}}
-              inputFieldProps={{
-                placeholder: 'Search by customer name',
-                onChange: (e) => {
-                  setSearchKey?.(e.target.value);
-                },
-                value: searchKey || '',
-              }}
-              customZoInputContainerStyle={{
-                backgroundColor: '#fff',
-                height: '28px',
-              }}
-              inputStyles={{
-                height: '28px',
-              }}
-            />
-            <div className="groups-filter-vertical-line"></div>
-          </>
-        )}
-
+        <ZoInputText
+          startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
+          placeholder="Search by customer name"
+          name="search"
+          onBlur={() => {}}
+          inputFieldProps={{
+            placeholder: 'Search by customer name',
+            onChange: (e) => {
+              setSearchKey?.(e.target.value);
+            },
+            value: searchKey || '',
+          }}
+          customZoInputContainerStyle={{
+            backgroundColor: '#fff',
+            height: '28px',
+          }}
+          inputStyles={{
+            height: '28px',
+          }}
+        />
+        <div className="groups-filter-vertical-line"></div>
         {!fromConversation ? (
           <div
             className="grow-dashboard-filters-right-actions-dropdown"
