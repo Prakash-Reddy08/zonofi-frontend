@@ -8,6 +8,7 @@
   "description": "ZoSync - Zono Digital Sync Application",
   "scripts": {
     "prepare": "husky",
+    "format": "prettier --write .",
     "check-patches": "node scripts/check-patches.js",
     "preinstall": "node scripts/check-node-version.js",
     "postinstall": "patch-package",
@@ -52,7 +53,7 @@
     "publish-super-admin-web-app-zono-digital:qa": "nx run super_admin:compress-before-publish && node scripts/copy-files-to-s3.js qa super_admin zono-digital",
     "publish-comms-web-app-zono-digital:qa": "nx run comms:compress-before-publish && node scripts/copy-files-to-s3.js qa comms zono-digital",
     "_9": "----------** SELLER AND REMOTES PROD BUILD **----------",
-    "start-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve seller-web-app --configuration=development",
+    "start-seller-web-app-zono-digital:prod": "node scripts/update-and-serve-seller.js --env=prod",
     "build-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build seller-web-app --configuration=development",
     "build-commerce-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build commerce --configuration=development",
     "build-support-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build support --configuration=development",
