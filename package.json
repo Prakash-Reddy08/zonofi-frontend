@@ -80,7 +80,10 @@
     "_13": "----------** ZO SYNC EXECUTABLE **----------",
     "make-zo-sync-executable": "npx nx make zo-sync-electron",
     "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64",
-    "make-zo-sync-executable:mac": "npx nx make zo-sync-electron --platform=mac --arch=x64"
+    "make-zo-sync-executable:mac": "npx nx make zo-sync-electron --platform=mac --arch=x64",
+    "_14": "----------** CHAT WIDGET APP QA **----------",
+    "start-cs-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve cs-app --configuration=development",
+    "build-cs-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build cs-app --configuration=development"
   },
   "private": true,
   "dependencies": {
