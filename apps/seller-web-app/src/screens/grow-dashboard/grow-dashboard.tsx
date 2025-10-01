@@ -26,6 +26,7 @@ export const GrowDashboard: React.FC = () => {
     createNewFunnel,
     updateFunnel,
     updateFunnelResponse,
+    deleteFunnel,
   } = useGrowDashboard();
 
   if (
@@ -62,6 +63,7 @@ export const GrowDashboard: React.FC = () => {
             createNewFunnel={createNewFunnel}
             updateFunnelResponse={updateFunnelResponse}
             updateFunnel={updateFunnel}
+            deleteFunnel={deleteFunnel}
           />
           {/* <div className="divider" /> */}
           {activeTabId === conversationId ? (
