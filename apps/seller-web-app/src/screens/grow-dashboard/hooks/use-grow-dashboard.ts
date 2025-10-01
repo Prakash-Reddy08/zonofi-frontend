@@ -146,6 +146,9 @@ export const useGrowDashboard = () => {
     });
   };
   const updateFunnel = (id: string, name: string) => {
+    const type = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
+      (i) => i.id === id
+    )?.type;
     updateFunnelAPI({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -153,6 +156,7 @@ export const useGrowDashboard = () => {
       body: {
         name,
         id,
+        type,
       },
     });
   };
@@ -166,6 +170,14 @@ export const useGrowDashboard = () => {
         type: 'success',
       });
       fetchFunnelsData();
+    }
+    if (updateFunnelResponse.isError) {
+      triggerToastMessage({
+        message: updateFunnelResponse.originalArgs?.body?.id
+          ? `Funnel renamed failed`
+          : `Funnel creation failed`,
+        type: 'error',
+      });
     }
   }, [updateFunnelResponse]);
   return {

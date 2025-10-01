@@ -37,6 +37,8 @@ interface GrowFiltersProps {
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   };
+  searchKey?: string;
+  setSearchKey?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 interface OptionsDropdownWithSearchProps {
@@ -152,6 +154,8 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   setAppliedFilters,
   fromConversation,
   calendar,
+  searchKey,
+  setSearchKey,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
@@ -422,7 +426,6 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                 status: 'all',
                 teamMemberIds: [],
                 tagIds: [],
-                searchKey: '',
               })
             }
           >
@@ -431,7 +434,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        {/* <ZoInputText
+        <ZoInputText
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           placeholder="Search by customer name"
           name="search"
@@ -439,12 +442,9 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           inputFieldProps={{
             placeholder: 'Search by customer name',
             onChange: (e) => {
-              setAppliedFilters?.((prev) => ({
-                ...prev,
-                search: e.target.value,
-              }));
+              setSearchKey?.(e.target.value);
             },
-            value: appliedFilters?.searchKey || '',
+            value: searchKey || '',
           }}
           customZoInputContainerStyle={{
             backgroundColor: '#fff',
@@ -453,8 +453,8 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           inputStyles={{
             height: '28px',
           }}
-        /> */}
-        {/* <div className="groups-filter-vertical-line"></div> */}
+        />
+        <div className="groups-filter-vertical-line"></div>
         {!fromConversation ? (
           <div
             className="grow-dashboard-filters-right-actions-dropdown"
