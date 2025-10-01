@@ -103,6 +103,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               setShowManageTabs((prev) => !prev);
               setFunnelName('');
               setActiveTabId('');
+              setShowAddFunnelInput(false);
             }}
           />
 
@@ -299,6 +300,9 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                 onClick={() => {
                   setShowSettings(false);
                   setShowManageTabs(false);
+                  setShowAddFunnelInput(false);
+                  setFunnelName('');
+                  setActiveTabId('');
                 }}
               />
             </React.Fragment>
