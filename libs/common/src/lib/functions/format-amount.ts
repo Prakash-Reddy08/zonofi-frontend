@@ -8,7 +8,7 @@ export const getFormattedAmount = (amt?: number | null) => {
   return i18nService.getCurrencySymbol();
 };
 
-export const getCalculatedAmount = (val: string) => {
-  const amount = parseFloat(val);
+export const getCalculatedAmount = (val: string | number) => {
+  const amount = parseFloat(val.toString());
   return i18nService.formatCompactCurrency(amount);
 };
