@@ -7,13 +7,13 @@ import {
 import { useMemo } from 'react';
 import { useGetMessageData } from '../hooks';
 import { isUndefined } from 'lodash';
-import { MessageEnvelope } from '@zonofi/simulator-common';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 
 export const useGetReplyForMessage = () => {
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
 
   const { userNameColor, shortText, userName, variant } = useGetMessageData(
-    envelope as MessageEnvelope
+    envelope as WidgetMessageEnvelope
   );
 
   const onClose = () => {

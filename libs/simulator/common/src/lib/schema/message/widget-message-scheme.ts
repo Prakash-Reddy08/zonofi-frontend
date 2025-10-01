@@ -1,0 +1,22 @@
+import { messageEnvelopeSchema } from './message-schema';
+
+import { z } from 'zod';
+
+const labelsSchema = z.object({
+  placeholder: z.string(),
+});
+
+const optionsSchema = z.object({
+  labels: labelsSchema,
+  variableId: z.string(),
+});
+
+export const inputSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  options: optionsSchema,
+});
+
+export const widgetMessageSchema = messageEnvelopeSchema.extend({
+  inputs: z.array(inputSchema),
+});

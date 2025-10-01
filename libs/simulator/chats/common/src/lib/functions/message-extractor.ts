@@ -1,8 +1,8 @@
-import { MessageEnvelope, MessageType, textSchema } from '@zonofi/common';
+import { WidgetMessageEnvelope, MessageType, textSchema } from '@zonofi/common';
 import { ExtractedMessageProperties } from '../types';
 
 export const extractMessageProperties = (
-  envelope: MessageEnvelope
+  envelope: WidgetMessageEnvelope
 ): ExtractedMessageProperties => {
   const { message, channel: channelId, actions } = envelope || {};
   const {

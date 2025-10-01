@@ -4,7 +4,10 @@ import {
   OrderStatusEnum,
   PnGcmMessageType,
 } from '../helpers';
-import { ChatActionType, MessageEnvelope } from '@zonofi/simulator-common';
+import {
+  ChatActionType,
+  WidgetMessageEnvelope,
+} from '@zonofi/simulator-common';
 
 interface ImageParameter {
   type: 'image';
@@ -261,7 +264,7 @@ export interface ActionDrawer {
   tab?: number;
   onClickNavigation?: () => void;
   channelId?: string;
-  msgEnvolope?: MessageEnvelope;
+  msgEnvolope?: WidgetMessageEnvelope;
   campaignId?: string;
   orderStatus?: string;
   timestamp?: string | number;

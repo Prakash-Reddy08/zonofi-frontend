@@ -6,13 +6,13 @@ import {
 import {
   ChatActionType,
   MessageActionType,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
 } from '@zonofi/common';
 import { ButtonPayload } from '../types';
 
 export const onButtonPress = (
   type: string,
-  props: MessageEnvelope | ButtonPayload
+  props: WidgetMessageEnvelope | ButtonPayload
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
@@ -29,7 +29,7 @@ export const onButtonPress = (
       })
     );
   } else {
-    const payload = props as MessageEnvelope;
+    const payload = props as WidgetMessageEnvelope;
     dispatch(
       updateSelectedMessage({
         action: type as MessageActionType,
