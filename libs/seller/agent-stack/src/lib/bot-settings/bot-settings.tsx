@@ -6,6 +6,7 @@ import {
   ZoInputText,
   ZoInputTextArea,
   ZoSelect,
+  ZoSwitch,
 } from '@zonofi/zo-components';
 import { useBotSettings } from './hooks/use-bot-settings';
 import Menu from '@mui/material/Menu';
@@ -23,6 +24,8 @@ export const BotSettings: React.FC = () => {
     headerBackgroundPickerOpen,
     headerBackgroundRef,
     homeScreenLogoRef,
+    isSettingsChanged,
+    isUpdatingSettings,
     launcherLogoRef,
     onHeaderBackgroundPickerClick,
     onPrimaryColorPickerClick,
@@ -34,6 +37,8 @@ export const BotSettings: React.FC = () => {
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
+    updateLaunchMessageContent,
+    updateLanuchMessageEnabled,
     updatePrimaryColor,
     updateWelcomeMessage,
   } = useBotSettings();
@@ -197,39 +202,47 @@ export const BotSettings: React.FC = () => {
         </div>
         <div className="bot-settings-section">
           <div className="bot-settings-section-header">
-            <span className="bot-settings-section-header-title primary-font-semibold">
-              Set Your Welcome Message
-            </span>
-            <span className="bot-settings-section-header-description primary-font-regular">
-              Say hi to your customers when they open the Messenger.
-            </span>
+            <div className="bot-settings-section-header-text">
+              <span className="bot-settings-section-header-text-title primary-font-semibold">
+                Show dynamic welcome message by default
+              </span>
+              <span className="bot-settings-section-header-text-description primary-font-regular">
+                Turn this on to display a dynamic welcome message automatically.
+                Turn it off to add and customize your own welcome message.
+              </span>
+            </div>
+            <div className="bot-settings-section-header-switch">
+              <ZoSwitch
+                checked={chatWidgetSettings?.launchMessage?.enabled ?? false}
+                onClick={updateLanuchMessageEnabled}
+              />
+            </div>
           </div>
           <div className="bot-settings-section-body">
             <ZoInputTextArea
               onChange={(e) => {
-                updateWelcomeMessage(e.target.value);
+                if (chatWidgetSettings?.launchMessage?.enabled) {
+                  updateLaunchMessageContent(e.target.value);
+                } else {
+                  updateWelcomeMessage(e.target.value);
+                }
               }}
-              value={chatWidgetSettings?.welcomeMessage}
+              value={
+                chatWidgetSettings?.launchMessage?.enabled
+                  ? chatWidgetSettings?.launchMessage?.content
+                  : chatWidgetSettings?.welcomeMessage
+              }
               placeholder="Type Message here..."
               inputTextAreaStyle={{
                 fontSize: '14px',
                 height: '80px',
+                transition: 'all 0.3s ease-in-out',
+                ...(chatWidgetSettings?.launchMessage?.enabled
+                  ? { backgroundColor: '#F5F5F5' }
+                  : {}),
               }}
+              disabled={chatWidgetSettings?.launchMessage?.enabled}
             />
-            <div className="bot-settings-section-body-buttons">
-              <ZoButton
-                label={'Save'}
-                onClick={() => {}}
-                size="extraSmall"
-                className="save-btn"
-              />
-              <ZoButton
-                label={'Cancel'}
-                onClick={() => {}}
-                size="extraSmall"
-                className="cancel-btn"
-              />
-            </div>
           </div>
         </div>
         <div className="bot-settings-section">
@@ -390,11 +403,16 @@ export const BotSettings: React.FC = () => {
             </div>
           </div>
         </div>
-        <ZoButton
-          onClick={updateChatWidgetSettings}
-          label="Save Changes"
-          className="bot-settings-preview-button"
-        />
+        {isSettingsChanged && (
+          <ZoButton
+            onClick={() => {
+              if (!isUpdatingSettings) updateChatWidgetSettings();
+            }}
+            label="Save Changes"
+            className="bot-settings-preview-button"
+            isLoading={isUpdatingSettings}
+          />
+        )}
       </div>
     </div>
   );

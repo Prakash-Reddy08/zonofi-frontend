@@ -107,5 +107,6 @@ export const useConfigure = () => {
     setOrderOutbound,
     excludedProductCategories,
     setExcludedProductCategories,
+    updateErpSyncSettingsResponse,
   };
 };
