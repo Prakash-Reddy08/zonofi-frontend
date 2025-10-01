@@ -11,13 +11,14 @@ const NotEagerNotSingleton = [
 ];
 
 export const mfShared: SharedFunction = (libraryName, libraryConfig) => {
-  if (EagerSingleton.includes(libraryName)) {
-    return { ...libraryConfig, eager: true, singleton: true };
-  }
-  if (NotEagerSingleton.includes(libraryName)) {
-    return { ...libraryConfig, eager: false, singleton: true };
-  }
-  if (NotEagerNotSingleton.includes(libraryName))
-    return { ...libraryConfig, eager: false, singleton: false };
-  return { ...libraryConfig, singleton: false };
+  return libraryConfig;
+  // if (EagerSingleton.includes(libraryName)) {
+  //   return { ...libraryConfig, eager: true, singleton: true };
+  // }
+  // if (NotEagerSingleton.includes(libraryName)) {
+  //   return { ...libraryConfig, eager: false, singleton: true };
+  // }
+  // if (NotEagerNotSingleton.includes(libraryName))
+  //   return { ...libraryConfig, eager: false, singleton: false };
+  // return { ...libraryConfig, singleton: false };
 };

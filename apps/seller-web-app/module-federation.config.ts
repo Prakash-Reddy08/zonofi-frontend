@@ -15,12 +15,7 @@ const config: ModuleFederationConfig = {
    *
    */
   remotes: [],
-  // shared: (_, libraryConfig) => {
-  //   return {
-  //     ...libraryConfig,
-  //     singleton: false,
-  //   };
-  // },
+  shared: (_, libraryConfig) => libraryConfig,
 };
 
 /**
