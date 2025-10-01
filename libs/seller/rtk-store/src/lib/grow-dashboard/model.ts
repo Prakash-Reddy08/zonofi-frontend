@@ -357,3 +357,10 @@ export interface UpdateNewFunnelRequest {
     type?: string;
   };
 }
+
+export interface DeleteFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  funnelId: string;
+}
