@@ -1,15 +1,11 @@
 import React, { useCallback, useEffect } from 'react';
-import moment from 'moment-timezone';
 import {
   TrackEventType,
   dispatch,
   getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
-  getUser,
-  getUserId,
-  getWorkspaceId,
-  getWorkspaceTimezone,
+  getUserData,
   updateIsSessionStarted,
   useAppSelector,
   useLazyGetUserChannelGroupsQuery,
@@ -23,7 +19,6 @@ import {
   getIsEmbeddedSignupScreenOpen,
   updateIsEmbeddedSignupScreenOpen,
   getWorkspace,
-  getOverlay,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -39,14 +34,18 @@ import {
   EmbeddedSignupScreen,
   WabaSetupDrawerNew,
 } from '@zonofi/seller-components';
+import {
+  i18nService,
+  SupportedCurrency,
+  SupportedLanguage,
+} from '@zonofi/i18n';
 
 function Routes() {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const workspacesDetails = useAppSelector(getWorkspace);
-
-  const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
-  const userId = useAppSelector(getUserId);
   const location = useLocation();
+  const workspacesDetails = useAppSelector(getWorkspace);
+  const workspaceId = workspacesDetails.id;
+  const userData = useAppSelector(getUserData);
+  const userId = userData.id;
   const isPaymentModalOpen = useAppSelector(getIsPaymentModalOpen);
   const isWabaSetupDrawerOpen = useAppSelector(getIsWabaSetupDrawerOpen);
   const bookSlotDrawerOpen = useAppSelector(getBookSlotDrawerOpen);
@@ -57,16 +56,17 @@ function Routes() {
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
   useEffect(() => {
-    if (workspaceTimezone) {
-      moment.tz.setDefault(workspaceTimezone);
+    if (workspacesDetails) {
+      i18nService.updateConfig({
+        currency: workspacesDetails.defaultCurrencyCode as SupportedCurrency,
+        language: workspacesDetails.isoLanguageCode as SupportedLanguage,
+      });
     }
-  }, [workspaceTimezone]);
+  }, [workspacesDetails]);
 
   const loginTracked = useAppSelector(getLogInTracked);
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userData = useAppSelector(getUser);
-  const dontShowOverlay = useAppSelector(getOverlay);
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const intercomAppId = getConfigValue('INTERCOM_APP_ID');
 
