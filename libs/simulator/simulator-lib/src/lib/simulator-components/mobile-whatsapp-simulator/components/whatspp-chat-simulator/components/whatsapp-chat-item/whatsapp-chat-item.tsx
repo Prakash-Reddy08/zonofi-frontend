@@ -13,7 +13,11 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
-import { dispatch, useAppSelector } from '@zonofi/simulator-store';
+import {
+  dispatch,
+  upsertMessage,
+  useAppSelector,
+} from '@zonofi/simulator-store';
 import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/simulator-chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
@@ -72,6 +76,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   const [inputValues, setInputValues] = useState<string[]>([]);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
+
+  console.log('test: envelope with input:', envelope);
 
   return (
     <div
@@ -151,6 +157,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         <div className="inputs-container">
           {inputs &&
             inputs.map((input, index) => {
+              if (input.hideInput) return null;
               return (
                 <div key={index} className="input-item tertiary-font-regular">
                   <CustomInputText
@@ -177,13 +184,21 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     // }
                     // inputType="number"
                     // maxLength={10}
-                    placeholder={input.placeholder || 'Enter value'}
+                    placeholder={
+                      input.options?.labels?.placeholder || 'Enter value'
+                    }
                   />
                   <img
                     src={JTBD_SVGS.SendGreenIcon}
                     alt=""
                     className="input-item-icon"
                     onClick={() => {
+                      const updatedInputs = envelope.inputs.map((inp, i) =>
+                        i === index ? { ...inp, hideInput: true } : inp
+                      );
+                      dispatch(
+                        upsertMessage({ ...envelope, inputs: updatedInputs })
+                      );
                       publishInputMessage(inputValues[index] || '');
                     }}
                   />

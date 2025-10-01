@@ -14,6 +14,7 @@ const optionsSchema = z.object({
 export const inputSchema = z.object({
   id: z.string(),
   type: z.string(),
+  hideInput: z.boolean().optional(),
   options: optionsSchema,
 });
 
