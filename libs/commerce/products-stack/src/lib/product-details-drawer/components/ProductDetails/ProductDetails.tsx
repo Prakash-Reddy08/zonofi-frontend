@@ -113,7 +113,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     () =>
       getForSpecificCustomer
         ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
-        : (data?.products?.[0]?.productVariants?.[0] ?? null),
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
     [
       getForSpecificCustomer,
       getCustomerProductResponse.data?.products,
@@ -155,7 +155,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     name: productDetails.name || '-',
     packSize: productDetails.packSize?.toString() || '-',
     taxCategory: productDetails.taxCategory?.name || '-',
-    price: `₹${formatCurrency((productDetails.price / 100).toFixed(2))}`,
+    price: `₹${formatCurrency(productDetails.price.toFixed(2))}`,
     tags: [],
     description: productDetails.shortDescription || '-',
     hsnCode: productDetails.hsnCode || '-',
@@ -172,7 +172,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     volume: productDetails?.volume || '-',
     redirectUrl: productDetails?.assets?.[0]?.redirectUrl || '-',
     MRP: productDetails?.MRP
-      ? `₹${formatCurrency((productDetails.MRP / 100).toFixed(2))}`
+      ? `₹${formatCurrency(productDetails.MRP.toFixed(2))}`
       : '-',
     segments: productDetails?.segments || [],
     promotions: productDetails?.promotions,

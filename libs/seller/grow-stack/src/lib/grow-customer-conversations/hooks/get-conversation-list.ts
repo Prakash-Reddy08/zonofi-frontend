@@ -56,7 +56,6 @@ export interface AppliedCustomerFilters {
   status: string;
   tagIds: string[];
   teamMemberIds: string[];
-  searchKey: string;
   groupById?: string;
 }
 
@@ -216,8 +215,8 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         getStatus(appliedFilters?.status) !== 'closed'
           ? { status: getStatus(appliedFilters?.status) }
           : appliedFilters && getStatus(appliedFilters?.status) === 'closed'
-            ? { category: 'Close' }
-            : {}),
+          ? { category: 'Close' }
+          : {}),
         ...(customerId ? { customerId } : {}),
       });
     },

@@ -26,7 +26,7 @@ export const LineDiscountCard: React.FC<LineDiscountCardProps> = ({
       <Text className="order-details-discount-v1-text font-medium">
         {isPercent
           ? `${discount}% Offer Applied`
-          : `₹${Number(discount) / 100} Offer Applied`}
+          : `₹${Number(discount)} Offer Applied`}
         {isPercent && (
           <Text className="order-details-discount-v2-text font-medium">{` worth ₹${discountAmount}`}</Text>
         )}

@@ -124,7 +124,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
             >
               {Parser(
                 `Date: ${value?.title} | Scheme Code: ${item?.id} | PTS: ₹${(
-                  (pts ?? 0) / 100
+                  pts ?? 0
                 ).toFixed(
                   2
                 )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | ${
@@ -144,17 +144,17 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
               id: Number(
                 JSON.parse(
                   isBuyXGetY
-                    ? (item?.variantIdsX ?? '[0]')
-                    : (item?.productVariantIds ?? '[0]')
+                    ? item?.variantIdsX ?? '[0]'
+                    : item?.productVariantIds ?? '[0]'
                 )[0]
               ),
               baseUom: item?.baseUom ? item?.baseUom : '-',
               minOrderQty: isBuyXGetY
                 ? Number(item?.qtyXFrom)
-                : (item?.minimumQty ?? 1),
+                : item?.minimumQty ?? 1,
               maxOrderQty: isBuyXGetY
                 ? Number(item?.qtyXTo)
-                : (item?.maximumQty ?? 100),
+                : item?.maximumQty ?? 100,
             }}
             keyboardItemMetaData={keyboardItemMetaData}
           />

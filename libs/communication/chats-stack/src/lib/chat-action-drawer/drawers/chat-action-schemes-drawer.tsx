@@ -296,7 +296,7 @@ export const ChatActionSchemesDrawer: React.FC<
         skuCode: scheme?.sku,
         title: scheme?.title,
         moq: scheme?.minimumQty,
-        price: getFormattedAmount(scheme?.pts / 100),
+        price: getFormattedAmount(scheme?.pts),
       };
     });
   };
@@ -374,14 +374,16 @@ export const getToolTipMap = (scheme: Scheme) => {
   const image = isComingSoon
     ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? SHARED_SVGS.Expired
-      : SHARED_SVGS.Active;
+    ? SHARED_SVGS.Expired
+    : SHARED_SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
+    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+        'Do MMMM YYYY'
+      )}`;
 
   return {
     text,

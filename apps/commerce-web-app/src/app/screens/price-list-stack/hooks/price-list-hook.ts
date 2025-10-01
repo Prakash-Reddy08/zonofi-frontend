@@ -671,10 +671,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                   (category) => category?.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
-              marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
-              price: ((pvItems?.mPrice || 0) / 100)?.toString() || '',
-              ptr: ((pvItems?.mPTR || 0) / 100)?.toString() || '',
+              sellingPrice: (pvItems?.price || 0).toString() || '',
+              marginPrice: (pvItems?.PTR || 0)?.toString() || '',
+              price: (pvItems?.mPrice || 0)?.toString() || '',
+              ptr: (pvItems?.mPTR || 0)?.toString() || '',
               isModified: false,
               segments: pvItems?.segments || [],
             };
@@ -748,10 +748,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 (category: { categoryName: any }) => category.categoryName
               )[0] || '-',
             id: pvItems.productVariantId,
-            sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
-            price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
-            ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+            sellingPrice: (pvItems.price || 0).toString() || '',
+            marginPrice: (pvItems.PTR || 0)?.toString() || '',
+            price: (pvItems.mPrice || 0)?.toString() || '',
+            ptr: (pvItems.mPTR || 0)?.toString() || '',
             facets: pvItems.facets || [],
             segments: pvItems?.segments,
           };
@@ -790,10 +790,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                   (category: { categoryName: any }) => category.categoryName
                 )[0] || '-',
               id: items.productVariantId,
-              sellingPrice: ((items.price || 0) / 100).toString() || '',
-              marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-              price: ((items.mPrice || 0) / 100)?.toString() || '',
-              ptr: ((items.mPTR || 0) / 100)?.toString() || '',
+              sellingPrice: (items.price || 0).toString() || '',
+              marginPrice: (items.PTR || 0)?.toString() || '',
+              price: (items.mPrice || 0)?.toString() || '',
+              ptr: (items.mPTR || 0)?.toString() || '',
               isPreviouslyModified: true,
               facets: items.facets || [],
             })
@@ -836,10 +836,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             pvItems.categories?.map((category) => category.categoryName)[0] ||
             '-',
           id: pvItems.productVariantId,
-          sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-          marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
-          price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
-          ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+          sellingPrice: (pvItems.price || 0).toString() || '',
+          marginPrice: (pvItems.PTR || 0)?.toString() || '',
+          price: (pvItems.mPrice || 0)?.toString() || '',
+          ptr: (pvItems.mPTR || 0)?.toString() || '',
           facets: pvItems.facets || [],
         };
       });
@@ -859,10 +859,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             items.categories?.map((category) => category.categoryName)[0] ||
             '-',
           id: items.productVariantId,
-          sellingPrice: ((items.price || 0) / 100).toString() || '',
-          marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-          price: ((items.mPrice || 0) / 100)?.toString() || '',
-          ptr: ((items.mPTR || 0) / 100)?.toString() || '',
+          sellingPrice: (items.price || 0).toString() || '',
+          marginPrice: (items.PTR || 0)?.toString() || '',
+          price: (items.mPrice || 0)?.toString() || '',
+          ptr: (items.mPTR || 0)?.toString() || '',
           isPreviouslyModified: true,
           facets: items.facets || [],
         }));
@@ -960,8 +960,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-                ? 'cfas'
-                : 'channels',
+              ? 'cfas'
+              : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,

@@ -112,8 +112,8 @@ export const useOrderDetailsReport = () => {
       type === 'search'
         ? orderReportSearchReq
         : type === 'enter'
-          ? orderReportEnterReq
-          : orderReportReq;
+        ? orderReportEnterReq
+        : orderReportReq;
     apiRequest && apiRequest(payload);
   };
   console.log('orderFilters', appliedSiftFilters);
@@ -188,7 +188,7 @@ export const useOrderDetailsReport = () => {
       title: 'Total Order Value',
       value: reportSummaryCurrencyValue(
         orderReportResponse?.data?.totalOrderValue
-          ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+          ? Number(orderReportResponse?.data?.totalOrderValue)
           : 0,
         'Total Order Value'
       ),
@@ -235,7 +235,7 @@ export const useOrderDetailsReport = () => {
         title: 'Total Order Value',
         value: getFormattedAmount(
           orderReportResponse?.data?.totalOrderValue
-            ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+            ? Number(orderReportResponse?.data?.totalOrderValue)
             : 0
         ),
       },
@@ -315,7 +315,9 @@ export const useOrderDetailsReport = () => {
       );
     } else if (loggedInUserType === 'principal') {
       navigate(
-        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${customerId}`,
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
         {
           state: {
             pageNo,

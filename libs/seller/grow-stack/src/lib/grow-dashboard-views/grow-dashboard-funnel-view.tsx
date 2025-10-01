@@ -45,6 +45,8 @@ export const GrowDashboardFunnelView: React.FC<
     getMetricOperator,
     appliedFilters,
     setAppliedFilters,
+    searchText,
+    setSearchText,
   } = useGrowDashboardView({
     funnelId: id,
     funnelsData,
@@ -114,6 +116,8 @@ export const GrowDashboardFunnelView: React.FC<
         }}
         appliedFilters={appliedFilters}
         setAppliedFilters={setAppliedFilters}
+        searchKey={searchText}
+        setSearchKey={setSearchText}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
@@ -157,9 +161,9 @@ export const GrowDashboardFunnelView: React.FC<
                                   'Number of days since last order'
                                     ? ''
                                     : rules.metricPeriod &&
-                                        !_.isNull(rules.metricPeriod)
-                                      ? ` in last ${rules.metricPeriod} days`
-                                      : ''
+                                      !_.isNull(rules.metricPeriod)
+                                    ? ` in last ${rules.metricPeriod} days`
+                                    : ''
                                 }`}
                                 style={{ color: 'inherit' }}
                                 className="seller-font-size-medium"

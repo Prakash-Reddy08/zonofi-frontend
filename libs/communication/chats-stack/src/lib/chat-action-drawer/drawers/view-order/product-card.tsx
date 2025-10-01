@@ -45,15 +45,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         newQty: 0,
         sequence: '0',
         quantity: 0,
-        price: product.price / 100,
-        newPrice: product.price / 100,
+        price: product.price,
+        newPrice: product.price,
         productVariantId: product.id,
         skuCode: product.sku,
         title: product.name,
         total: 0,
         segments: product.segments ?? [],
         poFileLineId: poFileLineId,
-        discountedPrice: product.price / 100,
+        discountedPrice: product.price,
         discountedTotal: 0,
         promotionIds: [],
         promotionNames: [],
@@ -134,7 +134,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="sub-text comms-font-size-small"
           style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}
         >
-          {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${
+          {`PTS: ${getFormattedAmount(product?.price)} | MOQ: ${
             product?.minOrderQty
           } | SKU Code: ${product?.sku}`}
         </div>

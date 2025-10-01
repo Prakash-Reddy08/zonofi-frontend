@@ -491,7 +491,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
             returnValue = {
               ...productVariants[0],
               //@ts-ignore
-              newPrice: (productVariants[0]?.PTR / 100)?.toFixed(2),
+              newPrice: productVariants[0]?.PTR?.toFixed(2),
             };
           }
           return returnValue;
@@ -553,8 +553,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           promotionId: Number(product?.promotions?.[0]?.id) || 0,
           textOverflowLimit: 40,
         },
-        price: getFormattedAmount(Number(product?.PTR ?? 0) / 100),
-        currentPrice: getFormattedAmount(Number(product?.PTR ?? 0) / 100),
+        price: getFormattedAmount(Number(product?.PTR ?? 0)),
+        currentPrice: getFormattedAmount(Number(product?.PTR ?? 0)),
         newPrice: (
           <InputField
             key={index}
@@ -578,7 +578,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
             '%'
           : '-',
         moq: product?.minOrderQty,
-        mrp: getFormattedAmount(product?.MRP / 100),
+        mrp: getFormattedAmount(product?.MRP),
         action: (
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <COMMS_SVGS.DeleteIcon
@@ -620,8 +620,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       selectedInCurrentPage === 0
         ? COMMS_SVGS.CheckboxUncheckedSVG
         : selectedInCurrentPage === 1
-          ? COMMS_SVGS.CheckboxCheckedSVG
-          : COMMS_SVGS.CheckboxNeutralSVG,
+        ? COMMS_SVGS.CheckboxCheckedSVG
+        : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
       if (selectedInCurrentPage === 0) {
         setSelectedOptions([...selectedOptions, ...listOptions]);

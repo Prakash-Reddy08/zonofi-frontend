@@ -372,8 +372,8 @@ export const useProductByCustomerList = () => {
 
       const priceListItems = Object.values(updatedProducts).map((item) => ({
         productVariantId: item.pvId,
-        pts: Number(item.price) / 100,
-        ptr: Number(item.ptr) / 100,
+        pts: Number(item.price),
+        ptr: Number(item.ptr),
       }));
 
       const payload: CreatePriceListRequest = {

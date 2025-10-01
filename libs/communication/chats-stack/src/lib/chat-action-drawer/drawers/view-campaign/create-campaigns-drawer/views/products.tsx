@@ -59,10 +59,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 )
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : productsIds?.includes(
-                        item.productVariants[0]?.id?.toString()
-                      )
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
+                      item.productVariants[0]?.id?.toString()
+                    )
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
@@ -117,7 +117,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           />
         ),
         scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
-        price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
+        price: getFormattedAmount(Number(item.productVariants[0]?.PTR)),
       }));
     }
 

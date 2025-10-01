@@ -258,8 +258,8 @@ export const useErpProductView = (
             isMapped
               ? mappedTo?.name
               : item?.mapping_status === 'NEW'
-                ? 'Create as New Product'
-                : 'Add as new or select existing product'
+              ? 'Create as New Product'
+              : 'Add as new or select existing product'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {
@@ -481,8 +481,8 @@ export const useErpProductView = (
           />
         ),
         sellingPrice: getPrice(
-          item?.productVariants_listPrice / 100,
-          isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
+          item?.productVariants_listPrice,
+          isMapped ? mappedTo?.buyingPrice || 0 : 0
         ),
         margin: getPrice(0, 0),
         packSize: (
