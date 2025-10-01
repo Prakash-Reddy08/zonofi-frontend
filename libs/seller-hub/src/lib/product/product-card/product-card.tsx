@@ -86,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const initialPrice = useMemo(() => {
     const price = currentProduct?.price ?? product?.price ?? 0;
-    return (price / 100).toString();
+    return price.toString();
   }, [currentProduct?.price, product?.price]);
 
   const isOrderFlow = useMemo(

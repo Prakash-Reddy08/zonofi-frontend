@@ -11,7 +11,8 @@ import React, { useEffect, useState } from 'react';
 import colorPalettes from '../utils/color-palettes';
 import { greenArrowDataUri, redArrowDataUri } from '../utils/svgs';
 import { dummyMonthlySalesReportResponse } from '../utils/dummyData';
-import { formatIndianCurrency } from '../utils/commonFunctions';
+import { getCalculatedAmount } from '@zonofi/common';
+
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -272,7 +273,7 @@ export const useMonthlySalesTrends = () => {
         const arrow = percentInc >= 0 ? greenArrowDataUri : redArrowDataUri;
 
         const primaryValue = primaryMetricData.isLakhs
-          ? formatIndianCurrency(Number(primaryMetricData.value))
+          ? getCalculatedAmount(Number(primaryMetricData.value))
           : primaryMetricData.value;
 
         const isMeetingsMetrics = [
@@ -304,7 +305,7 @@ export const useMonthlySalesTrends = () => {
           ${
             isMeetingsMetrics
               ? primaryMetricData.prevValue
-              : formatIndianCurrency(Number(primaryMetricData.prevValue))
+              : getCalculatedAmount(Number(primaryMetricData.prevValue))
           } (${primaryMetricData.prevVolume}) Last Month
         </span>
       </div>
@@ -324,7 +325,7 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_SALES) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${formatIndianCurrency(
+      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${getCalculatedAmount(
         Number(metrics.totalSalesValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Orders</span><span>${
@@ -336,7 +337,7 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_FIELD_SALES) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${formatIndianCurrency(
+      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${getCalculatedAmount(
         Number(metrics.totalFieldSalesValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Orders</span><span>${
@@ -352,7 +353,7 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${formatIndianCurrency(
+      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${getCalculatedAmount(
         Number(metrics.totalInvoiceValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Invoiced Orders</span><span>${
@@ -455,7 +456,7 @@ export const useMonthlySalesTrends = () => {
                   selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_INVOICE_VALUE
-                    ? formatIndianCurrency(data.value)
+                    ? getCalculatedAmount(data.value)
                     : data.value;
                 return `{valueStyle|${value}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
               },

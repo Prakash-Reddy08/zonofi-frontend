@@ -3,11 +3,10 @@ export enum SupportedLanguage {
   HINDI = 'hi',
 }
 
-export type SupportedCurrency = 'USD' | 'INR';
+export type SupportedCurrency = 'INR' | 'USD' | 'IDR' | 'KWD';
 
 export interface I18nConfig {
   language: SupportedLanguage;
   currency: SupportedCurrency;
   timezone: string;
-  locale: string;
 }

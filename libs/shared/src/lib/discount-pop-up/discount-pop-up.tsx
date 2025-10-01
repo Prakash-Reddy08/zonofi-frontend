@@ -42,7 +42,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       } else {
         setDiscountType('direct');
         setDiscountInputVaue(
-          Number(props.discountDetails?.lineDiscount?.discount) / 100
+          Number(props.discountDetails?.lineDiscount?.discount)
         );
       }
     }

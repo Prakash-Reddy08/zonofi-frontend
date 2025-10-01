@@ -6,7 +6,11 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18nConfig, SupportedCurrency, SupportedLanguage } from './types';
 import { i18nNamespaces, i18nResources } from './locales/i18n-resources';
-import { formatCurrency, getCurrencySymbol } from './formatters/currency';
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  getCurrencySymbol,
+} from './formatters/currency';
 import {
   createScopedTranslator,
   exists,
@@ -15,7 +19,6 @@ import {
 
 class I18nService {
   private static instance: I18nService;
-  private _locale: string = 'en-US';
   private _language: SupportedLanguage = SupportedLanguage.ENGLISH;
   private _currency: SupportedCurrency = 'INR';
   private _timezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -67,9 +70,6 @@ class I18nService {
     if (config?.language) {
       this._language = config.language;
     }
-    if (config?.locale) {
-      this._locale = config.locale;
-    }
 
     this._initialized = true;
   }
@@ -91,7 +91,6 @@ class I18nService {
       language: this._language,
       currency: this._currency,
       timezone: this._timezone,
-      locale: this._locale,
     };
   }
 
@@ -106,10 +105,7 @@ class I18nService {
       this.setCurrency(config.currency);
     }
     if (config.timezone && config.timezone !== this._timezone) {
-      this._timezone = config.timezone;
-    }
-    if (config.locale && config.locale !== this._locale) {
-      this._locale = config.locale;
+      this.setTimezone(config.timezone);
     }
   }
 
@@ -176,7 +172,7 @@ class I18nService {
    * tProduct(['details', 'price']); // Translates 'product:details.price'
    */
   createScopedTranslator(
-    namespace: string
+    namespace: string,
   ): (key: string | string[], defaultValue?: string) => string {
     return createScopedTranslator(namespace);
   }
@@ -201,20 +197,54 @@ class I18nService {
   /**
    * Format number as currency
    * @param amount - Numeric amount
-   * @param options - Formatting options
    */
   formatCurrency(amount: number): string {
-    return formatCurrency(amount, this._currency, this._locale);
+    return formatCurrency(amount, this._currency, this.getLocale());
+  }
+
+  /**
+   * Format number as compact currency
+   * @param amount - Numeric amount
+   */
+  formatCompactCurrency(amount: number): string {
+    return formatCompactCurrency(amount, this._currency, this.getLocale());
   }
 
   /**
    * Get currency symbol
    */
   getCurrencySymbol(): string {
-    const formatted = getCurrencySymbol(this._currency, this._locale);
+    const formatted = getCurrencySymbol(this._currency, this.getLocale());
     return formatted.replace(/\d/g, '').replace(/\s/g, '').trim();
+  }
+
+  // ==================== Timezone Methods ====================
+
+  /**
+   * Get current timezone
+   */
+  getTimezone(): string {
+    return this._timezone;
+  }
+
+  /**
+   * Set current timezone
+   */
+  setTimezone(currency: string): void {
+    this._timezone = currency;
+    this._notifyListeners();
+  }
+
+  /**
+   * Get current locale
+   */
+  getLocale(): string {
+    const formatter = new Intl.DateTimeFormat(undefined, {
+      timeZone: this._timezone,
+    });
+    const locale = formatter.resolvedOptions().locale;
+    return locale ?? 'en-US';
   }
 }
 
 export const i18nService = I18nService.getInstance();
-export default i18nService;

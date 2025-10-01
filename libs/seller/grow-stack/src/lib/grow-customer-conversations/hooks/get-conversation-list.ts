@@ -56,7 +56,6 @@ export interface AppliedCustomerFilters {
   status: string;
   tagIds: string[];
   teamMemberIds: string[];
-  searchKey: string;
   groupById?: string;
 }
 

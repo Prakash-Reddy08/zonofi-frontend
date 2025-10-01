@@ -175,7 +175,7 @@ export const SearchAndAddProductsDrawer: React.FC<
                     (item) =>
                       item.productVariants[0].id.toString() === productId
                   );
-                  const price = (product?.productVariants[0]?.price || 0) / 100;
+                  const price = product?.productVariants[0]?.price || 0;
                   return {
                     name: product?.productVariants[0]?.name || '',
                     productVariantId:

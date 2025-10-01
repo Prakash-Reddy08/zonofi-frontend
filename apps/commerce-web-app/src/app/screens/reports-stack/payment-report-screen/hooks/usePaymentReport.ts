@@ -152,7 +152,7 @@ export const usePaymentReport = () => {
       title: 'Total Payments Value',
       value: reportSummaryCurrencyValue(
         paymentResponse?.data?.totalTransactionsValue
-          ? Number(paymentResponse?.data?.totalTransactionsValue) / 100
+          ? Number(paymentResponse?.data?.totalTransactionsValue)
           : 0,
         'Total Payments Value'
       ),
@@ -179,7 +179,7 @@ export const usePaymentReport = () => {
         title: 'Total Transaction Value',
         value: getFormattedAmount(
           paymentResponse?.data?.totalTransactionsValue
-            ? Number(paymentResponse?.data?.totalTransactionsValue) / 100
+            ? Number(paymentResponse?.data?.totalTransactionsValue)
             : 0
         ),
       },

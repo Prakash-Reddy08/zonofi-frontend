@@ -266,6 +266,7 @@ export interface GetFunnelGroupMembersRequest {
     conversationPageSize?: number;
     searchAfterTimestamp?: string;
     lastChannelId?: string;
+    searchKey?: string;
   };
 }
 
@@ -355,4 +356,11 @@ export interface UpdateNewFunnelRequest {
     sequence?: number;
     type?: string;
   };
+}
+
+export interface DeleteFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  funnelId: string;
 }
