@@ -2,9 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  align-items: center;
   width: 100%;
+  align-items: center;
   height: 100%;
+  align-self: flex-start;
   position: relative;
   overflow: auto;
 
@@ -15,14 +16,15 @@
   &-header {
     display: flex;
     flex-direction: row;
-    width: 100%;
     gap: 4px;
     padding-block: 8px;
     box-sizing: border-box;
     background-color: #ecf0f5;
     position: sticky;
+    width: max-content;
+    align-self: flex-start;
     top: 0;
-    z-index: 999;
+    z-index: 99;
     cursor: pointer;
     align-items: center;
 

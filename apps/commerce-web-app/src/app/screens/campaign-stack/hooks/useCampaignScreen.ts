@@ -519,8 +519,7 @@ export const useCampaingScreen = () => {
   const revenueBreakdownData = {
     isLoading: overAllCampaignReportResponse?.isLoading,
     totalOrderValue:
-      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ??
-      0,
+      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue ?? 0,
     data: [
       {
         name: 'Self Service',
@@ -540,7 +539,7 @@ export const useCampaingScreen = () => {
         value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
           ?.sales?.value
           ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.sales
-              ?.value / 100
+              ?.value
           : 0,
       },
       {
@@ -548,7 +547,7 @@ export const useCampaingScreen = () => {
         value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
           ?.campaign?.value
           ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
-              ?.campaign?.value / 100
+              ?.campaign?.value
           : 0,
       },
     ],
@@ -567,7 +566,7 @@ export const useCampaingScreen = () => {
       return {
         date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
         fieldTeam: x?.orderSources?.sales?.value
-          ? x?.orderSources?.sales?.value / 100
+          ? x?.orderSources?.sales?.value
           : 0,
         selfService:
           x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
@@ -576,7 +575,7 @@ export const useCampaingScreen = () => {
               100
             : 0,
         campaign: x?.orderSources?.campaign?.value
-          ? x?.orderSources?.campaign?.value / 100
+          ? x?.orderSources?.campaign?.value
           : 0,
         totalRevenue: totalRevenue,
       };

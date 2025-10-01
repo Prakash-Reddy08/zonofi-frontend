@@ -1,5 +1,6 @@
 import React from 'react';
-import { chatStyles, MessageVariant } from '@zonofi/chats-common';
+import { chatStyles } from '@zonofi/chats-common/styles';
+import { MessageVariant } from '@zonofi/chats-common/components/interface';
 import { ImageView } from './image-view';
 import {
   theme,

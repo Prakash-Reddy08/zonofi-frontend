@@ -1,3 +1,8 @@
+import {
+  ConversationListResponse,
+  ConversationMetadata,
+} from '../conversations';
+
 export interface CustomerFunnelResponse {
   success: boolean;
   data: {
@@ -34,7 +39,7 @@ export interface CustomerFunnelGroupsResponse {
     };
     available_filters: {
       statuses: {
-        value: string;
+        status: string;
         count: number;
       }[];
       tags: {
@@ -63,6 +68,7 @@ export interface CustomerFunnelGroups {
     open_conversations: number;
     closed_conversations: number;
   };
+  description?: string;
   customer_group_rules: {
     id: string;
     createdDate: string;
@@ -240,4 +246,121 @@ export interface InitalizeFunnelsRequest {
   params: {
     sellerWorkspaceId: string;
   };
+}
+
+export interface GetFunnelGroupMembersRequest {
+  groupId: string;
+  params: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+  body: {
+    pageNo: number;
+    pageSize: number;
+    tag: string[];
+    teamMemberIds?: string[];
+    status: string[];
+    customerId?: string;
+    conversationPageNo?: number;
+    conversationPageSize?: number;
+    searchAfterTimestamp?: string;
+    lastChannelId?: string;
+    searchKey?: string;
+  };
+}
+
+export interface FunnelGroupMembersConversations {
+  success: boolean;
+  data: FunnelGroupMembersConversationData[];
+  message: string;
+  pagination: FunnelGroupMemberConversationPagination;
+}
+
+export interface FunnelGroupMemberConversationPagination {
+  conversationStartRecord: number;
+  conversationEndRecord: number;
+  conversationTotalPages: number;
+  conversationTotalRecords: number;
+}
+export interface FunnelGroupMembersConversationData {
+  customerPhone?: string;
+  customerName?: string;
+  metadata: ConversationMetadata;
+  lastMessageAt: string;
+  status: string;
+  isAssigned: boolean;
+  createdAt: string;
+  lastMessage: string | null;
+  conversationId: string;
+  workspaceId: string;
+  customerId: string;
+  summary?: string;
+}
+export interface FunnelCustomerGroupMembers {
+  id: string;
+  customerId: string;
+  workspaceId: string;
+  latestMessageTimeToken: string;
+  _id: string;
+  _score: any;
+  name: string;
+  companyName: string;
+  phone: string;
+  mobile: string;
+  address: string;
+  distributorCode: any;
+  email: string;
+  customerCode: string;
+  gstin: string;
+  languageCode: string;
+  inviteStatus: string;
+  isActive: number;
+  isArchive: number;
+  divisionIds: Array<string>;
+  cfaIds: Array<string>;
+  conversations: FunnelGroupMembersConversations;
+}
+export interface GetFunnelGroupMembersResponse {
+  customerGroupMembers: FunnelCustomerGroupMembers[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
+}
+
+export interface UpdateNewFunnelResponse {
+  success: boolean;
+  data: {
+    id: string;
+    name: string;
+    description: string;
+    sequence: number;
+    icon: string;
+    workspaceId: string;
+    createdAt: string;
+    updatedAt: string;
+    type: string;
+    hasGroups: boolean;
+  };
+}
+export interface UpdateNewFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    name: string;
+    description?: string;
+    sequence?: number;
+    type?: string;
+  };
+}
+
+export interface DeleteFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  funnelId: string;
 }

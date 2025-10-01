@@ -186,6 +186,18 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
   },
+  PRIVACYPOLICY_DETAILS: {
+    path: '/admin/privacyPolicy',
+    permissions: [],
+  },
+  TERMSANDCONDITIONS_DETAILS: {
+    path: '/admin/termsAndConditions',
+    permissions: [],
+  },
+  CANCELLATION_REFUND_DETAILS: {
+    path: '/admin/cancellationRefundPolicy',
+    permissions: [],
+  },
   CREDENTIALS: {
     path: '/admin/myAccount/credentials',
     permissions: ['workspace_write'],
@@ -462,12 +474,15 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   GROW_DASHBOARD: {
-    path: '/admin/grow-dashboard',
+    path: '/admin/grow-dashboard/:funnelName?',
     permissions: [],
+    method: (funnelName: string) => `/admin/grow-dashboard/${funnelName}`,
   },
   GROW_DASHBOARD_CUSTOMER_DETAILS: {
-    path: '/admin/grow-dashboard/customer',
+    path: '/admin/grow-dashboard/:funnelName/customer',
     permissions: [],
+    method: (funnelName: string) =>
+      `/admin/grow-dashboard/${funnelName}/customer`,
   },
 };
 

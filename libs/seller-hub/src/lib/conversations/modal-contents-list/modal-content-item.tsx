@@ -8,10 +8,11 @@ interface ModalContentItemProps extends ModalContentItemData {
   showSelection: boolean;
   showDivider: boolean;
   showArrow: boolean;
+  endIcon?: JSX.Element;
 }
 
 export const ModalContentItem: React.FC<ModalContentItemProps> = ({
-  icon,
+  icon: startIcon,
   description,
   onPress,
   showDivider,
@@ -19,11 +20,12 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
   showArrow,
   title,
   isSelected,
+  endIcon,
 }) => {
   return (
     <div className="modal-contents-list-item" onClick={onPress}>
       <div className="item-contents">
-        {icon}
+        {startIcon}
         <div
           className={`item-contents-info ${showDivider ? 'item-divider' : ''}`}
         >
@@ -33,6 +35,7 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
           )}
         </div>
       </div>
+      {endIcon}
       {showSelection &&
         (isSelected ? (
           <RadioButtonCheckedIcon />

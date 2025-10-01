@@ -7,6 +7,7 @@ import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
   sanitizeCompanyName,
+  replaceSpecialCharacters,
 } from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
@@ -26,12 +27,21 @@ export const TallyProductAPI = async ({
   toDate,
   companyName,
 }: TallyProductAPIProps) => {
-  // toast.info('Initiated fetching Products from Tally');
+  const SPECIAL_PREFIX = '&#4;';
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
-
+  const excludedProductCategories = pref?.settings?.excludedProductCategories
+    ? replaceSpecialCharacters(
+        pref?.settings?.excludedProductCategories
+          .split(',')
+          .map((s: string) => s.trim())
+      ).map((item) => {
+        const isPrimary = item?.toLowerCase().includes('primary');
+        return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
+      })
+    : [];
   let productsResponse = null;
   if (
     PRODUCT_ALTERID &&
@@ -40,7 +50,8 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      replacedCompanyName
+      replacedCompanyName,
+      excludedProductCategories
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -58,7 +69,8 @@ export const TallyProductAPI = async ({
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      replacedCompanyNames
+      replacedCompanyNames,
+      excludedProductCategories
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
@@ -77,8 +89,5 @@ export const TallyProductAPI = async ({
     productsResponse = addStockItemTags(productsResponse);
   }
   console.log('productsResponseAfterReplacement', productsResponse);
-
-  // toast.success('Successfully fetched Products from Tally');
-
   return { productsResponse };
 };

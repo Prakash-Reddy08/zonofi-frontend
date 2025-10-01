@@ -1007,6 +1007,14 @@ export interface InActiveCustomerRequest {
   isActive: boolean;
 }
 
+export interface customerLifeCycleGroupObj {
+  id?: string;
+  name: string;
+  parentId?: string;
+  customerGroupType?: string;
+  emojiId?: string;
+}
+
 export interface CustomerDetailsData {
   inviteId: string;
   id?: string;
@@ -1034,6 +1042,7 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
   creditLimitPeriod: number;
+  customerLifeCycleGroups: customerLifeCycleGroupObj[];
   language: string;
   priceLists?: CustomerPriceList[];
   segments?: CustomerSegment[];
@@ -1080,6 +1089,7 @@ export interface CreateCustomerDetails {
   shippingAddress?: CreateCustomerShippingAddress;
   physicalAddress?: CreateCustomerPhysicalAddress;
   postalCode?: string;
+  stateDetails?: StateDetails;
   stateCode?: string;
   countryCode?: string;
   countryId?: string;
@@ -1091,6 +1101,16 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+}
+
+interface StateDetails {
+  id: string;
+  createdDate: string | null;
+  updatedDate: string;
+  name: string;
+  stateCode: string;
+  isoCode: string | null;
+  gstStateCode: string;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1405,6 +1425,7 @@ export enum DataTypeEnum {
   Dropdown = 'picklist',
   Checkbox = 'multi_picklist',
   Time = 'time',
+  List = 'list',
 }
 
 export enum TimeFormatEnum {

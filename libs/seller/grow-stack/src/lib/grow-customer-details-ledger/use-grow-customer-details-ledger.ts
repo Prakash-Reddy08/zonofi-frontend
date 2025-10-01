@@ -1,13 +1,18 @@
 import {
+  CustomerSearchCFA,
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
   useLazyGetAllGroupsQuery,
+  useLazyGetAllLocationsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetLedgerTrailBalanceSummaryQuery,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo } from 'react';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useGrowCustomerDetailsLedger = ({
@@ -27,29 +32,78 @@ export const useGrowCustomerDetailsLedger = ({
   const [getAllSegmentsAPI, getAllSegmentsAPIResponse] =
     useLazyGetAllGroupsQuery();
   const [getAllRoutesAPI, getAllRoutesAPIResponse] = useLazyGetAllGroupsQuery();
+  const [getAllCfasAPI, getAllCfasAPIRespose] = useLazyGetAllLocationsQuery();
   const [fetchTeamMembersAPI, fetchTeamMembersAPIResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [assignMemToCustomerAPI, assignMemToCustomerAPIResponse] =
     useAssignTeamMemberOrCustomerMutation();
+  const [removeMemFromCustomerAPI, removeMemFromCustomerAPIResponse] =
+    useDeleteTeamMemberOrCustomerMutation();
+  const [updateCustomerAPI, updateCustomerAPIResponse] =
+    useOrgsUpdateCustomersMutation();
 
-  const onSelectSegments = (segments: string[]) => {
-    console.log('segments: ', segments);
-  };
+  const onSelectCFA = (cfaIds: string[]) => {
+    let cfas = getAllCfasAPIRespose?.data?.cfas?.filter((cfa) => {
+      return cfaIds?.some((id) => cfa?.id === id);
+    });
 
-  const onSelectRoutes = (routes: string[]) => {
-    console.log('routes: ', routes);
+    console.log('cfaIds: ', cfaIds);
+    console.log('cfas: ', cfas);
+
+    console.log(
+      'customerId || customerData?.inviteId: ',
+      customerId || customerData?.inviteId
+    );
+
+    if (cfas?.length !== 0) {
+      updateCustomerAPI({
+        body: {
+          customerDetails: {},
+          phone: customerData?.invite?.phone,
+          cfa: cfas?.map((c) => {
+            return {
+              cfaCode: c?.fulfillmentLocationCode,
+              divisionCodes: c?.divisionData?.map((d) => {
+                return {
+                  code: d?.code,
+                };
+              }),
+              salesOrg: '',
+            };
+          }),
+          inviteId: customerId || customerData?.inviteId,
+        },
+        workspaceId: workspaceId,
+        inviteId: customerId || customerData?.inviteId,
+      });
+    }
   };
 
   const onSelectTeamMember = (memberIds: string[]) => {
     console.log('memberIds: ', memberIds);
+
+    let membersToRemove = customerData?.teamMembers
+      ?.filter(
+        (teamMember) => !memberIds?.some((memId) => memId === teamMember?.id)
+      )
+      ?.map((i) => i?.id);
     let newMembers = memberIds?.filter(
       (memId) =>
         !customerData?.teamMembers?.some(
           (teamMember) => memId === teamMember?.id
         )
     );
+    console.log('membersToRemove: ', membersToRemove);
     console.log('newMembers: ', newMembers);
-    if (newMembers?.length !== 0) {
+
+    if (membersToRemove && membersToRemove?.length !== 0) {
+      removeMemFromCustomerAPI({
+        workspaceId: workspaceId,
+        customerIds: customerId ? [customerId] : [],
+        teamMemberIds: [...membersToRemove],
+      });
+    }
+    if (newMembers && newMembers?.length !== 0) {
       assignMemToCustomerAPI({
         workspaceId: workspaceId,
         customerIds: customerId ? [customerId] : [],
@@ -72,15 +126,27 @@ export const useGrowCustomerDetailsLedger = ({
     });
   };
 
-  const onOpenTeamMembers = () => {
+  const onOpenCFAs = () => {
+    getAllCfasAPI({
+      workspaceId: workspaceId,
+      isActive: true,
+      includeDivisionData: true,
+      pageNo: 1,
+      pageSize: 100,
+    });
+  };
+
+  const onOpenTeamMembers = useCallback(() => {
     fetchTeamMembersAPI({
       workspaceId: workspaceId,
       includeInactive: false,
       includePendingInvites: false,
       includeTeamCustomersMapping: true,
+      page: 1,
+      pageSize: 100,
       userType: ['TeamOwner', 'CFA', 'M'],
     });
-  };
+  }, []);
 
   const isLoadingLedger = useMemo(
     () =>
@@ -94,7 +160,7 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'name',
         label: 'Contact Name',
-        value: customerData?.name || '-',
+        value: customerData?.name || '',
         disable: false,
       },
       {
@@ -103,13 +169,13 @@ export const useGrowCustomerDetailsLedger = ({
         value:
           (customerData?.invite?.phone &&
             `+91 ${customerData?.invite?.phone?.slice(3)}`) ||
-          '-',
+          '',
         disable: true,
       },
       {
         name: 'email',
         label: 'Email ID',
-        value: customerData?.email || '-',
+        value: customerData?.email || '',
         disable: false,
       },
     ],
@@ -121,7 +187,6 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'segments',
         label: 'Segments',
-        onBlur: onSelectSegments,
         onOpen: onOpenSegments,
         isUpdatingVal: false,
         value: customerData?.segments?.map((i) => {
@@ -145,7 +210,6 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'routes',
         label: 'Routes',
-        onBlur: onSelectRoutes,
         onOpen: onOpenRoutes,
         isUpdatingVal: false,
         value: customerData?.routes?.map((i) => {
@@ -170,14 +234,18 @@ export const useGrowCustomerDetailsLedger = ({
         name: 'teamMember',
         label: 'Team Members',
         onBlur: onSelectTeamMember,
+        onDelete: refreshCustomerData,
         onOpen: onOpenTeamMembers,
-        isUpdatingVal: assignMemToCustomerAPIResponse?.isLoading,
+        isUpdatingVal:
+          assignMemToCustomerAPIResponse?.isLoading ||
+          removeMemFromCustomerAPIResponse?.isLoading,
         folders: [],
         groups: [],
         value: customerData?.teamMembers?.map((i) => {
           return {
             label: i?.name,
             val: i?.id,
+            info: i?.mobile ? `+91 ${i?.mobile?.substring(3)}` : undefined,
           };
         }),
         options:
@@ -185,11 +253,42 @@ export const useGrowCustomerDetailsLedger = ({
             return {
               label: i?.name,
               val: i?.id,
+              info: i?.mobile ? `+91 ${i?.mobile?.substring(3)}` : undefined,
             };
           }) || [],
         isLoadingOptions:
           fetchTeamMembersAPIResponse?.isLoading ||
           fetchTeamMembersAPIResponse?.isFetching,
+      },
+      {
+        name: 'cfa',
+        label: "CFA's/Divisions",
+        onBlur: onSelectCFA,
+        onOpen: onOpenCFAs,
+        isUpdatingVal: updateCustomerAPIResponse?.isLoading,
+        folders: [],
+        groups: [],
+        value: customerData?.cfa?.map((i) => {
+          return {
+            label: i?.name,
+            val: i?.id,
+            info: 'CFA',
+            icon: SHARED_SVGS.LocationPinCircle,
+          };
+        }),
+        options:
+          getAllCfasAPIRespose?.data?.cfas
+            ?.filter((c) => c?.divisionData?.length !== 0)
+            ?.map((i) => {
+              return {
+                label: i?.supplierName,
+                val: i?.id,
+                info: i?.fulfillmentLocationCode,
+                icon: SHARED_SVGS.LocationPinCircle,
+              };
+            }) || [],
+        isLoadingOptions:
+          getAllCfasAPIRespose?.isLoading || getAllCfasAPIRespose?.isFetching,
       },
     ],
     [
@@ -201,6 +300,12 @@ export const useGrowCustomerDetailsLedger = ({
       onOpenTeamMembers,
       onSelectTeamMember,
       assignMemToCustomerAPIResponse,
+      removeMemFromCustomerAPIResponse,
+      onOpenCFAs,
+      onSelectCFA,
+      getAllCfasAPIRespose,
+      updateCustomerAPIResponse,
+      customerId,
     ]
   );
 
@@ -222,10 +327,31 @@ export const useGrowCustomerDetailsLedger = ({
   }, []);
 
   useEffect(() => {
-    if (assignMemToCustomerAPIResponse?.isSuccess) {
+    if (
+      assignMemToCustomerAPIResponse?.isSuccess ||
+      removeMemFromCustomerAPIResponse?.isSuccess ||
+      updateCustomerAPIResponse?.isSuccess
+    ) {
       refreshCustomerData();
     }
-  }, [assignMemToCustomerAPIResponse]);
+  }, [
+    assignMemToCustomerAPIResponse,
+    updateCustomerAPIResponse,
+    removeMemFromCustomerAPIResponse,
+  ]);
+
+  useEffect(() => {
+    if (
+      assignMemToCustomerAPIResponse?.isError ||
+      removeMemFromCustomerAPIResponse?.isError ||
+      updateCustomerAPIResponse?.isError
+    ) {
+    }
+  }, [
+    assignMemToCustomerAPIResponse,
+    updateCustomerAPIResponse,
+    removeMemFromCustomerAPIResponse,
+  ]);
 
   console.log('assignedInfoMap: ', assignedInfoMap);
 
@@ -234,6 +360,5 @@ export const useGrowCustomerDetailsLedger = ({
     infoMap,
     assignedInfoMap,
     isLoadingLedger,
-    onSelectTeamMember,
   };
 };

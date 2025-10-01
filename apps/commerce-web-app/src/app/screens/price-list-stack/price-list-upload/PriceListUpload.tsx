@@ -535,9 +535,9 @@ export const PriceListUpload: React.FC = () => {
                   (category) => category?.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
-              initialPrice: ((pvItems?.price || 0) / 100).toString() || '',
-              marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
+              sellingPrice: ((pvItems?.price || 0) ).toString() || '',
+              initialPrice: ((pvItems?.price || 0) ).toString() || '',
+              marginPrice: ((pvItems?.PTR || 0) )?.toString() || '',
               isModified: false,
             };
           }),

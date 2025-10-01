@@ -29,13 +29,10 @@ export const usePriceList = () => {
         code: item?.code || '-',
         sku: item?.sku || '-',
         productTitle: item?.productTitle || '-',
-        price:
-          item?.price != null
-            ? `₹${(Number(item?.price) / 100).toFixed(2)}`
-            : '-',
+        price: item?.price != null ? `₹${Number(item?.price).toFixed(2)}` : '-',
         priceWithMargin:
           item?.priceWithMargin != null
-            ? `₹${(Number(item?.priceWithMargin) / 100).toFixed(2)}`
+            ? `₹${Number(item?.priceWithMargin).toFixed(2)}`
             : '-',
         mappingStatus: item?.mapping_status || '-',
         status: item?.upload_status || '-',

@@ -122,6 +122,10 @@ import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
 import DebitCardIcon from './svgs/debitCardIcon.svg';
 import DownloadApp from './svgs/download-app.svg';
+import DetailsIcon from './svgs/Details.svg';
+import EmailIcon from './svgs/email_Icon.svg';
+import WhatsAppIcon from './svgs/WhatsappIcon.svg';
+import ZotokIcon from './svgs/Zotok_Icon.svg';
 import UnReadBellIcon from './svgs/unread-bellicon.svg';
 import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
@@ -248,8 +252,35 @@ import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
 import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
 import { ReactComponent as EditIconBlack } from './svgs/edit-icon.svg';
 
+import OrdersIcon from './svgs/Order.svg';
+import InvoiceIcon from './svgs/invoiceIcon.svg';
+import LedgerIcon from './svgs/Ledger.svg';
+import ProductIcon from './svgs/Product.svg';
+import CustomerIcon from './svgs/Customers.svg';
+import PriceListIcon from './svgs/Pricelist.svg';
+import CartIcon from './svgs/Cart.svg';
+import CustomerBeatPlanIcon from './svgs/trip.svg';
+import CFAIcon from './svgs/CFA.svg';
+import DivisionIcon from './svgs/Divisions.svg';
+
+import ExcelFile from './svgs/excel-file.svg';
+import PivotFile from './svgs/pivot-file.svg';
+import RightArrowBlack from './svgs/right-arrow.svg';
+
 export const Z_SVGS = {
+  RightArrowBlack,
+  CartIcon,
+  CustomerBeatPlanIcon,
+  CFAIcon,
+  DivisionIcon,
+  ProductIcon,
+  CustomerIcon,
+  PriceListIcon,
   DownloadApp: DownloadApp,
+  DetailsIcon: DetailsIcon,
+  EmailIcon: EmailIcon,
+  WhatsAppIcon: WhatsAppIcon,
+  ZotokIcon: ZotokIcon,
   UnReadBellIcon: UnReadBellIcon,
   BellIcon: BellIcon,
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -481,6 +512,11 @@ export const Z_SVGS = {
   FreeProduct,
   DiscountOffer,
   EditIconBlack,
+  OrdersIcon,
+  InvoiceIcon,
+  LedgerIcon,
+  ExcelFile,
+  PivotFile,
 };
 
 export const Z_PNGS = {

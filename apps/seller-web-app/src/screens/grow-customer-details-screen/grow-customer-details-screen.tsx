@@ -1,17 +1,16 @@
 import React from 'react';
 import './grow-customer-details-screen.scss';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
 import { useSearchParams } from 'react-router-dom';
 import {
   GrowCustomerDetailsConversation,
   GrowCustomerDetailsConversationsList,
   GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
-  EmptyConversation,
   useGetConversationList,
-  MoveLifecycleModal,
 } from '@zonofi/grow-stack';
 import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
@@ -27,7 +26,11 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     chips,
     loadMoreDataClosed,
     hasMoreDataClosed,
-  } = useGetConversationList({ customerId });
+    updateConversations,
+    showCustomerConversations,
+    setShowCustomerConversations,
+    onConversationDetailsBackClick,
+  } = useGetConversationList({});
 
   const {
     onBack,
@@ -36,14 +39,20 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     getCustomerDetailsAPIResponse,
     updateCustomerDetails,
     updateCustomerAPIResponse,
-    showCustomerConversations,
     conversationId,
-    onConversationBackClick,
-    setShowCustomerConversations,
     setConversationId,
-    setShippingAddressSameAsPhysical,
     refreshCustomerData,
+    tab,
+    segmentDrawerType,
+    onCloseSegmentDrawer,
+    onAddSegment,
+    onRemoveRoute,
+    onRemoveSegment,
+    onAddRoutes,
+    selectedRoutes,
+    selectedSegments,
   } = useGrowCustomerDetailsScreen();
+  console.log('tab : ', tab);
 
   return (
     <div className="grow-customer-details">
@@ -54,7 +63,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           onBack();
         }}
       >
-        <Z_SVGS.CloseCross />
+        <img src={SHARED_SVGS.BackArrowLT} alt="" />
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
@@ -69,6 +78,10 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
             }
+            onAddSegment={onAddSegment}
+            onAddRoutes={onAddRoutes}
+            onRemoveRoute={onRemoveRoute}
+            onRemoveSegment={onRemoveSegment}
           />
           <GrowCustomerDetailsExtraInfo
             customerData={customerData}
@@ -79,14 +92,14 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
             }
-            setShippingAddressSameAsPhysical={setShippingAddressSameAsPhysical}
           />
         </div>
         <div className="grow-customer-details-body-right">
           {showCustomerConversations ? (
             <GrowCustomerDetailsConversation
               conversationId={conversationId}
-              onBackClick={onConversationBackClick}
+              onBackClick={onConversationDetailsBackClick}
+              updateConversations={updateConversations}
             />
           ) : (
             <>
@@ -122,6 +135,28 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           )}
         </div>
       </div>
+      <CustomerSegmentDrawer
+        isOpen={segmentDrawerType !== null}
+        tab={tab}
+        onClose={() => {
+          onCloseSegmentDrawer();
+        }}
+        type={segmentDrawerType}
+        selectedCustomers={[
+          {
+            id: customerId,
+            customer_segment: customerData?.segments,
+            routes: customerData?.routes,
+          },
+        ]}
+        inviteId={customerId}
+        refreshCustomerScreen={() => {
+          refreshCustomerData();
+          onCloseSegmentDrawer();
+        }}
+        selectedRoutes={selectedRoutes}
+        selectedSegments={selectedSegments}
+      />
     </div>
   );
 };

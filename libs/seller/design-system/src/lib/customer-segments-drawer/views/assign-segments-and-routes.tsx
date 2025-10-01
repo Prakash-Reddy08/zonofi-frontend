@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 import {
   addToken,
@@ -23,11 +23,16 @@ interface AssignSegmentsAndRoutesProps {
   onSave?: ({
     selectedRoutes,
     selectedSegments,
-  }: {
+    selectedLifecycles,
+  }?: {
     selectedSegments: CustomerGroupListItem[];
-
     selectedRoutes: CustomerGroupListItem[];
+    selectedLifecycles: CustomerGroupListItem[];
   }) => void;
+  inviteId?: string;
+  selectedRoutes?: string[];
+  selectedSegments?: string[];
+  selectedLifecycles?: string[];
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
@@ -38,6 +43,10 @@ export const AssignSegmentsAndRoutes: React.FC<
   type,
   tab,
   onSave,
+  inviteId,
+  selectedRoutes = [],
+  selectedSegments = [],
+  selectedLifecycles = [],
 }) => {
   const {
     clearAllSelected,
@@ -48,7 +57,10 @@ export const AssignSegmentsAndRoutes: React.FC<
     setSearchText,
     setAddText,
     addText,
-    selectedRouteSegments,
+    selectedCustomerRoutes,
+    setSelectedCustomerRoutes,
+    selectedCustomerLifecycles,
+    setSelectedCustomerLifecycles,
     selectedCustomerSegments,
     toggleSelectedSegments,
     addCustomersToChannels,
@@ -59,15 +71,26 @@ export const AssignSegmentsAndRoutes: React.FC<
     routeGroups,
     segmentFolders,
     segmentGroups,
+    lifecycleFolders,
   } = useAssignSegmentsAndRoutes({
     selectedCustomers,
     refreshCustomerScreen,
     tab,
     onClose,
     onSave,
+    inviteIdExt: inviteId,
+    selectedRoutes,
+    selectedSegments,
+    selectedLifecycles,
   });
 
-  const renderTab = () => {
+  console.log(
+    'selectedRoutes, selectedSegments: ',
+    selectedRoutes,
+    selectedSegments
+  );
+
+  const renderTab = useMemo(() => {
     switch (selectedTab) {
       case 0:
         if (!isEmpty(routeFolders) || !isEmpty(routeGroups)) {
@@ -75,7 +98,8 @@ export const AssignSegmentsAndRoutes: React.FC<
             <SegmentGroup
               folders={routeFolders}
               channels={routeGroups}
-              selectedChannelIds={selectedRouteSegments}
+              selectedChannelIds={selectedCustomerRoutes}
+              preSelectedChIds={selectedRoutes}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('routes', id, select)
               }
@@ -102,6 +126,7 @@ export const AssignSegmentsAndRoutes: React.FC<
               folders={segmentFolders}
               channels={segmentGroups}
               selectedChannelIds={selectedCustomerSegments}
+              preSelectedChIds={selectedSegments}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('segments', id, select)
               }
@@ -121,16 +146,57 @@ export const AssignSegmentsAndRoutes: React.FC<
             />
           );
         }
+      case 2:
+        if (!isEmpty(lifecycleFolders)) {
+          return (
+            <SegmentGroup
+              folders={lifecycleFolders}
+              channels={[]}
+              selectedChannelIds={selectedCustomerLifecycles}
+              preSelectedChIds={selectedLifecycles}
+              toggleChecked={(id, select) =>
+                toggleSelectedSegments('lifecycle', id, select)
+              }
+              isSingleSelection={true}
+            />
+          );
+        } else {
+          return (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSegmentsImage}
+              text={
+                'You haven’t created any customer lifecycle yet. lifecycles help group customers based on type, behavior, or business priority'
+              }
+              heading={'No Lifecycles Available'}
+              textContainerStyles={{
+                width: '335px',
+              }}
+            />
+          );
+        }
       default:
         return null;
     }
-  };
+  }, [
+    selectedTab,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
+    selectedCustomerRoutes,
+    selectedRoutes,
+    selectedCustomerSegments,
+    selectedSegments,
+    selectedCustomerLifecycles,
+    selectedLifecycles,
+  ]);
 
   return (
     <SegmentsAndRoutes
       tabs={tabs}
-      selectedRoutes={selectedRouteSegments.length}
-      selectedCustomerSegments={selectedCustomerSegments.length}
+      selectedRoutes={selectedCustomerRoutes?.length}
+      selectedCustomerSegments={selectedCustomerSegments?.length}
+      selectedCustomerLifecycles={selectedCustomerLifecycles?.length}
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
       onClearSelection={clearAllSelected}
@@ -138,6 +204,9 @@ export const AssignSegmentsAndRoutes: React.FC<
       primaryBtnAction={addCustomersToChannels}
       onClose={onClose}
       type={type}
+      preSelectedSegmentIds={selectedSegments}
+      preSelectedRoutesIds={selectedRoutes}
+      preSelectedLifecyclesIds={selectedLifecycles}
     >
       <SearchOrAddSegment
         setSearchText={setSearchText}
@@ -148,7 +217,7 @@ export const AssignSegmentsAndRoutes: React.FC<
         searchText={searchText}
         selectedTab={selectedTab}
       />
-      {renderTab()}
+      {renderTab}
     </SegmentsAndRoutes>
   );
 };

@@ -9,6 +9,11 @@ import {
   GetAvailableGroupsResponse,
   GetAvailableGroupsRequest,
   InitalizeFunnelsRequest,
+  GetFunnelGroupMembersResponse,
+  GetFunnelGroupMembersRequest,
+  UpdateNewFunnelResponse,
+  UpdateNewFunnelRequest,
+  DeleteFunnelRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -26,7 +31,7 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerFunnelGroups: builder.query<
+    getCustomerFunnelGroups: builder.mutation<
       CustomerFunnelGroupsResponse,
       CustomerFunnelGroupsRequest
     >({
@@ -84,14 +89,52 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    getFunnelGroupMembers: builder.mutation<
+      GetFunnelGroupMembersResponse,
+      GetFunnelGroupMembersRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/customer-group/conversations/${arg.groupId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    updateFunnel: builder.mutation<
+      UpdateNewFunnelResponse,
+      UpdateNewFunnelRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    deleteFunnel: builder.mutation<any, DeleteFunnelRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/${arg.funnelId}`,
+          method: 'DELETE',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetCustomerFunnelsQuery,
-  useLazyGetCustomerFunnelGroupsQuery,
+  useGetCustomerFunnelGroupsMutation,
   useUpdateCustomerFunnelGroupMutation,
   useLazyGetAvailableGroupsQuery,
   // useLazyGetFunnelGroupCustomerConversationsQuery,
   useInitialzeFunnelMutation,
+  useGetFunnelGroupMembersMutation,
+  useUpdateFunnelMutation,
+  useDeleteFunnelMutation,
 } = growDashboardApi;

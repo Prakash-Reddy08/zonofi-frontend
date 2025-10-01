@@ -38,6 +38,7 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -81,6 +82,7 @@ const MessageTemplateView = forwardRef(
       generateFileUrlPayload,
       text,
       customerId,
+      isInternalNote,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderTemplateUi(
@@ -152,7 +154,9 @@ const MessageTemplateView = forwardRef(
         }`}
         style={{
           ...(customStyles || {}),
-          background: failedToSend
+          background: isInternalNote
+            ? msgTheme.background.internalNote
+            : failedToSend
             ? msgTheme.background.failure
             : msgTheme.background[variant],
         }}
@@ -275,6 +279,7 @@ const MessageTemplateView = forwardRef(
           />
         )}
         <MessageLabel text={label} />
+        {isInternalNote && <InternalNoteLabel />}
         {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"

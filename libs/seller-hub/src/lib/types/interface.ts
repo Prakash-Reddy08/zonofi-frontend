@@ -51,6 +51,7 @@ export type ConvervationModalVariant =
   | 'none'
   | 'assign'
   | 'update-status'
+  | 'tags'
   | 'more';
 
 export interface ConversationModalState {

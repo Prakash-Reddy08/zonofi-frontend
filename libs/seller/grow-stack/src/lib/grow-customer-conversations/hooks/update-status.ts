@@ -8,6 +8,7 @@ import {
   useUpdateStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { triggerToastMessage } from '../../utils/toast-utils';
 
 interface UpdateStatusPayload {
   updateConversations: (item: ConversationData) => void;
@@ -33,11 +34,25 @@ export const useUpdateStatus = ({
     status: string;
     conversationId: string;
   }) => {
+    console.log('stttatus update : ', status);
     updateStatus({
       conversationId,
       sellerWorkspaceId: workspaceId,
       status,
-    });
+    })
+      ?.unwrap()
+      ?.then((res) => {
+        triggerToastMessage({
+          message: `Status changed to ${status} successfully`,
+          type: 'success',
+        });
+      })
+      ?.catch((e) => {
+        triggerToastMessage({
+          message: `Error updating status`,
+          type: 'error',
+        });
+      });
   };
 
   useEffect(() => {

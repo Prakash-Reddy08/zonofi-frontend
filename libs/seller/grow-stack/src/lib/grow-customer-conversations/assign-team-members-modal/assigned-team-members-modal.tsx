@@ -1,19 +1,37 @@
 import React from 'react';
 import './assigned-team-members-modal.scss';
 import { ConversationAssignee } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { Avatar } from '../../components';
 
 interface AssignedTeamMembersModal {
   assignedTeamMembers: ConversationAssignee[];
+  conversationId?: string;
+  onDeleteTeamMember?: ({
+    teamMemberId,
+    conversationId,
+    teamMemberName,
+    status,
+    exec,
+  }: {
+    teamMemberId: string;
+    conversationId: string;
+    teamMemberName: string;
+    status?: 'add' | 'remove' | undefined;
+    exec?: () => void;
+  }) => void;
   onAssignTeamMembers?: () => void;
   onClose?: () => void;
+  loading?: boolean;
 }
 
 export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
   assignedTeamMembers,
+  conversationId = '',
+  onDeleteTeamMember = () => {},
   onAssignTeamMembers = () => {},
   onClose = () => {},
+  loading = false,
 }) => {
   return (
     <>
@@ -55,6 +73,27 @@ export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
                       <span className="primary-font-regular seller font-size-regular">
                         {member.teamMemberName}
                       </span>
+                      {loading ? (
+                        <Spinner color="#32A7E8" size="small" />
+                      ) : (
+                        <SHARED_SVGS.DeleteIcon
+                          width={20}
+                          height={20}
+                          color="#dd360c"
+                          className="assign-team-members-modal-content-assign-member-info-delete"
+                          onClick={() => {
+                            onDeleteTeamMember({
+                              teamMemberId: member?.teamMemberId,
+                              conversationId,
+                              teamMemberName: member?.teamMemberName,
+                              status: 'remove',
+                              exec: () => {
+                                onClose();
+                              },
+                            });
+                          }}
+                        />
+                      )}
                       {/* <span className="primar-font-regular seller-font-size-small"></span> */}
                     </div>
                   </div>
@@ -75,21 +114,35 @@ export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
               assignedTeamMembers?.slice(1)?.map((member) => {
                 return (
                   <div
-                    className="assign-team-members-modal-content-assign-watcher"
+                    className="assign-team-members-modal-content-assign-member"
                     key={member?.teamMemberId}
                   >
                     <Avatar title={member?.teamMemberName} />
-                    <div className="assign-team-members-modal-content-assign-watcher-info">
+                    <div className="assign-team-members-modal-content-assign-member-info">
                       <span className="primary-font-regular seller font-size-regular">
                         {member.teamMemberName}
                       </span>
+                      <SHARED_SVGS.DeleteIcon
+                        width={20}
+                        height={20}
+                        color="#dd360c"
+                        className="assign-team-members-modal-content-assign-member-info-delete"
+                        onClick={() => {
+                          onDeleteTeamMember({
+                            teamMemberId: member?.teamMemberId,
+                            conversationId,
+                            teamMemberName: member?.teamMemberName,
+                            status: 'remove',
+                          });
+                        }}
+                      />
                       {/* <span className="primar-font-regular seller-font-size-small"></span> */}
                     </div>
                   </div>
                 );
               })
             ) : (
-              <span className="assign-team-members-modal-content-assign-watcher empty primary-font-regular">
+              <span className="assign-team-members-modal-content-assign-member empty primary-font-regular">
                 No watchers are added
               </span>
             )}

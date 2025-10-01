@@ -843,20 +843,6 @@ export interface UpdateColumnMappingRequest {
   };
 }
 
-export const codeToMaster = {
-  Product: 'PRODUCT_MASTER',
-  Customer: 'CUSTOMER_MASTER',
-  Invoice: 'INVOICE_INBOUND',
-  Ledger: 'LEDGER_DETAILS',
-};
-
-export const mastersToCode = {
-  PRODUCT_MASTER: 'Product',
-  CUSTOMER_MASTER: 'Customer',
-  INVOICE_INBOUND: 'Invoice',
-  LEDGER_DETAILS: 'Ledger',
-};
-
 export interface ListData {
   id: number;
   masterColumn: string;
@@ -984,4 +970,16 @@ export interface TriggerSFTPRequest {
     syncType: string;
     erpSystemCode: string;
   };
+}
+
+export interface OrderStatusSettings {
+  SubmittedByCustomer: boolean;
+  Approved: boolean;
+}
+
+export interface ErpSyncSettingsResponse {
+  priceLevel: string;
+  includeProductCategories: boolean;
+  excludedProductCategories: string;
+  orderStatus: OrderStatusSettings;
 }

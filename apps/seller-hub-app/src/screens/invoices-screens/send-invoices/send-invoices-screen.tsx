@@ -29,9 +29,6 @@ export const SendInvoicesScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Send Invoices',
-          onLeftPress: () => {
-            navigate(-1);
-          },
         }}
       >
         <ViewSelectedInvoices

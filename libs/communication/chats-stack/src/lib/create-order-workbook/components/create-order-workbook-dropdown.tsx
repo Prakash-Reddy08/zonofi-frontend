@@ -184,9 +184,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                     ) : (
                       <></>
                     )}
-                    {getFormattedAmount(
-                      item?.productVariants?.[0]?.price / 100
-                    )}
+                    {getFormattedAmount(item?.productVariants?.[0]?.price)}
                   </span>
                 </div>
               );

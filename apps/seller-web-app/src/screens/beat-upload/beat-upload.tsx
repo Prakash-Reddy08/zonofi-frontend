@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
-  ColumnMapping,
+  ColumnMappingLayout,
   ERPBeatPreview,
   ColumnMappingWarningModal,
 } from '@zonofi/seller-erp-stack';
@@ -58,7 +58,7 @@ export const BeatUpload: React.FC = () => {
             />
           </div>
         ) : activeStep === 'Column Mapping' ? (
-          <ColumnMapping
+          <ColumnMappingLayout
             onSubmit={() => setShowWarning(true)}
             columns={columns}
             listData={listData}

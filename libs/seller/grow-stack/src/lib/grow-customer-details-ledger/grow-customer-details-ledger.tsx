@@ -1,10 +1,6 @@
 import { Skeleton } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
-import {
-  CustomerGroupListItem,
-  CustomerSearchResponse,
-  FolderItem,
-} from '@zonofi/seller-rtk-store';
+import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { useGrowCustomerDetailsLedger } from './use-grow-customer-details-ledger';
 import { GrowCustomerDetailsLedgerLifecycle } from './grow-customer-details-ledger-lifecycle';
@@ -17,56 +13,55 @@ export const GrowCustomerDetailsLedger: React.FC<{
   isLoading: boolean;
   updateCustomerDetails: (key: string, val: any) => void;
   refreshCustomerData: () => void;
+  onAddSegment: () => void;
+  onAddRoutes: () => void;
+  onRemoveSegment: () => void;
+  onRemoveRoute: () => void;
 }> = ({
   customerData,
   isLoading,
   updateCustomerDetails,
   refreshCustomerData,
+  onAddSegment,
+  onAddRoutes,
+  onRemoveSegment,
+  onRemoveRoute,
 }) => {
-  const {
-    ledgerMap,
-    infoMap,
-    assignedInfoMap,
-    isLoadingLedger,
-    onSelectTeamMember,
-  } = useGrowCustomerDetailsLedger({
-    customerData,
-    refreshCustomerData,
-  });
-
-  const handleAddRoute = () => {};
-
-  const handleAddSegment = () => {};
+  const { ledgerMap, infoMap, assignedInfoMap, isLoadingLedger } =
+    useGrowCustomerDetailsLedger({
+      customerData,
+      refreshCustomerData,
+    });
 
   return (
     <div className="grow-customer-details-container grow-customer-details-ledger">
       <div className="grow-customer-details-ledger-details primary-font-semibold">
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color">
             Credit Limit
           </span>
           {isLoading ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span className="seller-font-size-subheading">
+            <span className="primary-font-regular seller-font-size-heading-large">
               {getFormattedAmount(ledgerMap?.credit ?? 0)}
             </span>
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color">
             Opening Balance
           </span>
           {isLoadingLedger ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span className="seller-font-size-subheading">
+            <span className="primary-font-regular seller-font-size-heading-large">
               {getFormattedAmount(ledgerMap?.openingBal ?? 0)}
             </span>
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
             {ledgerMap?.outStandingBalance && ledgerMap?.outStandingBalance > 0
               ? 'To Receive'
               : 'To Pay'}
@@ -75,7 +70,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
             <span
-              className={`seller-font-size-subheading ${
+              className={`primary-font-regular seller-font-size-heading-large ${
                 ledgerMap?.outStandingBalance &&
                 ledgerMap?.outStandingBalance > 0
                   ? 'grow-customer-details-receive'
@@ -90,7 +85,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
         </div>
       </div>
       <div className="grow-customer-details-info">
-        <span className="seller-font-size-regular primary-font-semibold grow-customer-details-grey-color grow-customer-details-upper-case">
+        <span className="primary-font-semibold seller-font-size-regular primary-font-semibold grow-customer-details-grey-color grow-customer-details-upper-case">
           Customer Details
         </span>
         <div className="grow-customer-details-divider" />
@@ -99,7 +94,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
             {infoMap?.map((i) => {
               return (
                 <div className="grow-customer-details-info-column-container">
-                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                     {i?.label}
                   </span>
                   {isLoading ? (
@@ -114,6 +109,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                     <input
                       name={i?.name}
                       value={i?.value}
+                      placeholder="-"
                       disabled={i?.disable}
                       className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input"
                       onChange={(e) =>
@@ -126,8 +122,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
             })}
           </div>
           <div className="grow-customer-details-info-column">
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Segments
               </span>
               {isLoading ? (
@@ -140,14 +136,14 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 />
               ) : (
                 <div className="segment_list">
-                  <div className="segmentlist_data_sec">
+                  <div className="segmentlist_data_sec grow">
                     <ul>
                       {assignedInfoMap?.[0]?.value
                         ?.slice(0, 3)
                         ?.map((segment, index) => (
                           <li
                             key={index}
-                            className="segment_item"
+                            className="primary-font-regular segment_item"
                             title={segment?.label}
                             style={{
                               backgroundColor: '#f0f0f0',
@@ -186,14 +182,28 @@ export const GrowCustomerDetailsLedger: React.FC<{
                         fill: '#32A7E8',
                       }}
                       className={`head_sec_icon`}
-                      onClick={handleAddSegment}
+                      onClick={onAddSegment}
+                      width={16}
+                      height={16}
                     />
+                    {assignedInfoMap[0]?.value?.length > 0 && (
+                      <CustomSvg
+                        svg={SHARED_SVGS.DeleteIcon}
+                        colors={{
+                          fill: '#dd360c',
+                        }}
+                        width={13}
+                        height={13}
+                        className={`head_sec_icon`}
+                        onClick={onRemoveSegment}
+                      />
+                    )}
                   </div>
                 </div>
               )}
             </div>
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Routes
               </span>
               {isLoading ? (
@@ -206,14 +216,14 @@ export const GrowCustomerDetailsLedger: React.FC<{
                 />
               ) : (
                 <div className="segment_list">
-                  <div className="segmentlist_data_sec">
+                  <div className="segmentlist_data_sec grow">
                     <ul>
                       {assignedInfoMap?.[1]?.value
                         ?.slice(0, 3)
                         ?.map((segment, index) => (
                           <li
                             key={index}
-                            className="segment_item"
+                            className="primary-font-regular segment_item"
                             title={segment?.label}
                             style={{
                               backgroundColor: '#f0f0f0',
@@ -228,7 +238,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                     </ul>
                     {assignedInfoMap?.[1]?.value?.length > 3 && (
                       <div className="more_segment_wrapper">
-                        <span className="more_segment">
+                        <span className="grow-customer-details-popup-trigger seller-font-size-small primary-font-regular">
                           + {assignedInfoMap?.[1]?.value?.length - 3}
                         </span>
                         <div className="hover_segments">
@@ -236,7 +246,12 @@ export const GrowCustomerDetailsLedger: React.FC<{
                             {assignedInfoMap?.[1]?.value
                               ?.slice(3)
                               ?.map((segment, index) => (
-                                <li key={index}>{segment?.label}</li>
+                                <li
+                                  className="primary-font-regular"
+                                  key={index}
+                                >
+                                  {segment?.label}
+                                </li>
                               ))}
                           </ul>
                         </div>
@@ -248,14 +263,28 @@ export const GrowCustomerDetailsLedger: React.FC<{
                         fill: '#32A7E8',
                       }}
                       className={`head_sec_icon`}
-                      onClick={handleAddRoute}
+                      onClick={onAddRoutes}
+                      width={16}
+                      height={16}
                     />
+                    {assignedInfoMap[1]?.value?.length > 0 && (
+                      <CustomSvg
+                        svg={SHARED_SVGS.DeleteIcon}
+                        colors={{
+                          fill: '#dd360c',
+                        }}
+                        className={`head_sec_icon`}
+                        onClick={onRemoveRoute}
+                        width={13}
+                        height={13}
+                      />
+                    )}
                   </div>
                 </div>
               )}
             </div>
-            <div className="grow-customer-details-flex-gap">
-              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
                 Team Members
               </span>
               {isLoading ? (
@@ -275,6 +304,30 @@ export const GrowCustomerDetailsLedger: React.FC<{
                   options={assignedInfoMap[2]?.options}
                   isUpdatingVal={assignedInfoMap[2]?.isUpdatingVal}
                   isLoadingOptions={assignedInfoMap[2]?.isLoadingOptions}
+                />
+              )}
+            </div>
+            <div className="grow-customer-details-info-column-container">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span font-14-regular-tertiary">
+                CFAs
+              </span>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  width={170}
+                  height={16}
+                  sx={{ padding: '3px 0' }}
+                />
+              ) : (
+                <AutoCompleteInput
+                  name={assignedInfoMap[3]?.name}
+                  inputVal={assignedInfoMap[3]?.value}
+                  onBlur={assignedInfoMap[3]?.onBlur}
+                  onOpen={assignedInfoMap[3]?.onOpen}
+                  options={assignedInfoMap[3]?.options}
+                  isUpdatingVal={assignedInfoMap[3]?.isUpdatingVal}
+                  isLoadingOptions={assignedInfoMap[3]?.isLoadingOptions}
                 />
               )}
             </div>

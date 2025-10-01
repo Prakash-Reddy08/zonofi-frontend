@@ -1,5 +1,9 @@
+import { arrayMove } from '@dnd-kit/sortable';
 import {
   BotSettingsOptionInfo,
+  ComparisonOperators,
+  DefaultBotOperatorEnum,
+  DefaultBotSettingsOptionInfo,
   dispatch,
   ErrorVariants,
   getWorkspaceId,
@@ -16,6 +20,7 @@ export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const isPlatForm = params.get('isPlatFormBot');
+  const intent = params.get('intent');
   const workspaceId = useAppSelector(getWorkspaceId);
   const variableOptions = useMemo(
     () => [
@@ -35,11 +40,42 @@ export const useMessageBotWelcomeSetting = () => {
     ],
     []
   );
+  const intentOptions = useMemo(
+    () => [
+      {
+        label: 'welcome',
+        value: 'welcome',
+      },
+      {
+        label: 'order',
+        value: 'order',
+      },
+      {
+        label: 'campaign',
+        value: 'campaign',
+      },
+      {
+        label: 'signup',
+        value: 'signup',
+      },
+      {
+        label: 'unknown',
+        value: 'unknown',
+      },
+    ],
+    []
+  );
   const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<
     | keyof BotSettingsOptionInfo['title']
     | keyof BotSettingsOptionInfo['description']
   >('en');
+  const [settingsOptions, setSettingsOptions] = useState<
+    DefaultBotSettingsOptionInfo[]
+  >([]);
+  const [enableSettings, setEnableSettings] = useState(false);
+  const [logicalOperator, setLogicalOperator] =
+    useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
   const [botDetails, setBotDetails] = useState<{
     name: string;
     message: {
@@ -54,125 +90,131 @@ export const useMessageBotWelcomeSetting = () => {
     },
   });
 
+  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
+
   const [selectedOptions, setSelectedOptions] = useState<
     BotSettingsOptionInfo[]
   >([]);
+  const options = [
+    {
+      id: 'view_catalogue',
+      title: {
+        en: 'View catalogue',
+        hi: 'कैटलॉग देखें',
+      },
+      description: {
+        en: 'Our latest product catalogue & offers',
+        hi: 'हमारा नवीनतम उत्पाद कैटलॉग और ऑफ़र',
+      },
+    },
+    {
+      id: 'get_quote',
+      title: {
+        en: 'Get instant quote',
+        hi: 'तुरंत कोट प्राप्त करें',
+      },
+      description: {
+        en: 'Get quotation for your requirements',
+        hi: 'अपनी आवश्यकताओं के लिए कोटेशन प्राप्त करें',
+      },
+    },
+    {
+      id: 'view_outstanding',
+      title: {
+        en: 'View outstanding',
+        hi: 'बकाया राशि देखें',
+      },
+      description: {
+        en: 'The outstanding amount as per our records',
+        hi: 'हमारे रिकॉर्ड के अनुसार बकाया राशि',
+      },
+    },
+    {
+      id: 'latest_invoice',
+      title: {
+        en: 'Get latest invoice',
+        hi: 'नवीनतम चालान प्राप्त करें',
+      },
+      description: {
+        en: 'View your most recent invoice',
+        hi: 'अपना नवीनतम चालान देखें',
+      },
+    },
+    {
+      id: 'latest_campaign',
+      title: {
+        en: 'Latest campaign',
+        hi: 'नवीनतम अभियान',
+      },
+      description: {
+        en: 'Use this option to view latest campaign',
+        hi: 'नवीनतम अभियान देखने के लिए इस विकल्प का उपयोग करें',
+      },
+    },
+    {
+      id: 'repeat_order',
+      title: {
+        en: 'Repeat my last order',
+        hi: 'दोबारा आदेश करें',
+      },
+      description: {
+        en: 'Reorder last order or get order history',
+        hi: 'पिछला ऑर्डर फिर से ऑर्डर करें या ऑर्डर इतिहास देखें',
+      },
+    },
+    {
+      id: 'raise_query',
+      title: {
+        en: 'Raise a query',
+        hi: 'एक प्रश्न पूछें',
+      },
+      description: {
+        en: "Submit a query and we'll get back to you",
+        hi: 'प्रश्न पूछें और हम आपको उत्तर देंगे',
+      },
+    },
+    {
+      id: 'ledger_balance',
+      title: {
+        en: 'Get ledger balance',
+        hi: 'लेजर बैलेंस प्राप्त करें',
+      },
+      description: {
+        en: 'Use this option to get the ledger statement',
+        hi: 'लेजर विवरण प्राप्त करने के लिए इस विकल्प का उपयोग करें',
+      },
+    },
+    {
+      id: 'switch_language',
+      title: {
+        en: 'Switch Language',
+        hi: 'स्विच लैंग्वेज',
+      },
+      description: {
+        en: "Choose how you'd like me to talk",
+        hi: 'चुनें कि आप मुझसे किस भाषा में बात करना चाहेंगे।',
+      },
+    },
+    {
+      id: 'download_catalog',
+      title: {
+        en: 'Download Catalog',
+        hi: 'कैटलॉग डाउनलोड करें',
+      },
+      description: {
+        en: 'Download the pdf containing all products',
+        hi: 'सभी उत्पादों की जानकारी वाला पीडीएफ डाउनलोड करें।',
+      },
+    },
+  ];
 
   const remainingListOfOptions: BotSettingsOptionInfo[] = useMemo(() => {
-    const options = [
-      {
-        id: 'view_catalogue',
-        title: {
-          en: 'View catalogue',
-          hi: 'कैटलॉग देखें',
-        },
-        description: {
-          en: 'Our latest product catalogue & offers',
-          hi: 'हमारा नवीनतम उत्पाद कैटलॉग और ऑफ़र',
-        },
-      },
-      {
-        id: 'get_quote',
-        title: {
-          en: 'Get instant quote',
-          hi: 'तुरंत कोट प्राप्त करें',
-        },
-        description: {
-          en: 'Get quotation for your requirements',
-          hi: 'अपनी आवश्यकताओं के लिए कोटेशन प्राप्त करें',
-        },
-      },
-      {
-        id: 'view_outstanding',
-        title: {
-          en: 'View outstanding',
-          hi: 'बकाया राशि देखें',
-        },
-        description: {
-          en: 'The outstanding amount as per our records',
-          hi: 'हमारे रिकॉर्ड के अनुसार बकाया राशि',
-        },
-      },
-      {
-        id: 'latest_invoice',
-        title: {
-          en: 'Get latest invoice',
-          hi: 'नवीनतम चालान प्राप्त करें',
-        },
-        description: {
-          en: 'View your most recent invoice',
-          hi: 'अपना नवीनतम चालान देखें',
-        },
-      },
-      {
-        id: 'latest_campaign',
-        title: {
-          en: 'Latest campaign',
-          hi: 'नवीनतम अभियान',
-        },
-        description: {
-          en: 'Use this option to view latest campaign',
-          hi: 'नवीनतम अभियान देखने के लिए इस विकल्प का उपयोग करें',
-        },
-      },
-      {
-        id: 'repeat_order',
-        title: {
-          en: 'Repeat my last order',
-          hi: 'दोबारा आदेश करें',
-        },
-        description: {
-          en: 'Reorder last order or get order history',
-          hi: 'पिछला ऑर्डर फिर से ऑर्डर करें या ऑर्डर इतिहास देखें',
-        },
-      },
-      {
-        id: 'raise_query',
-        title: {
-          en: 'Raise a query',
-          hi: 'एक प्रश्न पूछें',
-        },
-        description: {
-          en: "Submit a query and we'll get back to you",
-          hi: 'प्रश्न पूछें और हम आपको उत्तर देंगे',
-        },
-      },
-      {
-        id: 'ledger_balance',
-        title: {
-          en: 'Get ledger balance',
-          hi: 'लेजर बैलेंस प्राप्त करें',
-        },
-        description: {
-          en: 'Use this option to get the ledger statement',
-          hi: 'लेजर विवरण प्राप्त करने के लिए इस विकल्प का उपयोग करें',
-        },
-      },
-      {
-        id: 'switch_language',
-        title: {
-          en: 'Switch Language',
-          hi: 'स्विच लैंग्वेज',
-        },
-        description: {
-          en: "Choose how you'd like me to talk",
-          hi: 'चुनें कि आप मुझसे किस भाषा में बात करना चाहेंगे।',
-        },
-      },
-      {
-        id: 'download_catalog',
-        title: {
-          en: 'Download Catalog',
-          hi: 'कैटलॉग डाउनलोड करें',
-        },
-        description: {
-          en: 'Download the pdf containing all products',
-          hi: 'सभी उत्पादों की जानकारी वाला पीडीएफ डाउनलोड करें।',
-        },
-      },
-    ];
-    const idsToRemove = selectedOptions?.map((item) => item?.id);
-    return options?.filter((i) => !idsToRemove?.includes(i?.id));
+    const idsToRemove = selectedOptions?.map(
+      (item) => item?.title[selectedLanguage]
+    );
+    return options?.filter(
+      (i) => !idsToRemove?.includes(i?.title[selectedLanguage])
+    );
   }, [selectedOptions]);
   const [getConnectedUsersData, getConnectedUsersDataResponse] =
     useLazyGetConnectedUsersDataApiQuery();
@@ -216,6 +258,20 @@ export const useMessageBotWelcomeSetting = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
+        settings: {
+          whatsApp: {
+            ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
+              ?.whatsApp ?? {}),
+            isEnabled: enableSettings,
+            startCondition: {
+              ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
+                ?.whatsApp?.startCondition ?? {}),
+              logicalOperator,
+              comparisons: settingsOptions,
+            },
+          },
+        },
+        ...(selectedIntent ? { intent: selectedIntent } : {}),
         additionalSettings: [
           {
             ...fetchBotDetailsAPIResponse?.data?.data?.[0]
@@ -245,13 +301,12 @@ export const useMessageBotWelcomeSetting = () => {
   };
 
   const updateSelectedOptions = (oldId: string, newId: string) => {
+    console.log(oldId, newId, 'return the oldId new Id');
     const temp = [...selectedOptions];
     const oldIndex = temp?.findIndex((item) => item?.id === oldId);
 
-    const newData =
-      fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]?.settings?.menuOptions?.find(
-        (item) => item?.id === newId
-      );
+    const newData = options?.find((item) => item?.id === newId);
+    console.log(newData, 'return the newData');
     temp[oldIndex] = newData;
     if (newData) {
       setSelectedOptions(temp);
@@ -276,6 +331,18 @@ export const useMessageBotWelcomeSetting = () => {
       setSelectedOptions(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
           ?.settings?.menuOptions ?? []
+      );
+      const settingOptions =
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
+          ?.startCondition?.comparisons || [];
+      setSettingsOptions(settingOptions);
+      setEnableSettings(
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
+          ?.isEnabled || false
+      );
+      setLogicalOperator(
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
@@ -323,6 +390,75 @@ export const useMessageBotWelcomeSetting = () => {
   }, [botDetails, selectedOptions]);
   console.log(botDetails);
 
+  const handleEnableSettings = (val: boolean) => {
+    setEnableSettings(val);
+  };
+
+  const conditionDragEnd = (event) => {
+    const { active, over } = event;
+    if (active.id !== over?.id) {
+      const oldIndex = settingsOptions?.findIndex(
+        (item) => item.id === active.id
+      );
+      const newIndex = settingsOptions?.findIndex(
+        (item) => item.id === over?.id
+      );
+      setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
+    }
+  };
+  const handleAddCondition = () => {
+    setSettingsOptions((prev) => {
+      return [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          comparisonOperator: ComparisonOperators['Contains'],
+          value: '',
+        },
+      ];
+    });
+  };
+
+  const handleRemoveCondition = (id: string) => {
+    setSettingsOptions((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+
+  const handleUpdateComparisonOperator = (
+    id: string,
+    condition: ComparisonOperators
+  ) => {
+    setSettingsOptions((prev) => {
+      return prev.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            comparisonOperator: condition,
+          };
+        }
+        return item;
+      });
+    });
+  };
+
+  const handleUpdateValue = (id: string, value: string) => {
+    setSettingsOptions((prev) => {
+      return prev.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            value,
+          };
+        }
+        return item;
+      });
+    });
+  };
+  const handleLogicalOperatorChange = (vale: DefaultBotOperatorEnum) => {
+    setLogicalOperator(vale);
+  };
+
   return {
     botDetails,
     updateValue,
@@ -340,6 +476,20 @@ export const useMessageBotWelcomeSetting = () => {
     selectedLanguage,
     setSelectedLanguage,
     languageOptions,
+    intentOptions,
     isSaveDisabled,
+    isPlatForm,
+    setSelectIntent,
+    selectedIntent,
+    settingsOptions,
+    conditionDragEnd,
+    enableSettings,
+    handleEnableSettings,
+    logicalOperator,
+    handleLogicalOperatorChange,
+    handleAddCondition,
+    handleUpdateValue,
+    handleUpdateComparisonOperator,
+    handleRemoveCondition,
   };
 };

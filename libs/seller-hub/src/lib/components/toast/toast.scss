@@ -1,5 +1,5 @@
 .toast-container {
-  position: absolute;
+  position: fixed;
   bottom: 50px;
   left: 0;
   right: 0;
@@ -9,9 +9,11 @@
   pointer-events: none;
   transition: opacity 0.3s ease, transform 0.3s ease;
   margin: 0 20px;
-  z-index: 99;
+  z-index: 9999;
+  display: none;
 
   &.visible {
+    display: block;
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;

@@ -2,36 +2,41 @@ import React from 'react';
 import './grow-dashboard.scss';
 import {
   GrowDashboardHeader,
-  GrowDashboardSalesView,
   GrowDashboardConversationView,
-  GrowDashboardMarketingView,
+  GrowDashboardFunnelView,
   GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
-import { ZoToast } from '@zonofi/zo-components';
 
 export const GrowDashboard: React.FC = () => {
   const {
     activeTabId,
-    setActiveTabId,
-    salesId,
-    marketingId,
+    setActiveTabName,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
-    setTabs,
-    toastState,
-    setToastState,
     onDragEnd,
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
     fetchFunnelsData,
+    isListView,
+    onChangeActiveTab,
+    setIsListView,
+    createNewFunnel,
+    updateFunnel,
+    updateFunnelResponse,
+    deleteFunnel,
   } = useGrowDashboard();
 
-  if (getCustomerFunnelAPIResponse.isFetching) {
+  if (
+    getCustomerFunnelAPIResponse.isLoading ||
+    getCustomerFunnelAPIResponse.isUninitialized
+  ) {
     return <LoadingSpinner size={'large'} />;
   }
+
+  console.log('activeTabId : ', activeTabId);
 
   return (
     <div className="grow-dashboard primary-font-regular">
@@ -42,45 +47,40 @@ export const GrowDashboard: React.FC = () => {
           initalizeFunnelsAPIResponse={initalizeFunnelsAPIResponse}
           fetchFunnelsData={fetchFunnelsData}
         />
+      ) : !activeTabId ? (
+        <LoadingSpinner size={'large'} />
       ) : (
         <>
           <GrowDashboardHeader
             activeTabId={activeTabId}
-            setActiveTabId={setActiveTabId}
+            setActiveTabId={onChangeActiveTab}
+            setActiveTabName={setActiveTabName}
             tabs={tabs}
             onDragEnd={onDragEnd}
+            setIsListView={setIsListView}
+            isListView={isListView}
+            showViewType={true}
+            createNewFunnel={createNewFunnel}
+            updateFunnelResponse={updateFunnelResponse}
+            updateFunnel={updateFunnel}
+            deleteFunnel={deleteFunnel}
           />
-          <div className="divider" />
-          {activeTabId === salesId ? (
-            <GrowDashboardSalesView
-              id={salesId}
-              funnelsData={
-                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
-              }
-              setToastState={setToastState}
-            />
-          ) : activeTabId === marketingId ? (
-            <GrowDashboardMarketingView
-              id={marketingId}
-              funnelsData={
-                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
-              }
-              setToastState={setToastState}
-            />
-          ) : (
+          {/* <div className="divider" /> */}
+          {activeTabId === conversationId ? (
             <GrowDashboardConversationView
               id={conversationId}
-              setToastState={setToastState}
+              isListView={isListView}
+            />
+          ) : (
+            <GrowDashboardFunnelView
+              id={activeTabId}
+              funnelsData={
+                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
+              }
             />
           )}
         </>
       )}
-      <ZoToast
-        toastMessage={toastState.message}
-        displayToast={toastState.isOpen}
-        type={toastState.type}
-        toastTime={3}
-      />
     </div>
   );
 };

@@ -59,7 +59,8 @@ type ReportKey =
   | 'invoiceReport'
   | 'paymentReport'
   | 'supplyTracker'
-  | 'dynamicSegments';
+  | 'dynamicSegments'
+  | 'salesTeamClockInReport';
 
 type SettingsMenuKey =
   | 'account'

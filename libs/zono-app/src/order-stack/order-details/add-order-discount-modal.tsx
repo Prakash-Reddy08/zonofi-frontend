@@ -184,12 +184,11 @@ export const AddOrderDiscountModal = React.forwardRef(
         } Discount`,
         value: `${
           discountType === 'percent' && discountValue
-            ? `₹${(
-                (orderDiscountType === OrderDiscountLevel.ITEM
-                  ? Number(data?.price) * Number(discountValue)
-                  : (Number(orderSummary?.total || 0) +
-                      Number(orderSummary?.discount || 0)) *
-                    Number(discountValue)) / 100
+            ? `₹${(orderDiscountType === OrderDiscountLevel.ITEM
+                ? Number(data?.price) * Number(discountValue)
+                : (Number(orderSummary?.total || 0) +
+                    Number(orderSummary?.discount || 0)) *
+                  Number(discountValue)
               ).toFixed(2)}`
             : orderDiscountType === OrderDiscountLevel.ITEM
             ? `₹${discountPerQnty.toFixed(2)}`

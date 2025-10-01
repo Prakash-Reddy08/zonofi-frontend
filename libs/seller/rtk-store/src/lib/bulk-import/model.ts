@@ -290,6 +290,28 @@ export interface BulkImportDataRecord {
   toDate?: string;
   openingBalance?: number;
   closingBalance?: number;
+
+  customerId?: string;
+  orderItems?: {
+    id: string;
+    productSku?: string;
+    productVariantId: number;
+    quantity: number;
+    unitPrice?: string;
+    discount?: string;
+    discountType?: 'direct' | 'percent';
+    productName?: string;
+    operator?: string;
+    orderInboundId: string;
+    erpOrderNumber?: string;
+    mapping_status: any;
+    mapping_criteria: any;
+    mapping_suggested: any;
+    mapping_selected: any;
+    toBeProcessed: number;
+    upload_status: string;
+    mdmerror: any;
+  }[];
 }
 
 export interface ERPMappingSuggested {
@@ -888,6 +910,7 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
+  orderNotes: Record<any, string>;
 }
 
 export interface MappedFields {
@@ -912,6 +935,7 @@ export interface UpdateColumnMappingRequest {
     companyCode: string;
     notMappedFields?: string[];
     customAttributes?: Record<any, string>;
+    orderNotes?: Record<any, string>;
     headerRowNumber?: number;
   };
   params: {
@@ -946,7 +970,8 @@ export const mastersToCode = {
   BEATPLAN_MASTER: 'BeatPlan',
   DIVISION_MASTER: 'Division',
   TRIALBALANCE_MASTER: 'TrialBalance',
-  CART_INBOUND: 'Order',
+  CART_INBOUND: 'Cart',
+  ORDER_INBOUND: 'Order',
 };
 
 export interface ListData {
@@ -1019,6 +1044,7 @@ export interface GetErpSyncSettingResponse {
   };
   priceLevel: string;
   erpSystemCode: string;
+  excludedProductCategories: string;
   includeProductCategories: boolean;
 }
 

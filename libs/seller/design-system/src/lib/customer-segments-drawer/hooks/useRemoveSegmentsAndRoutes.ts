@@ -14,34 +14,51 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 interface UseRemoveSegmentsAndRoutesProps {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
+  inviteIdExt?: string;
+  onSave?: () => void;
+  tab?: number;
 }
 export const useRemoveSegmentsAndRoutes = ({
   selectedCustomers,
   refreshCustomerScreen,
+  inviteIdExt = '',
+  onSave = () => {},
+  tab = 0,
 }: UseRemoveSegmentsAndRoutesProps) => {
   const user = useAppSelector(getUserData);
   const userId = user.id;
   const inviteId = user.inviteId;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [selectedTab, setSelectedTab] = useState<number>(tab);
+
+  const [removeChannelMember, removeResponse] = useDeleteGroupMembersMutation();
+  const [isRemovingCustomers, setIsRemovingCustomers] = useState(false);
   const [routeChannels, setRouteChannels] = useState<CustomerData['routes']>(
     []
   );
-  const [removeChannelMember, removeResponse] = useDeleteGroupMembersMutation();
-  const [isRemovingCustomers, setIsRemovingCustomers] = useState(false);
-
   const [customerSegmentChannels, setCustomerSegmentChannels] = useState<
     CustomerData['customer_segment']
   >([]);
+
+  const [customerLifecycleChannels, setCustomerLifecycleChannels] = useState<
+    CustomerData['customerGroups']
+  >([]);
+
   const [selectedRouteChannels, setSelectedRouteChannels] = useState<string[]>(
     []
   );
   const [selectedCustomerSegmentChannels, setSelectedCustomerSegmentChannels] =
     useState<string[]>([]);
+  const [
+    selectedCustomerLifecycleChannels,
+    setSelectedCustomerLifecycleChannels,
+  ] = useState<string[]>([]);
+
   const [searchText, setSearchText] = useState('');
   const clearAllSelected = () => {
     setCustomerSegmentChannels([]);
     setSelectedRouteChannels([]);
+    setCustomerLifecycleChannels([]);
   };
 
   const tabs = useMemo(
@@ -60,8 +77,19 @@ export const useRemoveSegmentsAndRoutes = ({
             : ''
         }`,
       },
+      {
+        tabName: `Customer Lifecycle${
+          selectedCustomerLifecycleChannels.length > 0
+            ? ' ( ' + selectedCustomerLifecycleChannels.length + ' )'
+            : ''
+        }`,
+      },
     ],
-    [selectedRouteChannels, selectedCustomerSegmentChannels]
+    [
+      selectedRouteChannels,
+      selectedCustomerSegmentChannels,
+      selectedCustomerLifecycleChannels,
+    ]
   );
   const onSearch = (value: string) => {
     setSearchText(value);
@@ -83,6 +111,7 @@ export const useRemoveSegmentsAndRoutes = ({
     try {
       const selectedChannelIds = [
         ...selectedCustomerSegmentChannels,
+        ...selectedCustomerLifecycleChannels,
         ...selectedRouteChannels,
       ];
       setIsRemovingCustomers(true);
@@ -118,16 +147,19 @@ export const useRemoveSegmentsAndRoutes = ({
     }
   };
   const toggleSelectedSegments = (
-    type: 'routes' | 'segments',
+    type: 'routes' | 'segments' | 'lifecycle',
     id: string,
     select: boolean
   ) => {
     const setter =
       type === 'routes'
         ? setSelectedRouteChannels
+        : type === 'lifecycle'
+        ? setSelectedCustomerLifecycleChannels
         : setSelectedCustomerSegmentChannels;
     if (select) {
       setter((prev) => [...prev, id]);
+      ``;
     } else {
       setter((prev) => prev.filter((i) => i !== id));
     }
@@ -141,6 +173,10 @@ export const useRemoveSegmentsAndRoutes = ({
       (customer) => customer.customer_segment || []
     );
 
+    const allGroups = selectedCustomers.flatMap(
+      (customer) => customer.customerGroups || []
+    );
+
     // Step 2: Remove duplicates by ID
     const uniqueRoutes = Array.from(
       new Map(allRoutes.map((route) => [route.id, route])).values()
@@ -149,17 +185,25 @@ export const useRemoveSegmentsAndRoutes = ({
       new Map(allSegments.map((segment) => [segment.id, segment])).values()
     );
 
-    return { uniqueRoutes, uniqueSegments };
+    const uniqueLifecycles = Array.from(
+      new Map(allGroups.map((group) => [group.id, group])).values()
+    );
+
+    return { uniqueRoutes, uniqueSegments, uniqueLifecycles };
   }, [selectedCustomers]);
+
   useEffect(() => {
-    const { uniqueRoutes, uniqueSegments } = getChannels();
+    const { uniqueRoutes, uniqueSegments, uniqueLifecycles } = getChannels();
     setRouteChannels(uniqueRoutes);
     setCustomerSegmentChannels(uniqueSegments);
+    setCustomerLifecycleChannels(uniqueLifecycles);
   }, []);
+
   return {
     clearAllSelected,
     routeChannels,
     customerSegmentChannels,
+    customerLifecycleChannels,
     selectedTab,
     setSelectedTab,
     tabs,
@@ -167,6 +211,7 @@ export const useRemoveSegmentsAndRoutes = ({
     searchText,
     selectedCustomerSegmentChannels,
     selectedRouteChannels,
+    selectedCustomerLifecycleChannels,
     toggleSelectedSegments,
     removeCustomersFromChannel,
     isRemovingCustomers,

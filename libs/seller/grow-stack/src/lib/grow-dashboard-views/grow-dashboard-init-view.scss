@@ -46,7 +46,7 @@
       background: linear-gradient(to top,
           #ffffff 50%,
           rgba(255, 255, 255, 0) 100%);
-      padding: 5% 20px;
+      padding: 12% 20px 5%;
       border-radius: 12px;
       width: 100%;
 
@@ -123,19 +123,19 @@
 
         .popup-list-item {
           border-radius: 6px;
-          padding: 8px;
+          padding: 1px;
           margin-bottom: 12px;
 
           &.popup-marketing {
-            background-color: #dceadf;
+            background-color: #f0f0f0;
           }
 
           &.popup-sales {
-            background-color: #cadee8;
+            background-color: #f0f0f0;
           }
 
           &.popup-conversations {
-            background-color: #e2e2f8;
+            background-color: #f0f0f0;
           }
 
           .listItemSec {

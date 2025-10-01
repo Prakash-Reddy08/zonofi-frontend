@@ -100,6 +100,10 @@ import ArrowDown from './arrow-down.svg';
 import ArrowUp from './arrow-up.svg';
 import MessageInputRight from './message-input-right-icon.svg';
 import ErrorInfo from './error-info.svg';
+import Notepad from './notepad.svg';
+import Attatch from './attatch.svg';
+import Remove from './remove.svg';
+import ConversationNotification from './conversation-notification.svg';
 
 export const SVGS = {
   ArrowDown,
@@ -204,4 +208,8 @@ export const SVGS = {
   Whatsapp,
   MessageInputRight,
   ErrorInfo,
+  Notepad,
+  Attatch,
+  Remove,
+  ConversationNotification,
 };

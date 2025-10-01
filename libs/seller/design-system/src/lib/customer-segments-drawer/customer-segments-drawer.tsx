@@ -19,6 +19,11 @@ export interface ICustomerSegmentDrawerProps {
   selectedCustomers: AssignRouterCustomer[];
   tab?: number;
   refreshCustomerScreen?: () => void;
+  inviteId?: string;
+  onSave?: () => void;
+  selectedSegments?: string[];
+  selectedRoutes?: string[];
+  selectedLifecycles?: string[];
 }
 export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   isOpen,
@@ -27,6 +32,11 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   tab = 0,
   selectedCustomers,
   refreshCustomerScreen,
+  inviteId,
+  onSave = () => {},
+  selectedSegments,
+  selectedRoutes,
+  selectedLifecycles,
 }) => {
   const actionToastData = useAppSelector(getActionToastData);
   return (
@@ -38,13 +48,21 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
           onClose={onClose}
           type={type}
           tab={tab}
+          inviteId={inviteId}
+          onSave={onSave}
+          selectedRoutes={selectedRoutes}
+          selectedSegments={selectedSegments}
+          selectedLifecycles={selectedLifecycles}
         />
       ) : (
         <RemoveSegmentsAndRoutes
           selectedCustomers={selectedCustomers}
           refreshCustomerScreen={refreshCustomerScreen}
           onClose={onClose}
+          tab={tab}
           type={type}
+          inviteId={inviteId}
+          onSave={onSave}
         />
       )}
       {actionToastData.visibility && (

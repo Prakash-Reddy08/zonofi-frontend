@@ -1,26 +1,38 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ConversationData, ConversationStatusGroup } from './model';
+import {
+  ConversationData,
+  ConversationStatusAssigned,
+  ConversationStatusGroup,
+  InternalNoteLastKey,
+  WaConfigData,
+} from './model';
 import { RootState } from '../root';
 import { ChannelDetails } from '../channel';
 
 export const CONVERSATION_FETAURE_KEY = 'conversations';
 
 export interface ConversationSliceState {
-  conversationStatusMap: Record<ConversationStatusGroup, string[]>;
+  conversationStatusMap: Record<
+    ConversationStatusGroup | ConversationStatusAssigned,
+    string[]
+  >;
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
-  waConfig: any;
+  waConfig: WaConfigData[];
+  notesPaginationKey: { [channel: string]: InternalNoteLastKey };
 }
 
 export const initialConversationDataState: ConversationSliceState = {
   conversationStatusMap: {
     [ConversationStatusGroup.OPEN]: [],
+    [ConversationStatusAssigned.ASSIGNED]: [],
     [ConversationStatusGroup.INPROGRESS]: [],
     [ConversationStatusGroup.CLOSED]: [],
   },
   currentConversation: null,
   channel: {} as ChannelDetails,
-  waConfig: {},
+  waConfig: [] as WaConfigData[],
+  notesPaginationKey: {},
 };
 
 export const conversationSlice = createSlice({
@@ -29,7 +41,9 @@ export const conversationSlice = createSlice({
   reducers: {
     loadConversationStatusMap(
       state,
-      action: PayloadAction<Record<ConversationStatusGroup, string[]>>
+      action: PayloadAction<
+        Record<ConversationStatusGroup | ConversationStatusAssigned, string[]>
+      >
     ) {
       state.conversationStatusMap = action.payload;
     },
@@ -42,8 +56,18 @@ export const conversationSlice = createSlice({
     updateChannel(state, action: PayloadAction<ChannelDetails>) {
       state.channel = action.payload;
     },
-    updateWaConfig(state, action: PayloadAction<string>) {
+    updateWaConfig(state, action: PayloadAction<WaConfigData[]>) {
       state.waConfig = action.payload;
+    },
+    updateInternalNotesPagination(
+      state,
+      action: PayloadAction<{
+        channelId: string;
+        pagination: InternalNoteLastKey;
+      }>
+    ) {
+      const { channelId, pagination } = action.payload;
+      state.notesPaginationKey[channelId] = pagination;
     },
   },
 });
@@ -53,6 +77,7 @@ export const {
   updateCurrentConversation,
   updateChannel,
   updateWaConfig,
+  updateInternalNotesPagination,
 } = conversationSlice.actions;
 
 export const getConversationSliceState = (
@@ -69,12 +94,17 @@ export const getCurrentConversation = createSelector(
   (state) => state.currentConversation
 );
 
-export const getChannel = createSelector(
+export const getConversationChannel = createSelector(
   getConversationSliceState,
   (state) => state.channel
 );
 
-export const getWaConfig = createSelector(
-  getConversationSliceState,
-  (state) => state.waConfig
+export const getWaConfig = createSelector(getConversationSliceState, (state) =>
+  state.waConfig?.find((x) => x.isDefault)
 );
+
+export const getCurrentChannelInternalNotePaginationKey = (channelId: string) =>
+  createSelector(
+    getConversationSliceState,
+    (state) => state.notesPaginationKey?.[channelId] || false
+  );

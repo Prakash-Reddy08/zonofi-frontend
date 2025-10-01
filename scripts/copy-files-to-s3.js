@@ -22,7 +22,15 @@ if (appName === 'gandalf') {
   s3Bucket = s3Bucket + `/apps/signup`;
 }
 
-if (appName !== 'seller' && appName !== 'gandalf') {
+if (appName === 'chat-simulator-app') {
+  s3Bucket = s3Bucket + `/apps/chat-simulator`;
+}
+
+if (
+  appName !== 'seller' &&
+  appName !== 'gandalf' &&
+  appName !== 'chat-simulator-app'
+) {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
 
@@ -104,6 +112,22 @@ if (appName === 'seller-hub-app') {
     --cache-control "no-cache, no-store, must-revalidate" \
     --content-type text/html \
     --region ${region}`;
+}
+
+if (appName === 'chat-simulator-app') {
+  command1 = `aws s3 cp dist/apps/chat-simulator-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*.js' \
+    --region ${region}`;
+
+  command2 = `aws s3 cp dist/apps/chat-simulator-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*' \
+    --include '*.js' \
+    --region ${region} \
+    --content-encoding gzip`;
 }
 
 try {

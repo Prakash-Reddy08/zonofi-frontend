@@ -41,17 +41,15 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
     {
       label: Strings.PTS,
       value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-        (Number(item?.price) / 100).toFixed(
-          Number.isInteger(Number(item?.price) / 100) ? 0 : 2
+        Number(item?.price).toFixed(
+          Number.isInteger(Number(item?.price)) ? 0 : 2
         )
       )}`,
     },
     {
       label: Strings.PTR,
       value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-        (Number(item?.PTR) / 100).toFixed(
-          Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
-        )
+        Number(item?.PTR).toFixed(Number.isInteger(Number(item?.PTR)) ? 0 : 2)
       )}`,
     },
     {

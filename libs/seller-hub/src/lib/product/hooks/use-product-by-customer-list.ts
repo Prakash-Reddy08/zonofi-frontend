@@ -27,11 +27,16 @@ import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
-import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import {
+  ChipDataItem,
+  ChipFilterSection,
+  PriceUpdatedProduct,
+  ProductPriceUpdateMap,
+} from '../../types';
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { orderId } = useParams();
+  const { customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -59,6 +64,7 @@ export const useProductByCustomerList = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [successState, setSuccessState] = useState(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const [selectedSegment, setSelectedSegment] = useState('');
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
@@ -136,7 +142,9 @@ export const useProductByCustomerList = () => {
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          // schemeType,
+          ...(selectedSegment.length > 0
+            ? { segmentIds: [selectedSegment] }
+            : {}),
         },
       });
 
@@ -144,7 +152,12 @@ export const useProductByCustomerList = () => {
         initialLoadRef.current = false;
       }
     },
-    [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
+    [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters?.sortOptions,
+      selectedSegment,
+    ]
   );
 
   const memoizedProducts = useMemo(() => {
@@ -167,7 +180,12 @@ export const useProductByCustomerList = () => {
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue, selectedCategories, appliedFilters],
+    dependencies: [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters,
+      selectedSegment,
+    ],
     isError: getProductsListApiResponse.isError,
   });
 
@@ -189,7 +207,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId,
+        orderId: customerId,
         lines: [
           {
             ...(operator && { operator }),
@@ -241,7 +259,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId,
+        orderId: customerId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -303,7 +321,12 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     initialLoadRef.current = true;
-  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+  }, [
+    debouncedSearchValue,
+    selectedCategories,
+    appliedFilters?.sortOptions,
+    selectedSegment,
+  ]);
 
   const onSearchCancel = () => {
     debouncedFunction('');
@@ -349,8 +372,8 @@ export const useProductByCustomerList = () => {
 
       const priceListItems = Object.values(updatedProducts).map((item) => ({
         productVariantId: item.pvId,
-        pts: Number(item.price) / 100,
-        ptr: Number(item.ptr) / 100,
+        pts: Number(item.price),
+        ptr: Number(item.ptr),
       }));
 
       const payload: CreatePriceListRequest = {
@@ -408,6 +431,24 @@ export const useProductByCustomerList = () => {
       );
     }
   }, [createUpdatePriceListres]);
+  const segmentFilters: ChipFilterSection[] = useMemo(() => {
+    const filters: ChipDataItem[] = (
+      getProductsListApiResponse.data?.segmentsSummary || []
+    )?.map(({ segmentId, segmentName }) => ({
+      id: segmentId,
+      selected: selectedSegment === segmentId,
+      value: segmentName,
+    }));
+    return [
+      {
+        items: [
+          { id: '', selected: selectedSegment === '', value: 'All' },
+          ...filters,
+        ],
+        onItemPress: ({ id }) => setSelectedSegment(id),
+      },
+    ];
+  }, [getProductsListApiResponse.data?.segmentsSummary, selectedSegment]);
 
   return {
     productsData,
@@ -439,5 +480,7 @@ export const useProductByCustomerList = () => {
     setSuccessState,
     priceLoading:
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
+    segmentFilters,
+    setSelectedSegment,
   };
 };

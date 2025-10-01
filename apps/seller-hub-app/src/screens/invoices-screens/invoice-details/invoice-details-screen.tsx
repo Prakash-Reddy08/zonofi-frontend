@@ -13,11 +13,7 @@ import {
   useUrlDateRange,
   View,
 } from '@zonofi/seller-hub';
-import {
-  dispatch,
-  updateSelectedItemsMap,
-  updateSendInvoiceType,
-} from '@zonofi/zono-money-store';
+import { dispatch, updateSelectedItemsMap } from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +47,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
-        onLeftPress: () => navigate(-1),
+
         rightIcons: [
           {
             icon: <DownloadIcon color="#ffffff" />,

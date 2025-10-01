@@ -11,6 +11,7 @@ interface MoveLifecycleModalProps {
   oldGroup: string;
   newGroup: string;
   isLoading?: boolean;
+  isAddToGroup?: boolean;
 }
 
 export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
@@ -20,6 +21,7 @@ export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
   oldGroup,
   newGroup,
   isLoading,
+  isAddToGroup,
 }) => {
   return (
     <Dialog
@@ -39,17 +41,30 @@ export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
         />
         <div className="move-lifecycle-modal-text">
           <span className="move-lifecycle-modal-text-heading primary-font-semibold">
-            Move Customer Lifecycle Group
+            {isAddToGroup
+              ? 'Add Customer To Lifecycle Group'
+              : 'Move Customer Lifecycle Group'}
           </span>
-          <span className="move-lifecycle-modal-text-description primary-font-regular">
-            Are you sure you want to move customer from <br />
-            <span className="group-name primary-font-semibold">
-              {oldGroup}
-            </span>{' '}
-            to{' '}
-            <span className="group-name primary-font-semibold">{newGroup}</span>{' '}
-            group?
-          </span>
+          {isAddToGroup ? (
+            <span className="move-lifecycle-modal-text-description primary-font-regular">
+              Are you sure you want to add Customer to{' '}
+              <span className="group-name primary-font-semibold">
+                {newGroup}
+              </span>{' '}
+            </span>
+          ) : (
+            <span className="move-lifecycle-modal-text-description primary-font-regular">
+              Are you sure you want to move customer from <br />
+              <span className="group-name primary-font-semibold">
+                {oldGroup}
+              </span>{' '}
+              to{' '}
+              <span className="group-name primary-font-semibold">
+                {newGroup}
+              </span>{' '}
+              group?
+            </span>
+          )}
         </div>
         <div className="move-lifecycle-modal-buttons">
           <ZoButton
@@ -59,7 +74,7 @@ export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
           />
           <ZoButton
             onClick={onMoveClick}
-            label={'Move'}
+            label={isAddToGroup ? 'Add' : 'Move'}
             className="move-lifecycle-modal-buttons-move"
             isLoading={isLoading}
           />

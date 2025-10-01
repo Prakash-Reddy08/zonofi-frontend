@@ -1,10 +1,13 @@
 import { useMemo, useCallback, useEffect, useState } from 'react';
 import {
   ConversationData,
+  dispatch,
   getSearchKey,
   getWorkspaceId,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  useRemoveAssigneeMutation,
   UserTypeZoGrow,
   useUpdateAssigneeMutation,
 } from '@zonofi/seller-rtk-store';
@@ -14,13 +17,15 @@ import { ConversationModalState } from '../types';
 interface AssignTeamMembersPayload {
   updateConversations: (item: ConversationData) => void;
   setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
-  modalState: ConversationModalState;
+  modalState?: ConversationModalState;
+  setLoading?: (val: boolean) => void;
 }
 
 export const useAssignTeamMember = ({
   updateConversations,
-  modalState,
+  modalState = {} as ConversationModalState,
   setToast = () => {},
+  setLoading = () => {},
 }: AssignTeamMembersPayload) => {
   const { conversation, open } = modalState;
 
@@ -30,6 +35,7 @@ export const useAssignTeamMember = ({
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
+  const [removeAssignee, removeAssigneeResponse] = useRemoveAssigneeMutation();
 
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
     id: string;
@@ -40,23 +46,45 @@ export const useAssignTeamMember = ({
     teamMemberId,
     conversationId,
     teamMemberName,
+    status = 'add',
+    exec = () => {},
   }: {
     teamMemberId: string;
     conversationId: string;
     teamMemberName: string;
+    status?: 'add' | 'remove';
+    exec?: () => void;
   }) => {
-    updateAssignee({
-      conversationId,
-      sellerWorkspaceId: workspaceId,
-      teamMemberId,
-    })?.then((res) => {
-      setToast((prev) => ({
-        ...prev,
-        toastMessage: `${teamMemberName} has been assgined as a team member successfully`,
-        displayToast: true,
-        type: 'success',
-      }));
-    });
+    setLoading(true);
+    if (status === 'add')
+      updateAssignee({
+        conversationId,
+        sellerWorkspaceId: workspaceId,
+        teamMemberId,
+      })?.then((res) => {
+        setLoading(false);
+        setToast((prev) => ({
+          ...prev,
+          toastMessage: `${teamMemberName} has been assgined as a team member successfully`,
+          displayToast: true,
+          type: 'success',
+        }));
+      });
+    else
+      removeAssignee({
+        conversationId,
+        sellerWorkspaceId: workspaceId,
+        teamMemberId,
+      })?.then((res) => {
+        setLoading(false);
+        exec?.();
+        setToast((prev) => ({
+          ...prev,
+          toastMessage: `${teamMemberName} has been removed from team member successfully`,
+          displayToast: true,
+          type: 'success',
+        }));
+      });
   };
 
   const assignedTeamMembers = useMemo(() => {
@@ -95,21 +123,27 @@ export const useAssignTeamMember = ({
     if (open) getTeamMembers();
   }, [open, searchKey, workspaceId]);
 
-  useEffect(() => {
-    if (teamMemberData && teamMemberData?.length > 0) {
-      setSelectedTeamMember({
-        id: teamMemberData?.[0]?.id,
-        title: teamMemberData?.[0]?.name,
-      });
-      console.log('teamMemberData : ', teamMemberData);
-    }
-  }, [teamMemberData]);
+  // useEffect(() => {
+  //   if (teamMemberData && teamMemberData?.length > 0) {
+  //     setSelectedTeamMember({
+  //       id: teamMemberData?.[0]?.id,
+  //       title: teamMemberData?.[0]?.name,
+  //     });
+  //     console.log('teamMemberData : ', teamMemberData);
+  //   }
+  // }, [teamMemberData]);
 
   useEffect(() => {
     if (updateAssigneeResponse.isSuccess && updateAssigneeResponse.data?.data) {
       updateConversations(updateAssigneeResponse.data?.data);
     }
   }, [updateAssigneeResponse]);
+
+  useEffect(() => {
+    if (removeAssigneeResponse.isSuccess && removeAssigneeResponse.data?.data) {
+      updateConversations(removeAssigneeResponse.data?.data);
+    }
+  }, [removeAssigneeResponse]);
 
   return {
     teamMemberData,

@@ -1206,7 +1206,13 @@ const Customers: React.FC = () => {
           borderColor: '#D9D9D9',
         }}
       >
-        <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
+        <div
+          style={{
+            paddingRight: '12px',
+            paddingLeft: '12px',
+            boxSizing: 'border-box',
+          }}
+        >
           <CustomHeader
             left={leftContent}
             right={customHeaderRightOptions}
@@ -1491,6 +1497,9 @@ const Customers: React.FC = () => {
         }}
         type={segmentDrawerType}
         selectedCustomers={[{ id: selectedId }]}
+        selectedRoutes={[]}
+        selectedLifecycles={[]}
+        selectedSegments={[]}
       />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}

@@ -1,199 +1,172 @@
-import { useMemo } from 'react';
+import { isArray, isNull, isUndefined } from 'lodash';
 import {
-  dispatch,
-  getSelectedPrincipalAccount,
-  getWorkspace,
-  OrderImportSourceEnum,
-  store,
-  updateChatActionDrawer,
-  updateSelectedMessage,
-  useAppSelector,
-  useGetLoggedInUserType,
-  getSelectedMessage,
-  getUserPermissions,
-  getChannelById,
-} from '@zonofi/seller-rtk-store';
-import {
-  InvoiceMessage,
-  OrderMessage,
-  PaymentMessage,
-  MsgTemplate,
-  messageTemplateSchema,
-  TemplateParams,
-  templateParams,
   MessageType,
-  ChatActionType,
-  MessageEnvelope,
-  MessageActionType,
-  PaymentInvoiceData,
-  invoiceArraySchema,
-  isWeb,
+  interactiveSchema,
   noIntentTemplateSchema,
   NoIntentTemplate,
-  textSchema,
-  interactiveSchema,
-  TemplateButtons,
-  TemplateButtonTypeEnum,
+  messageTemplateSchema,
+  MsgTemplate,
+  templateParams,
+  TemplateKeys,
+  getTextTemplate,
   getInteractiveTemplateWithButtons,
   getUnknownTemplate,
-  getTextTemplate,
-  TemplateKeys,
   getNoIntentTemplate,
   getValidTemplate,
   getButtonsFromTemplate,
   getMediaTemplateFromObject,
+  TemplateButtonTypeEnum,
+  MessageEnvelope,
+  TemplateButtons,
+  getContactTemplate,
 } from '@zonofi/common';
-import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import { TemplateButtonKeys } from '../types';
+import { isEmpty } from 'lodash';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
-  getCampaignParams,
+  TemplateButtonKeys,
+  TemplateButtonsMapType,
+  TemplateProcessResult,
+} from '../types';
+import {
   getCampaignStatus,
-  getInvoiceTemplateParams,
-  getListTemplateParams,
   getMessageActionsData,
-  getOrderTemplateParams,
-  getPaymentTemplateParams,
   getTemplateKey,
+  handleDataBasedTemplates,
 } from '../functions';
-import i18next from 'i18next';
+import {
+  TemplateButtonsMap,
+  updateTemplateTypeButtonsMap,
+} from '../constants/template-buttons';
+import { useMemo } from 'react';
+import { createButtonPropsMap } from '../functions/template-buttons-mapper';
+import {
+  getChannelById,
+  getSelectedMessage,
+  getSelectedPrincipalAccount,
+  getUserPermissions,
+  getWorkspace,
+  store,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { extractMessageProperties } from '../functions/message-extractor';
+import { contactTemplateSchema } from '@zonofi/common/schema/message/contact-message-schema';
 
-interface ButtonPayload {
-  customerId: string;
-  entityId?: string;
-  suggestions?: string[];
-  status?: string;
-  orderType?: string;
-  formAnswerId?: string;
-}
+const determineMessageType = (
+  formId: string | undefined,
+  msgData: any,
+  type: string
+): string => {
+  if (formId) return 'survey-form';
 
-const onButtonPress = (
-  type: string,
-  props: MessageEnvelope | ButtonPayload
-) => {
-  if ((Object.values(ChatActionType) as string[]).includes(type)) {
-    const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, status, formAnswerId } = payload;
-    dispatch(
-      updateChatActionDrawer({
-        open: true,
-        type: type as ChatActionType,
-        customerId,
-        entityId,
-        orderStatus: status,
-        suggestions,
-        formAnswerId,
-      })
-    );
+  const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
+  if (!hasMsgData) return type?.toLowerCase();
+
+  if (
+    msgData.isModified &&
+    msgData.status?.toLowerCase()?.includes('submitted')
+  ) {
+    return 'Modified';
   }
-  // else {
-  const payload = props as MessageEnvelope;
-  dispatch(
-    updateSelectedMessage({
-      action: type as MessageActionType,
-      envelope: payload,
-      isLoading: true,
-    })
-  );
-  // }
+
+  if (msgData.status === 'sendPaymentRequest') {
+    return isArray(msgData.invoice)
+      ? 'requestWithInvoice'
+      : 'requestWithoutInvoice';
+  }
+
+  if (
+    msgData.status &&
+    [MessageType.PAYMENT, MessageType.ORDER].includes(type as MessageType)
+  ) {
+    return msgData.status?.toLowerCase();
+  }
+
+  return type?.toLowerCase();
 };
 
-const TemplateButtonsMap = (
-  isDistrbutor: boolean,
-  props: MessageEnvelope | ButtonPayload,
-  isLoading?: boolean,
-  buttonText?: string
-): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
-  view_order: {
-    text: buttonText || i18next.t('chats:VIEW_ORDER'),
-    onPress: () => {
-      if (isWeb()) {
-        onButtonPress('view_order', props);
-      } else {
-        onButtonPress(ChatActionType.VIEW_ORDER, props);
-      }
-    },
-    condition: isWeb() || Object.values(props as ButtonPayload).every((x) => x),
-    permissions: [],
-  },
-  upload_invoice: {
-    text: i18next.t('chats:UPLOAD_INVOICE'),
-    onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
-    condition: !isDistrbutor,
-    permissions: [],
-  },
-  view_campaign: {
-    text: i18next.t('chats:VIEW_CAMPAIGN'),
-    onPress: () => onButtonPress(ChatActionType.VIEW_CAMPAIGN, props),
-    condition: !isDistrbutor,
-    permissions: [],
-  },
-  create_order: {
-    text: buttonText || i18next.t('chats:CREATE_ORDER'),
-    onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
-    condition: !isDistrbutor,
-    permissions: [],
-  },
-  view_invoice: {
-    text: i18next.t('chats:VIEW_INVOICE'),
-    onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
-    condition: true,
-    permissions: [],
-  },
-  download_invoice: {
-    text: i18next.t('chats:DOWNLOAD_INVOICE'),
-    onPress: () => onButtonPress('download_invoice', props),
-    condition: true,
-    isLoading: isLoading,
-    permissions: [],
-  },
-  accept_payment: {
-    text: i18next.t('chats:REVIEW_CONFIRM_PAYMENT'),
-    onPress: () =>
-      onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
-    condition: !isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['accpetPayment', 'rejectPayment'].includes(x)
-    ),
-    permissions: ['payments_write'],
-  },
-  reject_payment: {
-    text: i18next.t('chats:PAYMENT_NOT_RECEIVED'),
-    onPress: () => onButtonPress('reject_payment', props),
-    color: '#EA0500',
-    condition: !isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
-    ),
-    permissions: ['payments_write'],
-  },
-  review_invoice: {
-    text: i18next.t('chats:REVIEW_INVOICES'),
-    onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
-    condition: true,
-    permissions: [],
-  },
-  view_dispatch: {
-    text: i18next.t('chats:VIEW_DISPATCH'),
-    onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
-    condition: true,
-    permissions: [],
-  },
-  view_survey_response: {
-    text: 'View Response',
-    onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
-    condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
-    permissions: [],
-  },
-});
+const processTemplate = (
+  originalTemplate: any,
+  templateName: TemplateKeys | undefined,
+  type: string,
+  text: string
+): TemplateProcessResult => {
+  if (type === MessageType.CHANNEL_UPDATE) {
+    return { template: getTextTemplate(text), isProcessed: true };
+  }
 
-const updateTemplateTypeButtonsMap = (
-  map: Record<TemplateKeys, TemplateButtonKeys[]>,
-  type: TemplateKeys,
-  value: TemplateButtonKeys[]
-): Record<TemplateKeys, TemplateButtonKeys[]> => {
-  map[type] = value;
-  return map;
+  if (type === MessageType.INTERACTIVE) {
+    if (interactiveSchema.safeParse(originalTemplate).success) {
+      const interactive = getInteractiveTemplateWithButtons(originalTemplate);
+      return {
+        template: interactive.template,
+        templateButtons: interactive.buttons,
+        isProcessed: true,
+      };
+    }
+    return { template: getUnknownTemplate(''), isProcessed: true };
+  }
+
+  if (type === MessageType.CONTACTS) {
+    if (contactTemplateSchema.safeParse(originalTemplate).success) {
+      const contacts = getContactTemplate(originalTemplate);
+      return {
+        template: contacts.template,
+        templateButtons: contacts.buttons,
+        isProcessed: true,
+      };
+    }
+  }
+
+  if (originalTemplate && !isEmpty(originalTemplate)) {
+    // Handle no-intent template
+    if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
+      const currentTemplate = Object.entries(
+        originalTemplate as NoIntentTemplate
+      )?.[0];
+      const { caption, filename, url } = currentTemplate?.[1] || {};
+      const templateType =
+        currentTemplate?.[0] === 'document' ? 'document' : 'image';
+      return {
+        template: getNoIntentTemplate(url, templateType, caption, filename),
+        isProcessed: true,
+      };
+    }
+
+    // Handle valid message template
+    const template = getValidTemplate(
+      originalTemplate as MsgTemplate,
+      templateName
+    );
+    if (messageTemplateSchema.safeParse(template).success) {
+      const curr = templateName ?? Object.keys(template)?.[0];
+      const templateButtons = getButtonsFromTemplate(template) || [];
+      return {
+        template,
+        templateButtons,
+        currentTemplateName: curr,
+        isProcessed: true,
+      };
+    }
+
+    // Handle template params
+    if (
+      templateParams.safeParse(Object.values(template)?.[0]?.params).success
+    ) {
+      const currentTemplate = Object.entries(template)?.[0] || {};
+      const name = templateName ?? (currentTemplate[0] as TemplateKeys);
+      const params = currentTemplate[1]?.params || [];
+      const components = TemplateComponentsMap?.[name] || [];
+
+      return {
+        template: { [name]: { params, components } },
+        currentTemplateName: name,
+        isProcessed: true,
+      };
+    }
+  }
+
+  return { isProcessed: false };
 };
 
 export const useGetTemplateFromData = (
@@ -203,281 +176,149 @@ export const useGetTemplateFromData = (
   buttons: TemplateButtons[];
   systemButtons: TemplateButtons[];
 } => {
-  const { message, channel: channelId, actions } = envelope || {};
-
-  const {
-    template: originalTemplate = {},
-    text: msgText = '',
-    data,
-    type: mType,
-    media = [],
-    inviteId,
-    sType,
-    intent,
-    fileUrl,
-    formAnswerId,
-    formId,
-  } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = getChannelById(channelId)(store.getState());
   const userPermissions = useAppSelector(getUserPermissions);
+
+  // Extract all message properties
+  const {
+    originalTemplate,
+    text,
+    data,
+    type,
+    media,
+    inviteId,
+    fileUrl,
+    formAnswerId,
+    formId,
+    channelId,
+    actions,
+  } = extractMessageProperties(envelope);
+
+  // Get channel and related data
+  const channel = getChannelById(channelId)(store.getState());
   const { channelName, customerId } = channel || {};
+  const msgCustomerId = data?.inviteId || inviteId || customerId || '';
 
-  const text = textSchema.safeParse(msgText).success ? msgText : '';
-  const msgData = data as any;
-  const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
-  const type =
-    (mType === MessageType.TYPEBOT
-      ? intent
-      : mType === MessageType.ISSUE
-      ? sType || mType
-      : mType) || MessageType.TEXT;
-
+  // Get status maps and action data
   const userStatusMap = getMessageActionsData(actions, 'status');
   const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
   const actionOrderId = Object.keys(actions?.['orderId'] || {})[0];
   const statusMap = { ...orderStatusMap, ...userStatusMap };
 
-  const buttonPropsMap: Record<
-    TemplateButtonKeys,
-    MessageEnvelope | ButtonPayload
-  > = {
-    view_order: isWeb()
-      ? envelope
-      : {
-          customerId: msgCustomerId,
-          entityId:
-            actionOrderId ||
-            (msgData?.orderType === OrderImportSourceEnum.MANUAL
-              ? String(msgData?.orderId)
-              : msgData?.poFileId || msgData?.poNumber),
-        },
-    upload_invoice: {
-      customerId: msgCustomerId,
-      entityId: String(msgData?.orderId),
-    },
-    view_invoice: {
-      customerId: msgCustomerId,
-      entityId: msgData?.invoiceId || msgData?.id,
-    },
-    view_campaign: {
-      customerId: msgCustomerId,
-      entityId: msgData?.id || msgData?.campaignId,
-    },
-    create_order: {
-      customerId: msgCustomerId,
-      entityId: msgData?.id || message?.campaignId,
-    },
-    download_invoice: envelope,
-    accept_payment: {
-      customerId: msgCustomerId,
-      entityId: msgData?.paymentTransactionId || msgData?.id,
-    },
-    reject_payment: envelope,
-    review_invoice: {
-      customerId: msgCustomerId,
-      suggestions: invoiceArraySchema.safeParse(msgData?.invoice).success
-        ? (msgData?.invoice as PaymentInvoiceData)?.flatMap((x) =>
-            x.isReminder
-              ? x.docNumber?.replace(' ', '')?.replace(' ', '').split(',') || []
-              : [x.docNumber]
-          )
-        : [],
-    },
-    view_dispatch: {
-      customerId: msgCustomerId,
-      entityId: msgData?.dispatchId,
-    },
-    view_survey_response: {
-      customerId: msgCustomerId,
-      entityId: formId,
-      formAnswerId,
-    },
-  };
+  // Create button props mapping
+  const buttonPropsMap = createButtonPropsMap(
+    data,
+    msgCustomerId,
+    envelope,
+    actionOrderId,
+    envelope?.message,
+    formId,
+    formAnswerId
+  );
 
+  // Determine seller name
   const sellerName = useMemo(() => {
-    if (loggedInUserType === 'distributor') {
-      return selectedPrincipal?.spaceName || '';
-    } else {
-      return workspace?.spaceName || '';
-    }
+    return loggedInUserType === 'distributor'
+      ? selectedPrincipal?.spaceName || ''
+      : workspace?.spaceName || '';
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
+  // Update button type map if needed
   let ButtonsTypeMap = { ...TemplateTypeButtonsMap };
   if (actionOrderId) {
     ButtonsTypeMap = updateTemplateTypeButtonsMap(ButtonsTypeMap, 'campaign', [
       'view_campaign',
       'view_order',
-    ]);
+    ]) as TemplateButtonsMapType;
   }
 
+  // Get buttons function
   const getButtons = (templateName: string) => {
-    if (templateName in ButtonsTypeMap) {
-      const tmpName = templateName as TemplateKeys;
-      const buttons = ButtonsTypeMap[tmpName]
-        .map(
-          (x) =>
-            TemplateButtonsMap(
-              loggedInUserType === 'distributor',
-              buttonPropsMap[x],
-              action === x && isLoading,
-              getCampaignStatus(tmpName, statusMap)?.text
-            )[x]
-        )
-        .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
-      return buttons.filter(
-        ({ permissions, condition }) =>
-          condition &&
-          (permissions.some((item) => userPermissions.includes(item)) ||
-            permissions.length === 0)
-      );
-    }
-    return [];
+    if (!(templateName in ButtonsTypeMap)) return [];
+
+    const tmpName = templateName as TemplateKeys;
+    const buttons = ButtonsTypeMap[tmpName]
+      .map(
+        (x: TemplateButtonKeys) =>
+          TemplateButtonsMap(
+            loggedInUserType === 'distributor',
+            buttonPropsMap[x],
+            action === x && isLoading,
+            getCampaignStatus(tmpName, statusMap)?.text
+          )[x]
+      )
+      .map((item: any) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
+
+    return buttons.filter(
+      ({ permissions, condition }: any) =>
+        condition &&
+        (permissions.some((item: any) => userPermissions.includes(item)) ||
+          permissions.length === 0)
+    );
   };
 
-  const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
-
-  const msgType = formId
-    ? 'survey-form'
-    : hasMsgData
-    ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
-      ? 'Modified'
-      : msgData.status === 'sendPaymentRequest'
-      ? isArray(msgData.invoice)
-        ? 'requestWithInvoice'
-        : 'requestWithoutInvoice'
-      : msgData.status &&
-        [MessageType.PAYMENT, MessageType.ORDER].includes(type)
-      ? msgData.status?.toLowerCase()
-      : type?.toLowerCase()
-    : type?.toLowerCase();
-  const tmpName: string | undefined =
+  // Determine message type and template name
+  const msgType = determineMessageType(formId, data, type);
+  const tmpName =
     Object.keys(originalTemplate)?.length === 1
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
-  if (type === MessageType.CHANNEL_UPDATE) {
-    return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
-  } else if (type === MessageType.INTERACTIVE) {
-    if (interactiveSchema.safeParse(originalTemplate).success) {
-      const interactive = getInteractiveTemplateWithButtons(originalTemplate);
+
+  // Process original template
+  const templateResult = processTemplate(
+    originalTemplate,
+    templateName,
+    type,
+    text
+  );
+
+  if (templateResult.isProcessed) {
+    const systemButtons = templateName ? getButtons(templateName) : [];
+
+    if (templateResult.templateButtons) {
       return {
-        ...interactive,
+        template: templateResult.template as MsgTemplate,
+        buttons: templateResult.templateButtons,
+        systemButtons: getButtons(
+          templateResult.currentTemplateName || templateName || ''
+        ),
+      };
+    }
+
+    return {
+      template: templateResult.template as MsgTemplate,
+      buttons: [],
+      systemButtons,
+    };
+  }
+
+  // Handle data-based templates
+  const hasMsgData = !isUndefined(data) && !isNull(data);
+  if (hasMsgData) {
+    const dataResult = handleDataBasedTemplates(
+      data,
+      templateName,
+      sellerName,
+      channelName,
+      media,
+      text,
+      fileUrl
+    );
+
+    if (dataResult) {
+      return {
+        template: dataResult.template,
+        buttons: [],
         systemButtons: templateName ? getButtons(templateName) : [],
       };
-    } else {
-      return {
-        template: getUnknownTemplate(''),
-        buttons: [],
-        systemButtons: [],
-      };
-    }
-  } else if (originalTemplate && !isEmpty(originalTemplate)) {
-    if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
-      const currentTemplate = Object.entries(
-        originalTemplate as NoIntentTemplate
-      )?.[0];
-      const { caption, filename, url } = currentTemplate?.[1] || {};
-      const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
-      const temp = getNoIntentTemplate(url, type, caption, filename);
-      return { template: temp, buttons: [], systemButtons: [] };
-    }
-    const template = getValidTemplate(
-      originalTemplate as MsgTemplate,
-      templateName
-    );
-    if (messageTemplateSchema.safeParse(template).success) {
-      const curr = templateName ?? Object.keys(template)?.[0];
-      const templateButtons = getButtonsFromTemplate(template) || [];
-      const buttons = getButtons(curr) || [];
-      // console.log('messageTemplateSchema', envelope?.timetoken);
-
-      return { template, buttons: templateButtons, systemButtons: buttons };
-    }
-    if (
-      templateParams.safeParse(Object.values(template)?.[0]?.params).success
-    ) {
-      const currentTemplate = Object.entries(template)?.[0] || {};
-      const name = templateName ?? (currentTemplate[0] as TemplateKeys);
-      const templateParams = currentTemplate[1]?.params || [];
-      const templateComponents = TemplateComponentsMap?.[name] || [];
-      const buttons = getButtons(name);
-
-      return {
-        template: {
-          [name]: {
-            params: templateParams,
-            components: templateComponents,
-          },
-        },
-        buttons: [],
-        systemButtons: buttons,
-      };
     }
   }
-  if (hasMsgData) {
-    const orderTemplates = getOrderTemplateParams(
-      data as OrderMessage,
-      sellerName
-    );
 
-    const invoiceTemplate = getInvoiceTemplateParams(
-      data as InvoiceMessage,
-      sellerName
-    );
-
-    const paymentTempate = getPaymentTemplateParams(
-      data as PaymentMessage,
-      sellerName,
-      channelName || '',
-      media?.[0]?.cUrl
-    );
-
-    const listTemplate = getListTemplateParams(data);
-    const campaignTemplate = getCampaignParams(data);
-
-    const TemplateParamsMap = {
-      ...orderTemplates,
-      ...invoiceTemplate,
-      ...paymentTempate,
-      ...listTemplate,
-      ...campaignTemplate,
-      media: [],
-      unknown: [],
-    } as Record<TemplateKeys, TemplateParams>;
-
-    if (templateName === 'media') {
-      return {
-        template: getMediaTemplateFromObject(media, text, fileUrl),
-        buttons: [],
-        systemButtons: [],
-      };
-    } else if (templateName === 'unknown' && !isEmpty(text)) {
-      return {
-        template: getUnknownTemplate(text),
-        buttons: [],
-        systemButtons: [],
-      };
-    }
-
-    if (templateName) {
-      const params = TemplateParamsMap[templateName];
-      const components = TemplateComponentsMap[templateName];
-      const buttons = getButtons(templateName);
-
-      return {
-        template: {
-          [templateName]: { params, components },
-        },
-        buttons: [],
-        systemButtons: buttons,
-      };
-    }
-  }
+  // Handle media fallback
   if (media.length > 0) {
     return {
       template: getMediaTemplateFromObject(media, text, fileUrl),
@@ -485,6 +326,8 @@ export const useGetTemplateFromData = (
       systemButtons: templateName ? getButtons(templateName) : [],
     };
   }
+
+  // Final fallback
   return {
     template: getUnknownTemplate(text),
     buttons: [],
