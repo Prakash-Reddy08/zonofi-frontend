@@ -1,15 +1,11 @@
 import { isNull, isUndefined } from 'lodash';
-import { currencyFormat, roundedCurrencyFormat } from './currency-formatter';
+import { i18nService } from '@zonofi/i18n';
 
 export const getFormattedAmount = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
-    if (!Number.isInteger(amt)) {
-      return currencyFormat.format(amt).replace(/^(\D+)/, '$1');
-    } else {
-      return roundedCurrencyFormat.format(amt).replace(/^(\D+)/, '$1');
-    }
+    return i18nService.formatCurrency(amt);
   }
-  return '₹';
+  return i18nService.getCurrencySymbol();
 };
 
 export const getCalculatedAmount = (val: string) => {
@@ -22,5 +18,9 @@ export const getCalculatedAmount = (val: string) => {
     i++;
   }
 
-  return `₹${amount?.toString()?.includes('.') ? amount.toFixed(2) + units[i] : amount + units[i]}`;
+  return `₹${
+    amount?.toString()?.includes('.')
+      ? amount.toFixed(2) + units[i]
+      : amount + units[i]
+  }`;
 };
