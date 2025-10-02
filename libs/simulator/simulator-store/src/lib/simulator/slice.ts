@@ -1,12 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Customer } from './model';
+import { RegisteredCustomer } from './model';
 
 export const SIMULATOR_FEATURE_KEY = 'simulator';
 
 interface SimulatorState {
   chatId?: string;
-  customer?: Customer;
+  customer?: RegisteredCustomer;
   gotCustomerDetails?: boolean;
   localhostPort?: string;
   simulatorInviteId: string;
@@ -23,7 +23,7 @@ export const simulatorSlice = createSlice({
     updateChatId(state, action: PayloadAction<string>) {
       state.chatId = action.payload;
     },
-    updateCustomer(state, action: PayloadAction<Customer>) {
+    updateCustomer(state, action: PayloadAction<RegisteredCustomer>) {
       state.customer = action.payload;
     },
     updateGotCustomerDetails(state, action: PayloadAction<boolean>) {

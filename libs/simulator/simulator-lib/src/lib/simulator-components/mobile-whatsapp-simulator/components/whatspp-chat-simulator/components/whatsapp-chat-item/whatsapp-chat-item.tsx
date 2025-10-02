@@ -13,12 +13,8 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
-import {
-  dispatch,
-  upsertMessage,
-  useAppSelector,
-} from '@zonofi/simulator-store';
-import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
+import { dispatch, upsertMessage } from '@zonofi/simulator-store';
+// import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/simulator-chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
@@ -50,16 +46,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 }) => {
   const {
     variant,
-    msgTime,
+    // msgTime,
     buttons,
     template,
     isForwarded,
-    repliedForMessage,
+    // repliedForMessage,
     userName,
     label,
     msgId,
     bannerData,
-    repliedForMessageData,
+    // repliedForMessageData,
     msgType,
     deleted,
     intent,
@@ -135,7 +131,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             Forwarded
           </div>
         )}
-        {(repliedForMessage || repliedForMessageData) && (
+        {/* {(repliedForMessage || repliedForMessageData) && (
           <ReplyView
             envelope={repliedForMessage}
             replyData={repliedForMessage}
@@ -143,7 +139,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             scrollToItem={scrollToItem}
             msgId={msgId}
           />
-        )}
+        )} */}
         <MessageLabel text={label} />
         {variant === 'sender' && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
@@ -237,7 +233,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
                       publishQuickReply(msgId, text);
                       isDisabled = true;
-                    } else if (type === TemplateButtonTypeEnum.URL) {
                     } else if (
                       type === TemplateButtonTypeEnum.INTERACTIVE &&
                       menuItems
