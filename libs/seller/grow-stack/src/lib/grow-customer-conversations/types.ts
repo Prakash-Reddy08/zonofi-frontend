@@ -1,4 +1,7 @@
-import { ConversationData } from '@zonofi/seller-rtk-store';
+import {
+  ConversationData,
+  UpdateConversationAssigneeType,
+} from '@zonofi/seller-rtk-store';
 
 export type ConvervationModalVariant =
   | 'none'
@@ -58,4 +61,5 @@ export interface ModalContentItemData {
   description?: string;
   onPress: () => void;
   isSelected?: boolean;
+  type?: UpdateConversationAssigneeType;
 }
