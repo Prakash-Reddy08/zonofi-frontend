@@ -14,6 +14,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   isInternalNote = false,
   internalNoteMessages = false,
+  internalNoteMessage = {} as { text: string },
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
@@ -71,7 +72,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
         </div>
         {isInternalNote ? (
           <span className="msg-contents-node-body primary-font-regular">
-            {renderTextWithLinks(props?.message?.text || '')}
+            {renderTextWithLinks(internalNoteMessage?.text || '')}
           </span>
         ) : (
           renderedComponents

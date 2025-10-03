@@ -28,11 +28,12 @@ import { isEmpty } from 'lodash';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 
 export interface ConversationMessageProps {
-  message: MessagePayload & { text: string };
+  message: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
   isInternalNote?: boolean;
   internalNoteMessages?: boolean;
+  internalNoteMessage?: { text: string };
 }
 
 export const useGetConversationMessage = ({
