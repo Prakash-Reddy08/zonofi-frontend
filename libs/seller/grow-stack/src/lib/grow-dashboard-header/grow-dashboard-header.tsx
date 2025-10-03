@@ -69,7 +69,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
       setEditFunnelId('');
       setFunnelName('');
     }
-  }, [updateFunnelResponse || editFunnelAPIResponse]);
+  }, [updateFunnelResponse, editFunnelAPIResponse]);
   return (
     <div className="grow-dashboard-header">
       <div
