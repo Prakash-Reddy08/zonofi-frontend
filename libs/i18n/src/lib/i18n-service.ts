@@ -7,9 +7,12 @@ import { initReactI18next } from 'react-i18next';
 import { I18nConfig, SupportedCurrency, SupportedLanguage } from './types';
 import { i18nNamespaces, i18nResources } from './locales/i18n-resources';
 import {
+  convertToMajorCurrency,
+  convertToMinorCurrency,
   formatCompactCurrency,
   formatCurrency,
   getCurrencySymbol,
+  isValidDecimalCurrency,
 } from './formatters/currency';
 import {
   createScopedTranslator,
@@ -172,7 +175,7 @@ class I18nService {
    * tProduct(['details', 'price']); // Translates 'product:details.price'
    */
   createScopedTranslator(
-    namespace: string,
+    namespace: string
   ): (key: string | string[], defaultValue?: string) => string {
     return createScopedTranslator(namespace);
   }
@@ -208,6 +211,30 @@ class I18nService {
    */
   formatCompactCurrency(amount: number): string {
     return formatCompactCurrency(amount, this._currency, this.getLocale());
+  }
+
+  /**
+   * Convert currency to minor value
+   * @param amount - Numeric amount
+   */
+  convertToMinorCurrency(amount: number): number {
+    return convertToMinorCurrency(amount, this._currency, this.getLocale());
+  }
+
+  /**
+   * Convert currency to minor value
+   * @param amount - Numeric amount
+   */
+  convertToMajorCurrency(amount: number): number {
+    return convertToMajorCurrency(amount, this._currency, this.getLocale());
+  }
+
+  /**
+   * Validate decimal value of currency
+   * @param amount - String amount
+   */
+  isValidDecimalCurrency(amount: string): boolean {
+    return isValidDecimalCurrency(amount, this._currency, this.getLocale());
   }
 
   /**

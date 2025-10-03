@@ -28,7 +28,7 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
-import { borderRadius, lineHeight } from '@mui/system';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -275,8 +275,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             schemeItem={item}
           />
         ),
-        pts: item.pts ? `₹${(Number(item.pts) ?? 0).toFixed(2)}` : '-',
-        ptr: item.ptr ? `₹${(Number(item.ptr) ?? 0).toFixed(2)}` : '-',
+        pts: item.pts ? getFormattedAmount(Number(item.pts) ?? 0) : '-',
+        ptr: item.ptr ? getFormattedAmount(Number(item.ptr) ?? 0) : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
         discount: isBuyXGetY
