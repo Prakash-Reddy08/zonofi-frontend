@@ -200,8 +200,13 @@ export const useGetConversationList = (props: GetConversationListProps) => {
                 .toISOString(),
             }),
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
-          ? { tag: appliedFilters.tagIds }
+          ? { tags: appliedFilters.tagIds }
           : {}),
+
+        ...(appliedFilters && !_.isEmpty(appliedFilters.teamMemberIds)
+          ? { teamMemberIds: appliedFilters.teamMemberIds }
+          : {}),
+
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
