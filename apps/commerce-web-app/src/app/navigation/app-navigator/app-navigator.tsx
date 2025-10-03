@@ -8,7 +8,6 @@ import {
   LedgerScreen,
   ProductsScreen,
   PoOrderDetailsScreen,
-  InvoiceDetailsScreen,
   CustomersScreen,
   SearchAndAddProductsScreen,
   CfaScreen,
@@ -473,18 +472,7 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-      {useRoutes(
-        [
-          CFA_COMMERCE_APP_ROUTES.INVOICE_VIEW_DETAILS,
-          CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.path,
-        ].map((path) => ({
-          path,
-          element: permissionWrapper(
-            CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.permissions,
-            InvoiceDetailsScreen
-          ),
-        }))
-      )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW,

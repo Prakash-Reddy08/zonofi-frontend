@@ -97,19 +97,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [displayPTR, setDisplayPTR] = useState('');
 
   useEffect(() => {
-    if (!displayPTR) {
-      setDisplayPTR(
-        i18nService.convertToMajorCurrency(Number(formData.ptr) ?? 0).toString()
-      );
+    const ptr = !isNaN(Number(formData.ptr)) ? Number(formData.ptr) : 0;
+    const price = !isNaN(Number(formData.price)) ? Number(formData.price) : 0;
+    if (displayPTR !== '' || displayPTR !== ptr.toString()) {
+      setDisplayPTR(i18nService.convertToMajorCurrency(ptr).toString());
     }
-    if (!displayPrice) {
-      setDisplayPrice(
-        i18nService
-          .convertToMajorCurrency(Number(formData.price) ?? 0)
-          .toString()
-      );
+    if (displayPrice !== '' || displayPrice !== price.toString()) {
+      setDisplayPrice(i18nService.convertToMajorCurrency(price).toString());
     }
   }, [formData.price, formData.ptr]);
+
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -518,7 +515,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={<div>{i18nService.getCurrencySymbol()}</div>}
+                  startAdornment={i18nService.getCurrencySymbol()}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -543,7 +540,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={<div>{i18nService.getCurrencySymbol()}</div>}
+                  startAdornment={i18nService.getCurrencySymbol()}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"
