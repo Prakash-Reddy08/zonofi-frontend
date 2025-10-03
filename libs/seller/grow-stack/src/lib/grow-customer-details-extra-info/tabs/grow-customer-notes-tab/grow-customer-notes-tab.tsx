@@ -25,7 +25,7 @@ export const GrowCustomerNotes: React.FC = () => {
     useLazyGetInternalNotesQuery();
 
   useEffect(() => {
-    fetchInternalNotes({ customerId, workspaceId });
+    fetchInternalNotes({ customerId, workspaceId, limit: 5 });
   }, [customerId]);
 
   useEffect(() => {

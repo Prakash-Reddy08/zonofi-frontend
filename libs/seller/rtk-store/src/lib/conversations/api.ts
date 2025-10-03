@@ -65,12 +65,16 @@ export const conversationApi = Api.injectEndpoints({
       UpdateConversationResponse,
       UpdateConversationAssigneeRequest
     >({
-      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+      query(args) {
         return {
-          url: `hub/communication-v2/api/conversations/${conversationId}/assign`,
+          url: `hub/communication-v2/api/conversations/${args.conversationId}/assign`,
           method: 'PUT',
-          params: { sellerWorkspaceId },
-          body: { teamMemberId },
+          params: { sellerWorkspaceId: args.workspaceId },
+          body: {
+            teamMemberId: args.teamMemberId,
+            type: args.type,
+            workspaceId: args.workspaceId,
+          },
         };
       },
     }),
@@ -78,12 +82,16 @@ export const conversationApi = Api.injectEndpoints({
       UpdateConversationResponse,
       UpdateConversationAssigneeRequest
     >({
-      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+      query(args) {
         return {
-          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          url: `hub/communication-v2/api/conversations/${args.conversationId}/unassign`,
           method: 'PUT',
-          params: { sellerWorkspaceId },
-          body: { teamMemberId },
+          params: { sellerWorkspaceId: args.workspaceId },
+          body: {
+            teamMemberId: args.teamMemberId,
+            workspaceId: args.workspaceId,
+            type: args.type,
+          },
         };
       },
     }),
@@ -176,7 +184,7 @@ export const conversationApi = Api.injectEndpoints({
     >({
       query({ sellerWorkspaceId, conversationId }) {
         return {
-          url: `hub/communication-v2/api/conversations-tags/${conversationId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/conversations/${conversationId}?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -187,9 +195,30 @@ export const conversationApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `hub/communication-v2/api/conversations-tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/communication-v2/api/conversations/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'PUT',
           body: { tags: args.tags, workspaceId: args.workspaceId },
+        };
+      },
+    }),
+    updateConversationTeamMemberRole: build.mutation<
+      any,
+      {
+        teamMemberId: string;
+        conversationId: string;
+        type: 'assign' | 'watcher';
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/conversations/${args.conversationId}/assign?sellerWorkspaceId=${args.workspaceId}`,
+          method: 'PUT',
+          body: {
+            teamMemberId: args.teamMemberId,
+            type: args.type,
+            workspaceId: args.workspaceId,
+          },
         };
       },
     }),
@@ -197,11 +226,15 @@ export const conversationApi = Api.injectEndpoints({
       InternalNotesApiResponse,
       InternalNotesApiRequest
     >({
-      query({ customerId, ...args }) {
+      query({ customerId, limit, workspaceId, ...args }) {
         return {
           url: `hub/communication-v2/api/conversations/internal-notes/${customerId}`,
           method: 'GET',
-          params: { ...args, sellerWorkspaceId: args.workspaceId },
+          params: {
+            ...args,
+            ...(limit ? { limit } : {}),
+            sellerWorkspaceId: workspaceId,
+          },
         };
       },
     }),
