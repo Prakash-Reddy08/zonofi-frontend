@@ -90,6 +90,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     restFilters,
     ListFilterKeys.SchemeType
   );
+  const treeFilterType = getSelectedFilterIds(
+    appliedFilters,
+    TreeFilterKeys.ProductStatus
+  );
   const treeFilterStatus = getProcessedTreeFilterStatus(
     treeFilter?.[TreeFilterKeys.ProductStatus]
   );
@@ -141,9 +145,9 @@ export const useGetProductsList = (props: GetProductsRequest) => {
         ...(isByCustomer ? { customerId } : {}),
         ...(productVariantId ? { productVariantId } : filters),
       },
-      dispatchFilter: Object.values(filters).every(
-        (x) => isUndefined(x) || isEmpty(x)
-      ),
+      dispatchFilter:
+        Object.values(filters).every((x) => isUndefined(x) || isEmpty(x)) &&
+        isEmpty(treeFilterType),
     });
   };
 
