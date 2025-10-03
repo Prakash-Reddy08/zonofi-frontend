@@ -183,6 +183,7 @@ export interface MsgStats {
 export interface ConversationMessage {
   stats: MsgStats;
   pubnubMessage: MessagePayload;
+  message?: { text: string };
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;

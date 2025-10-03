@@ -28,7 +28,7 @@ import { isEmpty } from 'lodash';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 
 export interface ConversationMessageProps {
-  message: MessagePayload;
+  message: MessagePayload | { text: string };
   timetoken: string;
   stats?: MsgStats;
   isInternalNote?: boolean;
