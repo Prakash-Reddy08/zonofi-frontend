@@ -106,6 +106,7 @@ export interface UpdateCustomerFunnelGroupRequest {
           groupId?: string;
           fromFunnelId?: string;
           toFunnelId?: string;
+          name?: string;
         }
       | { funnelId: string; sequence: number }[];
   };
