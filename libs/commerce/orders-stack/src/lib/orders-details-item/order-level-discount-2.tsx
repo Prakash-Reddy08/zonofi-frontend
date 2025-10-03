@@ -59,31 +59,6 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'row' }}>
-        {/* <span
-          style={{
-            height: 28,
-            width: 36,
-            display: 'flex',
-            alignItems: 'center',
-            background: 'white',
-            borderTopLeftRadius: 4,
-            borderBottomLeftRadius: 4,
-            color: '#091E42',
-            justifyContent: 'center',
-            ...theme.fontConfig.bold,
-            fontSize: 14,
-            cursor: 'pointer',
-          }}
-          onClick={() => {
-            if (discountType === 'percent') {
-              setDiscountType('direct');
-            } else {
-              setDiscountType('percent');
-            }
-          }}
-        >
-          {discountType === 'percent' ? '%' : '₹'}
-        </span> */}
         <Select
           labelId="demo-simple-select-helper-label"
           id="demo-simple-select-helper"

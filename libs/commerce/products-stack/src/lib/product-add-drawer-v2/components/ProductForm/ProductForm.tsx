@@ -93,15 +93,21 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
 
-  const [displayPrice, setDisplayPrice] = useState(formData.price || '');
-  const [displayPTR, setDisplayPTR] = useState(formData.ptr || '');
+  const [displayPrice, setDisplayPrice] = useState('');
+  const [displayPTR, setDisplayPTR] = useState('');
 
   useEffect(() => {
     if (!displayPTR) {
-      setDisplayPTR(formData.ptr || '');
+      setDisplayPTR(
+        i18nService.convertToMajorCurrency(Number(formData.ptr) ?? 0).toString()
+      );
     }
     if (!displayPrice) {
-      setDisplayPrice(formData.price || '');
+      setDisplayPrice(
+        i18nService
+          .convertToMajorCurrency(Number(formData.price) ?? 0)
+          .toString()
+      );
     }
   }, [formData.price, formData.ptr]);
   useEffect(() => {

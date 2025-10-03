@@ -6,38 +6,24 @@ import React, {
   useState,
 } from 'react';
 import './list.scss';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   InputText,
-  SHARED_SVGS,
   Switch,
   TableSkeleton,
   ThemeContext,
-  ThemeContextInterface,
   Tooltip,
   globalStyles,
   SegmentTag,
   SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
-  useAppSelector,
-  getConfigByTableKey,
   StringInputItemOptions,
   ListInputItemOptions,
   useProductPriceListMutation,
-  dispatch,
-  getSelectedFilterIds,
-  getAppliedFilters,
-  getSearchKey,
-  getPaginationKey,
-  updatePaginationKey,
   ModifiedList,
-  getWorkspaceId,
-  getSelectedFilterValues,
   PriceListState,
   useGetProductsListMutation,
-  Products,
   InputItem,
   FilterInputs,
   Facet,
@@ -50,8 +36,8 @@ import {
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { getFormattedAmount } from '@zonofi/common';
-import { useLocation } from 'react-router-dom';
 import _ from 'lodash';
+import { i18nService } from '@zonofi/i18n';
 
 interface ColumnData {
   sNo: number;
@@ -761,25 +747,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const RupeeSymbol = () => (
-    <div
-      style={{
-        backgroundColor: '#F1F2F4',
-        padding: '9px 8px',
-      }}
-    >
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#414854',
-        }}
-      >
-        ₹
-      </span>
-    </div>
-  );
-
   const SwitchButton = () => (
     <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
       <Switch
@@ -907,8 +874,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 handleInputChange(item?.id.toString(), 'price', value, item);
               }
             }}
-            value={(item?.isModified && item?.price && item?.price) || ''}
-            startAdornment={<RupeeSymbol />}
+            value={
+              item?.isModified && item?.price
+                ? i18nService.convertToMajorCurrency(Number(item.price) ?? 0)
+                : ''
+            }
+            startAdornment={<div>{i18nService.getCurrency()}</div>}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
@@ -946,12 +917,11 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               }
             }}
             value={
-              item?.isModified &&
-              item?.ptr &&
-              item?.ptr !== item?.marginPrice &&
-              item?.ptr
+              item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
+                ? i18nService.convertToMajorCurrency(Number(item.ptr) ?? 0)
+                : ''
             }
-            startAdornment={<RupeeSymbol />}
+            startAdornment={<div>{i18nService.getCurrency()}</div>}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }
@@ -981,7 +951,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     modifiedColumns,
     getColor,
     getUpdatePriceListValue,
-    RupeeSymbol,
     activeRow,
     activeInputType,
     onOpenDrawer,
