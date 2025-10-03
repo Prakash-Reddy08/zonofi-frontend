@@ -511,7 +511,7 @@ const Customers: React.FC = () => {
       payloadObj = { ...payloadObj, customerCodes: customerCode };
     }
     if (mobileNumber?.length > 0) {
-      payloadObj = { ...payloadObj, mobileNumbers: customerCode };
+      payloadObj = { ...payloadObj, mobileNumbers: mobileNumber };
     }
 
     if (selectedRoutes?.length > 0) {
