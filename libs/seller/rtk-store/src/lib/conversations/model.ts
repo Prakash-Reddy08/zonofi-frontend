@@ -30,6 +30,7 @@ export interface InternalNoteLastKey {
 export interface InternalNotesApiRequest extends Partial<InternalNoteLastKey> {
   customerId: string;
   workspaceId: string;
+  limit?: number;
 }
 
 export interface InternalNoteData {
@@ -89,15 +90,40 @@ export interface UpdateConversationStatusRequest {
 }
 
 export interface UpdateConversationAssigneeRequest {
-  sellerWorkspaceId: string;
-  conversationId: string;
   teamMemberId: string;
+  conversationId: string;
+  type?: UpdateConversationAssigneeType;
+  workspaceId: string;
+}
+
+export enum UpdateConversationAssigneeType {
+  ASSIGN = 'assign',
+  WATCHER = 'watcher',
 }
 
 export interface ConversationAssignee {
   teamMemberName: string;
   teamMemberId: string;
+  role: ConversationAssigneType;
 }
+
+export enum ConversationAssigneType {
+  VIEWER = 'viewer',
+  MEMBER = 'member',
+}
+
+export const TeamMemerRoleMap = {
+  [ConversationAssigneType.VIEWER]: UpdateConversationAssigneeType.WATCHER,
+  [ConversationAssigneType.MEMBER]: UpdateConversationAssigneeType.ASSIGN,
+};
+
+export const TeamMemberRoleDrawerDisplay: Record<
+  UpdateConversationAssigneeType,
+  string
+> = {
+  [UpdateConversationAssigneeType.ASSIGN]: 'Owner',
+  [UpdateConversationAssigneeType.WATCHER]: 'Watcher',
+};
 
 export interface UpdateConversationResponse {
   data: ConversationData;
