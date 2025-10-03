@@ -31,8 +31,8 @@ export const conversationApi = Api.injectEndpoints({
       query({ tags, teamMemberIds, ...rest }) {
         const searchParams = new URLSearchParams();
 
-        tags?.forEach((id) => searchParams.append('tags[]', id));
-        teamMemberIds?.forEach((id) => searchParams.append('assignedTo[]', id));
+        tags?.forEach((id) => searchParams.append('tags', id));
+        teamMemberIds?.forEach((id) => searchParams.append('assignedTo', id));
         Object.entries(rest).forEach(([key, value]) => {
           if (value !== undefined && value !== null) {
             searchParams.append(key, String(value));
