@@ -111,6 +111,7 @@ export const useMobileWhatsappSimulator = () => {
     if (workspaceId) {
       params.set('sellerWorkspaceId', workspaceId);
     }
+    setHideInput(false);
     updateReduxStateForMessage(message);
     const queryParams = params.toString() ? `?${params.toString()}` : '';
     const baseUrl = localhostPort
@@ -137,7 +138,7 @@ export const useMobileWhatsappSimulator = () => {
               timetoken: Date.now() + '0000',
               message: {
                 sId: workspaceId ?? '',
-                _id: uuidv4(),
+                _id: response?.data?.messageId ?? uuidv4(),
                 type: response?.data?.messages?.[0].type ?? MessageType.TEXT,
                 text: response?.data?.messages?.[0].text?.body ?? '',
                 template: response?.data?.messages?.[0].interactive ?? {},
@@ -167,7 +168,7 @@ export const useMobileWhatsappSimulator = () => {
       });
   };
 
-  const chatApiCall = (message: string) => {
+  const chatApiCall = (message: string, contextId?: string) => {
     const params = new URLSearchParams();
     const msgUUID = updateReduxStateForMessage(message);
     if (workspaceId) {
@@ -192,6 +193,13 @@ export const useMobileWhatsappSimulator = () => {
               value: {
                 messages: [
                   {
+                    // ...(contextId
+                    //   ? {
+                    //       context: {
+                    //         id: contextId,
+                    //       },
+                    //     }
+                    //   : {}),
                     id: msgUUID,
                     type: 'text',
                     text: {
@@ -207,8 +215,10 @@ export const useMobileWhatsappSimulator = () => {
     });
   };
 
-  const publishChatMessage = (message: string) => {
-    gotCustomerDetails ? chatApiCall(message) : initChatApiCall(message);
+  const publishChatMessage = (message: string, contextId?: string) => {
+    gotCustomerDetails
+      ? chatApiCall(message, contextId)
+      : initChatApiCall(message);
   };
 
   const groupedMessages: (string | WidgetMessageEnvelope)[] = useMemo(() => {
@@ -272,7 +282,7 @@ export const useMobileWhatsappSimulator = () => {
   };
 
   const onSendMenuClick = () => {
-    publishChatMessage(quickReply);
+    publishChatMessage(quickReply, msgId);
     setMsgId('');
     setQuickReply('');
     onCloseMenu();
