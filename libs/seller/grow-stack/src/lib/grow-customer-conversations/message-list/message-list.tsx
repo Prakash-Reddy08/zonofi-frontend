@@ -65,7 +65,8 @@ export const MessageList: React.FC<MessageListProps> = ({
         }) => (
           <MessageCard
             key={timetoken}
-            message={isInternalNote ? message : pubnubMessage}
+            message={pubnubMessage}
+            internalNoteMessage={message}
             timetoken={timetoken}
             stats={stats}
             isInternalNote={isInternalNote}
