@@ -117,7 +117,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       ...(categoryCodes ? { categoryCodes } : {}),
     };
   }, [
-    orderCfaId?.join(','),
     cfaFilter?.join(','),
     divisionFilter?.join(','),
     schemeTypeFilter?.join(','),
