@@ -14,15 +14,25 @@ interface CriteriaProps {
   customerNames?: string[];
   segments?: string[];
   isLoading?: boolean;
+  totalCount?: number;
+  onShowMore?: () => void;
 }
 
 interface ChipLabelProps {
   title: string;
   avatar?: React.JSX.Element;
+  onClick?: () => void;
 }
 
 export const Criteria = (props: CriteriaProps) => {
-  const { cfaNames, customerNames, segments, isLoading = false } = props;
+  const {
+    cfaNames,
+    customerNames,
+    segments,
+    isLoading = false,
+    totalCount,
+    onShowMore,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -38,9 +48,10 @@ export const Criteria = (props: CriteriaProps) => {
   );
 
   const ChipLabel = (props: ChipLabelProps) => {
-    const { avatar, title } = props;
+    const { avatar, title, onClick } = props;
     return (
       <Chip
+        onClick={() => onClick?.()}
         sx={{
           '& .MuiChip-label': {
             padding: '0',
@@ -94,6 +105,12 @@ export const Criteria = (props: CriteriaProps) => {
                   {segments?.map((item) => {
                     return ChipLabel({ title: item, avatar: LoactioIcon });
                   })}
+                  {(totalCount || 0) - (segments?.length || 0) > 0 &&
+                    ChipLabel({
+                      title: `+ ${(totalCount || 0) - (segments?.length || 0)}`,
+                      avatar: <></>,
+                      onClick: onShowMore,
+                    })}
                 </div>
               )}
             </div>
@@ -118,6 +135,12 @@ export const Criteria = (props: CriteriaProps) => {
                   {cfaNames?.map((item) => {
                     return ChipLabel({ title: item });
                   })}
+                  {(totalCount || 0) - (cfaNames?.length || 0) > 0 &&
+                    ChipLabel({
+                      title: `+ ${(totalCount || 0) - (cfaNames?.length || 0)}`,
+                      avatar: <></>,
+                      onClick: onShowMore,
+                    })}
                 </div>
               )}
             </div>
@@ -142,6 +165,14 @@ export const Criteria = (props: CriteriaProps) => {
                   {customerNames?.map((item) => {
                     return ChipLabel({ title: item });
                   })}
+                  {(totalCount || 0) - (customerNames?.length || 0) > 0 &&
+                    ChipLabel({
+                      title: `+ ${
+                        (totalCount || 0) - (customerNames?.length || 0)
+                      }`,
+                      avatar: <></>,
+                      onClick: onShowMore,
+                    })}
                 </div>
               )}
             </div>

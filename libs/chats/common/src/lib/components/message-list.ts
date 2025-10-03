@@ -20,6 +20,12 @@ import {
   useLazyGetWaGroupMessagesQuery,
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
+  useLazyGetInternalNotesQuery,
+  InternalNoteData,
+  getCurrentChannelInternalNotePaginationKey,
+  updateInternalNotesPagination,
+  InternalNoteLastKey,
+  InternalNotesApiResponse,
 } from '@zonofi/seller-rtk-store';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
@@ -42,183 +48,373 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 
 interface MessageListCoreProps {
   channelId: string;
+  customerId?: string;
   isZoey?: boolean;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  includeInternalNotes?: boolean;
 }
+
+const convertInternalNoteToMessage = (
+  channel: string,
+  internalNote: InternalNoteData
+): MessageEnvelope => {
+  const message: MessagePayload = {
+    ...internalNote.message,
+    type: MessageType.TEXT,
+    _id: `internal-note-${internalNote.timetoken}`,
+    sId: '',
+    user: {},
+  };
+  return {
+    channel,
+    message,
+    isInternalNote: true,
+    timetoken: internalNote.timetoken,
+    actions: {},
+  };
+};
+
+const mergeAndSortMessages = (
+  channel: string,
+  messages: MessageEnvelope[],
+  internalNotes: InternalNoteData[]
+): MessageEnvelope[] => {
+  const messageMap = new Map<string | number, MessageEnvelope>();
+
+  messages.forEach((msg) => messageMap.set(msg.timetoken, msg));
+
+  internalNotes
+    .filter((note) => note.isInternalNote)
+    .forEach((note) => {
+      const converted = convertInternalNoteToMessage(channel, note);
+      messageMap.set(converted.timetoken, converted);
+    });
+
+  return Array.from(messageMap.values()).sort(
+    (a, b) => (a.timetoken as number) - (b.timetoken as number)
+  );
+};
 
 export const useMessageListCore = ({
   channelId,
+  customerId,
   isZoey = false,
+  includeInternalNotes = false,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
-  // const { setMessageDelivered } = useSetMessageStatus();
 
   const [getWaGroupMessages, getWaGroupMessagesResponse] =
     useLazyGetWaGroupMessagesQuery();
+  const [getInternalNotes] = useLazyGetInternalNotesQuery();
 
+  // Selectors
   const goToBottom = useAppSelector(getIsScrollToBottom);
-  const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
-
   const workspaceId = useAppSelector(getWorkspaceId);
   const { sessionId, messageId, timestamp } = useAppSelector(getWaGroupDetails);
   const { topMessageTimestamp, bottomMessageTimestamp } = useAppSelector(
     getWaGroupMessageBoundries
   );
-
-  const prevMessages = usePrevious(messages);
-  const setMessages = useCallback(
-    (messages: MessageEnvelope[]) => {
-      dispatch(updateMessagesByChannelId({ channelId, messages }));
-    },
-    [channelId]
-  );
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channelId));
-  const setPaginationEnd = useCallback(
-    (value: boolean) => {
-      dispatch(
-        updateChannelPagination({
-          channelId,
-          pagination: value,
-        })
-      );
-    },
-    [channelId]
+  const internalNotePaginationKey = useAppSelector(
+    getCurrentChannelInternalNotePaginationKey(channelId)
   );
 
+  // Previous values
+  const prevChannelId = usePrevious(channelId);
+  const prevMessages = usePrevious(messages);
+
+  // Local state
   const [scrolledBottom, setScrolledBottom] = useState(true);
   const [scrolledBottomGroup, setScrolledBottomGroup] = useState(false);
   const [scrolledTop, setScrolledTop] = useState(false);
-  // const [ groupMessageTimestamps, setGroupMessageTimestamps] = useState<GroupMessageTimestampsProps>()
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [initMessagesLoaded, setInitMessagesLoaded] = useState<
     Record<string, boolean>
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
+  const [internalNotesPaginationEnd, setInternalNotesPaginationEnd] =
+    useState(false);
+
+  // Track whether we need to continue fetching internal notes
+  const [shouldFetchMoreNotes, setShouldFetchMoreNotes] = useState(false);
+
   const { getPresignedUrl } = useGetPresignedUrl();
 
+  // Memoized dispatchers
+  const setMessages = useCallback(
+    (messages: MessageEnvelope[]) => {
+      dispatch(updateMessagesByChannelId({ channelId, messages }));
+    },
+    [channelId]
+  );
+
+  const setPaginationEnd = useCallback(
+    (value: boolean) => {
+      dispatch(updateChannelPagination({ channelId, pagination: value }));
+    },
+    [channelId]
+  );
+
+  const setInternalNotePaginationKey = useCallback(
+    (value: InternalNoteLastKey) => {
+      dispatch(updateInternalNotesPagination({ channelId, pagination: value }));
+    },
+    [channelId]
+  );
+
+  // Grouped messages memo
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
-    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+    return Object.entries(gMsgs)
       .filter(([_, msgList]) =>
         (msgList as MessageEnvelope[]).some(({ actions }) =>
           isEmpty(Object.keys(actions?.['deleted'] || {}))
         )
       )
-      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-        acc.push(...(v as MessageEnvelope[]));
-        acc.push(k);
-        return acc;
-      }, []);
-    return msgs;
+      .flatMap(([k, v]) => [...(v as MessageEnvelope[]), k]);
   }, [messages]);
 
-  const toBottom = () => {
+  // Scroll handlers
+  const toBottom = useCallback(() => {
     setUnreadMessages(0);
     setScrolledBottom(true);
     dispatch(updateScrollToBottom(false));
-  };
+  }, []);
 
-  const toTop = () => {
+  const toTop = useCallback(() => {
     setUnreadMessages(0);
     setScrolledTop(true);
     dispatch(updateScrollToTop(false));
-  };
-
-  const updateMediaUrl = useCallback(async (envelope: MessageEnvelope) => {
-    const message = envelope?.message as unknown as MessagePayload;
-    if (message?.media?.length) {
-      const { media = [], type, data } = message || {};
-      const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(type)
-        ? data?.channel
-        : envelope?.channel;
-      const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(type)
-        ? data?.messageId
-        : message?._id;
-      try {
-        const filePromises = media.map(async (file) => {
-          const { path, cUrl, cntType, name, provider } = file;
-          const isImage =
-            ImageFileExtentions.includes(cntType) || cntType.includes('image');
-          if (provider === 'redington' || path || cUrl || !isImage) return file;
-          const presignedUrl = await getPresignedUrl({
-            name: name ?? '',
-            cntType,
-            messageId,
-            method: 'get',
-            channelId,
-          });
-          return { ...file, cUrl: presignedUrl };
-        });
-        const allFiles = await Promise.all(filePromises);
-        message.media = allFiles;
-      } catch (error) {
-        console.error(error);
-        return envelope;
-      }
-    }
-    envelope.message = message;
-    return envelope;
   }, []);
 
-  const fetchHistory = async () => {
-    if (paginationEnd) return;
+  // Fetch internal notes with pagination awareness
+  const fetchInternalNotes = useCallback(async (): Promise<
+    InternalNotesApiResponse | undefined
+  > => {
+    if (!includeInternalNotes || !customerId || internalNotesPaginationEnd) {
+      return undefined;
+    }
+
+    try {
+      const response = await getInternalNotes({
+        workspaceId,
+        customerId,
+        ...internalNotePaginationKey,
+      }).unwrap();
+
+      // Check if we've reached the end of internal notes pagination
+      const notesReceived = response?.data?.messages?.length || 0;
+      if (notesReceived === 0 || !response?.data?.lastKey) {
+        setInternalNotesPaginationEnd(true);
+      }
+
+      return response;
+    } catch (error) {
+      console.error('Failed to fetch internal notes:', error);
+      return undefined;
+    }
+  }, [
+    includeInternalNotes,
+    customerId,
+    workspaceId,
+    internalNotePaginationKey,
+    internalNotesPaginationEnd,
+    getInternalNotes,
+  ]);
+
+  // Update media URLs
+  const updateMediaUrl = useCallback(
+    async (envelope: MessageEnvelope): Promise<MessageEnvelope> => {
+      const message = envelope?.message as unknown as MessagePayload;
+
+      if (!message?.media?.length) {
+        return envelope;
+      }
+
+      const { media = [], type, data } = message;
+      const targetChannelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+        type
+      )
+        ? data?.channel
+        : envelope?.channel;
+      const targetMessageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+        type
+      )
+        ? data?.messageId
+        : message?._id;
+
+      try {
+        const updatedMedia = await Promise.all(
+          media.map(async (file) => {
+            const { path, cUrl, cntType, name, provider } = file;
+            const isImage =
+              ImageFileExtentions.includes(cntType) ||
+              cntType.includes('image');
+
+            if (provider === 'redington' || path || cUrl || !isImage) {
+              return file;
+            }
+
+            const presignedUrl = await getPresignedUrl({
+              name: name ?? '',
+              cntType,
+              messageId: targetMessageId,
+              method: 'get',
+              channelId: targetChannelId,
+            });
+
+            return { ...file, cUrl: presignedUrl };
+          })
+        );
+
+        return { ...envelope, message: { ...message, media: updatedMedia } };
+      } catch (error) {
+        console.error('Failed to update media URLs:', error);
+        return envelope;
+      }
+    },
+    [getPresignedUrl]
+  );
+
+  // Fetch message history with intelligent note merging
+  const fetchHistory = useCallback(async () => {
+    if (fetchingMessages) return;
+
+    // Determine what needs to be fetched
+    const shouldFetchMessages = !paginationEnd;
+    const shouldFetchNotes =
+      includeInternalNotes && customerId && !internalNotesPaginationEnd;
+
+    if (!shouldFetchMessages && !shouldFetchNotes) return;
+
     setFetchingMessages(true);
     try {
-      const options = {
-        channels: [channelId],
-        count: 25,
-        start: (messages?.[0]?.timetoken as number) || undefined,
-        includeMessageActions: true,
-      };
-      const response = (await pubnub.fetchMessages(
-        options
-      )) as ProperFetchMessagesResponse;
-      const newMessages = await Promise.all(
-        (response?.channels[channelId] || []).map((m) => {
-          // setMessageDelivered(m);
-          return updateMediaUrl(m);
-        }) as unknown as MessageEnvelope[]
+      let newMessages: MessageEnvelope[] = [];
+      let allMessages = [...messages];
+
+      // Fetch regular messages if pagination not ended
+      if (shouldFetchMessages) {
+        const options = {
+          channels: [channelId],
+          count: 25,
+          start: (messages?.[0]?.timetoken as number) || undefined,
+          includeMessageActions: true,
+        };
+
+        const response = (await pubnub.fetchMessages(
+          options
+        )) as ProperFetchMessagesResponse;
+
+        newMessages = await Promise.all(
+          (response?.channels[channelId] || []).map((m) =>
+            updateMediaUrl(m)
+          ) as unknown as MessageEnvelope[]
+        );
+
+        const filteredMessages = isZoey
+          ? newMessages.filter((m) => m.message?.isZoey)
+          : newMessages;
+
+        allMessages = [...messages, ...filteredMessages];
+
+        // Update message pagination state
+        setPaginationEnd(!response.more && newMessages.length < 25);
+      }
+
+      // Fetch internal notes if needed
+      if (shouldFetchNotes) {
+        const notesResponse = await fetchInternalNotes();
+
+        if (notesResponse?.data) {
+          const notes = notesResponse.data.messages || [];
+
+          // Merge and sort all messages with notes
+          allMessages = mergeAndSortMessages(channelId, allMessages, notes);
+
+          // Update internal notes pagination key
+          if (notesResponse.data.lastKey) {
+            setInternalNotePaginationKey(notesResponse.data.lastKey);
+          }
+
+          // Check if fetched notes fall within the current message range
+          // If notes exist beyond current messages, we might need to fetch more
+          if (notes.length > 0 && !paginationEnd) {
+            const oldestMessageTimetoken = messages[0]?.timetoken as number;
+            const oldestNoteTimetoken = Math.min(
+              ...notes.map((n) => Number(n.timetoken))
+            );
+
+            // If notes are older than our oldest message, we should continue fetching
+            if (
+              oldestNoteTimetoken < oldestMessageTimetoken &&
+              newMessages.length === 25
+            ) {
+              setShouldFetchMoreNotes(true);
+            }
+          }
+        }
+      }
+
+      // Sort final merged result
+      allMessages.sort(
+        (a, b) => (a.timetoken as number) - (b.timetoken as number)
       );
-      const allMessages = [
-        ...messages,
-        ...newMessages.filter((m) => (isZoey ? m.message?.isZoey : true)),
-      ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
       setMessages(allMessages);
-      setPaginationEnd(
-        !response.more && (!allMessages.length || newMessages.length !== 25)
-      );
     } catch (error) {
-      console.error(error);
+      console.error('Failed to fetch history:', error);
     } finally {
       setFetchingMessages(false);
     }
-  };
+  }, [
+    paginationEnd,
+    internalNotesPaginationEnd,
+    fetchingMessages,
+    channelId,
+    messages,
+    pubnub,
+    updateMediaUrl,
+    isZoey,
+    includeInternalNotes,
+    customerId,
+    fetchInternalNotes,
+    setPaginationEnd,
+    setMessages,
+    setInternalNotePaginationKey,
+  ]);
 
-  const fetchGroupMessagesHistory = async () => {
-    console.log('Fetching messages. Scroll flags:', {
-      scrolledTop,
-      scrolledBottomGroup,
-    });
+  // Auto-fetch more notes if they exist in the timeline
+  useEffect(() => {
+    if (shouldFetchMoreNotes && !fetchingMessages && includeInternalNotes) {
+      setShouldFetchMoreNotes(false);
+      // Trigger another fetch to get more messages/notes
+      fetchHistory();
+    }
+  }, [
+    shouldFetchMoreNotes,
+    fetchingMessages,
+    includeInternalNotes,
+    fetchHistory,
+  ]);
 
+  // Fetch group messages history
+  const fetchGroupMessagesHistory = useCallback(async () => {
     if (!scrolledTop && !scrolledBottomGroup) {
       console.log('Skipping API call: No scroll action detected.');
       return;
     }
 
     setFetchingGroupMessages(true);
-
     try {
-      const messages = getWaGroupMessagesResponse?.data?.messages;
       const params = {
         sessionId: sessionId || '',
         messageId: messageId || '',
         ...(scrolledTop
-          ? { lte: Number(topMessageTimestamp) } // Fetch newer messages
-          : { gte: Number(bottomMessageTimestamp) }), // Fetch older messages
+          ? { lte: Number(topMessageTimestamp) }
+          : { gte: Number(bottomMessageTimestamp) }),
         limit: 10,
         sellerWorkspaceId: workspaceId,
       };
@@ -234,48 +430,82 @@ export const useMessageListCore = ({
         );
       }
 
-      // Reset scroll flags
       setScrolledTop(false);
       setScrolledBottomGroup(false);
     } catch (error) {
-      console.error(error);
+      console.error('Failed to fetch group messages:', error);
     } finally {
       setFetchingGroupMessages(false);
     }
-  };
+  }, [
+    scrolledTop,
+    scrolledBottomGroup,
+    sessionId,
+    messageId,
+    topMessageTimestamp,
+    bottomMessageTimestamp,
+    workspaceId,
+    getWaGroupMessages,
+  ]);
 
+  // Initialize messages on channel change
   useEffect(() => {
-    if (!pubnub || !channelId) return;
-    if (channelId === prevChannelId) return;
+    if (!pubnub || !channelId || channelId === prevChannelId) return;
+
+    // Reset internal notes pagination state on channel change
+    setInternalNotesPaginationEnd(false);
+    setShouldFetchMoreNotes(false);
+
     if (!initMessagesLoaded[channelId]) {
       fetchHistory()
         .then(() => {
           setInitMessagesLoaded((curr) => ({ ...curr, [channelId]: true }));
         })
-        .catch((e) => console.error(e));
+        .catch((e) => console.error('Failed to initialize messages:', e));
     }
-  }, [channelId, JSON.stringify(initMessagesLoaded)]);
+  }, [channelId, prevChannelId, pubnub, initMessagesLoaded, fetchHistory]);
 
+  // Track unread messages
   useEffect(() => {
-    if (!messages?.length || scrolledBottom) return;
-    if (messages.length - (prevMessages || [])?.length !== 1) return;
     if (
-      Number(messages.slice(-1)[0]?.timetoken) >
-      Number(prevMessages?.slice(-1)[0]?.timetoken)
-    )
+      !messages?.length ||
+      scrolledBottom ||
+      messages.length - (prevMessages?.length || 0) !== 1
+    ) {
+      return;
+    }
+
+    const latestMessage = messages[messages.length - 1];
+    const prevLatestMessage = prevMessages?.[prevMessages.length - 1];
+
+    if (
+      latestMessage &&
+      prevLatestMessage &&
+      Number(latestMessage.timetoken) > Number(prevLatestMessage.timetoken)
+    ) {
       setUnreadMessages((unread) => unread + 1);
+    }
   }, [messages, prevMessages, scrolledBottom]);
 
+  // Update group messages info
   useEffect(() => {
-    getWaGroupMessagesResponse?.data &&
-      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse?.data));
+    if (getWaGroupMessagesResponse?.data) {
+      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse.data));
+    }
   }, [getWaGroupMessagesResponse?.data]);
 
+  // Update group messages loading state
   useEffect(() => {
     dispatch(
-      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
+      updateWaGroupMessagesLoading(
+        getWaGroupMessagesResponse?.isLoading ?? false
+      )
     );
   }, [getWaGroupMessagesResponse?.isLoading]);
+
+  // Check if both paginations have ended
+  const allPaginationEnded =
+    paginationEnd && (!includeInternalNotes || internalNotesPaginationEnd);
 
   return {
     prevChannelId,
@@ -300,5 +530,9 @@ export const useMessageListCore = ({
     toBottom,
     toTop,
     timestamp,
+    fetchInternalNotes,
+    internalNotePaginationKey,
+    internalNotesPaginationEnd,
+    allPaginationEnded,
   };
 };

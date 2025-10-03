@@ -188,7 +188,7 @@ export const useOrderDetailsReport = () => {
       title: 'Total Order Value',
       value: reportSummaryCurrencyValue(
         orderReportResponse?.data?.totalOrderValue
-          ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+          ? Number(orderReportResponse?.data?.totalOrderValue)
           : 0,
         'Total Order Value'
       ),
@@ -235,7 +235,7 @@ export const useOrderDetailsReport = () => {
         title: 'Total Order Value',
         value: getFormattedAmount(
           orderReportResponse?.data?.totalOrderValue
-            ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+            ? Number(orderReportResponse?.data?.totalOrderValue)
             : 0
         ),
       },

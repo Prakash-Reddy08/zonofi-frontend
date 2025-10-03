@@ -36,7 +36,7 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { orderId } = useParams();
+  const { customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -142,7 +142,9 @@ export const useProductByCustomerList = () => {
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          segmentIds: selectedSegment.length > 0 ? [selectedSegment] : [],
+          ...(selectedSegment.length > 0
+            ? { segmentIds: [selectedSegment] }
+            : {}),
         },
       });
 
@@ -178,7 +180,12 @@ export const useProductByCustomerList = () => {
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue, selectedCategories, appliedFilters],
+    dependencies: [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters,
+      selectedSegment,
+    ],
     isError: getProductsListApiResponse.isError,
   });
 
@@ -200,7 +207,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId,
+        orderId: customerId,
         lines: [
           {
             ...(operator && { operator }),
@@ -252,7 +259,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId,
+        orderId: customerId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -314,7 +321,12 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     initialLoadRef.current = true;
-  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+  }, [
+    debouncedSearchValue,
+    selectedCategories,
+    appliedFilters?.sortOptions,
+    selectedSegment,
+  ]);
 
   const onSearchCancel = () => {
     debouncedFunction('');
@@ -360,8 +372,8 @@ export const useProductByCustomerList = () => {
 
       const priceListItems = Object.values(updatedProducts).map((item) => ({
         productVariantId: item.pvId,
-        pts: Number(item.price) / 100,
-        ptr: Number(item.ptr) / 100,
+        pts: Number(item.price),
+        ptr: Number(item.ptr),
       }));
 
       const payload: CreatePriceListRequest = {
@@ -469,5 +481,6 @@ export const useProductByCustomerList = () => {
     priceLoading:
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
+    setSelectedSegment,
   };
 };

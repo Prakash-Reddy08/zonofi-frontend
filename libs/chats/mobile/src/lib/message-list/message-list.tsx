@@ -20,9 +20,10 @@ import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';
 import {
-  getCurrentChannelId,
+  getCurrentChannel,
   getShowLoader,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ActivityIndicator } from 'react-native-paper';
 
@@ -31,8 +32,11 @@ export const MessageList: React.FC<MessageListProps> = ({
   navigateToIssueThread,
   channelId: subChannelId,
 }) => {
-  const channel = useAppSelector(getCurrentChannelId);
-  const channelId = subChannelId || channel;
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = subChannelId || channel?.id || '';
+  const customerId = subChannelId ? undefined : channel?.customerId;
+  const loggedInUserType = useGetLoggedInUserType();
+  const includeInternalNotes = loggedInUserType !== 'distributor';
 
   const {
     prevChannelId,
@@ -47,7 +51,11 @@ export const MessageList: React.FC<MessageListProps> = ({
     hasNewMessages,
     goToBottom,
     toBottom,
-  } = useMessageListCore({ channelId });
+  } = useMessageListCore({
+    channelId,
+    customerId,
+    includeInternalNotes,
+  });
 
   const flatlistRef =
     React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
@@ -101,7 +109,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         </View>
       );
     } else {
-      // Render item
+      // Render item (both regular messages and internal notes)
       return (
         <MessageItem
           key={item.timetoken}
@@ -156,7 +164,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           <Text
             style={[chatStyles.fontSemiBold16, { color: theme.text.secondary }]}
           >
-            Message loading...
+            {'Messages loading...'}
           </Text>
           <ActivityIndicator
             size={'small'}

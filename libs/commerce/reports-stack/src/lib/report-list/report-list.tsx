@@ -323,7 +323,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.totalOrders ?? item?.totalorders ?? '0'
         ),
-      orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
+      orderAmt: getFormattedAmount(Number(item?.totalvalue)),
       orderNumber: item?.refordernumber ?? item?.orderNumber ?? '-',
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
@@ -350,7 +350,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       totalOrderValue: item?.netordervalue
         ? typeof item?.netordervalue === 'string'
-          ? getFormattedAmount(Number(item?.netordervalue) / 100)
+          ? getFormattedAmount(Number(item?.netordervalue))
           : item?.netordervalue ?? '-'
         : typeof item?.totalOrderValue === 'string'
         ? getFormattedAmount(Number(item?.totalOrderValue))
@@ -414,9 +414,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.customers ?? '-'
         ),
-      salesLeaderNoOfClickOut: item?.noOfClockOuts,
-      salesLeaderNoOfClickIn: item?.noOfClockIns,
-
+      salesLeaderBoardDate: item?.date
+        ? moment(item.date).format('Do MMM YYYY')
+        : '-',
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT ||
         reportType === ReportType.SALES_CLOCKIN_REPORT ? (
@@ -457,7 +457,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           ) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
-          ? getFormattedAmount(Number(item?.orderValue) / 100)
+          ? getFormattedAmount(Number(item?.orderValue))
           : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
       paymentCollectedValue: item?.paymentCollected ?? '-',
@@ -469,22 +469,22 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       checkinPaymentCollectedValue: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollected) / 100)
+          ? getFormattedAmount(Number(item?.paymentCollected))
           : item?.paymentCollected
         : 0,
       checkinPaymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+          ? getFormattedAmount(Number(item?.paymentCollectedByUpi))
           : item?.paymentCollectedByUpi
         : 0,
       checkinPaymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByCash === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+          ? getFormattedAmount(Number(item?.paymentCollectedByCash))
           : item?.paymentCollectedByCash
         : 0,
       checkinPaymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+          ? getFormattedAmount(Number(item?.paymentCollectedByCheque))
           : item?.paymentCollectedByCheque
         : 0,
 
@@ -496,21 +496,21 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+            ? getFormattedAmount(Number(item?.paymentCollectedByUpi))
             : getFormattedAmount(0)
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+            ? getFormattedAmount(Number(item?.paymentCollectedByCash))
             : getFormattedAmount(0)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+            ? getFormattedAmount(Number(item?.paymentCollectedByCheque))
             : getFormattedAmount(0)
           : item?.paymentCollectedByCheque
         : '-',
@@ -616,7 +616,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
-          ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
+          ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0))
           : item?.totalInvoicesValue
         : '-',
       totalPendingInvoices:
@@ -646,19 +646,17 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
-          ? getFormattedAmount(
-              Number(item?.totalPendingInvoicesValue ?? 0) / 100
-            )
+          ? getFormattedAmount(Number(item?.totalPendingInvoicesValue ?? 0))
           : item?.totalPendingInvoicesValue,
       creditLimit: item?.creditLimit ?? '',
       totalOutstanding: item?.totalOutstandingAmount
         ? typeof item?.totalOutstandingAmount === 'string'
-          ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0) / 100)
+          ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0))
           : item?.totalOutstandingAmount
         : '-',
       totalOutstandingAmount: item?.outstandingAmount
         ? typeof item?.outstandingAmount === 'string'
-          ? getFormattedAmount(Number(item?.outstandingAmount ?? 0) / 100)
+          ? getFormattedAmount(Number(item?.outstandingAmount ?? 0))
           : item?.outstandingAmount
         : '-',
       outstandingAmount:
@@ -689,7 +687,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       avgSellingPrice: item?.asp
         ? typeof item?.asp === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+              !isNaN(Number(item?.asp)) ? Number(item?.asp) : 0
             )
           : item?.asp
         : '-',
@@ -704,9 +702,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       totalValue: item?.totalValue
         ? typeof item?.totalValue === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.totalValue))
-                ? Number(item?.totalValue)
-                : 0) / 100
+              !isNaN(Number(item?.totalValue)) ? Number(item?.totalValue) : 0
             )
           : item?.totalValue
         : '-',
@@ -726,9 +722,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       invoiceValue:
         typeof item?.invoiceValue === 'string' ||
         typeof item?.totalValue === 'string'
-          ? getFormattedAmount(
-              Number(item?.invoiceValue || item?.totalValue) / 100
-            )
+          ? getFormattedAmount(Number(item?.invoiceValue || item?.totalValue))
           : item?.invoiceValue ?? item?.totalValue ?? '-',
       dueDate: item?.dueDate
         ? moment(item?.dueDate).format('Do MMM, YYYY')
@@ -740,7 +734,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       paymentID: item?.paymentId ?? '-',
       amountPaid: item?.amountPaid
-        ? getFormattedAmount(Number(item?.amountPaid) / 100)
+        ? getFormattedAmount(Number(item?.amountPaid))
         : '-',
       checkInDate:
         item?.checkInDate && typeof item?.checkInDate === 'string'
@@ -770,9 +764,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         typeof item?.transactionValue === 'string' ||
         typeof item?.transactionValue === 'number'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.transactionValue))
+              !isNaN(Number(item?.transactionValue))
                 ? Number(item?.transactionValue)
-                : 0) / 100
+                : 0
             )
           : item?.transactionValue ?? '-',
       paymentStatus:

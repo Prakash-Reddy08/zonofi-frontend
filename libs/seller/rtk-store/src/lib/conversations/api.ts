@@ -16,6 +16,9 @@ import {
   GetConversationTagsResponse,
   UpdateConversationTagsRequest,
   UpdateConversationTagsResponse,
+  InternalNotesApiResponse,
+  InternalNotesApiRequest,
+  WaConfigData,
 } from './model';
 import { loadConversationStatusMap } from './slice';
 
@@ -156,7 +159,10 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
-    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+    getWhatsappConfig: build.query<
+      WaConfigData[],
+      { sellerWorkspaceId: string }
+    >({
       query({ sellerWorkspaceId }) {
         return {
           url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
@@ -187,6 +193,18 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
+    getInternalNotes: build.query<
+      InternalNotesApiResponse,
+      InternalNotesApiRequest
+    >({
+      query({ customerId, ...args }) {
+        return {
+          url: `hub/communication-v2/api/conversations/internal-notes/${customerId}`,
+          method: 'GET',
+          params: { ...args, sellerWorkspaceId: args.workspaceId },
+        };
+      },
+    }),
   }),
 });
 
@@ -202,4 +220,5 @@ export const {
   useLazyGetWhatsappConfigQuery,
   useLazyGetConversationTagsQuery,
   useUpdateConversationTagsMutation,
+  useLazyGetInternalNotesQuery,
 } = conversationApi;

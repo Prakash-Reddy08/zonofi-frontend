@@ -399,3 +399,27 @@ export interface OrgsDocumentRequest {
     entityId: string;
   };
 }
+
+export interface ChatWidgetSettings {
+  branding: {
+    primaryColor: string;
+    homeScreenLogo: string;
+    launcherLogo: string;
+    headerBackground: string;
+  };
+  welcomeMessage: string;
+  launcher: {
+    position: string;
+    sideSpacing: number;
+    bottomSpacing: number;
+  };
+}
+
+export interface UpdateChatWidgetSettingsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: ChatWidgetSettings;
+}
+
+export interface UpdateChatWidgetSettingsResponse {}

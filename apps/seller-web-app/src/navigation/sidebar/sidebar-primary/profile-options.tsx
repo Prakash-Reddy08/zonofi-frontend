@@ -24,6 +24,13 @@ import { Tooltip } from '../tooltip';
 
 type AnchorType = 'help' | 'profile';
 
+declare global {
+  interface Window {
+    Intercom: any;
+    intercomSettings?: any;
+  }
+}
+
 export interface ProfileOptionsProps {
   onOpenFeed: () => void;
 }
@@ -125,7 +132,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
           style={{ cursor: 'pointer' }}
         />
       </div>
-      <div
+      {/* <div
         onClick={() => {
           navigate(ALL_ROUTES.JTBD_PAGE.path);
         }}
@@ -136,7 +143,111 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
           width={'24px'}
           cursor="pointer"
         />
-      </div>
+      </div> */}
+      <PopoverItem
+        anchorEl={anchorEl.help}
+        trigger={
+          <div className="needHelp" onClick={(e) => handleOpen(e, 'help')}>
+            <Z_SVGS.Help
+              color="#DCDFE4"
+              height={'24px'}
+              width={'24px'}
+              cursor="pointer"
+            />
+          </div>
+        }
+        handleOpen={(e) => handleOpen(e, 'help')}
+        handleClose={() => handleClose('help')}
+      >
+        <div className="needhelp-content primary-font-regular">
+          <div className="needhelp-header">
+            <div className="primary-font-semibold main-text">Need Help?</div>
+            <div className="sub-text">
+              For detailed assistance, you can chat with ZöAI, message us on
+              WhatsApp, or reach out via email.
+            </div>
+          </div>
+
+          <div className="profile-divider" />
+
+          <div className="needhelp-body">
+            <div className="needatalink">
+              <a target="_blank" href="mailto:support@zotok.ai">
+                <img src={Z_SVGS.EmailIcon} />
+                support@zotok.ai
+              </a>
+            </div>
+            <div className="needatalink">
+              <a target="_blank" href="https://wa.me/916301144640">
+                <img src={Z_SVGS.WhatsAppIcon} />
+                +91 6301144640
+              </a>
+            </div>
+            <div
+              className="needatalink"
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                if (window.Intercom && typeof window.Intercom === 'function') {
+                  try {
+                    window.Intercom('show');
+                  } catch (error) {
+                    console.error('Error opening Intercom:', error);
+                  }
+                } else {
+                  console.warn('Intercom is not available yet');
+                  alert(
+                    'Chat support is loading. Please try again in a moment.'
+                  );
+                }
+              }}
+            >
+              <a>
+                <img src={Z_SVGS.ZotokIcon} />
+                Chat with ZöAi
+              </a>
+            </div>
+          </div>
+
+          <div className="profile-divider" />
+
+          <div className="needhelp-footer">
+            <div className="footer-link">
+              <a target="_blank" href="/admin/privacyPolicy">
+                <span className="left">
+                  <img src={Z_SVGS.DetailsIcon} />
+                  Privacy Policy
+                </span>
+                <span className="right">
+                  <img src={Z_SVGS.DownloadApp} />
+                </span>
+              </a>
+            </div>
+            <div className="footer-link">
+              <a target="_blank" href="/admin/termsAndConditions">
+                <span className="left">
+                  <img src={Z_SVGS.DetailsIcon} />
+                  Terms and Conditions
+                </span>
+                <span className="right">
+                  <img src={Z_SVGS.DownloadApp} />
+                </span>
+              </a>
+            </div>
+            <div className="footer-link">
+              <a target="_blank" href="/admin/cancellationRefundPolicy">
+                <span className="left">
+                  <img src={Z_SVGS.DetailsIcon} />
+                  Cancellation, Refund & Pricing Policy
+                </span>
+                <span className="right">
+                  <img src={Z_SVGS.DownloadApp} />
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </PopoverItem>
+
       {!['super-admin', 'support'].includes(loggedInUserType) && (
         <Tooltip title="Feeds">
           <img
