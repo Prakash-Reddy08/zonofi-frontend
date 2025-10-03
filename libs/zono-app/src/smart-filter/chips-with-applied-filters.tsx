@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ScrollView, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ChipFilter } from './chip-filter';
@@ -21,11 +21,21 @@ export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
   appliedContainerStyle,
   chipFilterItemStyle,
 }) => {
+  const scrollRef = useRef<ScrollView>(null);
+
+  const resetScroll = () => {
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ x: 0, animated: false });
+    });
+  };
+
   return (
     <ScrollView
+      ref={scrollRef}
       horizontal
       contentContainerStyle={[globalStyles.flexRowAlCenter]}
       showsHorizontalScrollIndicator={false}
+      onContentSizeChange={resetScroll}
     >
       <ChipFilter
         screen={screen}

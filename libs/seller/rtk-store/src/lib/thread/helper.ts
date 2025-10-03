@@ -123,10 +123,7 @@ export const getThreadFilterItems = (
       idKey: 'inviteId',
       valueKey: 'employeeName',
       filterKey: ListFilterKeys.TeamMembers,
-      filterScreen: [
-        MobileSiftScreen.CUSTOMER_THREADS,
-        MobileSiftScreen.ISSUE_THREADS,
-      ],
+      filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
     },
     {
       dataKey: 'divisions',
@@ -134,20 +131,6 @@ export const getThreadFilterItems = (
       valueKey: 'name',
       filterKey: ListFilterKeys.Divisions,
       filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
-    },
-    {
-      dataKey: 'customers',
-      idKey: 'inviteId',
-      valueKey: 'name',
-      filterKey: ListFilterKeys.Customers,
-      filterScreen: [MobileSiftScreen.ISSUE_THREADS],
-    },
-    {
-      dataKey: 'transactionType',
-      idKey: '',
-      valueKey: '',
-      filterKey: ListFilterKeys.IssueType,
-      filterScreen: [MobileSiftScreen.ISSUE_THREADS],
     },
   ];
 
@@ -161,6 +144,16 @@ export const getThreadFilterItems = (
       data: data?.customerSegment,
       optionKey: TreeFilterKeys.Segments,
       root: 'Segments',
+    },
+    {
+      data: data?.dynamicSegment,
+      optionKey: TreeFilterKeys.DynamicSegments,
+      root: 'DynamicSegments',
+    },
+    {
+      data: data?.customerLifeCycle,
+      optionKey: TreeFilterKeys.CustomerLifeCycle,
+      root: 'CustomerLifeCycle',
     },
   ];
 

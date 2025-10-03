@@ -118,8 +118,15 @@ export const ThreadsModalGroup = forwardRef(
       const treeFilters = filters.treeFilter || {};
       const routes = treeFilters[TreeFilterKeys.Routes]?.value || [];
       const segments = treeFilters[TreeFilterKeys.Segments]?.value || [];
+      const dynamicSegments =
+        treeFilters[TreeFilterKeys.DynamicSegments]?.value || [];
+      const customerLifeCycle =
+        treeFilters[TreeFilterKeys.CustomerLifeCycle]?.value || [];
       const selectedRoutes = traverseForSelected(routes);
       const selectedSegments = traverseForSelected(segments);
+      const selectedDynamicSegments = traverseForSelected(dynamicSegments);
+      const selectedCustomerLifeCycle = traverseForSelected(customerLifeCycle);
+
       const appliedRoutes = selectedRoutes.map((x) => {
         return {
           id: x.join('#'),
@@ -132,9 +139,24 @@ export const ThreadsModalGroup = forwardRef(
           value: x.slice(-1)[0],
         };
       });
+      const appliedDynamicSegments = selectedDynamicSegments.map((x) => {
+        return {
+          id: x.join('#'),
+          value: x.slice(-1)[0],
+        };
+      });
+      const appliedCustomerLifeCycle = selectedCustomerLifeCycle.map((x) => {
+        return {
+          id: x.join('#'),
+          value: x.slice(-1)[0],
+        };
+      });
+
       const appliedTree: Partial<AppliedTreeFilterItem> = {
         [TreeFilterKeys.Routes]: appliedRoutes,
         [TreeFilterKeys.Segments]: appliedSegments,
+        [TreeFilterKeys.DynamicSegments]: appliedDynamicSegments,
+        [TreeFilterKeys.CustomerLifeCycle]: appliedCustomerLifeCycle,
       };
       return appliedTree;
     }, [filters.treeFilter]);

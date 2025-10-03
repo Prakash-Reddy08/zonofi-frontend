@@ -11,18 +11,28 @@ import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 
 export interface ConversationMessageCardProps {
-  message: MessagePayload;
+  pubnubMessage: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
   channelId?: string;
   isInternalNote?: boolean;
+  message?: {
+    text: string;
+  };
 }
 
 export const ConversationMessageCard: React.FC<
   ConversationMessageCardProps
-> = ({ message, timetoken, stats, channelId, isInternalNote }) => {
+> = ({
+  pubnubMessage,
+  timetoken,
+  stats,
+  channelId,
+  isInternalNote,
+  message,
+}) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessageData({ message, timetoken, channelId });
+    useGetConversationMessageData({ pubnubMessage, timetoken, channelId });
 
   const renderedComponents = useRenderTemplateUi(
     template,
@@ -120,7 +130,20 @@ export const ConversationMessageCard: React.FC<
               {msgTime}
             </Text>
           </View>
-          {renderedComponents}
+          {isInternalNote ? (
+            <View>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {message?.text}
+              </Text>
+            </View>
+          ) : (
+            renderedComponents
+          )}
 
           {stats && stats?.error && (
             <View
