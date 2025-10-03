@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
-
 import { ZoInputText, ZoInputTextArea, ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
@@ -32,14 +31,13 @@ import {
   Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
-import _ from 'lodash';
 import { FacetCreator } from './facet-creator';
+import { i18nService } from '@zonofi/i18n';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -94,25 +92,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [errors, setErrors] = useState(initialErrors);
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
-
-  const formatCurrency = (value: string | number): string => {
-    if (!value) return '';
-    const number = parseFloat(value.toString().replace(/,/g, ''));
-    if (isNaN(number)) return '';
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(number);
-  };
-
-  const isValidDecimal = (value: string): boolean => {
-    // This regex allows for:
-    // - Optional digits before decimal point
-    // - Optional decimal point followed by up to 2 digits
-    // - Accounts for commas being removed before testing
-    const cleanValue = value.replace(/,/g, '');
-    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
-  };
 
   const [displayPrice, setDisplayPrice] = useState(formData.price || '');
   const [displayPTR, setDisplayPTR] = useState(formData.ptr || '');
@@ -522,7 +501,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPrice,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (isValidDecimal(raw)) {
+                      if (i18nService.isValidDecimalCurrency(raw)) {
                         setDisplayPrice(raw); // No formatting while typing
                         handleInputChange('price', raw); // Keep raw numeric string in formData
                       }
@@ -533,7 +512,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                  startAdornment={<div>{i18nService.getCurrencySymbol()}</div>}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -547,7 +526,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPTR,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (isValidDecimal(raw)) {
+                      if (i18nService.isValidDecimalCurrency(raw)) {
                         setDisplayPTR(raw);
                         handleInputChange('ptr', raw);
                       }
@@ -558,7 +537,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                  startAdornment={<div>{i18nService.getCurrencySymbol()}</div>}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"

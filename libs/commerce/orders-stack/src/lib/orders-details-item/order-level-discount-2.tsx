@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { ThemeContext } from '../../../../../shared/src/lib/contexts/ThemeContext';
+import { i18nService } from '@zonofi/i18n';
 
 type DiscountType = 'percent' | 'direct';
 
@@ -96,7 +97,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
             <em>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em>₹</em>
+            <em>{i18nService.getCurrencySymbol()}</em>
           </MenuItem>
         </Select>
         <input
