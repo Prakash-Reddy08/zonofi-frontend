@@ -189,7 +189,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     if (pageNo !== 1) {
       resetPageNo?.();
     }
-  }, [filters, pageNo]);
+  }, [filters]);
 
   useEffect(() => {
     if (searchKey?.length && isSearchPaginated) {
