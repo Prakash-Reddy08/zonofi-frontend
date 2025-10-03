@@ -6,6 +6,7 @@ export interface ConversationListRequest {
   assigneeId?: string;
   category?: string;
   tags?: string[];
+  teamMemberIds?: string[];
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
