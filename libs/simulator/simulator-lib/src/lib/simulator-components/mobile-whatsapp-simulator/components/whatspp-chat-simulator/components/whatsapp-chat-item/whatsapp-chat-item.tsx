@@ -14,8 +14,6 @@ import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
 import { dispatch, upsertMessage } from '@zonofi/simulator-store';
-// import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
-import { MessageLabel } from '@zonofi/simulator-chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 
@@ -49,10 +47,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     // msgTime,
     buttons,
     template,
-    isForwarded,
     // repliedForMessage,
     userName,
-    label,
     msgId,
     bannerData,
     // repliedForMessageData,
@@ -68,12 +64,19 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     bannerData,
     TemplateComponents(variant)
   );
-  const [msgHover, setMsgHover] = useState<boolean>(false);
+  // const [msgHover, setMsgHover] = useState<boolean>(false);
   const [inputValues, setInputValues] = useState<string[]>([]);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
-  console.log('test: envelope with input:', envelope);
+  const sendInputMessage = (envelope: WidgetMessageEnvelope, index: number) => {
+    const updatedInputs = envelope.inputs.map((inp) => ({
+      ...inp,
+      hideInput: true,
+    }));
+    dispatch(upsertMessage({ ...envelope, inputs: updatedInputs }));
+    publishInputMessage(inputValues[index] || '');
+  };
 
   return (
     <div
@@ -81,10 +84,10 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       } primary-font-regular`}
       data-key={msgId}
-      onMouseEnter={() => setMsgHover(true)}
-      onMouseLeave={() => setMsgHover(false)}
+      // onMouseEnter={() => setMsgHover(true)}
+      // onMouseLeave={() => setMsgHover(false)}
     >
-      {msgHover && variant === 'sender' && (
+      {/* {msgHover && variant === 'sender' && (
         <div
           className="chat-item-action"
           onClick={() => {
@@ -104,7 +107,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             Reply
           </span>
         </div>
-      )}
+      )} */}
       <div
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
           variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'
@@ -118,29 +121,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             : { background: '#F5F5F5' }
         }
       >
-        {isForwarded && (
-          <div
-            className="forwarded-msg comms-font-size-small"
-            style={chatStyles.fontRegular10SecondaryItalic}
-          >
-            {/* <ChatSVGS.Forward
-              height={16}
-              width={16}
-              color={theme.text.secondary}
-            /> */}
-            Forwarded
-          </div>
-        )}
-        {/* {(repliedForMessage || repliedForMessageData) && (
-          <ReplyView
-            envelope={repliedForMessage}
-            replyData={repliedForMessage}
-            key={key}
-            scrollToItem={scrollToItem}
-            msgId={msgId}
-          />
-        )} */}
-        <MessageLabel text={label} />
         {variant === 'sender' && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
             {userName}
@@ -174,6 +154,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                           return newValues;
                         });
                       },
+                      onKeyDown: (e) => {
+                        if (e.key === 'Enter') {
+                          sendInputMessage(envelope, index);
+                        }
+                      },
                     }}
                     // startAdornment={
                     //   <span className="primary-font-regular">+91</span>
@@ -189,13 +174,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     alt=""
                     className="input-item-icon"
                     onClick={() => {
-                      const updatedInputs = envelope.inputs.map((inp, i) =>
-                        i === index ? { ...inp, hideInput: true } : inp
-                      );
-                      dispatch(
-                        upsertMessage({ ...envelope, inputs: updatedInputs })
-                      );
-                      publishInputMessage(inputValues[index] || '');
+                      sendInputMessage(envelope, index);
                     }}
                   />
                 </div>

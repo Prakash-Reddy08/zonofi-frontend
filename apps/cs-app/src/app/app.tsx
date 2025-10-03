@@ -89,7 +89,7 @@ const Simulator = () => {
     ) {
       dispatch(clearAllMessageData());
     }
-  }, [customerDetails]);
+  }, []);
 
   return (
     <PubNubProvider client={pubnub}>

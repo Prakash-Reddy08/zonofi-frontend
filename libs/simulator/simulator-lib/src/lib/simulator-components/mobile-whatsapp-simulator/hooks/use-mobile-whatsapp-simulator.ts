@@ -216,6 +216,7 @@ export const useMobileWhatsappSimulator = () => {
   };
 
   const publishChatMessage = (message: string, contextId?: string) => {
+    dispatch(updateShowTypingIndicator(true));
     gotCustomerDetails
       ? chatApiCall(message, contextId)
       : initChatApiCall(message);
@@ -344,9 +345,6 @@ export const useMobileWhatsappSimulator = () => {
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
-
-      // Set typing indicator to true
-      dispatch(updateShowTypingIndicator(true));
 
       // Set timeout to reset typing indicator after 15 seconds
       typingTimeoutRef.current = setTimeout(() => {
