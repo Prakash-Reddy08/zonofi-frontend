@@ -21,6 +21,7 @@ class I18nService {
   private static instance: I18nService;
   private _language: SupportedLanguage = SupportedLanguage.ENGLISH;
   private _currency: SupportedCurrency = 'INR';
+  private _timezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone;
   private _initialized = false;
   private _changeListeners: Set<() => void> = new Set();
 
@@ -63,6 +64,9 @@ class I18nService {
     if (config?.currency) {
       this._currency = config.currency;
     }
+    if (config?.timezone) {
+      this._timezone = config.timezone;
+    }
     if (config?.language) {
       this._language = config.language;
     }
@@ -86,6 +90,7 @@ class I18nService {
     return {
       language: this._language,
       currency: this._currency,
+      timezone: this._timezone,
     };
   }
 
@@ -98,6 +103,9 @@ class I18nService {
     }
     if (config.currency && config.currency !== this._currency) {
       this.setCurrency(config.currency);
+    }
+    if (config.timezone && config.timezone !== this._timezone) {
+      this.setTimezone(config.timezone);
     }
   }
 
@@ -164,7 +172,7 @@ class I18nService {
    * tProduct(['details', 'price']); // Translates 'product:details.price'
    */
   createScopedTranslator(
-    namespace: string
+    namespace: string,
   ): (key: string | string[], defaultValue?: string) => string {
     return createScopedTranslator(namespace);
   }
@@ -191,7 +199,7 @@ class I18nService {
    * @param amount - Numeric amount
    */
   formatCurrency(amount: number): string {
-    return formatCurrency(amount, this._currency);
+    return formatCurrency(amount, this._currency, this.getLocale());
   }
 
   /**
@@ -199,15 +207,43 @@ class I18nService {
    * @param amount - Numeric amount
    */
   formatCompactCurrency(amount: number): string {
-    return formatCompactCurrency(amount, this._currency);
+    return formatCompactCurrency(amount, this._currency, this.getLocale());
   }
 
   /**
    * Get currency symbol
    */
   getCurrencySymbol(): string {
-    const formatted = getCurrencySymbol(this._currency);
+    const formatted = getCurrencySymbol(this._currency, this.getLocale());
     return formatted.replace(/\d/g, '').replace(/\s/g, '').trim();
+  }
+
+  // ==================== Timezone Methods ====================
+
+  /**
+   * Get current timezone
+   */
+  getTimezone(): string {
+    return this._timezone;
+  }
+
+  /**
+   * Set current timezone
+   */
+  setTimezone(currency: string): void {
+    this._timezone = currency;
+    this._notifyListeners();
+  }
+
+  /**
+   * Get current locale
+   */
+  getLocale(): string {
+    const formatter = new Intl.DateTimeFormat(undefined, {
+      timeZone: this._timezone,
+    });
+    const locale = formatter.resolvedOptions().locale;
+    return locale ?? 'en-US';
   }
 }
 
