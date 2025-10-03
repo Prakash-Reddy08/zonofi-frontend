@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './list.scss';
 import {
+  AllInclusiveTable,
   InputText,
   SHARED_SVGS,
   Strings,
@@ -25,9 +26,9 @@ import {
   FolderItem,
   CustomerGroupListItem,
   ListInputItemOptions,
-  ListInputItemOptions,
   StringInputItemOptions,
   TreeInputItemOptions,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -451,25 +452,34 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   updatePreferences({ pageSize, pageNo: 1 });
                 },
               }}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.cfa,
-                  ListInputItemOptions.divisions,
-                  // ListInputItemOptions.groups,
-                  ListInputItemOptions.customerStatus,
-                  ListInputItemOptions.onboardingStatus,
-                ],
-                stringInputItemOptions: [
-                  StringInputItemOptions.customerCode,
-                  StringInputItemOptions.mobileNumber,
-                ],
-                treeInputItemOptions: [
-                  TreeInputItemOptions.threadRoutes,
-                  TreeInputItemOptions.threadSegments,
-                  TreeInputItemOptions.threadCustomerLifeCycleGroups,
-                ],
-                sales: editIcon,
-              }}
+              filter={
+                priceListData?.selectedCriteria === 'customer'
+                  ? {
+                      listInputItemOptions: [
+                        ListInputItemOptions.cfa,
+                        ListInputItemOptions.divisions,
+                        // ListInputItemOptions.groups,
+                        ListInputItemOptions.customerStatus,
+                        ListInputItemOptions.onboardingStatus,
+                      ],
+                      stringInputItemOptions: [
+                        StringInputItemOptions.customerCode,
+                        StringInputItemOptions.mobileNumber,
+                      ],
+                      treeInputItemOptions: [
+                        TreeInputItemOptions.threadRoutes,
+                        TreeInputItemOptions.threadSegments,
+                        TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                      ],
+                    }
+                  : {
+                      listInputItemOptions: [
+                        ListInputItemOptions.cfaStatus,
+                        ListInputItemOptions.states,
+                      ],
+                    }
+              }
+              SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
               extraJSXElements={[
                 <div
                   className="price-list-criteria-add-button"
@@ -491,6 +501,21 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 </div>,
               ]}
             />
+            {/* <AllInclusiveTable
+                columns={columns}
+                data={
+                  
+                    // ? getCustomerColumnCoumnData()
+                    // : getColumnData() || []
+                }
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                  backgroundColor: '#fff',
+                }}
+                wrapperClassName={'fixActionColumn customer-data-table'}
+              /> */}
           </div>
 
           {/* Multiline DropDown  */}
