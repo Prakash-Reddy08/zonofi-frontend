@@ -620,6 +620,9 @@ const Customers: React.FC = () => {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
         x.data?.customers && setIsSearchShow(true);
+        setStartRecord(x.data?.startRecord);
+        setEndRecord(x.data?.endRecord);
+        setTotalCount(x.data?.totalCount);
       });
     }
     setIsLoading(false);
