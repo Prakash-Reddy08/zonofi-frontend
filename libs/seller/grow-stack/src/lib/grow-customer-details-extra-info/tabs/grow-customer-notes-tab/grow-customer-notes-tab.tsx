@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import './grow-customer-notes-tab.scss';
 import {
   InternalNoteData,
+  InternalNoteLastKey,
   getWorkspaceId,
   useAppSelector,
   useLazyGetInternalNotesQuery,
@@ -10,6 +11,8 @@ import { MessageCard } from '../../../grow-customer-conversations';
 import { useSearchParams } from 'react-router-dom';
 import { ListSkeleton } from '../../../components';
 import { MessagePayload } from '@zonofi/common';
+import { ZoSpinner } from '@zonofi/zo-components';
+import { Spinner } from '@zonofi/shared';
 
 export const GrowCustomerNotes: React.FC = () => {
   const [params] = useSearchParams();
@@ -18,14 +21,28 @@ export const GrowCustomerNotes: React.FC = () => {
   const [notes, setNotes] = useState<InternalNoteData[]>(
     [] as InternalNoteData[]
   );
+  const [paginationKey, setPaginationKey] = useState<InternalNoteLastKey>();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchInternalNotes, fetchInternalNotesApiResponse] =
     useLazyGetInternalNotesQuery();
 
+  const loadMoreNotes = useCallback(() => {
+    fetchInternalNotes({
+      customerId,
+      workspaceId,
+      limit: 5,
+      ...(paginationKey && paginationKey),
+    });
+  }, [paginationKey, customerId]);
+
   useEffect(() => {
-    fetchInternalNotes({ customerId, workspaceId, limit: 5 });
+    fetchInternalNotes({
+      customerId,
+      workspaceId,
+      limit: 5,
+    });
   }, [customerId]);
 
   useEffect(() => {
@@ -36,14 +53,19 @@ export const GrowCustomerNotes: React.FC = () => {
       const internalNotesData = (fetchInternalNotesApiResponse?.data?.data
         ?.messages || []) as InternalNoteData[];
 
-      setNotes(internalNotesData);
+      const paginationKeyFromResponse =
+        fetchInternalNotesApiResponse?.data?.data?.lastKey;
+
+      setNotes((prev) => [...prev, ...internalNotesData]);
+      setPaginationKey(paginationKeyFromResponse);
     }
   }, [fetchInternalNotesApiResponse]);
 
   return (
     <div className="grow-customer-notes">
-      {fetchInternalNotesApiResponse?.isLoading ||
-      fetchInternalNotesApiResponse?.isFetching ? (
+      {notes?.length === 0 &&
+      (fetchInternalNotesApiResponse?.isLoading ||
+        fetchInternalNotesApiResponse?.isFetching) ? (
         <>
           <ListSkeleton />
           <ListSkeleton />
@@ -51,15 +73,31 @@ export const GrowCustomerNotes: React.FC = () => {
           <ListSkeleton />
         </>
       ) : notes?.length > 0 ? (
-        notes?.map(({ message, timetoken, stats }) => (
-          <MessageCard
-            key={timetoken}
-            message={message as MessagePayload}
-            timetoken={timetoken}
-            stats={stats}
-            internalNoteMessages={true}
-          />
-        ))
+        <>
+          {notes?.map(({ message, timetoken, stats }) => (
+            <MessageCard
+              key={timetoken}
+              message={message as MessagePayload}
+              timetoken={timetoken}
+              stats={stats}
+              internalNoteMessages={true}
+            />
+          ))}
+          {paginationKey && (
+            <button
+              type="button"
+              onClick={loadMoreNotes}
+              className="load-more-button seller-font-size-regular primary-font-semibold"
+            >
+              {fetchInternalNotesApiResponse?.isLoading ||
+              fetchInternalNotesApiResponse?.isFetching ? (
+                <Spinner size="small" color="#ffffff" />
+              ) : (
+                'Load More'
+              )}
+            </button>
+          )}
+        </>
       ) : (
         'No notes found'
       )}
