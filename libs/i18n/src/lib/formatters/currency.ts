@@ -1,10 +1,10 @@
-import { CurrencyLocale, SupportedCurrency } from '../types';
+import { SupportedCurrency } from '../types';
 
 export const formatCurrency = (
   amt: number,
-  currency: SupportedCurrency = 'INR'
+  currency: SupportedCurrency = 'INR',
+  locale: string,
 ) => {
-  const locale = CurrencyLocale[currency] ?? 'en-US';
   // Determine fraction digits for the currency
   const tempFormatter = new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -28,8 +28,7 @@ export const formatCurrency = (
   return formatter.format(majorAmount).replace(/^(\D+)/, '$1');
 };
 
-export function getCurrencySymbol(currency: SupportedCurrency) {
-  const locale = CurrencyLocale[currency] ?? 'en-US';
+export function getCurrencySymbol(currency: SupportedCurrency, locale: string) {
   const formatter = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currency,
@@ -42,9 +41,9 @@ export function getCurrencySymbol(currency: SupportedCurrency) {
 
 export function formatCompactCurrency(
   amountInMinor: number,
-  currency: SupportedCurrency
+  currency: SupportedCurrency,
+  locale: string,
 ): string {
-  const locale = CurrencyLocale[currency] ?? 'en-US';
   // Get fraction digits for the given currency (USD=2, JPY=0, KWD=3, etc.)
   const tempFormatter = new Intl.NumberFormat(locale, {
     style: 'currency',
