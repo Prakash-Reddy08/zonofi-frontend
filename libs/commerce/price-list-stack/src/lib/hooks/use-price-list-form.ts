@@ -1,0 +1,324 @@
+import {
+  PriceListState,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAllGroupsQuery,
+  useLazyGetAllLocationsQuery,
+  useLazyGetCustomerListSearchQuery,
+  ScreenNameEnums,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
+  getAppliedFilters,
+  getSelectedFilterIds,
+  useLazyValidatePriceListQuery,
+} from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
+import {
+  useReactTableCell,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
+import dayjs from 'dayjs';
+import moment from 'moment';
+import React, { useEffect, useMemo, useState } from 'react';
+import { cfaCriteria, customersCriteria } from '../config';
+import { SHARED_SVGS } from '@zonofi/shared';
+
+export const usePriceListForm = (props: {
+  priceListData: PriceListState;
+  onChange: (key: string, val: any) => any;
+}) => {
+  const { priceListData, onChange } = props;
+  const [getSegementReq, segementRes] = useLazyGetAllGroupsQuery();
+  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
+  const [openAddCriteriaDrawer, setOpenAddCriteriaDrawer] = useState(false);
+
+  const [validatePriceListReq, validatePriceListRes] =
+    useLazyValidatePriceListQuery();
+  const [params] = useSearchParams();
+
+  const [validateCode, setValidateCode] = useState({
+    err: false,
+    msg: '',
+  });
+
+  const updatePriceList = params?.get('updatePriceList');
+
+  const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
+
+  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.id);
+  const segment = priceListData?.segmentsData?.map((segment) => segment.name);
+
+  const appliedCfaFilters = useAppSelector(getAppliedFilters);
+
+  useEffect(() => {
+    if (priceListData?.code !== '' && !updatePriceList) {
+      validatePriceListReq({
+        sellerWorkspaceId: selectedPrincipal,
+        priceListCode: priceListData?.code,
+      });
+    }
+  }, [priceListData?.code]);
+
+  const getSelectedIds = (key: any) =>
+    getSelectedFilterIds(appliedCfaFilters, key);
+
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.PRICE_LIST_CRITERIA_LIST);
+
+  const appliedCustomerFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_SCREEN)
+  );
+
+  const { pageSize } = useMemo(() => {
+    const { pageNo, pageSize } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+      dateRange: {},
+    };
+  }, [userViewPreference]);
+
+  useEffect(() => {
+    getPreferences();
+  }, []);
+
+  const getCriteria = () => {
+    if (priceListData?.selectedCriteria === 'cfa') {
+      cfaRequest({ workspaceId: selectedPrincipal, pageNo, pageSize });
+    } else if (priceListData?.selectedCriteria === 'segment') {
+      getSegementReq({
+        sellerWorkspaceId: selectedPrincipal,
+        customerGroupTypes: ['SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
+      });
+    } else if (priceListData?.selectedCriteria === 'customer') {
+      customerRequest({
+        workspaceId: selectedPrincipal,
+        cfaIds: cfaIds || [],
+        pinCodes: segment || [],
+        pageNo,
+        pageSize,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
+    )
+      return getCriteria();
+  }, [
+    openAddCriteriaDrawer,
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedCustomerFilters),
+    userViewPreference,
+    getUserViewPreferenceResponse,
+    appliedCfaFilters,
+  ]);
+
+  useEffect(() => {
+    if (validatePriceListRes.isError) {
+      const res = validatePriceListRes.error as any;
+      setValidateCode({
+        err: res.data.status === 'Failed',
+        msg: res.data.message,
+      });
+    } else if (validatePriceListRes.isSuccess) {
+      setValidateCode({
+        err: false,
+        msg: '',
+      });
+    }
+  }, [validatePriceListRes]);
+
+  const onDateChange = (name: string, val: any) => {
+    const date = dayjs(val).format('YYYY-MM-DD');
+    if (priceListData.dateSelected === 'activateToday') {
+      onChange('startDate', moment().format('YYYY-MM-DD'));
+    }
+    onChange(name, date);
+  };
+
+  useEffect(() => {
+    if (priceListData?.selectedCriteria === 'cfa') {
+      cfaRequest({ workspaceId: selectedPrincipal });
+    } else if (priceListData?.selectedCriteria === 'segment') {
+      getSegementReq({
+        sellerWorkspaceId: selectedPrincipal,
+        customerGroupTypes: ['SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
+      });
+    } else if (priceListData?.selectedCriteria === 'customer') {
+      customerRequest({
+        workspaceId: selectedPrincipal,
+        cfaIds: cfaIds || [],
+        pinCodes: segment || [],
+      });
+    }
+  }, [openAddCriteriaDrawer]);
+
+  const criteriaData = {
+    cfaData: {
+      data: cfaResponse?.data?.cfas ?? [],
+      isLoading: cfaResponse?.isLoading || cfaResponse?.isFetching,
+      isError: cfaResponse?.isError,
+    },
+    segmentData: {
+      data: [
+        ...(segementRes?.data?.find(
+          (x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
+        )?.folders ?? []),
+        ...(segementRes?.data?.find((x) => x?.groupType === 'SEGMENT')
+          ?.folders ?? []),
+      ],
+      isLoading: segementRes?.isLoading || segementRes?.isFetching,
+      isError: segementRes?.isError,
+    },
+    customerData: {
+      data: customerRes?.data?.customers ?? [],
+      isLoading: customerRes?.isLoading || customerRes?.isFetching,
+      isError: customerRes?.isError,
+    },
+  };
+
+  const criteriaOptions = [
+    {
+      name: 'Customers',
+      id: 'Customers',
+    },
+    {
+      name: 'CFAs',
+      id: 'CFAs',
+    },
+    {
+      name: 'Segments',
+      id: 'Segments',
+    },
+  ];
+
+  const getCheckboxData = (
+    allIds: string[] | undefined,
+    selectedIds: string[] | undefined,
+    field: string,
+    onChange: (key: string, value: string[]) => void
+  ) => {
+    const hasIds = allIds?.length;
+    const selectedCount = selectedIds?.length ?? 0;
+
+    const checkboxIcon = (() => {
+      if (!hasIds) return SHARED_SVGS.UncheckedBox;
+      if (selectedCount === 0) return SHARED_SVGS.UncheckedBox;
+      if (selectedCount === hasIds) return SHARED_SVGS.CheckBoxZonoBlue;
+      return SHARED_SVGS.Neutral;
+    })();
+
+    const handleCheckboxClick = () => {
+      const isAllSelected = allIds?.every((id) => selectedIds?.includes(id));
+      onChange(field, isAllSelected ? [] : allIds ?? []);
+    };
+
+    return { checkboxIcon, handleCheckboxClick };
+  };
+
+  const customerIds = customerRes?.data?.customers?.map((x) => x?.id) ?? [];
+  const currentPagecfaIds = cfaResponse?.data?.cfas?.map((x) => x?.id) ?? [];
+
+  const customerCheckboxData = getCheckboxData(
+    customerIds,
+    priceListData?.customerIds,
+    'customerIds',
+    onChange
+  );
+
+  const draftCustomerCheckboxData = getCheckboxData(
+    customerIds,
+    priceListData?.draftCustomerIds,
+    'draftCustomerIds',
+    onChange
+  );
+
+  const cfaCheckboxData = getCheckboxData(
+    currentPagecfaIds,
+    priceListData?.cfaIds,
+    'cfaIds',
+    onChange
+  );
+
+  const draftCfaCheckboxData = getCheckboxData(
+    currentPagecfaIds,
+    priceListData?.draftCfaIds,
+    'draftCfaIds',
+    onChange
+  );
+
+  const customerColumns = useReactTableCell(
+    customersCriteria,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    customerCheckboxData
+  );
+  const draftCustomerColumns = useReactTableCell(
+    customersCriteria,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    draftCustomerCheckboxData
+  );
+
+  const cfaColumns = useReactTableCell(
+    cfaCriteria,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    cfaCheckboxData
+  );
+  const draftCfaColumns = useReactTableCell(
+    cfaCriteria,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    draftCfaCheckboxData
+  );
+
+  return {
+    criteriaData,
+    startRecord:
+      priceListData?.selectedCriteria === 'customer'
+        ? customerRes?.data?.startRecord || 0
+        : cfaResponse?.data?.startRecord || 0,
+    endRecord:
+      priceListData?.selectedCriteria === 'customer'
+        ? customerRes?.data?.endRecord || 0
+        : cfaResponse?.data?.endRecord || 0,
+    totalCount:
+      priceListData?.selectedCriteria === 'customer'
+        ? customerRes?.data?.totalCount || 0
+        : cfaResponse?.data?.totalCount || 0,
+    onDateChange,
+    updatePreferences,
+    setOpenAddCriteriaDrawer,
+    validateCode,
+    criteriaOptions,
+    customerColumns,
+    draftCustomerColumns,
+    cfaColumns,
+    draftCfaColumns,
+    pageSize,
+    pageNo,
+  };
+};
