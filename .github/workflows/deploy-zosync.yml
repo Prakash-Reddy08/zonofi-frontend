@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       pod:
-        description: 'Pod for deployment'
+        description: "Pod for deployment"
         required: true
         default: zono-digital
       env:
         type: choice
-        description: 'Environment for deployment'
+        description: "Environment for deployment"
         required: true
         options:
           - qa
@@ -17,9 +17,9 @@ on:
         default: qa
       version:
         type: string
-        description: 'Version for deployment'
+        description: "Version for deployment"
         required: true
-        default: '0.0.93'
+        default: "0.0.93"
 
 jobs:
   build-and-publish:
@@ -50,7 +50,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: '20.17.0'
+          node-version: "24.8.0"
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
@@ -68,20 +68,20 @@ jobs:
         run: |
           yarn install
         env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
+          NODE_OPTIONS: "--max_old_space_size=4096"
 
       - name: Build ZoSync UI
         run: |
           yarn nx reset
           yarn build-zo-sync-ui:${{ github.event.inputs.env }}
         env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
+          NODE_OPTIONS: "--max_old_space_size=4096"
 
       - name: Build ZoSync Electron
         run: |
           yarn build-zo-sync-electron:${{ github.event.inputs.env }}
         env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
+          NODE_OPTIONS: "--max_old_space_size=4096"
 
       - name: Install Wine
         run: |
@@ -97,7 +97,7 @@ jobs:
         run: |
           yarn make-zo-sync-executable:win
         env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
+          NODE_OPTIONS: "--max_old_space_size=4096"
 
       - name: Rename Executable
         run: mv "dist/executables/ZoSync-Setup-${{ github.event.inputs.version }}.exe" "dist/executables/ZoSync.exe"

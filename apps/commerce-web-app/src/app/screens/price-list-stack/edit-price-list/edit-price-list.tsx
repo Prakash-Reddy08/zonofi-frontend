@@ -178,8 +178,8 @@ export const EditPriceList = () => {
                 )[0] || '-',
               id: pvItems?.productVariantId,
 
-              sellingPrice: pvItems?.mPrice / 100,
-              marginPrice: pvItems?.mPTR / 100,
+              sellingPrice: pvItems?.mPrice,
+              marginPrice: pvItems?.mPTR,
             };
           }) ?? [];
 

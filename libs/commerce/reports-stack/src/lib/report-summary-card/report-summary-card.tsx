@@ -58,7 +58,7 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
                   (summaryData?.percentage
                     ? summaryData?.percentage
                     : 0 + Number.EPSILON) * 100
-                ) / 100
+                )
               )}
               {'% '}
             </span>

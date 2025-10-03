@@ -481,8 +481,8 @@ export const useErpProductView = (
           />
         ),
         sellingPrice: getPrice(
-          item?.productVariants_listPrice / 100,
-          isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
+          item?.productVariants_listPrice,
+          isMapped ? mappedTo?.buyingPrice || 0 : 0
         ),
         margin: getPrice(0, 0),
         packSize: (

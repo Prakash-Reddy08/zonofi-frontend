@@ -9,11 +9,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { weeklySalesDummyData } from '../utils/dummyData';
-import { formatIndianCurrency } from '../utils/commonFunctions';
+import { getCalculatedAmount } from '@zonofi/common';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = currentDate.getMonth();
+
+const safe = (val: string | undefined) => (val && val !== '' ? val : '--');
 
 const formatDateRange = (startDate: string, endDate: string) => {
   if (!startDate || !endDate) return '';
@@ -169,8 +171,6 @@ export const useWeeklySalesTrends = () => {
 
         if (!weekData) return '';
         const location = selectedFolderName || '';
-        const safe = (val: string | undefined) =>
-          val && val !== '' ? val : '--';
 
         return `
         <div style="display: flex; justify-content:space-between; align-items:center; background-color:#F5F5F5; padding:8px 16px" class="primary-font-semibold">
@@ -196,19 +196,19 @@ export const useWeeklySalesTrends = () => {
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
-              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${formatIndianCurrency(
+              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${getCalculatedAmount(
                 safe(weekData.totalSalesValue)
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #A0D911; border-radius: 1px;"></div>
-              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${formatIndianCurrency(
+              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${getCalculatedAmount(
                 safe(weekData.totalFieldSales)
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #F95F53; border-radius: 50%;"></div>
-              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${formatIndianCurrency(
+              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${getCalculatedAmount(
                 safe(weekData.totalInvoiceValue)
               )}</span></span>
             </div>

@@ -86,7 +86,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   );
 
   const formatPrice = (value: number | null) =>
-    value != null ? (value / 100).toString().replace(/\.0$/, '') : '-';
+    value != null ? value.toString().replace(/\.0$/, '') : '-';
 
   const getModifiedLogs = (data: Audit) => {
     return (
@@ -142,7 +142,9 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
             {getContent('New product added | ')}{' '}
-            {`${data?.productName ?? '-'} | ${data?.changes?.quantity?.newValue ?? '-'}`}{' '}
+            {`${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
+            }`}{' '}
             Qty
           </Text>
           {getTime(data?.time, data?.userName)}
@@ -157,9 +159,13 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.oldProductName ?? '-'} | ${data?.changes?.quantity?.oldValue ?? '-'} `}
+            {`${data?.oldProductName ?? '-'} | ${
+              data?.changes?.quantity?.oldValue ?? '-'
+            } `}
             {getContent('remapped to')}
-            {`${data?.productName ?? '-'} | ${data?.changes?.quantity?.newValue ?? '-'} `}
+            {`${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
+            } `}
           </Text>
           {getTime(data?.time, data?.userName)}
         </View>

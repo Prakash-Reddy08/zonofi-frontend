@@ -50,7 +50,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const userType = useGetLoggedInUserType();
 
   const renderDescription = () =>
-    `Are you sure you want to ${!isActiveForOrder ? 'Unlock' : 'Lock'} this product?`;
+    `Are you sure you want to ${
+      !isActiveForOrder ? 'Unlock' : 'Lock'
+    } this product?`;
 
   const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
@@ -310,7 +312,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               heading={isPharmConnect ? 'PTR' : 'Selling Price'}
               value={
                 productDetails.PTR && productDetails.PTR !== 0
-                  ? getFormattedAmount(productDetails.PTR / 100)
+                  ? getFormattedAmount(productDetails.PTR)
                   : '-'
               }
             />

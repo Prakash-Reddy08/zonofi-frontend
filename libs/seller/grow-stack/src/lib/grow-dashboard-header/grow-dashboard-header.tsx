@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import './grow-dashboard-header.scss';
 import {
   SHARED_SVGS,
@@ -14,6 +14,8 @@ import {
 } from '@hello-pangea/dnd';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { useUpdateFunnelMutation } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 export interface GrowDashboardTabs {
   id: string;
@@ -32,6 +34,7 @@ interface GrowDashboardHeaderProps {
   createNewFunnel: (name: string) => void;
   updateFunnelResponse: ReturnType<typeof useUpdateFunnelMutation>[1];
   updateFunnel: (id: string, name: string) => void;
+  deleteFunnel: (funnelId: string) => void;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
@@ -46,12 +49,15 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   createNewFunnel,
   updateFunnelResponse,
   updateFunnel,
+  deleteFunnel,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showAddFunnelInput, setShowAddFunnelInput] = useState(false);
   const [funnelName, setFunnelName] = useState('');
   const [editFunnelId, setEditFunnelId] = useState('');
+  const [deleteInputText, setDeleteInputText] = useState('');
+  const popupRef = useRef<PopupActions>(null);
 
   useEffect(() => {
     if (updateFunnelResponse.isSuccess) {
@@ -103,6 +109,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               setShowManageTabs((prev) => !prev);
               setFunnelName('');
               setActiveTabId('');
+              setShowAddFunnelInput(false);
             }}
           />
 
@@ -186,6 +193,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                       style={{
                                         width: 16,
                                         marginRight: 8,
+                                        cursor: 'pointer',
                                       }}
                                     />
                                     <img
@@ -197,6 +205,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                       }}
                                       style={{
                                         width: 16,
+                                        cursor: 'pointer',
                                       }}
                                     />
                                   </>
@@ -204,16 +213,98 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                                   <>
                                     {tab.name}
                                     {tab.name !== 'Conversations' && (
-                                      <img
-                                        alt=""
-                                        src={SHARED_SVGS.EditIconBlack}
-                                        onClick={() => {
-                                          setShowAddFunnelInput(false);
-                                          setEditFunnelId(tab.id);
-                                          setFunnelName(tab.name);
-                                        }}
-                                        className="edit-funnel-icon"
-                                      />
+                                      <div className="edit-funnel-container">
+                                        <img
+                                          alt=""
+                                          src={SHARED_SVGS.EditIconBlack}
+                                          onClick={() => {
+                                            setShowAddFunnelInput(false);
+                                            setEditFunnelId(tab.id);
+                                            setFunnelName(tab.name);
+                                          }}
+                                          className="edit-funnel-icon"
+                                        />
+                                        <Popup
+                                          ref={popupRef}
+                                          trigger={
+                                            <span
+                                              style={{
+                                                cursor: 'pointer',
+                                                display: 'inline-flex',
+                                              }}
+                                            >
+                                              <CustomSvg
+                                                svg={SHARED_SVGS.DeleteIcon}
+                                                className="delete-funnel-icon"
+                                                colors={{ fill: 'red' }}
+                                                width={16}
+                                                height={16}
+                                              />
+                                            </span>
+                                          }
+                                          position="right center"
+                                          arrow={true}
+                                          contentStyle={{ zIndex: 100000 }}
+                                        >
+                                          <div className="delete-funnel-container">
+                                            <div className="delete-funnel-container-header">
+                                              <span className="delete-funnel-container-header-title primary-font-semibold">
+                                                Delete Funnel
+                                              </span>
+                                              <span className="delete-funnel-container-header-subtitle primary-font-regular">
+                                                Are you sure you want to delete{' '}
+                                                <strong>"{tab?.name}"</strong>{' '}
+                                                funnel?
+                                              </span>
+                                            </div>
+                                            <ZoInputText
+                                              title="Please enter funnel name to confirm"
+                                              name="delete"
+                                              placeholder=""
+                                              required={true}
+                                              value={deleteInputText}
+                                              onBlur={() => {}}
+                                              inputFieldProps={{
+                                                onChange: (e) =>
+                                                  setDeleteInputText(
+                                                    e?.target.value
+                                                  ),
+                                                style: { padding: '7px 0px' },
+                                              }}
+                                            />
+                                            <div className="delete-funnel-container-actions">
+                                              <ZoButton
+                                                label="Cancel"
+                                                onClick={() => {
+                                                  setDeleteInputText('');
+                                                  popupRef.current?.close();
+                                                }}
+                                                variant="secondary"
+                                                style={{
+                                                  width: '124px',
+                                                  height: '32px',
+                                                }}
+                                              />
+                                              <ZoButton
+                                                label={'Delete'}
+                                                onClick={() => {
+                                                  deleteFunnel(tab.id);
+                                                  setDeleteInputText('');
+                                                  popupRef.current?.close();
+                                                }}
+                                                variant="primaryDanger"
+                                                style={{
+                                                  width: '124px',
+                                                  height: '32px',
+                                                }}
+                                                disabled={
+                                                  deleteInputText !== tab?.name
+                                                }
+                                              />
+                                            </div>
+                                          </div>
+                                        </Popup>
+                                      </div>
                                     )}
                                   </>
                                 )}
@@ -299,6 +390,9 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                 onClick={() => {
                   setShowSettings(false);
                   setShowManageTabs(false);
+                  setShowAddFunnelInput(false);
+                  setFunnelName('');
+                  setActiveTabId('');
                 }}
               />
             </React.Fragment>

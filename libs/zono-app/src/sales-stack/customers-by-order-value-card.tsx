@@ -143,9 +143,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                     ]}
                   >
                     {Number(data?.purchasedValue) >= 0 &&
-                      getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100)
-                      )}
+                      getCalculatedAmount(String(Number(data?.purchasedValue)))}
                   </Text>
                 </View>
               ))}
@@ -296,8 +294,10 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           },
                         ]}
                       >
-                        {`${Number(data?.purchasedValue) < 0 ? '-' : ''}${getCalculatedAmount(
-                          String(Math.abs(Number(data?.purchasedValue)) / 100)
+                        {`${
+                          Number(data?.purchasedValue) < 0 ? '-' : ''
+                        }${getCalculatedAmount(
+                          String(Math.abs(Number(data?.purchasedValue)))
                         )}`}
                       </Text>
                     </View>

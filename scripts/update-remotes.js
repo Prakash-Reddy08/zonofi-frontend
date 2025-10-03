@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const remotes = require('./remotes.json');
+const allRemotes = ['commerce', 'comms', 'super_admin', 'support'];
 
 const args = process.argv.slice(2);
 
@@ -14,8 +15,6 @@ const devRemotes =
     ?.slice(devRemotesArg?.indexOf('--devRemotes=') + '--devRemotes='.length)
     ?.split(',')
     ?.map((r) => r.trim()) || [];
-
-const allRemotes = ['commerce', 'comms', 'super-admin', 'support'];
 
 const staticRemotes = allRemotes.filter((r) => !devRemotes.includes(r));
 

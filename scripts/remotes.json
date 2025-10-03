@@ -2,19 +2,19 @@
   "localhost": {
     "commerce": 4201,
     "comms": 4202,
-    "super-admin": 4203,
+    "super_admin": 4203,
     "support": 4204
   },
   "qa": {
     "commerce": "d1zdrwk5cl2yz4",
     "comms": "d2cw6sl2ssxnsz",
-    "super-admin": "dn7mvfq2zxejd",
+    "super_admin": "dn7mvfq2zxejd",
     "support": "d27auggpy3wbyi"
   },
   "prod": {
     "commerce": "d2r9fvj81yecf",
     "comms": "d3abxyzhqog3bl",
-    "super-admin": "d335l6cyh7p5i",
+    "super_admin": "d335l6cyh7p5i",
     "support": "d2xhrsyn4kr0kx"
   }
 }

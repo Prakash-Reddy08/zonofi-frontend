@@ -124,7 +124,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
             >
               {Parser(
                 `Date: ${value?.title} | Scheme Code: ${item?.id} | PTS: ₹${(
-                  (pts ?? 0) / 100
+                  pts ?? 0
                 ).toFixed(
                   2
                 )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | ${

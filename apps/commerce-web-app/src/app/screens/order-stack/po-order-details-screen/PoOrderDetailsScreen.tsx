@@ -1271,21 +1271,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
                         roundedAmount: '',
                         discountedLinePriceWithTax: obj?.orderLine
                           ?.discountedLinePriceWithTax
-                          ? (
-                              obj?.orderLine?.discountedLinePriceWithTax / 100
-                            )?.toString()
+                          ? obj?.orderLine?.discountedLinePriceWithTax?.toString()
                           : '',
                         unitPrice: obj?.pts,
                         linePriceWithTax: obj?.orderLine?.linePriceWithTax
-                          ? (obj?.orderLine?.linePriceWithTax / 100)?.toString()
+                          ? obj?.orderLine?.linePriceWithTax?.toString()
                           : '',
                         linePrice: obj?.orderLine?.linePrice
-                          ? (obj?.orderLine?.linePrice / 100)?.toString()
+                          ? obj?.orderLine?.linePrice?.toString()
                           : '',
                         discountedLinePrice: obj?.orderLine?.discountedLinePrice
-                          ? (
-                              obj?.orderLine?.discountedLinePrice / 100
-                            )?.toString()
+                          ? obj?.orderLine?.discountedLinePrice?.toString()
                           : '',
                         divisionName: obj?.divisionName,
                         cfa: '',

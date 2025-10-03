@@ -165,7 +165,7 @@ export const useOrderByCfaReport = () => {
       title: 'Total Orders Amount',
       value: reportSummaryCurrencyValue(
         reportResponse?.data?.totalOrderValue
-          ? Number(reportResponse?.data?.totalOrderValue) / 100
+          ? Number(reportResponse?.data?.totalOrderValue)
           : 0,
         'Total Orders Amount'
       ),

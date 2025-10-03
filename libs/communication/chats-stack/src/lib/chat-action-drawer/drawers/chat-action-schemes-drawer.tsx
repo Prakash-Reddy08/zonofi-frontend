@@ -296,7 +296,7 @@ export const ChatActionSchemesDrawer: React.FC<
         skuCode: scheme?.sku,
         title: scheme?.title,
         moq: scheme?.minimumQty,
-        price: getFormattedAmount(scheme?.pts / 100),
+        price: getFormattedAmount(scheme?.pts),
       };
     });
   };
@@ -381,7 +381,9 @@ export const getToolTipMap = (scheme: Scheme) => {
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
       ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+          'Do MMMM YYYY'
+        )}`;
 
   return {
     text,

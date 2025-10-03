@@ -277,9 +277,7 @@ export const useERPProductsPreview = () => {
           update: renderCheckbox(item, false),
           productName: item?.name,
           sku: item?.productVariants_sku,
-          sellingPrice: getFormattedAmount(
-            item?.productVariants_listPrice / 100
-          ),
+          sellingPrice: getFormattedAmount(item?.productVariants_listPrice),
           mappingStatus: (
             <MappingStatusTag
               status={

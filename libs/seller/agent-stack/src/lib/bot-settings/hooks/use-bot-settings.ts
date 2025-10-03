@@ -3,7 +3,8 @@ import {
   useAppSelector,
   useUpdateChatWidgetSettingsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useRef, useState } from 'react';
+import isEqual from 'lodash/isEqual';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ColorResult } from 'react-color';
 
 interface ChatWidgetSettings {
@@ -18,6 +19,10 @@ interface ChatWidgetSettings {
     position: string;
     sideSpacing: number;
     bottomSpacing: number;
+  };
+  launchMessage: {
+    enabled: boolean;
+    content: string;
   };
 }
 
@@ -36,12 +41,20 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
     sideSpacing: 20,
     bottomSpacing: 20,
   },
+  launchMessage: {
+    enabled: false,
+    content: '👋 Hi there! Welcome! How can we help you today?',
+  },
 };
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const settingsUrl = `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
   const [chatWidgetSettings, setChatWidgetSettings] =
     useState<ChatWidgetSettings>(chatWidgetSettingsInitialState);
+  const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
+    null
+  );
   const [primaryColorPickerOpen, setPrimaryColorPickerOpen] =
     useState<boolean>(false);
   const [headerBackgroundPickerOpen, setHeaderBackgroundPickerOpen] =
@@ -57,6 +70,29 @@ export const useBotSettings = () => {
     { label: 'Right', value: 'right' },
     { label: 'Left', value: 'left' },
   ];
+
+  const closeHeaderBackgroundPicker = () => {
+    setHeaderBackgroundPickerOpen(false);
+  };
+
+  const closePrimaryColorPicker = () => {
+    setPrimaryColorPickerOpen(false);
+  };
+
+  const fetchSettings = useCallback(async () => {
+    if (!workspaceId) return;
+    try {
+      const res = await fetch(settingsUrl);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch settings: ${res.status}`);
+      }
+      const data = await res.json();
+      setSettingsJson(data);
+      setChatWidgetSettings(data);
+    } catch (err) {
+      console.error('Error fetching settings:', err);
+    }
+  }, [settingsUrl, workspaceId]);
 
   const handleHomeScreenLogoUpload = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -90,13 +126,10 @@ export const useBotSettings = () => {
     launcherLogoRef.current?.click();
   };
 
-  const closeHeaderBackgroundPicker = () => {
-    setHeaderBackgroundPickerOpen(false);
-  };
-
-  const closePrimaryColorPicker = () => {
-    setPrimaryColorPickerOpen(false);
-  };
+  const isSettingsChanged = useMemo(() => {
+    if (!settingsJson) return false;
+    return !isEqual(chatWidgetSettings, settingsJson);
+  }, [chatWidgetSettings, settingsJson]);
 
   const onHeaderBackgroundPickerClick = () => {
     setHeaderBackgroundPickerOpen((prev) => !prev);
@@ -175,6 +208,26 @@ export const useBotSettings = () => {
     }));
   };
 
+  const updateLaunchMessageContent = (content: string) => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      launchMessage: {
+        ...prev.launchMessage,
+        content: content,
+      },
+    }));
+  };
+
+  const updateLanuchMessageEnabled = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      launchMessage: {
+        ...prev.launchMessage,
+        enabled: !prev.launchMessage.enabled,
+      },
+    }));
+  };
+
   const updatePrimaryColor = (color: ColorResult) => {
     setChatWidgetSettings((prev) => ({
       ...prev,
@@ -193,8 +246,16 @@ export const useBotSettings = () => {
   };
 
   useEffect(() => {
-    console.log('test: chatWidgetSettings: ', chatWidgetSettings);
-  }, [chatWidgetSettings]);
+    if (!workspaceId) return;
+
+    fetchSettings();
+  }, [workspaceId, settingsUrl]);
+
+  useEffect(() => {
+    if (updateChatWidgetSettingsRes?.isSuccess && settingsJson) {
+      setSettingsJson(chatWidgetSettings);
+    }
+  }, [updateChatWidgetSettingsRes]);
 
   return {
     chatWidgetSettings,
@@ -207,17 +268,22 @@ export const useBotSettings = () => {
     headerBackgroundPickerOpen,
     headerBackgroundRef,
     homeScreenLogoRef,
+    isSettingsChanged,
+    isUpdatingSettings: updateChatWidgetSettingsRes?.isLoading,
     launcherLogoRef,
     onHeaderBackgroundPickerClick,
     onPrimaryColorPickerClick,
     positions,
     primaryColorPickerOpen,
     primaryColorRef,
+    settingsJson,
     updateChatWidgetSettings,
     updateHeaderBackground,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
+    updateLaunchMessageContent,
+    updateLanuchMessageEnabled,
     updatePrimaryColor,
     updateWelcomeMessage,
   };

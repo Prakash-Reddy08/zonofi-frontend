@@ -31,7 +31,9 @@ if (appName === 'super_admin') {
 }
 
 if (
-  !['seller', 'gandalf', 'chat-simulator-app', 'super_admin'].includes(appName)
+  !['seller-web-app', 'gandalf', 'chat-simulator-app', 'super_admin'].includes(
+    appName
+  )
 ) {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }

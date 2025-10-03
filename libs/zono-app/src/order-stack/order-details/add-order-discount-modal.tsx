@@ -181,15 +181,16 @@ export const AddOrderDiscountModal = React.forwardRef(
         }`,
       },
       {
-        text: `${discountType === 'percent' ? `${discountValue}%` : `₹${discountValue}`} Discount`,
+        text: `${
+          discountType === 'percent' ? `${discountValue}%` : `₹${discountValue}`
+        } Discount`,
         value: `${
           discountType === 'percent' && discountValue
-            ? `₹${(
-                (orderDiscountType === OrderDiscountLevel.ITEM
-                  ? Number(data?.price) * Number(discountValue)
-                  : (Number(orderSummary?.total || 0) +
-                      Number(orderSummary?.discount || 0)) *
-                    Number(discountValue)) / 100
+            ? `₹${(orderDiscountType === OrderDiscountLevel.ITEM
+                ? Number(data?.price) * Number(discountValue)
+                : (Number(orderSummary?.total || 0) +
+                    Number(orderSummary?.discount || 0)) *
+                  Number(discountValue)
               ).toFixed(2)}`
             : orderDiscountType === OrderDiscountLevel.ITEM
               ? `₹${discountPerQnty.toFixed(2)}`
@@ -214,7 +215,9 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.INLINE_PRICE,
-        value: `₹${formatNumberWithCommas(Number(((data?.newQty || 0) * newPrice).toFixed(2)))}`,
+        value: `₹${formatNumberWithCommas(
+          Number(((data?.newQty || 0) * newPrice).toFixed(2))
+        )}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,
         level: 'item',

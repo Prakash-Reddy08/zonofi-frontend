@@ -117,7 +117,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           />
         ),
         scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
-        price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
+        price: getFormattedAmount(Number(item.productVariants[0]?.PTR)),
       }));
     }
 

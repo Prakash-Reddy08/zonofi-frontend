@@ -573,7 +573,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             )}
             {showCancelOrderBtn && (
               <TouchableOpacity
-                style={[...styles.cancelButton]}
+                style={styles.cancelButton}
                 onPress={() => {
                   onCancel && onCancel();
                 }}

@@ -215,7 +215,9 @@ export const useUploadedBulkFileView = () => {
             upcCode: i?.upcCode ?? '',
             hsnCode: i?.hsnCode ?? '',
             headDivisionCode: '',
-            divisionCode: `"${i?.divisionCFACodes?.map((i) => i?.divisionCode)?.join(',')}"`,
+            divisionCode: `"${i?.divisionCFACodes
+              ?.map((i) => i?.divisionCode)
+              ?.join(',')}"`,
             manufacturingDate: i?.manufacturingDate
               ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
               : '',
@@ -224,9 +226,9 @@ export const useUploadedBulkFileView = () => {
               : '',
             expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
             expiryPeriod: i?.bestAfter ?? '',
-            buyerPrice: i?.listPrice / 100,
-            sellerPrice: i?.PTR / 100,
-            mrp: i?.MRP / 100,
+            buyerPrice: i?.listPrice ?? '',
+            sellerPrice: i?.PTR ?? '',
+            mrp: i?.MRP ?? '',
             taxCategory: i?.taxCategoryCode ?? '',
             minOrderQuantity: i?.minOrderQty ?? '',
             maxOrderQuantity: i?.maxOrderQty ?? '',
@@ -263,7 +265,9 @@ export const useUploadedBulkFileView = () => {
             grossCreditLimit: i?.grossCreditLimit ?? '',
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
             cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
-            division: `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"`,
+            division: `"${i?.cfa[0]?.divisionCodes
+              ?.map((i) => i?.code)
+              .join(',')}"`,
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
             pinCode: i?.postalCode ?? '',
@@ -668,16 +672,16 @@ export const useUploadedBulkFileView = () => {
           : '',
         expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
         expiryPeriod: item?.productVariants?.[0]?.bestAfter,
-        buyerPrice: !isNaN(item?.productVariants?.[0]?.price / 100)
-          ? item?.productVariants?.[0]?.price / 100
+        buyerPrice: !isNaN(item?.productVariants?.[0]?.price)
+          ? item?.productVariants?.[0]?.price
           : 0,
-        sellerPrice: !isNaN(item?.productVariants?.[0]?.PTR / 100)
-          ? getFormattedAmount(item?.productVariants?.[0]?.PTR / 100)
-          : !isNaN(item?.productVariants_listPrice / 100)
-            ? getFormattedAmount(item?.productVariants_listPrice / 100)
+        sellerPrice: !isNaN(item?.productVariants?.[0]?.PTR)
+          ? getFormattedAmount(item?.productVariants?.[0]?.PTR)
+          : !isNaN(item?.productVariants_listPrice)
+            ? getFormattedAmount(item?.productVariants_listPrice)
             : 0,
-        mrp: !isNaN(item?.productVariants?.[0]?.MRP / 100)
-          ? item?.productVariants?.[0]?.MRP / 100
+        mrp: !isNaN(item?.productVariants?.[0]?.MRP)
+          ? item?.productVariants?.[0]?.MRP
           : 0,
         taxCategory: item?.productVariants?.[0]?.taxCategoryCode,
         minOrderQuantity: item?.productVariants?.[0]?.minOrderQty,
@@ -926,7 +930,7 @@ export const useUploadedBulkFileView = () => {
         },
         skuCount: skuCount,
         netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue / 100)
+          ? getFormattedAmount(item?.totalOrderValue)
           : '-',
         tags: item?.tag
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'

@@ -3,6 +3,7 @@ import { GrowDashboardTabs, triggerToastMessage } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
+  useDeleteFunnelMutation,
   useInitialzeFunnelMutation,
   useLazyGetCustomerFunnelsQuery,
   useUpdateCustomerFunnelGroupMutation,
@@ -25,6 +26,7 @@ export const useGrowDashboard = () => {
   const [updateFunnelAPI, updateFunnelResponse] = useUpdateFunnelMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
+  const [deleteFunnelAPI, deleteFunnelAPIResponse] = useDeleteFunnelMutation();
   const conversationId = useMemo(() => {
     let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
@@ -146,6 +148,9 @@ export const useGrowDashboard = () => {
     });
   };
   const updateFunnel = (id: string, name: string) => {
+    const type = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
+      (i) => i.id === id
+    )?.type;
     updateFunnelAPI({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -153,10 +158,18 @@ export const useGrowDashboard = () => {
       body: {
         name,
         id,
+        type,
       },
     });
   };
-
+  const deleteFunnel = (funnelId: string) => {
+    deleteFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      funnelId,
+    });
+  };
   useEffect(() => {
     if (updateFunnelResponse.isSuccess) {
       triggerToastMessage({
@@ -167,7 +180,31 @@ export const useGrowDashboard = () => {
       });
       fetchFunnelsData();
     }
+    if (updateFunnelResponse.isError) {
+      triggerToastMessage({
+        message: updateFunnelResponse.originalArgs?.body?.id
+          ? `Funnel renamed failed`
+          : `Funnel creation failed`,
+        type: 'error',
+      });
+    }
   }, [updateFunnelResponse]);
+
+  useEffect(() => {
+    if (deleteFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Funnel deleted successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (deleteFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: `Funnel deletion failed`,
+        type: 'error',
+      });
+    }
+  }, [deleteFunnelAPIResponse]);
   return {
     activeTabId,
     setActiveTabId,
@@ -187,5 +224,6 @@ export const useGrowDashboard = () => {
     createNewFunnel,
     updateFunnelResponse,
     updateFunnel,
+    deleteFunnel,
   };
 };

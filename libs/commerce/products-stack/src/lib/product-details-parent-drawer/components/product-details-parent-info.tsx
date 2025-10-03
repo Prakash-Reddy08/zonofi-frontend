@@ -88,7 +88,7 @@ export const ProductDetailsParentInfo: React.FC<{
           )}
         </span>
         <span className="primary-font-semibold">
-          {getFormattedAmount(product?.price / 100)}
+          {getFormattedAmount(product?.price)}
         </span>
       </div>
     </div>

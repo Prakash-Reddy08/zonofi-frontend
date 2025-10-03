@@ -65,7 +65,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
       return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
-      return `₹${Number(discountDetails?.lineDiscount?.discount) / 100}`;
+      return `₹${Number(discountDetails?.lineDiscount?.discount)}`;
     }
   }, [discountDetails]);
   console.log('discountRef: ', props?.discountRef);
