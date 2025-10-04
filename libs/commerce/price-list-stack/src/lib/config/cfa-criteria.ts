@@ -18,5 +18,6 @@ export const cfaCriteria: Record<any, ColumnConfig> = {
   action: {
     name: '',
     isComponent: true,
+    alignment: 'flex-end',
   },
 };

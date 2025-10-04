@@ -74,8 +74,8 @@ export const SearchSelectCustomersDrawer: React.FC<
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item, index) => {
       const address = item?.physicalAddress
-        ? JSON.parse(item?.address)?.address1 ||
-          JSON.parse(item?.address)?.address2 ||
+        ? JSON.parse(item?.physicalAddress)?.address1 ||
+          JSON.parse(item?.physicalAddress)?.address2 ||
           '-'
         : '-';
       return {

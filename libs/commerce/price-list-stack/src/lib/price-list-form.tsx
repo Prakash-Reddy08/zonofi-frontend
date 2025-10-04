@@ -67,9 +67,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const getCustomerColumnData = () => {
     return priceListData?.customersData?.map((item, index) => {
-      const address = item?.address
-        ? JSON.parse(item?.address)?.address1 ||
-          JSON.parse(item?.address)?.address2 ||
+      const address = item?.physicalAddress
+        ? JSON.parse(item?.physicalAddress)?.address1 ||
+          JSON.parse(item?.physicalAddress)?.address2 ||
           '-'
         : '-';
       return {
@@ -98,21 +98,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   ),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
-                address:
-                  address && address?.length > 26 ? (
-                    <LightTooltip title={address ?? '-'} placement="bottom">
-                      <GetString
-                        text={
-                          address?.length > 26
-                            ? `${address?.slice(0, 26)}...`
-                            : address ?? '-'
-                        }
-                        fontColor="#262626"
-                      />
-                    </LightTooltip>
-                  ) : (
-                    address ?? '-'
-                  ),
+                address: '',
                 invitationNotSent: item?.status === 'N' ?? false,
                 invitationSent: item?.status === 'P' ?? false,
                 newEntry: item?.status === 'M' ?? false,
@@ -125,7 +111,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           image: (
             <img
               src={
-                priceListData?.customerIds?.some((id) => item.inviteId === id)
+                priceListData?.customerIds?.some((id) => item.id === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -137,24 +123,38 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                priceListData?.customerIds?.some((id) => item.inviteId === id)
-                  ? onChange(
-                      'customerIds',
-                      priceListData?.customerIds?.filter(
-                        (x) => x !== item?.inviteId
-                      )
-                    )
-                  : onChange('customerIds', [
-                      ...(priceListData?.customerIds
-                        ? priceListData?.customerIds
-                        : []),
-                      item?.inviteId,
-                    ]);
+                if (priceListData?.customerIds?.some((id) => item.id === id)) {
+                  onChange(
+                    'customerIds',
+                    priceListData?.customerIds?.filter((x) => x !== item?.id)
+                  );
+                } else {
+                  onChange('customerIds', [
+                    ...(priceListData?.customerIds
+                      ? priceListData?.customerIds
+                      : []),
+                    item?.id,
+                  ]);
+                }
               }}
             />
           ),
         },
-        address: item?.address || 'Address not available',
+        address:
+          address && address?.length > 26 ? (
+            <LightTooltip title={address ?? '-'} placement="bottom">
+              <GetString
+                text={
+                  address?.length > 26
+                    ? `${address?.slice(0, 26)}...`
+                    : address ?? '-'
+                }
+                fontColor="#262626"
+              />
+            </LightTooltip>
+          ) : (
+            address ?? '-'
+          ),
         action: (
           <img
             src={SHARED_SVGS.TrashIcon}
@@ -284,6 +284,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         gap: 8,
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
+        overflow: 'scroll',
+        scrollbarWidth: 'none',
+        height: '100%',
       }}
     >
       <div className="content-box">
@@ -407,15 +410,12 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         }}
       >
         <div>
+          <GetString text={'Criteria'} fontSize="16px" fontStyle="semibold" />
           <GetString
-            text={Strings.DETAILS}
-            fontSize="16px"
-            fontStyle="semibold"
-          />
-          <GetString
-            text="Provide key information to identify this price list."
+            text="Apply the price list to specific customers, selected Carrying & Forwarding Agents (CFAs), or defined customer segments."
             fontSize="12px"
             fontColor="#595959"
+            style={{ ...globalStyles.mB16 }}
           />
         </div>
 

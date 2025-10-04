@@ -12,5 +12,6 @@ export const customersCriteria: Record<any, ColumnConfig> = {
   action: {
     name: '',
     isComponent: true,
+    alignment: 'flex-end',
   },
 };
