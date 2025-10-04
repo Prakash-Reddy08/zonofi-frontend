@@ -23,10 +23,15 @@ export const GrowDashboard: React.FC = () => {
     isListView,
     onChangeActiveTab,
     setIsListView,
+    createNewFunnel,
+    updateFunnel,
+    updateFunnelResponse,
+    deleteFunnel,
+    editFunnelAPIResponse,
   } = useGrowDashboard();
 
   if (
-    getCustomerFunnelAPIResponse.isFetching ||
+    getCustomerFunnelAPIResponse.isLoading ||
     getCustomerFunnelAPIResponse.isUninitialized
   ) {
     return <LoadingSpinner size={'large'} />;
@@ -56,6 +61,11 @@ export const GrowDashboard: React.FC = () => {
             setIsListView={setIsListView}
             isListView={isListView}
             showViewType={true}
+            createNewFunnel={createNewFunnel}
+            updateFunnelResponse={updateFunnelResponse}
+            updateFunnel={updateFunnel}
+            deleteFunnel={deleteFunnel}
+            editFunnelAPIResponse={editFunnelAPIResponse}
           />
           {/* <div className="divider" /> */}
           {activeTabId === conversationId ? (

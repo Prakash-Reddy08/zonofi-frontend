@@ -150,7 +150,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              {getFormattedAmount((productVariant?.PTR || 0) / 100)}
+              {getFormattedAmount(productVariant?.PTR || 0)}
             </Text>
             <Text
               style={[
@@ -179,9 +179,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
               ]}
             >
               {getFormattedAmount(
-                Math.abs(
-                  ((productVariant?.PTR || 0) - productVariant?.price) / 100
-                )
+                Math.abs((productVariant?.PTR || 0) - productVariant?.price)
               ) || 0}
             </Text>
           </View>

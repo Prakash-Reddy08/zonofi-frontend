@@ -174,7 +174,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             text: currentSelectedProduct?.name,
             promotionId: 0,
           },
-          pts: currentSelectedProduct?.price ?? 0 / 100 - disc,
+          pts: currentSelectedProduct?.price ?? 0 - disc,
           productVariantId: currentSelectedProduct?.productVariantId,
           newQty: systemModifiedQty,
           orderedAmt: 0,
@@ -370,7 +370,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
               : 0,
         },
         minOrderQty: Number(mappingData?.packing),
-        pts: selectedProduct?.price / 100 - disc,
+        pts: selectedProduct?.price - disc,
         productVariantId: mappingData?.productVariantId,
         newQty: mappingData?.unitQuantity,
         orderedAmt: 0,
@@ -401,7 +401,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
           text: selectedSuggestedProduct?.productName,
           promotionId: 0,
         },
-        pts: selectedSuggestedProduct?.pts / 100,
+        pts: selectedSuggestedProduct?.pts,
         productVariantId: mappingData?.productVariantId,
         newQty: mappingData?.unitQuantity,
         orderedAmt: 0,
@@ -688,9 +688,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                         item?.productVariants[0]?.sku,
                         searchedValue
                       )}
-                      pts={(
-                        item?.productVariants[0]?.price / 100 ?? 0
-                      )?.toFixed(2)}
+                      pts={(item?.productVariants[0]?.price ?? 0)?.toFixed(2)}
                       currentStock={item?.productVariants[0]?.stock}
                       moq={item?.productVariants[0]?.minOrderQty}
                       collections={[

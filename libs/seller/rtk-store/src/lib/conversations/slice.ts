@@ -3,6 +3,8 @@ import {
   ConversationData,
   ConversationStatusAssigned,
   ConversationStatusGroup,
+  InternalNoteLastKey,
+  WaConfigData,
 } from './model';
 import { RootState } from '../root';
 import { ChannelDetails } from '../channel';
@@ -16,7 +18,8 @@ export interface ConversationSliceState {
   >;
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
-  waConfig: any;
+  waConfig: WaConfigData[];
+  notesPaginationKey: { [channel: string]: InternalNoteLastKey };
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -28,7 +31,8 @@ export const initialConversationDataState: ConversationSliceState = {
   },
   currentConversation: null,
   channel: {} as ChannelDetails,
-  waConfig: {},
+  waConfig: [] as WaConfigData[],
+  notesPaginationKey: {},
 };
 
 export const conversationSlice = createSlice({
@@ -52,8 +56,18 @@ export const conversationSlice = createSlice({
     updateChannel(state, action: PayloadAction<ChannelDetails>) {
       state.channel = action.payload;
     },
-    updateWaConfig(state, action: PayloadAction<string>) {
+    updateWaConfig(state, action: PayloadAction<WaConfigData[]>) {
       state.waConfig = action.payload;
+    },
+    updateInternalNotesPagination(
+      state,
+      action: PayloadAction<{
+        channelId: string;
+        pagination: InternalNoteLastKey;
+      }>
+    ) {
+      const { channelId, pagination } = action.payload;
+      state.notesPaginationKey[channelId] = pagination;
     },
   },
 });
@@ -63,6 +77,7 @@ export const {
   updateCurrentConversation,
   updateChannel,
   updateWaConfig,
+  updateInternalNotesPagination,
 } = conversationSlice.actions;
 
 export const getConversationSliceState = (
@@ -79,12 +94,17 @@ export const getCurrentConversation = createSelector(
   (state) => state.currentConversation
 );
 
-export const getChannel = createSelector(
+export const getConversationChannel = createSelector(
   getConversationSliceState,
   (state) => state.channel
 );
 
-export const getWaConfig = createSelector(
-  getConversationSliceState,
-  (state) => state.waConfig
+export const getWaConfig = createSelector(getConversationSliceState, (state) =>
+  state.waConfig?.find((x) => x.isDefault)
 );
+
+export const getCurrentChannelInternalNotePaginationKey = (channelId: string) =>
+  createSelector(
+    getConversationSliceState,
+    (state) => state.notesPaginationKey?.[channelId] || false
+  );

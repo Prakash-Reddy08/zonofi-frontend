@@ -225,16 +225,16 @@ const TallyConfiguration: React.FC<Props> = ({
             >
               {process.env.NX_APP_ENV === 'PROD' ? (
                 <>
-                  <option value="30">Every 30 minutes</option>
-                  <option value="60">Every 1 hour</option>
-                  <option value="180">Every 3 hours</option>
-                  <option value="360">Every 6 hours</option>
+                  <option value="0.5">Every 30 minutes</option>
+                  <option value="1">Every 1 hour</option>
+                  <option value="3">Every 3 hours</option>
+                  <option value="6">Every 6 hours</option>
                 </>
               ) : (
                 <>
-                  <option value="5">Every 5 Minutes</option>
-                  <option value="10">Every 10 Minutes</option>
-                  <option value="15">Every 15 Minutes</option>
+                  <option value="0.0833">Every 5 Minutes</option>
+                  <option value="0.1667">Every 10 Minutes</option>
+                  <option value="0.25">Every 15 Minutes</option>
                 </>
               )}
             </select>
@@ -465,7 +465,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -486,46 +486,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div> */}
-            </div>
-            <div
-              className={`form-group excludeStock ${
-                !config.isProductMaster ? 'disabled-field' : ''
-              }`}
-            >
-              <label>Exclude Stock Groups</label>
-              <ToolTip
-                title={
-                  'Stock items from the specified groups will not be fetched from Tally'
-                }
-              >
-                <img
-                  src={ZO_SVGS.info2}
-                  alt="info"
-                  className="info-icon"
-                  style={{ cursor: 'pointer' }}
-                />
-              </ToolTip>
-
-              <input
-                type="text"
-                id="excludeStockGroup"
-                name="excludeStockGroup"
-                placeholder="Enter comma separated values (e.g., BAR, BASE)"
-                value={
-                  Array.isArray(config?.excludeStockGroup)
-                    ? config.excludeStockGroup.join(', ')
-                    : config?.excludeStockGroup || ''
-                }
-                onChange={(e) => {
-                  const value = e.target.value;
-                  onChangeVal('excludeStockGroup', value);
-                }}
-                // disabled={config.isVoucherProductMaster}
-                // className={
-                //   !config.isVoucherProductMaster ? 'disabled-field' : ''
-                // }
-              />
+              </div>
             </div>
             <div
               className="line"
@@ -756,7 +717,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -777,7 +738,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div> */}
+              </div>
             </div>
             <div
               className="line"

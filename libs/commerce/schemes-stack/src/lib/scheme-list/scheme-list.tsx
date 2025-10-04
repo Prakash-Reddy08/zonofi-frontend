@@ -28,7 +28,7 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
-import { borderRadius, lineHeight } from '@mui/system';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -81,6 +81,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const [openPopupId, setOpenPopupId] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -273,8 +275,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             schemeItem={item}
           />
         ),
-        pts: item.pts ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
-        ptr: item.ptr ? `₹${(Number(item.ptr) / 100 ?? 0).toFixed(2)}` : '-',
+        pts: item.pts ? getFormattedAmount(Number(item.pts) ?? 0) : '-',
+        ptr: item.ptr ? getFormattedAmount(Number(item.ptr) ?? 0) : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
         discount: isBuyXGetY
@@ -306,15 +308,38 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         action: (
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Popup
+              open={openPopupId === item.id}
+              onOpen={() => setOpenPopupId(item.id)}
+              onClose={() => setOpenPopupId(null)}
               trigger={
                 <span
+                  className="dots_icon"
                   style={{
-                    color: '#9295a5',
                     fontSize: 24,
+                    fontWeight: 500,
                     cursor: 'pointer',
+                    width: '36px',
+                    height: '36px',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    textAlign: 'center',
+                    borderRadius: '4px',
+                    backgroundColor:
+                      hoveredId === item.id || openPopupId === item.id
+                        ? '#EBF6FD'
+                        : 'transparent',
                   }}
+                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseLeave={() => setHoveredId(null)}
                 >
-                  &#8942;
+                  <img
+                    src={
+                      hoveredId === item.id || openPopupId === item.id
+                        ? SHARED_SVGS.DotmenuActiveIcon
+                        : SHARED_SVGS.DotmenuIcon
+                    }
+                  />
                 </span>
               }
               position={['bottom right']}
@@ -339,14 +364,25 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
-                          paddingLeft: 8,
-                          paddingVertical: 6,
-                          paddingRight: 12,
+                          backgroundColor: hovered ? '#EBF6FD' : 'white',
+                          paddingLeft: 16,
+                          paddingVertical: 10,
+                          paddingRight: 16,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 12,
                         },
                       ]}
                       onPress={() => onClickEdit && onClickEdit(item?.id)}
                     >
+                      <SHARED_SVGS.EditIcon
+                        color="black"
+                        style={{
+                          height: 16,
+                          width: 16,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -368,10 +404,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       <TouchableOpacity
                         style={[
                           {
-                            backgroundColor: hovered ? '#4481B41F' : 'white',
-                            paddingLeft: 8,
-                            paddingVertical: 6,
-                            paddingRight: 12,
+                            backgroundColor: hovered ? '#EBF6FD' : 'white',
+                            paddingLeft: 16,
+                            paddingVertical: 10,
+                            paddingRight: 16,
                           },
                         ]}
                         onPress={() =>
@@ -404,10 +440,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
-                          paddingLeft: 8,
-                          paddingVertical: 6,
-                          paddingRight: 12,
+                          backgroundColor: hovered ? '#EBF6FD' : 'white',
+                          paddingLeft: 16,
+                          paddingVertical: 10,
+                          paddingRight: 16,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 12,
                         },
                       ]}
                       onPress={() =>
@@ -419,6 +459,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         )
                       }
                     >
+                      <SHARED_SVGS.DeleteNewIcon
+                        color="black"
+                        style={{
+                          height: 20,
+                          width: 20,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -518,27 +565,27 @@ export const getToolTipMap = (scheme: Scheme) => {
   const isExpired = endMoment.isBefore(moment());
 
   const text = isComingSoon
-    ? 'COMING SOON'
+    ? 'Coming Soon'
     : isExpired
-    ? 'EXPIRED'
+    ? 'Expired'
     : scheme?.enabled
-    ? 'ACTIVE'
-    : 'INACTIVE';
+    ? 'Active'
+    : 'Inactive';
   const color = isComingSoon
-    ? '#4481B4'
+    ? '#262626'
     : isExpired || !scheme?.enabled
-    ? '#e6564c'
-    : '#4f9e52';
+    ? '#631805'
+    : '#135439';
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
     ? SVGS.Expired
     : SVGS.Active;
   const bgColor = isComingSoon
-    ? '#99c9f0'
+    ? '#c2dbff'
     : isExpired || !scheme?.enabled
-    ? '#F2c9c7'
-    : '#Dffffb';
+    ? '#fcebe7'
+    : '#ccefe0';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
@@ -546,7 +593,7 @@ export const getToolTipMap = (scheme: Scheme) => {
     : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
         'Do MMMM YYYY'
       )}`;
-  const className = 'primary-font-regular';
+  const className = 'primary-font-regular statusTag';
 
   const styles = {
     padding: '4px 8px',

@@ -43,6 +43,7 @@ export const ProductAvailablityScreen: React.FC = () => {
     sharing,
     setSharing,
     segmentFilters,
+    setSelectedSegment,
   } = useProductList();
 
   return (
@@ -96,6 +97,7 @@ export const ProductAvailablityScreen: React.FC = () => {
             segments={segmentFilters}
             categories={categoryTree as CategoryTreeItem}
             updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
           />
         ),
       }}

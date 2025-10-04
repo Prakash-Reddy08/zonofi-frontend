@@ -62,6 +62,7 @@ export interface Pricing {
   customers: Customer[];
   startDate: string;
   endDate: string;
+  totalCount: number;
 }
 export interface FilterBy {
   cfa: Cfa1[];
@@ -186,6 +187,7 @@ export interface CreatePriceListBody {
   sellerWorkspaceId?: string;
   priceListItems?: UpdatedVlaue[];
   priceConditions?: PriceConditions[];
+  doMerge?: boolean;
 }
 
 export interface UpdatedVlaue {
@@ -285,4 +287,42 @@ export interface PriceListState {
   cfaName: string[];
   customerName: string[];
   modifiedList: ModifiedList[];
+  totalCount: number;
+}
+
+export interface GetPriceListCriteriaListRequest {
+  params: {
+    type: 'channels' | 'cfas' | 'customers';
+    page: number;
+    limit: number;
+    sellerWorkspaceId: string;
+  };
+  workspaceId: string;
+  priceListId: string;
+}
+export interface GetPriceListCriteriaListResponse {
+  data: Array<{
+    channelName?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    deletedAt?: any;
+    title?: any;
+    firstName?: string;
+    firmName?: string;
+    customerWorkspaceId?: any;
+    phoneNumber?: string;
+    emailAddress?: string;
+    customerCode?: string;
+    lastName?: string;
+    activePoFileId?: any;
+    inviteId?: string;
+    id?: number;
+    channelId?: string;
+    cfaId?: string;
+    cfaName?: string;
+  }>;
+  hasMore: boolean;
+  currentPage: number;
+  total: number;
+  pageSize: number;
 }

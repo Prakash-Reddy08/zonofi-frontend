@@ -115,7 +115,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               item?.kpi_name?.toLowerCase()?.includes(' sales per salesperson')
             ) {
               isCurrency = true;
-              kpi_value = kpi_value / 100;
+              kpi_value = kpi_value;
             }
             return (
               <div
@@ -147,7 +147,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                           (item?.kpi_value
                             ? item?.kpi_value
                             : 0 + Number.EPSILON) * 100
-                        ) / 100
+                        )
                       )}
                     </div>
                   )}
@@ -188,7 +188,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                             (item?.comparison_percent
                               ? item?.comparison_percent
                               : 0 + Number.EPSILON) * 100
-                          ) / 100
+                          )
                         )}
                         {'% '}
                       </span>
@@ -213,7 +213,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                             (item?.comparison_percent
                               ? item?.comparison_percent
                               : 0 + Number.EPSILON) * 100
-                          ) / 100
+                          )
                         )}
                         {'% '}
                       </span>

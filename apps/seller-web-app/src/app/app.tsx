@@ -21,9 +21,7 @@ import './fonts.css';
 import './app.scss';
 import { setChonkyDefaults } from 'chonky';
 import { ChonkyIconFA } from 'chonky-icon-fontawesome';
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+import { i18nService } from '@zonofi/i18n';
 import { Controller } from './controller';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
@@ -58,26 +56,8 @@ const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
 
   useEffect(() => {
-    if (!i18n.isInitialized) {
-      i18n
-        .use(initReactI18next)
-        .init({
-          resources: i18nResources,
-          lng: 'en',
-          fallbackLng: 'en',
-          ns: i18nNamespaces,
-          defaultNS: undefined, // no default namespace
-          interpolation: {
-            escapeValue: false,
-          },
-          react: {
-            useSuspense: false,
-          },
-        })
-        .then(() => setI18nReady(true));
-    } else {
-      setI18nReady(true);
-    }
+    if (!i18nService.isInitialized())
+      i18nService.initialize({}).then(() => setI18nReady(true));
   }, []);
 
   useEffect(() => {

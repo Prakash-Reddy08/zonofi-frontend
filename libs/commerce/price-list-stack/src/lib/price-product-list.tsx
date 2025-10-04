@@ -6,38 +6,24 @@ import React, {
   useState,
 } from 'react';
 import './list.scss';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   InputText,
-  SHARED_SVGS,
   Switch,
   TableSkeleton,
   ThemeContext,
-  ThemeContextInterface,
   Tooltip,
   globalStyles,
   SegmentTag,
   SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
-  useAppSelector,
-  getConfigByTableKey,
   StringInputItemOptions,
   ListInputItemOptions,
   useProductPriceListMutation,
-  dispatch,
-  getSelectedFilterIds,
-  getAppliedFilters,
-  getSearchKey,
-  getPaginationKey,
-  updatePaginationKey,
   ModifiedList,
-  getWorkspaceId,
-  getSelectedFilterValues,
   PriceListState,
   useGetProductsListMutation,
-  Products,
   InputItem,
   FilterInputs,
   Facet,
@@ -50,8 +36,8 @@ import {
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { getFormattedAmount } from '@zonofi/common';
-import { useLocation } from 'react-router-dom';
-import _ from 'lodash';
+import { i18nService } from '@zonofi/i18n';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface ColumnData {
   sNo: number;
@@ -520,8 +506,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //             pvItems.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
   //             '-',
   //           id: pvItems.productVariantId,
-  //           sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-  //           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+  //           sellingPrice: ((pvItems.price || 0) ).toString() || '',
+  //           marginPrice: ((pvItems.PTR || 0) )?.toString() || '',
   //         };
   //       });
   //     setColumnData(data);
@@ -540,8 +526,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //             items.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
   //             '-',
   //           id: items.productVariantId,
-  //           sellingPrice: ((items.price || 0) / 100).toString() || '',
-  //           marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+  //           sellingPrice: ((items.price || 0) ).toString() || '',
+  //           marginPrice: ((items.PTR || 0) )?.toString() || '',
   //           isPreviouslyModified: true,
   //         }));
 
@@ -577,8 +563,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //           pvItems.categories?.map((category) => category.categoryName)[0] ||
   //           '-',
   //         id: pvItems.productVariantId,
-  //         sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-  //         marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+  //         sellingPrice: ((pvItems.price || 0) ).toString() || '',
+  //         marginPrice: ((pvItems.PTR || 0) )?.toString() || '',
   //       };
   //     });
   //   setColumnData(data);
@@ -597,8 +583,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   //           items.categories?.map((category) => category.categoryName)[0] ||
   //           '-',
   //         id: items.productVariantId,
-  //         sellingPrice: ((items.price || 0) / 100).toString() || '',
-  //         marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+  //         sellingPrice: ((items.price || 0) ).toString() || '',
+  //         marginPrice: ((items.PTR || 0) )?.toString() || '',
   //         isPreviouslyModified: true,
   //       }));
 
@@ -761,25 +747,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const RupeeSymbol = () => (
-    <div
-      style={{
-        backgroundColor: '#F1F2F4',
-        padding: '9px 8px',
-      }}
-    >
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#414854',
-        }}
-      >
-        ₹
-      </span>
-    </div>
-  );
-
   const SwitchButton = () => (
     <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
       <Switch
@@ -892,11 +859,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         ),
         sellingPrice: getFormattedAmount(Number(item?.sellingPrice)),
         sellingPriceInput: (
-          <InputText
+          <ZoInputText
             key={priceInputKey}
             name={'price'}
             placeholder={'Enter'}
-            type="number"
             error={
               !getUpdatePriceListValue() && item.ptr !== '' && item.price === ''
             }
@@ -907,8 +873,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 handleInputChange(item?.id.toString(), 'price', value, item);
               }
             }}
-            value={(item?.isModified && item?.price && item?.price) || ''}
-            startAdornment={<RupeeSymbol />}
+            value={
+              item?.isModified && item?.price
+                ? i18nService.convertToMajorCurrency(Number(item.price) ?? 0)
+                : ''
+            }
+            startAdornment={i18nService.getCurrencySymbol()}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
@@ -924,34 +894,31 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             inputFieldProps={{
               autoComplete: 'off',
+              onChange: (e: { target: { value: string } }) => {
+                const raw = e.target.value;
+                if (i18nService.isValidDecimalCurrency(raw)) {
+                  handleInputChange(item?.id.toString(), 'price', raw, item);
+                }
+              },
             }}
           />
         ),
         marginPriceInput: (
-          <InputText
+          <ZoInputText
             key={marginInputKey}
             name={'ptr'}
             placeholder={'Enter'}
-            type="number"
-            // error={
-            //   !getUpdatePriceListValue() &&
-            //   modifiedItem.ptr !== '' &&
-            //   modifiedItem.price === ''
-            // }
             onBlur={(value) => {
-              //   setActiveRow(-1);
-              //   setActiveInputType(undefined);
               if (value && item?.ptr !== value) {
                 handleInputChange(item?.id.toString(), 'ptr', value, item);
               }
             }}
             value={
-              item?.isModified &&
-              item?.ptr &&
-              item?.ptr !== item?.marginPrice &&
-              item?.ptr
+              item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
+                ? i18nService.convertToMajorCurrency(Number(item.ptr) ?? 0)
+                : ''
             }
-            startAdornment={<RupeeSymbol />}
+            startAdornment={i18nService.getCurrencySymbol()}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }
@@ -967,6 +934,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             inputFieldProps={{
               autoComplete: 'off',
+              onChange: (e: { target: { value: string } }) => {
+                const raw = e.target.value;
+                if (i18nService.isValidDecimalCurrency(raw)) {
+                  handleInputChange(item?.id.toString(), 'ptr', raw, item);
+                }
+              },
             }}
           />
         ),
@@ -981,7 +954,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     modifiedColumns,
     getColor,
     getUpdatePriceListValue,
-    RupeeSymbol,
     activeRow,
     activeInputType,
     onOpenDrawer,

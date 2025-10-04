@@ -12,6 +12,9 @@ import {
   getEpochRangeWithScreen,
   EpochScreenType,
   getCurrentConversation,
+  ConversationStatusAssigned,
+  useLazyGetWhatsappConfigQuery,
+  updateWaConfig,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -36,7 +39,11 @@ export const StatusClassMap: Record<string, string> = {
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
-  { id: 'assigned', value: 'Assigned', selected: false },
+  {
+    id: ConversationStatusAssigned.ASSIGNED,
+    value: 'Assigned',
+    selected: false,
+  },
   { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
   {
     id: ConversationStatusGroup.INPROGRESS,
@@ -49,7 +56,6 @@ export interface AppliedCustomerFilters {
   status: string;
   tagIds: string[];
   teamMemberIds: string[];
-  searchKey: string;
   groupById?: string;
 }
 
@@ -73,6 +79,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
     useLazyGetConversationsQuery();
   const [fetchClosedConversations, closedConversationsResponse] =
     useLazyGetConversationsQuery();
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   const statusMap = useAppSelector(getConversationStatusMap);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -199,9 +206,15 @@ export const useGetConversationList = (props: GetConversationListProps) => {
                 .startOf('day')
                 .toISOString(),
             }),
+        ...(appliedStatus === '' ? {} : { status: appliedStatus }),
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
-          ? { tag: appliedFilters.tagIds }
+          ? { tags: appliedFilters.tagIds }
           : {}),
+
+        ...(appliedFilters && !_.isEmpty(appliedFilters.teamMemberIds)
+          ? { teamMemberIds: appliedFilters.teamMemberIds }
+          : {}),
+
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
@@ -234,7 +247,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         //   .startOf('day')
         //   .toISOString(),
 
-        category: 'Close',
+        status: 'Close',
         ...(customerId ? { customerId } : {}),
       });
     },
@@ -301,6 +314,16 @@ export const useGetConversationList = (props: GetConversationListProps) => {
   useEffect(() => {
     fetchStatuses({ sellerWorkspaceId: workspaceId });
   }, []);
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
 
   return {
     conversationsData,

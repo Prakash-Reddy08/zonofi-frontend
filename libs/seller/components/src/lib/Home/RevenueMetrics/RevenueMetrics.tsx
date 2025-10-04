@@ -39,14 +39,14 @@ export const RevenueMetrics: React.FC<any> = () => {
           {fetchRevenueReportResponse?.isLoading ? (
             <Skeleton animation="wave" variant="text" width={100} />
           ) : value ? (
-            getCalculatedAmount((value / 100)?.toString())
+            getCalculatedAmount(value?.toString())
           ) : (
             getCalculatedAmount('0')
           )}
         </span>
         <TogglePopUp
           heading={heading}
-          value={getFormattedAmount(Number(value) / 100)}
+          value={getFormattedAmount(Number(value))}
         />
       </div>
     );

@@ -81,7 +81,7 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
       {value === 1 && <GrowCustomerOrders />}
       {value === 2 && <GrowCustomerInvoices />}
       {value === 3 && <GrowCustomerLedgers />}
-      {value === 3 && <GrowCustomerNotes />}
+      {value === 4 && <GrowCustomerNotes />}
     </div>
   );
 };

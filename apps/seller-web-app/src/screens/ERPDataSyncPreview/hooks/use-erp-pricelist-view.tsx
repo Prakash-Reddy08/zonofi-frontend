@@ -222,7 +222,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           productSku: product?.skuCode || '-',
           productTitle: product?.productName || '-',
           productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-          productPtr: '-', // response doesn’t have ptr
+          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
           priceListItems: [],
           toBeProcessed: false,
           sNo: '',
@@ -280,7 +280,12 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>

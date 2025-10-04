@@ -14,7 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { spawn } from 'child_process';
+import { i18nService } from '@zonofi/i18n';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -286,7 +286,11 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 value={formData?.amountPaid}
                 required={true}
                 placeholder="4000"
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={
+                  <span style={{ fontSize: '16px' }}>
+                    {i18nService.getCurrencySymbol()}
+                  </span>
+                }
               />
             </div>
             {rows}

@@ -5,6 +5,7 @@ import './message-list.scss';
 // import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 // import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { MessageInput } from '../message-input/message-input';
+import { ConversationSendMessageDropdown } from '../constants';
 
 interface MessageListProps {
   data: ConversationMessage[];
@@ -14,6 +15,8 @@ interface MessageListProps {
   handleSendMsg: () => void;
   oldestFirst?: boolean;
   setOldestFirst?: (val: boolean) => void;
+  selectedOption: ConversationSendMessageDropdown;
+  setSelectedOption: (val: ConversationSendMessageDropdown) => void;
 }
 
 export const MessageList: React.FC<MessageListProps> = ({
@@ -24,6 +27,8 @@ export const MessageList: React.FC<MessageListProps> = ({
   handleSendMsg,
   // oldestFirst = false,
   // setOldestFirst = () => {},
+  selectedOption,
+  setSelectedOption,
 }) => {
   useEffect(() => {
     if (data) {
@@ -47,15 +52,27 @@ export const MessageList: React.FC<MessageListProps> = ({
         conversationId={conversationId}
         handleSendMsg={handleSendMsg}
         isLoading={isLoading}
+        selectedOption={selectedOption}
+        setSelectedOption={setSelectedOption}
       />
-      {data.map(({ pubnubMessage, timetoken, stats }) => (
-        <MessageCard
-          key={timetoken}
-          message={pubnubMessage}
-          timetoken={timetoken}
-          stats={stats}
-        />
-      ))}
+      {data.map(
+        ({
+          pubnubMessage,
+          message = {} as { text: string },
+          timetoken,
+          stats,
+          isInternalNote,
+        }) => (
+          <MessageCard
+            key={timetoken}
+            message={pubnubMessage}
+            internalNoteMessage={message}
+            timetoken={timetoken}
+            stats={stats}
+            isInternalNote={isInternalNote}
+          />
+        )
+      )}
     </div>
   );
 };
