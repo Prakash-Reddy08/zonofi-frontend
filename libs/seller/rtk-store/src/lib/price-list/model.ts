@@ -277,6 +277,8 @@ export interface PriceListState {
   segmentsData: FolderItem[];
   draftCustomerData: CustomerData[];
   draftCfaData: Location[];
+  draftSegmentData: FolderItem[];
+  priceListId: string;
   segmentIds: string[];
   cfaIds: string[];
   customerIds: string[];

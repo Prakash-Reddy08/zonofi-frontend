@@ -11,6 +11,7 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   useLazyValidatePriceListQuery,
+  FolderItem,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -108,11 +109,7 @@ export const usePriceListForm = (props: {
   };
 
   useEffect(() => {
-    if (
-      getUserViewPreferenceResponse?.isFetching ||
-      getUserViewPreferenceResponse?.isUninitialized
-    )
-      return getCriteria();
+    getCriteria();
   }, [
     openAddCriteriaDrawer,
     pageNo,
@@ -242,28 +239,28 @@ export const usePriceListForm = (props: {
 
   const customerCheckboxData = getCheckboxData(
     customerIds,
-    priceListData?.customerIds,
-    'customerIds',
+    priceListData?.draftCustomerIds,
+    'draftCustomerIds',
     onChange
   );
   const draftCustomerCheckboxData = getCheckboxData(
     customerIds,
-    priceListData?.draftCustomerIds,
-    'draftCustomerIds',
+    priceListData?.cfaIds,
+    'customerIds',
     onChange,
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
     currentPagecfaIds,
-    priceListData?.cfaIds,
-    'cfaIds',
+    priceListData?.draftCfaIds,
+    'draftCfaIds',
     onChange
   );
 
   const draftCfaCheckboxData = getCheckboxData(
     currentPagecfaIds,
-    priceListData?.draftCfaIds,
-    'draftCfaIds',
+    priceListData?.cfaIds,
+    'cfaIds',
     onChange,
     'draftCfaData'
   );
@@ -306,6 +303,32 @@ export const usePriceListForm = (props: {
     draftCfaCheckboxData
   );
 
+  const filterFoldersByGroupIds = (
+    folders: FolderItem[],
+    groupIds: string[]
+  ): FolderItem[] => {
+    return folders
+      .map((folder) => {
+        const filteredGroups = folder.customerGroups.filter((g) =>
+          groupIds.includes(g.id)
+        );
+        const filteredSubFolders = filterFoldersByGroupIds(
+          folder.subFolders,
+          groupIds
+        );
+
+        if (filteredGroups.length > 0 || filteredSubFolders.length > 0) {
+          return {
+            ...folder,
+            customerGroups: filteredGroups,
+            subFolders: filteredSubFolders,
+          };
+        }
+        return null;
+      })
+      .filter((f): f is FolderItem => f !== null);
+  };
+
   return {
     criteriaData,
     startRecord:
@@ -332,5 +355,6 @@ export const usePriceListForm = (props: {
     draftCfaColumns,
     pageSize,
     pageNo,
+    filterFoldersByGroupIds,
   };
 };

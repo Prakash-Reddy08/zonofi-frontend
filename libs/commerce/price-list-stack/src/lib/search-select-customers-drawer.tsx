@@ -117,7 +117,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           image: (
             <img
               src={
-                priceListData?.draftCustomerIds?.some((id) => item.id === id)
+                priceListData?.customerIds?.some((id) => item.id === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -129,14 +129,10 @@ export const SearchSelectCustomersDrawer: React.FC<
                 cursor: 'pointer',
               }}
               onClick={() => {
-                if (
-                  priceListData?.draftCustomerIds?.some((id) => item.id === id)
-                ) {
+                if (priceListData?.customerIds?.some((id) => item.id === id)) {
                   onChange(
-                    'draftCustomerIds',
-                    priceListData?.draftCustomerIds?.filter(
-                      (x) => x !== item?.id
-                    )
+                    'customerIds',
+                    priceListData?.customerIds?.filter((x) => x !== item?.id)
                   );
                   onChange(
                     'draftCustomerData',
@@ -144,11 +140,10 @@ export const SearchSelectCustomersDrawer: React.FC<
                       (x) => x.id !== item?.id
                     )
                   );
-                }
-                {
-                  onChange('draftCustomerIds', [
-                    ...(priceListData?.draftCustomerIds
-                      ? priceListData?.draftCustomerIds
+                } else {
+                  onChange('customerIds', [
+                    ...(priceListData?.customerIds
+                      ? priceListData?.customerIds
                       : []),
                     item.id,
                   ]);
@@ -293,9 +288,9 @@ export const SearchSelectCustomersDrawer: React.FC<
           )}
         </div>
         <CustomerSearchFooter
-          selectedIds={priceListData?.draftCustomerIds ?? []}
+          selectedIds={priceListData?.customerIds ?? []}
           setSelectedIds={(ids) => {
-            onChange('draftCustomerIds', ids);
+            onChange('customerIds', ids);
           }}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={isMappingLoading}

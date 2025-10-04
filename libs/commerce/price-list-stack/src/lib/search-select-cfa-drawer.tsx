@@ -107,7 +107,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
           image: (
             <img
               src={
-                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                priceListData?.cfaIds?.some((id) => item.id === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -119,10 +119,10 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                if (priceListData?.draftCfaIds?.some((id) => item.id === id)) {
+                if (priceListData?.cfaIds?.some((id) => item.id === id)) {
                   onChange(
-                    'draftCfaIds',
-                    priceListData?.draftCfaIds?.filter((x) => x !== item?.id)
+                    'cfaIds',
+                    priceListData?.cfaIds?.filter((x) => x !== item?.id)
                   );
                   onChange(
                     'draftCfaData',
@@ -131,10 +131,8 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                     )
                   );
                 } else {
-                  onChange('draftCfaIds', [
-                    ...(priceListData?.draftCfaIds
-                      ? priceListData?.draftCfaIds
-                      : []),
+                  onChange('cfaIds', [
+                    ...(priceListData?.cfaIds ? priceListData?.cfaIds : []),
                     item?.id,
                   ]);
                   onChange('draftCfaData', [
@@ -255,9 +253,9 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
           )}
         </div>
         <CfaSearchFooter
-          selectedIds={priceListData?.draftCfaIds ?? []}
+          selectedIds={priceListData?.cfaIds ?? []}
           setSelectedIds={(ids) => {
-            onChange('draftCfaIds', ids);
+            onChange('cfaIds', ids);
           }}
           searchAddcfa={searchAddCfa}
           isMappingLoading={isMappingLoading}

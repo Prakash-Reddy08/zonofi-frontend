@@ -2,8 +2,10 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './list.scss';
 import {
   AllInclusiveTable,
+  EmptyViewNew,
   InputText,
   LightTooltip,
+  SHARED_PNGS,
   SHARED_SVGS,
   Strings,
   globalStyles,
@@ -25,7 +27,8 @@ import { usePriceListForm } from './hooks/use-price-list-form';
 import { SegmentGroup } from '@zonofi/seller-design-system';
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 import { SearchSelectCfaDrawer } from './search-select-cfa-drawer';
-import { SarchSelectSegmentDrawer } from './search-select-segments';
+import { SarchSelectSegmentDrawer } from './search-select-segments-drawer';
+import { PNGS } from '@zonofi/commerce-design-system';
 
 interface Option {
   name: string;
@@ -37,11 +40,13 @@ const MaxInputName = 40;
 interface PriceListFormProps {
   priceListData: PriceListState;
   onChange: (key: string, val: any) => any;
+  createPriceList: () => void;
 }
 
 export const PriceListForm: React.FC<PriceListFormProps> = ({
   priceListData,
   onChange,
+  createPriceList,
 }) => {
   const {
     criteriaData,
@@ -60,6 +65,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     cfaColumns,
     draftCustomerColumns,
     draftCfaColumns,
+    filterFoldersByGroupIds,
   } = usePriceListForm({
     priceListData,
     onChange,
@@ -111,7 +117,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           image: (
             <img
               src={
-                priceListData?.customerIds?.some((id) => item.id === id)
+                priceListData?.draftCustomerIds?.some((id) => item.id === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -123,15 +129,19 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                if (priceListData?.customerIds?.some((id) => item.id === id)) {
+                if (
+                  priceListData?.draftCustomerIds?.some((id) => item.id === id)
+                ) {
                   onChange(
-                    'customerIds',
-                    priceListData?.customerIds?.filter((x) => x !== item?.id)
+                    'draftCustomerIds',
+                    priceListData?.draftCustomerIds?.filter(
+                      (x) => x !== item?.id
+                    )
                   );
                 } else {
-                  onChange('customerIds', [
-                    ...(priceListData?.customerIds
-                      ? priceListData?.customerIds
+                  onChange('draftCustomerIds', [
+                    ...(priceListData?.draftCustomerIds
+                      ? priceListData?.draftCustomerIds
                       : []),
                     item?.id,
                   ]);
@@ -210,7 +220,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           image: (
             <img
               src={
-                priceListData?.cfaIds?.some((id) => item.id === id)
+                priceListData?.draftCfaIds?.some((id) => item.id === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -222,13 +232,15 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                priceListData?.cfaIds?.some((id) => item.id === id)
+                priceListData?.draftCfaIds?.some((id) => item.id === id)
                   ? onChange(
-                      'cfaIds',
-                      priceListData?.cfaIds?.filter((x) => x !== item?.id)
+                      'draftCfaIds',
+                      priceListData?.draftCfaIds?.filter((x) => x !== item?.id)
                     )
-                  : onChange('cfaIds', [
-                      ...(priceListData?.cfaIds ? priceListData?.cfaIds : []),
+                  : onChange('draftCfaIds', [
+                      ...(priceListData?.draftCfaIds
+                        ? priceListData?.draftCfaIds
+                        : []),
                       item?.id,
                     ]);
               }}
@@ -254,7 +266,14 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const endAdornment = (): React.JSX.Element => {
     return (
-      <div style={{ ...globalStyles.displayFlex, gap: 4 }}>
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+          gap: 4,
+          width: 90,
+        }}
+      >
         <img src={SHARED_SVGS.InfoGrey} style={{ height: 12, width: 12 }} />
         <GetString
           text={`${priceListData?.name?.length}/${MaxInputName}`}
@@ -275,6 +294,31 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       <Icon width={20} height={20} />
     ) : (
       <div></div>
+    );
+  };
+
+  const renderAddButton = () => {
+    return (
+      <div
+        className="price-list-criteria-add-button"
+        onClick={() => {
+          setOpenAddCriteriaDrawer(true);
+        }}
+      >
+        <img
+          alt="add-circle"
+          src={SHARED_SVGS.AddCircle}
+          width="20px"
+          height="20px"
+          style={{ marginTop: '2px' }}
+        />
+        <GetString
+          text="Select"
+          fontSize="16px"
+          fontColor="#33A7E8"
+          fontStyle="semibold"
+        />
+      </div>
     );
   };
 
@@ -424,6 +468,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             style={{
               ...globalStyles.pL8,
               ...globalStyles.pR8,
+              marginBottom: '1px solid #D9D9D9',
             }}
           >
             <CustomHeader
@@ -494,50 +539,64 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                     }
               }
               SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
-              extraJSXElements={[
-                <div
-                  className="price-list-criteria-add-button"
-                  onClick={() => {
-                    setOpenAddCriteriaDrawer(true);
-                  }}
-                >
-                  <img
-                    alt="add-circle"
-                    src={SHARED_SVGS.AddCircle}
-                    width="20px"
-                    height="20px"
-                    style={{ marginTop: '2px' }}
-                  />
-                  <GetString
-                    text="Select"
-                    fontSize="16px"
-                    fontColor="#33A7E8"
-                    fontStyle="semibold"
-                  />
-                </div>,
-              ]}
+              extraJSXElements={[renderAddButton()]}
             />
           </div>
 
           {priceListData?.selectedCriteria === 'segment' ? (
-            <SegmentGroup
-              folders={criteriaData?.segmentData?.data}
-              selectedChannelIds={priceListData?.segmentIds}
-              toggleChecked={(id, select) => {
-                if (priceListData?.segmentIds?.includes(id)) {
-                  onChange(
-                    'segmentIds',
-                    priceListData?.segmentIds?.filter((x) => x !== id)
-                  );
-                } else {
-                  onChange('segmentIds', [
-                    ...(priceListData?.segmentIds
-                      ? priceListData?.segmentIds
-                      : []),
-                    id,
-                  ]);
-                }
+            priceListData?.segmentsData &&
+            priceListData?.segmentsData?.length > 0 ? (
+              <SegmentGroup
+                folders={priceListData?.segmentsData}
+                selectedChannelIds={priceListData?.segmentIds}
+                toggleChecked={(id, select) => {
+                  if (priceListData?.draftSegmentIds?.includes(id)) {
+                    onChange(
+                      'draftSegmentIds',
+                      priceListData?.draftSegmentIds?.filter((x) => x !== id)
+                    );
+                  } else {
+                    onChange('draftSegmentIds', [
+                      ...(priceListData?.draftSegmentIds
+                        ? priceListData?.draftSegmentIds
+                        : []),
+                      id,
+                    ]);
+                  }
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSegmentsImage}
+                heading={'Choose Segments for Pricelist'}
+                text={'Search Segments and add to the pricelist'}
+                textContainerStyles={{
+                  width: '380px',
+                }}
+                button={renderAddButton()}
+              />
+            )
+          ) : priceListData?.selectedCriteria === 'customer' &&
+            priceListData?.customersData?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={PNGS.AddMemberImage}
+              heading={'Choose customers for Pricelist'}
+              text={'Search customers and add to the pricelist'}
+              textContainerStyles={{
+                width: '380px',
               }}
+              button={renderAddButton()}
+            />
+          ) : priceListData?.selectedCriteria === 'cfa' &&
+            priceListData?.cfaData?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCfaImage}
+              heading={'Choose CFAs for Pricelist'}
+              text={'Search CFAs and add to the pricelist'}
+              textContainerStyles={{
+                width: '380px',
+              }}
+              button={renderAddButton()}
             />
           ) : (
             <AllInclusiveTable
@@ -582,6 +641,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           onChange={onChange}
           searchAddCustomers={() => {
             onChange('customersData', priceListData?.draftCustomerData);
+            // createPriceList();
+            setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
           onSearchSelectEnter={() => {}}
@@ -614,6 +675,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           onChange={onChange}
           searchAddCfa={() => {
             onChange('cfaData', priceListData?.draftCfaData);
+            // createPriceList();
+            setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
           onSearchSelectEnter={() => {}}
@@ -631,7 +694,14 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           priceListData={priceListData}
           onChange={onChange}
           segmentData={criteriaData?.segmentData}
-          searchAddSegments={() => {}}
+          searchAddSegments={() => {
+            const filteredData = filterFoldersByGroupIds(
+              criteriaData?.segmentData?.data,
+              priceListData?.segmentIds
+            );
+            onChange('segmentsData', filteredData);
+            setOpenAddCriteriaDrawer(false);
+          }}
           isMappingLoading={false}
         />
       )}

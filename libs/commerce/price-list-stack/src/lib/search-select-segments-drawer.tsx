@@ -109,17 +109,17 @@ export const SarchSelectSegmentDrawer: React.FC<
         <div className="drawer-body">
           <SegmentGroup
             folders={segmentData?.data}
-            selectedChannelIds={priceListData?.draftSegmentIds}
+            selectedChannelIds={priceListData?.segmentIds}
             toggleChecked={(id, select) => {
-              if (priceListData?.draftSegmentIds?.includes(id)) {
+              if (priceListData?.segmentIds?.includes(id)) {
                 onChange(
-                  'draftSegmentIds',
-                  priceListData?.draftSegmentIds?.filter((x) => x !== id)
+                  'segmentIds',
+                  priceListData?.segmentIds?.filter((x) => x !== id)
                 );
               } else {
-                onChange('draftSegmentIds', [
-                  ...(priceListData?.draftSegmentIds
-                    ? priceListData?.draftSegmentIds
+                onChange('segmentIds', [
+                  ...(priceListData?.segmentIds
+                    ? priceListData?.segmentIds
                     : []),
                   id,
                 ]);
@@ -130,16 +130,16 @@ export const SarchSelectSegmentDrawer: React.FC<
         <div className="drawer-footer">
           <SegmentActionsFooter
             onClearSelection={() => {
-              onChange('draftSegmentIds', []);
+              onChange('segmentIds', []);
             }}
             primaryBtnAction={searchAddSegments}
-            selectedCountText={`${priceListData?.draftSegmentIds?.length} Customer Segments & Lifecycles selected`}
+            selectedCountText={`${priceListData?.segmentIds?.length} Customer Segments & Lifecycles selected`}
             primaryBtnIcon="save"
             primaryBtnText="Save"
             primaryBtnIconType="fontisto"
             iconSize={15}
             hideCloseButton={true}
-            selectedSegments={priceListData?.draftSegmentIds?.length}
+            selectedSegments={priceListData?.segmentIds?.length}
             isLoading={isMappingLoading}
             primaryBtnStyles={{
               width: '120px',

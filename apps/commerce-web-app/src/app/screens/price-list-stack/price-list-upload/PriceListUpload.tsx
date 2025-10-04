@@ -154,13 +154,18 @@ export const PriceListUpload: React.FC = () => {
     isOpenDetailsDrawer,
     setIsSearchFocused,
     isSearchFocused,
+    createPriceList,
   } = usePriceListHook();
 
   const getPage = () => {
     switch (page) {
       case 1:
         return (
-          <PriceListForm priceListData={priceListData} onChange={onChange} />
+          <PriceListForm
+            priceListData={priceListData}
+            onChange={onChange}
+            createPriceList={createPriceList}
+          />
         );
       case 2:
         return (
