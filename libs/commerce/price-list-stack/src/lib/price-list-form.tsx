@@ -67,6 +67,11 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const getCustomerColumnData = () => {
     return priceListData?.customersData?.map((item, index) => {
+      const address = item?.address
+        ? JSON.parse(item?.address)?.address1 ||
+          JSON.parse(item?.address)?.address2 ||
+          '-'
+        : '-';
       return {
         firmName: {
           title: (
@@ -93,7 +98,21 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   ),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
-                address: '',
+                address:
+                  address && address?.length > 26 ? (
+                    <LightTooltip title={address ?? '-'} placement="bottom">
+                      <GetString
+                        text={
+                          address?.length > 26
+                            ? `${address?.slice(0, 26)}...`
+                            : address ?? '-'
+                        }
+                        fontColor="#262626"
+                      />
+                    </LightTooltip>
+                  ) : (
+                    address ?? '-'
+                  ),
                 invitationNotSent: item?.status === 'N' ?? false,
                 invitationSent: item?.status === 'P' ?? false,
                 newEntry: item?.status === 'M' ?? false,
@@ -159,19 +178,22 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               customer={{
                 id: item?.id,
                 companyName:
-                  item?.name && item?.name.length > 26 ? (
-                    <LightTooltip title={item?.name ?? '-'} placement="bottom">
+                  item?.supplierName && item?.supplierName.length > 26 ? (
+                    <LightTooltip
+                      title={item?.supplierName ?? '-'}
+                      placement="bottom"
+                    >
                       <GetString
                         text={
-                          item?.name?.length > 26
-                            ? `${item?.name?.slice(0, 26)}...`
-                            : item?.name ?? '-'
+                          item?.supplierName?.length > 26
+                            ? `${item?.supplierName?.slice(0, 26)}...`
+                            : item?.supplierName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.name ?? '-'
+                    item?.supplierName ?? '-'
                   ),
                 customerName: item?.fulfillmentLocationCode || 'N/A',
                 mobileNumber: '',
@@ -243,8 +265,27 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     );
   };
 
+  const startEdornment = (): React.JSX.Element => {
+    const Icon = criteriaOptions?.find(
+      (x) => x?.id === priceListData?.selectedCriteria
+    )?.icon;
+    return typeof Icon === 'string' ? (
+      <img src={Icon} alt="" width={20} height={20} />
+    ) : Icon ? (
+      <Icon width={20} height={20} />
+    ) : (
+      <div></div>
+    );
+  };
+
   return (
-    <div style={{ gap: 8 }}>
+    <div
+      style={{
+        gap: 8,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColumn,
+      }}
+    >
       <div className="content-box">
         <div className="flex-column-gap">
           <div>
@@ -357,22 +398,34 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         </div>
       </div>
 
-      <div className="content-box">
-        <div className="flex-column-gap">
-          <div>
-            <GetString
-              text={Strings.DETAILS}
-              fontSize="16px"
-              fontStyle="semibold"
-            />
-            <GetString
-              text="Provide key information to identify this price list."
-              fontSize="12px"
-              fontColor="#595959"
-            />
-          </div>
+      <div
+        className="content-box"
+        style={{
+          overflow: 'hidden',
+          minHeight: '-webkit-fill-available',
+          gap: 8,
+        }}
+      >
+        <div>
+          <GetString
+            text={Strings.DETAILS}
+            fontSize="16px"
+            fontStyle="semibold"
+          />
+          <GetString
+            text="Provide key information to identify this price list."
+            fontSize="12px"
+            fontColor="#595959"
+          />
+        </div>
 
-          <div className="table-content">
+        <div className="table-content">
+          <div
+            style={{
+              ...globalStyles.pL8,
+              ...globalStyles.pR8,
+            }}
+          >
             <CustomHeader
               left={['action']}
               right={['search', 'filter', 'break', 'other']}
@@ -382,6 +435,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   options={criteriaOptions?.map((x) => ({
                     label: x?.name ?? '',
                     value: x?.name ?? '',
+                    icon: x?.icon,
                   }))}
                   required={true}
                   // showAvatar={true}
@@ -390,15 +444,16 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                       (x) => x?.id === priceListData?.selectedCriteria
                     )?.name
                   }
+                  startAdornment={startEdornment()}
                   onSelectValue={(value) => {
                     const findSelectedId = criteriaOptions?.find(
                       (eachTeam) => eachTeam?.name === value
                     )?.id;
                     onChange('selectedCriteria', findSelectedId);
                   }}
-                  // customZoContainerStyle={{
-                  //   width: activePerodic ? '100%' : '358px',
-                  // }}
+                  customZoContainerStyle={{
+                    width: '349px',
+                  }}
                   placeholder={'Select'}
                   disabled={false}
                   customMenuStyles={{ maxHeight: '400px' }}
@@ -442,7 +497,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               extraJSXElements={[
                 <div
                   className="price-list-criteria-add-button"
-                  onClick={() => {}}
+                  onClick={() => {
+                    setOpenAddCriteriaDrawer(true);
+                  }}
                 >
                   <img
                     alt="add-circle"
@@ -460,49 +517,49 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 </div>,
               ]}
             />
-
-            {priceListData?.selectedCriteria === 'segment' ? (
-              <SegmentGroup
-                folders={criteriaData?.segmentData?.data}
-                selectedChannelIds={priceListData?.segmentIds}
-                toggleChecked={(id, select) => {
-                  if (priceListData?.segmentIds?.includes(id)) {
-                    onChange(
-                      'segmentIds',
-                      priceListData?.segmentIds?.filter((x) => x !== id)
-                    );
-                  } else {
-                    onChange('segmentIds', [
-                      ...(priceListData?.segmentIds
-                        ? priceListData?.segmentIds
-                        : []),
-                      id,
-                    ]);
-                  }
-                }}
-              />
-            ) : (
-              <AllInclusiveTable
-                columns={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? customerColumns
-                    : cfaColumns
-                }
-                data={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? getCustomerColumnData()
-                    : getCfaColumnData()
-                }
-                overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                  backgroundColor: '#fff',
-                }}
-                wrapperClassName={'fixActionColumn customer-data-table'}
-              />
-            )}
           </div>
+
+          {priceListData?.selectedCriteria === 'segment' ? (
+            <SegmentGroup
+              folders={criteriaData?.segmentData?.data}
+              selectedChannelIds={priceListData?.segmentIds}
+              toggleChecked={(id, select) => {
+                if (priceListData?.segmentIds?.includes(id)) {
+                  onChange(
+                    'segmentIds',
+                    priceListData?.segmentIds?.filter((x) => x !== id)
+                  );
+                } else {
+                  onChange('segmentIds', [
+                    ...(priceListData?.segmentIds
+                      ? priceListData?.segmentIds
+                      : []),
+                    id,
+                  ]);
+                }
+              }}
+            />
+          ) : (
+            <AllInclusiveTable
+              columns={
+                priceListData?.selectedCriteria === 'customer'
+                  ? customerColumns
+                  : cfaColumns
+              }
+              data={
+                priceListData?.selectedCriteria === 'customer'
+                  ? getCustomerColumnData()
+                  : getCfaColumnData()
+              }
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                backgroundColor: '#fff',
+              }}
+              wrapperClassName={'fixActionColumn customer-data-table'}
+            />
+          )}
         </div>
       </div>
 

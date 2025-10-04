@@ -75,19 +75,22 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
               customer={{
                 id: item?.id,
                 companyName:
-                  item?.name && item?.name.length > 26 ? (
-                    <LightTooltip title={item?.name ?? '-'} placement="bottom">
+                  item?.supplierName && item?.supplierName.length > 26 ? (
+                    <LightTooltip
+                      title={item?.supplierName ?? '-'}
+                      placement="bottom"
+                    >
                       <GetString
                         text={
-                          item?.name?.length > 26
-                            ? `${item?.name?.slice(0, 26)}...`
-                            : item?.name ?? '-'
+                          item?.supplierName?.length > 26
+                            ? `${item?.supplierName?.slice(0, 26)}...`
+                            : item?.supplierName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.name ?? '-'
+                    item?.supplierName ?? '-'
                   ),
                 customerName: item?.fulfillmentLocationCode || 'N/A',
                 mobileNumber: '',

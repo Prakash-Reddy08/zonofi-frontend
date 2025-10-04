@@ -73,6 +73,11 @@ export const SearchSelectCustomersDrawer: React.FC<
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item, index) => {
+      const address = item?.physicalAddress
+        ? JSON.parse(item?.address)?.address1 ||
+          JSON.parse(item?.address)?.address2 ||
+          '-'
+        : '-';
       return {
         firmName: {
           title: (
@@ -141,6 +146,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                   );
                 }
                 {
+                  onChange('draftCustomerIds', [
+                    ...(priceListData?.draftCustomerIds
+                      ? priceListData?.draftCustomerIds
+                      : []),
+                    item.id,
+                  ]);
                   onChange('draftCustomerData', [
                     ...(priceListData?.draftCustomerData
                       ? priceListData?.draftCustomerData
@@ -152,7 +163,21 @@ export const SearchSelectCustomersDrawer: React.FC<
             />
           ),
         },
-        address: item?.address || 'Address not available',
+        address:
+          address && address?.length > 26 ? (
+            <LightTooltip title={address ?? '-'} placement="bottom">
+              <GetString
+                text={
+                  address?.length > 26
+                    ? `${address?.slice(0, 26)}...`
+                    : address ?? '-'
+                }
+                fontColor="#262626"
+              />
+            </LightTooltip>
+          ) : (
+            address ?? '-'
+          ),
         action: null,
       };
     });

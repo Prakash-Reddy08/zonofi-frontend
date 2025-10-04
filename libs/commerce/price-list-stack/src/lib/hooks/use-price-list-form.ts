@@ -21,7 +21,7 @@ import dayjs from 'dayjs';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaCriteria, customersCriteria } from '../config';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
 
 export const usePriceListForm = (props: {
   priceListData: PriceListState;
@@ -191,14 +191,17 @@ export const usePriceListForm = (props: {
     {
       name: 'Customers',
       id: 'customer',
+      icon: SHARED_SVGS.UserIcon,
     },
     {
       name: 'CFAs',
       id: 'cfa',
+      icon: SidebarIcons.Cfa,
     },
     {
       name: 'Segments',
       id: 'segment',
+      icon: SHARED_SVGS.dynamicSegment,
     },
   ];
 
