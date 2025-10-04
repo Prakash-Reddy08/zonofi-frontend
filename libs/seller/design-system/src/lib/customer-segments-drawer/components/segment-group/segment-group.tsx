@@ -2,10 +2,14 @@ import React, { useState, useEffect } from 'react';
 import './segment-group.scss';
 import { Channel } from '../channel/channel';
 import { SegmentItem } from '../segment-item/segment-item';
-import { RootCustomerGroups, SubFolders } from '@zonofi/seller-rtk-store';
+import {
+  RootCustomerGroups,
+  SubFolders,
+  FolderItem,
+} from '@zonofi/seller-rtk-store';
 
 interface SegmentGroupProps {
-  folders?: SubFolders[];
+  folders?: FolderItem[];
   channels?: RootCustomerGroups[];
   selectedChannelIds: string[];
   preSelectedChIds?: string[];
@@ -14,7 +18,7 @@ interface SegmentGroupProps {
 }
 
 const getSelectedChannelsCount = (
-  folder: SubFolders,
+  folder: FolderItem,
   selectedChannelIds: string[]
 ): number => {
   let count = 0;
