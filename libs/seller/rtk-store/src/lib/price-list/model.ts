@@ -273,6 +273,8 @@ export interface PriceListState {
   cfaData: Location[];
   customersData: CustomerData[];
   segmentsData: FolderItem[];
+  draftCustomerData: CustomerData[];
+  draftCfaData: Location[];
   segmentIds: string[];
   cfaIds: string[];
   customerIds: string[];

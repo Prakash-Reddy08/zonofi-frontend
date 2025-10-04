@@ -3,40 +3,29 @@ import './list.scss';
 import {
   AllInclusiveTable,
   InputText,
+  LightTooltip,
   SHARED_SVGS,
   Strings,
-  ThemeContext,
-  colors,
   globalStyles,
 } from '@zonofi/shared';
 import { MultiInputDropDown } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
-  useAppSelector,
-  useLazyGetAllLocationsQuery,
-  useLazyGetCustomerListSearchQuery,
-  useLazyValidatePriceListQuery,
-  getWorkspaceId,
-  useLazyPincodeQuery,
   PriceListState,
-  useLazySegementQuery,
-  useGetLoggedInUserType,
-  useLazyGetAllGroupsQuery,
-  FolderItem,
-  CustomerGroupListItem,
   ListInputItemOptions,
   StringInputItemOptions,
   TreeInputItemOptions,
   SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
-import { Radio } from '@mui/material';
-import moment from 'moment';
-import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoCustomerDetails, ZoSelect } from '@zonofi/zo-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { usePriceListForm } from './hooks/use-price-list-form';
+import { SegmentGroup } from '@zonofi/seller-design-system';
+import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
+import { SearchSelectCfaDrawer } from './search-select-cfa-drawer';
+import { SarchSelectSegmentDrawer } from './search-select-segments';
 
 interface Option {
   name: string;
@@ -62,211 +51,184 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     onDateChange,
     updatePreferences,
     setOpenAddCriteriaDrawer,
+    openAddCriteriaDrawer,
     validateCode,
     criteriaOptions,
     pageSize,
     pageNo,
     customerColumns,
-    draftCustomerColumns,
     cfaColumns,
+    draftCustomerColumns,
     draftCfaColumns,
   } = usePriceListForm({
     priceListData,
     onChange,
   });
 
-  // const [params] = useSearchParams();
+  const getCustomerColumnData = () => {
+    return priceListData?.customersData?.map((item, index) => {
+      return {
+        firmName: {
+          title: (
+            <ZoCustomerDetails
+              customer={{
+                id: item?.id,
+                companyName:
+                  item?.companyName && item?.companyName?.length > 26 ? (
+                    <LightTooltip
+                      title={item?.companyName ?? '-'}
+                      placement="bottom"
+                    >
+                      <GetString
+                        text={
+                          item?.companyName?.length > 26
+                            ? `${item?.companyName?.slice(0, 26)}...`
+                            : item?.companyName ?? '-'
+                        }
+                        fontColor="#262626"
+                      />
+                    </LightTooltip>
+                  ) : (
+                    item?.companyName ?? '-'
+                  ),
+                customerName: item?.name || 'N/A',
+                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                address: '',
+                invitationNotSent: item?.status === 'N' ?? false,
+                invitationSent: item?.status === 'P' ?? false,
+                newEntry: item?.status === 'M' ?? false,
+                isLocked: item?.isActive === 0,
+              }}
+              index={index}
+              onClick={() => {}}
+            />
+          ),
+          image: (
+            <img
+              src={
+                priceListData?.customerIds?.some((id) => item.inviteId === id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                priceListData?.customerIds?.some((id) => item.inviteId === id)
+                  ? onChange(
+                      'customerIds',
+                      priceListData?.customerIds?.filter(
+                        (x) => x !== item?.inviteId
+                      )
+                    )
+                  : onChange('customerIds', [
+                      ...(priceListData?.customerIds
+                        ? priceListData?.customerIds
+                        : []),
+                      item?.inviteId,
+                    ]);
+              }}
+            />
+          ),
+        },
+        address: item?.address || 'Address not available',
+        action: (
+          <img
+            src={SHARED_SVGS.TrashIcon}
+            alt=""
+            style={{
+              cursor: 'pointer',
+            }}
+            onClick={() => {}}
+          />
+        ),
+      };
+    });
+  };
 
-  // DropDown options for CFA and Customer
-  // const [cfaData, setCfaData] = useState<Option[]>([]);
-
-  // const [searchValue, setSearchValue] = useState('');
-
-  // //Code Validation
-  // const [validateCode, setValidateCode] = useState({
-  //   err: false,
-  //   msg: '',
-  // });
-
-  // //API for Pincode
-
-  // //API for Segement
-  // const [getSegementReq, segementRes] = useLazyGetAllGroupsQuery();
-  // // API for CFA
-  // const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
-  // // API for Customers
-  // const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
-  // const selectedPrincipal = useAppSelector(getWorkspaceId);
-
-  // const [validatePriceListReq, validatePriceListRes] =
-  //   useLazyValidatePriceListQuery();
-  // const loggedInUserType = useGetLoggedInUserType();
-
-  // const isCfaUser = useMemo(
-  //   () => loggedInUserType === 'cfa',
-  //   [loggedInUserType]
-  // );
-
-  // useEffect(() => {
-  //   if (priceListData?.code !== '' && !updatePriceList) {
-  //     validatePriceListReq({
-  //       sellerWorkspaceId: selectedPrincipal,
-  //       priceListCode: priceListData?.code,
-  //     });
-  //   }
-  // }, [priceListData?.code]);
-
-  // useEffect(() => {
-  //   if (validatePriceListRes.isError) {
-  //     const res = validatePriceListRes.error as any;
-  //     setValidateCode({
-  //       err: res.data.status === 'Failed',
-  //       msg: res.data.message,
-  //     });
-  //   } else if (validatePriceListRes.isSuccess) {
-  //     setValidateCode({
-  //       err: false,
-  //       msg: '',
-  //     });
-  //   }
-  // }, [validatePriceListRes]);
-
-  // //setting the option list for pincode
-
-  // function getUpdatePriceListValue() {
-  //   const urlParams = new URLSearchParams(window.location.search);
-  //   return urlParams.get('updatePriceList');
-  // }
-
-  // // Api call for the CFA and Customer
-  // useEffect(() => {
-  //   cfaRequest({ workspaceId: selectedPrincipal });
-  //   if (!isCfaUser) {
-  //     getSegementReq({
-  //       sellerWorkspaceId: selectedPrincipal,
-  //       customerGroupTypes: ['SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
-  //     });
-  //   }
-
-  //   if (getUpdatePriceListValue() === 'true') {
-  //     onChange('dateSelected', 'activateEndStart');
-  //   }
-  // }, [isCfaUser]);
-
-  // const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
-  // const segment = priceListData?.segmentValue?.map((segment) => segment.name);
-  // console.log('cfaIds', cfaIds);
-
-  // // Api call for the customer based on the pincode
-  // useEffect(() => {
-
-  //   cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment });
-
-  // }, [priceListData?.segmentValue]);
-
-  // // Api call for the customer based on the CFA id
-  // useEffect(() => {
-  //   customerRequest({
-  //     workspaceId: selectedPrincipal,
-  //     cfaIds: cfaIds || [],
-  //     pinCodes: segment || [],
-  //   });
-  // }, [priceListData?.cfaValue, priceListData?.segmentValue]);
-
-  // // seeting the option list for CFA
-  // useEffect(() => {
-  //   if (!cfaResponse.isFetching && cfaResponse.isSuccess) {
-
-  //     const options = cfaResponse?.data?.cfas.map((cfa) => {
-  //       return {
-  //         name: cfa?.supplierName,
-  //         id: cfa?.id,
-  //       };
-  //     });
-  //     setCfaData(options);
-  //     if (isCfaUser) {
-  //       onChange('cfaValue', options);
-  //       onChange('cfaIds', options?.map((item) => item?.id) || []);
-  //       onChange(
-  //         'cfaName',
-  //         options.map((cfa) => cfa.name)
-  //       );
-  //     }
-  //   }
-  // }, [cfaResponse, isCfaUser]);
-  // useEffect(() => {
-  //   let timer: NodeJS.Timeout;
-  //   if (searchValue.length > 0) {
-  //     //@ts-ignore
-  //     timer = setTimeout(
-  //       () =>
-  //         customerRequest({
-  //           workspaceId: selectedPrincipal,
-  //           searchKey: searchValue,
-  //         }),
-  //       300
-  //     );
-  //   } else {
-  //     customerRequest({
-  //       workspaceId: selectedPrincipal,
-  //     });
-  //   }
-  //   return () => {
-  //     if (timer) clearTimeout(timer);
-  //   };
-  // }, [searchValue]);
-  // useEffect(() => {
-  //   if (segementRes.isSuccess) {
-  //     const getAllCustomerGroups = (
-  //       folders: FolderItem[]
-  //     ): CustomerGroupListItem[] => {
-  //       return folders.flatMap((folder) => {
-  //         const currentGroups = folder.customerGroups || [];
-  //         const nestedGroups = getAllCustomerGroups(folder?.subFolders || []);
-  //         return [...currentGroups, ...nestedGroups];
-  //       });
-  //     };
-
-  //     const segemets = getAllCustomerGroups(
-  //       segementRes?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
-  //         []
-  //     );
-
-  //     const lifeCycle = getAllCustomerGroups(
-  //       segementRes?.data?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-  //         ?.folders ?? []
-  //     );
-
-  //     const allCustomerGroups = [...lifeCycle, ...segemets];
-
-  //     setSegmentOptions(
-  //       allCustomerGroups?.map((segment) => {
-  //         return {
-  //           name: segment?.name,
-  //           id: segment?.id,
-  //         };
-  //       })
-  //     );
-
-  //   }
-  // }, [segementRes]);
-
-  // // seeting the option list for CFA
-  // useEffect(() => {
-  //   if (customerRes.isSuccess) {
-  //     setCustomerOption(
-  //       customerRes?.data?.customers?.map((customer) => {
-  //         return {
-  //           name: customer?.spaceName || customer?.name,
-  //           id: customer?.id,
-  //         };
-  //       })
-  //     );
-  //   }
-  // }, [customerRes]);
-
-  // const currentTheme = useContext(ThemeContext); // theme context
-  // const { theme } = currentTheme;
+  const getCfaColumnData = () => {
+    return priceListData?.cfaData?.map((item, index) => {
+      return {
+        cfaName: {
+          title: (
+            <ZoCustomerDetails
+              customer={{
+                id: item?.id,
+                companyName:
+                  item?.name && item?.name.length > 26 ? (
+                    <LightTooltip title={item?.name ?? '-'} placement="bottom">
+                      <GetString
+                        text={
+                          item?.name?.length > 26
+                            ? `${item?.name?.slice(0, 26)}...`
+                            : item?.name ?? '-'
+                        }
+                        fontColor="#262626"
+                      />
+                    </LightTooltip>
+                  ) : (
+                    item?.name ?? '-'
+                  ),
+                customerName: item?.fulfillmentLocationCode || 'N/A',
+                mobileNumber: '',
+                address: '',
+                invitationNotSent: false,
+                invitationSent: false,
+                newEntry: false,
+                isLocked: false,
+              }}
+              index={index}
+              onClick={() => {}}
+            />
+          ),
+          image: (
+            <img
+              src={
+                priceListData?.cfaIds?.some((id) => item.id === id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                priceListData?.cfaIds?.some((id) => item.id === id)
+                  ? onChange(
+                      'cfaIds',
+                      priceListData?.cfaIds?.filter((x) => x !== item?.id)
+                    )
+                  : onChange('cfaIds', [
+                      ...(priceListData?.cfaIds ? priceListData?.cfaIds : []),
+                      item?.id,
+                    ]);
+              }}
+            />
+          ),
+        },
+        mobileNo: item?.phone ?? '-',
+        cityAndState: item?.city,
+        pincode: item?.postalCode ?? '-',
+        action: (
+          <img
+            src={SHARED_SVGS.TrashIcon}
+            alt=""
+            style={{
+              cursor: 'pointer',
+            }}
+            onClick={() => {}}
+          />
+        ),
+      };
+    });
+  };
 
   const endAdornment = (): React.JSX.Element => {
     return (
@@ -415,20 +377,31 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               left={['action']}
               right={['search', 'filter', 'break', 'other']}
               actionJsxElement={
-                <MultiInputDropDown
+                <ZoSelect
                   title=""
-                  placeholder={'Select'}
-                  value={[
-                    {
-                      name: priceListData?.selectedCriteria,
-                      id: priceListData?.selectedCriteria,
-                    },
-                  ]}
-                  disabled={false}
-                  onSelectValue={(val) => {
-                    onChange('selectedCriteria', val);
+                  options={criteriaOptions?.map((x) => ({
+                    label: x?.name ?? '',
+                    value: x?.name ?? '',
+                  }))}
+                  required={true}
+                  // showAvatar={true}
+                  value={
+                    criteriaOptions?.find(
+                      (x) => x?.id === priceListData?.selectedCriteria
+                    )?.name
+                  }
+                  onSelectValue={(value) => {
+                    const findSelectedId = criteriaOptions?.find(
+                      (eachTeam) => eachTeam?.name === value
+                    )?.id;
+                    onChange('selectedCriteria', findSelectedId);
                   }}
-                  options={criteriaOptions}
+                  // customZoContainerStyle={{
+                  //   width: activePerodic ? '100%' : '358px',
+                  // }}
+                  placeholder={'Select'}
+                  disabled={false}
+                  customMenuStyles={{ maxHeight: '400px' }}
                 />
               }
               heading={{
@@ -437,20 +410,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               }}
               headingStyle={{
                 fontSize: 16,
-              }}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: (number) => {
-                  updatePreferences({ pageNo: number });
-                },
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: (pageSize) => {
-                  updatePreferences({ pageSize, pageNo: 1 });
-                },
               }}
               filter={
                 priceListData?.selectedCriteria === 'customer'
@@ -501,12 +460,38 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 </div>,
               ]}
             />
-            {/* <AllInclusiveTable
-                columns={columns}
+
+            {priceListData?.selectedCriteria === 'segment' ? (
+              <SegmentGroup
+                folders={criteriaData?.segmentData?.data}
+                selectedChannelIds={priceListData?.segmentIds}
+                toggleChecked={(id, select) => {
+                  if (priceListData?.segmentIds?.includes(id)) {
+                    onChange(
+                      'segmentIds',
+                      priceListData?.segmentIds?.filter((x) => x !== id)
+                    );
+                  } else {
+                    onChange('segmentIds', [
+                      ...(priceListData?.segmentIds
+                        ? priceListData?.segmentIds
+                        : []),
+                      id,
+                    ]);
+                  }
+                }}
+              />
+            ) : (
+              <AllInclusiveTable
+                columns={
+                  priceListData?.selectedCriteria === 'customer'
+                    ? customerColumns
+                    : cfaColumns
+                }
                 data={
-                  
-                    // ? getCustomerColumnCoumnData()
-                    // : getColumnData() || []
+                  priceListData?.selectedCriteria === 'customer'
+                    ? getCustomerColumnData()
+                    : getCfaColumnData()
                 }
                 overrideCellWidth={true}
                 customStyles={{
@@ -515,106 +500,84 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   backgroundColor: '#fff',
                 }}
                 wrapperClassName={'fixActionColumn customer-data-table'}
-              /> */}
-          </div>
-
-          {/* Multiline DropDown  */}
-          {/* <div className="multi-drop-down">
-            <MultiInputDropDown
-              title="CFAs Selection"
-              placeholder={
-                priceListData?.cfaValue?.length === 0 ? 'Search CFA' : ''
-              }
-              value={priceListData?.cfaValue}
-              disabled={
-                priceListData?.customerValue?.length > 0 ||
-                priceListData?.segmentValue?.length > 0
-                  ? true
-                  : false
-              }
-              onSelectValue={(val) => {
-                // console.log('val: ', val);
-                onChange('cfaValue', val);
-                onChange('cfaIds', val?.map((item: Option) => item?.id) || []);
-                onChange(
-                  'cfaName',
-                  val?.map((item: Option) => item?.name)
-                );
-              }}
-              options={cfaOptions}
-            />
-
-            {!isCfaUser && (
-              <>
-                <span className="price-list-or-text">OR</span>
-                <MultiInputDropDown
-                  title="Segments"
-                  placeholder={
-                    _.isEmpty(priceListData?.segmentValue)
-                      ? 'Search Segment'
-                      : ''
-                  }
-                  disabled={
-                    !_.isEmpty(priceListData?.customerValue) ||
-                    !_.isEmpty(priceListData?.cfaValue)
-                      ? true
-                      : false
-                  }
-                  value={priceListData?.segmentValue ?? []}
-                  onSelectValue={(val) => {
-                    onChange('segmentValue', val);
-                    onChange(
-                      'segmentIds',
-                      val?.map((item: Option) => item?.id) || []
-                    );
-                  }}
-                  options={segmentOptions ?? []}
-                  setAvatar={
-                    <img
-                      alt="location"
-                      src={SHARED_SVGS.LocationIcon}
-                      width={'24px'}
-                      height={'24px'}
-                    />
-                  }
-                />
-              </>
+              />
             )}
-            <span className="price-list-or-text">OR</span>
-            <MultiInputDropDown
-              title="Customers Selection"
-              placeholder={
-                priceListData?.customerValue?.length === 0
-                  ? 'Search Customers'
-                  : ''
-              }
-              options={customerOptions}
-              disabled={
-                priceListData?.segmentValue?.length > 0 ||
-                priceListData?.cfaValue?.length > 0
-                  ? true
-                  : false
-              }
-              value={priceListData?.customerValue}
-              onSearch={(val) => {
-                setSearchValue(val);
-              }}
-              searchable={true}
-              onSelectValue={(val) => {
-                onChange('customerValue', val);
-                onChange(
-                  'customerIds',
-                  val?.map((item: Option) => item?.id) || []
-                );
-                onChange(
-                  'customerName',
-                  val?.map((item: Option) => item?.name)
-                );
-              }}
-            />
-          </div> */}
+          </div>
         </div>
       </div>
+
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'customer' && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
+          }}
+          columns={draftCustomerColumns}
+          customerData={criteriaData?.customerData}
+          setPageNo={(number) => {
+            updatePreferences({ pageNo: number });
+          }}
+          pageNo={pageNo}
+          pageSize={pageSize}
+          setPageSize={(pageSize) => {
+            updatePreferences({ pageSize, pageNo: 1 });
+          }}
+          onChange={onChange}
+          searchAddCustomers={() => {
+            onChange('customersData', priceListData?.draftCustomerData);
+          }}
+          isMappingLoading={false}
+          onSearchSelectEnter={() => {}}
+          handleSearchSelectCancelSearch={() => {}}
+          priceListData={priceListData}
+          startRecord={startRecord}
+          endRecord={endRecord}
+          totalCount={totalCount}
+        />
+      )}
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'cfa' && (
+        <SearchSelectCfaDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
+          }}
+          columns={draftCfaColumns}
+          cfaData={criteriaData?.cfaData}
+          startRecord={0}
+          endRecord={0}
+          totalCount={0}
+          setPageNo={(number) => {
+            updatePreferences({ pageNo: number });
+          }}
+          pageNo={pageNo}
+          pageSize={pageSize}
+          setPageSize={(pageSize) => {
+            updatePreferences({ pageSize, pageNo: 1 });
+          }}
+          onChange={onChange}
+          searchAddCfa={() => {
+            onChange('cfaData', priceListData?.draftCfaData);
+          }}
+          isMappingLoading={false}
+          onSearchSelectEnter={() => {}}
+          handleSearchSelectCancelSearch={() => {}}
+          priceListData={priceListData}
+        />
+      )}
+
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'segment' && (
+        <SarchSelectSegmentDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
+          }}
+          priceListData={priceListData}
+          onChange={onChange}
+          segmentData={criteriaData?.segmentData}
+          searchAddSegments={() => {}}
+          isMappingLoading={false}
+        />
+      )}
     </div>
   );
 };

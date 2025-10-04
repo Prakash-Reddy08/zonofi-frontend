@@ -1,16 +1,16 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const cfaCriteria: Record<any, ColumnConfig> = {
-  sNo: {
+  cfaName: {
     name: 'CFA Name & Code (12)',
     isCheckboxField: true,
-    field: 'checkboxNavigate',
+    field: 'checkboxText',
   },
   mobileNo: {
     name: 'Mobile No',
   },
-  cityAndSate: {
-    name: 'City & Sate',
+  cityAndState: {
+    name: 'City & State',
   },
   pincode: {
     name: 'Pincode',

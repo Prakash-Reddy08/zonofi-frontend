@@ -190,15 +190,15 @@ export const usePriceListForm = (props: {
   const criteriaOptions = [
     {
       name: 'Customers',
-      id: 'Customers',
+      id: 'customer',
     },
     {
       name: 'CFAs',
-      id: 'CFAs',
+      id: 'cfa',
     },
     {
       name: 'Segments',
-      id: 'Segments',
+      id: 'segment',
     },
   ];
 
@@ -206,7 +206,8 @@ export const usePriceListForm = (props: {
     allIds: string[] | undefined,
     selectedIds: string[] | undefined,
     field: string,
-    onChange: (key: string, value: string[]) => void
+    onChange: (key: string, value: any) => void,
+    draftField?: string
   ) => {
     const hasIds = allIds?.length;
     const selectedCount = selectedIds?.length ?? 0;
@@ -221,6 +222,13 @@ export const usePriceListForm = (props: {
     const handleCheckboxClick = () => {
       const isAllSelected = allIds?.every((id) => selectedIds?.includes(id));
       onChange(field, isAllSelected ? [] : allIds ?? []);
+      if (draftField) {
+        const data =
+          draftField === 'draftCustomerData'
+            ? customerRes?.data?.customers
+            : cfaResponse?.data?.cfas;
+        onChange(draftField, isAllSelected ? [] : data ?? []);
+      }
     };
 
     return { checkboxIcon, handleCheckboxClick };
@@ -235,14 +243,13 @@ export const usePriceListForm = (props: {
     'customerIds',
     onChange
   );
-
   const draftCustomerCheckboxData = getCheckboxData(
     customerIds,
     priceListData?.draftCustomerIds,
     'draftCustomerIds',
-    onChange
+    onChange,
+    'draftCustomerData'
   );
-
   const cfaCheckboxData = getCheckboxData(
     currentPagecfaIds,
     priceListData?.cfaIds,
@@ -254,7 +261,8 @@ export const usePriceListForm = (props: {
     currentPagecfaIds,
     priceListData?.draftCfaIds,
     'draftCfaIds',
-    onChange
+    onChange,
+    'draftCfaData'
   );
 
   const customerColumns = useReactTableCell(
@@ -312,6 +320,7 @@ export const usePriceListForm = (props: {
     onDateChange,
     updatePreferences,
     setOpenAddCriteriaDrawer,
+    openAddCriteriaDrawer,
     validateCode,
     criteriaOptions,
     customerColumns,

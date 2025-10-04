@@ -1,8 +1,8 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const customersCriteria: Record<any, ColumnConfig> = {
-  sNo: {
-    name: 'S.No',
+  firmName: {
+    name: 'Customers',
     isCheckboxField: true,
     field: 'checkboxNavigate',
   },
