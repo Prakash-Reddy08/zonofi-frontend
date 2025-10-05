@@ -215,12 +215,13 @@ export const usePriceListForm = (props: {
     const checkboxIcon = (() => {
       if (!hasIds) return SHARED_SVGS.UncheckedBox;
       if (selectedCount === 0) return SHARED_SVGS.UncheckedBox;
-      if (selectedCount === hasIds) return SHARED_SVGS.CheckBoxZonoBlue;
+      if (selectedIds?.every((x) => allIds?.includes(x)))
+        return SHARED_SVGS.CheckBoxZonoBlue;
       return SHARED_SVGS.Neutral;
     })();
 
     const handleCheckboxClick = () => {
-      const isAllSelected = allIds?.every((id) => selectedIds?.includes(id));
+      const isAllSelected = selectedIds?.every((x) => allIds?.includes(x));
       onChange(field, isAllSelected ? [] : allIds ?? []);
       if (draftField) {
         const data =
@@ -238,7 +239,7 @@ export const usePriceListForm = (props: {
   const currentPagecfaIds = cfaResponse?.data?.cfas?.map((x) => x?.id) ?? [];
 
   const customerCheckboxData = getCheckboxData(
-    priceListData?.customerIds,
+    priceListData?.customersData?.map((x) => x?.id),
     priceListData?.draftCustomerIds,
     'draftCustomerIds',
     onChange
@@ -251,7 +252,7 @@ export const usePriceListForm = (props: {
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
-    priceListData?.cfaIds,
+    priceListData?.cfaData?.map((x) => x?.id),
     priceListData?.draftCfaIds,
     'draftCfaIds',
     onChange
