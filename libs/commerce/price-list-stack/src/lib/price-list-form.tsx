@@ -567,7 +567,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               />
             ) : (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoSegmentsImage}
+                imageUrl={SHARED_PNGS.NoSegmentChart}
                 heading={'Choose Segments for Pricelist'}
                 text={'Search Segments and add to the pricelist'}
                 textContainerStyles={{
@@ -590,7 +590,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           ) : priceListData?.selectedCriteria === 'cfa' &&
             priceListData?.cfaData?.length === 0 ? (
             <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoCfaImage}
+              imageUrl={SHARED_PNGS.cfaLocationIcon}
               heading={'Choose CFAs for Pricelist'}
               text={'Search CFAs and add to the pricelist'}
               textContainerStyles={{

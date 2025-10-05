@@ -238,28 +238,28 @@ export const usePriceListForm = (props: {
   const currentPagecfaIds = cfaResponse?.data?.cfas?.map((x) => x?.id) ?? [];
 
   const customerCheckboxData = getCheckboxData(
-    customerIds,
+    priceListData?.customerIds,
     priceListData?.draftCustomerIds,
     'draftCustomerIds',
     onChange
   );
   const draftCustomerCheckboxData = getCheckboxData(
+    priceListData?.customerIds,
     customerIds,
-    priceListData?.cfaIds,
     'customerIds',
     onChange,
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
-    currentPagecfaIds,
+    priceListData?.cfaIds,
     priceListData?.draftCfaIds,
     'draftCfaIds',
     onChange
   );
 
   const draftCfaCheckboxData = getCheckboxData(
-    currentPagecfaIds,
     priceListData?.cfaIds,
+    currentPagecfaIds,
     'cfaIds',
     onChange,
     'draftCfaData'
