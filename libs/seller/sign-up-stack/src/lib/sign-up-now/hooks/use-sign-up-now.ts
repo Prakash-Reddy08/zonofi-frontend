@@ -247,8 +247,13 @@ export const useSignUpNow = ({
         });
       }
     } else if (sendOtpAPIResponse.isError) {
+      //@ts-ignore
       sendOtpAPIResponse?.error?.data?.message &&
-        setErrorMessage(sendOtpAPIResponse?.error?.data?.message);
+        setInputErrors({
+          isError: true,
+          //@ts-ignore
+          errorMsg: sendOtpAPIResponse?.error?.data?.message,
+        });
     }
   }, [sendOtpAPIResponse]);
 
