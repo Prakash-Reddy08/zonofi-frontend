@@ -418,6 +418,7 @@ export const useSignUpNow = ({
         //   }
         // }
       } else {
+        onOtpVerified();
         // getInvites();
       }
     }
