@@ -149,7 +149,7 @@ export const conversationApi = zonoApi.injectEndpoints({
       query(args) {
         const { conversationId, workspaceId, tags } = args;
         return {
-          url: `hub/communication-v2/api/conversations-tags/${conversationId}`,
+          url: `hub/communication-v2/api/conversations/tags/${conversationId}`,
           method: 'PUT',
           body: { tags, workspaceId, sellerWorkspaceId: workspaceId },
         };
