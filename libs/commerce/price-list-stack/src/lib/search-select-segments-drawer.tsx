@@ -134,7 +134,7 @@ export const SarchSelectSegmentDrawer: React.FC<
               onChange('segmentIds', []);
             }}
             primaryBtnAction={searchAddSegments}
-            selectedCountText={`${priceListData?.segmentIds?.length} Customer Segments & Lifecycles selected`}
+            selectedCountText={`${priceListData?.segmentIds?.length} Segments selected`}
             primaryBtnIcon="save"
             primaryBtnText="Save"
             primaryBtnIconType="fontisto"
