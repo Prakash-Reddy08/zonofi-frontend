@@ -504,6 +504,8 @@ import NoBotsImage from './pngs/no-bots-image.png';
 import NoSyncImage from './pngs/no-sync-image.png';
 import NoImportsImage from './pngs/no-imports-image.png';
 import NoCfaImage from './pngs/no-cfa-image.png';
+import cfaLocationIcon from './pngs/cfa-location-icon.png';
+import NoSegmentChart from './pngs/no-segments-chart.png';
 import NoHeadDivisions from './pngs/no-head-divisions.png';
 import NoDivisionsImage from './pngs/no-divisions-image.png';
 import NoFilteredResults from './pngs/no-filtered-results.png';
@@ -863,6 +865,8 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  cfaLocationIcon,
+  NoSegmentChart,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
   BankEmptyStateImage: BankEmptyStateImage,
