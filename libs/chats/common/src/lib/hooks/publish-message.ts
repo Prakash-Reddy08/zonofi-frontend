@@ -1,4 +1,3 @@
-import { MessagePayload } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
@@ -74,6 +73,17 @@ export const usePublishMessage = () => {
           .unwrap()
           .then(() => {
             dispatch(updateScrollToBottom(true));
+            if (isInternalNote && !conversationId) {
+              dispatch(
+                upsertMessage({
+                  channel,
+                  message,
+                  timetoken: Date.now() + '0000',
+                  publisher: uuid,
+                  isInternalNote: true,
+                })
+              );
+            }
           });
       } else {
         dispatch(
