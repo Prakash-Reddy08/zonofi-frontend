@@ -1,5 +1,6 @@
 import {
   clearAllMessageData,
+  clearSimulatorData,
   dispatch,
   getCustomer,
   persistor,
@@ -79,17 +80,18 @@ const Simulator = () => {
     }
   }, [workspaceId]);
 
-  // useEffect(() => {
-  //   if (
-  //     !(
-  //       customerDetails?.id &&
-  //       customerDetails?.token &&
-  //       customerDetails?.channelId
-  //     )
-  //   ) {
-  //     dispatch(clearAllMessageData());
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (
+      !(
+        customerDetails?.id &&
+        customerDetails?.token &&
+        customerDetails?.channelId
+      )
+    ) {
+      dispatch(clearAllMessageData());
+      dispatch(clearSimulatorData());
+    }
+  }, []);
 
   return (
     <PubNubProvider client={pubnub}>
