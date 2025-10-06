@@ -1,4 +1,4 @@
-import React, {
+import {
   KeyboardEvent,
   useEffect,
   useState,
@@ -27,32 +27,22 @@ import {
   StringInputItemOptions,
   getConfigByTableKey,
   ModifiedList,
-  getSearchActive,
   Facet,
   ProductSegment,
   useLazyGetPriceListCriteriaListQuery,
   PriceConditions,
 } from '@zonofi/seller-rtk-store';
-import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
-  InputText,
-  WarningModal,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 import moment from 'moment';
-import {
-  PriceListDetails,
-  PriceListForm,
-  PriceProductList,
-  TexitWithBgColor,
-} from '@zonofi/commerce-price-list-stack';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface ColumnData {
   sNo: number;
@@ -460,8 +450,12 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           const modData = filteredData.find((data) => data.id === item.id);
           return {
             productVariantId: Number(item.id),
-            pts: Number(modData?.price ? modData?.price : item.price),
-            ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
+            pts: i18nService.convertToMinorCurrency(
+              Number(modData?.price ? modData?.price : item.price)
+            ),
+            ptr: i18nService.convertToMinorCurrency(
+              Number(modData?.ptr ? modData?.ptr : item.ptr)
+            ),
           };
         }),
         priceConditions: [

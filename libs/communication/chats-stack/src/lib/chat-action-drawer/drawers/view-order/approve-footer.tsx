@@ -26,6 +26,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { OrderData, OrderDataLine } from './interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { Button } from '@mui/material';
+import { getFormattedAmount } from '@zonofi/common';
 
 export interface OrderSummaryDetails {
   netOrderValue: number;
@@ -338,7 +339,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     if (orderDiscountData?.discountType === 'percent') {
       return `${orderDiscountData?.discount} %`;
     } else {
-      return `₹ ${Number(orderDiscountData?.discount)}`;
+      return getFormattedAmount(orderDiscountData?.discount || 0);
     }
   };
 
@@ -418,7 +419,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 fontSize: 14,
               }}
             >
-              {`₹${orderSummaryDetails?.netOrderValue?.toLocaleString() || 0}`}
+              {getFormattedAmount(orderSummaryDetails?.netOrderValue ?? 0)}
             </span>
             <span
               style={{
@@ -445,9 +446,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                     marginRight: '8px',
                   }}
                 >
-                  {` Scheme Savings ₹${
-                    orderSummaryDetails?.schemeSavings?.toLocaleString() || 0
-                  } `}
+                  {` Scheme Savings ${getFormattedAmount(
+                    orderSummaryDetails?.schemeSavings || 0
+                  )} `}
                 </span>
                 <span>|&nbsp;&nbsp;</span>
               </div>
