@@ -836,6 +836,7 @@ import SendGreenIcon from './svgs/send-green-icon.svg';
 import ZoeyZoaiBlack from './svgs/zoey-zoai-black.svg';
 import ZotokBotIcon from './svgs/zotok-icon.svg';
 import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
+import TeamMemberOwner from './svgs/team-member-owner.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1668,6 +1669,7 @@ export const SHARED_SVGS = {
   ZoeyZoaiBlack,
   ZotokBotIcon,
   CloseBlackOutlineCircle,
+  TeamMemberOwner,
 };
 
 export * from './svgs/sidebar-icons';
