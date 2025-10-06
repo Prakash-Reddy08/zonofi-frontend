@@ -92,7 +92,7 @@ android {
         applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 96
+        versionCode 97
         versionName "2.5.4"
         resValue "string", "build_config_package", "com.zotok"
         manifestPlaceholders = [
