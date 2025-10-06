@@ -8,7 +8,7 @@ import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/
 import { theme } from '@zonofi/simulator-common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/simulator-common/hooks/render-template-ui';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -44,14 +44,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 }) => {
   const {
     variant,
-    // msgTime,
     buttons,
     template,
-    // repliedForMessage,
     userName,
     msgId,
     bannerData,
-    // repliedForMessageData,
     msgType,
     deleted,
     intent,
@@ -64,8 +61,26 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     bannerData,
     TemplateComponents(variant)
   );
-  // const [msgHover, setMsgHover] = useState<boolean>(false);
+
   const [inputValues, setInputValues] = useState<string[]>([]);
+
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    if (inputs && inputs.length > 0) {
+      const firstVisibleInputIndex = inputs.findIndex(
+        (input) => !input.hideInput
+      );
+      if (
+        firstVisibleInputIndex !== -1 &&
+        inputRefs.current[firstVisibleInputIndex]
+      ) {
+        setTimeout(() => {
+          inputRefs.current[firstVisibleInputIndex]?.focus();
+        }, 100);
+      }
+    }
+  }, [inputs]);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -84,30 +99,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       } primary-font-regular`}
       data-key={msgId}
-      // onMouseEnter={() => setMsgHover(true)}
-      // onMouseLeave={() => setMsgHover(false)}
     >
-      {/* {msgHover && variant === 'sender' && (
-        <div
-          className="chat-item-action"
-          onClick={() => {
-            clickOnReplyMessage({
-              key: key,
-              msgId: msgId,
-              replyForMessage: envelope,
-            });
-          }}
-        >
-          <img
-            src={JTBD_SVGS.ReplyIcon}
-            alt=""
-            className="chat-item-action-icon"
-          />
-          <span className="chat-item-action-text tertiary-font-regular">
-            Reply
-          </span>
-        </div>
-      )} */}
       <div
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
           variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'
@@ -127,9 +119,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
-        {/* <span className="whatsapp-chat-item-time tertiary-font-regular">
-          {msgTime}
-        </span> */}
+
         <div className="inputs-container">
           {inputs &&
             inputs.map((input, index) => {
@@ -160,11 +150,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         }
                       },
                     }}
-                    // startAdornment={
-                    //   <span className="primary-font-regular">+91</span>
-                    // }
-                    // inputType="number"
-                    // maxLength={10}
+                    ref={(el) => {
+                      inputRefs.current[index] = el;
+                    }}
+                    focusInput={
+                      index === inputs.findIndex((inp) => !inp.hideInput)
+                    }
                     placeholder={
                       input.options?.labels?.placeholder || 'Enter value'
                     }
@@ -181,6 +172,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               );
             })}
         </div>
+
         <div className="button-container">
           {buttons?.map(
             (
@@ -206,7 +198,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   }}
                   onClick={() => {
                     if (navigateTo) {
-                      // window.open(navigateTo, '_target');
                       changeToZonoMoneySimulator?.(navigateTo);
                     }
                     if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
