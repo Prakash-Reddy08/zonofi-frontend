@@ -21,7 +21,10 @@ export const simulatorSlice = createSlice({
       state.chatId = action.payload;
     },
     clearSimulatorData(state) {
-      state = initialSimulatorState;
+      state.chatId = '';
+      state.customer = undefined;
+      state.gotCustomerDetails = undefined;
+      state.localhostPort = undefined;
     },
     updateCustomer(state, action: PayloadAction<RegisteredCustomer>) {
       state.customer = action.payload;
@@ -61,6 +64,11 @@ export const getCustomer = createSelector(
   (state) => state.customer
 );
 
+export const getCustomerChannelId = createSelector(
+  simulatorSliceState,
+  (state) => state.customer?.channelId
+);
+
 export const getCustomerRefreshToken = createSelector(
   simulatorSliceState,
   (state) => state.customer?.refreshToken
@@ -79,6 +87,11 @@ export const getGotCustomerDetails = createSelector(
 export const getLocalhostPort = createSelector(
   simulatorSliceState,
   (state) => state.localhostPort
+);
+
+export const getRegisteredCustomerId = createSelector(
+  simulatorSliceState,
+  (state) => state.customer?.id
 );
 
 export const getSenderUserId = createSelector(
