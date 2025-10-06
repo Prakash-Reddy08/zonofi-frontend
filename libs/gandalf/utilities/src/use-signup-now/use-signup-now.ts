@@ -319,6 +319,15 @@ export const useSignUpNow = ({
           });
         }
       }
+    } else if (sendOtpAPIResponse.isError) {
+      console.log('sendOtpAPIResponse: ', sendOtpAPIResponse);
+      //@ts-ignore
+      sendOtpAPIResponse?.error?.data?.message &&
+        setInputErrors({
+          isError: true,
+          //@ts-ignore
+          errorMsg: sendOtpAPIResponse?.error?.data?.message,
+        });
     }
   }, [sendOtpAPIResponse, isLoginScreen]);
 
@@ -356,6 +365,20 @@ export const useSignUpNow = ({
           ...sellerDetails,
         });
         onOtpVerified();
+      } else if (!isLoginScreen && verifyOtpAPIResponse?.data?.workspaceId) {
+        const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+        localStorage.removeItem('encodedData');
+        localStorage.setItem('encodedData', encodedData);
+        localStorage.setItem('authData', encodedData);
+        trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+          ...sellerDetails,
+        });
+        fetchWorkspaces();
+        // onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
         const dataToTransfer = verifyOtpAPIResponse?.data;
