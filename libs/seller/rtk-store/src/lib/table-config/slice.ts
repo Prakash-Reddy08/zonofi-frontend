@@ -118,6 +118,7 @@ import {
   creditsConfig,
   agentAudienceConfig,
   agentKnowledgeConfig,
+  chatActionCreateInvoiceConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -126,6 +127,7 @@ import { CustomFieldsDrawerTableConfig } from './configs/custom-fields-drawer-ta
 import { DynamicSegmentsReportConfig } from './configs/reports/dynamic-segments-report-config';
 import { CustomerSegmentsReportConfig } from './configs/reports/customer-segments-report-config';
 import { salesLeaderboardClockInReportConfig } from './configs/reports/sales-report-clock-in-config';
+
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -225,6 +227,7 @@ export const initialTableConfigState: TableConfig = {
     principalUser: principalUserConfig,
     mappingReport: mappingReportConfig,
     wabaUser: wabaUserReportConfig,
+    chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionViewOrder: chatActionViewOrderConfig,
     chatActionViewOrderEdit: chatActionViewOrderEditConfig,
     chatActionViewProducts: chatActionViewProductsConfig,

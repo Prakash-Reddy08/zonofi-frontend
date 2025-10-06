@@ -1330,8 +1330,6 @@ export type TableKey =
   | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
-  | 'chatActionSendPrices'
-  | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
   | 'chatActionViewProducts'
