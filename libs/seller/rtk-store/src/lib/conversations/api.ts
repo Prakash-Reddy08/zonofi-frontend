@@ -26,11 +26,23 @@ export const conversationApi = Api.injectEndpoints({
       ConversationListResponse,
       ConversationListRequest
     >({
-      query({ sellerWorkspaceId, customerId, ...args }) {
+      query({ tags, teamMemberIds, ...rest }) {
+        const searchParams = new URLSearchParams();
+
+        tags?.forEach((id) => searchParams.append('tags', id));
+        teamMemberIds?.forEach((id) => searchParams.append('assignedTo', id));
+        Object.entries(rest).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            searchParams.append(key, String(value));
+          }
+        });
+
         return {
-          url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/conversations/${
+            rest.sellerWorkspaceId
+          }?${searchParams.toString()}`,
           method: 'GET',
-          params: { sellerWorkspaceId, customerId, ...args },
+          cache: 'no-cache',
         };
       },
     }),
