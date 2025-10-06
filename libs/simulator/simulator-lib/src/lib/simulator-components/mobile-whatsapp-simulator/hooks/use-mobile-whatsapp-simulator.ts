@@ -165,6 +165,12 @@ export const useMobileWhatsappSimulator = () => {
             }
           }
         }
+      })
+      .catch((err) => {
+        typingTimeoutRef.current = setTimeout(() => {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
+        }, 15000);
       });
   };
 
