@@ -9,12 +9,9 @@ interface SimulatorState {
   customer?: RegisteredCustomer;
   gotCustomerDetails?: boolean;
   localhostPort?: string;
-  simulatorInviteId: string;
 }
 
-const initialSimulatorState: SimulatorState = {
-  simulatorInviteId: '',
-};
+const initialSimulatorState: SimulatorState = {};
 
 export const simulatorSlice = createSlice({
   name: SIMULATOR_FEATURE_KEY,
@@ -22,6 +19,9 @@ export const simulatorSlice = createSlice({
   reducers: {
     updateChatId(state, action: PayloadAction<string>) {
       state.chatId = action.payload;
+    },
+    clearSimulatorData(state) {
+      state = initialSimulatorState;
     },
     updateCustomer(state, action: PayloadAction<RegisteredCustomer>) {
       state.customer = action.payload;
@@ -32,18 +32,15 @@ export const simulatorSlice = createSlice({
     updateLocalhostPort(state, action: PayloadAction<string>) {
       state.localhostPort = action.payload;
     },
-    updateSimulatorInviteId(state, action: PayloadAction<string>) {
-      state.simulatorInviteId = action.payload;
-    },
   },
 });
 
 export const {
   updateChatId,
+  clearSimulatorData,
   updateCustomer,
   updateGotCustomerDetails,
   updateLocalhostPort,
-  updateSimulatorInviteId,
 } = simulatorSlice.actions;
 
 export const simulatorSliceState = (rootState: RootState): SimulatorState =>
@@ -62,11 +59,6 @@ export const getCompanyName = createSelector(
 export const getCustomer = createSelector(
   simulatorSliceState,
   (state) => state.customer
-);
-
-export const getCustomerChannelId = createSelector(
-  simulatorSliceState,
-  (state) => state.customer?.channelId
 );
 
 export const getCustomerRefreshToken = createSelector(
@@ -89,17 +81,7 @@ export const getLocalhostPort = createSelector(
   (state) => state.localhostPort
 );
 
-export const getRegisteredCustomerId = createSelector(
-  simulatorSliceState,
-  (state) => state.customer?.id
-);
-
 export const getSenderUserId = createSelector(
   simulatorSliceState,
   (state) => state.customer?.senderUserId
-);
-
-export const getSimulatorInviteId = createSelector(
-  simulatorSliceState,
-  (state) => state.simulatorInviteId
 );
