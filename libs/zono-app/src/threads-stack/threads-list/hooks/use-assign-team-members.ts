@@ -127,6 +127,7 @@ export const useAssignTeamMembers = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       teamMemberId: item?.id,
+      type: 'assign',
     });
   };
 

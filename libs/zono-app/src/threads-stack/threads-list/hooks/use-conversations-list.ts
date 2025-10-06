@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  clearMobileAppliedFiltersByScreen,
   ConversationData,
   dispatch,
   getCurrentConversation,
@@ -86,11 +85,6 @@ export const useConversationsList = () => {
         resetPageNo();
         setNextToken(undefined);
         setStartKey(undefined);
-        dispatch(
-          clearMobileAppliedFiltersByScreen({
-            screen: MobileSiftScreen.CONVERSATIONS,
-          })
-        );
       };
     }, [])
   );

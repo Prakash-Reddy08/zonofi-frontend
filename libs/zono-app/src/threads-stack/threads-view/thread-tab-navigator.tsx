@@ -101,15 +101,11 @@ export const ThreadsTabNavigator = forwardRef(
           ref={ref}
           style={[
             globalStyles.borderBWith1,
-            {
-              borderBottomColor: colors['lightTheme'].background,
-            },
+            { borderBottomColor: colors['lightTheme'].background },
           ]}
           contentContainerStyle={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
           horizontal
           showsHorizontalScrollIndicator={false}
