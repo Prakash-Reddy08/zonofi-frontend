@@ -158,7 +158,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
           console.error(error);
         }
       }
-      publishMessage(channelId, message);
+      publishMessage({ channelId, message });
       clearInput();
     } catch (e) {
       console.error('ERROR: ', e);

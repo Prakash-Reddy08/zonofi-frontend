@@ -135,7 +135,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [uploadPaymentImageAPI] = useUploadWorkspaceDocumentsMutation();
   const [deletePaymentImageReq] = useLazyDeleteDocumentQuery();
 
-  const { publishMessage, publishBotMessage } = usePublishMessage();
+  const { publishBotMessage } = usePublishMessage();
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
