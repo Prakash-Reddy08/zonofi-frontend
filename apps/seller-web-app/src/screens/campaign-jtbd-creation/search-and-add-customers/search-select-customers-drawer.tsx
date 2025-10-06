@@ -228,11 +228,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
               ],
               treeInputItemOptions: [
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
+                TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                TreeInputItemOptions.threadDynamicSegments,
               ],
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
