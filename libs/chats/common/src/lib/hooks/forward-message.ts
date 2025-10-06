@@ -16,10 +16,12 @@ export const useForwardMessage = (envelope: MessageEnvelope) => {
 
   const forwardMessage = (selectedIds: string[]) => {
     if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
-      publishMessage(channel, message, selectedIds);
+      publishMessage({ channelId: channel, message, inviteIds: selectedIds });
     } else {
       Promise.all(
-        selectedIds.map(async (id) => await publishMessage(id, message))
+        selectedIds.map(
+          async (id) => await publishMessage({ channelId: id, message })
+        )
       );
     }
   };

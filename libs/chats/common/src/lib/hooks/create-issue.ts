@@ -87,7 +87,7 @@ export const useCreateIssueThread = (
           const { channel, timetoken } = envelope || {};
           const threadId = response.data.id;
           const updatedMessage = updateMessageOnAction('issue', envelope);
-          publishMessage(threadId, updatedMessage);
+          publishMessage({ channelId: threadId, message: updatedMessage });
           pubnub.addMessageAction({
             channel: channel || '',
             messageTimetoken: timetoken as string,
