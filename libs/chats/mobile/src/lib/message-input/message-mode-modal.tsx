@@ -11,9 +11,21 @@ import {
   MessageModeIterface,
 } from '@zonofi/chats-common';
 
+const messageModes: MessageModeIterface[] = [
+  {
+    key: 'customer' as MessageInputModes,
+    icon: <ChatSVGS.UserSmall />,
+    title: 'Send to Customer',
+  },
+  {
+    key: 'internal' as MessageInputModes,
+    icon: <ChatSVGS.NotePad />,
+    title: 'Internal Notes',
+  },
+];
+
 interface MessageTypeModalProps {
   visible: boolean;
-  messageModes: MessageModeIterface[];
   selectedModes: MessageInputModes;
   onSelectModePress: (item: MessageModeIterface) => void;
   onClosePress?: () => void;
@@ -21,7 +33,6 @@ interface MessageTypeModalProps {
 
 export const MessageModeModal: React.FC<MessageTypeModalProps> = ({
   visible,
-  messageModes,
   selectedModes,
   onSelectModePress,
   onClosePress,

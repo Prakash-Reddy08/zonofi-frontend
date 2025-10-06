@@ -1,12 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
-import {
-  ChatSVGS,
-  MessageInputModes,
-  MessageInputProps,
-  MessageModeIterface,
-  useMessageInputCore,
-} from '@zonofi/chats-common';
+import { MessageInputProps, useMessageInputCore } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import Animated, { Layout } from 'react-native-reanimated';
@@ -22,19 +16,6 @@ import { MessageModeModal } from './message-mode-modal';
 interface MessageInputNativeProps extends MessageInputProps {
   onCheckInOrOut?: (() => void) | false;
 }
-
-const messageModesData: MessageModeIterface[] = [
-  {
-    key: 'customer' as MessageInputModes,
-    icon: <ChatSVGS.UserSmall />,
-    title: 'Send to Customer',
-  },
-  {
-    key: 'internal' as MessageInputModes,
-    icon: <ChatSVGS.NotePad />,
-    title: 'Internal Notes',
-  },
-];
 
 export const MessageInput: React.FC<MessageInputNativeProps> = ({
   hidden,
@@ -117,7 +98,6 @@ export const MessageInput: React.FC<MessageInputNativeProps> = ({
 
       <MessageModeModal
         visible={showMessageModeModal}
-        messageModes={messageModesData}
         selectedModes={messageMode}
         onSelectModePress={(item) => {
           setShowMessageModeModal(false);
