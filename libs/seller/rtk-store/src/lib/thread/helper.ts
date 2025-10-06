@@ -29,7 +29,7 @@ const traverseGroupData = (
 ): TreeInputData[] => {
   return Object.entries(data || {}).map(([key, { count, children }]) => {
     return {
-      id: key,
+      id: `${key}:_${(Math.random() * 10000).toFixed(0)}`,
       value: `${key} (${count})`,
       selected: appliedFilterIds.includes(key),
       ...(children && Object.keys(children).length > 0

@@ -127,30 +127,12 @@ export const ThreadsModalGroup = forwardRef(
       const selectedDynamicSegments = traverseForSelected(dynamicSegments);
       const selectedCustomerLifeCycle = traverseForSelected(customerLifeCycle);
 
-      const appliedRoutes = selectedRoutes.map((x) => {
-        return {
-          id: x.join('#'),
-          value: x.slice(-1)[0],
-        };
-      });
-      const appliedSegments = selectedSegments.map((x) => {
-        return {
-          id: x.join('#'),
-          value: x.slice(-1)[0],
-        };
-      });
-      const appliedDynamicSegments = selectedDynamicSegments.map((x) => {
-        return {
-          id: x.join('#'),
-          value: x.slice(-1)[0],
-        };
-      });
-      const appliedCustomerLifeCycle = selectedCustomerLifeCycle.map((x) => {
-        return {
-          id: x.join('#'),
-          value: x.slice(-1)[0],
-        };
-      });
+      const appliedRoutes = formatSelected(selectedRoutes);
+      const appliedSegments = formatSelected(selectedSegments);
+      const appliedDynamicSegments = formatSelected(selectedDynamicSegments);
+      const appliedCustomerLifeCycle = formatSelected(
+        selectedCustomerLifeCycle
+      );
 
       const appliedTree: Partial<AppliedTreeFilterItem> = {
         [TreeFilterKeys.Routes]: appliedRoutes,
@@ -231,4 +213,14 @@ const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {
       }
     });
   return result;
+};
+
+const formatSelected = (selected: string[][]) => {
+  return selected.map((arr) => {
+    const cleanedArr = arr.map((item) => item.split(':_')[0]);
+    return {
+      id: cleanedArr.join('#'),
+      value: cleanedArr[cleanedArr.length - 1],
+    };
+  });
 };
