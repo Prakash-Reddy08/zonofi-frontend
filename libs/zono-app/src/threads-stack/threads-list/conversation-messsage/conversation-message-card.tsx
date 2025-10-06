@@ -32,7 +32,11 @@ export const ConversationMessageCard: React.FC<
   message,
 }) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessageData({ pubnubMessage, timetoken, channelId });
+    useGetConversationMessageData({
+      pubnubMessage,
+      timetoken,
+      channelId,
+    });
 
   const renderedComponents = useRenderTemplateUi(
     template,
