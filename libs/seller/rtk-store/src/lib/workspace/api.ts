@@ -15,6 +15,8 @@ import {
   FlushChannelDataRequest,
   FlushChannelDataResponse,
   OrgsDocumentRequest,
+  UpdateChatWidgetSettingsResponse,
+  UpdateChatWidgetSettingsRequest,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -194,6 +196,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    updateChatWidgetSettings: builder.mutation<
+      UpdateChatWidgetSettingsResponse,
+      UpdateChatWidgetSettingsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/workspace/chat-widget-settings`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -214,4 +229,5 @@ export const {
   useLazyWorkspaceDeleteQuery,
   useFlushChannelDataMutation,
   useUploadOrgsWorkspaceDocumentsMutation,
+  useUpdateChatWidgetSettingsMutation,
 } = workspaceApi;
