@@ -232,8 +232,8 @@ export const useGetTemplateFromData = (
     (mType === MessageType.TYPEBOT
       ? intent
       : mType === MessageType.ISSUE
-      ? sType || mType
-      : mType) || MessageType.TEXT;
+        ? sType || mType
+        : mType) || MessageType.TEXT;
 
   const userStatusMap = getMessageActionsData(actions, 'status');
   const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
@@ -342,17 +342,18 @@ export const useGetTemplateFromData = (
   const msgType = formId
     ? 'survey-form'
     : hasMsgData
-    ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
-      ? 'Modified'
-      : msgData.status === 'sendPaymentRequest'
-      ? isArray(msgData.invoice)
-        ? 'requestWithInvoice'
-        : 'requestWithoutInvoice'
-      : msgData.status &&
-        [MessageType.PAYMENT, MessageType.ORDER].includes(type)
-      ? msgData.status?.toLowerCase()
-      : type?.toLowerCase()
-    : type?.toLowerCase();
+      ? msgData.isModified &&
+        msgData.status?.toLowerCase()?.includes('submitted')
+        ? 'Modified'
+        : msgData.status === 'sendPaymentRequest'
+          ? isArray(msgData.invoice)
+            ? 'requestWithInvoice'
+            : 'requestWithoutInvoice'
+          : msgData.status &&
+              [MessageType.PAYMENT, MessageType.ORDER].includes(type)
+            ? msgData.status?.toLowerCase()
+            : type?.toLowerCase()
+      : type?.toLowerCase();
   const tmpName: string | undefined =
     Object.keys(originalTemplate)?.length === 1
       ? Object.keys(originalTemplate)?.[0]

@@ -334,7 +334,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               }
             }}
             value={
-              item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
+              item?.isModified && item?.price ? (Number(item.price) ?? 0) : ''
             }
             startAdornment={i18nService.getCurrencySymbol()}
             onKeyDown={(e, value) =>
@@ -377,7 +377,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             value={
               item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
-                ? Number(item.ptr) ?? 0
+                ? (Number(item.ptr) ?? 0)
                 : ''
             }
             startAdornment={i18nService.getCurrencySymbol()}

@@ -1485,8 +1485,8 @@ export default class App {
                 ext === '.csv'
                   ? 'text/csv'
                   : ext === '.xls' || ext === '.xlsx'
-                  ? 'application/vnd.ms-excel'
-                  : 'unknown';
+                    ? 'application/vnd.ms-excel'
+                    : 'unknown';
 
               return {
                 fileName: file,

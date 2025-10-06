@@ -214,9 +214,9 @@ export const useErpSyncConfigMapping = ({
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-          ? codeToMaster['TrialBalance']
-          : // @ts-ignore
-            codeToMaster[selectedMaster?.split(' ')?.[0]],
+            ? codeToMaster['TrialBalance']
+            : // @ts-ignore
+              codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {

@@ -162,11 +162,11 @@ export const useCreateOrderWorkbook = ({
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [currentChannel, currentPage, selectedCustomer]
   );
   const currentPoNumber = useMemo(

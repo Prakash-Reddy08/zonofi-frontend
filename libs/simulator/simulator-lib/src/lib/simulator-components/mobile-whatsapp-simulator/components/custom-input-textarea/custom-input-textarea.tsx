@@ -75,8 +75,8 @@ const AdornmentWrapper = styled('div')<{
     props.position === 'top'
       ? 'flex-start'
       : props.position === 'center'
-      ? 'center'
-      : 'flex-end'};
+        ? 'center'
+        : 'flex-end'};
   padding: 8px;
   flex-shrink: 0;
 `;

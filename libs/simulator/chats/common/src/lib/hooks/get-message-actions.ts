@@ -121,8 +121,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-      ? 'application/pdf'
-      : `image/${media[0]?.cntType}`
+        ? 'application/pdf'
+        : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {

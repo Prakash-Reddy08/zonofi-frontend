@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  clearMobileAppliedFiltersByScreen,
   ConversationData,
-  dispatch,
   getCurrentConversation,
   getMobileAppliedFilterByScreen,
   getWorkspaceId,
@@ -15,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { isUndefined } from 'lodash';
+import { DEFAULT_DATE_RANGE_MAP } from '../../../constants';
 
 export const useConversationsList = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -53,23 +52,26 @@ export const useConversationsList = () => {
   const conversationsListApiCall = () => {
     const appliedStatus =
       appliedFilters?.listFilter?.[ListFilterKeys.ConversationStatus]?.[0]?.id;
+    const appliedDateRange =
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.CONVERSATIONS];
 
     fetchConversationsApi({
       sellerWorkspaceId: workspaceId,
       limit: 20,
       lastMessageAt: nextToken,
       startKey: startKey,
-      startDate: moment(appliedFilters?.dateRange?.startDate, 'DD-MM-YYYY')
+      startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
         .startOf('day')
         .toISOString(),
-      endDate: moment(appliedFilters?.dateRange?.endDate, 'DD-MM-YYYY')
+      endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
         .startOf('day')
         .toISOString(),
       ...(appliedStatus === 'AssignedToMe'
         ? { assignedToMe: true }
         : appliedStatus
-        ? { category: appliedStatus }
-        : {}),
+          ? { category: appliedStatus }
+          : {}),
     });
   };
 
@@ -86,11 +88,6 @@ export const useConversationsList = () => {
         resetPageNo();
         setNextToken(undefined);
         setStartKey(undefined);
-        dispatch(
-          clearMobileAppliedFiltersByScreen({
-            screen: MobileSiftScreen.CONVERSATIONS,
-          })
-        );
       };
     }, [])
   );

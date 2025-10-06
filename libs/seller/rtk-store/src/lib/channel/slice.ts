@@ -175,8 +175,8 @@ export const commsSlice = createSlice({
           channel.channelSubType === 'WA'
             ? state.waChannels
             : channel.type === 'app'
-            ? state.appChannels
-            : state.channels;
+              ? state.appChannels
+              : state.channels;
 
         if (targetState[channel.id]) {
           targetState[channel.id] = {
@@ -272,8 +272,8 @@ export const commsSlice = createSlice({
           type === ChannelTypeEnum.CUSTOMERTHREAD
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
-            ? state.issueThreads
-            : state.channels;
+              ? state.issueThreads
+              : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
           targetState[cId] = updatedData as ChannelDetails;
@@ -658,5 +658,5 @@ export const getChannelById = (channelId: string) =>
         ...state.customerThreads,
         ...state.issueThreads,
         ...state.groupThreads,
-      }?.[channelId])
+      })?.[channelId]
   );

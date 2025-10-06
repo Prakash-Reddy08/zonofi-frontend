@@ -148,8 +148,8 @@ export const useErpCustomerView = (
             isMapped
               ? mappedTo?.firmName
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Customer'
-              : 'Add as new or select existing customer'
+                ? 'Create as New Customer'
+                : 'Add as new or select existing customer'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {

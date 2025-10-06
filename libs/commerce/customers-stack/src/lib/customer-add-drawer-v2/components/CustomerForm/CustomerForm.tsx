@@ -646,8 +646,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                  ? 'Update Customer'
-                  : 'Add Customer'
+                    ? 'Update Customer'
+                    : 'Add Customer'
               }
               variant="primary"
               size="medium"

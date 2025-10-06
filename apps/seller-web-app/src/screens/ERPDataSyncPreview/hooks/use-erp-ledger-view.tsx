@@ -272,8 +272,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
             isMapped
               ? mappedTo?.transactionReferenceCode
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Ledger'
-              : 'Add as new or select existing ledger'
+                ? 'Create as New Ledger'
+                : 'Add as new or select existing ledger'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {

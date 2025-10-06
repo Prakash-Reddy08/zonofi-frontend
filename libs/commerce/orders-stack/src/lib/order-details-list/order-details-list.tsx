@@ -358,7 +358,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ...getFilteredObj(item),
         newQty:
           isActiveEditLine?.id === item?.id && isActiveEditLine?.active
-            ? item?.updatedQty ?? item?.quantity
+            ? (item?.updatedQty ?? item?.quantity)
             : item?.quantity,
       };
 
@@ -370,8 +370,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             item?.sequence === 0
               ? item?.sequence + 1
               : item?.sequence
-              ? item?.sequence + 1
-              : index + 1,
+                ? item?.sequence + 1
+                : index + 1,
           image: renderImage(item),
           isHyperLink: false,
           alignment: 'flex-end',

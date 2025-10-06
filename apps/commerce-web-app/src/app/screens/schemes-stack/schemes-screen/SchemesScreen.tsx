@@ -459,8 +459,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
+              ? (item.variantIdsX ?? '[0]')
+              : (item.productVariantIds ?? '[0]')
           )[0]
         ),
         quantity: item?.minimumQty,

@@ -15,10 +15,13 @@ export function createViteConfig(appConfig: AppConfig) {
 
     const nxEnvVars = Object.keys(env)
       .filter((key) => key.startsWith('NX_'))
-      .reduce((acc, key) => {
-        acc[key] = env[key];
-        return acc;
-      }, {} as Record<string, string>);
+      .reduce(
+        (acc, key) => {
+          acc[key] = env[key];
+          return acc;
+        },
+        {} as Record<string, string>
+      );
 
     const config: UserConfig = {
       ...appConfig,
@@ -52,10 +55,13 @@ export function createViteConfig(appConfig: AppConfig) {
         'import.meta.vitest': undefined,
         __RUNTIME_CONFIG__: JSON.stringify(nxEnvVars),
         __DEV__: process.env.NODE_ENV !== 'production',
-        ...Object.keys(nxEnvVars).reduce((acc, key) => {
-          acc[`process.env.${key}`] = JSON.stringify(nxEnvVars[key]);
-          return acc;
-        }, {} as Record<string, string>),
+        ...Object.keys(nxEnvVars).reduce(
+          (acc, key) => {
+            acc[`process.env.${key}`] = JSON.stringify(nxEnvVars[key]);
+            return acc;
+          },
+          {} as Record<string, string>
+        ),
       },
       build: {
         ...appConfig.build,

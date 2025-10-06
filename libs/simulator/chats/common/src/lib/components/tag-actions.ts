@@ -66,8 +66,8 @@ export const useGetTagActions = ({
     tagType === 'order'
       ? OrderTagActions
       : tagType === 'payment'
-      ? PaymentTagActions
-      : [];
+        ? PaymentTagActions
+        : [];
   const allActions = actions
     .map((item) => ({
       ...chatActionsMap[item.chatActionId],

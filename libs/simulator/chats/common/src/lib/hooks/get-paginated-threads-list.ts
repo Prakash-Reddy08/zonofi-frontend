@@ -70,8 +70,8 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       type === ChannelCustomType.All
         ? `channel.custom.type LIKE "*thread"`
         : type === ChannelCustomType.Zoai
-        ? `channel.custom.title == "zo.ai"`
-        : `channel.custom.type == "${type}"`;
+          ? `channel.custom.title == "zo.ai"`
+          : `channel.custom.type == "${type}"`;
     return `(${filterType}) && ${constantFilter}`;
   }, [sIds, type]);
 
