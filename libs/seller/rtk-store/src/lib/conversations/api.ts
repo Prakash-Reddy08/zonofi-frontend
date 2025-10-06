@@ -184,7 +184,7 @@ export const conversationApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `hub/communication-v2/api/conversations/${args.conversationId}/tags?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/conversations/tags/${args.conversationId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -195,7 +195,7 @@ export const conversationApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `hub/communication-v2/api/conversations/${args.conversationId}/tags?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/communication-v2/api/conversations/tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'PUT',
           body: { tags: args.tags, workspaceId: args.workspaceId },
         };
