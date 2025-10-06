@@ -7,6 +7,7 @@ import {
   getSearchKey,
   getSellerWorkspaceId,
   showToast,
+  UpdateConversationAssigneeType,
   useAppSelector,
   useLazyGetTeamSearchQuery,
   useRemoveAssigneeMutation,
@@ -72,6 +73,7 @@ export const useAssignTeamMember = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       teamMemberId,
+      type: UpdateConversationAssigneeType.ASSIGN,
     })?.then(() => {
       dispatch(
         showToast({
