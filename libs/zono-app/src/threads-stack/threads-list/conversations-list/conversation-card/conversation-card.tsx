@@ -55,7 +55,11 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   showRightArrow = false,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
-  const { assignedTo = [], tags = [], customerType } = item?.metadata;
+  const {
+    assignedTo = [],
+    tags = [],
+    customerType = '',
+  } = item?.metadata || {};
 
   const [showAllTags, setShowAllTags] = useState(false);
   const visibleTags = showAllTags ? tags : tags.slice(0, 2);

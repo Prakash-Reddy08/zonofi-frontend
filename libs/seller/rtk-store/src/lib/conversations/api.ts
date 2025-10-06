@@ -14,6 +14,7 @@ import {
   UpdateConversationStatusRequest,
   UpdateConversationTagsRequest,
   UpdateConversationTagsResponse,
+  WaConfigData,
 } from './model';
 import { loadConversationStatusMap } from './slice';
 
@@ -142,7 +143,10 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
-    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+    getWhatsappConfig: build.query<
+      WaConfigData[],
+      { sellerWorkspaceId: string }
+    >({
       query({ sellerWorkspaceId }) {
         return {
           url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
