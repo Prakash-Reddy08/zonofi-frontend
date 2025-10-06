@@ -1174,7 +1174,6 @@ export const SHARED_SVGS = {
   Warning: Warning,
   External_Link: External_Link,
   link_url: link_url,
-  CustomColumns,
   CustomColumnsNew,
   Email,
   EmailBlack,
