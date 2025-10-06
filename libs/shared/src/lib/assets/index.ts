@@ -1,3 +1,4 @@
+import CustomColumns from './svgs/CustomColumns.svg';
 import { ReactComponent as CustomColumnsNew } from './svgs/customColumnNew.svg';
 
 import Email from './svgs/email.svg';
@@ -1174,6 +1175,7 @@ export const SHARED_SVGS = {
   Warning: Warning,
   External_Link: External_Link,
   link_url: link_url,
+  CustomColumns,
   CustomColumnsNew,
   Email,
   EmailBlack,
