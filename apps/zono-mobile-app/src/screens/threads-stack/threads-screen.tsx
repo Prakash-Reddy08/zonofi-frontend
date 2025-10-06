@@ -27,10 +27,8 @@ import {
   useGetLoggedInUserType,
   useLazyGetWhatsappConfigQuery,
   useGetIsUserPermitted,
-  clearMobileAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { isAndroid } from '@zonofi/common';
-import { useFocusEffect } from '@react-navigation/native';
 
 const THREADS_FILTER_SCREEN = (
   isSales: boolean
@@ -103,18 +101,6 @@ export const ThreadsScreen: React.FC<
       ref.current?.onCustomerSuccessModal(route.params.newCustomer);
     }
   }, [route.params]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          clearMobileAppliedFiltersByScreen({
-            screen: filterScreen,
-          })
-        );
-      };
-    }, [filterScreen])
-  );
 
   return (
     <ScreenWrapper

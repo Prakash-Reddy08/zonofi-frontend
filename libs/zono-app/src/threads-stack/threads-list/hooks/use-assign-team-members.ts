@@ -10,6 +10,7 @@ import {
   showToast,
   TeamMember,
   updateAlreadyAssignedMembers,
+  UpdateConversationAssigneeType,
   updateCurrentConversation,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
@@ -125,9 +126,9 @@ export const useAssignTeamMembers = ({
     setLoadingMemberId(item.id);
     updateAssigneeApi({
       conversationId,
-      sellerWorkspaceId: workspaceId,
+      workspaceId,
       teamMemberId: item?.id,
-      type: 'assign',
+      type: UpdateConversationAssigneeType.ASSIGN,
     });
   };
 
@@ -159,7 +160,7 @@ export const useAssignTeamMembers = ({
     setLoadingMemberId(item.id);
     removeAssigneeApi({
       conversationId,
-      sellerWorkspaceId: workspaceId,
+      workspaceId,
       teamMemberId: item?.id,
     });
   };
