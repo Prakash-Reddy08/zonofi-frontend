@@ -215,19 +215,34 @@ export const usePriceListForm = (props: {
     const checkboxIcon = (() => {
       if (!hasIds) return SHARED_SVGS.UncheckedBox;
       if (selectedCount === 0) return SHARED_SVGS.UncheckedBox;
-      if (selectedCount === hasIds) return SHARED_SVGS.CheckBoxZonoBlue;
+      if (selectedIds?.every((x) => allIds?.includes(x)))
+        return SHARED_SVGS.CheckBoxZonoBlue;
       return SHARED_SVGS.Neutral;
     })();
 
     const handleCheckboxClick = () => {
-      const isAllSelected = allIds?.every((id) => selectedIds?.includes(id));
-      onChange(field, isAllSelected ? [] : allIds ?? []);
+      const isAllSelected = selectedIds?.every((x) => allIds?.includes(x));
+      const ids = selectedIds ?? [];
+      const remainIds = allIds ? allIds?.filter((x) => !ids?.includes(x)) : [];
+      onChange(
+        field,
+        isAllSelected
+          ? remainIds ?? []
+          : [...(allIds ?? []), ...(selectedIds ?? [])] ?? []
+      );
       if (draftField) {
+        const selectedData =
+          draftField === 'draftCustomerData'
+            ? customerRes?.data?.customers ?? []
+            : cfaResponse?.data?.cfas ?? [];
         const data =
           draftField === 'draftCustomerData'
-            ? customerRes?.data?.customers
-            : cfaResponse?.data?.cfas;
-        onChange(draftField, isAllSelected ? [] : data ?? []);
+            ? priceListData?.draftCustomerData ?? []
+            : priceListData?.draftCfaData ?? [];
+        onChange(
+          draftField,
+          isAllSelected ? data : [...data, ...selectedData] ?? []
+        );
       }
     };
 
@@ -238,28 +253,29 @@ export const usePriceListForm = (props: {
   const currentPagecfaIds = cfaResponse?.data?.cfas?.map((x) => x?.id) ?? [];
 
   const customerCheckboxData = getCheckboxData(
-    customerIds,
+    priceListData?.customersData?.map((x) => x?.id),
     priceListData?.draftCustomerIds,
     'draftCustomerIds',
     onChange
   );
+
   const draftCustomerCheckboxData = getCheckboxData(
+    priceListData?.customerIds,
     customerIds,
-    priceListData?.cfaIds,
     'customerIds',
     onChange,
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
-    currentPagecfaIds,
+    priceListData?.cfaData?.map((x) => x?.id),
     priceListData?.draftCfaIds,
     'draftCfaIds',
     onChange
   );
 
   const draftCfaCheckboxData = getCheckboxData(
-    currentPagecfaIds,
     priceListData?.cfaIds,
+    currentPagecfaIds,
     'cfaIds',
     onChange,
     'draftCfaData'
