@@ -744,8 +744,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                    ? 'Update Product'
-                    : 'Add Product'
+                  ? 'Update Product'
+                  : 'Add Product'
               }
               variant="primary"
               size="medium"

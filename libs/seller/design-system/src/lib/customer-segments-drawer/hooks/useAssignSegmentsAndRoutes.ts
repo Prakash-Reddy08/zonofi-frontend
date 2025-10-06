@@ -333,8 +333,8 @@ export const useAssignSegmentsAndRoutes = ({
       type === 'routes'
         ? setSelectedCustomerRoutes
         : type === 'lifecycle'
-          ? setSelectedCustomerLifecycles
-          : setSelectedCustomerSegments;
+        ? setSelectedCustomerLifecycles
+        : setSelectedCustomerSegments;
     if (select) {
       setter((prev) => (type === 'lifecycle' ? [id] : [...prev, id]));
     } else {

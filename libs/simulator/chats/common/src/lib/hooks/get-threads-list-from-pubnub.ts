@@ -24,8 +24,8 @@ export const useGetThreadsListFromPubnub = () => {
         type === ChannelCustomType.All
           ? `channel.custom.type LIKE "*thread"`
           : type === ChannelCustomType.Zoai
-            ? `channel.custom.title == "zo.ai"`
-            : `channel.custom.type == "${type}"`;
+          ? `channel.custom.title == "zo.ai"`
+          : `channel.custom.type == "${type}"`;
       const channelIdFilter =
         channelIds && channelIds?.length > 0
           ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')

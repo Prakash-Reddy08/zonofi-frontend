@@ -113,7 +113,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     () =>
       getForSpecificCustomer
         ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
-        : (data?.products?.[0]?.productVariants?.[0] ?? null),
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
     [
       getForSpecificCustomer,
       getCustomerProductResponse.data?.products,

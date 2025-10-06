@@ -280,8 +280,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         discount: isBuyXGetY
           ? '-'
           : item.discountPercentage
-            ? `${item.discountPercentage}%`
-            : '-',
+          ? `${item.discountPercentage}%`
+          : '-',
         addToCart: {
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
           enabled:
@@ -290,17 +290,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           id: Number(
             JSON.parse(
               isBuyXGetY
-                ? (item.variantIdsX ?? '[0]')
-                : (item.productVariantIds ?? '[0]')
+                ? item.variantIdsX ?? '[0]'
+                : item.productVariantIds ?? '[0]'
             )[0]
           ),
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty: isBuyXGetY
             ? Number(item.qtyXFrom)
-            : (item.minimumQty ?? 1),
+            : item.minimumQty ?? 1,
           maxOrderQty: isBuyXGetY
             ? Number(item.qtyXTo)
-            : (item.maximumQty ?? 100),
+            : item.maximumQty ?? 100,
           packSize: item?.packSize ?? '1',
         },
         action: (
@@ -565,32 +565,32 @@ export const getToolTipMap = (scheme: Scheme) => {
   const text = isComingSoon
     ? 'Coming Soon'
     : isExpired
-      ? 'Expired'
-      : scheme?.enabled
-        ? 'Active'
-        : 'Inactive';
+    ? 'Expired'
+    : scheme?.enabled
+    ? 'Active'
+    : 'Inactive';
   const color = isComingSoon
     ? '#262626'
     : isExpired || !scheme?.enabled
-      ? '#631805'
-      : '#135439';
+    ? '#631805'
+    : '#135439';
   const image = isComingSoon
     ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? SHARED_SVGS.Expired
-      : SHARED_SVGS.Active;
+    ? SHARED_SVGS.Expired
+    : SHARED_SVGS.Active;
   const bgColor = isComingSoon
     ? '#c2dbff'
     : isExpired || !scheme?.enabled
-      ? '#fcebe7'
-      : '#ccefe0';
+    ? '#fcebe7'
+    : '#ccefe0';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-          'Do MMMM YYYY'
-        )}`;
+    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+        'Do MMMM YYYY'
+      )}`;
   const className = 'primary-font-regular statusTag';
 
   const styles = {

@@ -81,16 +81,13 @@ const getAppliedSectionFilters = (
   appliedSectionFilter: Partial<AppliedSectionFilterItem>,
   key: SectionFilterKeys
 ): Record<string, string[]> => {
-  return (appliedSectionFilter[key] || []).reduce(
-    (acc, item) => {
-      if (!acc[item.section]) {
-        acc[item.section] = [];
-      }
-      acc[item.section].push(item.id);
-      return acc;
-    },
-    {} as Record<string, string[]>
-  );
+  return (appliedSectionFilter[key] || []).reduce((acc, item) => {
+    if (!acc[item.section]) {
+      acc[item.section] = [];
+    }
+    acc[item.section].push(item.id);
+    return acc;
+  }, {} as Record<string, string[]>);
 };
 
 const getAppliedTreeFilterIds = (

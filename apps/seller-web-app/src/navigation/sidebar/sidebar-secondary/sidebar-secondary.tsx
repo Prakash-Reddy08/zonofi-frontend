@@ -109,7 +109,9 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
                 return (
                   <div
                     key={key}
-                    className={`secondary-item ${isSelected ? 'is-active-secondary' : ''}`}
+                    className={`secondary-item ${
+                      isSelected ? 'is-active-secondary' : ''
+                    }`}
                     onClick={() => onItemPress(item)}
                   >
                     {Icon && <Icon height={24} width={24} />}

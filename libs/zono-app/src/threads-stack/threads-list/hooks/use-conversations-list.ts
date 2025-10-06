@@ -68,8 +68,8 @@ export const useConversationsList = () => {
       ...(appliedStatus === 'AssignedToMe'
         ? { assignedToMe: true }
         : appliedStatus
-          ? { category: appliedStatus }
-          : {}),
+        ? { category: appliedStatus }
+        : {}),
     });
   };
 

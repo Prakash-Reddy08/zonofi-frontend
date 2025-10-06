@@ -76,7 +76,9 @@ export const withSafeAreaInsets = (Component) => {
     const insets = useSafeAreaInsets();
     return React.createElement(Component, { ...props, insets });
   };
-  WithSafeAreaInsets.displayName = `withSafeAreaInsets(${Component.displayName || Component.name || 'Component'})`;
+  WithSafeAreaInsets.displayName = `withSafeAreaInsets(${
+    Component.displayName || Component.name || 'Component'
+  })`;
   return WithSafeAreaInsets;
 };
 

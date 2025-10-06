@@ -135,13 +135,13 @@ export const GrowDashboardConversationView: React.FC<
                             text={
                               item?.customerName?.length > 26
                                 ? `${item?.customerName?.slice(0, 26)}...`
-                                : (item?.customerName ?? '-')
+                                : item?.customerName ?? '-'
                             }
                             fontColor="#262626"
                           />
                         </LightTooltip>
                       ) : (
-                        (item?.customerName ?? '-')
+                        item?.customerName ?? '-'
                       ),
                     customerName: '',
                     mobileNumber: '',

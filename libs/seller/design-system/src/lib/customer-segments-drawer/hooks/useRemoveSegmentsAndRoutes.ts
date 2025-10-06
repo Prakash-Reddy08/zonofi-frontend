@@ -155,8 +155,8 @@ export const useRemoveSegmentsAndRoutes = ({
       type === 'routes'
         ? setSelectedRouteChannels
         : type === 'lifecycle'
-          ? setSelectedCustomerLifecycleChannels
-          : setSelectedCustomerSegmentChannels;
+        ? setSelectedCustomerLifecycleChannels
+        : setSelectedCustomerSegmentChannels;
     if (select) {
       setter((prev) => [...prev, id]);
       ``;

@@ -532,7 +532,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                       selectedDivisions={
                         isSwitchEnabled
                           ? selectedDivisions
-                          : (assignCfaScreenList ?? {})
+                          : assignCfaScreenList ?? {}
                       }
                     />
                   </ListItem>

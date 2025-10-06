@@ -112,22 +112,18 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-              ? moment(value).format('YYYY-MM-DD')
-              : configKey === 'customerStartDate'
-                ? moment(config.customerStartDate).format('YYYY-MM-DD')
-                : configKey === 'productStartDate'
-                  ? moment(config.productStartDate).format('YYYY-MM-DD')
-                  : configKey === 'voucherStartDate'
-                    ? moment(config.voucherStartDate).format('YYYY-MM-DD')
-                    : configKey === 'voucherCustomerStartDate'
-                      ? moment(config.voucherCustomerStartDate).format(
-                          'YYYY-MM-DD'
-                        )
-                      : configKey === 'voucherProductStartDate'
-                        ? moment(config.voucherProductStartDate).format(
-                            'YYYY-MM-DD'
-                          )
-                        : 'YYYY-MM-DD'}
+            ? moment(value).format('YYYY-MM-DD')
+            : configKey === 'customerStartDate'
+            ? moment(config.customerStartDate).format('YYYY-MM-DD')
+            : configKey === 'productStartDate'
+            ? moment(config.productStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherStartDate'
+            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherCustomerStartDate'
+            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherProductStartDate'
+            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
+            : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -186,7 +182,9 @@ const TallyConfiguration: React.FC<Props> = ({
             <div className="radio-group">
               <label
                 style={{ width: '206px' }}
-                className={`custom-radio ${config?.syncType === 'Automatic Sync' ? 'select' : ''}`}
+                className={`custom-radio ${
+                  config?.syncType === 'Automatic Sync' ? 'select' : ''
+                }`}
               >
                 <input
                   type="radio"
@@ -200,7 +198,9 @@ const TallyConfiguration: React.FC<Props> = ({
               </label>
               <label
                 style={{ width: '206px' }}
-                className={`custom-radio ${config?.syncType === 'Manual Sync' ? 'select' : ''}`}
+                className={`custom-radio ${
+                  config?.syncType === 'Manual Sync' ? 'select' : ''
+                }`}
               >
                 <input
                   type="radio"
@@ -844,7 +844,9 @@ const TallyConfiguration: React.FC<Props> = ({
 
               <div className="masterAlter">
                 <label
-                  className={`alterIds ${!config.isSyncVoucher ? 'disabled-field' : ''}`}
+                  className={`alterIds ${
+                    !config.isSyncVoucher ? 'disabled-field' : ''
+                  }`}
                   htmlFor="voucherAlterId"
                 >
                   Alter ID:
@@ -869,7 +871,9 @@ const TallyConfiguration: React.FC<Props> = ({
               style={{ alignItems: 'center', marginLeft: 0 }}
             >
               <label
-                className={`checkBoxSettings ${!config?.isSyncVoucher ? 'disabled-field' : ''}`}
+                className={`checkBoxSettings ${
+                  !config?.isSyncVoucher ? 'disabled-field' : ''
+                }`}
               >
                 <input
                   className="checkBoxInput"

@@ -71,7 +71,9 @@ export const PricingScreen: React.FC = () => {
           <CustomerSkeleton className="pricing-skeleton-view" />
         ) : (
           <View
-            className={`customer-list-container ${selectedItems ? 'with-padding-bottom' : ''}`}
+            className={`customer-list-container ${
+              selectedItems ? 'with-padding-bottom' : ''
+            }`}
           >
             {isEmpty(customerOrCfaData) && (
               <EmptyStateView

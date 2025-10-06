@@ -71,15 +71,15 @@ export const RemoveSegmentsAndRoutes: React.FC<
       {(selectedTab === 0
         ? routeChannels || []
         : selectedTab === 1
-          ? customerSegmentChannels || []
-          : customerLifecycleChannels || []
+        ? customerSegmentChannels || []
+        : customerLifecycleChannels || []
       ).map((item) => {
         const isChecked =
           selectedTab === 0
             ? selectedRouteChannels.includes(item.id)
             : selectedTab === 1
-              ? selectedCustomerSegmentChannels.includes(item.id)
-              : selectedCustomerLifecycleChannels.includes(item.id);
+            ? selectedCustomerSegmentChannels.includes(item.id)
+            : selectedCustomerLifecycleChannels.includes(item.id);
         return (
           <Channel
             onClick={() =>
@@ -87,8 +87,8 @@ export const RemoveSegmentsAndRoutes: React.FC<
                 selectedTab === 0
                   ? 'routes'
                   : selectedTab === 1
-                    ? 'segments'
-                    : 'lifecycle',
+                  ? 'segments'
+                  : 'lifecycle',
                 item.id,
                 !isChecked
               )

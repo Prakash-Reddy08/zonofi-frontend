@@ -40,8 +40,8 @@ export const createListFiltersData = <T>(
           inputItems.push(
             ...mapInputItems(
               items,
-              idKey as keyof (typeof items)[0],
-              valueKey as keyof (typeof items)[0],
+              idKey as keyof typeof items[0],
+              valueKey as keyof typeof items[0],
               appliedFilterIds
             )
           );

@@ -78,8 +78,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-              ? 'Member'
-              : userType
+            ? 'Member'
+            : userType
         } • ${teamMemberRole?.[0]?.title}`,
         type:
           selectedTeamMemberType?.id === id && selectedTeamMemberType?.type

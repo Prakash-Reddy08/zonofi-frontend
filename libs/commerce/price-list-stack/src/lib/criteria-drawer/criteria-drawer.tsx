@@ -50,8 +50,8 @@ export const CriteriaDrawer: React.FC<CriteriaDrawerProps> = ({
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-                ? 'cfas'
-                : 'channels',
+              ? 'cfas'
+              : 'channels',
           sellerWorkspaceId: workspaceId,
         },
         priceListId,
@@ -68,8 +68,8 @@ export const CriteriaDrawer: React.FC<CriteriaDrawerProps> = ({
           criteria === CriteriaEnum.CUSTOMER
             ? 'customers'
             : criteria === CriteriaEnum.CFA
-              ? 'cfas'
-              : 'channels',
+            ? 'cfas'
+            : 'channels',
         sellerWorkspaceId: workspaceId,
       },
       priceListId,
@@ -113,8 +113,8 @@ export const CriteriaDrawer: React.FC<CriteriaDrawerProps> = ({
               {criteria === CriteriaEnum.CUSTOMER
                 ? 'Customers'
                 : criteria === CriteriaEnum.CFA
-                  ? 'CFAs'
-                  : 'Segments'}
+                ? 'CFAs'
+                : 'Segments'}
             </div>
           </div>
           <img src={SHARED_SVGS.CloseIconNew} alt="" onClick={onCloseDrawer} />
@@ -133,8 +133,8 @@ export const CriteriaDrawer: React.FC<CriteriaDrawerProps> = ({
                     criteria === CriteriaEnum.CUSTOMER
                       ? item?.firmName
                       : criteria === CriteriaEnum.CFA
-                        ? item?.cfaName
-                        : item?.channelName;
+                      ? item?.cfaName
+                      : item?.channelName;
                   return (
                     <div
                       key={item?.id}

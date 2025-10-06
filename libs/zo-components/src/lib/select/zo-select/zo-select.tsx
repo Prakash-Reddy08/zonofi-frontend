@@ -275,10 +275,10 @@ export function ZoSelect(props: SingleSelectProps) {
             color: open
               ? '#32a7e8'
               : error
-                ? 'red'
-                : !titleClassName
-                  ? '#000000'
-                  : undefined,
+              ? 'red'
+              : !titleClassName
+              ? '#000000'
+              : undefined,
           }}
         >
           {title}
@@ -510,7 +510,9 @@ export function ZoSelect(props: SingleSelectProps) {
       </Select>
       {helperText && error && (
         <div
-          className={`zo-select__helper-text ${error ? 'zo-select__helper--error' : ''}`}
+          className={`zo-select__helper-text ${
+            error ? 'zo-select__helper--error' : ''
+          }`}
         >
           {showIcon && (
             <span className="zo-select__helper-icon">

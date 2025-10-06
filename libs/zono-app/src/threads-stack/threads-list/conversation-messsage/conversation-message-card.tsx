@@ -82,8 +82,8 @@ export const ConversationMessageCard: React.FC<
               stats && stats?.error
                 ? colors['lightTheme'].blushPeach
                 : isInternalNote
-                  ? colors['lightTheme'].lightCream
-                  : colors['lightTheme'].white,
+                ? colors['lightTheme'].lightCream
+                : colors['lightTheme'].white,
           },
         ]}
       >

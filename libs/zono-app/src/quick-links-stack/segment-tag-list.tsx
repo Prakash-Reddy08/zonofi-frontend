@@ -56,7 +56,9 @@ export const SegmentTagList: React.FC<SegmentTagListProps> = ({ items }) => {
         return (
           <Tag
             key={index}
-            text={`${SegmentsDisplayMap[segment.segmentName]} ${segment.segmentName}`}
+            text={`${SegmentsDisplayMap[segment.segmentName]} ${
+              segment.segmentName
+            }`}
             backgroundColor={bgColor}
             textColor={textColor}
             font={globalStyles.ttHovesMedium10}

@@ -110,8 +110,8 @@ export const useGetCurrentChannelData = () => {
     emptyChannelMessage: isChannel
       ? EMPTY_CHANNEL_MESSAGE
       : isCustomerThread
-        ? EMPTY_CUSTOMER_THREAD_MESSAGE
-        : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
+      ? EMPTY_CUSTOMER_THREAD_MESSAGE
+      : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
     issueStatus,
     transactionType,
     optedOut,

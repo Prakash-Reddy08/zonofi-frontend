@@ -26,6 +26,6 @@ export const getValidUnifiedId = (emojiId: string) => {
   return isUnifiedId(emojiId) && isValidUnifiedId(emojiId)
     ? emojiId
     : isValidUnifiedId(getUnicodeFromEmoji(emojiId))
-      ? getUnicodeFromEmoji(emojiId)
-      : '';
+    ? getUnicodeFromEmoji(emojiId)
+    : '';
 };

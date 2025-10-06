@@ -218,15 +218,15 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-            ? { assignedToMe: true }
-            : { category: appliedStatus }),
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
         ...(appliedFilters &&
         !_.isEmpty(getStatus(appliedFilters?.status)) &&
         getStatus(appliedFilters?.status) !== 'closed'
           ? { status: getStatus(appliedFilters?.status) }
           : appliedFilters && getStatus(appliedFilters?.status) === 'closed'
-            ? { category: 'Close' }
-            : {}),
+          ? { category: 'Close' }
+          : {}),
         ...(customerId ? { customerId } : {}),
       });
     },

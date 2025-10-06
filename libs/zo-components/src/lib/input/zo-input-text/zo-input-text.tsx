@@ -266,8 +266,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
               error
                 ? 'input_text__error'
                 : isFocused
-                  ? 'input_text__focused'
-                  : ''
+                ? 'input_text__focused'
+                : ''
             }`}
             style={{
               ...customZoInputContainerTitle,
@@ -304,7 +304,9 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         disabled={disabled}
         className="input_text__textfield"
         FormHelperTextProps={{
-          className: `input_text__helper ${error ? 'input_text__helper--error' : ''}`,
+          className: `input_text__helper ${
+            error ? 'input_text__helper--error' : ''
+          }`,
         }}
         helperText={
           helperText && (
