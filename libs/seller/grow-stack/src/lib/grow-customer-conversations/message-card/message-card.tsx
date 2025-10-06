@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Avatar } from '../../components';
 import './message-card.scss';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
@@ -29,6 +29,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
     null,
     TemplateComponents
   );
+
   return (
     <div
       className={`message-card ${
@@ -49,8 +50,12 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
           />
         ) : (
           <Avatar
-            id={userId || uuidV4()}
-            title={userName || internalNoteMessage?.actionBy?.firstName}
+            id={userId !== '-' && userId !== undefined ? userId : uuidV4()}
+            title={
+              userName !== '-' && userName !== undefined
+                ? userName
+                : internalNoteMessage?.actionBy?.firstName
+            }
             size={32}
           />
         )}
@@ -63,7 +68,9 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
                 isSeller ? 'seller' : ''
               } primary-font-semibold seller-font-size-regular`}
             >
-              {userName || internalNoteMessage?.actionBy?.firstName}
+              {userName !== '-' && userName !== undefined
+                ? userName
+                : internalNoteMessage?.actionBy?.firstName}
               {isWhatsapp && <div className="customer-tag">Customer</div>}
               {isSeller && '(You)'}
             </span>
