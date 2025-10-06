@@ -491,6 +491,15 @@ const Customers: React.FC = () => {
         )) ||
       [];
 
+    const selectDynamicSegments =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[
+            TreeInputItemOptions.threadDynamicSegments
+          ] || []
+        )) ||
+      [];
+
     const selectedSegment =
       (appliedFilters?.treeInputItem &&
         getSelectedPaths(
@@ -530,6 +539,12 @@ const Customers: React.FC = () => {
       payloadObj = {
         ...payloadObj,
         routes: selectRoutes,
+      };
+    }
+    if (selectDynamicSegments?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        dynamicSegments: selectDynamicSegments,
       };
     }
     if (selectedSegment?.length > 0) {
@@ -1303,6 +1318,7 @@ const Customers: React.FC = () => {
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
                 TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                TreeInputItemOptions.threadDynamicSegments,
               ],
               sales: editIcon,
             }}
