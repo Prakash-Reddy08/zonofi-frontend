@@ -33,6 +33,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { currencyFormat, titleTruncate } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface PaymentFeedItemProps {
   item: Event;
@@ -500,7 +501,9 @@ const getSettlementFeed = (
         <View>
           {addInfo?.settlementAmount && (
             <Text style={[styles.amountText, { color: theme.text.primary }]}>
-              <Text style={styles.rupeeSymStyle}>₹</Text>
+              <Text style={styles.rupeeSymStyle}>
+                {i18nService.getCurrencySymbol()}
+              </Text>
               {addInfo?.settlementAmount}
             </Text>
           )}
