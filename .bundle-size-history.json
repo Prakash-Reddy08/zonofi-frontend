@@ -1,0 +1,46 @@
+[
+  {
+    "timestamp": 1759217719115,
+    "totalSize": 4680664,
+    "files": {
+      "assets/index.js": 1590,
+      "assets/launcher.js": 7159,
+      "assets/main.js": 4639150,
+      "assets/style-dc804d0e.css": 31870,
+      "index.html": 895
+    }
+  },
+  {
+    "timestamp": 1759217775755,
+    "totalSize": 4680664,
+    "files": {
+      "assets/index.js": 1590,
+      "assets/launcher.js": 7159,
+      "assets/main.js": 4639150,
+      "assets/style-dc804d0e.css": 31870,
+      "index.html": 895
+    }
+  },
+  {
+    "timestamp": 1759308379978,
+    "totalSize": 4109807,
+    "files": {
+      "assets/index.js": 1590,
+      "assets/launcher.js": 7159,
+      "assets/main.js": 4068293,
+      "assets/style-dc804d0e.css": 31870,
+      "index.html": 895
+    }
+  },
+  {
+    "timestamp": 1759308576825,
+    "totalSize": 4114685,
+    "files": {
+      "assets/index.js": 1590,
+      "assets/launcher.js": 7159,
+      "assets/main.js": 4073171,
+      "assets/style-dc804d0e.css": 31870,
+      "index.html": 895
+    }
+  }
+]

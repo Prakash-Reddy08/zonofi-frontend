@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
 import path from 'path';
+import bundleSizeTracker from 'vite-plugin-bundle-size-tracker';
 
 function stripVQueryForDeps(): Plugin {
   return {
@@ -39,6 +40,10 @@ export default defineConfig({
 
   plugins: [
     stripVQueryForDeps(),
+    bundleSizeTracker({
+      threshold: 5,
+      outputJson: true,
+    }),
     svgr({
       svgrOptions: {
         plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],

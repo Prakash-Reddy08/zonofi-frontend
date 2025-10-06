@@ -5,7 +5,6 @@ import {
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
-  useLazyGetWaGroupMessagesQuery,
   useAppSelector,
   getWorkspaceId,
   updateWaGroupMessagesInfo,
@@ -313,55 +312,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getWaGroupMessages, getWaGroupMessagesResponse] =
-    useLazyGetWaGroupMessagesQuery();
-  const handleGetWaGroupMessages = async () => {
-    const params = {
-      sessionId: waConfig?.id || '',
-      messageId: waGroup?.id || '',
-      sellerWorkspaceId: workspaceId,
-      timestamp: waGroup?.timestamp || 0,
-      limit: 10,
-      // lte: String(timetoken),
-    };
-
-    console.log(params);
-
-    dispatch(
-      updateWaGroupMessageData({
-        sessionId: params.sessionId,
-        messageId: params.messageId,
-        timestamp: params.timestamp,
-      })
-    );
-
-    try {
-      const res = await getWaGroupMessages(params).unwrap();
-
-      console.log('getwagroup', res);
-
-      if (res && res?.groupInfo && res?.messages) {
-        dispatch(updateWaGroupMessagesInfo(res));
-      }
-
-      return res;
-    } catch (error) {
-      console.error('Error fetching WA group messages:', error);
-      return undefined;
-    }
-  };
-
-  useEffect(() => {
-    getWaGroupMessagesResponse?.data &&
-      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse?.data));
-  }, [getWaGroupMessagesResponse?.data]);
-
-  useEffect(() => {
-    dispatch(
-      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
-    );
-  }, [getWaGroupMessagesResponse?.isLoading]);
-
   const lastActionTimetokens = useRef(new Map<string, string>());
 
   function getLastActionTimetokenForSubTag(subTag: string): string | undefined {
@@ -444,8 +394,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     waConfigName,
     waGroup,
     waConfig,
-    handleGetWaGroupMessages,
-    waGroupMessages: getWaGroupMessagesResponse,
     getLastActionTimetokenForSubTag,
     getLatestActionTimetokenForTag,
     updateLastActionTimetoken,

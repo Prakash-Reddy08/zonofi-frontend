@@ -16,7 +16,6 @@ import {
   updateScrollToTop,
   getWaGroupDetails,
   getWorkspaceId,
-  useLazyGetWaGroupMessagesQuery,
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
 } from '@zonofi/simulator-store';
@@ -54,9 +53,6 @@ export const useMessageListCore = ({
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   // const { setMessageDelivered } = useSetMessageStatus();
-
-  const [getWaGroupMessages, getWaGroupMessagesResponse] =
-    useLazyGetWaGroupMessagesQuery();
 
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
@@ -195,67 +191,6 @@ export const useMessageListCore = ({
     }
   };
 
-  const fetchGroupMessagesHistory = async () => {
-    console.log('Fetching messages. Scroll flags:', {
-      scrolledTop,
-      scrolledBottomGroup,
-    });
-
-    if (!scrolledTop && !scrolledBottomGroup) {
-      console.log('Skipping API call: No scroll action detected.');
-      return;
-    }
-
-    setFetchingGroupMessages(true);
-
-    try {
-      const messages = getWaGroupMessagesResponse?.data?.messages;
-      const params = {
-        sessionId: sessionId || '',
-        messageId: messageId || '',
-        ...(scrolledTop
-          ? { lte: Number(topMessageTimestamp) } // Fetch newer messages
-          : { gte: Number(bottomMessageTimestamp) }), // Fetch older messages
-        limit: 10,
-        sellerWorkspaceId: workspaceId,
-      };
-
-      console.log('params', params);
-
-      const response = await getWaGroupMessages(params).unwrap();
-
-      if (response?.messages?.length) {
-        dispatch(
-          updateWaGroupMessagesInfo({
-            ...response,
-            isNewMessage: !scrolledTop,
-          })
-        );
-      }
-
-      // Reset scroll flags
-      setScrolledTop(false);
-      setScrolledBottomGroup(false);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setFetchingGroupMessages(false);
-    }
-  };
-
-  useEffect(() => {
-    getWaGroupMessagesResponse &&
-      getWaGroupMessagesResponse?.isSuccess &&
-      getWaGroupMessagesResponse?.data &&
-      console.log(
-        'Api called with new-timestamp and data :',
-        { messageId, sessionId, bottomMessageTimestamp, topMessageTimestamp },
-        `with new response result : ${JSON.stringify(
-          getWaGroupMessagesResponse?.data
-        )}`
-      );
-  }, [getWaGroupMessagesResponse]);
-
   useEffect(() => {
     if (!pubnub || !channelId) return;
     if (channelId === prevChannelId) return;
@@ -278,17 +213,6 @@ export const useMessageListCore = ({
       setUnreadMessages((unread) => unread + 1);
   }, [messages, prevMessages, scrolledBottom]);
 
-  useEffect(() => {
-    getWaGroupMessagesResponse?.data &&
-      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse?.data));
-  }, [getWaGroupMessagesResponse?.data]);
-
-  useEffect(() => {
-    dispatch(
-      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
-    );
-  }, [getWaGroupMessagesResponse?.isLoading]);
-
   return {
     prevChannelId,
     scrolledBottom,
@@ -301,9 +225,6 @@ export const useMessageListCore = ({
     setUnreadMessages,
     groupedMessages,
     initMessagesLoaded,
-    fetchGroupMessagesHistory,
-    getWaGroupMessagesResponse,
-    getWaGroupMessages,
     fetchHistory,
     fetchingMessages,
     fetchingGroupMessages,

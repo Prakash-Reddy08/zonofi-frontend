@@ -347,6 +347,7 @@
     "uuid": "^9.0.0",
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",
+    "vite-plugin-bundle-size-tracker": "^1.0.2",
     "vite-plugin-commonjs-externals": "^0.1.4",
     "vite-plugin-pwa": "^1.0.0",
     "vite-tsconfig-paths": "^5.1.4",
