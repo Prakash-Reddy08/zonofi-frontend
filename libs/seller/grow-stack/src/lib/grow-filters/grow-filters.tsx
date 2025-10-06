@@ -37,6 +37,8 @@ interface GrowFiltersProps {
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   };
+  searchKey?: string;
+  setSearchKey?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 interface OptionsDropdownWithSearchProps {
@@ -176,6 +178,8 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   setAppliedFilters,
   fromConversation,
   calendar,
+  searchKey,
+  setSearchKey,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
