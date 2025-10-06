@@ -3,15 +3,21 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { selectedDivisionList } from '../../../types';
+import { debounce } from 'lodash';
+
+interface useCfaDivisionDropDown {
+  activeList: selectedDivisionList[];
+  setSelectedDivisions: (value: any) => void;
+  supplierId: string;
+}
 
 export const useCfaDivisionDropDown = ({
   activeList,
   setSelectedDivisions,
   supplierId,
-}) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+}: useCfaDivisionDropDown) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -19,50 +25,15 @@ export const useCfaDivisionDropDown = ({
     selectedDivisionList[]
   >([]);
 
-  useEffect(() => {
-    if (!selectedPrincipal?.sellerId) return;
-
-    divisionsAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      sortBy: 'createdDate',
-      ...(searchTerm ? { searchKey: searchTerm } : {}),
-    });
-  }, [searchTerm, selectedPrincipal?.sellerId, divisionsAPI]);
-
-  useEffect(() => {
-    if (divisionsAPIResponse?.isSuccess) {
-      const divisionsRes = divisionsAPIResponse?.data?.divisions.map(
-        (eachDivision) => {
-          return {
-            code: eachDivision?.code,
-            name: eachDivision?.name,
-          };
-        }
-      );
-
-      setDivisionDetails(divisionsRes);
-    }
-  }, [divisionsAPIResponse]);
-
   const onBlurFn = (val: { code: string; name: string }[]) => {
-    const updatedVal = val?.filter((each) => each?.code !== '__select_all__');
     if (supplierId) {
       setSelectedDivisions((prev) => {
         return {
           ...prev,
-          [supplierId]: updatedVal,
+          [supplierId]: val,
         };
       });
     }
-  };
-
-  const handleSelectAllCheckBox = (status: boolean) => {
-    setSelectedDivisions((prev) => {
-      return {
-        ...prev,
-        [supplierId]: status ? [] : divisionDetails,
-      };
-    });
   };
 
   const cfaDivisionDrownfnProps = {
@@ -89,13 +60,70 @@ export const useCfaDivisionDropDown = ({
       }) || [],
     isLoadingOptions: divisionsAPIResponse?.isLoading,
   };
+  const [val, setVal] = useState<
+    { label: string; val: string; info?: string; icon?: any }[]
+  >([...(cfaDivisionDrownfnProps?.value ?? [])]);
+
+  const debounceSearch = React.useMemo(
+    () =>
+      debounce((sellerId, search) => {
+        divisionsAPI({
+          workspaceId: sellerId,
+          sortBy: 'createdDate',
+          ...(search ? { searchKey: search } : {}),
+        });
+      }, 600),
+    []
+  );
+
+  useEffect(() => {
+    if (!selectedPrincipal?.sellerId) return;
+
+    debounceSearch(selectedPrincipal.sellerId, searchTerm);
+  }, [searchTerm, selectedPrincipal?.sellerId, debounceSearch]);
+
+  // optional: cleanup debounce on unmount
+  useEffect(() => {
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [debounceSearch]);
+
+  useEffect(() => {
+    if (divisionsAPIResponse?.isSuccess) {
+      const divisionsRes = divisionsAPIResponse?.data?.divisions.map(
+        (eachDivision) => {
+          return {
+            code: eachDivision?.code,
+            name: eachDivision?.name,
+          };
+        }
+      );
+
+      setDivisionDetails(divisionsRes);
+    }
+  }, [divisionsAPIResponse]);
+
+  const handleSelectAllCheckBox = () => {
+    const updateSetVal = divisionDetails?.map((each) => ({
+      label: each?.name,
+      val: each?.code,
+    }));
+    setVal(updateSetVal);
+    setSelectedDivisions((prev) => {
+      return {
+        ...prev,
+        [supplierId]: divisionDetails,
+      };
+    });
+  };
 
   return {
-    inputRef,
     searchTerm,
     setSearchTerm,
-    divisionDetails,
     cfaDivisionDrownfnProps,
     handleSelectAllCheckBox,
+    val,
+    setVal,
   };
 };
