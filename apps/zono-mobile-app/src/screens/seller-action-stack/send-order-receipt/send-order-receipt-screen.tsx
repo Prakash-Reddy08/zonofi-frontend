@@ -96,7 +96,7 @@ export const SendOrderReceiptScreen: FC<
       source: 'system',
     };
 
-    await publishMessage(channelId ?? '', message)
+    await publishMessage({ channelId: channelId ?? '', message })
       .then(() => onGoBack())
       .finally(() => setLoading(false));
   };
