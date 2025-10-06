@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './grow-customer-notes-tab.scss';
 import {
-  ConversationMessage,
+  InternalNoteData,
   getWorkspaceId,
   useAppSelector,
   useLazyGetInternalNotesQuery,
@@ -9,13 +9,14 @@ import {
 import { MessageCard } from '../../../grow-customer-conversations';
 import { useSearchParams } from 'react-router-dom';
 import { ListSkeleton } from '../../../components';
+import { MessagePayload } from '@zonofi/common';
 
 export const GrowCustomerNotes: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params.get('id') ?? '';
 
-  const [notes, setNotes] = useState<ConversationMessage[]>(
-    [] as ConversationMessage[]
+  const [notes, setNotes] = useState<InternalNoteData[]>(
+    [] as InternalNoteData[]
   );
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -32,8 +33,8 @@ export const GrowCustomerNotes: React.FC = () => {
       fetchInternalNotesApiResponse?.isSuccess &&
       fetchInternalNotesApiResponse?.data
     ) {
-      const internalNotesData = (fetchInternalNotesApiResponse?.data?.data ||
-        []) as ConversationMessage[];
+      const internalNotesData = (fetchInternalNotesApiResponse?.data?.data
+        ?.messages || []) as InternalNoteData[];
 
       setNotes(internalNotesData);
     }
@@ -50,10 +51,10 @@ export const GrowCustomerNotes: React.FC = () => {
           <ListSkeleton />
         </>
       ) : notes?.length > 0 ? (
-        notes?.map(({ pubnubMessage, timetoken, stats }) => (
+        notes?.map(({ message, timetoken, stats }) => (
           <MessageCard
             key={timetoken}
-            message={pubnubMessage}
+            message={message as MessagePayload}
             timetoken={timetoken}
             stats={stats}
             internalNoteMessages={true}

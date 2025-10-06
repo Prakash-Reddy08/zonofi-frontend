@@ -51,6 +51,8 @@ const colorsCommon = {
   softCyan: '#C6F7FF',
   catalinaBlue: '#002E73',
   mountainMeadow: '#2ABB7F',
+  bisque: '#FFEBC2',
+  cosmicLatte: '#FFF7E6',
 };
 
 export const colors = {

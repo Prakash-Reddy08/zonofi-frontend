@@ -1,5 +1,4 @@
-import { usePublishMessage } from '@zonofi/chats-common';
-import { getFormattedAmount, MessageType } from '@zonofi/common';
+import { MessageType } from '@zonofi/common';
 import {
   getWorkspace,
   getWorkspaceId,
@@ -10,8 +9,7 @@ import {
   useSendInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { usePubNub } from 'pubnub-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { LineItems, SendInvoice } from '../common/interface';
 
