@@ -1131,6 +1131,7 @@ const Customers: React.FC = () => {
       !getUserViewPreferenceResponse.isUninitialized &&
       !getUserViewPreferenceResponse?.isFetching
     ) {
+      setIsSearchShow(false);
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
@@ -1308,7 +1309,6 @@ const Customers: React.FC = () => {
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
               ],
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
