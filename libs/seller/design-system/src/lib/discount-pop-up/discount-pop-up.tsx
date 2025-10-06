@@ -116,7 +116,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           onChange={(e) => setDiscountType(e.target.value)}
           sx={{
             backgroundColor: 'white',
-            height: 32,
+            height: 20,
             paddingTop: '8px',
             paddingBottom: '8px',
             border: 'none',
@@ -175,6 +175,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             fontWeight: 500,
             fontSize: 14,
             paddingLeft: '10px',
+            width: 150,
           }}
           ref={(input) => input && input.focus()}
           type="number"
