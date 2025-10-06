@@ -52,6 +52,7 @@ interface ChatTheme {
   input: {
     container: string;
     background: string;
+    internalNote: string;
   };
   unreadCount: { background: string; text: string };
 }
