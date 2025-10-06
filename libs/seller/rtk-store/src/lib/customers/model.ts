@@ -1477,6 +1477,7 @@ export interface CustomerFilters {
   customerSegment: CustomerGroupFilter[];
   divisions: Division[];
   cfa: CfaData[];
+  dynamicSegment: CustomerGroupFilter[];
   customerLifeCycleGroups: CustomerGroupFilter[];
 }
 

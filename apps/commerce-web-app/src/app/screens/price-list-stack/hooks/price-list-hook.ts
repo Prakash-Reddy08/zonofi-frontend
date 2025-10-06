@@ -1,4 +1,4 @@
-import React, {
+import {
   KeyboardEvent,
   useEffect,
   useState,
@@ -27,32 +27,22 @@ import {
   StringInputItemOptions,
   getConfigByTableKey,
   ModifiedList,
-  getSearchActive,
   Facet,
   ProductSegment,
   useLazyGetPriceListCriteriaListQuery,
   PriceConditions,
 } from '@zonofi/seller-rtk-store';
-import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
-  InputText,
-  WarningModal,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 import moment from 'moment';
-import {
-  PriceListDetails,
-  PriceListForm,
-  PriceProductList,
-  TexitWithBgColor,
-} from '@zonofi/commerce-price-list-stack';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface ColumnData {
   sNo: number;
@@ -83,12 +73,17 @@ const initialState = {
   type: '',
   startDate: '',
   endDate: '',
+  priceListId: '',
   criteria: CriteriaEnum.CFA,
   codeErr: false,
   dateSelected: 'activateToday',
-  cfaValue: [],
-  customerValue: [],
-  pincodeValue: [],
+  selectedCriteria: 'customer',
+  draftCustomerData: [],
+  draftCfaData: [],
+  draftSegmentData: [],
+  customersData: [],
+  segmentsData: [],
+  cfaData: [],
   segmentIds: [],
   segmentValue: [],
   priceListItems: [],
@@ -99,6 +94,9 @@ const initialState = {
   cfaName: [],
   customerName: [],
   modifiedList: [],
+  draftCustomerIds: [],
+  draftCfaIds: [],
+  draftSegmentIds: [],
   totalCount: 0,
 };
 
@@ -139,7 +137,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [params] = useSearchParams();
   const [isOpenDetailsDrawer, setIsOpenDetailsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const priceListId = priceListIdFromProps || params?.get('id');
+  const priceListId =
+    priceListIdFromProps || params?.get('id') || priceListData?.priceListId;
   const dispatch = useDispatch();
   const location = useLocation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -346,13 +345,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   };
 
   const getCriteria = () => {
-    //const { segmentIds, cfaIds, customerIds } = priceListData;
-
-    if (customerIds?.length) {
+    if (priceListData.selectedCriteria === 'customer') {
       return CriteriaEnum.CUSTOMER;
-    } else if (cfaIds?.length) {
+    } else if (priceListData.selectedCriteria === 'cfa') {
       return CriteriaEnum.CFA;
-    } else if (segmentIds?.length) {
+    } else if (priceListData.selectedCriteria === 'segment') {
       return CriteriaEnum.SEGMENT;
     }
   };
@@ -460,8 +457,12 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           const modData = filteredData.find((data) => data.id === item.id);
           return {
             productVariantId: Number(item.id),
-            pts: Number(modData?.price ? modData?.price : item.price),
-            ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
+            pts: i18nService.convertToMinorCurrency(
+              Number(modData?.price ? modData?.price : item.price)
+            ),
+            ptr: i18nService.convertToMinorCurrency(
+              Number(modData?.ptr ? modData?.ptr : item.ptr)
+            ),
           };
         }),
         priceConditions: [
@@ -970,70 +971,72 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     }
   }, [priceListId, priceListDetailsResponse]);
 
+  const fetchProductPriceList = () => {
+    if (!_.isNull(priceListId) && !_.isEmpty(priceListId)) {
+      productPriceListReq({
+        productPriceList: {
+          priceListId: priceListId,
+          sellerWorkspaceId: selectedPrincipal,
+          categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
+          skuCode:
+            appliedFilters?.stringInputItem?.[StringInputItemOptions.skuCode] ||
+            '',
+          cfaIds:
+            getSelectedIds(ListInputItemOptions.cfa).length === 0
+              ? cfaIds
+              : getSelectedIds(ListInputItemOptions.cfa),
+          customerIds: customerIds,
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          channelIds: segmentIds,
+          pincode: pincode,
+          includeDivisions: true,
+          includeCfas: true,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          includeCategoryCodesList: true,
+          statusFilter: selectedStatus
+            ?.filter((x) => x.selected)
+            .map((x) => x.id)
+            .toString(),
+        },
+        dispatchFilters: isFilterEmpty(),
+        includeAllProducts: Boolean(getUpdatePriceListValue()),
+      });
+    } else {
+      fetchProducts({
+        workspaceId: selectedPrincipal,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+        },
+        body: {
+          searchKey: searchKey,
+          includeAllProducts: true,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          includeCategoryCodesList: true,
+          skuCode:
+            appliedFilters?.stringInputItem?.[StringInputItemOptions.skuCode] ||
+            '',
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          cfaIds:
+            getSelectedIds(ListInputItemOptions.cfa).length === 0
+              ? cfaIds
+              : getSelectedIds(ListInputItemOptions.cfa),
+          customerIds: customerIds,
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        },
+        dispatchFilter: isFilterEmpty(),
+      });
+    }
+  };
+
   useEffect(() => {
     if (page === 2) {
       if (searchKey?.length === 0) {
-        if (!_.isNull(priceListId)) {
-          productPriceListReq({
-            productPriceList: {
-              priceListId: priceListId,
-              sellerWorkspaceId: selectedPrincipal,
-              categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
-              skuCode:
-                appliedFilters?.stringInputItem?.[
-                  StringInputItemOptions.skuCode
-                ] || '',
-              cfaIds:
-                getSelectedIds(ListInputItemOptions.cfa).length === 0
-                  ? cfaIds
-                  : getSelectedIds(ListInputItemOptions.cfa),
-              customerIds: customerIds,
-              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-              channelIds: segmentIds,
-              pincode: pincode,
-              includeDivisions: true,
-              includeCfas: true,
-              pageNo: pageNo,
-              pageSize: pageSize,
-              includeCategoryCodesList: true,
-              statusFilter: selectedStatus
-                ?.filter((x) => x.selected)
-                .map((x) => x.id)
-                .toString(),
-            },
-            dispatchFilters: isFilterEmpty(),
-            includeAllProducts: Boolean(getUpdatePriceListValue()),
-          });
-        } else {
-          fetchProducts({
-            workspaceId: selectedPrincipal,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeAllProducts: true,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCfas: true,
-              includeCategoryCodesList: true,
-              skuCode:
-                appliedFilters?.stringInputItem?.[
-                  StringInputItemOptions.skuCode
-                ] || '',
-              sortDirection: sortDirection,
-              sortBy: sortBy,
-              cfaIds:
-                getSelectedIds(ListInputItemOptions.cfa).length === 0
-                  ? cfaIds
-                  : getSelectedIds(ListInputItemOptions.cfa),
-              customerIds: customerIds,
-              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-            },
-            dispatchFilter: isFilterEmpty(),
-          });
-        }
+        fetchProductPriceList();
       }
     }
   }, [
@@ -1173,5 +1176,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     isOpenDetailsDrawer,
     setIsSearchFocused,
     isSearchFocused,
+    createPriceList,
   };
 };

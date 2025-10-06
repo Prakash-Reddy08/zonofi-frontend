@@ -68,12 +68,16 @@ export const PriceList: React.FC = () => {
   const [configName, setConfigName] = useState('');
   const [getConigDetails, conigDetailsResponse] =
     useLazyGetConfigDetailsQuery();
+
   const appliedFilters = useAppSelector(getAppliedFilters);
+
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
   const searchKey = useAppSelector(getSearchKey);
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+
   const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
   useEffect(() => {

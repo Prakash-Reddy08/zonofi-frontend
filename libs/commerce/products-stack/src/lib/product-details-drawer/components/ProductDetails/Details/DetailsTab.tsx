@@ -1,5 +1,4 @@
 import React from 'react';
-
 import ProductHeader from './ProductHeader';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import './DetailsTab.scss';

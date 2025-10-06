@@ -148,7 +148,7 @@ const DatePickers = (props: DatePickerProps) => {
               error: error,
               sx: {
                 height: '44px',
-                width: '319px',
+                width: '350px',
                 paddingLeft: '10px',
               },
             },
