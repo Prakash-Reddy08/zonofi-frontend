@@ -503,6 +503,8 @@ import NoBotsImage from './pngs/no-bots-image.png';
 import NoSyncImage from './pngs/no-sync-image.png';
 import NoImportsImage from './pngs/no-imports-image.png';
 import NoCfaImage from './pngs/no-cfa-image.png';
+import cfaLocationIcon from './pngs/cfa-location-icon.png';
+import NoSegmentChart from './pngs/no-segments-chart.png';
 import NoHeadDivisions from './pngs/no-head-divisions.png';
 import NoDivisionsImage from './pngs/no-divisions-image.png';
 import NoFilteredResults from './pngs/no-filtered-results.png';
@@ -830,6 +832,8 @@ import SendGreenIcon from './svgs/send-green-icon.svg';
 import ZoeyZoaiBlack from './svgs/zoey-zoai-black.svg';
 import ZotokBotIcon from './svgs/zotok-icon.svg';
 import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
+import TeamMemberOwner from './svgs/team-member-owner.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -855,6 +859,8 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  cfaLocationIcon,
+  NoSegmentChart,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
   BankEmptyStateImage: BankEmptyStateImage,
@@ -1656,6 +1662,7 @@ export const SHARED_SVGS = {
   ZoeyZoaiBlack,
   ZotokBotIcon,
   CloseBlackOutlineCircle,
+  TeamMemberOwner,
 };
 
 export * from './svgs/sidebar-icons';

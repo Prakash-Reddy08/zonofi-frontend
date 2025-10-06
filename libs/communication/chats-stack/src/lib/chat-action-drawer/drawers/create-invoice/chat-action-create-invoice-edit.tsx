@@ -73,11 +73,7 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
       }
       return {
         skuCode: line?.productVariant?.sku,
-        title: {
-          text: line?.productVariant?.translations[0]?.name,
-          promotionId: Number(line?.promotionIds?.[0]) || 0,
-          textOverflowLimit: 40,
-        },
+        title: line?.productVariant?.translations[0]?.name,
         pts: discount ? (
           <div
             style={{

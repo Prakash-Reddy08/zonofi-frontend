@@ -96,6 +96,7 @@ export const useCampaingScreen = () => {
       },
     };
   }, [userViewPreference, dateSelectionRange]);
+
   const campaignRevenuDateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_REVENUE)
   );

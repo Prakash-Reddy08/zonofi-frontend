@@ -91,7 +91,6 @@ export * from './lib/routes';
 export * from './lib/push-notification-pop-up/push-notification-pop-up';
 export * from './lib/add-to-cart/add-to-cart';
 export * from './lib/add-to-order/add-to-order';
-export * from './lib/text-with-offer/text-with-offer';
 export * from './lib/Chip';
 export * from './lib/hoverable/hoverable';
 export * from './lib/erp-import-status/erp-import-task-status';

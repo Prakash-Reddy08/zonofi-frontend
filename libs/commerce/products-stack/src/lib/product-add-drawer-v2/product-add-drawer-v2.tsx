@@ -30,6 +30,7 @@ import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { Spinner } from '@zonofi/commerce-common';
+import { i18nService } from '@zonofi/i18n';
 
 interface TostMsg {
   toast: boolean;
@@ -242,10 +243,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
         facets: updatedFacets as any,
-        MRP: Number(formData?.mrp) * 100,
+        MRP: i18nService.convertToMinorCurrency(Number(formData?.mrp)),
 
-        price: Number(formData?.price) * 100,
-        PTR: Number(formData?.ptr) * 100,
+        price: i18nService.convertToMinorCurrency(Number(formData?.price)),
+        PTR: i18nService.convertToMinorCurrency(Number(formData?.ptr)),
         upcCode: formData?.upc,
         stock: 0, // Add if needed
         ZINS: false, // Add if needed

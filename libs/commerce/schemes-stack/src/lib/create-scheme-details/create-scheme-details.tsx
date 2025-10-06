@@ -501,7 +501,11 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                       <div className="create-scheme-form-radio-text">
                         <GetString text="Offer Discount" fontStyle="semibold" />
                         <GetString
-                          text="Example, a 20% discount on a ₹50 item reduces the price to ₹40."
+                          text={`Example, a 20% discount on a ${getFormattedAmount(
+                            50
+                          )} item reduces the price to ${getFormattedAmount(
+                            40
+                          )}.`}
                           fontSize="12px"
                         />
                       </div>
@@ -684,11 +688,11 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                     : '',
                                 value:
                                   createSchemeData?.schemeType == 'freeProduct'
-                                    ? createSchemeData?.slabs?.freeProduct[
+                                    ? (createSchemeData?.slabs?.freeProduct[
                                         index
-                                      ] ?? ''
-                                    : createSchemeData?.slabs
-                                        ?.discountPercentage[index] ?? '',
+                                      ] ?? '')
+                                    : (createSchemeData?.slabs
+                                        ?.discountPercentage[index] ?? ''),
                                 onChange: (e) => {
                                   if (
                                     createSchemeData?.schemeType ==

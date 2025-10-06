@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 import { KeyboardItemMetaData, Tag, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -12,6 +12,7 @@ import {
 import Parser from 'html-react-parser';
 import { getToolTipMap } from '../scheme-list/scheme-list';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface SchemesSearchCardProps {
@@ -123,10 +124,10 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
               }}
             >
               {Parser(
-                `Date: ${value?.title} | Scheme Code: ${item?.id} | PTS: ₹${(
-                  pts ?? 0
-                ).toFixed(
-                  2
+                `Date: ${value?.title} | Scheme Code: ${
+                  item?.id
+                } | PTS: ${getFormattedAmount(
+                  pts
                 )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | ${
                   isBuyXGetY
                     ? `Free Qty: ${item?.qtyY}`
@@ -144,17 +145,17 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
               id: Number(
                 JSON.parse(
                   isBuyXGetY
-                    ? item?.variantIdsX ?? '[0]'
-                    : item?.productVariantIds ?? '[0]'
+                    ? (item?.variantIdsX ?? '[0]')
+                    : (item?.productVariantIds ?? '[0]')
                 )[0]
               ),
               baseUom: item?.baseUom ? item?.baseUom : '-',
               minOrderQty: isBuyXGetY
                 ? Number(item?.qtyXFrom)
-                : item?.minimumQty ?? 1,
+                : (item?.minimumQty ?? 1),
               maxOrderQty: isBuyXGetY
                 ? Number(item?.qtyXTo)
-                : item?.maximumQty ?? 100,
+                : (item?.maximumQty ?? 100),
             }}
             keyboardItemMetaData={keyboardItemMetaData}
           />

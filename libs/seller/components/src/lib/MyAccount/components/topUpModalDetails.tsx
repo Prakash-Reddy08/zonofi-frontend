@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { TopUpModal } from './topUpModal';
 import './topUpModalDetails.scss';
 import {
-  BillingAndPlanDetailsResponse,
   GetBillingSummaryResponse,
   getWorkspace,
   TrackEventType,
@@ -61,25 +60,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     // - Accounts for commas being removed before testing
     const cleanValue = value.replace(/,/g, '');
     return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
-  };
-
-  const formatCurrency = (value: string | number): string => {
-    if (!value) return '';
-    const number = parseFloat(value.toString().replace(/,/g, ''));
-    if (isNaN(number)) return '';
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    })
-      .format(number)
-      .replace(/,/g, '');
-  };
-
-  const updateTotalAmount = (order: string | null, message: string | null) => {
-    const total = (
-      parseInt(order || '0', 10) + parseInt(message || '0', 10)
-    ).toString();
-    setAmount(total);
   };
 
   const topUpClick = ({ amount }: { amount: string }) => {
@@ -284,7 +264,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                     Number(val) < 5000
                       ? setError({ minAmount: 'Minimum amount is ₹5000' })
                       : setError({ minAmount: '' });
-                    const formatted = formatCurrency(val);
+                    const formatted = getFormattedAmount(Number(val));
                     setAmount(formatted);
                   }}
                   error={!!error.minAmount}

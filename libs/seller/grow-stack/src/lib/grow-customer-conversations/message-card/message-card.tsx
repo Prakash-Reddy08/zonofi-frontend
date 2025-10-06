@@ -8,11 +8,13 @@ import {
 } from '../hooks/get-conversation-message';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { TemplateComponents } from './template-component-ui';
+import { renderTextWithLinks } from './helpers';
 
 export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   isInternalNote = false,
   internalNoteMessages = false,
+  internalNoteMessage = {} as { text: string },
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
@@ -68,7 +70,13 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
             </div>
           )}
         </div>
-        {renderedComponents}
+        {isInternalNote ? (
+          <span className="msg-contents-node-body primary-font-regular">
+            {renderTextWithLinks(internalNoteMessage?.text || '')}
+          </span>
+        ) : (
+          renderedComponents
+        )}
         {internalNoteMessages && (
           <span className="conversation-info primary-font-regular seller-font-size-small">
             Conversation :{' '}

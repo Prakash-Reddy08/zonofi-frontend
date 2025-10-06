@@ -22,7 +22,6 @@ import {
   TexWithTruncate,
   AddToCart,
   AddToOrder,
-  TextWithOffer,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Text, TouchableOpacity, View, Image } from 'react-native';
@@ -517,15 +516,6 @@ export const useReactTableCell = (
             />
           </View>
         ) : null;
-      case 'textWidOfferTooltip': {
-        return (
-          <TextWithOffer
-            text={value?.text}
-            promotionId={value?.promotionId}
-            textOverflowLimit={value?.textOverflowLimit}
-          />
-        );
-      }
       case 'multiLine':
         return (
           <View style={cellStyles.multiLineCellStyle}>

@@ -2241,13 +2241,13 @@ export default class App {
       }
     }
 
-    function buildCronExpression(frequencyInMinutes: number): string {
-      const isMinuteSchedule = frequencyInMinutes < 60;
-      if (isMinuteSchedule) {
-        return `*/${frequencyInMinutes} * * * *`;
+    function buildCronExpression(hours: number): string {
+      if (hours < 1) {
+        const minutes = Math.round(hours * 60);
+        return `*/${minutes} * * * *`;
+      } else {
+        return `0 */${hours} * * *`;
       }
-      const frequencyInHours = Math.floor(frequencyInMinutes / 60);
-      return `0 */${frequencyInHours} * * *`;
     }
 
     function initializeCronJobs(
@@ -2255,7 +2255,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = buildCronExpression(frequencyInMinutes);
+        const cronExpression = buildCronExpression(frequencyInHours);
 
         console.log(
           `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
@@ -2350,7 +2350,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = buildCronExpression(frequencyInMinutes);
+        const cronExpression = buildCronExpression(frequencyInHours);
 
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -2424,7 +2424,7 @@ export default class App {
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
-      const cronExpression = buildCronExpression(frequencyInMinutes);
+      const cronExpression = buildCronExpression(frequencyInHours);
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
@@ -2485,7 +2485,7 @@ export default class App {
     }
 
     function initializeCronJobsSyncNow(frequencyInMinutes, frequencyInHours) {
-      const cronExpression = buildCronExpression(frequencyInMinutes);
+      const cronExpression = buildCronExpression(frequencyInHours);
 
       if (currentCronJobSyncNow) {
         console.log(

@@ -186,7 +186,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         };
         return colDef;
       });
-  }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
+  }, [columnConfig, groupRows, columnType, rowData, data, extendedIds]);
 
   const autoSizeAll = React.useCallback(() => {
     const api = gridRef.current?.api;

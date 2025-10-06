@@ -13,7 +13,10 @@ import {
   DropResult,
 } from '@hello-pangea/dnd';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import { useUpdateFunnelMutation } from '@zonofi/seller-rtk-store';
+import {
+  useUpdateCustomerFunnelGroupMutation,
+  useUpdateFunnelMutation,
+} from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 
@@ -33,6 +36,9 @@ interface GrowDashboardHeaderProps {
   showViewType: boolean;
   createNewFunnel: (name: string) => void;
   updateFunnelResponse: ReturnType<typeof useUpdateFunnelMutation>[1];
+  editFunnelAPIResponse: ReturnType<
+    typeof useUpdateCustomerFunnelGroupMutation
+  >[1];
   updateFunnel: (id: string, name: string) => void;
   deleteFunnel: (funnelId: string) => void;
 }
@@ -50,6 +56,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   updateFunnelResponse,
   updateFunnel,
   deleteFunnel,
+  editFunnelAPIResponse,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -60,11 +67,11 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   const popupRef = useRef<PopupActions>(null);
 
   useEffect(() => {
-    if (updateFunnelResponse.isSuccess) {
+    if (updateFunnelResponse.isSuccess || editFunnelAPIResponse.isSuccess) {
       setEditFunnelId('');
       setFunnelName('');
     }
-  }, [updateFunnelResponse]);
+  }, [updateFunnelResponse, editFunnelAPIResponse]);
   return (
     <div className="grow-dashboard-header">
       <div

@@ -10,7 +10,6 @@ export const chatActionCreateInvoiceConfig: Record<
   },
   title: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
   },
   pts: {
     name: 'PTS',

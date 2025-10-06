@@ -1,10 +1,9 @@
 import { useMemo, useCallback, useEffect, useState } from 'react';
 import {
   ConversationData,
-  dispatch,
   getSearchKey,
   getWorkspaceId,
-  updateCurrentConversation,
+  UpdateConversationAssigneeType,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   useRemoveAssigneeMutation,
@@ -41,6 +40,10 @@ export const useAssignTeamMember = ({
     id: string;
     title: string;
   }>({ id: '', title: '' });
+  const [selectedTeamMemberType, setSelectedTeamMemberType] = useState<{
+    id: string;
+    type: UpdateConversationAssigneeType;
+  }>();
 
   const onUpdateAssignee = ({
     teamMemberId,
@@ -48,19 +51,22 @@ export const useAssignTeamMember = ({
     teamMemberName,
     status = 'add',
     exec = () => {},
+    type = undefined,
   }: {
     teamMemberId: string;
     conversationId: string;
     teamMemberName: string;
     status?: 'add' | 'remove';
     exec?: () => void;
+    type?: UpdateConversationAssigneeType;
   }) => {
     setLoading(true);
     if (status === 'add')
       updateAssignee({
         conversationId,
-        sellerWorkspaceId: workspaceId,
+        workspaceId,
         teamMemberId,
+        ...(type && { type: type }),
       })?.then((res) => {
         setLoading(false);
         setToast((prev) => ({
@@ -73,7 +79,7 @@ export const useAssignTeamMember = ({
     else
       removeAssignee({
         conversationId,
-        sellerWorkspaceId: workspaceId,
+        workspaceId,
         teamMemberId,
       })?.then((res) => {
         setLoading(false);
@@ -151,5 +157,7 @@ export const useAssignTeamMember = ({
     assignedTeamMembers,
     selectedTeamMember,
     setSelectedTeamMember,
+    selectedTeamMemberType,
+    setSelectedTeamMemberType,
   };
 };
