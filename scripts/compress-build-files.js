@@ -57,10 +57,9 @@ function gzipFile(file) {
         try {
           fs.unlinkSync(file); // delete original file
           console.log(
-            `✅ Compressed: ${path.relative(
-              '.',
-              file
-            )} → ${path.basename(dest)}`
+            `✅ Compressed: ${path.relative('.', file)} → ${path.basename(
+              dest
+            )}`
           );
           resolve();
         } catch (err) {

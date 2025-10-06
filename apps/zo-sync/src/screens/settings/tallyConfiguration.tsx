@@ -186,7 +186,9 @@ const TallyConfiguration: React.FC<Props> = ({
             <div className="radio-group">
               <label
                 style={{ width: '206px' }}
-                className={`custom-radio ${config?.syncType === 'Automatic Sync' ? 'select' : ''}`}
+                className={`custom-radio ${
+                  config?.syncType === 'Automatic Sync' ? 'select' : ''
+                }`}
               >
                 <input
                   type="radio"
@@ -200,7 +202,9 @@ const TallyConfiguration: React.FC<Props> = ({
               </label>
               <label
                 style={{ width: '206px' }}
-                className={`custom-radio ${config?.syncType === 'Manual Sync' ? 'select' : ''}`}
+                className={`custom-radio ${
+                  config?.syncType === 'Manual Sync' ? 'select' : ''
+                }`}
               >
                 <input
                   type="radio"
@@ -844,7 +848,9 @@ const TallyConfiguration: React.FC<Props> = ({
 
               <div className="masterAlter">
                 <label
-                  className={`alterIds ${!config.isSyncVoucher ? 'disabled-field' : ''}`}
+                  className={`alterIds ${
+                    !config.isSyncVoucher ? 'disabled-field' : ''
+                  }`}
                   htmlFor="voucherAlterId"
                 >
                   Alter ID:
@@ -869,7 +875,9 @@ const TallyConfiguration: React.FC<Props> = ({
               style={{ alignItems: 'center', marginLeft: 0 }}
             >
               <label
-                className={`checkBoxSettings ${!config?.isSyncVoucher ? 'disabled-field' : ''}`}
+                className={`checkBoxSettings ${
+                  !config?.isSyncVoucher ? 'disabled-field' : ''
+                }`}
               >
                 <input
                   className="checkBoxInput"

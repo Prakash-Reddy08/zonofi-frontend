@@ -66,7 +66,9 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className={`cat_list ${sellerDetails?.category === cat.id ? 'active' : ''}`}
+                className={`cat_list ${
+                  sellerDetails?.category === cat.id ? 'active' : ''
+                }`}
                 onClick={() => onUpdateValue('category', cat.id)}
               >
                 <span className="radio-icon">

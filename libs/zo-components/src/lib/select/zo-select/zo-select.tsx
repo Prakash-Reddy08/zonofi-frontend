@@ -510,7 +510,9 @@ export function ZoSelect(props: SingleSelectProps) {
       </Select>
       {helperText && error && (
         <div
-          className={`zo-select__helper-text ${error ? 'zo-select__helper--error' : ''}`}
+          className={`zo-select__helper-text ${
+            error ? 'zo-select__helper--error' : ''
+          }`}
         >
           {showIcon && (
             <span className="zo-select__helper-icon">

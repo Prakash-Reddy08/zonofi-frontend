@@ -15,7 +15,11 @@ export const getTallyVoucherProductsWithDateRange = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                 ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -51,7 +55,11 @@ export const getTallyVoucherProductsWithAlterId = (
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                 ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -103,7 +111,11 @@ export const getTallyVoucherProducts = (
         <STATICVARIABLES>
           <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
           <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
-           ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+           ${
+             companyName
+               ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+               : ''
+           }
         </STATICVARIABLES>
         <TDL>
           <TDLMESSAGE>

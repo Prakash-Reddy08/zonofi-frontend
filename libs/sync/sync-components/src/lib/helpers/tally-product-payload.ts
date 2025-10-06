@@ -18,7 +18,11 @@ export const getTallyProductAlterIdsWithinDateRange = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                        ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -50,7 +54,11 @@ export const getTallyProductsWithinAlterIds = (
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                      ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                      ${
+                        companyName
+                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                          : ''
+                      }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -97,7 +105,11 @@ export const getTallyProductsWithAlterId = (
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                        ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -142,7 +154,11 @@ export const getTallyProductsWithDateRange = (
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                    ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>

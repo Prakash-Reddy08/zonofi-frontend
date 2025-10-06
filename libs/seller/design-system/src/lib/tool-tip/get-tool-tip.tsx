@@ -19,7 +19,9 @@ export const getToolTipMap = (scheme: any) => {
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
       ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+          'Do MMMM YYYY'
+        )}`;
 
   return {
     text,

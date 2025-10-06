@@ -50,5 +50,7 @@ const generateRemotesMapContent = () => {
 
 fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
 console.log(
-  `Updated module-federation.manifest.json with devRemotes: ${devRemotes.join(', ')}`
+  `Updated module-federation.manifest.json with devRemotes: ${devRemotes.join(
+    ', '
+  )}`
 );

@@ -46,7 +46,9 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   return (
     <div className={'product-details-content'}>
       <div
-        className={`product-details-content-info ${hideImages ? 'append-margin' : ''}`}
+        className={`product-details-content-info ${
+          hideImages ? 'append-margin' : ''
+        }`}
       >
         <div className="product-title-description">
           <div className="product-header">

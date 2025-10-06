@@ -310,7 +310,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
                 ?.map((option) => ({
                   id: option?.transactionReferenceCode?.toString(),
                   text1: option?.transactionReferenceCode ?? '-',
-                  text2: `Amt: ${getFormattedAmount(option?.transaction_Amount)}`,
+                  text2: `Amt: ${getFormattedAmount(
+                    option?.transaction_Amount
+                  )}`,
                 }))) ||
             []
           }

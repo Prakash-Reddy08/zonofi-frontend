@@ -68,7 +68,9 @@ export const priceListApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pricing/details/${args?.productPriceList.sellerWorkspaceId}?${
+        url: `hub/commerce-v2/pricing/details/${
+          args?.productPriceList.sellerWorkspaceId
+        }?${
           args.priceListId ? `priceListId=${args.priceListId}` : ''
         }${`&includeAllProducts=${args.includeAllProducts ?? false}`}
         `,
@@ -233,7 +235,9 @@ export const priceListApi = Api.injectEndpoints({
       ValidatePriceListReq
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pricing/validate/${args.sellerWorkspaceId}?${getQueryParams(args)}`,
+        url: `hub/commerce-v2/pricing/validate/${
+          args.sellerWorkspaceId
+        }?${getQueryParams(args)}`,
         method: 'GET',
       }),
     }),

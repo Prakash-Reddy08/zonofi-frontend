@@ -488,7 +488,9 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   LEDGERS_PAYMENT_DETAILS: {
     path: '/admin/principal/:principal/ledgers/paymentDetails/:paymentId',
     method: (id: any, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/ledgers/paymentDetails/${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/ledgers/paymentDetails/${id}`,
     permissions: ['party_account_book_write'],
   },
 
@@ -513,13 +515,17 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   CREATE_SCHEME_VIEW: {
     path: '/admin/principal/:principal/schemes/create',
     method: (id: string, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/schemes/create?id=${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?id=${id}`,
     permissions: ['promotion_read'],
   },
   SCHEME_VIEW_DETAILS: {
     path: '/admin/principal/:principal/schemes/create',
     method: (id: string, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/schemes/create?schemeId=${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?schemeId=${id}`,
     permissions: ['promotion_read'],
   },
   ORDERS_LIST: {
@@ -550,19 +556,25 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   TRACK_PO_VIEW_DETAILS: {
     path: '/admin/principal/:principal/orders/track-po/:id',
     method: (id: string, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/orders/track-po/${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/orders/track-po/${id}`,
     permissions: ['po_read'],
   },
   MANUAL_ORDER: {
     path: '/admin/principal/:principal/place-order/manual',
     method: (principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/place-order/manual`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/place-order/manual`,
     permissions: ['order_write', 'sales_order_write'],
   },
   UPLOAD_ORDER: {
     path: '/admin/principal/:principal/place-order/upload',
     method: (principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/place-order/upload`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/place-order/upload`,
     permissions: ['order_write'],
   },
   RETURNS_LIST: {
@@ -574,7 +586,9 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   MANUAL_RETURN: {
     path: '/admin/principal/:principal/create-return/manual',
     method: (principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/create-return/manual`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/create-return/manual`,
     permissions: ['claim_write'],
   },
   RETURNS_VIEW_DETAILS: {
@@ -586,7 +600,9 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
     method: (principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/create-return/upload`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/create-return/upload`,
     permissions: ['claim_write'],
   },
   INVOICES_LIST: {
@@ -604,7 +620,9 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   PAYMENTS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/payments/details',
     method: (id: string, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/payments/details?id=${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/payments/details?id=${id}`,
     permissions: ['payments_read'],
   },
   INVOICES_VIEW_DETAILS: {
