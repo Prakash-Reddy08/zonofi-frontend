@@ -134,6 +134,7 @@ export const customersApi = Api.injectEndpoints({
               routes = [],
               cfa = [],
               customerLifeCycleGroups = [],
+              dynamicSegment = [],
             } = data || {};
             const divisionsInputItems = divisions.map(({ id, name }) => ({
               id,
@@ -177,6 +178,16 @@ export const customersApi = Api.injectEndpoints({
                 key: TreeInputItemOptions.threadRoutes,
               })
             );
+            const customerDynamcicSegmentsInput = traverseFilterTree(
+              dynamicSegment,
+              'Dynamic Segments'
+            );
+            dispatch(
+              addTreeInputItems({
+                inputItems: customerDynamcicSegmentsInput,
+                key: TreeInputItemOptions.threadDynamicSegments,
+              })
+            );
             const customerLifeCycleGroupsInput = traverseFilterTree(
               customerLifeCycleGroups,
               'Customer Life Cycle'
@@ -188,6 +199,7 @@ export const customersApi = Api.injectEndpoints({
               })
             );
           })
+
           .catch((error) => console.log('customer filter error', error));
       },
     }),

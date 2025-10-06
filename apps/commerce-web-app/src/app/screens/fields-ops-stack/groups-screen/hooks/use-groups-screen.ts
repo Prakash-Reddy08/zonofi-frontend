@@ -23,6 +23,7 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
   useUpdateGroupMutation,
+  TreeInput,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
@@ -108,6 +109,25 @@ export const useGroups = () => {
     groupId: '',
     isEdit: true,
   });
+  const getSelectedPaths = (data: TreeInput[], parentPath = ''): string[] => {
+    const results: string[] = [];
+
+    data.forEach((item) => {
+      const currentPath = parentPath
+        ? `${parentPath}#${item.value}`
+        : item.value;
+
+      if (item.selected && (!item.TreeData || item.TreeData.length === 0)) {
+        results.push(currentPath);
+      }
+
+      if (item.TreeData && item.TreeData.length > 0) {
+        results.push(...getSelectedPaths(item.TreeData, currentPath));
+      }
+    });
+
+    return results;
+  };
 
   const goToCustomers = () => {
     navigateFunctions.navigateToCustomers();
@@ -159,43 +179,35 @@ export const useGroups = () => {
     return selectedItems;
   };
 
-  const selectRoutes: any =
-    appliedFilters?.treeInputItem &&
-    appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
-      (route) => {
-        const topLevelSelection = route.selected ? [route] : [];
+  const selectRoutes =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+      )) ||
+    [];
+  const selectDynamicSegments =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[
+          TreeInputItemOptions.threadDynamicSegments
+        ] || []
+      )) ||
+    [];
 
-        const treeDataSelection = route?.TreeData
-          ? flattenSelectedTreeData(route.TreeData, route.id)
-          : [];
-
-        return [...topLevelSelection, ...treeDataSelection];
-      }
-    );
-
-  const selectedSegement: any =
-    appliedFilters?.treeInputItem &&
-    appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].flatMap(
-      (segment) => {
-        const topLevelSelection = segment.selected ? [segment] : [];
-        const treeDataSelection = segment.TreeData
-          ? flattenSelectedTreeData(segment.TreeData, segment.id)
-          : [];
-        return [...topLevelSelection, ...treeDataSelection];
-      }
-    );
-
-  const selectedCustomerLifeCycleGroups: any =
-    appliedFilters?.treeInputItem &&
-    appliedFilters?.treeInputItem[
-      TreeInputItemOptions.threadCustomerLifeCycleGroups
-    ].flatMap((lifeCycle) => {
-      const topLevelSelection = lifeCycle.selected ? [lifeCycle] : [];
-      const treeDataSelection = lifeCycle.TreeData
-        ? flattenSelectedTreeData(lifeCycle.TreeData, lifeCycle.id)
-        : [];
-      return [...topLevelSelection, ...treeDataSelection];
-    });
+  const selectedSegment =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] || []
+      )) ||
+    [];
+  const customerLifecycle =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[
+          TreeInputItemOptions.threadCustomerLifeCycleGroups
+        ] || []
+      )) ||
+    [];
 
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
@@ -236,8 +248,8 @@ export const useGroups = () => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-          ? { searchKey }
-          : {}),
+        ? { searchKey }
+        : {}),
     };
 
     const selectedCustomers: InputItem[] =
@@ -272,19 +284,28 @@ export const useGroups = () => {
         inviteIds: selectedCustomers.map((x) => x.id),
       };
     }
-    if (
-      selectRoutes?.length > 0 ||
-      selectedSegement?.length > 0 ||
-      selectedCustomerLifeCycleGroups?.length > 0
-    ) {
-      const routesIds = selectRoutes?.map((x) => x.id);
-      const segmentIds = selectedSegement?.map((x) => x.id);
-      const lifeCycleIds = selectedCustomerLifeCycleGroups?.map((x) => x.id);
+    if (customerLifecycle?.length > 0) {
       payloadObj = {
         ...payloadObj,
-        routes: routesIds,
-        customer_segment: segmentIds,
-        'customerLifeCycleGroups[]': lifeCycleIds,
+        customerLifeCycleGroups: customerLifecycle,
+      };
+    }
+    if (selectRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        routes: selectRoutes,
+      };
+    }
+    if (selectDynamicSegments?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        dynamicSegments: selectDynamicSegments,
+      };
+    }
+    if (selectedSegment?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customer_segment: selectedSegment,
       };
     }
     if (selectedDivisions?.length > 0) {
@@ -434,8 +455,8 @@ export const useGroups = () => {
     selectedCustomerGroupType === 'ROUTE'
       ? routes
       : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-        ? customerLifeCycleFolders
-        : segments;
+      ? customerLifeCycleFolders
+      : segments;
 
   const onCreateGroup = (payload: {
     name: string;
@@ -500,7 +521,7 @@ export const useGroups = () => {
             groupOperator:
               payload?.segmentRules?.length === index + 1
                 ? payload?.segmentRules[index - 1]?.groupOperator
-                : (item?.groupOperator ?? 'AND'),
+                : item?.groupOperator ?? 'AND',
             metricId: item?.metricId,
           })) ?? [],
       },
@@ -609,8 +630,8 @@ export const useGroups = () => {
             selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
               : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                ? 'Group'
-                : 'Segment'
+              ? 'Group'
+              : 'Segment'
           } created successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -631,8 +652,8 @@ export const useGroups = () => {
             selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
               : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                ? 'Group'
-                : 'Segment'
+              ? 'Group'
+              : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -656,9 +677,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                  'CUSTOMER_LIFE_CYCLE'
-                ? 'Group'
-                : 'Segment'
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
+              : 'Segment'
           } updated successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -679,9 +700,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                  'CUSTOMER_LIFE_CYCLE'
-                ? 'Group'
-                : 'Segment'
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
+              : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,

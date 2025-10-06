@@ -167,18 +167,6 @@ export const usePaymentModal = () => {
     setSelectedPlan(plan);
     setSelectedPlanCode(plan?.planCode || '');
     setCurrentScreen('userAgreement');
-    // console.log(plan, 'plan ===================>');
-    // subscribeAPI({
-    //   body: {
-    //     plan: {
-    //       plan_code: plan?.planCode || plan?.id || '',
-    //     },
-    //     workspaceId,
-    //   },
-    //   params: {
-    //     sellerWorkspaceId: workspaceId,
-    //   },
-    // });
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {

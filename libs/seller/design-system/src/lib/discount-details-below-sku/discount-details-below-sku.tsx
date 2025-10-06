@@ -10,6 +10,7 @@ import {
   useGetLoggedInUserType,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
@@ -64,10 +65,12 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
       return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
-      return `₹${Number(discountDetails?.lineDiscount?.discount)}`;
+      return getFormattedAmount(
+        Number(discountDetails?.lineDiscount?.discount)
+      );
     }
   }, [discountDetails]);
-  console.log('discountRef: ', props?.discountRef);
+
   React.useEffect(() => {
     if (typeof showPopOver === 'boolean') {
       if (showPopOver) {
@@ -80,6 +83,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
       }
     }
   }, [props?.discountRef, showPopOver]);
+
   const discountRender = () => {
     let isDiscountApplied = false;
     if (Number(discountDetails?.lineDiscount?.discount) > 0) {

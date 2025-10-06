@@ -212,7 +212,7 @@ export const SharedIntentModal = forwardRef(
           _v: 2,
         } as MessagePayload;
 
-        publishMessage(channel?.id || '', message)
+        publishMessage({ channelId: channel?.id || '', message })
           .then(() => {
             onClose();
             // @ts-ignore

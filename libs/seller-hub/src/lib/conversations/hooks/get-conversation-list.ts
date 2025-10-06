@@ -56,10 +56,13 @@ export const useGetConversationList = () => {
       return conversationsResponse.data?.pagination?.nextCursor?.startKey;
     }
     return undefined;
-  }, [conversationsResponse?.data?.pagination]);
+  }, [conversationsResponse.data]);
+
+  console.log('startkey:', startKey);
 
   const getConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+      console.log('nextToken : ', nextToken);
       fetchConversations({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
@@ -75,8 +78,8 @@ export const useGetConversationList = () => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-            ? { assignedToMe: true }
-            : { category: appliedStatus }),
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
       });
     },
     [appliedDateRange, appliedStatus, startKey]

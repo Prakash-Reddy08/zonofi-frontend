@@ -74,13 +74,14 @@ export const GrowCustomerNotes: React.FC = () => {
         </>
       ) : notes?.length > 0 ? (
         <>
-          {notes?.map(({ message, timetoken, stats }) => (
+          {notes?.map(({ message, timetoken, stats, summary, lastMessage }) => (
             <MessageCard
               key={timetoken}
               message={message as MessagePayload}
               timetoken={timetoken}
               stats={stats}
               internalNoteMessages={true}
+              summary={summary ?? lastMessage ?? undefined}
             />
           ))}
           {paginationKey && (

@@ -111,7 +111,7 @@ export const ChatActionDrawer: React.FC = () => {
       };
       if (!isBot)
         if (channelId)
-          await publishMessage(channelId, message).then(() => {
+          await publishMessage({ channelId, message }).then(() => {
             if (timetoken)
               pubnub.addMessageAction({
                 channel: channelId,

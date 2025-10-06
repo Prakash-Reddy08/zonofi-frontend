@@ -111,6 +111,7 @@ export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
   threadCustomerLifeCycleGroups = 'Lifecycle',
+  threadDynamicSegments = 'Dynamic Segments',
 }
 
 export enum ListInputItemOptionsWithSearch {

@@ -77,7 +77,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
         </Select>
         <input
           style={{
-            height: 20,
+            height: 28,
             borderLeft: '1px solid #DCDFE4',
             borderRight: 0,
             borderTop: 0,

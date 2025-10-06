@@ -1,4 +1,3 @@
-import { MessagePayload } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
@@ -35,6 +34,8 @@ interface PublishWhatsapp {
   _id?: string;
 }
 
+type PublishMessage = Omit<PublishMessagePayload, 'sellerWorkspaceId'>;
+
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
@@ -46,13 +47,13 @@ export const usePublishMessage = () => {
   const workspace = getWorkspace(store.getState());
   const waConfigId = useAppSelector(getWaConfigId);
 
-  const publishMessage = async (
-    channel: string,
-    message: MessagePayload,
-    inviteIds?: string[],
-    conversationId?: string,
-    isInternalNote?: boolean
-  ) => {
+  const publishMessage = async ({
+    channelId: channel = '',
+    message,
+    inviteIds = [],
+    isInternalNote = false,
+    conversationId,
+  }: PublishMessage) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
     try {
@@ -72,6 +73,17 @@ export const usePublishMessage = () => {
           .unwrap()
           .then(() => {
             dispatch(updateScrollToBottom(true));
+            if (isInternalNote && !conversationId) {
+              dispatch(
+                upsertMessage({
+                  channel,
+                  message,
+                  timetoken: Date.now() + '0000',
+                  publisher: uuid,
+                  isInternalNote: true,
+                })
+              );
+            }
           });
       } else {
         dispatch(

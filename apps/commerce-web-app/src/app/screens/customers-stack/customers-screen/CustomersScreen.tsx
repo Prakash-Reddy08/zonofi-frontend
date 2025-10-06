@@ -488,6 +488,15 @@ const Customers: React.FC = () => {
         )) ||
       [];
 
+    const selectDynamicSegments =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[
+            TreeInputItemOptions.threadDynamicSegments
+          ] || []
+        )) ||
+      [];
+
     const selectedSegment =
       (appliedFilters?.treeInputItem &&
         getSelectedPaths(
@@ -527,6 +536,12 @@ const Customers: React.FC = () => {
       payloadObj = {
         ...payloadObj,
         routes: selectRoutes,
+      };
+    }
+    if (selectDynamicSegments?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        dynamicSegments: selectDynamicSegments,
       };
     }
     if (selectedSegment?.length > 0) {
@@ -1113,6 +1128,7 @@ const Customers: React.FC = () => {
       !getUserViewPreferenceResponse.isUninitialized &&
       !getUserViewPreferenceResponse?.isFetching
     ) {
+      setIsSearchShow(false);
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
@@ -1145,10 +1161,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-                ? 'cfaCustomers'
-                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-                  ? 'cfaSelectCustomer'
-                  : 'customers',
+              ? 'cfaCustomers'
+              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+              ? 'cfaSelectCustomer'
+              : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1245,10 +1261,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                    ? 'Find Customer & add to cart'
-                    : isLedgerFlow
-                      ? 'Select Customer & Go to Ledger'
-                      : ''),
+                  ? 'Find Customer & add to cart'
+                  : isLedgerFlow
+                  ? 'Select Customer & Go to Ledger'
+                  : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1290,7 +1306,6 @@ const Customers: React.FC = () => {
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
               ],
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
@@ -1300,6 +1315,7 @@ const Customers: React.FC = () => {
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
                 TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                TreeInputItemOptions.threadDynamicSegments,
               ],
               sales: editIcon,
             }}
@@ -1351,8 +1367,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                  ? []
-                  : []
+                ? []
+                : []
             }
           />
           <AppliedSmartFilterView

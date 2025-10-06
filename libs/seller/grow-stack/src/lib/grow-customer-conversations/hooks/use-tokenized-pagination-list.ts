@@ -94,7 +94,7 @@ export const useTokenizedPaginatedList = <T>({
     ) {
       fetchDataApiCall({ nextToken: currentToken, startKey, pageSize });
     }
-  }, [currentToken, ...combinedDeps]);
+  }, [currentToken]);
 
   // Check if more data should be loaded automatically (when content doesn't fill viewport)
   const checkAndLoadMoreData = () => {

@@ -61,6 +61,12 @@ export interface UpdateConversationAssigneeRequest {
   sellerWorkspaceId: string;
   conversationId: string;
   teamMemberId: string;
+  type?: UpdateConversationAssigneeType;
+}
+
+export enum UpdateConversationAssigneeType {
+  ASSIGN = 'assign',
+  WATCHER = 'watcher',
 }
 
 export interface ConversationAssignee {
