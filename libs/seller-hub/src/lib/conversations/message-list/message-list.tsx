@@ -1,5 +1,5 @@
+import React from 'react';
 import { ConversationMessage } from '@zonofi/zono-money-store';
-import React, { useEffect } from 'react';
 import { MessageCard } from '../message-card/message-card';
 import './message-list.scss';
 import { ListSkeleton } from '../../components';
@@ -19,12 +19,6 @@ export const MessageList: React.FC<MessageListProps> = ({
   oldestFirst = false,
   setOldestFirst = () => {},
 }) => {
-  useEffect(() => {
-    if (data) {
-      console.log('messages list : ', data);
-    }
-  }, [data]);
-
   return (
     <div className="conversation-msg-list">
       <div className="conversation-msg-list-header font-semibold">
@@ -37,15 +31,18 @@ export const MessageList: React.FC<MessageListProps> = ({
           {!oldestFirst ? <ArrowUpwardIcon /> : <ArrowDownwardIcon />}
         </span>
       </div>
-      {data.map(({ isInternalNote, pubnubMessage, timetoken, stats }) => (
-        <MessageCard
-          key={timetoken}
-          message={pubnubMessage}
-          timetoken={timetoken}
-          stats={stats}
-          isInternalNote={isInternalNote}
-        />
-      ))}
+      {data.map(
+        ({ isInternalNote, pubnubMessage, timetoken, stats, message }) => (
+          <MessageCard
+            key={timetoken}
+            customerMessage={pubnubMessage}
+            timetoken={timetoken}
+            stats={stats}
+            isInternalNote={isInternalNote}
+            noteMessage={message}
+          />
+        )
+      )}
     </div>
   );
 };

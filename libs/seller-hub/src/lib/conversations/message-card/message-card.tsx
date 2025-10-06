@@ -12,6 +12,7 @@ import { TemplateComponents } from './template-component-ui';
 export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   isInternalNote,
+  noteMessage,
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
@@ -48,7 +49,13 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
               {msgTime}
             </span>
           </div>
-          {renderedComponents}
+          {isInternalNote ? (
+            <div className="msg-contents-node-body font-regular">
+              {noteMessage?.text}
+            </div>
+          ) : (
+            renderedComponents
+          )}
           {stats && stats?.error && (
             <div className="msg-contents-error">
               <img
