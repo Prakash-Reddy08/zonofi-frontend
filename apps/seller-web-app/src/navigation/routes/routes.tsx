@@ -60,6 +60,7 @@ function Routes() {
       i18nService.updateConfig({
         currency: workspacesDetails.defaultCurrencyCode as SupportedCurrency,
         language: workspacesDetails.isoLanguageCode as SupportedLanguage,
+        timezone: workspacesDetails.timeZone,
       });
     }
   }, [workspacesDetails]);

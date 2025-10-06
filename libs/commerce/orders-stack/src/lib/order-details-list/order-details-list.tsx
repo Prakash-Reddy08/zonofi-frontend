@@ -32,6 +32,7 @@ import { TexWithTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 /* eslint-disable-next-line */
 
@@ -445,9 +446,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <InputField
-                prefix="₹ "
+                prefix={i18nService.getCurrencySymbol()}
                 theme={theme}
-                initialVal={Number(item?.discountedUnitPrice) || 0}
+                initialVal={i18nService.convertToMajorCurrency(
+                  Number(item?.discountedUnitPrice) || 0
+                )}
                 onChange={(index, val) => {
                   onSave({
                     qty: item?.quantity,

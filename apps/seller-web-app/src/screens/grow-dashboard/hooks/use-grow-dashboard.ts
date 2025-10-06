@@ -24,6 +24,8 @@ export const useGrowDashboard = () => {
   const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
     useInitialzeFunnelMutation();
   const [updateFunnelAPI, updateFunnelResponse] = useUpdateFunnelMutation();
+  const [editFunnelAPI, editFunnelAPIResponse] =
+    useUpdateCustomerFunnelGroupMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
   const [deleteFunnelAPI, deleteFunnelAPIResponse] = useDeleteFunnelMutation();
@@ -148,17 +150,16 @@ export const useGrowDashboard = () => {
     });
   };
   const updateFunnel = (id: string, name: string) => {
-    const type = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
-      (i) => i.id === id
-    )?.type;
-    updateFunnelAPI({
+    editFunnelAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        name,
-        id,
-        type,
+        action: 'rename_funnel',
+        data: {
+          name,
+          funnelId: id,
+        },
       },
     });
   };
@@ -182,14 +183,29 @@ export const useGrowDashboard = () => {
     }
     if (updateFunnelResponse.isError) {
       triggerToastMessage({
-        message: updateFunnelResponse.originalArgs?.body?.id
-          ? `Funnel renamed failed`
-          : `Funnel creation failed`,
+        message:
+          (updateFunnelResponse?.error as any)?.data?.message ||
+          `Funnel creation failed`,
         type: 'error',
       });
     }
   }, [updateFunnelResponse]);
 
+  useEffect(() => {
+    if (editFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Funnel renamed successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (editFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: `Funnel renaming failed`,
+        type: 'error',
+      });
+    }
+  }, [editFunnelAPIResponse]);
   useEffect(() => {
     if (deleteFunnelAPIResponse.isSuccess) {
       triggerToastMessage({
@@ -223,6 +239,7 @@ export const useGrowDashboard = () => {
     onChangeActiveTab,
     createNewFunnel,
     updateFunnelResponse,
+    editFunnelAPIResponse,
     updateFunnel,
     deleteFunnel,
   };

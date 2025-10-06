@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react';
 import {
   StyleProp,
-  StyleSheet,
   Text,
   TextStyle,
   TouchableOpacity,
@@ -13,6 +12,7 @@ import { CustomPopUp, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import './product-search-card-generic.css';
+import { getFormattedAmount } from '@zonofi/common';
 
 export interface ProductSearchCardGenericProps {
   id?: number;
@@ -210,7 +210,9 @@ export const ProductSearchCardGeneric: React.FC<
           nativeID={'product-search-card-sku-detail-text'}
         >
           {Parser(
-            `SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`
+            `SKU Code: ${sku} | PTS: ${getFormattedAmount(
+              pts
+            )} | Current Stock: ${currentStock} | MOQ: ${moq}`
           )}
         </Text>
       </View>
@@ -232,20 +234,5 @@ export const ProductSearchCardGeneric: React.FC<
     </div>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-
-const styles = EStyleSheet.create({
-  card: {
-    textAlign: 'left',
-    paddingHorizontal: 12,
-    paddingVertical: 18,
-    flexDirection: 'row',
-    width: '100%',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    cursor: 'default',
-  },
-});
 
 export default ProductSearchCardGeneric;

@@ -48,7 +48,7 @@ export const useUpdateStatus = ({
           message: 'Status updated successfully!',
           responseStatus: 'success',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
     });
   };

@@ -1,19 +1,10 @@
-import {
-  ALL_ROUTES,
-  CustomPopUp,
-  SHARED_PNGS,
-  SHARED_SVGS,
-  globalStyles,
-} from '@zonofi/shared';
+import { CustomPopUp, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 import './campaign-type-selection-screen.scss';
-
-import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
 import {
   useAppSelector,
-  getCampaignData,
   getWorkspace,
   dispatch,
   updateIsWabaSetupDrawerOpen,

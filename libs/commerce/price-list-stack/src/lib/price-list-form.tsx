@@ -1,33 +1,34 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './list.scss';
 import {
+  AllInclusiveTable,
+  EmptyViewNew,
   InputText,
+  LightTooltip,
+  SHARED_PNGS,
   SHARED_SVGS,
   Strings,
-  ThemeContext,
-  colors,
+  globalStyles,
 } from '@zonofi/shared';
-import { MultiInputDropDwon } from './multi-input-drop-down';
+import { MultiInputDropDown } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
-  useAppSelector,
-  useLazyGetAllLocationsQuery,
-  useLazyGetCustomerListSearchQuery,
-  useLazyValidatePriceListQuery,
-  getWorkspaceId,
-  useLazyPincodeQuery,
   PriceListState,
-  useLazySegementQuery,
-  useGetLoggedInUserType,
-  useLazyGetAllGroupsQuery,
-  FolderItem,
-  CustomerGroupListItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
-import { Radio } from '@mui/material';
-import moment from 'moment';
-import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
+import { GetString, ZoCustomerDetails, ZoSelect } from '@zonofi/zo-components';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { usePriceListForm } from './hooks/use-price-list-form';
+import { SegmentGroup } from '@zonofi/seller-design-system';
+import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
+import { SearchSelectCfaDrawer } from './search-select-cfa-drawer';
+import { SarchSelectSegmentDrawer } from './search-select-segments-drawer';
+import { PNGS } from '@zonofi/commerce-design-system';
 
 interface Option {
   name: string;
@@ -39,515 +40,671 @@ const MaxInputName = 40;
 interface PriceListFormProps {
   priceListData: PriceListState;
   onChange: (key: string, val: any) => any;
+  createPriceList: () => void;
 }
 
 export const PriceListForm: React.FC<PriceListFormProps> = ({
   priceListData,
   onChange,
+  createPriceList,
 }) => {
-  const [params] = useSearchParams();
-  const updatePriceList = params?.get('updatePriceList');
-  // DropDown options for CFA and Customer
-  const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
-  const [customerOptions, setCustomerOption] = useState<any>([]);
-  const [pinCodeOptions, setPincodeOptions] = useState<Option[]>([]);
-  const [segmentOptions, setSegmentOptions] = useState<Option[]>([]);
-  const [searchValue, setSearchValue] = useState('');
-  //Code Validation
-  const [validateCode, setValidateCode] = useState({
-    err: false,
-    msg: '',
+  const {
+    criteriaData,
+    startRecord,
+    endRecord,
+    totalCount,
+    onDateChange,
+    updatePreferences,
+    setOpenAddCriteriaDrawer,
+    openAddCriteriaDrawer,
+    validateCode,
+    criteriaOptions,
+    pageSize,
+    pageNo,
+    customerColumns,
+    cfaColumns,
+    draftCustomerColumns,
+    draftCfaColumns,
+    filterFoldersByGroupIds,
+  } = usePriceListForm({
+    priceListData,
+    onChange,
   });
 
-  //API for Pincode
-
-  //API for Segement
-  const [getSegementReq, segementRes] = useLazyGetAllGroupsQuery();
-  // API for CFA
-  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
-  // API for Customers
-  const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
-  const selectedPrincipal = useAppSelector(getWorkspaceId);
-
-  const [validatePriceListReq, validatePriceListRes] =
-    useLazyValidatePriceListQuery();
-  const loggedInUserType = useGetLoggedInUserType();
-  const isCfaUser = useMemo(
-    () => loggedInUserType === 'cfa',
-    [loggedInUserType]
-  );
-  useEffect(() => {
-    if (priceListData?.code !== '' && !updatePriceList) {
-      validatePriceListReq({
-        sellerWorkspaceId: selectedPrincipal,
-        priceListCode: priceListData?.code,
-      });
-    }
-  }, [priceListData?.code]);
-
-  useEffect(() => {
-    if (validatePriceListRes.isError) {
-      const res = validatePriceListRes.error as any;
-      setValidateCode({
-        err: res.data.status === 'Failed',
-        msg: res.data.message,
-      });
-    } else if (validatePriceListRes.isSuccess) {
-      setValidateCode({
-        err: false,
-        msg: '',
-      });
-    }
-  }, [validatePriceListRes]);
-
-  //setting the option list for pincode
-
-  function getUpdatePriceListValue() {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('updatePriceList');
-  }
-
-  // Api call for the CFA and Customer
-  useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal });
-    if (!isCfaUser) {
-      getSegementReq({
-        sellerWorkspaceId: selectedPrincipal,
-        customerGroupTypes: ['SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
-      });
-    }
-
-    if (getUpdatePriceListValue() === 'true') {
-      onChange('dateSelected', 'activateEndStart');
-    }
-  }, [isCfaUser]);
-  const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
-  const segment = priceListData?.segmentValue?.map((segment) => segment.name);
-  console.log('cfaIds', cfaIds);
-  // Api call for the customer based on the pincode
-  useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment });
-  }, [priceListData?.segmentValue]);
-
-  // Api call for the customer based on the CFA id
-  useEffect(() => {
-    customerRequest({
-      workspaceId: selectedPrincipal,
-      cfaIds: cfaIds || [],
-      pinCodes: segment || [],
-    });
-  }, [priceListData?.cfaValue, priceListData?.segmentValue]);
-
-  // seeting the option list for CFA
-  useEffect(() => {
-    if (!cfaResponse.isFetching && cfaResponse.isSuccess) {
-      const options = cfaResponse?.data?.cfas.map((cfa) => {
-        return {
-          name: cfa?.supplierName,
-          id: cfa?.id,
-        };
-      });
-      setCfaOptions(options);
-      if (isCfaUser) {
-        onChange('cfaValue', options);
-        onChange('cfaIds', options?.map((item) => item?.id) || []);
-        onChange(
-          'cfaName',
-          options.map((cfa) => cfa.name)
-        );
-      }
-    }
-  }, [cfaResponse, isCfaUser]);
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (searchValue.length > 0) {
-      //@ts-ignore
-      timer = setTimeout(
-        () =>
-          customerRequest({
-            workspaceId: selectedPrincipal,
-            searchKey: searchValue,
-          }),
-        300
-      );
-    } else {
-      customerRequest({
-        workspaceId: selectedPrincipal,
-      });
-    }
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [searchValue]);
-  useEffect(() => {
-    if (segementRes.isSuccess) {
-      const getAllCustomerGroups = (
-        folders: FolderItem[]
-      ): CustomerGroupListItem[] => {
-        return folders.flatMap((folder) => {
-          const currentGroups = folder.customerGroups || [];
-          const nestedGroups = getAllCustomerGroups(folder?.subFolders || []);
-          return [...currentGroups, ...nestedGroups];
-        });
+  const getCustomerColumnData = () => {
+    return priceListData?.customersData?.map((item, index) => {
+      const address = item?.physicalAddress
+        ? JSON.parse(item?.physicalAddress)?.address1 ||
+          JSON.parse(item?.physicalAddress)?.address2 ||
+          '-'
+        : '-';
+      return {
+        firmName: {
+          title: (
+            <ZoCustomerDetails
+              customer={{
+                id: item?.id,
+                companyName:
+                  item?.companyName && item?.companyName?.length > 26 ? (
+                    <LightTooltip
+                      title={item?.companyName ?? '-'}
+                      placement="bottom"
+                    >
+                      <GetString
+                        text={
+                          item?.companyName?.length > 26
+                            ? `${item?.companyName?.slice(0, 26)}...`
+                            : item?.companyName ?? '-'
+                        }
+                        fontColor="#262626"
+                      />
+                    </LightTooltip>
+                  ) : (
+                    item?.companyName ?? '-'
+                  ),
+                customerName: item?.name || 'N/A',
+                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                address: '',
+                invitationNotSent: item?.status === 'N' ?? false,
+                invitationSent: item?.status === 'P' ?? false,
+                newEntry: item?.status === 'M' ?? false,
+                isLocked: item?.isActive === 0,
+              }}
+              index={index}
+              onClick={() => {}}
+            />
+          ),
+          image: (
+            <img
+              src={
+                priceListData?.draftCustomerIds?.some((id) => item.id === id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                if (
+                  priceListData?.draftCustomerIds?.some((id) => item.id === id)
+                ) {
+                  onChange(
+                    'draftCustomerIds',
+                    priceListData?.draftCustomerIds?.filter(
+                      (x) => x !== item?.id
+                    )
+                  );
+                } else {
+                  onChange('draftCustomerIds', [
+                    ...(priceListData?.draftCustomerIds
+                      ? priceListData?.draftCustomerIds
+                      : []),
+                    item?.id,
+                  ]);
+                }
+              }}
+            />
+          ),
+        },
+        address:
+          address && address?.length > 26 ? (
+            <LightTooltip title={address ?? '-'} placement="bottom">
+              <GetString
+                text={
+                  address?.length > 26
+                    ? `${address?.slice(0, 26)}...`
+                    : address ?? '-'
+                }
+                fontColor="#262626"
+              />
+            </LightTooltip>
+          ) : (
+            address ?? '-'
+          ),
+        action: (
+          <img
+            src={SHARED_SVGS.TrashIcon}
+            alt=""
+            style={{
+              cursor: 'pointer',
+            }}
+            onClick={() => {}}
+          />
+        ),
       };
+    });
+  };
 
-      const segemets = getAllCustomerGroups(
-        segementRes?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
-          []
-      );
+  const getCfaColumnData = () => {
+    return priceListData?.cfaData?.map((item, index) => {
+      return {
+        cfaName: {
+          title: (
+            <ZoCustomerDetails
+              customer={{
+                id: item?.id,
+                companyName:
+                  item?.supplierName && item?.supplierName.length > 26 ? (
+                    <LightTooltip
+                      title={item?.supplierName ?? '-'}
+                      placement="bottom"
+                    >
+                      <GetString
+                        text={
+                          item?.supplierName?.length > 26
+                            ? `${item?.supplierName?.slice(0, 26)}...`
+                            : item?.supplierName ?? '-'
+                        }
+                        fontColor="#262626"
+                      />
+                    </LightTooltip>
+                  ) : (
+                    item?.supplierName ?? '-'
+                  ),
+                customerName: item?.fulfillmentLocationCode || 'N/A',
+                mobileNumber: '',
+                address: '',
+                invitationNotSent: false,
+                invitationSent: false,
+                newEntry: false,
+                isLocked: false,
+              }}
+              index={index}
+              onClick={() => {}}
+            />
+          ),
+          image: (
+            <img
+              src={
+                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                  ? onChange(
+                      'draftCfaIds',
+                      priceListData?.draftCfaIds?.filter((x) => x !== item?.id)
+                    )
+                  : onChange('draftCfaIds', [
+                      ...(priceListData?.draftCfaIds
+                        ? priceListData?.draftCfaIds
+                        : []),
+                      item?.id,
+                    ]);
+              }}
+            />
+          ),
+        },
+        mobileNo: item?.phone ?? '-',
+        cityAndState: item?.city,
+        pincode: item?.postalCode ?? '-',
+        action: (
+          <img
+            src={SHARED_SVGS.TrashIcon}
+            alt=""
+            style={{
+              cursor: 'pointer',
+            }}
+            onClick={() => {}}
+          />
+        ),
+      };
+    });
+  };
 
-      const lifeCycle = getAllCustomerGroups(
-        segementRes?.data?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-          ?.folders ?? []
-      );
-      const allCustomerGroups = [...lifeCycle, ...segemets];
-      setSegmentOptions(
-        allCustomerGroups?.map((segment) => {
-          return {
-            name: segment?.name,
-            id: segment?.id,
-          };
-        })
-      );
-    }
-  }, [segementRes]);
-
-  // seeting the option list for CFA
-  useEffect(() => {
-    if (customerRes.isSuccess) {
-      setCustomerOption(
-        customerRes?.data?.customers?.map((customer) => {
-          return {
-            name: customer?.spaceName || customer?.name,
-            id: customer?.id,
-          };
-        })
-      );
-    }
-  }, [customerRes]);
-
-  const currentTheme = useContext(ThemeContext); // theme context
-  const { theme } = currentTheme;
-
-  function endAdornment(): React.JSX.Element {
+  const endAdornment = (): React.JSX.Element => {
     return (
-      <span
+      <div
         style={{
-          ...theme.fontConfig.semiBold,
-          color: '#8590A2',
-          fontSize: '14px',
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+          gap: 4,
+          width: 90,
         }}
       >
-        {priceListData?.name?.length}/{MaxInputName}
-      </span>
+        <img src={SHARED_SVGS.InfoGrey} style={{ height: 12, width: 12 }} />
+        <GetString
+          text={`${priceListData?.name?.length}/${MaxInputName}`}
+          fontColor={'#8C8C8C'}
+          fontSize="12px"
+        />
+      </div>
     );
-  }
+  };
 
-  const onDateChange = (name: string, val: any) => {
-    const date = dayjs(val).format('YYYY-MM-DD');
-    if (priceListData.dateSelected === 'activateToday') {
-      onChange('startDate', moment().format('YYYY-MM-DD'));
-    }
-    onChange(name, date);
+  const startEdornment = (): React.JSX.Element => {
+    const Icon = criteriaOptions?.find(
+      (x) => x?.id === priceListData?.selectedCriteria
+    )?.icon;
+    return typeof Icon === 'string' ? (
+      <img src={Icon} alt="" width={20} height={20} />
+    ) : Icon ? (
+      <Icon width={20} height={20} />
+    ) : (
+      <div></div>
+    );
+  };
+
+  const renderAddButton = () => {
+    return (
+      <div
+        className="price-list-criteria-add-button"
+        onClick={() => {
+          setOpenAddCriteriaDrawer(true);
+        }}
+      >
+        <img
+          alt="add-circle"
+          src={SHARED_SVGS.AddCircle}
+          width="20px"
+          height="20px"
+          style={{ marginTop: '2px' }}
+        />
+        <GetString
+          text="Select"
+          fontSize="16px"
+          fontColor="#33A7E8"
+          fontStyle="semibold"
+        />
+      </div>
+    );
   };
 
   return (
-    <div className="from-header">
+    <div
+      style={{
+        gap: 8,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColumn,
+        overflow: 'scroll',
+        scrollbarWidth: 'none',
+        height: '100%',
+      }}
+    >
+      <div className="content-box">
+        <div className="flex-column-gap">
+          <div>
+            <GetString
+              text={Strings.DETAILS}
+              fontSize="16px"
+              fontStyle="semibold"
+            />
+            <GetString
+              text="Provide key information to identify this price list."
+              fontSize="12px"
+              fontColor="#595959"
+            />
+          </div>
+
+          <div className="input-section">
+            <InputText
+              label={'Name'}
+              value={priceListData?.name}
+              textFeildStyleProps={{ width: '350px' }}
+              required={true}
+              name={'name'}
+              placeholder="Enter name"
+              onBlur={() => {}}
+              endAdornment={endAdornment()}
+              inputFieldProps={{
+                name: 'name',
+                maxLength: MaxInputName,
+                onChange: (e) => {
+                  if (e.target.value?.length > MaxInputName) {
+                    return;
+                  }
+                  onChange('name', e?.target?.value);
+                },
+                style: { textTransform: 'capitalize' },
+                disabled: priceListData?.id ? true : false,
+              }}
+            />
+            <InputText
+              label={'Code'}
+              value={priceListData?.code}
+              required={true}
+              name={'code'}
+              placeholder="Enter code"
+              error={validateCode.err}
+              inputFieldProps={{
+                style: { textTransform: 'uppercase' },
+                disabled: priceListData?.id ? true : false,
+              }}
+              onBlur={(e) => onChange('code', e)}
+              helperText={
+                validateCode.err ? validateCode.msg : 'Code must be unique'
+              }
+              textFeildStyleProps={{ width: '350px' }}
+              helperTextProps={{
+                style: {
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: '12px',
+                  lineHeight: '12px',
+                  margin: '0px',
+                  marginTop: '4px',
+                },
+              }}
+            />
+          </div>
+        </div>
+      </div>
+      <div className="content-box">
+        <div className="flex-column-gap">
+          <div>
+            <GetString
+              text={Strings.ACTIVATE_PRICE_LIST_ON}
+              fontSize="16px"
+              fontStyle="semibold"
+            />
+            <GetString
+              text="Set the active duration for this price list."
+              fontSize="12px"
+              fontColor="#595959"
+            />
+          </div>
+
+          <div className="date">
+            <div style={{ display: 'flex', gap: '16px' }}>
+              <DatePickers
+                label={'Start Date'}
+                value={priceListData?.startDate}
+                disablePast={true}
+                placeholder="Select"
+                disabled={false}
+                onChange={(val) => onDateChange('startDate', val)}
+              />
+              <DatePickers
+                label={'End Date'}
+                value={priceListData?.endDate}
+                disablePast={true}
+                minDate={
+                  priceListData?.startDate
+                    ? dayjs(priceListData?.startDate)
+                    : null
+                }
+                disabled={false}
+                placeholder="Select"
+                onChange={(val) => {
+                  onDateChange('endDate', val);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div
-        className="flex-column-gap"
+        className="content-box"
         style={{
-          height: '110px',
+          overflow: 'hidden',
+          minHeight: '-webkit-fill-available',
+          gap: 8,
         }}
       >
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: '16px',
-            color: `${colors.raisinBlack.secondary}`,
-          }}
-        >
-          {Strings.DETAILS}
-        </span>
-        <div className="input-section">
-          <InputText
-            label={'Name'}
-            value={priceListData?.name}
-            textFeildStyleProps={{ width: '350px' }}
-            required={true}
-            name={'name'}
-            placeholder="Enter name"
-            onBlur={() => {}}
-            endAdornment={endAdornment()}
-            inputFieldProps={{
-              name: 'name',
-              maxLength: MaxInputName,
-              onChange: (e) => {
-                if (e.target.value?.length > MaxInputName) {
-                  return;
-                }
-                onChange('name', e?.target?.value);
-              },
-              style: { textTransform: 'capitalize' },
-              disabled: priceListData?.id ? true : false,
-            }}
-          />
-          <InputText
-            label={'Code'}
-            value={priceListData?.code}
-            required={true}
-            name={'code'}
-            placeholder="Enter code"
-            error={validateCode.err}
-            inputFieldProps={{
-              style: { textTransform: 'uppercase' },
-              disabled: priceListData?.id ? true : false,
-            }}
-            onBlur={(e) => onChange('code', e)}
-            helperText={
-              validateCode.err ? validateCode.msg : 'Code must be unique'
-            }
-            textFeildStyleProps={{ width: '350px' }}
-            helperTextProps={{
-              style: {
-                ...theme.fontConfig.regular,
-                fontSize: '12px',
-                lineHeight: '12px',
-                margin: '0px',
-                marginTop: '4px',
-              },
-            }}
+        <div>
+          <GetString text={'Criteria'} fontSize="16px" fontStyle="semibold" />
+          <GetString
+            text="Apply the price list to specific customers, selected Carrying & Forwarding Agents (CFAs), or defined customer segments."
+            fontSize="12px"
+            fontColor="#595959"
+            style={{ ...globalStyles.mB16 }}
           />
         </div>
-      </div>
-      {/* Diveder */}
-      <div className="divider" />
-      {/* Criteria */}
-      <div className="flex-column-gap">
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: `${colors.raisinBlack.secondary}`,
-            }}
-          >
-            {Strings.CRITERIA}
-          </span>
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: '12px',
-              color: '#626F86',
-            }}
-          >
-            Define the combinations to set the criteria.
-          </span>
-        </div>
-      </div>
-      {/* Multiline DropDown  */}
-      <div className="multi-drop-down">
-        <MultiInputDropDwon
-          title="CFAs Selection"
-          placeholder={
-            priceListData?.cfaValue?.length === 0 ? 'Search CFA' : ''
-          }
-          value={priceListData?.cfaValue}
-          disabled={
-            priceListData?.customerValue?.length > 0 ||
-            priceListData?.segmentValue?.length > 0
-              ? true
-              : false
-          }
-          onSelectValue={(val) => {
-            console.log('val: ', val);
-            onChange('cfaValue', val);
-            onChange('cfaIds', val?.map((item: Option) => item?.id) || []);
-            onChange(
-              'cfaName',
-              val?.map((item: Option) => item?.name)
-            );
-          }}
-          options={cfaOptions}
-        />
 
-        {!isCfaUser && (
-          <>
-            <span className="price-list-or-text">OR</span>
-            <MultiInputDropDwon
-              title="Segments"
-              placeholder={
-                _.isEmpty(priceListData?.segmentValue) ? 'Search Segment' : ''
-              }
-              disabled={
-                !_.isEmpty(priceListData?.customerValue) ||
-                !_.isEmpty(priceListData?.cfaValue)
-                  ? true
-                  : false
-              }
-              value={priceListData?.segmentValue ?? []}
-              onSelectValue={(val) => {
-                onChange('segmentValue', val);
-                onChange(
-                  'segmentIds',
-                  val?.map((item: Option) => item?.id) || []
-                );
-              }}
-              options={segmentOptions ?? []}
-              setAvatar={
-                <img
-                  alt="location"
-                  src={SHARED_SVGS.LocationIcon}
-                  width={'24px'}
-                  height={'24px'}
+        <div className="table-content">
+          <div
+            style={{
+              ...globalStyles.pL8,
+              ...globalStyles.pR8,
+              marginBottom: '1px solid #D9D9D9',
+            }}
+          >
+            <CustomHeader
+              left={['action']}
+              right={['search', 'filter', 'break', 'other']}
+              actionJsxElement={
+                <ZoSelect
+                  title=""
+                  options={criteriaOptions?.map((x) => ({
+                    label: x?.name ?? '',
+                    value: x?.name ?? '',
+                    icon: x?.icon,
+                  }))}
+                  required={true}
+                  // showAvatar={true}
+                  value={
+                    criteriaOptions?.find(
+                      (x) => x?.id === priceListData?.selectedCriteria
+                    )?.name
+                  }
+                  startAdornment={startEdornment()}
+                  onSelectValue={(value) => {
+                    const findSelectedId = criteriaOptions?.find(
+                      (eachTeam) => eachTeam?.name === value
+                    )?.id;
+                    onChange('selectedCriteria', findSelectedId);
+                  }}
+                  customZoContainerStyle={{
+                    width: '349px',
+                  }}
+                  placeholder={'Select'}
+                  disabled={false}
+                  customMenuStyles={{ maxHeight: '400px' }}
                 />
               }
+              heading={{
+                text: 'Bulk Upload History',
+                fontSize: 16,
+              }}
+              headingStyle={{
+                fontSize: 16,
+              }}
+              filter={
+                priceListData?.selectedCriteria === 'customer'
+                  ? {
+                      listInputItemOptions: [
+                        ListInputItemOptions.cfa,
+                        ListInputItemOptions.divisions,
+                        // ListInputItemOptions.groups,
+                        ListInputItemOptions.customerStatus,
+                        ListInputItemOptions.onboardingStatus,
+                      ],
+                      stringInputItemOptions: [
+                        StringInputItemOptions.customerCode,
+                        StringInputItemOptions.mobileNumber,
+                      ],
+                      treeInputItemOptions: [
+                        TreeInputItemOptions.threadRoutes,
+                        TreeInputItemOptions.threadSegments,
+                        TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                      ],
+                    }
+                  : {
+                      listInputItemOptions: [
+                        ListInputItemOptions.cfaStatus,
+                        ListInputItemOptions.states,
+                      ],
+                    }
+              }
+              SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+              extraJSXElements={[renderAddButton()]}
             />
-          </>
-        )}
-        <span className="price-list-or-text">OR</span>
-        <MultiInputDropDwon
-          title="Customers Selection"
-          placeholder={
-            priceListData?.customerValue?.length === 0 ? 'Search Customers' : ''
-          }
-          options={customerOptions}
-          disabled={
-            priceListData?.segmentValue?.length > 0 ||
-            priceListData?.cfaValue?.length > 0
-              ? true
-              : false
-          }
-          value={priceListData?.customerValue}
-          onSearch={(val) => {
-            setSearchValue(val);
+          </div>
+
+          {priceListData?.selectedCriteria === 'segment' ? (
+            priceListData?.segmentsData &&
+            priceListData?.segmentsData?.length > 0 ? (
+              <SegmentGroup
+                folders={priceListData?.segmentsData}
+                selectedChannelIds={priceListData?.segmentIds}
+                toggleChecked={(id, select) => {
+                  if (priceListData?.draftSegmentIds?.includes(id)) {
+                    onChange(
+                      'draftSegmentIds',
+                      priceListData?.draftSegmentIds?.filter((x) => x !== id)
+                    );
+                  } else {
+                    onChange('draftSegmentIds', [
+                      ...(priceListData?.draftSegmentIds
+                        ? priceListData?.draftSegmentIds
+                        : []),
+                      id,
+                    ]);
+                  }
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSegmentsImage}
+                heading={'Choose Segments for Pricelist'}
+                text={'Search Segments and add to the pricelist'}
+                textContainerStyles={{
+                  width: '380px',
+                }}
+                button={renderAddButton()}
+              />
+            )
+          ) : priceListData?.selectedCriteria === 'customer' &&
+            priceListData?.customersData?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={PNGS.AddMemberImage}
+              heading={'Choose customers for Pricelist'}
+              text={'Search customers and add to the pricelist'}
+              textContainerStyles={{
+                width: '380px',
+              }}
+              button={renderAddButton()}
+            />
+          ) : priceListData?.selectedCriteria === 'cfa' &&
+            priceListData?.cfaData?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCfaImage}
+              heading={'Choose CFAs for Pricelist'}
+              text={'Search CFAs and add to the pricelist'}
+              textContainerStyles={{
+                width: '380px',
+              }}
+              button={renderAddButton()}
+            />
+          ) : (
+            <AllInclusiveTable
+              columns={
+                priceListData?.selectedCriteria === 'customer'
+                  ? customerColumns
+                  : cfaColumns
+              }
+              data={
+                priceListData?.selectedCriteria === 'customer'
+                  ? getCustomerColumnData()
+                  : getCfaColumnData()
+              }
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                backgroundColor: '#fff',
+              }}
+              wrapperClassName={'fixActionColumn customer-data-table'}
+            />
+          )}
+        </div>
+      </div>
+
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'customer' && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
           }}
-          searchable={true}
-          onSelectValue={(val) => {
-            onChange('customerValue', val);
-            onChange('customerIds', val?.map((item: Option) => item?.id) || []);
-            onChange(
-              'customerName',
-              val?.map((item: Option) => item?.name)
-            );
+          columns={draftCustomerColumns}
+          customerData={criteriaData?.customerData}
+          setPageNo={(number) => {
+            updatePreferences({ pageNo: number });
           }}
+          pageNo={pageNo}
+          pageSize={pageSize}
+          setPageSize={(pageSize) => {
+            updatePreferences({ pageSize, pageNo: 1 });
+          }}
+          onChange={onChange}
+          searchAddCustomers={() => {
+            onChange('customersData', priceListData?.draftCustomerData);
+            // createPriceList();
+            setOpenAddCriteriaDrawer(false);
+          }}
+          isMappingLoading={false}
+          onSearchSelectEnter={() => {}}
+          handleSearchSelectCancelSearch={() => {}}
+          priceListData={priceListData}
+          startRecord={startRecord}
+          endRecord={endRecord}
+          totalCount={totalCount}
         />
-      </div>
-      <div className="divider" />
-      {/* Active price list */}
-      <div className="flex-column-gap" style={{ width: '718px' }}>
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: '16px',
-            color: `${colors.raisinBlack.secondary}`,
+      )}
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'cfa' && (
+        <SearchSelectCfaDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
           }}
-        >
-          {Strings.ACTIVATE_PRICE_LIST_ON}
-        </span>
-        <div className="date">
-          <div>
-            <Radio
-              size="small"
-              checked={priceListData?.dateSelected === 'activateToday'}
-              value="activateToday"
-              onChange={(e) => onChange('dateSelected', e.target.value)}
-              style={{
-                padding: '0px',
-                paddingRight: '12px',
-                color: `${
-                  priceListData?.dateSelected !== 'activateToday'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '12px',
-                color: `${colors.raisinBlack.secondary}`,
-              }}
-            >
-              Activate today and end on
-            </span>
-          </div>
-          <DatePickers
-            label={'End Date'}
-            disablePast={true}
-            placeholder="Select date"
-            value={
-              priceListData?.dateSelected !== 'activateToday'
-                ? ''
-                : priceListData?.endDate
-            }
-            disabled={priceListData?.dateSelected !== 'activateToday'}
-            onChange={(val) => {
-              onDateChange('endDate', val);
-            }}
-          />
-        </div>
-        <div className="date">
-          <div>
-            <Radio
-              checked={priceListData?.dateSelected === 'activateEndStart'}
-              size="small"
-              value="activateEndStart"
-              onChange={(e) => onChange('dateSelected', e.target.value)}
-              style={{
-                padding: '0px',
-                paddingRight: '12px',
-                color: `${
-                  priceListData?.dateSelected !== 'activateEndStart'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '12px',
-                color: `${colors.raisinBlack.secondary}`,
-              }}
-            >
-              Schedule price list
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '16px' }}>
-            <DatePickers
-              label={'Start Date'}
-              value={
-                priceListData?.dateSelected !== 'activateEndStart'
-                  ? ''
-                  : priceListData?.startDate
-              }
-              disablePast={true}
-              placeholder="Select date"
-              disabled={priceListData?.dateSelected !== 'activateEndStart'}
-              onChange={(val) => onDateChange('startDate', val)}
-            />
-            <DatePickers
-              label={'End Date'}
-              value={
-                priceListData?.dateSelected !== 'activateEndStart'
-                  ? ''
-                  : priceListData?.endDate
-              }
-              disablePast={true}
-              minDate={
-                priceListData?.startDate
-                  ? dayjs(priceListData?.startDate)
-                  : null
-              }
-              disabled={priceListData?.dateSelected !== 'activateEndStart'}
-              placeholder="Select date"
-              onChange={(val) => {
-                onDateChange('endDate', val);
-              }}
-            />
-          </div>
-        </div>
-      </div>
+          columns={draftCfaColumns}
+          cfaData={criteriaData?.cfaData}
+          startRecord={0}
+          endRecord={0}
+          totalCount={0}
+          setPageNo={(number) => {
+            updatePreferences({ pageNo: number });
+          }}
+          pageNo={pageNo}
+          pageSize={pageSize}
+          setPageSize={(pageSize) => {
+            updatePreferences({ pageSize, pageNo: 1 });
+          }}
+          onChange={onChange}
+          searchAddCfa={() => {
+            onChange('cfaData', priceListData?.draftCfaData);
+            // createPriceList();
+            setOpenAddCriteriaDrawer(false);
+          }}
+          isMappingLoading={false}
+          onSearchSelectEnter={() => {}}
+          handleSearchSelectCancelSearch={() => {}}
+          priceListData={priceListData}
+        />
+      )}
+
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'segment' && (
+        <SarchSelectSegmentDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
+          }}
+          priceListData={priceListData}
+          onChange={onChange}
+          segmentData={criteriaData?.segmentData}
+          searchAddSegments={() => {
+            const filteredData = filterFoldersByGroupIds(
+              criteriaData?.segmentData?.data,
+              priceListData?.segmentIds
+            );
+            onChange('segmentsData', filteredData);
+            setOpenAddCriteriaDrawer(false);
+          }}
+          isMappingLoading={false}
+        />
+      )}
     </div>
   );
 };

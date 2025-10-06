@@ -47,7 +47,7 @@ const closeIcon = (
   />
 );
 
-export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
+export const MultiInputDropDown = (props: MultiInputDropDownProps) => {
   const {
     title,
     options,
