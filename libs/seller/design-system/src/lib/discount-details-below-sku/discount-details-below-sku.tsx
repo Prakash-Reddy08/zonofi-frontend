@@ -1,12 +1,11 @@
-import { Button, SvgIcon } from '@mui/material';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Button } from '@mui/material';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import { Image } from 'react-native';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
@@ -186,7 +185,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           isDiscountApplied={
             Number(discountDetails?.lineDiscount?.discount) > 0
           }
-        ></DiscountPopupNew>
+        />
       )}
       {isUserAllowedToEditDiscount && discountRender()}
     </>
