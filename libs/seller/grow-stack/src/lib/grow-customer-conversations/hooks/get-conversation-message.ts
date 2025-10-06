@@ -33,6 +33,7 @@ export interface ConversationMessageProps {
   stats?: MsgStats;
   isInternalNote?: boolean;
   internalNoteMessages?: boolean;
+  internalNoteMessage?: { text: string };
 }
 
 export const useGetConversationMessage = ({

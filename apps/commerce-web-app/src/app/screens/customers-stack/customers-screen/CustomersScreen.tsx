@@ -511,7 +511,7 @@ const Customers: React.FC = () => {
       payloadObj = { ...payloadObj, customerCodes: customerCode };
     }
     if (mobileNumber?.length > 0) {
-      payloadObj = { ...payloadObj, mobileNumbers: customerCode };
+      payloadObj = { ...payloadObj, mobileNumbers: mobileNumber };
     }
 
     if (selectedRoutes?.length > 0) {
@@ -620,6 +620,9 @@ const Customers: React.FC = () => {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
         x.data?.customers && setIsSearchShow(true);
+        setStartRecord(x.data?.startRecord);
+        setEndRecord(x.data?.endRecord);
+        setTotalCount(x.data?.totalCount);
       });
     }
     setIsLoading(false);
