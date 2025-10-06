@@ -154,6 +154,7 @@
   flex-direction: column;
   gap: 12px;
   align-items: center;
+
   .is-selected {
     background: linear-gradient(
       22.2deg,
@@ -225,6 +226,7 @@
         color: #8c8c8c;
       }
     }
+
     &:hover {
       background-color: #ebf6fd;
     }
@@ -358,6 +360,98 @@
         background-color: #32a7e8;
         border-right-color: rgb(240, 137, 67);
         border-left-color: #32a7e8;
+      }
+    }
+  }
+}
+
+.needhelp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0px;
+  max-width: 327px;
+
+  .needhelp-header {
+    padding: 18px 24px 4px;
+
+    .main-text {
+      font-size: 16px;
+      line-height: 22px;
+      color: #262626;
+    }
+
+    .sub-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+    }
+  }
+
+  .profile-divider {
+    background-color: #f0f0f0;
+    height: 1px;
+  }
+
+  .needhelp-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #091e42;
+    padding: 0px;
+
+    .needatalink {
+      padding: 10px 24px;
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #091e42;
+        text-decoration: none;
+      }
+
+      &:hover {
+        background-color: #e8f4fa;
+      }
+    }
+  }
+
+  .needhelp-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    padding: 0px;
+    margin-bottom: 12px;
+
+    .footer-link {
+      padding: 10px 24px;
+
+      a {
+        font-size: 14px;
+        line-height: 20px;
+        color: #091e42;
+        text-decoration: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .left {
+          display: flex;
+          gap: 6px;
+          align-items: center;
+        }
+
+        .right {
+          display: flex;
+          align-items: center;
+        }
+      }
+
+      &:hover {
+        background-color: #e8f4fa;
       }
     }
   }

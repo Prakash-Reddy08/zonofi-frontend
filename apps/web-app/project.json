@@ -16,6 +16,7 @@
         "main": "apps/web-app/src/main.tsx",
         "tsConfig": "apps/web-app/tsconfig.app.json",
         "assets": ["apps/web-app/src/favicon.ico", "apps/web-app/src/assets"],
+        "polyfills": "apps/web-app/src/polyfills.ts",
         "styles": [],
         "scripts": [],
         "progress": true

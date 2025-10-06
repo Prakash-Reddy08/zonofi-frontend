@@ -11,6 +11,8 @@ import { TemplateComponents } from './template-component-ui';
 
 export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
+  isInternalNote,
+  noteMessage,
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
@@ -23,7 +25,9 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   return (
     <div className="message-with-avatar">
       <div
-        className={`message-card font-regular ${stats && stats?.error ? 'error' : ''}`}
+        className={`message-card font-regular ${
+          stats && stats?.error ? 'error' : ''
+        } ${isInternalNote ? 'internal_note' : ''}`}
       >
         <div className="msg-avatar">
           {isWhatsapp ? (
@@ -36,13 +40,22 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
           <div className="msg-contents-header">
             <span className="msg-contents-header-name font-semibold">
               {userName}
-              {isWhatsapp && <div className="customer-tag">Customer</div>}
+              {isWhatsapp && <div className="customer-tag">{'Customer'}</div>}
+              {isInternalNote && (
+                <div className="internal-note">{'Internal Note'}</div>
+              )}
             </span>
             <span className="msg-contents-header-time font-regular">
               {msgTime}
             </span>
           </div>
-          {renderedComponents}
+          {isInternalNote ? (
+            <div className="msg-contents-node-body font-regular">
+              {noteMessage?.text}
+            </div>
+          ) : (
+            renderedComponents
+          )}
           {stats && stats?.error && (
             <div className="msg-contents-error">
               <img

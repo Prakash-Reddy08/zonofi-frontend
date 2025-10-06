@@ -9,6 +9,8 @@ import {
   useErpFileUploadMutation,
   useGetSalesOrdersMutation,
   useResetAlterIdMutation,
+  useUpdateErpSyncAdvancedSettingsMutation,
+  ErpSyncSettingsResponse,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
@@ -71,6 +73,8 @@ export const useSyncData = () => {
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
   const [resetAlterId] = useResetAlterIdMutation();
+  const [updateErpSyncAdvancedSettings] =
+    useUpdateErpSyncAdvancedSettingsMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
@@ -89,6 +93,32 @@ export const useSyncData = () => {
     setIsSyncing(true);
 
     try {
+      try {
+        const erpSyncSettingsResponse = await updateErpSyncAdvancedSettings({
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId || '',
+          },
+        });
+
+        if ('data' in erpSyncSettingsResponse && erpSyncSettingsResponse.data) {
+          const responseData: ErpSyncSettingsResponse =
+            erpSyncSettingsResponse.data;
+          // @ts-ignore
+          const pref = await window.electron?.getPreferences();
+          // @ts-ignore
+          await window.electron?.setPreferences({
+            ...pref,
+            settings: {
+              ...pref?.settings,
+              excludedProductCategories:
+                responseData.excludedProductCategories || '',
+            },
+          });
+        }
+      } catch (apiError) {
+        console.error('Error updating ERP sync settings:', apiError);
+      }
+
       // Fetch companies data before sync
       await fetchCompaniesData();
 
@@ -109,8 +139,9 @@ export const useSyncData = () => {
         return;
       }
 
-      const finalSelectedCompany =
-        await handleCompanySelection(selectedCompany);
+      const finalSelectedCompany = await handleCompanySelection(
+        selectedCompany
+      );
 
       // Check if the selected company is disconnected
       const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
@@ -230,8 +261,9 @@ export const useSyncData = () => {
 
       validateSalesOrderSettings(configOrder);
 
-      const finalSelectedCompany =
-        await handleCompanySelection(selectedCompany);
+      const finalSelectedCompany = await handleCompanySelection(
+        selectedCompany
+      );
 
       // Check if the selected company is disconnected
       const disconnectedCompanies =

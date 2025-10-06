@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import './zono-money-simulator.scss';
-import { SHARED_PNGS } from '@zonofi/shared';
+// import { SHARED_PNGS } from '@zonofi/shared';
 
 interface ZonoMoneySimulatorProps {
   zonoMoneyUrl: string;
@@ -13,7 +13,8 @@ export const ZonoMoneySimulator: React.FC<ZonoMoneySimulatorProps> = ({
   return (
     <div className="zono-money-simulator">
       <img
-        src={SHARED_PNGS.ZonoMoneySimulatorHeader}
+        src={''}
+        // src={SHARED_PNGS.ZonoMoneySimulatorHeader}
         alt=""
         className="zono-money-simulator-header"
       />
@@ -29,7 +30,8 @@ export const ZonoMoneySimulator: React.FC<ZonoMoneySimulatorProps> = ({
         />
       </div>
       <img
-        src={SHARED_PNGS.ZonoMoneySimulatorFooter}
+        src={''}
+        // src={SHARED_PNGS.ZonoMoneySimulatorFooter}
         alt=""
         className="zono-money-simulator-footer"
       />

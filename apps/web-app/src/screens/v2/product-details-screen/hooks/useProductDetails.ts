@@ -222,16 +222,13 @@ export const useProductDetails = () => {
 
       setProductDetails({
         title: activeProduct?.name,
-        price: activeProduct?.price / 100,
+        price: activeProduct?.price,
         tags: activeProduct?.categories || [],
         description: activeProduct?.shortDescription,
         promotions: activeProduct?.promotions,
         details: {
-          ptr: `${(activeProduct?.PTR / 100).toFixed(2)}`,
-          margin: `${(
-            activeProduct?.PTR / 100 -
-            activeProduct?.price / 100
-          ).toFixed(2)}`,
+          ptr: `${(activeProduct?.PTR).toFixed(2)}`,
+          margin: `${(activeProduct?.PTR - activeProduct?.price).toFixed(2)}`,
           moq: activeProduct?.minOrderQty,
         },
         // images: activeProduct?.assets?.map((i) => i?.redirectUrl),

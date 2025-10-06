@@ -5,7 +5,7 @@ import './splash-screen-phone.scss';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useSplashScreenPhone } from './hooks/use-splash-screen-phone';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 
 interface SplashScreenProps {
   description: JSX.Element;
@@ -61,12 +61,9 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
           onClick={navigateToLogin}
           label={'Login'}
           endIcon={
-            <CustomSvg
-              svg={SVGS.RightArrowComponent}
-              colors={{
-                fill: '#000000',
-                stroke: '#000000',
-              }}
+            <img
+              src={SVGS.RightArrowBlue}
+              alt=""
               width={15}
               height={13}
               className="navigate-right-icon"
@@ -153,8 +150,8 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
               <div className="splash-screen-phone-footer-error">
                 <img
                   src={SVGS.InputInfoError}
-                  alt=""
                   className="splash-screen-phone-footer-error-icon"
+                  alt="Error icon"
                 />
                 <span className="splash-screen-phone-footer-error-text primary-font-regular">
                   {inputErrors?.errorMsg}

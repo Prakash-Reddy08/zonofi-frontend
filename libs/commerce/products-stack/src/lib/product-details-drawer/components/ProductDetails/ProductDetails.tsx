@@ -113,7 +113,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     () =>
       getForSpecificCustomer
         ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
-        : (data?.products?.[0]?.productVariants?.[0] ?? null),
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
     [
       getForSpecificCustomer,
       getCustomerProductResponse.data?.products,
@@ -141,21 +141,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   if (!productDetails) {
     return <div>No product details found</div>;
   }
-  const formatCurrency = (value: string | number): string => {
-    if (!value) return '';
-    const number = parseFloat(value.toString().replace(/,/g, ''));
-    if (isNaN(number)) return '';
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(number);
-  };
+
   const transformedProduct = {
     sku: productDetails.sku || '-',
     name: productDetails.name || '-',
     packSize: productDetails.packSize?.toString() || '-',
     taxCategory: productDetails.taxCategory?.name || '-',
-    price: `₹${formatCurrency((productDetails.price / 100).toFixed(2))}`,
+    price: getFormattedAmount(productDetails.price ?? 0),
     tags: [],
     description: productDetails.shortDescription || '-',
     hsnCode: productDetails.hsnCode || '-',
@@ -171,9 +163,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     netWeight: productDetails?.netWeight || '-',
     volume: productDetails?.volume || '-',
     redirectUrl: productDetails?.assets?.[0]?.redirectUrl || '-',
-    MRP: productDetails?.MRP
-      ? `₹${formatCurrency((productDetails.MRP / 100).toFixed(2))}`
-      : '-',
+    MRP: productDetails?.MRP ? getFormattedAmount(productDetails.MRP) : '-',
     segments: productDetails?.segments || [],
     promotions: productDetails?.promotions,
     collections: productDetails?.collections,

@@ -3,15 +3,22 @@
 .empty-test-agent-view {
   @include flexGap(column, 32px);
   padding: 24px;
-  padding-bottom: 0px;
+  padding-bottom: 100px;
   flex: 1;
   align-items: center;
+  justify-content: center;
+
+  &-container {
+    @include flexGap(column, 32px);
+    align-items: center;
+  }
 
   &-text {
     @include flexGap(column, 0px);
     align-items: center;
     justify-content: center;
     text-align: center;
+    max-width: 325px;
 
     &-heading {
       font-size: 16px;
@@ -27,18 +34,27 @@
   }
 
   &-questions {
-    @include flexGap(column, 12px);
+    @include flexGap(column, 6px);
     align-items: center;
+    overflow: hidden;
+    padding-bottom: 10px;
 
     .agent-sample-question {
       @include flexGap(row, 8px);
-      padding: 8px 10px;
+      padding: 10px 14px;
       align-items: center;
       border-radius: 12px;
       border: 1px solid #d9d9d9;
       cursor: pointer;
       background-color: #ffffff;
       transition: all 0.3s ease-in-out;
+      color: #262626;
+
+      &.highlight-question {
+        background-color: #1dab62;
+        color: #ffffff;
+        border: 0px;
+      }
 
       &:hover {
         box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.12);
@@ -46,9 +62,7 @@
 
       &-text {
         font-size: 16px;
-        line-height: 28px;
-        color: #262626;
-        letter-spacing: -0.48px;
+        line-height: 22px;
       }
     }
   }

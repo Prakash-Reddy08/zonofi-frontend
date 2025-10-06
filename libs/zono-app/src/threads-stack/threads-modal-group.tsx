@@ -118,23 +118,27 @@ export const ThreadsModalGroup = forwardRef(
       const treeFilters = filters.treeFilter || {};
       const routes = treeFilters[TreeFilterKeys.Routes]?.value || [];
       const segments = treeFilters[TreeFilterKeys.Segments]?.value || [];
+      const dynamicSegments =
+        treeFilters[TreeFilterKeys.DynamicSegments]?.value || [];
+      const customerLifeCycle =
+        treeFilters[TreeFilterKeys.CustomerLifeCycle]?.value || [];
       const selectedRoutes = traverseForSelected(routes);
       const selectedSegments = traverseForSelected(segments);
-      const appliedRoutes = selectedRoutes.map((x) => {
-        return {
-          id: x.join('#'),
-          value: x.slice(-1)[0],
-        };
-      });
-      const appliedSegments = selectedSegments.map((x) => {
-        return {
-          id: x.join('#'),
-          value: x.slice(-1)[0],
-        };
-      });
+      const selectedDynamicSegments = traverseForSelected(dynamicSegments);
+      const selectedCustomerLifeCycle = traverseForSelected(customerLifeCycle);
+
+      const appliedRoutes = formatSelected(selectedRoutes);
+      const appliedSegments = formatSelected(selectedSegments);
+      const appliedDynamicSegments = formatSelected(selectedDynamicSegments);
+      const appliedCustomerLifeCycle = formatSelected(
+        selectedCustomerLifeCycle
+      );
+
       const appliedTree: Partial<AppliedTreeFilterItem> = {
         [TreeFilterKeys.Routes]: appliedRoutes,
         [TreeFilterKeys.Segments]: appliedSegments,
+        [TreeFilterKeys.DynamicSegments]: appliedDynamicSegments,
+        [TreeFilterKeys.CustomerLifeCycle]: appliedCustomerLifeCycle,
       };
       return appliedTree;
     }, [filters.treeFilter]);
@@ -209,4 +213,14 @@ const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {
       }
     });
   return result;
+};
+
+const formatSelected = (selected: string[][]) => {
+  return selected.map((arr) => {
+    const cleanedArr = arr.map((item) => item.split(':_')[0]);
+    return {
+      id: cleanedArr.join('#'),
+      value: cleanedArr[cleanedArr.length - 1],
+    };
+  });
 };

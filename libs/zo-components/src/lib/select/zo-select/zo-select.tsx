@@ -98,6 +98,7 @@ interface SingleSelectProps {
   renderValue?: (selected: string) => React.JSX.Element;
   titleClassName?: string;
   onSearchKeyEnter?: (text: string) => void;
+  placeHolderStyles?: React.CSSProperties;
 }
 
 const uncheckedIcon = (
@@ -183,6 +184,7 @@ export function ZoSelect(props: SingleSelectProps) {
     showIcon = false,
     error = false,
     onSearchKeyEnter,
+    placeHolderStyles = {} as React.CSSProperties,
   } = props;
 
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -273,10 +275,10 @@ export function ZoSelect(props: SingleSelectProps) {
             color: open
               ? '#32a7e8'
               : error
-                ? 'red'
-                : !titleClassName
-                  ? '#000000'
-                  : undefined,
+              ? 'red'
+              : !titleClassName
+              ? '#000000'
+              : undefined,
           }}
         >
           {title}
@@ -315,6 +317,7 @@ export function ZoSelect(props: SingleSelectProps) {
                       style={{
                         color: '#bfbfbf',
                         ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                        ...placeHolderStyles,
                       }}
                     >
                       {placeholder}
@@ -414,6 +417,7 @@ export function ZoSelect(props: SingleSelectProps) {
               '& .option-container': {
                 display: 'flex',
                 justifyContent: 'space-between',
+                alignItems: 'center',
                 gap: '12px',
                 boxSizing: 'border-box',
                 ...(fontSize ? { fontSize } : {}),
@@ -451,7 +455,11 @@ export function ZoSelect(props: SingleSelectProps) {
                       justifyContent: 'flex-start',
                     }}
                   >
-                    <option.icon width={20} height={20} />
+                    {typeof option?.icon === 'string' ? (
+                      <img src={option.icon} alt="" width={20} height={20} />
+                    ) : (
+                      <option.icon width={20} height={20} />
+                    )}
                   </div>
                 )}
               </span>
@@ -493,7 +501,7 @@ export function ZoSelect(props: SingleSelectProps) {
                       ? convertCamelCaseToRegularCase(option.label)
                       : option.label
                   }
-                  className="list-item-text"
+                  className="list-item-text primary-font-regular"
                 />
               )}
             </div>
@@ -502,7 +510,9 @@ export function ZoSelect(props: SingleSelectProps) {
       </Select>
       {helperText && error && (
         <div
-          className={`zo-select__helper-text ${error ? 'zo-select__helper--error' : ''}`}
+          className={`zo-select__helper-text ${
+            error ? 'zo-select__helper--error' : ''
+          }`}
         >
           {showIcon && (
             <span className="zo-select__helper-icon">

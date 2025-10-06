@@ -31,7 +31,7 @@ export const useInvoices = () => {
         customerName: item?.customerName || '-',
         invoiceAmount:
           item?.invoiceAmount != null
-            ? `₹${(Number(item.invoiceAmount) / 100).toFixed(2)}`
+            ? `₹${Number(item.invoiceAmount).toFixed(2)}`
             : '-',
         invoiceStatus: item?.invoiceStatus || '-',
         status: item?.upload_status || '-',

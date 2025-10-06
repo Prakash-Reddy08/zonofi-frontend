@@ -99,17 +99,17 @@ export const SchemeDetailsScreen: React.FC<
     productVariantId: Number(
       JSON.parse(
         isBuyXGetY
-          ? (schemeDetails?.variantIdsX ?? '[0]')
-          : (schemeDetails?.productVariantIds ?? '[0]')
+          ? schemeDetails?.variantIdsX ?? '[0]'
+          : schemeDetails?.productVariantIds ?? '[0]'
       )[0]
     ),
     baseUom: schemeDetails?.baseUom ? schemeDetails?.baseUom : '-',
     minOrderQty: isBuyXGetY
       ? Number(schemeDetails?.qtyXFrom)
-      : (schemeDetails?.minimumQty ?? 1),
+      : schemeDetails?.minimumQty ?? 1,
     maxOrderQty: isBuyXGetY
       ? Number(schemeDetails?.qtyXTo)
-      : (schemeDetails?.maximumQty ?? 100),
+      : schemeDetails?.maximumQty ?? 100,
     packSize: schemeDetails?.packSize ?? '1',
   };
 
@@ -218,7 +218,7 @@ export const SchemeDetailsScreen: React.FC<
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}
           >
             <HeaderWithInfo
-              amount={Number(schemeDetails?.pts) / 100}
+              amount={Number(schemeDetails?.pts)}
               firstSub={Strings.PRICE}
               secondSub={'18% GST is applicable'}
             />
@@ -352,13 +352,13 @@ export const SchemeDetailsScreen: React.FC<
           >
             <HeaderWithSub
               header={Strings.PTR}
-              sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.PTR || 0)}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />
             <HeaderWithSub
               header={Strings.MRP}
-              sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.MRP || 0)}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />

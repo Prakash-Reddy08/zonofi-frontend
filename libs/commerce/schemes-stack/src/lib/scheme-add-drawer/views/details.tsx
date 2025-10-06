@@ -8,6 +8,7 @@ import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import moment, { Moment } from 'moment';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { isUndefined } from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeAddDrawerDetailsProps {
   schemeDetails: SchemeDetails;
@@ -119,21 +120,20 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   disabled={schemeDetails?.id ? true : false}
                 />
 
-                {viewBlocks?.length === 2 &&
-                  schemeDetails?.code?.length !== 0 && (
-                    <span
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        color: colors.linkColor.color,
-                      }}
-                      onClick={() => {
-                        addViewBlock('type');
-                      }}
-                      className="scheme-add-inputs-next-btn"
-                    >
-                      Done
-                    </span>
-                  )}
+                {viewBlocks?.length === 2 && schemeDetails?.code?.length !== 0 && (
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: colors.linkColor.color,
+                    }}
+                    onClick={() => {
+                      addViewBlock('type');
+                    }}
+                    className="scheme-add-inputs-next-btn"
+                  >
+                    Done
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -221,8 +221,9 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                     </span>
                     <span className="scheme-add-radio-subtext">
                       <b>Offer % Discount</b> gives a percentage off the
-                      original price. For example, a 20% discount on a ₹50 item
-                      reduces the price to ₹40.
+                      original price. For example, a 20% discount on a{' '}
+                      {getFormattedAmount(50)} item reduces the price to{' '}
+                      {getFormattedAmount(40)}.
                     </span>
                   </span>
                 </div>

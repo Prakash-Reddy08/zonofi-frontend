@@ -169,19 +169,20 @@ function DiscountModal({
       highlight: false,
     },
     {
-      text: `${discountType === 'percent' ? `${discountValue}%` : `₹${discountValue}`} Discount`,
+      text: `${
+        discountType === 'percent' ? `${discountValue}%` : `₹${discountValue}`
+      } Discount`,
       value:
         discountType === 'percent' && discountValue
-          ? `₹${(
-              (orderDiscountType === 'item'
-                ? Number(data?.price) * Number(discountValue)
-                : (Number(orderSummary?.total || 0) +
-                    Number(orderSummary?.discount || 0)) *
-                  Number(discountValue)) / 100
+          ? `₹${(orderDiscountType === 'item'
+              ? Number(data?.price) * Number(discountValue)
+              : (Number(orderSummary?.total || 0) +
+                  Number(orderSummary?.discount || 0)) *
+                Number(discountValue)
             ).toFixed(2)}`
           : orderDiscountType === 'item'
-            ? `- ₹${discountPerQnty.toFixed(2)}`
-            : `- ₹${discountValue}`,
+          ? `- ₹${discountPerQnty.toFixed(2)}`
+          : `- ₹${discountValue}`,
       highlight: true,
       divider: true,
     },
@@ -199,7 +200,9 @@ function DiscountModal({
     },
     {
       text: Strings.INLINE_PRICE,
-      value: `${getFormattedAmount(Number(((data?.newQty || 0) * newPrice).toFixed(2)))}`,
+      value: `${getFormattedAmount(
+        Number(((data?.newQty || 0) * newPrice).toFixed(2))
+      )}`,
       level: 'item',
       highlight: false,
     },

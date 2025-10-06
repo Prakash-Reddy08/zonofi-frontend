@@ -352,8 +352,8 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview === 'LIST'
                     ? 'One Frame'
                     : imagePreview === 'CUSTOM'
-                      ? 'Custom'
-                      : 'Carousel',
+                    ? 'Custom'
+                    : 'Carousel',
                 eitherOr: true,
                 selected: false,
               })
@@ -642,6 +642,7 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {

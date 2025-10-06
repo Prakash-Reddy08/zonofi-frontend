@@ -9,7 +9,7 @@ import {
   useReadyToDispatch,
   View,
 } from '@zonofi/seller-hub';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   getSellerWorkspaceId,
   useAppSelector,
@@ -17,7 +17,6 @@ import {
 } from '@zonofi/zono-money-store';
 
 export const ReadyToDispatchScreen: React.FC = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { orderId } = useParams();
   const orderNumber = searchParams.get('orderNo') ?? '';
@@ -69,9 +68,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
         headerProps={{
           title: 'Ready To Dispatch',
           subtitle: `${customerFirmName} • #${orderNumber}`,
-          onLeftPress: () => {
-            navigate(-1);
-          },
         }}
         screenProps={{}}
       >

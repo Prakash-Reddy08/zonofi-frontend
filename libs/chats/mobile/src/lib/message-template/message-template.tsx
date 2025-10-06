@@ -32,10 +32,10 @@ import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
 import { Banner } from './banner';
-import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { ActionButton, MessageTag } from '../message-tags';
 import { VideoView } from './video-view';
+import { InternalNoteLabel } from './internal-note-label';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -73,6 +73,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     subTagValue,
     channelId,
     generateFileUrlPayload,
+    isInternalNote,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -100,7 +101,9 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
       style={[
         styles.container,
         {
-          backgroundColor: failedToSend
+          backgroundColor: isInternalNote
+            ? msgTheme.background.internalNote
+            : failedToSend
             ? msgTheme.background.failure
             : msgTheme.background[variant],
         },
@@ -141,6 +144,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
         <MessageLabel text={label} />
+        {isInternalNote && <InternalNoteLabel />}
         <View style={{ paddingVertical: 4 }}>{renderedComponents}</View>
         {actionButton && (
           <TouchableOpacity
@@ -251,15 +255,15 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'list'
                       : type === TemplateButtonTypeEnum.URL
-                        ? 'launch'
-                        : 'reply'
+                      ? 'launch'
+                      : 'reply'
                   }
                   type={
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'feather'
                       : type === TemplateButtonTypeEnum.URL
-                        ? 'material'
-                        : 'entypo'
+                      ? 'material'
+                      : 'entypo'
                   }
                   size={16}
                   color={
@@ -302,7 +306,9 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             >
               {`${messageCount} replies `}
             </Text>
-            {` Last reply ${displayDateTime(connectedThread?.latestMessageTimeToken || '0')}`}
+            {` Last reply ${displayDateTime(
+              connectedThread?.latestMessageTimeToken || '0'
+            )}`}
           </Text>
           <Icon
             type={'octicon'}

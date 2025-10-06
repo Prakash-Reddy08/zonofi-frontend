@@ -1,9 +1,22 @@
 .customer-group-kebab-trigger {
-  background: none;
+  display: flex;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
   border: none;
-  font-size: 18px;
+  transition: all 0.3s ease-in-out;
   cursor: pointer;
-  padding: 4px;
+  opacity: 0;
+  &.open {
+    opacity: 1;
+    background: #ebf6fd;
+  }
+  &.active {
+    background-color: #ebf6fd;
+  }
 }
 
 .customer-group-kebab-menu {

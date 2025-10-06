@@ -459,8 +459,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? (item.variantIdsX ?? '[0]')
-              : (item.productVariantIds ?? '[0]')
+              ? item.variantIdsX ?? '[0]'
+              : item.productVariantIds ?? '[0]'
           )[0]
         ),
         quantity: item?.minimumQty,
@@ -485,7 +485,15 @@ export const SchemesScreen: React.FC = () => {
   const headerRight: HeaderFeatures[] =
     loggedInUserType === 'cfa'
       ? ['search', 'filter', 'calendar', 'pagination']
-      : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
+      : [
+          'search',
+          'filter',
+          'calendar',
+          'break',
+          'other',
+          'break',
+          'pagination',
+        ];
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -499,8 +507,9 @@ export const SchemesScreen: React.FC = () => {
         {({ hovered }) => (
           <CustomPopUp
             open={popup}
-            onOpen={() => setPopup(true)}
+            // onOpen={() => setPopup(true)}
             // onClose={() => setPopup(false)}
+            onOpen={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW)}
             icon={
               <View
                 style={[
@@ -513,28 +522,23 @@ export const SchemesScreen: React.FC = () => {
                     borderWidth: 1.2,
                     borderRadius: 4,
                     borderStyle: 'solid',
-                    width: 130,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    width: 'auto',
+                    // backgroundColor:
+                    //   hovered || popup ? '#e8f4fb' : 'transparent',
+                    // borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                    backgroundColor: '#e8f4fb',
                     borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                    gap: 8,
+                    paddingHorizontal: 15,
+                    paddingVertical: 5,
                   },
                 ]}
               >
-                <View
-                  style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
+                <SHARED_SVGS.AddCircleUnfilled
+                  color="#33a7e8"
+                  width={18}
+                  height={18}
+                />
                 {currentTooltipIndex === 0 &&
                   currentTooltipId === 'add-schemes' &&
                   isJTBDTourActive &&
@@ -544,7 +548,7 @@ export const SchemesScreen: React.FC = () => {
                 <Text
                   style={{
                     color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
                     marginBottom: 3,
                   }}
@@ -674,7 +678,9 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+        <View
+          style={{ paddingVertical: 8, paddingHorizontal: 12, paddingLeft: 16 }}
+        >
           <CustomHeader
             left={['heading']}
             right={headerRight}

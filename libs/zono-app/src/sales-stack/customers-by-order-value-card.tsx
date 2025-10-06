@@ -143,9 +143,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                     ]}
                   >
                     {Number(data?.purchasedValue) >= 0 &&
-                      getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100)
-                      )}
+                      getCalculatedAmount(String(Number(data?.purchasedValue)))}
                   </Text>
                 </View>
               ))}
@@ -241,8 +239,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               isViewAll
                 ? customerData.data?.length
                 : customerData.data?.length > 5
-                  ? 5
-                  : customerData.data?.length
+                ? 5
+                : customerData.data?.length
             )
             .map((data, index) => (
               <View key={index}>
@@ -296,8 +294,10 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           },
                         ]}
                       >
-                        {`${Number(data?.purchasedValue) < 0 ? '-' : ''}${getCalculatedAmount(
-                          String(Math.abs(Number(data?.purchasedValue)) / 100)
+                        {`${
+                          Number(data?.purchasedValue) < 0 ? '-' : ''
+                        }${getCalculatedAmount(
+                          String(Math.abs(Number(data?.purchasedValue)))
                         )}`}
                       </Text>
                     </View>

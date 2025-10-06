@@ -11,6 +11,8 @@ import React, { useEffect, useState } from 'react';
 export const useConfigure = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [priceLevel, setPriceLevel] = useState('');
+  const [excludedProductCategories, setExcludedProductCategories] =
+    useState<string>('');
   const [productCategory, setProductCategory] = useState<string>('false');
   const [orderOutbound, setOrderOutbound] = useState({
     accepted: false,
@@ -35,6 +37,9 @@ export const useConfigure = () => {
       },
       body: {
         ...(!_.isEmpty(priceLevel) ? { priceLevel: priceLevel } : {}),
+        ...(!_.isEmpty(excludedProductCategories)
+          ? { excludedProductCategories }
+          : {}),
         includeProductCategories: productCategory === 'true' ? true : false,
         orderStatus: {
           SubmittedByCustomer: orderOutbound.submitted,
@@ -73,6 +78,9 @@ export const useConfigure = () => {
   useEffect(() => {
     if (erpSyncSettingsResponse?.isSuccess) {
       setPriceLevel(erpSyncSettingsResponse?.data?.priceLevel);
+      setExcludedProductCategories(
+        erpSyncSettingsResponse?.data?.excludedProductCategories
+      );
       setProductCategory(
         String(erpSyncSettingsResponse?.data?.includeProductCategories)
       );
@@ -97,5 +105,8 @@ export const useConfigure = () => {
     onUpdateProductCategory,
     orderOutbound,
     setOrderOutbound,
+    excludedProductCategories,
+    setExcludedProductCategories,
+    updateErpSyncSettingsResponse,
   };
 };

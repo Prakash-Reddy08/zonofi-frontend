@@ -46,18 +46,22 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   return (
     <div className={'product-details-content'}>
       <div
-        className={`product-details-content-info ${hideImages ? 'append-margin' : ''}`}
+        className={`product-details-content-info ${
+          hideImages ? 'append-margin' : ''
+        }`}
       >
         <div className="product-title-description">
           <div className="product-header">
             <div className="product-title font-primary-semibold">
               {productDetails?.title}
             </div>
-            <div style={{ display: 'flex' }}>
+            <div className="product-details-categories-container">
               <div className="product-details-categories">
                 {productDetails?.segments
                   ?.filter(
-                    (x) => x?.segmentName === ProductSegmentMetric.FAST_MOVING
+                    (x) =>
+                      x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
+                      x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
                   )
                   ?.map((item, index) =>
                     item ? (

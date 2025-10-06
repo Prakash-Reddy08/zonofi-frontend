@@ -1,15 +1,12 @@
 import { defineConfig, loadEnv, UserConfig } from 'vite';
-import svgr from 'vite-plugin-svgr';
+import svgr, { VitePluginSvgrOptions } from 'vite-plugin-svgr';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 interface AppConfig extends UserConfig {
   root: string;
   appName: string;
-  svgrOptions?: {
-    exportType?: 'default' | 'named';
-    include?: string[];
-  };
+  svgrPlugin?: VitePluginSvgrOptions;
 }
 
 export function createViteConfig(appConfig: AppConfig) {
@@ -18,13 +15,10 @@ export function createViteConfig(appConfig: AppConfig) {
 
     const nxEnvVars = Object.keys(env)
       .filter((key) => key.startsWith('NX_'))
-      .reduce(
-        (acc, key) => {
-          acc[key] = env[key];
-          return acc;
-        },
-        {} as Record<string, string>
-      );
+      .reduce((acc, key) => {
+        acc[key] = env[key];
+        return acc;
+      }, {} as Record<string, string>);
 
     const config: UserConfig = {
       ...appConfig,
@@ -43,14 +37,7 @@ export function createViteConfig(appConfig: AppConfig) {
       },
       plugins: [
         // SVGR plugin with app-specific options
-        svgr({
-          svgrOptions: {
-            exportType: appConfig.svgrOptions?.exportType || 'default',
-          },
-          ...(appConfig.svgrOptions?.include && {
-            include: appConfig.svgrOptions.include,
-          }),
-        }),
+        svgr({ ...appConfig.svgrPlugin }),
         react(),
         nxViteTsPaths(),
         ...(appConfig.plugins || []),
@@ -65,13 +52,10 @@ export function createViteConfig(appConfig: AppConfig) {
         'import.meta.vitest': undefined,
         __RUNTIME_CONFIG__: JSON.stringify(nxEnvVars),
         __DEV__: process.env.NODE_ENV !== 'production',
-        ...Object.keys(nxEnvVars).reduce(
-          (acc, key) => {
-            acc[`process.env.${key}`] = JSON.stringify(nxEnvVars[key]);
-            return acc;
-          },
-          {} as Record<string, string>
-        ),
+        ...Object.keys(nxEnvVars).reduce((acc, key) => {
+          acc[`process.env.${key}`] = JSON.stringify(nxEnvVars[key]);
+          return acc;
+        }, {} as Record<string, string>),
       },
       build: {
         ...appConfig.build,

@@ -59,10 +59,10 @@ export const processText = (
                   messages[parseInt(number) - 1]
                 }`}</span>`
               : heighlightText
-                ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
-                    messages[parseInt(number) - 1]
-                  }</span>`
-                : messages[parseInt(number) - 1]
+              ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
+                  messages[parseInt(number) - 1]
+                }</span>`
+              : messages[parseInt(number) - 1]
             : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
@@ -208,7 +208,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 {
                   messages: [
                     titleTruncate(product?.name, 28),
-                    (Number(product?.price) / 100)?.toString(),
+                    Number(product?.price)?.toString(),
                   ],
                   productDescription: templateProduct?.productDescription ?? '',
                 },
@@ -589,11 +589,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                           : null;
                       })
                   : campaignData?.productList &&
-                      campaignData?.productList?.length > 0
-                    ? campaignData?.productList?.map((product) =>
-                        renderCarousItem(product)
-                      )
-                    : null}
+                    campaignData?.productList?.length > 0
+                  ? campaignData?.productList?.map((product) =>
+                      renderCarousItem(product)
+                    )
+                  : null}
               </div>
             </div>
           )}

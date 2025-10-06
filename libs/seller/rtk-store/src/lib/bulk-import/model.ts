@@ -294,21 +294,23 @@ export interface BulkImportDataRecord {
   customerId?: string;
   orderItems?: {
     id: string;
-    productSku: string;
+    productSku?: string;
     productVariantId: number;
     quantity: number;
-    unitPrice: string;
-    discount: any;
-    productName: any;
-    operator: string;
+    unitPrice?: string;
+    discount?: string;
+    discountType?: 'direct' | 'percent';
+    productName?: string;
+    operator?: string;
     orderInboundId: string;
-    erpOrderNumber: any;
+    erpOrderNumber?: string;
     mapping_status: any;
     mapping_criteria: any;
     mapping_suggested: any;
     mapping_selected: any;
     toBeProcessed: number;
     upload_status: string;
+    mdmerror: any;
   }[];
 }
 
@@ -908,6 +910,7 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
+  orderNotes: Record<any, string>;
 }
 
 export interface MappedFields {
@@ -932,6 +935,7 @@ export interface UpdateColumnMappingRequest {
     companyCode: string;
     notMappedFields?: string[];
     customAttributes?: Record<any, string>;
+    orderNotes?: Record<any, string>;
     headerRowNumber?: number;
   };
   params: {
@@ -1040,6 +1044,7 @@ export interface GetErpSyncSettingResponse {
   };
   priceLevel: string;
   erpSystemCode: string;
+  excludedProductCategories: string;
   includeProductCategories: boolean;
 }
 

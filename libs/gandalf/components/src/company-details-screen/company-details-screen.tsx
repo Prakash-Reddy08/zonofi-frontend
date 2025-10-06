@@ -8,10 +8,10 @@ import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
 import {
-  useLazyGetAllStatesQuery,
   useEventTracking,
+  useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 import _, { isEmpty } from 'lodash';
 import { ZoSelect } from '../zo-select-temp/zo-select-temp';
 import { JTBDEventType } from '@zonofi/seller-rtk-store';

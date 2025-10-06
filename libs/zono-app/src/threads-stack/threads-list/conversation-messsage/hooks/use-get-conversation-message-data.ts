@@ -21,7 +21,7 @@ import { isEmpty } from 'lodash';
 import { useGetPresignedUrl } from '@zonofi/chats-common';
 
 export const useGetConversationMessageData = ({
-  message,
+  pubnubMessage,
   timetoken,
   channelId,
 }: ConversationMessageCardProps) => {
@@ -41,7 +41,7 @@ export const useGetConversationMessageData = ({
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
-  } = message || {};
+  } = pubnubMessage || {};
 
   const {
     id: userId = '',

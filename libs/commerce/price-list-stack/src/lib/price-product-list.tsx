@@ -6,38 +6,23 @@ import React, {
   useState,
 } from 'react';
 import './list.scss';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  InputText,
-  SHARED_SVGS,
   Switch,
   TableSkeleton,
   ThemeContext,
-  ThemeContextInterface,
   Tooltip,
   globalStyles,
   SegmentTag,
   SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
-  useAppSelector,
-  getConfigByTableKey,
   StringInputItemOptions,
   ListInputItemOptions,
   useProductPriceListMutation,
-  dispatch,
-  getSelectedFilterIds,
-  getAppliedFilters,
-  getSearchKey,
-  getPaginationKey,
-  updatePaginationKey,
   ModifiedList,
-  getWorkspaceId,
-  getSelectedFilterValues,
   PriceListState,
   useGetProductsListMutation,
-  Products,
   InputItem,
   FilterInputs,
   Facet,
@@ -50,8 +35,8 @@ import {
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { getFormattedAmount } from '@zonofi/common';
-import { useLocation } from 'react-router-dom';
-import _ from 'lodash';
+import { i18nService } from '@zonofi/i18n';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface ColumnData {
   sNo: number;
@@ -217,568 +202,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     };
   }, []);
 
-  // const [temp, setTemp] = useState<ColumnData[]>([]);
-  // const [columnData, setColumnData] = useState<ColumnData[]>([]);
-  // const [modifiedRows, setModifiedRow] = useState<number[]>([]);
-  // const [allInputData, setAllInputData] = useState<InputSet[]>([
-  //   {
-  //     id: '',
-  //     price: '',
-  //     ptr: '',
-  //     isModified: false,
-  //   },
-  // ]);
-  // const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
-  // const [selectedId, setSelectedId] = useState(0);
-  // // const [modifiedData, setModifiedData] = useState<any>([]);
-
-  // const [modified, setModified] = useState(false);
-  // const [pageNo, setPageNo] = useState(1);
-  // const [sortDirection, setSortDirection] = useState<string>('DESC');
-  // const location = useLocation();
-  // const [sortBy, setSortBy] = useState(
-  //   location?.state?.importSource === 'manual' ? 'price' : ''
-  // );
-  // const [fetchProducts, productsResponse] = useGetProductsListMutation();
-  // const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  // const appliedFilters = useAppSelector(getAppliedFilters);
-  // const getSelectedIds = (key: string) =>
-  // getSelectedFilterIds(appliedFilters, key);
-  // const getSelevtedVal = (key: string) =>
-  //   getSelectedFilterValues(appliedFilters, key);
-
-  // const columnConfig = useAppSelector(
-  //   getConfigByTableKey('priceProductListConfig')
-  // );
-  // const [productPriceListReq, productPriceListRes] =
-  // useProductPriceListMutation();
-
-  // const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
-  // const selectedPrincipal = useAppSelector(getWorkspaceId);
-  // const columns = useReactTableCell(
-  //   columnConfig,
-  //   setSortBy,
-  //   sortDirection,
-  //   setSortDirection,
-  //   SHARED_SVGS.SortIcon,
-  //   () => {}
-  // );
-  // const modifiedColumns = priceListData?.modifiedList;
-  // const [activeRow, setActiveRow] = useState<number>(0);
-  // const [activeInputType, setActiveInputType] = useState<
-  //   'price' | 'margin' | undefined
-  // >('price');
-  // const [filteredData, setFilteredData] = useState(modifiedColumns);
-
-  // const searchKey = useAppSelector(getSearchKey) || '';
-  // const selectedFilters =
-  //   (appliedFilters?.listInputItem &&
-  //     Object.entries(appliedFilters?.listInputItem)) ||
-  //   [];
-  // const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-  // const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
-  // const pagination = useAppSelector(getPaginationKey) || 0;
-  // const [pageSize, setPageSize] = useState(pagination);
-
-  // const keyboardHandler = (
-  //   itemIndex: number,
-  //   event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-  //   field: 'ptr' | 'price',
-  //   value: string,
-  //   item: ColumnData
-  // ) => {
-  //   const tableData = page === 3 ? filteredData : temp;
-
-  //   if (event.shiftKey && event.code === 'Tab') {
-  //     event.preventDefault();
-  //     if (activeInputType === 'price' && itemIndex !== 0) {
-  //       const nextIndex = itemIndex - 1;
-  //       setActiveRow(nextIndex);
-  //       setActiveInputType('margin');
-  //     } else {
-  //       setActiveInputType('price');
-  //     }
-  //     handleInputChange(item?.id.toString(), field, value, item);
-  //   } else if (event.key === 'Tab') {
-  //     event.preventDefault();
-  //     if (activeInputType === 'margin' && itemIndex !== tableData?.length - 1) {
-  //       const nextIndex = itemIndex + 1;
-  //       setActiveRow(nextIndex);
-  //       setActiveInputType('price');
-  //     } else {
-  //       setActiveInputType('margin');
-  //     }
-  //     handleInputChange(item?.id.toString(), field, value, item);
-  //   } else if (event.key === 'ArrowUp') {
-  //     event.preventDefault();
-  //     if (itemIndex === 0) {
-  //       return;
-  //     }
-  //     const nextIndex = itemIndex - 1;
-  //     setActiveRow(nextIndex);
-  //   } else if (event.key === 'ArrowDown') {
-  //     event.preventDefault();
-  //     if (itemIndex === tableData?.length - 1) {
-  //       return;
-  //     }
-  //     const nextIndex = itemIndex + 1;
-  //     setActiveRow(nextIndex);
-  //   } else if (event.key === 'Enter') {
-  //     event.preventDefault();
-  //     handleInputChange(item?.id.toString(), field, value, item);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   if (page === 3) {
-  //     let tempData = [...modifiedColumns];
-  //     if (sortBy === 'newBuyingPrice') {
-  //       if (sortDirection === 'ASC') {
-  //         tempData = tempData?.sort(
-  //           (a, b) =>
-  //             Number(a?.price || a?.sellingPrice) -
-  //             Number(b?.price || b?.sellingPrice)
-  //         );
-  //       } else {
-  //         tempData = tempData?.sort(
-  //           (a, b) =>
-  //             Number(b?.price || b?.sellingPrice) -
-  //             Number(a?.price || a?.sellingPrice)
-  //         );
-  //       }
-  //     }
-
-  //     if (sortBy === 'newSellingPrice') {
-  //       if (sortDirection === 'ASC') {
-  //         tempData = tempData?.sort(
-  //           (a, b) =>
-  //             Number(a?.ptr || a?.marginPrice) -
-  //             Number(b?.ptr || b?.marginPrice)
-  //         );
-  //       } else {
-  //         tempData = tempData?.sort(
-  //           (a, b) =>
-  //             Number(b?.ptr || b?.marginPrice) -
-  //             Number(a?.ptr || a?.marginPrice)
-  //         );
-  //       }
-  //     }
-  //     tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
-  //     setFilteredData(tempData);
-  //   }
-  // }, [modifiedColumns, page, sortBy, sortDirection]);
-
-  // useEffect(() => {
-  //   if (page === 3) {
-  //     if (searchKey.length > 2) {
-  //       const tempData = modifiedColumns.filter(
-  //         (item: ModifiedList) =>
-  //           item?.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
-  //           item?.skuCode.toLowerCase().includes(searchKey.toLowerCase())
-  //       );
-  //       setFilteredData(tempData);
-  //     } else {
-  //       setFilteredData(modifiedColumns);
-  //     }
-  //   }
-  // }, [searchKey, modifiedColumns, page]);
-
-  // function getUpdatePriceListValue() {
-  //   const urlParams = new URLSearchParams(window.location.search);
-  //   return urlParams.get('updatePriceList');
-  // }
-
-  /*
-
-  // useEffect(() => {
-  //   if (page === 2) {
-  //     if (searchKey.length >= 3) {
-  //       if (!_.isNull(priceListId)) {
-  //         productPriceListReq({
-  //           productPriceList: {
-  //             sellerWorkspaceId: selectedPrincipal,
-  //             searchKey: searchKey,
-  //           },
-  //           priceListId: priceListId,
-  //           dispatchFilters: isFilterEmpty(),
-  //         });
-  //       } else {
-  //         productSearch({
-  //           workspaceId: selectedPrincipal,
-  //           params: { pageSize: pageSize },
-  //           body: {
-  //             searchKey: searchKey,
-  //             includeFacets: true,
-  //             includeDivisions: true,
-  //             includeCategoryCodesList: true,
-  //             includeCollections: true,
-  //             includeCfas: true,
-  //           },
-  //         });
-  //       }
-  //     }
-  //   }
-  // }, [searchKey]);
-
-  // useEffect(() => {
-  //   if (page === 2) {
-  //     if (searchKey?.length === 0) {
-  //       if (!_.isNull(priceListId)) {
-  //         productPriceListReq({
-  //           productPriceList: {
-  //             priceListId: priceListId,
-  //             sellerWorkspaceId: selectedPrincipal,
-  //             categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
-  //             skuCode:
-  //               appliedFilters?.stringInputItem?.[
-  //                 StringInputItemOptions.skuCode
-  //               ] || '',
-  //             cfaIds:
-  //               getSelectedIds(ListInputItemOptions.cfa).length === 0
-  //                 ? cfaIds
-  //                 : getSelectedIds(ListInputItemOptions.cfa),
-  //             customerIds: customerIds,
-  //             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-  //             channelIds: segmentIds,
-  //             pincode: pincode,
-  //             includeDivisions: true,
-  //             includeCfas: true,
-  //             pageNo: pageNo,
-  //             pageSize: pageSize,
-  //             includeCategoryCodesList: true,
-  //             statusFilter: selectedStatus
-  //               ?.filter((x) => x.selected)
-  //               .map((x) => x.id)
-  //               .toString(),
-  //           },
-  //           dispatchFilters: isFilterEmpty(),
-  //           includeAllProducts: Boolean(getUpdatePriceListValue()),
-  //         });
-  //       } else {
-  //         fetchProducts({
-  //           workspaceId: selectedPrincipal,
-  //           params: {
-  //             pageNo: pageNo,
-  //             pageSize: pageSize,
-  //           },
-  //           body: {
-  //             searchKey: searchKey,
-  //             includeFacets: true,
-  //             includeDivisions: true,
-  //             includeCfas: true,
-  //             includeCategoryCodesList: true,
-  //             skuCode:
-  //               appliedFilters?.stringInputItem?.[
-  //                 StringInputItemOptions.skuCode
-  //               ] || '',
-  //             sortDirection: sortDirection,
-  //             sortBy: sortBy,
-  //             cfaIds:
-  //               getSelectedIds(ListInputItemOptions.cfa).length === 0
-  //                 ? cfaIds
-  //                 : getSelectedIds(ListInputItemOptions.cfa),
-  //             customerIds: customerIds,
-  //             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-  //           },
-  //           dispatchFilter: isFilterEmpty(),
-  //         });
-  //       }
-  //     }
-  //   }
-  // }, [
-  //   cfaIds,
-  //   customerIds,
-  //   selectedPrincipal,
-  //   page,
-  //   appliedFilters,
-  //   searchKey,
-  //   pageNo,
-  //   pageSize,
-  // ]);
-
-  */
-
-  // useEffect(() => {
-  //   if (productPriceListRes?.isSuccess) {
-  //     const inputData: InputSet[] = [];
-  //     const data = productPriceListRes?.data?.products
-  //       ?.flatMap((x: { productVariants: any; }) => x.productVariants)
-  //       .map((pvItems: { productVariantId: { toString: () => any; }; sku: any; name: any; enabled: any; categories: any[]; price: any; PTR: any; }, index: number) => {
-  //         inputData.push({
-  //           id: pvItems?.productVariantId?.toString() ?? '',
-  //           price: '',
-  //           ptr: '',
-  //           isModified: false,
-  //         });
-
-  //         return {
-  //           sNo: (pageNo - 1) * pageSize + index + 1,
-  //           skuCode: pvItems.sku,
-  //           productTitle: pvItems.name || '-',
-  //           status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
-  //           categories:
-  //             pvItems.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
-  //             '-',
-  //           id: pvItems.productVariantId,
-  //           sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-  //           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
-  //         };
-  //       });
-  //     setColumnData(data);
-  //     setTemp(data);
-  //     setAllInputData(inputData);
-
-  //     if (getUpdatePriceListValue()) {
-  //       const previousModifiedData = productPriceListRes?.data?.products
-  //         .flatMap((product: { productVariants: any; }) => product.productVariants)
-  //         .map((items: { sku: any; name: any; enabled: any; categories: any[]; productVariantId: any; price: any; PTR: any; }, index: number) => ({
-  //           sNo: index + 1,
-  //           skuCode: items.sku,
-  //           productTitle: items.name || '-',
-  //           status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-  //           categories:
-  //             items.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
-  //             '-',
-  //           id: items.productVariantId,
-  //           sellingPrice: ((items.price || 0) / 100).toString() || '',
-  //           marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-  //           isPreviouslyModified: true,
-  //         }));
-
-  //       setModifiedData(previousModifiedData);
-  //     }
-
-  //     const modifiedIndices = productPriceListRes?.data.products.flatMap(
-  //       (item: { isModified: any; }, index: any) => (item?.isModified ? [index] : [])
-  //     );
-  //     setModifiedRow(modifiedIndices);
-  //     setAllProductNumber &&
-  //       setAllProductNumber(productPriceListRes?.data?.total || 0);
-  //   }
-  // }, [productPriceListRes]);
-
-  // const setProductResponse = (productData: Products) => {
-  //   const inputData: InputSet[] = [];
-  //   const data = productData?.products
-  //     ?.flatMap((x) => x.productVariants)
-  //     .map((pvItems, index) => {
-  //       inputData.push({
-  //         id: pvItems?.productVariantId?.toString() ?? '',
-  //         price: '',
-  //         ptr: '',
-  //         isModified: false,
-  //       });
-  //       return {
-  //         sNo: (pageNo - 1) * pageSize + index + 1,
-  //         skuCode: pvItems.sku,
-  //         productTitle: pvItems.name || '-',
-  //         status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
-  //         categories:
-  //           pvItems.categories?.map((category) => category.categoryName)[0] ||
-  //           '-',
-  //         id: pvItems.productVariantId,
-  //         sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-  //         marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
-  //       };
-  //     });
-  //   setColumnData(data);
-  //   setTemp(data);
-  //   setAllInputData(inputData);
-
-  //   if (getUpdatePriceListValue()) {
-  //     const previousModifiedData = productData?.products
-  //       .flatMap((product) => product.productVariants)
-  //       .map((items, index) => ({
-  //         sNo: index + 1,
-  //         skuCode: items.sku,
-  //         productTitle: items.name || '-',
-  //         status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-  //         categories:
-  //           items.categories?.map((category) => category.categoryName)[0] ||
-  //           '-',
-  //         id: items.productVariantId,
-  //         sellingPrice: ((items.price || 0) / 100).toString() || '',
-  //         marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-  //         isPreviouslyModified: true,
-  //       }));
-
-  //     setModifiedData(previousModifiedData);
-  //   }
-
-  //   const modifiedIndices = productData?.products?.flatMap((item, index) =>
-  //     item?.isModified ? [index] : []
-  //   );
-  //   setModifiedRow(modifiedIndices);
-  //   setAllProductNumber && setAllProductNumber(productData?.total || 0);
-  // };
-
-  // useEffect(() => {
-  //   if (productSearchResponse?.isSuccess) {
-  //     setProductResponse(productSearchResponse?.data);
-  //   }
-  // }, [productSearchResponse]);
-
-  // useEffect(() => {
-  //   if (productsResponse?.isSuccess) {
-  //     setProductResponse(productsResponse?.data);
-  //   }
-  // }, [productsResponse]);
-
-  // const getModifiedData = (data: ModifiedList[]): ModifiedList[] => {
-  //   return data?.filter((item) => item?.isModified === true);
-  // };
-
-  // const getColor = (status: string) => {
-  //   if (status === 'EXPIRED' || status === 'DEACTIVATE') {
-  //     return {
-  //       bgColor: '#C935321A',
-  //       fontColor: '#C93532',
-  //     };
-  //   } else if (status === 'SCHEDULED') {
-  //     return {
-  //       bgColor: '#DBE9FF',
-  //       fontColor: '#0067FF',
-  //     };
-  //   } else if (status === 'DRAFT') {
-  //     return {
-  //       bgColor: '#F1F2F4',
-  //       fontColor: '#626F86',
-  //     };
-  //   }
-
-  //   return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
-  // };
-
-  // const handleInputChange = useCallback(
-  //   (
-  //     id: string,
-  //     field: 'price' | 'ptr',
-  //     value: string,
-  //     productItem: ColumnData
-  //   ) => {
-  //     const newData = allInputData.map((item) =>
-  //       item?.id === id ? { ...item, [field]: value } : item
-  //     );
-
-  //     const updatedItem = newData.find((item) => item?.id === id);
-
-  //     if (updatedItem) {
-  //       updatedItem.isModified = !(
-  //         updatedItem.price === '' && updatedItem.ptr === ''
-  //       );
-  //     }
-
-  //     setAllInputData(newData);
-
-  //     const tempArr =
-  //       newData
-  //         .filter(
-  //           (item) => item?.isModified && item?.id === productItem.id.toString()
-  //         )
-  //         .map((item) => ({
-  //           ...item,
-  //           ...productItem,
-  //           price: item?.price,
-  //           ptr: item?.ptr,
-  //         }))[0] || null;
-
-  //     let modifiedArr = [...modifiedData];
-  //     const exists = modifiedArr.findIndex(
-  //       (data) => data?.id === productItem.id
-  //     );
-
-  //     console.log('modifiedArr: ', modifiedArr);
-
-  //     if (exists !== -1) {
-  //       if (tempArr) {
-  //         modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
-  //       } else if (modifiedArr[exists]?.isPreviouslyModified) {
-  //         modifiedArr[exists][field] = '';
-  //       } else {
-  //         modifiedArr.splice(exists, 1);
-  //       }
-  //     } else if (tempArr) {
-  //       modifiedArr.push(tempArr);
-  //     }
-  //     modifiedArr = modifiedArr.map((item, index) => ({
-  //       ...item,
-  //       sNo: index + 1,
-  //     }));
-  //     setModifiedData(modifiedArr);
-
-  //     if (page === 2) {
-  //       const modifiedProducts = [...modifiedProductsData];
-  //       const existingIndex = modifiedProducts.findIndex(
-  //         (item) => item.id === productItem.id
-  //       );
-
-  //       if (existingIndex !== -1) {
-  //         if (modifiedProducts[existingIndex].price !== value) {
-  //           modifiedProducts[existingIndex] = { ...modifiedProducts[existingIndex], ...tempArr };
-  //         }
-  //       } else if (tempArr) {
-  //         modifiedProducts.push(tempArr);
-  //       }
-
-  //       setModifiedProductsData(modifiedProducts);
-  //     }
-  //   },
-  //   [allInputData, modifiedData, setAllInputData, setModifiedData]
-  // );
-
-  // const onSelectPage = (pageSize: number) => {
-  //   dispatch(updatePaginationKey(pageSize));
-  //   setPageSize(pageSize);
-  //   setPageNo(1);
-  // };
-
-  // const onOpenDrawer = (id: number) => {
-  //   setIsOpenDeatilsDrawer(true);
-  //   setSelectedId(id);
-  // };
-
-  // const onCloseDrawer = () => {
-  //   setIsOpenDeatilsDrawer(false);
-  //   setSelectedId(0);
-  // };
-
-  // useEffect(() => {
-  //   if (page === 2) {
-  //     onChange('modifiedList', modifiedProductsData);
-  //   }
-  // }, [modifiedProductsData, page]);
-
-  // const startRecord = !_.isNull(priceListId)
-  //   ? productPriceListRes?.data?.startRecord
-  //   : productsResponse?.data?.startRecord;
-  // const endRecord = !_.isNull(priceListId)
-  //   ? productPriceListRes?.data?.endRecord
-  //   : productsResponse?.data?.endRecord;
-  // const totalRecords = !_.isNull(priceListId)
-  //   ? productPriceListRes?.data?.totalRecords || productPriceListRes?.data?.total
-  //   : productsResponse?.data?.totalRecords || productsResponse?.data?.total;
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const RupeeSymbol = () => (
-    <div
-      style={{
-        backgroundColor: '#F1F2F4',
-        padding: '9px 8px',
-      }}
-    >
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#414854',
-        }}
-      >
-        ₹
-      </span>
-    </div>
-  );
 
   const SwitchButton = () => (
     <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
@@ -892,23 +317,26 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         ),
         sellingPrice: getFormattedAmount(Number(item?.sellingPrice)),
         sellingPriceInput: (
-          <InputText
+          <ZoInputText
             key={priceInputKey}
             name={'price'}
             placeholder={'Enter'}
-            type="number"
             error={
               !getUpdatePriceListValue() && item.ptr !== '' && item.price === ''
             }
             onBlur={(value) => {
-              //   setActiveRow(-1);
-              //   setActiveInputType(undefined);
-              if (value && item?.price !== value) {
+              if (
+                value &&
+                item?.price !== value &&
+                i18nService.isValidDecimalCurrency(value)
+              ) {
                 handleInputChange(item?.id.toString(), 'price', value, item);
               }
             }}
-            value={(item?.isModified && item?.price && item?.price) || ''}
-            startAdornment={<RupeeSymbol />}
+            value={
+              item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
+            }
+            startAdornment={i18nService.getCurrencySymbol()}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
@@ -924,34 +352,35 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             inputFieldProps={{
               autoComplete: 'off',
+              onChange: (e: { target: { value: string } }) => {
+                const raw = e.target.value;
+                if (i18nService.isValidDecimalCurrency(raw)) {
+                  handleInputChange(item?.id.toString(), 'price', raw, item);
+                }
+              },
             }}
           />
         ),
         marginPriceInput: (
-          <InputText
+          <ZoInputText
             key={marginInputKey}
             name={'ptr'}
             placeholder={'Enter'}
-            type="number"
-            // error={
-            //   !getUpdatePriceListValue() &&
-            //   modifiedItem.ptr !== '' &&
-            //   modifiedItem.price === ''
-            // }
             onBlur={(value) => {
-              //   setActiveRow(-1);
-              //   setActiveInputType(undefined);
-              if (value && item?.ptr !== value) {
+              if (
+                value &&
+                item?.ptr !== value &&
+                i18nService.isValidDecimalCurrency(value)
+              ) {
                 handleInputChange(item?.id.toString(), 'ptr', value, item);
               }
             }}
             value={
-              item?.isModified &&
-              item?.ptr &&
-              item?.ptr !== item?.marginPrice &&
-              item?.ptr
+              item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
+                ? Number(item.ptr) ?? 0
+                : ''
             }
-            startAdornment={<RupeeSymbol />}
+            startAdornment={i18nService.getCurrencySymbol()}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }
@@ -967,6 +396,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             inputFieldProps={{
               autoComplete: 'off',
+              onChange: (e: { target: { value: string } }) => {
+                const raw = e.target.value;
+                if (i18nService.isValidDecimalCurrency(raw)) {
+                  handleInputChange(item?.id.toString(), 'ptr', raw, item);
+                }
+              },
             }}
           />
         ),
@@ -981,7 +416,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     modifiedColumns,
     getColor,
     getUpdatePriceListValue,
-    RupeeSymbol,
     activeRow,
     activeInputType,
     onOpenDrawer,
@@ -993,7 +427,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
 
   return (
     <div
-      className={`price-product-list ${page === 3 && 'price-product-list-page-3'}`}
+      className={`price-product-list ${
+        page === 3 && 'price-product-list-page-3'
+      }`}
     >
       <CustomHeader
         left={['heading']}

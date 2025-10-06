@@ -52,12 +52,12 @@ export const ProductDetailsParentInfo: React.FC<{
                 return item === 'isSpecial'
                   ? getTag('Special Product', SVGS.Special, index)
                   : item?.toLowerCase() === 'new'
-                    ? getTag(
-                        item,
-                        item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
-                        index
-                      )
-                    : null;
+                  ? getTag(
+                      item,
+                      item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
+                      index
+                    )
+                  : null;
               } else
                 return (
                   <OfferTooltip
@@ -88,7 +88,7 @@ export const ProductDetailsParentInfo: React.FC<{
           )}
         </span>
         <span className="primary-font-semibold">
-          {getFormattedAmount(product?.price / 100)}
+          {getFormattedAmount(product?.price)}
         </span>
       </div>
     </div>

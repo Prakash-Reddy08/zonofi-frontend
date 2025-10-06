@@ -1,13 +1,17 @@
-import {
-  groupMessagesByDay,
-  useGetChannelDetails,
-  usePublishMessage,
-} from '@zonofi/chats-common';
-import { MessageEnvelope, MessageType } from '@zonofi/common';
+import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
+import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
+import { usePublishMessage } from '@zonofi/chats-common/hooks/publish-message';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { MessageType } from '@zonofi/common/schema/message/enum';
 import {
   CustomerSearchResponse,
+  dispatch,
+  getAllMessages,
   getChannelMessages,
+  getCurrentChannelId,
   getWorkspace,
+  getWorkspaceId,
+  updateCurrentChannel,
   useAppSelector,
   useCreateTrialCampaignMutation,
   useGetAllCampaignsMutation,
@@ -16,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MenuItem } from '../../../common/interface';
+// import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
   setContentIndex: (val: number) => void;
@@ -27,17 +31,19 @@ export const useMobileWhatsappSimulator = ({
 }: useMobileWhatsappSimulatorProps) => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [channelId, setChannelId] = useState<string>('');
   const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
   const [msgText, setMsgText] = useState<string>('');
   const [quickReply, setQuickReply] = useState<string>('');
   const [openMenu, setOpenMenu] = useState<boolean>(false);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
+  const channelId = useAppSelector(getCurrentChannelId);
+  console.log('test: channelId: ', channelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -48,9 +54,15 @@ export const useMobileWhatsappSimulator = ({
     useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
 
-  const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails(
-    {}
-  );
+  const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails({
+    onSuccess: (data) => {
+      dispatch(updateCurrentChannel(data?.id || ''));
+    },
+  });
+
+  const messagesData = useAppSelector(getAllMessages);
+
+  console.log('test: allMessages: ', messagesData);
 
   const textLines = useMemo(() => {
     if (!msgText) return false;
@@ -65,7 +77,7 @@ export const useMobileWhatsappSimulator = ({
   const createTrialCampaign = () => {
     createTrialCampaignReq({
       params: {
-        sellerWorkspaceId: workspace?.id,
+        sellerWorkspaceId: workspaceId,
       },
     });
   };
@@ -73,8 +85,8 @@ export const useMobileWhatsappSimulator = ({
   const getCampaignCustomers = (id: string) => {
     getCampaignCustomersReq({
       id: id,
-      workspaceId: workspace?.id,
-      sellerWorkspaceId: workspace?.id,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       pageNo: 1,
       pageSize: 20,
     });
@@ -84,16 +96,16 @@ export const useMobileWhatsappSimulator = ({
     const gMsgs = groupMessagesByDay(messages);
     const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
-        msgList.some(({ actions }) =>
+        (msgList as MessageEnvelope[]).some(({ actions }) =>
           isEmpty(Object.keys(actions?.['deleted'] || {}))
         )
       )
       .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-        const temp = v.filter(
+        const temp = (v as MessageEnvelope[]).filter(
           (item) => item.message.type !== MessageType.CHANNEL_UPDATE
         );
         if (temp.length > 0) {
-          acc.push(...v);
+          acc.push(...(v as MessageEnvelope[]));
           acc.push(k);
         }
         return acc;
@@ -122,7 +134,7 @@ export const useMobileWhatsappSimulator = ({
     setOpenMenu(false);
   };
 
-  const onMenuClick = (menuItems: MenuItem[], msgId: string) => {
+  const onMenuClick = (menuItems: any[], msgId: string) => {
     setMenuItems(menuItems);
     onOpenMenu();
     setMsgId(msgId);
@@ -153,6 +165,16 @@ export const useMobileWhatsappSimulator = ({
     });
   };
 
+  const publishReaction = (contextId: string, reaction: string) => {
+    publishWhatsappMessage({
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      type: 'reaction',
+      contextId: contextId,
+      reaction: reaction,
+    });
+  };
+
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
       publishWhatsappMessage({
@@ -175,8 +197,8 @@ export const useMobileWhatsappSimulator = ({
 
   useEffect(() => {
     getCampaignsListReq({
-      workspaceId: workspace?.id,
-      sellerWorkspaceId: workspace?.id,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       body: {},
     });
   }, []);
@@ -201,7 +223,7 @@ export const useMobileWhatsappSimulator = ({
       const customerId = data?.customers?.[0]?.inviteId ?? '';
 
       getCustomerDetailsReq({
-        workspaceId: workspace?.id,
+        workspaceId: workspaceId,
         inviteId: customerId,
         includeCFA: false,
         includeInactive: false,
@@ -219,11 +241,12 @@ export const useMobileWhatsappSimulator = ({
     }
   }, [getCustomerDetailsRes]);
 
-  useEffect(() => {
-    if (channelDetails) {
-      setChannelId(channelDetails?.id);
-    }
-  }, [channelDetails]);
+  // useEffect(() => {
+  //   if (channelDetails) {
+  //     console.log('test: channelDetails: ', channelDetails);
+  //     dispatch(updateCurrentChannel(channelDetails?.id));
+  //   }
+  // }, [channelDetails]);
 
   useEffect(() => {
     if (
@@ -268,6 +291,7 @@ export const useMobileWhatsappSimulator = ({
     onSendMenuClick,
     openMenu,
     publishQuickReply,
+    publishReaction,
     publishWhatsappMessage,
     scrollToBottom,
     sendWhatsappMessage,

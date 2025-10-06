@@ -94,24 +94,44 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
+    upsertMessage(
+      state,
+      action: PayloadAction<
+        Partial<MessageEnvelope & { insertAtTop?: boolean }>
+      >
+    ) {
       const message = action.payload;
       if (!message || !message.channel || !message.message) {
         return;
       }
-      const { channel, message: messagePayload, timetoken } = message;
+      const { channel, message: messagePayload } = message;
 
       if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
+        const start = performance.now();
         const existingChannel = JSON.parse(
           JSON.stringify(state.messages[channel] || [])
         ) as MessageEnvelope[];
+        const end = performance.now();
+        console.log(
+          'time taken for parsing : ',
+          (end - start).toFixed(2),
+          ' ms'
+        );
 
-        if (timetoken) {
+        if (messagePayload._id) {
           // Update existing message
+          const startFindingIdx = performance.now();
+
           const existingMessageIndex = existingChannel.findIndex(
-            ({ timetoken: msgTimetoken }) => {
-              return timetoken === msgTimetoken;
+            ({ message: msg }) => {
+              return msg._id === messagePayload._id;
             }
+          );
+          const endFindingIdx = performance.now();
+          console.log(
+            'time taken for finding index : ',
+            (endFindingIdx - startFindingIdx).toFixed(2),
+            ' ms'
           );
           if (existingMessageIndex !== -1) {
             const oldMessage = {
@@ -149,10 +169,16 @@ export const msgSlice = createSlice({
         }
 
         // Sort messages based on timetoken
+        const startSorting = performance.now();
         existingChannel.sort(
           (a, b) => Number(a.timetoken) - Number(b.timetoken)
         );
-
+        const endSorting = performance.now();
+        console.log(
+          'time taken for sorting : ',
+          (endSorting - startSorting).toFixed(2),
+          ' ms'
+        );
         state.messages[channel] = existingChannel;
       }
     },
@@ -301,6 +327,11 @@ export const getChannelMessages = (channelId: string) =>
     getMsgSliceState,
     (state) => state.messages?.[channelId] || []
   );
+
+export const getAllMessages = createSelector(
+  getMsgSliceState,
+  (state) => state.messages || []
+);
 
 export const getCurrentChannelPagination = (channelId: string) =>
   createSelector(

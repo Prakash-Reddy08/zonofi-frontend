@@ -36,34 +36,39 @@ interface ColumnConfig {
 interface AgGridTableProps {
   columnConfig: Record<string, ColumnConfig>;
   data: any[];
+  customCellStyles: React.CSSProperties;
   groupRows?: boolean;
   columnType?: string;
 }
-
-const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
-  const value = config?.enableGroup
-    ? params?.value?.value
-    : (params?.value ?? '');
-  if (React.isValidElement(value)) {
-    return <>{value}</>;
-  }
-  return <span>{value ?? ''}</span>;
-};
 
 export const AgGridTable: React.FC<AgGridTableProps> = ({
   columnConfig,
   data,
   groupRows = false,
   columnType,
+  customCellStyles,
 }) => {
   const gridRef = useRef<AgGridReact>(null);
   const [extendedIds, setExtendedIds] = useState<string[]>([]);
+
+  const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
+    const value = config?.enableGroup
+      ? params?.value?.value
+      : params?.value ?? '';
+    if (React.isValidElement(value)) {
+      return <>{value}</>;
+    }
+    return (
+      <span className="primary-font-regular" style={customCellStyles}>
+        {value ?? ''}
+      </span>
+    );
+  };
 
   const customGroupRenderer = (
     params: ICellRendererParams,
     config: ColumnConfig
   ) => {
-    console.log(params, config, 'check47');
     if (params?.data?.isParent && config?.enableGroup) {
       return (
         <div
@@ -101,7 +106,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         </div>
       );
     }
-    return <>{config?.enableGroup ? '' : (params?.value ?? '')}</>;
+    return <>{config?.enableGroup ? '' : cellRenderer(params, config) ?? ''}</>;
   };
 
   const rowData = useMemo(() => {
@@ -135,7 +140,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
           ...(childrenData ?? []),
         ];
       });
-      console.log('allGroups', allGroups);
       const filteredData = allGroups?.filter((item) => {
         return item?.isParent || extendedIds?.includes(item?.parentId);
       });
@@ -160,7 +164,6 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         const colDef: ColDef = {
           headerName: config.name,
           field: key,
-          flex: 1,
           cellStyle: {
             display: 'flex',
             alignItems: 'center',
@@ -168,9 +171,9 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
             color: config.color ?? 'inherit',
           },
           headerClass: 'ag-custom-header',
-          sortable: true,
+          // sortable: true,
           resizable: true,
-          filter: true,
+          // filter: true,
           pinned: isGroupColumn ? 'left' : undefined,
           suppressMovable: isGroupColumn ? true : undefined,
           cellRenderer: isGroupColumn
@@ -181,13 +184,28 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         };
         return colDef;
       });
-  }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
+  }, [columnConfig, groupRows, columnType, rowData, data, extendedIds]);
 
-  useEffect(() => {
-    const resize = () => gridRef.current?.api?.sizeColumnsToFit();
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, []);
+  const autoSizeAll = React.useCallback(() => {
+    const api = gridRef.current?.api;
+    const columnApi = gridRef.current?.api;
+    if (!api || !columnApi) return;
+
+    const allColIds: string[] = [];
+    columnApi.getColumns()?.forEach((col) => {
+      allColIds.push(col.getColId());
+    });
+
+    columnApi.autoSizeColumns(allColIds, false);
+
+    if (columnType) {
+      const c = columnApi.getColumn(columnType);
+      if (c) {
+        const width = Math.min(c.getActualWidth(), 320);
+        columnApi.setColumnWidths([{ key: columnType, newWidth: width }]);
+      }
+    }
+  }, [columnConfig, groupRows, columnType, rowData, extendedIds]);
 
   return (
     <div className="ag-theme-alpine" style={{ width: '100%', height: '100%' }}>
@@ -199,6 +217,9 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         getRowId={(p) => p?.data?.__rowId}
         groupDisplayType="custom"
         groupDefaultExpanded={0}
+        onFirstDataRendered={autoSizeAll}
+        onGridSizeChanged={autoSizeAll}
+        // onColumnEverythingChanged={autoSizeAll}
         // rowSelection="multiple"
         //@ts-ignore
         getRowStyle={(p) => {
@@ -209,17 +230,18 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
                   borderBottom: '1px solid #D9D9D9',
                 }
               : p?.data.isParent
-                ? { borderBottom: '1px solid #D9D9D9' }
-                : {};
+              ? { borderBottom: '1px solid #D9D9D9' }
+              : {};
           return styles;
         }}
         enableCellTextSelection
         getRowHeight={() => 56}
         defaultColDef={{
-          sortable: true,
+          // sortable: true,
           resizable: true,
-          filter: true,
+          // filter: true,
         }}
+        autoSizeStrategy={{ type: 'fitCellContents' }}
         suppressDragLeaveHidesColumns
         tooltipShowDelay={200}
         tooltipHideDelay={500}

@@ -146,6 +146,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     publisher = '',
     actions,
     timetoken = 0,
+    isInternalNote = false,
   } = envelope || {};
   const {
     _id: msgId,
@@ -161,6 +162,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     waConfig,
     waGroup,
     media = [],
+    actionBy,
+    reply,
   } = message || {};
 
   const type =
@@ -212,7 +215,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     fName,
     firstName,
     mobile,
-  } = user || userDetails || data?.user || data?.userDetails || {};
+  } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
   const userName = fName || firstName || mobile?.slice(3) || '-';
   const isBot = userName === 'bot';
@@ -249,7 +252,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isForwarded = type === MessageType.FORWARD;
   const isIssue = type === MessageType.ISSUE;
-  const variant = isIssue
+  const variant = isInternalNote
+    ? 'sender'
+    : isIssue
     ? 'receiver'
     : getMessageVariant(sId || uuid || publisher, channel);
 
@@ -305,8 +310,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     const varName = val?.toLowerCase()?.includes('ledger')
       ? 'Legder balance'
       : val?.toLowerCase()?.includes('invoice')
-        ? 'Invoice records'
-        : 'Outstanding records';
+      ? 'Invoice records'
+      : 'Outstanding records';
 
     console.log('varName : ', varName);
 
@@ -476,7 +481,10 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     channelId: channel,
     generateFileUrlPayload,
     customerId,
+    intent,
+    reply,
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
+    isInternalNote,
   };
 };

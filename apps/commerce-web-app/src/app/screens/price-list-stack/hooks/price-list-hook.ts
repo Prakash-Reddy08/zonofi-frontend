@@ -1,4 +1,4 @@
-import React, {
+import {
   KeyboardEvent,
   useEffect,
   useState,
@@ -27,30 +27,22 @@ import {
   StringInputItemOptions,
   getConfigByTableKey,
   ModifiedList,
-  getSearchActive,
   Facet,
   ProductSegment,
+  useLazyGetPriceListCriteriaListQuery,
+  PriceConditions,
 } from '@zonofi/seller-rtk-store';
-import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
-  InputText,
-  WarningModal,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 import moment from 'moment';
-import {
-  PriceListDetails,
-  PriceListForm,
-  PriceProductList,
-  TexitWithBgColor,
-} from '@zonofi/commerce-price-list-stack';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface ColumnData {
   sNo: number;
@@ -81,12 +73,17 @@ const initialState = {
   type: '',
   startDate: '',
   endDate: '',
+  priceListId: '',
   criteria: CriteriaEnum.CFA,
   codeErr: false,
   dateSelected: 'activateToday',
-  cfaValue: [],
-  customerValue: [],
-  pincodeValue: [],
+  selectedCriteria: 'customer',
+  draftCustomerData: [],
+  draftCfaData: [],
+  draftSegmentData: [],
+  customersData: [],
+  segmentsData: [],
+  cfaData: [],
   segmentIds: [],
   segmentValue: [],
   priceListItems: [],
@@ -97,6 +94,10 @@ const initialState = {
   cfaName: [],
   customerName: [],
   modifiedList: [],
+  draftCustomerIds: [],
+  draftCfaIds: [],
+  draftSegmentIds: [],
+  totalCount: 0,
 };
 
 export const usePriceListHook = (priceListIdFromProps?: string) => {
@@ -136,7 +137,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [params] = useSearchParams();
   const [isOpenDetailsDrawer, setIsOpenDetailsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const priceListId = priceListIdFromProps || params?.get('id');
+  const priceListId =
+    priceListIdFromProps || params?.get('id') || priceListData?.priceListId;
   const dispatch = useDispatch();
   const location = useLocation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -178,6 +180,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [priceListDetails, priceListDetailsResponse] =
     useProductPriceListMutation();
+  const [getPriceListAllDataAPI, getPriceListAllDataAPIResponse] =
+    useLazyGetPriceListCriteriaListQuery();
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
@@ -341,19 +345,101 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   };
 
   const getCriteria = () => {
-    //const { segmentIds, cfaIds, customerIds } = priceListData;
-
-    if (customerIds?.length) {
+    if (priceListData.selectedCriteria === 'customer') {
       return CriteriaEnum.CUSTOMER;
-    } else if (cfaIds?.length) {
+    } else if (priceListData.selectedCriteria === 'cfa') {
       return CriteriaEnum.CFA;
-    } else if (segmentIds?.length) {
+    } else if (priceListData.selectedCriteria === 'segment') {
       return CriteriaEnum.SEGMENT;
     }
   };
 
   // Create price list
   const createPriceList = () => {
+    let removedCFAIds: string[] = [];
+    let removedCustomerIds: string[] = [];
+    let removedSegmentIds: string[] = [];
+    let addedCFAIds: string[] = [];
+    let addedCustomerIds: string[] = [];
+    let addedSegmentIds: string[] = [];
+    const criteria =
+      priceListDetailsResponse?.data?.priceList?.[0]?.criteria || getCriteria();
+    if (criteria === CriteriaEnum.CFA) {
+      removedCFAIds =
+        getPriceListAllDataAPIResponse?.data?.data
+          ?.filter((data) => !priceListData?.cfaIds?.includes(data?.cfaId))
+          ?.map((data) => data?.cfaId) || [];
+      addedCFAIds = priceListData?.cfaIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.cfaId === id
+          )
+      );
+    }
+    if (criteria === CriteriaEnum.CUSTOMER) {
+      removedCustomerIds =
+        getPriceListAllDataAPIResponse?.data?.data
+          ?.filter(
+            (data) => !priceListData?.customerIds?.includes(data?.inviteId)
+          )
+          .map((data) => data?.inviteId) || [];
+      addedCustomerIds = priceListData?.customerIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.inviteId === id
+          )
+      );
+    }
+    if (criteria === CriteriaEnum.SEGMENT) {
+      removedSegmentIds =
+        getPriceListAllDataAPIResponse?.data?.data
+          ?.filter((id) => !priceListData?.segmentIds?.includes(id?.channelId))
+          .map((data) => data?.channelId) || [];
+      addedSegmentIds = priceListData?.segmentIds?.filter(
+        (id) =>
+          !getPriceListAllDataAPIResponse?.data?.data?.find(
+            (data) => data?.channelId === id
+          )
+      );
+    }
+
+    let updatedCfaData: PriceConditions[] = removedCFAIds?.map((data) => ({
+      criteria: CriteriaEnum.CFA,
+      id: data,
+      tobedeleted: true,
+    }));
+    updatedCfaData = updatedCfaData.concat(
+      addedCFAIds?.map((data) => ({
+        criteria: CriteriaEnum.CFA,
+        id: data,
+      }))
+    );
+    let updatedCustomerData: PriceConditions[] = removedCustomerIds?.map(
+      (data) => ({
+        criteria: CriteriaEnum.CUSTOMER,
+        id: data,
+        tobedeleted: true,
+      })
+    );
+    updatedCustomerData = updatedCustomerData.concat(
+      addedCustomerIds?.map((data) => ({
+        criteria: CriteriaEnum.CUSTOMER,
+        id: data,
+      }))
+    );
+    let updatedSegmentData: PriceConditions[] = removedSegmentIds?.map(
+      (data) => ({
+        criteria: CriteriaEnum.SEGMENT,
+        id: data,
+        tobedeleted: true,
+      })
+    );
+    updatedSegmentData = updatedSegmentData.concat(
+      addedSegmentIds?.map((data) => ({
+        criteria: CriteriaEnum.SEGMENT,
+        id: data,
+      }))
+    );
     createPriceListReq({
       createPriceListBody: {
         name: priceListData?.name,
@@ -371,30 +457,20 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           const modData = filteredData.find((data) => data.id === item.id);
           return {
             productVariantId: Number(item.id),
-            pts: Number(modData?.price ? modData?.price : item.price),
-            ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
+            pts: i18nService.convertToMinorCurrency(
+              Number(modData?.price ? modData?.price : item.price)
+            ),
+            ptr: i18nService.convertToMinorCurrency(
+              Number(modData?.ptr ? modData?.ptr : item.ptr)
+            ),
           };
         }),
         priceConditions: [
-          ...(!_.isEmpty(priceListData?.cfaIds)
-            ? priceListData?.cfaIds.map((id) => ({
-                criteria: CriteriaEnum.CFA,
-                id: id,
-              }))
-            : []),
-          ...(!_.isEmpty(priceListData?.customerIds)
-            ? priceListData?.customerIds.map((id) => ({
-                criteria: CriteriaEnum.CUSTOMER,
-                id: id,
-              }))
-            : []),
-          ...(!_.isEmpty(priceListData?.segmentIds)
-            ? priceListData?.segmentIds.map((id) => ({
-                criteria: CriteriaEnum.SEGMENT,
-                id: id,
-              }))
-            : []),
+          ...(!_.isEmpty(updatedCfaData) ? updatedCfaData : []),
+          ...(!_.isEmpty(updatedCustomerData) ? updatedCustomerData : []),
+          ...(!_.isEmpty(updatedSegmentData) ? updatedSegmentData : []),
         ],
+        doMerge: priceListId ? true : false,
       },
     });
   };
@@ -415,6 +491,52 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       );
     }
   }, [createPriceListres]);
+
+  useEffect(() => {
+    if (
+      !priceListDetailsResponse.isLoading &&
+      priceListDetailsResponse.isSuccess &&
+      getPriceListAllDataAPIResponse.isSuccess
+    ) {
+      let cfaValue = [];
+      let customerValue = [];
+      let segmentValue = [];
+      const criteria = priceListDetailsResponse.data.priceList[0].criteria;
+      if (criteria === CriteriaEnum.CFA) {
+        cfaValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          id: item.cfaId,
+          name: item.cfaName,
+        }));
+      }
+      if (criteria === CriteriaEnum.CUSTOMER) {
+        customerValue = getPriceListAllDataAPIResponse.data.data.map(
+          (item) => ({
+            id: item.inviteId,
+            name: item.firstName,
+          })
+        );
+      }
+      if (criteria === CriteriaEnum.SEGMENT) {
+        segmentValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          id: item.channelId,
+          name: item.channelName,
+        }));
+      }
+      setPriceListData((prev) => {
+        return {
+          ...prev,
+          segmentValue: segmentValue,
+          segmentIds: segmentValue?.map((item) => item.id),
+          cfaValue: cfaValue,
+          customerValue: customerValue,
+          cfaIds: cfaValue?.map((item) => item.id),
+          customerIds: customerValue?.map((item) => item.id),
+          cfaName: cfaValue?.map((item) => item.name),
+          customerName: customerValue?.map((item) => item.name),
+        };
+      });
+    }
+  }, [priceListDetailsResponse, getPriceListAllDataAPIResponse]);
 
   useEffect(() => {
     if (page === 2) {
@@ -504,25 +626,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   useEffect(() => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
-      const cfaValue = Array.isArray(responseData?.cfas)
-        ? responseData?.cfas?.map((item) => ({
-            id: item.cfaId,
-            name: item.cfaName,
-          }))
-        : [];
-      const customerValue = Array.isArray(responseData?.customers)
-        ? responseData?.customers?.map((item) => ({
-            id: item.customerId,
-            name: item.customerName,
-          }))
-        : [];
-      const segmentValue =
-        responseData?.segments?.map((segment, index) => {
-          return {
-            id: segment.channelId,
-            name: segment.channelName,
-          };
-        }) ?? [];
+
       setPriceListDetailsRes({
         startDate: responseData?.startDate
           ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
@@ -537,6 +641,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
 
       const newState = {
+        ...priceListData,
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
@@ -567,22 +672,23 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                   (category) => category?.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
-              marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
-              price: ((pvItems?.mPrice || 0) / 100)?.toString() || '',
-              ptr: ((pvItems?.mPTR || 0) / 100)?.toString() || '',
+              sellingPrice: (pvItems?.price || 0).toString() || '',
+              marginPrice: (pvItems?.PTR || 0)?.toString() || '',
+              price: (pvItems?.mPrice || 0)?.toString() || '',
+              ptr: (pvItems?.mPTR || 0)?.toString() || '',
               isModified: false,
               segments: pvItems?.segments || [],
             };
           }),
-        segmentValue: segmentValue,
-        segmentIds: segmentValue?.map((item) => item.id),
-        cfaValue: cfaValue,
-        customerValue: customerValue,
-        cfaIds: cfaValue?.map((item) => item.id),
-        customerIds: customerValue?.map((item) => item.id),
-        cfaName: cfaValue?.map((item) => item.name),
-        customerName: customerValue?.map((item) => item.name),
+        // segmentValue: segmentValue,
+        // segmentIds: segmentValue?.map((item) => item.id),
+        // cfaValue: cfaValue,
+        // customerValue: customerValue,
+        // cfaIds: cfaValue?.map((item) => item.id),
+        // customerIds: customerValue?.map((item) => item.id),
+        // cfaName: cfaValue?.map((item) => item.name),
+        // customerName: customerValue?.map((item) => item.name),
+        totalCount: responseData?.totalCount,
       };
 
       setPriceListData(newState);
@@ -643,10 +749,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 (category: { categoryName: any }) => category.categoryName
               )[0] || '-',
             id: pvItems.productVariantId,
-            sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
-            price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
-            ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+            sellingPrice: (pvItems.price || 0).toString() || '',
+            marginPrice: (pvItems.PTR || 0)?.toString() || '',
+            price: (pvItems.mPrice || 0)?.toString() || '',
+            ptr: (pvItems.mPTR || 0)?.toString() || '',
             facets: pvItems.facets || [],
             segments: pvItems?.segments,
           };
@@ -685,10 +791,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                   (category: { categoryName: any }) => category.categoryName
                 )[0] || '-',
               id: items.productVariantId,
-              sellingPrice: ((items.price || 0) / 100).toString() || '',
-              marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-              price: ((items.mPrice || 0) / 100)?.toString() || '',
-              ptr: ((items.mPTR || 0) / 100)?.toString() || '',
+              sellingPrice: (items.price || 0).toString() || '',
+              marginPrice: (items.PTR || 0)?.toString() || '',
+              price: (items.mPrice || 0)?.toString() || '',
+              ptr: (items.mPTR || 0)?.toString() || '',
               isPreviouslyModified: true,
               facets: items.facets || [],
             })
@@ -731,10 +837,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             pvItems.categories?.map((category) => category.categoryName)[0] ||
             '-',
           id: pvItems.productVariantId,
-          sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
-          marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
-          price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
-          ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+          sellingPrice: (pvItems.price || 0).toString() || '',
+          marginPrice: (pvItems.PTR || 0)?.toString() || '',
+          price: (pvItems.mPrice || 0)?.toString() || '',
+          ptr: (pvItems.mPTR || 0)?.toString() || '',
           facets: pvItems.facets || [],
         };
       });
@@ -754,10 +860,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             items.categories?.map((category) => category.categoryName)[0] ||
             '-',
           id: items.productVariantId,
-          sellingPrice: ((items.price || 0) / 100).toString() || '',
-          marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-          price: ((items.mPrice || 0) / 100)?.toString() || '',
-          ptr: ((items.mPTR || 0) / 100)?.toString() || '',
+          sellingPrice: (items.price || 0).toString() || '',
+          marginPrice: (items.PTR || 0)?.toString() || '',
+          price: (items.mPrice || 0)?.toString() || '',
+          ptr: (items.mPTR || 0)?.toString() || '',
           isPreviouslyModified: true,
           facets: items.facets || [],
         }));
@@ -844,71 +950,93 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
     }
   }, [priceListId, updatePriceList]);
+  useEffect(() => {
+    if (priceListId && priceListDetailsResponse?.isSuccess) {
+      const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
+      getPriceListAllDataAPI({
+        params: {
+          limit: 100,
+          page: 1,
+          type:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customers'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfas'
+              : 'channels',
+          sellerWorkspaceId: selectedPrincipal,
+        },
+        priceListId,
+        workspaceId: selectedPrincipal,
+      });
+    }
+  }, [priceListId, priceListDetailsResponse]);
+
+  const fetchProductPriceList = () => {
+    if (!_.isNull(priceListId) && !_.isEmpty(priceListId)) {
+      productPriceListReq({
+        productPriceList: {
+          priceListId: priceListId,
+          sellerWorkspaceId: selectedPrincipal,
+          categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
+          skuCode:
+            appliedFilters?.stringInputItem?.[StringInputItemOptions.skuCode] ||
+            '',
+          cfaIds:
+            getSelectedIds(ListInputItemOptions.cfa).length === 0
+              ? cfaIds
+              : getSelectedIds(ListInputItemOptions.cfa),
+          customerIds: customerIds,
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          channelIds: segmentIds,
+          pincode: pincode,
+          includeDivisions: true,
+          includeCfas: true,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          includeCategoryCodesList: true,
+          statusFilter: selectedStatus
+            ?.filter((x) => x.selected)
+            .map((x) => x.id)
+            .toString(),
+        },
+        dispatchFilters: isFilterEmpty(),
+        includeAllProducts: Boolean(getUpdatePriceListValue()),
+      });
+    } else {
+      fetchProducts({
+        workspaceId: selectedPrincipal,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+        },
+        body: {
+          searchKey: searchKey,
+          includeAllProducts: true,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          includeCategoryCodesList: true,
+          skuCode:
+            appliedFilters?.stringInputItem?.[StringInputItemOptions.skuCode] ||
+            '',
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          cfaIds:
+            getSelectedIds(ListInputItemOptions.cfa).length === 0
+              ? cfaIds
+              : getSelectedIds(ListInputItemOptions.cfa),
+          customerIds: customerIds,
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        },
+        dispatchFilter: isFilterEmpty(),
+      });
+    }
+  };
 
   useEffect(() => {
     if (page === 2) {
       if (searchKey?.length === 0) {
-        if (!_.isNull(priceListId)) {
-          productPriceListReq({
-            productPriceList: {
-              priceListId: priceListId,
-              sellerWorkspaceId: selectedPrincipal,
-              categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
-              skuCode:
-                appliedFilters?.stringInputItem?.[
-                  StringInputItemOptions.skuCode
-                ] || '',
-              cfaIds:
-                getSelectedIds(ListInputItemOptions.cfa).length === 0
-                  ? cfaIds
-                  : getSelectedIds(ListInputItemOptions.cfa),
-              customerIds: customerIds,
-              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-              channelIds: segmentIds,
-              pincode: pincode,
-              includeDivisions: true,
-              includeCfas: true,
-              pageNo: pageNo,
-              pageSize: pageSize,
-              includeCategoryCodesList: true,
-              statusFilter: selectedStatus
-                ?.filter((x) => x.selected)
-                .map((x) => x.id)
-                .toString(),
-            },
-            dispatchFilters: isFilterEmpty(),
-            includeAllProducts: Boolean(getUpdatePriceListValue()),
-          });
-        } else {
-          fetchProducts({
-            workspaceId: selectedPrincipal,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeAllProducts: true,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCfas: true,
-              includeCategoryCodesList: true,
-              skuCode:
-                appliedFilters?.stringInputItem?.[
-                  StringInputItemOptions.skuCode
-                ] || '',
-              sortDirection: sortDirection,
-              sortBy: sortBy,
-              cfaIds:
-                getSelectedIds(ListInputItemOptions.cfa).length === 0
-                  ? cfaIds
-                  : getSelectedIds(ListInputItemOptions.cfa),
-              customerIds: customerIds,
-              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-            },
-            dispatchFilter: isFilterEmpty(),
-          });
-        }
+        fetchProductPriceList();
       }
     }
   }, [
@@ -1048,5 +1176,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     isOpenDetailsDrawer,
     setIsSearchFocused,
     isSearchFocused,
+    createPriceList,
   };
 };

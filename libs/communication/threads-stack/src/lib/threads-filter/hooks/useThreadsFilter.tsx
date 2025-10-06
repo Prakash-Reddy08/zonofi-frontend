@@ -11,6 +11,7 @@ import {
   useAppSelector,
   useGetThreadsListMutation,
   useGetThreadFiltersMutation,
+  GroupData,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, Avatar, SHARED_SVGS } from '@zonofi/shared';
 import React, {
@@ -38,7 +39,16 @@ const tabsData = [
     value: 'Customer Segments',
     appliedText: 'customerSegment',
   },
-
+  {
+    label: 'Customer Life Cycle',
+    value: 'Customer Life Cycle',
+    appliedText: 'Customer Life Cycle',
+  },
+  {
+    label: 'Dynamic Segments',
+    value: 'Dynamic Segments',
+    appliedText: 'Dynamic Segments',
+  },
   { label: "CFA's", value: "CFA's", appliedText: 'cfaList' },
   { label: 'Divisions', value: 'Divisions', appliedText: 'divisionList' },
   { label: 'Others', value: 'Others', appliedText: 'others' },
@@ -96,7 +106,11 @@ export const useThreadsFilter = () => {
     setAnchorEl(null);
   };
   const handleToggleChecked = (
-    type: 'Routes' | 'Customer Segments',
+    type:
+      | 'Routes'
+      | 'Customer Segments'
+      | 'Dynamic Segments'
+      | 'Customer Life Cycle',
     id: string,
     checked: boolean
   ) => {
@@ -111,6 +125,16 @@ export const useThreadsFilter = () => {
           ? [...prev.customerSegment, id]
           : prev.customerSegment.filter((item) => item !== id);
         return { ...prev, customerSegment: updatedSegments };
+      } else if (type === 'Customer Life Cycle') {
+        const updatedCustomerLifeCycle = checked
+          ? [...(prev.customerLifeCycle || []), id]
+          : prev.customerLifeCycle?.filter((item) => item !== id);
+        return { ...prev, customerLifeCycle: updatedCustomerLifeCycle };
+      } else if (type === 'Dynamic Segments') {
+        const updateDynamicSegments = checked
+          ? [...(prev.dynamicSegment || []), id]
+          : prev.dynamicSegment?.filter((item) => item !== id);
+        return { ...prev, dynamicSegment: updateDynamicSegments };
       }
       return prev;
     });
@@ -160,10 +184,11 @@ export const useThreadsFilter = () => {
                 <span className="tab-label">
                   {tab.label}
                   {tab.appliedText
-                    ? localAppliedFilters[tab.appliedText]?.length > 0 && (
+                    ? (localAppliedFilters as any)[tab.appliedText]?.length >
+                        0 && (
                         <span className="tab-label-badge">
-                          {localAppliedFilters[tab.appliedText]?.length ||
-                            0}{' '}
+                          {(localAppliedFilters as any)[tab.appliedText]
+                            ?.length || 0}{' '}
                         </span>
                       )
                     : // Calculate the total and render only if greater than 0
@@ -654,12 +679,12 @@ export const useThreadsFilter = () => {
           );
 
         case 'Routes':
-          if (listThreadFiltersResponse?.data?.routes?.Routes) {
-            let searchFilterRoute: any =
-              listThreadFiltersResponse?.data?.routes?.Routes;
+          if (listThreadFiltersResponse?.data?.routes) {
+            let searchFilterRoute: GroupData =
+              listThreadFiltersResponse?.data?.routes;
             if (localSearchKey) {
               searchFilterRoute = filterRoutesByName(
-                listThreadFiltersResponse?.data?.routes?.Routes,
+                listThreadFiltersResponse?.data?.routes,
                 localSearchKey
               );
             }
@@ -681,30 +706,32 @@ export const useThreadsFilter = () => {
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
                 />
-                {searchFilterRoute ? (
-                  <ThreadSegmentRouteFilter
-                    node={searchFilterRoute}
-                    nodeName="Routes"
-                    selectedChannelIds={localAppliedFilters?.routes}
-                    toggleChecked={(id, checked) =>
-                      handleToggleChecked('Routes', id, checked)
-                    }
-                  />
-                ) : (
-                  noDataElement
-                )}
+                {searchFilterRoute
+                  ? Object.entries(searchFilterRoute)?.map(([key, val]) => (
+                      <ThreadSegmentRouteFilter
+                        node={val}
+                        nodeName={key}
+                        selectedChannelIds={localAppliedFilters?.routes}
+                        toggleChecked={(id, checked) =>
+                          handleToggleChecked('Routes', id, checked)
+                        }
+                      />
+                    ))
+                  : noDataElement}
               </div>
             );
           }
           return noDataElement;
 
         case 'Customer Segments':
-          if (listThreadFiltersResponse?.data?.customerSegment?.Segments) {
-            let searchFilterSegment: any =
-              listThreadFiltersResponse?.data?.customerSegment?.Segments;
+          if (listThreadFiltersResponse?.data?.customerSegment) {
+            let searchFilterSegment: GroupData =
+              listThreadFiltersResponse?.data?.customerSegment;
+
+            console.log('searchFilterSegement : ', searchFilterSegment);
             if (localSearchKey) {
               searchFilterSegment = filterRoutesByName(
-                listThreadFiltersResponse?.data?.customerSegment?.Segments,
+                listThreadFiltersResponse?.data?.customerSegment,
                 localSearchKey
               );
             }
@@ -726,18 +753,122 @@ export const useThreadsFilter = () => {
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
                 />
-                {searchFilterSegment ? (
-                  <ThreadSegmentRouteFilter
-                    node={searchFilterSegment}
-                    nodeName="Segments"
-                    selectedChannelIds={localAppliedFilters?.customerSegment}
-                    toggleChecked={(id, checked) =>
-                      handleToggleChecked('Customer Segments', id, checked)
-                    }
-                  />
-                ) : (
-                  noDataElement
-                )}
+                {searchFilterSegment
+                  ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
+                      <ThreadSegmentRouteFilter
+                        node={val}
+                        nodeName={key}
+                        selectedChannelIds={
+                          localAppliedFilters?.customerSegment
+                        }
+                        toggleChecked={(id, checked) =>
+                          handleToggleChecked('Customer Segments', id, checked)
+                        }
+                      />
+                    ))
+                  : noDataElement}
+              </div>
+            );
+          }
+          return noDataElement;
+
+        case 'Dynamic Segments':
+          if (listThreadFiltersResponse?.data?.dynamicSegment) {
+            let searchFilterSegment: GroupData =
+              listThreadFiltersResponse?.data?.dynamicSegment;
+
+            console.log('dynamicFilterSegement : ', searchFilterSegment);
+            if (localSearchKey) {
+              searchFilterSegment = filterRoutesByName(
+                listThreadFiltersResponse?.data?.dynamicSegment,
+                localSearchKey
+              );
+            }
+
+            return (
+              <div className="thread-segment-route-filter">
+                <ZoInputText
+                  name={'dynamicSegment'}
+                  value={localSearchKey}
+                  inputFieldProps={{
+                    onChange: (e) => {
+                      setLocalSearchkey(e?.target.value);
+                    },
+                    style: {
+                      height: 14,
+                    },
+                  }}
+                  startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
+                  onBlur={() => {}}
+                  placeholder="Search Channel or Folder"
+                />
+                {searchFilterSegment
+                  ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
+                      <ThreadSegmentRouteFilter
+                        node={val}
+                        nodeName={key}
+                        selectedChannelIds={
+                          localAppliedFilters?.dynamicSegment || []
+                        }
+                        toggleChecked={(id, checked) =>
+                          handleToggleChecked('Dynamic Segments', id, checked)
+                        }
+                      />
+                    ))
+                  : noDataElement}
+              </div>
+            );
+          }
+          return noDataElement;
+
+        case 'Customer Life Cycle':
+          if (listThreadFiltersResponse?.data?.customerLifeCycle) {
+            let searchFilterSegment: GroupData =
+              listThreadFiltersResponse?.data?.customerLifeCycle;
+
+            console.log('customerLifeCycleFilter : ', searchFilterSegment);
+            if (localSearchKey) {
+              searchFilterSegment = filterRoutesByName(
+                listThreadFiltersResponse?.data?.customerLifeCycle,
+                localSearchKey
+              );
+            }
+
+            return (
+              <div className="thread-segment-route-filter">
+                <ZoInputText
+                  name={'customerLifeCycle'}
+                  value={localSearchKey}
+                  inputFieldProps={{
+                    onChange: (e) => {
+                      setLocalSearchkey(e?.target.value);
+                    },
+                    style: {
+                      height: 14,
+                    },
+                  }}
+                  startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
+                  onBlur={() => {}}
+                  placeholder="Search Channel or Folder"
+                />
+                {searchFilterSegment
+                  ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
+                      <ThreadSegmentRouteFilter
+                        node={val}
+                        nodeName={key}
+                        selectedChannelIds={
+                          localAppliedFilters?.customerLifeCycle || []
+                        }
+                        toggleChecked={(id, checked) =>
+                          handleToggleChecked(
+                            'Customer Life Cycle',
+                            id,
+                            checked
+                          )
+                        }
+                      />
+                    ))
+                  : noDataElement}
               </div>
             );
           }
@@ -783,8 +914,8 @@ export const useThreadsFilter = () => {
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-          ? 'THT'
-          : 'THG';
+        ? 'THT'
+        : 'THG';
 
     applyThreadFilter({
       workspaceId,
@@ -794,6 +925,8 @@ export const useThreadsFilter = () => {
           teamMemberIds: localAppliedFilters?.teamMember,
           divisionIds: localAppliedFilters?.divisionList,
           cfaIds: localAppliedFilters?.cfaList,
+          dynamicSegment: localAppliedFilters?.dynamicSegment,
+          customerLifeCycle: localAppliedFilters?.customerLifeCycle,
           status: {
             ...localAppliedFilters?.transactionStatus,
             transactionType: localAppliedFilters?.issueThreadTransaction,
@@ -818,8 +951,8 @@ export const useThreadsFilter = () => {
         threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
           ? 'C'
           : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-            ? 'THT'
-            : 'THG';
+          ? 'THT'
+          : 'THG';
       listThreadFilters({
         workspaceId,
         body: {

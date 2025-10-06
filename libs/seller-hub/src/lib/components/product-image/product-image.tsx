@@ -11,7 +11,7 @@ interface ProductImageProps {
 
 export const ProductImage: React.FC<ProductImageProps> = ({
   productImage,
-  size,
+  size = '48',
   filter,
 }) => {
   const [imageSrc, setImageSrc] = useState(SVGS.DefaultProduct);
@@ -36,7 +36,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({
 
     try {
       const urlObj = new URL(url);
-      urlObj.searchParams.set('width', size || '40');
+      urlObj.searchParams.set('width', size);
       urlObj.searchParams.delete('height');
       const modifiedUrl = urlObj.toString();
 
@@ -52,9 +52,9 @@ export const ProductImage: React.FC<ProductImageProps> = ({
       src={isLoading ? SVGS.DefaultProduct : imageSrc}
       className="product_item_default_img"
       alt="Product"
-      width={32}
+      width={48}
       style={{ ...(filter ? { filter } : {}) }}
-      height={32}
+      height={48}
       onError={(e) => {
         console.warn(`Image failed to load: ${imageSrc}`);
         e.currentTarget.onerror = null;

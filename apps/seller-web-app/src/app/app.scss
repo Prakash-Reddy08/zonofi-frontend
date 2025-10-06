@@ -253,6 +253,24 @@ button {
   line-height: 20px; /* 142.857% */
 }
 
+.font-12-bold-tertiary {
+  color: var(--Text-Tertiary-p-Tertiary, #262626);
+  font-family: 'Segoe-UI-VF';
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px; /* 142.857% */
+}
+
+.font-10-regular-tertiary {
+  color: var(--Text-Tertiary-p-Tertiary, #262626);
+  font-family: 'Segoe-UI-VF';
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 14px; /* 142.857% */
+}
+
 ::-webkit-scrollbar {
   width: 6px !important;
   height: 6px !important;

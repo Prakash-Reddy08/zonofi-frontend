@@ -45,6 +45,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 import DispatchDetails from '../create-dispatch-note/components/form-section/dispatch-details';
+import moment from 'moment';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -515,7 +516,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             isVersionTwo: true,
             dispatchDetails: {
               dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
-              dispatchDate: dispatchNoteData?.dispatchDate,
+              dispatchDate: dispatchNoteData?.dispatchDate
+                ? moment(new Date(dispatchNoteData?.dispatchDate))?.format(
+                    'YYYY-MM-DD'
+                  )
+                : '',
               type: activeSelectOption,
               numOfBoxes: dispatchNoteData?.totalBox,
               totalWeightINKg: dispatchNoteData?.totalWeight,
@@ -573,7 +578,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             ],
             dispatchDetails: {
               dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
-              dispatchDate: dispatchNoteData?.dispatchDate,
+              dispatchDate: dispatchNoteData?.dispatchDate
+                ? moment(new Date(dispatchNoteData?.dispatchDate))?.format(
+                    'YYYY-MM-DD'
+                  )
+                : '',
               type: activeSelectOption,
               numOfBoxes: dispatchNoteData?.totalBox,
               totalWeightINKg: dispatchNoteData?.totalWeight,
@@ -1008,7 +1017,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                       setToastMsg({
                         toast: true,
                         toastType: ToastType.ERROR,
-                        msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                        msg: `${
+                          currentChannel?.channelName ?? 'customer'
+                        } is Locked`,
                         title: `Error`,
                       });
                     }

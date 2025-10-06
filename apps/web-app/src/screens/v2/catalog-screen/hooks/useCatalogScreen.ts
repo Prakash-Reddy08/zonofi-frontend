@@ -468,8 +468,8 @@ export const useCatalogScreen = () => {
 
           let discountedPrice;
           if (disc) {
-            const orgPrice = product?.price / 100;
-            const discAmt = (orgPrice / 100) * disc;
+            const orgPrice = product?.price;
+            const discAmt = orgPrice * disc;
             discountedPrice = orgPrice - discAmt;
           }
           return {
@@ -823,8 +823,8 @@ export const useCatalogScreen = () => {
 
           let discountedPrice;
           if (disc) {
-            const orgPrice = pv?.price / 100;
-            const discAmt = (orgPrice / 100) * disc;
+            const orgPrice = pv?.price;
+            const discAmt = orgPrice * disc;
             discountedPrice = orgPrice - discAmt;
           }
           return {

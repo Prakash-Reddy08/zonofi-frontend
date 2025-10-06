@@ -124,16 +124,20 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
         key={open ? 'open' : 'closed'}
         headerProps={{
           title: 'Select Invoices',
-          onLeftPress: () => onClose(),
+          leftIcon: {
+            onPress: () => onClose(),
+          },
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),
             },
           ],
-          showSearch,
-          placeholderText: 'Search for Invoices',
-          onSearchLeft: () => setShowSearch(false),
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Invoices',
+            onSearchAction: () => setShowSearch(false),
+          },
         }}
         onScroll={onScroll}
       >

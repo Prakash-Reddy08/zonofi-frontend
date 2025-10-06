@@ -177,8 +177,8 @@ export const ChatActionCreateOrderAllProducts: React.FC<
 
                   let discountedPrice;
                   if (disc) {
-                    const orgPrice = productVariant?.price / 100;
-                    const discAmt = (orgPrice / 100) * disc;
+                    const orgPrice = productVariant?.price;
+                    const discAmt = orgPrice * disc;
                     discountedPrice = orgPrice - discAmt;
                   }
                   return (
@@ -219,15 +219,26 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                               style={{
                                 ...globalStyles.displayFlex,
                                 ...globalStyles.flexRowAlCenter,
-                                gap: 10,
+                                gap: 6,
                               }}
                             >
                               {visibleSegments.map((item, index) =>
                                 item ? (
-                                  <SegmentTag
+                                  <div
                                     key={index}
-                                    mainText={item.segmentName}
-                                  />
+                                    style={{
+                                      marginBottom: '4px',
+                                    }}
+                                  >
+                                    <SegmentTag
+                                      key={index}
+                                      mainText={item.segmentName}
+                                      style={{
+                                        paddingTop: 3,
+                                        paddingBottom: 3,
+                                      }}
+                                    />
+                                  </div>
                                 ) : null
                               )}
 
@@ -279,7 +290,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                         </div>
                       </td>
                       <td className="product-price primary-font-regular">
-                        {/* {getFormattedAmount((productVariant?.price ?? 0) / 100)} */}
+                        {/* {getFormattedAmount((productVariant?.price ?? 0) )} */}
                         {productVariant?.MRP &&
                         productVariant?.MRP > 0 &&
                         productVariant?.MRP > productVariant?.price ? (
@@ -293,9 +304,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                             }}
                           >
                             <span className="primary-font-regular">
-                              {getFormattedAmount(
-                                (productVariant?.price ?? 0) / 100
-                              )}
+                              {getFormattedAmount(productVariant?.price ?? 0)}
                             </span>
                             <span
                               className="primary-font-regular"
@@ -307,16 +316,12 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                                 color: theme.details.subheader,
                               }}
                             >
-                              {getFormattedAmount(
-                                (productVariant?.MRP ?? 0) / 100
-                              )}
+                              {getFormattedAmount(productVariant?.MRP ?? 0)}
                             </span>
                           </div>
                         ) : (
                           <span className="primary-font-regular">
-                            {getFormattedAmount(
-                              (productVariant?.price ?? 0) / 100
-                            )}
+                            {getFormattedAmount(productVariant?.price ?? 0)}
                           </span>
                         )}
                       </td>

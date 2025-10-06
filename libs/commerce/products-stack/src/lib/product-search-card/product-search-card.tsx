@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import {
   AddToCart,
   AddToOrder,
@@ -314,9 +314,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                                 schemeResponse?.data?.pts ?? '-',
                                 schemeResponse?.data?.promotionType ===
                                   'buy_x_get_y_free'
-                                  ? (schemeResponse?.data?.qtyY ?? '-')
-                                  : (schemeResponse?.data?.discountPercentage ??
-                                      '-'),
+                                  ? schemeResponse?.data?.qtyY ?? '-'
+                                  : schemeResponse?.data?.discountPercentage ??
+                                      '-',
                                 schemeResponse?.data?.minimumQty ?? '-',
                                 '-'
                               )}
@@ -405,7 +405,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             }}
           >
             {Parser(
-              `SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`
+              `SKU Code: ${sku} | PTS: ${getFormattedAmount(
+                pts
+              )} | Current Stock: ${currentStock} | MOQ: ${moq}`
             )}
           </Text>
         </View>

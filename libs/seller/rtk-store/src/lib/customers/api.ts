@@ -179,7 +179,7 @@ export const customersApi = Api.injectEndpoints({
             );
             const customerLifeCycleGroupsInput = traverseFilterTree(
               customerLifeCycleGroups,
-              'Lifecycle'
+              'Customer Life Cycle'
             );
             dispatch(
               addTreeInputItems({

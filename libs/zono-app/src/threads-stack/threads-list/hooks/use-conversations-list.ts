@@ -10,7 +10,6 @@ import {
   getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
-  StartKeyCursor,
   useAppSelector,
   useLazyGetConversationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -30,9 +29,7 @@ export const useConversationsList = () => {
 
   const [refreshing, setRefreshing] = useState(false);
   const [nextToken, setNextToken] = useState<string | undefined>(undefined);
-  const [startKey, setStartKey] = useState<StartKeyCursor | undefined>(
-    undefined
-  );
+  const [startKey, setStartKey] = useState<string | undefined>(undefined);
 
   const [conversationsData, setConversationsData] = useState<
     ConversationData[]
@@ -71,8 +68,8 @@ export const useConversationsList = () => {
       ...(appliedStatus === 'AssignedToMe'
         ? { assignedToMe: true }
         : appliedStatus
-          ? { category: appliedStatus }
-          : {}),
+        ? { category: appliedStatus }
+        : {}),
     });
   };
 

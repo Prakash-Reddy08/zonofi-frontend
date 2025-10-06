@@ -869,18 +869,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="product-form-row two-columns">
             <div className="form-field">
-              {/* <label>MRP</label>
-              <div className="input-wrapper" style={{ position: 'relative' }}>
-                <span className="input-prefix">₹</span>
-                <input
-                  type="number"
-                  placeholder="200"
-                  className="with-prefix"
-                  value={formData.mrp || ''}
-                  onChange={(e) => handleInputChange('mrp', e.target.value)}
-                  style={{ width: '100%', boxSizing: 'border-box' }}
-                />
-              </div> */}
               <ZoInputText
                 title="MRP"
                 placeholder="Ex: 200"

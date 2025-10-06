@@ -193,14 +193,14 @@ export const useErpOrderUploadBatchDetails = () => {
         },
         skuCount: skuCount,
         netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue / 100)
+          ? getFormattedAmount(item?.totalOrderValue)
           : '-',
         tags: item?.tag
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
             ? 'Morning'
             : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
-              ? 'Evening'
-              : item?.tag
+            ? 'Evening'
+            : item?.tag
           : '-',
       };
     });

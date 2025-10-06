@@ -30,12 +30,11 @@ export const GrowDashboardFunnelView: React.FC<
 > = ({ id, funnelsData }) => {
   const {
     getGroupAPIResponse,
-    items,
+    funnelGroups,
     groupMembersData,
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
-    remainingFunnelGroups,
     fetchMoreConversations,
     groupCustomerMetadata,
     onAddGroup,
@@ -46,6 +45,8 @@ export const GrowDashboardFunnelView: React.FC<
     getMetricOperator,
     appliedFilters,
     setAppliedFilters,
+    searchText,
+    setSearchText,
   } = useGrowDashboardView({
     funnelId: id,
     funnelsData,
@@ -68,6 +69,7 @@ export const GrowDashboardFunnelView: React.FC<
     setAddGroupDrawerData,
     onCreateNewGroup,
     currentFunnelData,
+    allGroupsResponse,
   } = useGrowDashboardDrawers({
     funnelId: id,
     fetchGroups,
@@ -77,7 +79,7 @@ export const GrowDashboardFunnelView: React.FC<
 
   console.log('funnelId : ', id);
 
-  if (getGroupAPIResponse?.isFetching) {
+  if (getGroupAPIResponse?.isLoading) {
     return (
       <div
         style={{
@@ -114,6 +116,8 @@ export const GrowDashboardFunnelView: React.FC<
         }}
         appliedFilters={appliedFilters}
         setAppliedFilters={setAppliedFilters}
+        searchKey={searchText}
+        setSearchKey={setSearchText}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
@@ -123,7 +127,7 @@ export const GrowDashboardFunnelView: React.FC<
               ref={provided.innerRef}
               className="grow-dashboard-categories-container"
             >
-              {items?.map((data, index) => (
+              {funnelGroups?.map((data, index) => (
                 <GrowDashboardGroupContainer
                   key={`${data.id}-container`}
                   id={data.id}
@@ -134,7 +138,7 @@ export const GrowDashboardFunnelView: React.FC<
                   getKebabMenuOptions={getKebabMenuOptions}
                   isAutomatedGroup={data?.group_type === 'automatic'}
                 >
-                  {getGroupAPIResponse?.isFetching ||
+                  {getGroupAPIResponse?.isLoading ||
                   groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
                   ) : groupMembersData[data.id]?.length === 0 ? (
@@ -157,9 +161,9 @@ export const GrowDashboardFunnelView: React.FC<
                                   'Number of days since last order'
                                     ? ''
                                     : rules.metricPeriod &&
-                                        !_.isNull(rules.metricPeriod)
-                                      ? ` in last ${rules.metricPeriod} days`
-                                      : ''
+                                      !_.isNull(rules.metricPeriod)
+                                    ? ` in last ${rules.metricPeriod} days`
+                                    : ''
                                 }`}
                                 style={{ color: 'inherit' }}
                                 className="seller-font-size-medium"
@@ -181,16 +185,15 @@ export const GrowDashboardFunnelView: React.FC<
                     </div>
                   ) : (
                     <>
+                      {/* {groupMetadata[data.id]?.isUpdating && (
+                        <div className="grow-dashboard-category-faded-overlay"></div>
+                      )} */}
                       {(groupMembersData[data.id] || [])?.map(
                         (customerData, index) => (
                           <GrowDashboardCustomerCard
                             key={`${customerData.id}-card`}
                             data={customerData}
                             index={index}
-                            groupsData={
-                              getGroupAPIResponse?.data?.data?.groups || []
-                            }
-                            remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
                             groupCustomerMetadata={groupCustomerMetadata}
                             isAutomatedGroup={data?.group_type === 'automatic'}
@@ -198,6 +201,8 @@ export const GrowDashboardFunnelView: React.FC<
                               onMoveCustomerToDifferentGroup
                             }
                             fetchMoreConversations={fetchMoreConversations}
+                            currentFunnelId={id}
+                            funnelsData={funnelsData}
                           />
                         )
                       )}
@@ -239,33 +244,39 @@ export const GrowDashboardFunnelView: React.FC<
           )}
         </Droppable>
       </DragDropContext>
-      {createGroupDrawerState?.open && (
-        <CreateGroupDrawer
-          createGroupDrawerState={createGroupDrawerState}
-          setCreateGroupDrawerState={setCreateGroupDrawerState}
-          selectedCustomerGroupType={'CUSTOMER_LIFE_CYCLE'}
-          folders={folders}
-          onCreateFolder={onCreateFolder}
-          onCreateGroup={onCreateGroup}
-          onUpdateGroup={onUpdateGroup}
-          selectedGroupId={selectedParentFolderId}
-          setSelectedGroupId={setSelectedParentFolderId}
-        />
-      )}
-      {workFlowDrawerData?.open && (
-        <GroupsWorkflowsDrawer
-          onCloseDrawer={() => {
-            setWorkFlowDrawerData({
-              open: false,
-              id: '',
-            });
-          }}
-          openWorkflowDrawer={workFlowDrawerData?.open}
-          folders={folders}
-          customerGroupId={workFlowDrawerData?.id}
-          setCreateGroupDrawerState={setCreateGroupDrawerState}
-        />
-      )}
+      {!allGroupsResponse?.isFetching &&
+        allGroupsResponse?.isSuccess &&
+        allGroupsResponse?.data &&
+        createGroupDrawerState?.open && (
+          <CreateGroupDrawer
+            createGroupDrawerState={createGroupDrawerState}
+            setCreateGroupDrawerState={setCreateGroupDrawerState}
+            selectedCustomerGroupType={'CUSTOMER_LIFE_CYCLE'}
+            folders={folders}
+            onCreateFolder={onCreateFolder}
+            onCreateGroup={onCreateGroup}
+            onUpdateGroup={onUpdateGroup}
+            selectedGroupId={selectedParentFolderId}
+            setSelectedGroupId={setSelectedParentFolderId}
+          />
+        )}
+      {!allGroupsResponse?.isFetching &&
+        allGroupsResponse?.isSuccess &&
+        allGroupsResponse?.data &&
+        workFlowDrawerData?.open && (
+          <GroupsWorkflowsDrawer
+            onCloseDrawer={() => {
+              setWorkFlowDrawerData({
+                open: false,
+                id: '',
+              });
+            }}
+            openWorkflowDrawer={workFlowDrawerData?.open}
+            folders={folders}
+            customerGroupId={workFlowDrawerData?.id}
+            setCreateGroupDrawerState={setCreateGroupDrawerState}
+          />
+        )}
       {warningModal?.open && (
         <WarningModal
           open={warningModal?.open}

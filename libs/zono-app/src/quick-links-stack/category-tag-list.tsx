@@ -6,15 +6,11 @@ import { colors, globalStyles } from '../styles';
 
 type CategoryProps = {
   items: CategoryFilterItem[];
-  isExpandable?: boolean;
 };
 
-export const CategoryTagList: React.FC<CategoryProps> = ({
-  items,
-  isExpandable = false,
-}) => {
+export const CategoryTagList: React.FC<CategoryProps> = ({ items }) => {
   const [isExpanded, setIsExpanded] = React.useState<boolean>(false);
-  const remaining = items.length - 2;
+  const remaining = items.length - 1;
   const onPress = () => setIsExpanded((prev) => !prev);
   return (
     <TouchableEvent
@@ -24,9 +20,10 @@ export const CategoryTagList: React.FC<CategoryProps> = ({
         globalStyles.flexRowAlCenter,
         globalStyles.gap4,
         globalStyles.flexWrap,
+        globalStyles.alignSelfFlexStart,
       ]}
     >
-      {items.slice(0, isExpanded ? remaining + 2 : 2).map((category, index) => {
+      {items.slice(0, isExpanded ? remaining + 1 : 1).map((category, index) => {
         const backGrounds = colors['lightTheme'].categoryTagBg;
         const bgColor =
           backGrounds[hash(category.categoryName, backGrounds.length)];

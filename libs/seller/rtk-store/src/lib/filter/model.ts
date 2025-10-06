@@ -266,6 +266,7 @@ export enum EpochScreenType {
   CREATE_BEAT_PLAN = 'CREATE_BEAT_PLAN',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
   CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
+  GROW_CONVERSATION_LIST = 'GROW_CONVERSATION_LIST',
 }
 
 export interface Epoch {
@@ -286,6 +287,7 @@ export enum SiftScreenEnum {
   PAYMENTS_REPORT = 'PAYMENTS_REPORT',
   SUPPLY_TRACKER = 'SUPPLY_TRACKER',
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
+  SALES_CLOCKIN_REPORT = 'SALES_CLOCKIN_REPORT',
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
@@ -395,6 +397,9 @@ export enum TreeFilterKeys {
   Routes = 'Routes',
   Segments = 'Segments',
   Categories = 'Categories',
+  ProductStatus = 'Product Status',
+  DynamicSegments = 'Dynamic Segments',
+  CustomerLifeCycle = 'Customer Life Cycle',
 }
 
 export type BooleanFilterInput = {

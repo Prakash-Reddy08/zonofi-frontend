@@ -1,16 +1,10 @@
-import { DualButton, GetString, ZoInputText } from '@zonofi/zo-components';
+import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { useConfigure } from '../hooks/use-configure';
 import '../erp-sync-config-drawer.scss';
 import { Toast } from '@zonofi/seller-design-system';
-import {
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  Radio,
-  RadioGroup,
-} from '@mui/material';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { FormControlLabel, Radio, RadioGroup } from '@mui/material';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const Configure: React.FC = () => {
   const {
@@ -23,140 +17,168 @@ export const Configure: React.FC = () => {
     onUpdateProductCategory,
     orderOutbound,
     setOrderOutbound,
+    excludedProductCategories,
+    setExcludedProductCategories,
+    updateErpSyncSettingsResponse,
   } = useConfigure();
+
   return (
-    <div className="erp-sync-configure-setting">
-      <div className="erp-sync-configure-setting-input">
+    <div className="erp-sync-configure-container">
+      <div className="info-banner">
+        <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+        <span className="primary-font-regular seller-font-size-regular">
+          Data Import/Export preferences.
+        </span>
+      </div>
+
+      <div className="section-container">
+        <div className="config-section-title primary-font-semibold seller-font-size-medium">
+          Import Data
+        </div>
+
         <ZoInputText
           name="priceLevel"
-          title="Price Level"
           value={priceLevel}
           inputFieldProps={{
             name: 'priceLevel',
             value: priceLevel,
             onChange: (e) => setPriceLevel(e.target.value),
             type: 'text',
+            placeholder: 'Enter names comma separated',
           }}
-          required={true}
+          title="Price List"
           onFocus={() => {}}
           onBlur={() => {}}
         />
-      </div>
 
-      <div className="erp-sync-configure-setting-input">
-        <div>
-          <span className="zo-input-text-container">
-            <span className={`input_text__title`} style={{ color: '#8C8C8C' }}>
-              Include Product Category
-              <span className="input_text__asterisk">*</span>
-            </span>
-          </span>
-          <RadioGroup
-            aria-labelledby="include-product-category"
-            defaultValue="false"
-            name="product-category"
-            className="erp-sync-configure-setting-radio"
-            value={productCategory}
-            onChange={(e) => setProductCategory(e?.target?.value)}
-          >
-            <FormControlLabel
-              value={'false'}
-              control={<Radio />}
-              label="False"
-              className="seller-font-size-regular primary-font-regular"
-              sx={{ fontSize: 14 }}
-            />
-            <FormControlLabel
-              value={'true'}
-              control={<Radio />}
-              label="True"
-              className="seller-font-size-regular primary-font-regular"
-              sx={{ fontSize: 14 }}
-            />
-          </RadioGroup>
+        <div className="erp-config-form-group">
+          <div className="subconfig-section-title primary-font-semibold seller-font-size-regular">
+            Import Categories
+          </div>
+          <div className="">
+            <RadioGroup
+              value={productCategory}
+              onChange={(e) => setProductCategory(e?.target?.value)}
+              className="radio-group-horizontal primary-font-regular seller-font-size-regular"
+              title="Import Categories"
+            >
+              <FormControlLabel
+                value="true"
+                control={<Radio />}
+                label={
+                  <div className="radio-label-content">
+                    <span className="primary-font-semibold seller-font-size-regular">
+                      Include categories
+                    </span>
+                    <span className="radio-description primary-font-regular seller-font-size-regular">
+                      Products and their categories will be imported
+                    </span>
+                  </div>
+                }
+              />
+              <FormControlLabel
+                value="false"
+                control={<Radio />}
+                label={
+                  <div className="radio-label-content">
+                    <span className="primary-font-semibold seller-font-size-regular">
+                      Skip categories
+                    </span>
+                    <span className="radio-description primary-font-regular seller-font-size-regular">
+                      Only products will be imported (without categories)
+                    </span>
+                  </div>
+                }
+              />
+            </RadioGroup>
+          </div>
         </div>
-      </div>
-
-      <div className="erp-sync-configure-setting-input">
-        <div>
-          <span className="zo-input-text-container" style={globalStyles.mB10}>
-            <span className={`input_text__title`} style={{ color: '#8C8C8C' }}>
-              Order Outbound
-              <span className="input_text__asterisk">*</span>
-            </span>
-          </span>
-
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.alignItemsCenter,
-              gap: 12,
+        <div className="erp-config-form-group">
+          <div className="subconfig-section-title primary-font-semibold seller-font-size-regular">
+            Exclude products with these categories
+          </div>
+          <ZoInputText
+            name="excludeProductCategories"
+            value={excludedProductCategories}
+            inputFieldProps={{
+              name: 'excludeProductCategories',
+              value: excludedProductCategories,
+              onChange: (e) => setExcludedProductCategories(e.target.value),
+              type: 'text',
+              placeholder: 'Enter names comma separated',
             }}
-          >
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.alignItemsCenter,
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                setOrderOutbound({
-                  ...orderOutbound,
-                  accepted: !orderOutbound.accepted,
-                });
-              }}
-            >
-              <img
-                src={
-                  orderOutbound.accepted
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.CheckBoxDefault
-                }
-                style={globalStyles.mR4}
-              />
-              <GetString text="Accepted" fontSize="16px" />
+            onFocus={() => {}}
+            onBlur={() => {}}
+          />
+        </div>
+        <div className="column-config-horizontal-dashed-divider"></div>
+        <div className="section-container">
+          <div className="config-section-title primary-font-semibold seller-font-size-medium">
+            Export Data
+          </div>
+          <div>
+            <div className="erp-config-field-label primary-font-regular seller-font-size-regular">
+              Order Outbound
             </div>
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.alignItemsCenter,
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                setOrderOutbound({
-                  ...orderOutbound,
-                  submitted: !orderOutbound.submitted,
-                });
-              }}
-            >
-              <img
-                src={
-                  orderOutbound.submitted
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.CheckBoxDefault
-                }
-                style={globalStyles.mR4}
-              />
-              <GetString text="Submitted" fontSize="16px" />
+            <div className="checkbox-group">
+              <label
+                className="checkbox-label"
+                onClick={(e) => {
+                  setOrderOutbound({
+                    ...orderOutbound,
+                    accepted: !orderOutbound.accepted,
+                  });
+                }}
+              >
+                <img
+                  src={
+                    orderOutbound.accepted
+                      ? SHARED_SVGS.CheckBoxZonoBlue
+                      : SHARED_SVGS.CheckBoxDefault
+                  }
+                  alt=""
+                />
+                <span className="primary-font-regular seller-font-size-regular">
+                  Accepted
+                </span>
+              </label>
+              <label
+                className="checkbox-label"
+                onClick={(e) => {
+                  setOrderOutbound({
+                    ...orderOutbound,
+                    submitted: !orderOutbound.submitted,
+                  });
+                }}
+              >
+                <img
+                  src={
+                    orderOutbound.submitted
+                      ? SHARED_SVGS.CheckBoxZonoBlue
+                      : SHARED_SVGS.CheckBoxDefault
+                  }
+                  alt=""
+                />
+                <span className="primary-font-regular seller-font-size-regular">
+                  Submitted
+                </span>
+              </label>
             </div>
           </div>
         </div>
-
-        <DualButton
-          primary={{
-            text: 'Save',
-            onClick: () => {
-              onUpdateProductCategory();
-            },
-            ...globalStyles.mT12,
-            backgroundColor: '#32A7E8',
-            width: '72px',
-            height: '44px',
-            fontColor: '#fff',
-            borderRadius: '4px',
-          }}
-        />
       </div>
+      <div className="column-config-horizontal-dashed-divider"></div>
+
+      <ZoButton
+        variant="primary"
+        label="Save Preferences"
+        className="erp-sync-configure-button"
+        onClick={() => {
+          onUpdateProductCategory();
+        }}
+        size="medium"
+        isLoading={updateErpSyncSettingsResponse?.isLoading}
+      />
 
       <Toast
         open={toastMsg.toast}

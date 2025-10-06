@@ -83,8 +83,14 @@ export const ERPDataSyncMasterSelector: React.FC<{
         open={Boolean(anchorEl)}
         onClose={handleCloseMenu}
         sx={{
-          width: 500,
           height: 430,
+        }}
+        slotProps={{
+          paper: {
+            style: {
+              borderRadius: 8,
+            },
+          },
         }}
       >
         <Typography
@@ -105,7 +111,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
               <MenuItem
                 key={item.id}
                 onClick={handleOpenSubmenu}
-                sx={{ alignItems: 'flex-start', gap: 1 }}
+                sx={{ alignItems: 'center', gap: 1, width: 450 }}
               >
                 <ListItemIcon>
                   <img src={item.icon} width={25} />
@@ -129,7 +135,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
                   )}
                 </Box>
                 <ListItemIcon>
-                  <img alt="right-btn" src={SVGS.RightArrowBlack} />
+                  <img alt="right-btn" src={Z_SVGS.RightArrowBlack} />
                 </ListItemIcon>
               </MenuItem>
             ) : (
@@ -139,7 +145,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
                   onSelectAnyMaster(item.id);
                   handleCloseMenu();
                 }}
-                sx={{ alignItems: 'flex-start', gap: 1 }}
+                sx={{ alignItems: 'center', gap: 1, width: 450 }}
               >
                 <ListItemIcon>
                   <img src={item.icon} width={25} />
@@ -181,7 +187,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
                 onSelectAnyMaster('cart'); // keep same functionality
                 handleCloseMenu();
               }}
-              sx={{ alignItems: 'flex-start', gap: 1 }}
+              sx={{ alignItems: 'center', gap: 1 }}
             >
               <ListItemIcon>
                 <img src={child.image} alt={child.title} width={32} />

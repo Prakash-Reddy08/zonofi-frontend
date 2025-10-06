@@ -31,6 +31,9 @@ export interface ConversationMessageProps {
   message: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
+  isInternalNote?: boolean;
+  internalNoteMessages?: boolean;
+  internalNoteMessage?: { text: string };
 }
 
 export const useGetConversationMessage = ({

@@ -21,7 +21,8 @@ import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { StatusClassMap } from '../hooks/get-conversation-list';
-import { TagsIcon, TagsKey } from '../contstants';
+import { TagsKey } from '../contstants';
+import { ConversationTags } from '../conversation-tags/conversation-tags';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -148,17 +149,11 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 {startCase(camelCase(customerType))}
               </div>
             )}
-            {tags.map((x, idx) => {
-              const tagKey = findTagType(x);
-              return (
-                <div
-                  className={`conversation-tags-${tagKey} font-semibold`}
-                  key={idx}
-                >
-                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
-                </div>
-              );
-            })}
+            <ConversationTags
+              tags={tags}
+              findTagType={findTagType}
+              visibleCount={2}
+            />
           </div>
         )}
       </div>

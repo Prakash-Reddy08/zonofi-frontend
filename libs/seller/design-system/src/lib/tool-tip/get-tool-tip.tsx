@@ -7,19 +7,21 @@ export const getToolTipMap = (scheme: any) => {
   const isComingSoon = startMoment.isAfter(moment());
   const isExpired = endMoment.isBefore(moment());
 
-  const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
-  const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
+  const text = isComingSoon ? 'Coming Soon' : isExpired ? 'Expired' : 'Active';
+  const color = isComingSoon ? '#262626' : isExpired ? '#631805' : '#135439';
   const image = isComingSoon
     ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? SHARED_SVGS.Expired
-      : SHARED_SVGS.Active;
-  const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
+    ? SHARED_SVGS.Expired
+    : SHARED_SVGS.Active;
+  const bgColor = isComingSoon ? '#C2DBFF' : isExpired ? '#FCEBE7' : '#ccefE0';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
+    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+        'Do MMMM YYYY'
+      )}`;
 
   return {
     text,

@@ -36,6 +36,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
     assignedTeamMembers,
     selectedTeamMember,
     setSelectedTeamMember,
+    selectedTeamMemberType,
+    setSelectedTeamMemberType,
   } = useAssignTeamMember({
     updateConversations,
     setToast,
@@ -76,9 +78,13 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-              ? 'Member'
-              : userType
+            ? 'Member'
+            : userType
         } • ${teamMemberRole?.[0]?.title}`,
+        type:
+          selectedTeamMemberType?.id === id && selectedTeamMemberType?.type
+            ? selectedTeamMemberType?.type
+            : undefined,
         isSelected: selectedTeamMember?.id === id,
         onPress: () => {
           setSelectedTeamMember({ id, title: name });
@@ -134,6 +140,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
             data={teamMembers}
             showSelection={true}
             emptyView={<></>}
+            selectedTeamMemberType={selectedTeamMemberType}
+            setSelectedTeamMemberType={setSelectedTeamMemberType}
           />
         </div>
       </div>
@@ -152,6 +160,9 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
               conversationId,
               teamMemberId: selectedTeamMember?.id,
               teamMemberName: selectedTeamMember?.title,
+              ...(selectedTeamMemberType?.type && {
+                type: selectedTeamMemberType?.type,
+              }),
             });
             onClose?.();
           }}

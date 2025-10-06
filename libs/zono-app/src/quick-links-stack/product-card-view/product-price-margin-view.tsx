@@ -12,10 +12,8 @@ interface ProductPriceMarginViewProps {
 export const ProductPriceMarginView: React.FC<ProductPriceMarginViewProps> = ({
   item,
 }) => {
-  const price = getFormattedAmount(item?.price / 100);
-  const marginAmount = getFormattedAmount(
-    (Number(item?.PTR) - item?.price) / 100
-  );
+  const price = getFormattedAmount(item?.price);
+  const marginAmount = getFormattedAmount(Number(item?.PTR) - item?.price);
 
   return (
     <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>

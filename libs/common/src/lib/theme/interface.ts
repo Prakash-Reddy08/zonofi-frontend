@@ -38,6 +38,7 @@ interface ChatTheme {
       sender: string;
       receiver: string;
       failure: string;
+      internalNote: string;
     };
   };
   reply: {

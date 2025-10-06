@@ -148,8 +148,8 @@ export const useErpCustomerView = (
             isMapped
               ? mappedTo?.firmName
               : item?.mapping_status === 'NEW'
-                ? 'Create as New Customer'
-                : 'Add as new or select existing customer'
+              ? 'Create as New Customer'
+              : 'Add as new or select existing customer'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {
@@ -452,7 +452,12 @@ export const useErpCustomerView = (
         ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>

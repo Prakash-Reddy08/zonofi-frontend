@@ -76,6 +76,7 @@ export interface CommsState {
   notFoundChannelId: string;
   greaterThanChannelsFetchedForNotFoundChannel: boolean;
   lessThanChannelsFetchedForNotFoundChannel: boolean;
+  showTypingIndicator: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -115,6 +116,7 @@ export const initialCommsState: CommsState = {
   notFoundChannelId: '',
   greaterThanChannelsFetchedForNotFoundChannel: false,
   lessThanChannelsFetchedForNotFoundChannel: false,
+  showTypingIndicator: false,
 };
 
 export const commsSlice = createSlice({
@@ -173,8 +175,8 @@ export const commsSlice = createSlice({
           channel.channelSubType === 'WA'
             ? state.waChannels
             : channel.type === 'app'
-              ? state.appChannels
-              : state.channels;
+            ? state.appChannels
+            : state.channels;
 
         if (targetState[channel.id]) {
           targetState[channel.id] = {
@@ -239,6 +241,9 @@ export const commsSlice = createSlice({
     ) {
       state.lessThanChannelsFetchedForNotFoundChannel = action.payload;
     },
+    updateShowTypingIndicator(state, action: PayloadAction<boolean>) {
+      state.showTypingIndicator = action.payload;
+    },
     upsertChannel(
       state,
       action: PayloadAction<Record<string, Partial<ChannelDetails>>>
@@ -267,8 +272,8 @@ export const commsSlice = createSlice({
           type === ChannelTypeEnum.CUSTOMERTHREAD
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
-              ? state.issueThreads
-              : state.channels;
+            ? state.issueThreads
+            : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
           targetState[cId] = updatedData as ChannelDetails;
@@ -459,6 +464,7 @@ export const {
   removeCustomerThreads,
   updateChannelGroups,
   updateZoaiChannel,
+  updateShowTypingIndicator,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -636,6 +642,11 @@ export const getUserChannelGroups = createSelector(
   (state) => state.channelGroups
 );
 
+export const getShowTypingIndicator = createSelector(
+  getCommsSliceState,
+  (state) => state.showTypingIndicator
+);
+
 export const getChannelById = (channelId: string) =>
   createSelector(
     getCommsSliceState,
@@ -647,5 +658,5 @@ export const getChannelById = (channelId: string) =>
         ...state.customerThreads,
         ...state.issueThreads,
         ...state.groupThreads,
-      })?.[channelId]
+      }?.[channelId])
   );

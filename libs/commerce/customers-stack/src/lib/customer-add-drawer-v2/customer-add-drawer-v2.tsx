@@ -188,26 +188,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [isOpenDrawer]);
 
   const transformData = (cfaList) => {
-    const hashCode = (str: string) => {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = (hash << 5) - hash + char;
-        hash |= 0;
-      }
-      return hash;
-    };
-
     const result = {};
 
     cfaList.forEach((cfa) => {
-      const key = hashCode(cfa.id); // Convert UUID to a numeric key
-      const divisions = cfa.divisions.map((division) => ({
-        name: division.name,
-        code: division.code,
+      if (!cfa?.id) return;
+      const key = cfa?.id; // Convert UUID to a numeric key
+      const divisions = cfa?.divisions?.map((division) => ({
+        name: division?.name,
+        code: division?.code,
       }));
 
-      result[key] = divisions;
+      result[key ?? '0'] = divisions;
     });
 
     return result;
@@ -350,20 +341,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
 
-      return Object.entries(obj).reduce(
-        (acc, [key, value]) => {
-          if (_.isPlainObject(value)) {
-            const cleanedValue = cleanObject(value);
-            if (!_.isEmpty(cleanedValue)) {
-              acc[key] = cleanedValue;
-            }
-          } else if (!_.isNil(value) && value !== '') {
-            acc[key] = value;
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
           }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
     }
 
     try {
@@ -372,41 +360,38 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
         : [];
-      const customAttributes = customFields?.reduce(
-        (acc, item) => {
-          const id = item?.id || '';
-          const value = item?.value;
+      const customAttributes = customFields?.reduce((acc, item) => {
+        const id = item?.id || '';
+        const value = item?.value;
 
-          const hasValue =
-            value !== null &&
-            value !== undefined &&
-            (typeof value === 'string' ? value.trim() !== '' : true);
+        const hasValue =
+          value !== null &&
+          value !== undefined &&
+          (typeof value === 'string' ? value.trim() !== '' : true);
 
-          if (!item?.isRequired && !hasValue) {
-            return acc;
-          }
-
-          if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
-            const selectedOptions = (value as AttributeOptionValue[])
-              ?.filter((option) => option?.isSelected)
-              .map((option) => option?.textOptionValue);
-
-            if (item?.isRequired || selectedOptions.length > 0) {
-              acc[id] = selectedOptions;
-            }
-          } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
-            const numericValue = Number(value);
-            if (item?.isRequired || !isNaN(numericValue)) {
-              acc[id] = isNaN(numericValue) ? 0 : numericValue;
-            }
-          } else {
-            acc[id] = (value as string) || '';
-          }
-
+        if (!item?.isRequired && !hasValue) {
           return acc;
-        },
-        {} as Record<string, string | string[] | number>
-      );
+        }
+
+        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+          const selectedOptions = (value as AttributeOptionValue[])
+            ?.filter((option) => option?.isSelected)
+            .map((option) => option?.textOptionValue);
+
+          if (item?.isRequired || selectedOptions.length > 0) {
+            acc[id] = selectedOptions;
+          }
+        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+          const numericValue = Number(value);
+          if (item?.isRequired || !isNaN(numericValue)) {
+            acc[id] = isNaN(numericValue) ? 0 : numericValue;
+          }
+        } else {
+          acc[id] = (value as string) || '';
+        }
+
+        return acc;
+      }, {} as Record<string, string | string[] | number>);
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
@@ -677,6 +662,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         creditLimit: details?.grossCreditLimit?.toString() || '',
         creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
         allCfa: transformData(details?.cfa) || [],
+        cfas: details?.cfa || [],
         language: details?.languageCode === 'en' ? 'English' : 'Hindi',
         // Ensure missing required fields are provided
         segments: details?.segments || [],
@@ -685,6 +671,43 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         invited: details?.inviteId,
         customAttributes: details?.attributeValues,
       });
+      const attributeValues = details.attributeValues || {};
+      const fields = customFields.map((item) => {
+        const attribute = attributeValues[item?.displayName || ''];
+        let value;
+        switch (item?.fieldType) {
+          case FieldTypeEnum.TEXT:
+          case FieldTypeEnum.NUMBER:
+          case FieldTypeEnum.DATE:
+          case FieldTypeEnum.PICKLIST:
+            value =
+              typeof attribute === 'string' || typeof attribute === 'number'
+                ? attribute
+                : '';
+            break;
+          case FieldTypeEnum.LIST:
+            value = Array.isArray(attribute) ? attribute : [];
+            break;
+          case FieldTypeEnum.MULTI_PICKLIST:
+            value =
+              item?.attributeOptions?.map((option) => ({
+                optionId: option?.optionId || '',
+                textOptionValue: option?.textOptionValue || '',
+                isSelected: Array.isArray(attribute)
+                  ? attribute.includes(option?.textOptionValue)
+                  : false,
+              })) || [];
+            break;
+          default:
+            value = '';
+            break;
+        }
+        return {
+          ...item,
+          value: value,
+        };
+      });
+      setCustomFields(fields);
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading, isOpenDrawer]);
 
@@ -738,43 +761,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       setCustomFields(attributes);
     }
   }, [fetchCustomerAttributesRes]);
-
-  useEffect(() => {
-    const attributeValues = formData.customAttributes || {};
-    const fields = customFields.map((item) => {
-      const attribute = attributeValues[item?.displayName || ''];
-      let value;
-      switch (item?.fieldType) {
-        case FieldTypeEnum.TEXT:
-        case FieldTypeEnum.NUMBER:
-        case FieldTypeEnum.DATE:
-        case FieldTypeEnum.PICKLIST:
-          value =
-            typeof attribute === 'string' || typeof attribute === 'number'
-              ? attribute
-              : '';
-          break;
-        case FieldTypeEnum.MULTI_PICKLIST:
-          value =
-            item?.attributeOptions?.map((option) => ({
-              optionId: option?.optionId || '',
-              textOptionValue: option?.textOptionValue || '',
-              isSelected: Array.isArray(attribute)
-                ? attribute.includes(option?.textOptionValue)
-                : false,
-            })) || [];
-          break;
-        default:
-          value = '';
-          break;
-      }
-      return {
-        ...item,
-        value: value,
-      };
-    });
-    setCustomFields(fields);
-  }, [formData.customAttributes]);
 
   return (
     <Drawer

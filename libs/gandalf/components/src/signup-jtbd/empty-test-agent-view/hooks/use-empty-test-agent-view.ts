@@ -1,7 +1,9 @@
 export const useEmptyTestAgentView = () => {
   const sampleQuestions = [
-    'Do you have Butter Masala in your store?',
-    'What is the price per pack?',
+    'What is the pricing?',
+    'Share your product catalog',
+    'How deep is your dealer and distributor network?',
+    'Do you have any offers, schemes or loyalty programs?',
   ];
 
   return {

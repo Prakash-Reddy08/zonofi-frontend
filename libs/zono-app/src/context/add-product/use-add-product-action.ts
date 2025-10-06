@@ -1,11 +1,13 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { UploadToS3 } from '@zonofi/common';
 import {
+  CreateProductRequest,
   dispatch,
   ErrorVariants,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  ProductVariants,
   showToast,
   useAppSelector,
   usePostProductDetailsMutation,
@@ -27,8 +29,9 @@ import { getFilePathWithExt, getValidateProductPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
-const defaultProductVariant = {
+const defaultProductVariant: ProductVariants = {
   name: '',
   sku: '0',
   sortOrder: 0,
@@ -65,10 +68,10 @@ const defaultProductVariant = {
   id: 0,
 };
 
-const defaultProductBody = {
+const defaultProductBody: CreateProductRequest = {
   parentSku: '',
   name: '',
-  productVariants: defaultProductVariant,
+  productVariants: [defaultProductVariant],
   customFields: {},
   productAttributes: [
     {
@@ -391,15 +394,19 @@ export const useAddProductAction = () => {
     }
 
     defaultProductVariant.sku = product.sku;
-    defaultProductVariant.price =
-      Number(product.price?.replace(/,/g, '') || 0) * 100;
+    defaultProductVariant.price = i18nService.convertToMajorCurrency(
+      Number(product.price) ?? 0
+    );
+
     defaultProductVariant.name = product.title;
     defaultProductVariant.shortName = product.title;
     defaultProductVariant.shortDescription = product.description;
-    defaultProductVariant.MRP = Number(product.price || 0) * 100;
+    defaultProductVariant.MRP = i18nService.convertToMajorCurrency(
+      Number(product.price || 0)
+    );
     defaultProductVariant.PTR = product.ptr
-      ? Number(product.ptr)
-      : Number(product.price || 0) * 100;
+      ? i18nService.convertToMajorCurrency(Number(product.ptr))
+      : i18nService.convertToMajorCurrency(Number(product.price || 0));
     defaultProductVariant.minOrderQty = product.minOrderQty
       ? Number(product.minOrderQty)
       : 1;

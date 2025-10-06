@@ -1,26 +1,17 @@
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { View, Modal, Image } from 'react-native';
+import { View, Modal } from 'react-native';
 import 'react-modern-drawer/dist/index.css';
-import {
-  LoadingSpinner,
-  ThemeContext,
-  DrawerTab,
-  TabNavigator,
-  TabBarItem,
-} from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
   GetScheme,
-  useLazyGetCustomersByParamsQuery,
   ProductVariants,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '@zonofi/commerce-design-system';
-import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
 import { SchemeDrawerHeader } from './Components/scheme-drawer-header';
 import { SchemeDetailsList } from './Components/SchemeDetailsList';
 import { SchemeProductDetails } from './Components/SchemeProductDetails';
@@ -132,7 +123,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           ({
             ...(prev ?? {}),
             customersRes: updateCustomers,
-          }) as GetScheme
+          } as GetScheme)
       );
     }
   }, [fetchCustomerResponse]);
@@ -184,8 +175,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           (scheme?.cfaResponse ?? [])?.length > 0
             ? 'SelectedCfa'
             : scheme?.customerCodes?.[0] === 'ALL'
-              ? 'AllCustomers'
-              : 'SelectedCustomers',
+            ? 'AllCustomers'
+            : 'SelectedCustomers',
       });
     }
   }, [response, responseXSKUs]);

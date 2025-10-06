@@ -21,6 +21,7 @@ import {
   OrderNoteDisplay,
 } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import { i18nService } from '@zonofi/i18n';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -301,7 +302,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       isUserAllowedToEditPrice &&
                       row?.discountedPrice !== undefined ? (
                         <PriceInputField
-                          initialVal={row?.discountedPrice || 0}
+                          initialVal={i18nService.convertToMajorCurrency(
+                            row?.discountedPrice || 0
+                          )}
                           rowIndex={rowIndex}
                           inputActive={
                             activeCell === 2 && activeRow === rowIndex
@@ -534,7 +537,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                 quantity: line?.quantity,
                 productVariantId: line?.productVariantId,
                 unitPrice: line?.unitPrice,
-              }) as UpdatedLine
+              } as UpdatedLine)
           )}
           shippingAddress={shippingAddress}
         />
