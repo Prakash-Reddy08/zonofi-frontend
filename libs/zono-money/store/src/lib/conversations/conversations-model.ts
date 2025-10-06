@@ -131,6 +131,7 @@ export interface ConversationMessage {
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;
+  message?: { text: string };
 }
 
 export interface MessageMediaRequest {
