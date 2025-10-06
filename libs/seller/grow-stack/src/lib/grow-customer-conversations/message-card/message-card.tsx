@@ -9,12 +9,17 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { TemplateComponents } from './template-component-ui';
 import { renderTextWithLinks } from './helpers';
+import { v4 as uuidV4 } from 'uuid';
 
 export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   isInternalNote = false,
   internalNoteMessages = false,
-  internalNoteMessage = {} as { text: string },
+  summary,
+  internalNoteMessage = {} as {
+    text: string;
+    actionBy?: { email: string; firstName: string };
+  },
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
@@ -43,7 +48,11 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
             width={32}
           />
         ) : (
-          <Avatar id={userId} title={userName} size={32} />
+          <Avatar
+            id={userId || uuidV4()}
+            title={userName || internalNoteMessage?.actionBy?.firstName}
+            size={32}
+          />
         )}
       </div>
       <div className="msg-contents">
@@ -54,7 +63,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
                 isSeller ? 'seller' : ''
               } primary-font-semibold seller-font-size-regular`}
             >
-              {userName}
+              {userName || internalNoteMessage?.actionBy?.firstName}
               {isWhatsapp && <div className="customer-tag">Customer</div>}
               {isSeller && '(You)'}
             </span>
@@ -77,9 +86,9 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
         ) : (
           renderedComponents
         )}
-        {internalNoteMessages && (
+        {internalNoteMessages && summary && (
           <span className="conversation-info primary-font-regular seller-font-size-small">
-            Conversation :{' '}
+            Conversation : {summary}
           </span>
         )}
         {stats && stats?.error && (

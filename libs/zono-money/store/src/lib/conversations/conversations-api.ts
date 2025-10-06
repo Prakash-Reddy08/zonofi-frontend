@@ -28,6 +28,9 @@ export const conversationApi = zonoApi.injectEndpoints({
           url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
           method: 'GET',
           params: { sellerWorkspaceId, ...args },
+          headers: {
+            'Cache-control': 'no-cache',
+          },
         };
       },
     }),
