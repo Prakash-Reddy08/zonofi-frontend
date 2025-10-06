@@ -21,7 +21,7 @@ export const simulatorSlice = createSlice({
       state.chatId = action.payload;
     },
     clearSimulatorData(state) {
-      state.chatId = '';
+      state.chatId = undefined;
       state.customer = undefined;
       state.gotCustomerDetails = undefined;
       state.localhostPort = undefined;
