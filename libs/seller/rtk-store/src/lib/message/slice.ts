@@ -128,11 +128,6 @@ export const msgSlice = createSlice({
             }
           );
           const endFindingIdx = performance.now();
-          console.log(
-            'time taken for finding index : ',
-            (endFindingIdx - startFindingIdx).toFixed(2),
-            ' ms'
-          );
           if (existingMessageIndex !== -1) {
             const oldMessage = {
               ...existingChannel[existingMessageIndex],

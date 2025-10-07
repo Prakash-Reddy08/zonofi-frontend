@@ -49,7 +49,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   const onUpdateProductInfo = (key: keyof IAddProduct, value: string) => {
     let updatedVal = value;
     if (key === 'price') {
-      updatedVal = key === 'price' ? formatToIndianCurrency(value) : value;
+      updatedVal = value;
     }
     setProduct((prev) => ({
       ...prev,
