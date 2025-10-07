@@ -184,3 +184,34 @@ export const getTallyProductsWithDateRange = (
         </BODY>
     </ENVELOPE>`;
 };
+
+export const getTallyStockGroups = (companyName: string) => {
+  return `
+    <ENVELOPE>
+      <HEADER>
+        <VERSION>1</VERSION>
+        <TALLYREQUEST>Export</TALLYREQUEST>
+        <TYPE>Collection</TYPE>
+        <ID>STOCKGROUPCOL</ID>
+      </HEADER>
+      <BODY>
+        <DESC>
+          <STATICVARIABLES>
+            <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+            <SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>
+          </STATICVARIABLES>
+          <TDL>
+            <TDLMESSAGE>
+              <COLLECTION NAME="STOCKGROUPCOL">
+                <TYPE>StockGroup</TYPE>
+                <FETCH>
+                  NAME,
+                  PARENT,
+                </FETCH>
+              </COLLECTION>
+            </TDLMESSAGE>
+          </TDL>
+        </DESC>
+      </BODY>
+    </ENVELOPE>`;
+};
