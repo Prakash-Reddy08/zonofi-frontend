@@ -183,7 +183,9 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: `${
-          discountType === 'percent' ? `${discountValue}%` : `₹${discountValue}`
+          discountType === 'percent'
+            ? `${discountValue}%`
+            : `${i18nService.getCurrencySymbol()}${discountValue}`
         } Discount`,
         value: `${
           discountType === 'percent' && discountValue

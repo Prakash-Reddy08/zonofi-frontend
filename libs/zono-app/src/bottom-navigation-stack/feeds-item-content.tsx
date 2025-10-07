@@ -7,6 +7,7 @@ import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
 import { Text } from '../common';
 import { isEmpty, isNull } from 'lodash';
+import { i18nService } from '@zonofi/i18n';
 
 interface FeedsItemContentProps {
   user_Name: string;
@@ -43,7 +44,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
     };
   } = {
     principal: {
-      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ₹${formatToIndianCurrency(
+      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
         orderValue
       )} has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
@@ -54,7 +55,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       [OrderStatus.BILLED]: `Invoice has been raised for Order #${refOrderNumber}# was generated at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
         orderValue
       )}, has been approved at ${formatOrderDate(orderDate)}`,
       [OrderStatus.DELIVERED]: `Order  #${refOrderNumber}# with an invoice has been delivered at ${formatOrderDate(
@@ -74,14 +75,14 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       }),
     },
     distributor: {
-      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `Your order of ₹${formatToIndianCurrency(
+      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `Your order of ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
         orderValue
       )} has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(orderDate)}`,
       [OrderStatus.ADDING_ITEMS]: `A item has been added at ${formatOrderDate(orderDate)}`,
       [OrderStatus.BILLED]: `A new invoice for Order #${refOrderNumber}# has been generated at ${formatOrderDate(
         orderDate
       )}.`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
         orderValue
       )} has been approved at ${formatOrderDate(orderDate)}`,
       [OrderStatus.DISPATCHED]: `Your order #${refOrderNumber}# with an invoice has been dispatched at ${formatOrderDate(
@@ -95,7 +96,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       )}`,
     },
     sales: {
-      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ₹${formatToIndianCurrency(
+      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
         orderValue
       )} has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
@@ -106,7 +107,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       [OrderStatus.BILLED]: `An invoice has been raised for Order #${refOrderNumber}#. Invoice was generated for ${userName} ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
         orderValue
       )}, placed, has been approved at ${formatOrderDate(orderDate)}`,
       [OrderStatus.DELIVERED]: `Order #${refOrderNumber}# with an invoice has been delivered ${formatOrderDate(
