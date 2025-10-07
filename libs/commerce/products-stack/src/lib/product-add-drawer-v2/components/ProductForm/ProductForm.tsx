@@ -97,13 +97,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [displayPTR, setDisplayPTR] = useState('');
 
   useEffect(() => {
-    const ptr = !isNaN(Number(formData.ptr)) ? Number(formData.ptr) : 0;
-    const price = !isNaN(Number(formData.price)) ? Number(formData.price) : 0;
     if (displayPTR !== '') {
-      setDisplayPTR(i18nService.convertToMajorCurrency(ptr).toString());
+      setDisplayPTR(formData.ptr);
     }
     if (displayPrice !== '') {
-      setDisplayPrice(i18nService.convertToMajorCurrency(price).toString());
+      setDisplayPrice(formData.price);
     }
   }, [formData.price, formData.ptr]);
 
