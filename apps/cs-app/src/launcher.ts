@@ -26,7 +26,7 @@ const notificationSoundUrl =
   'https://notificationsounds.com/storage/sounds/file-sounds-1150-pristine.mp3';
 
 function buildConfigUrl(workspaceId) {
-  return `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  return `https://dr1ghpddozga2.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
 }
 
 async function initChatWidget() {
