@@ -349,7 +349,7 @@ export const extractExcludedStockGroupNames = (
   excludedNames: string[]
 ): string[] => {
   // Step 1: Remove the special character &#4; from the raw XML
-  const cleanedXml = stockGroupXml.replace(/&#4;/g, '');
+  const cleanedXml = stockGroupXml?.replace(/&#4;/g, '');
 
   // Step 2: Parse XML
   const parser = new DOMParser();
