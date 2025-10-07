@@ -343,3 +343,64 @@ export const sanitizeCompanyName = (companyName: string): string => {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 };
+
+export const extractExcludedStockGroupNames = (
+  stockGroupXml: string,
+  excludedNames: string[]
+): string[] => {
+  // Step 1: Remove the special character &#4; from the raw XML
+  const cleanedXml = stockGroupXml?.replace(/&#4;/g, '');
+
+  // Step 2: Parse XML
+  const parser = new DOMParser();
+  const xmlDoc = parser.parseFromString(cleanedXml, 'text/xml');
+
+  // Step 3: Get all STOCKGROUP nodes
+  const collectionNode = xmlDoc.getElementsByTagName('COLLECTION')[0];
+  if (!collectionNode) return [];
+
+  const stockGroups = Array.from(
+    collectionNode.getElementsByTagName('STOCKGROUP')
+  );
+
+  // Step 4: Build parent → children map
+  const childrenMap: Record<string, string[]> = {};
+
+  for (const group of stockGroups) {
+    const nameNode = group
+      .getElementsByTagName('LANGUAGENAME.LIST')[0]
+      ?.getElementsByTagName('NAME.LIST')[0]
+      ?.getElementsByTagName('NAME')[0];
+
+    const parentNode = group.getElementsByTagName('PARENT')[0];
+
+    const name = nameNode?.textContent?.trim();
+    const parent = parentNode?.textContent?.trim();
+
+    if (!name) continue;
+
+    if (parent) {
+      if (!childrenMap[parent]) childrenMap[parent] = [];
+      childrenMap[parent].push(name);
+    }
+  }
+
+  // Step 5: Recursive function to collect all descendants
+  const collectDescendants = (name: string, acc: Set<string>) => {
+    if (acc.has(name)) return;
+    acc.add(name);
+    const children = childrenMap[name] || [];
+    for (const child of children) {
+      collectDescendants(child, acc);
+    }
+  };
+
+  // Step 6: Collect all excluded names
+  const allExcluded = new Set<string>();
+  for (const name of excludedNames) {
+    collectDescendants(name, allExcluded);
+  }
+
+  // Step 7: Return as array
+  return Array.from(allExcluded);
+};

@@ -102,7 +102,7 @@ export const ChatActionDrawer: React.FC = () => {
         source: '',
       };
       if (!isBot)
-        await publishMessage(channelId, message).then(() => {
+        await publishMessage({ channelId, message }).then(() => {
           const messageTypeEventTypeConfig = {
             [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
             [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,

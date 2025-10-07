@@ -553,6 +553,15 @@ export interface CheckoutOrder {
   discount: string;
   fullFillmentLocationId: string;
   orderLine: ChekoutOrderLine[];
+  refOrderNumber: string;
+  inviteId: string;
+  orderId: number;
+  divisionId: any;
+  headDivisionId: any;
+  orderPlacedAt: string;
+  orderValue: number;
+  orderValueWithTax: number;
+  importSource: string;
 }
 interface ChekoutOrderLine {
   productVariantId: number;

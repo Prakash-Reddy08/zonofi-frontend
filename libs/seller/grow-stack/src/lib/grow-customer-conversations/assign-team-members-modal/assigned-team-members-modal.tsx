@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import './assigned-team-members-modal.scss';
 import {
   ConversationAssignee,
@@ -36,6 +36,8 @@ export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
   onClose = () => {},
   loading = false,
 }) => {
+  const [toDelete, setToDelete] = useState<string>();
+
   const assignTeamMembersWhoAreOwner = useMemo(
     () =>
       assignedTeamMembers?.filter(
@@ -92,7 +94,7 @@ export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
                       <span className="primary-font-regular seller font-size-regular">
                         {member.teamMemberName}
                       </span>
-                      {loading ? (
+                      {toDelete === member?.teamMemberId && loading ? (
                         <Spinner color="#32A7E8" size="small" />
                       ) : (
                         <SHARED_SVGS.DeleteIcon
@@ -101,6 +103,7 @@ export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
                           color="#dd360c"
                           className="assign-team-members-modal-content-assign-member-info-delete"
                           onClick={() => {
+                            setToDelete(member?.teamMemberId);
                             onDeleteTeamMember({
                               teamMemberId: member?.teamMemberId,
                               conversationId,
@@ -141,20 +144,25 @@ export const AssignedTeamMembersModal: React.FC<AssignedTeamMembersModal> = ({
                       <span className="primary-font-regular seller font-size-regular">
                         {member.teamMemberName}
                       </span>
-                      <SHARED_SVGS.DeleteIcon
-                        width={20}
-                        height={20}
-                        color="#dd360c"
-                        className="assign-team-members-modal-content-assign-member-info-delete"
-                        onClick={() => {
-                          onDeleteTeamMember({
-                            teamMemberId: member?.teamMemberId,
-                            conversationId,
-                            teamMemberName: member?.teamMemberName,
-                            status: 'remove',
-                          });
-                        }}
-                      />
+                      {toDelete === member?.teamMemberId && loading ? (
+                        <Spinner color="#32A7E8" size="small" />
+                      ) : (
+                        <SHARED_SVGS.DeleteIcon
+                          width={20}
+                          height={20}
+                          color="#dd360c"
+                          className="assign-team-members-modal-content-assign-member-info-delete"
+                          onClick={() => {
+                            setToDelete(member?.teamMemberId);
+                            onDeleteTeamMember({
+                              teamMemberId: member?.teamMemberId,
+                              conversationId,
+                              teamMemberName: member?.teamMemberName,
+                              status: 'remove',
+                            });
+                          }}
+                        />
+                      )}
                       {/* <span className="primar-font-regular seller-font-size-small"></span> */}
                     </div>
                   </div>

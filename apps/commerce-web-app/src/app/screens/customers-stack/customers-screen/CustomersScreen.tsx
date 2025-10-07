@@ -65,7 +65,6 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   getTourDataFromFirbase,
-  TreeInput,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -83,7 +82,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
-import { CfaSelectionModal } from '@zonofi/commerce-common';
+import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import {
   useGetIsUserPermitted,
@@ -114,24 +113,6 @@ interface TostMsg {
   title: string;
   extraComponents?: JSX.Element | null;
 }
-
-const getSelectedPaths = (data: TreeInput[], parentPath = ''): string[] => {
-  const results: string[] = [];
-
-  data.forEach((item) => {
-    const currentPath = parentPath ? `${parentPath}#${item.value}` : item.value;
-
-    if (item.selected && (!item.TreeData || item.TreeData.length === 0)) {
-      results.push(currentPath);
-    }
-
-    if (item.TreeData && item.TreeData.length > 0) {
-      results.push(...getSelectedPaths(item.TreeData, currentPath));
-    }
-  });
-
-  return results;
-};
 
 const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
@@ -1131,6 +1112,7 @@ const Customers: React.FC = () => {
       !getUserViewPreferenceResponse.isUninitialized &&
       !getUserViewPreferenceResponse?.isFetching
     ) {
+      setIsSearchShow(false);
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
@@ -1308,7 +1290,6 @@ const Customers: React.FC = () => {
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
               ],
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,

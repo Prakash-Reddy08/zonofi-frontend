@@ -24,6 +24,7 @@ import {
 } from '@zonofi/common';
 import { getMediaType } from '../functions';
 import { useGetPresignedUrl, usePublishMessage } from '../hooks';
+import { MessageInputModes } from './interface';
 
 interface MessageInputCoreProps {
   channelId: string;
@@ -47,6 +48,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
   const [loader, setLoader] = useState(false);
   const [file, setFile] = useState<FileUploadOutput[]>([]);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
+  const [messageMode, setMessageMode] = useState<MessageInputModes>('customer');
 
   const handleInputChange = (newText: string) => {
     setText(newText);
@@ -59,6 +61,10 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
     } catch (e) {
       console.error(e);
     }
+  };
+
+  const handleModeSelector = (mode: MessageInputModes) => {
+    setMessageMode(mode);
   };
 
   const handleRemoveFile = (index: number) => {
@@ -158,7 +164,11 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
           console.error(error);
         }
       }
-      publishMessage(channelId, message);
+      publishMessage({
+        channelId,
+        message,
+        isInternalNote: messageMode === 'internal',
+      });
       clearInput();
     } catch (e) {
       console.error('ERROR: ', e);
@@ -181,5 +191,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
     isValidInputText,
     handleFileChange,
     handleRemoveFile,
+    messageMode,
+    handleModeSelector,
   };
 };

@@ -112,6 +112,15 @@ export const useIntegrationDetail = ({
           pricing: 'Free',
           compatibleEditions: 'Starter & Pro',
         };
+      case AppListCodes.RAZORPAY:
+        return {
+          deploymentType: 'API-built integrations',
+          publishedDate: 'October 1, 2025',
+          version: 'v 1.0',
+          category: 'Dev',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
       default:
         return {
           deploymentType: 'Desktop app',
@@ -289,6 +298,37 @@ export const useIntegrationDetail = ({
             </div>
           </>
         );
+      case AppListCodes.RAZORPAY:
+        return (
+          <>
+            <p className="primary-font-regular">
+              Razorpay is used by businesses to securely and efficiently accept
+              and process online customer payments. It provides a comprehensive
+              payment gateway that integrates with websites and mobile apps.
+            </p>
+            <div className="key-features primary-font-regular">
+              <p className="primary-font-semibold">Key features:</p>
+              <ul>
+                <li>
+                  Supports a wide range of payment options, including debit
+                  cards, credit cards, UPI, net banking, e-wallets, and more
+                </li>
+                <li>
+                  Provide a customizable, branded checkout experience that is
+                  intuitive and helps boost conversion rates.
+                </li>
+                <li>
+                  Benefit from enhanced security features and fraud prevention
+                  mechanisms to protect transactions.
+                </li>
+                <li>
+                  Enable quicker checkouts with features like saved cards and
+                  native OTP (One-Time Password)
+                </li>
+              </ul>
+            </div>
+          </>
+        );
       default:
         return (
           <p className="primary-font-regular">{integration?.description}</p>
@@ -318,7 +358,8 @@ export const useIntegrationDetail = ({
       id === AppListCodes.ZOTOKAPIS ||
       id === AppListCodes.ZOSYNC ||
       id === AppListCodes.TALLY ||
-      id === AppListCodes.CUSTOM
+      id === AppListCodes.CUSTOM ||
+      id === AppListCodes.RAZORPAY
     ) {
       return [{ tabName: 'Details' }];
     }
