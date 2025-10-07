@@ -479,6 +479,20 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
               inputStyles={{
                 height: '28px',
               }}
+              endAdornment={
+                (searchKey?.length || 0) > 0 ? (
+                  <img
+                    src={SHARED_SVGS.CloseCrossIconRed}
+                    alt=""
+                    onClick={() => {
+                      setSearchKey?.('');
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                ) : undefined
+              }
             />
             <div className="groups-filter-vertical-line"></div>
           </>
