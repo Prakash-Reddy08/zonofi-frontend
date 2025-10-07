@@ -16,7 +16,6 @@ import {
   useGetLoggedInUserType,
   ColumnConfig,
   ColumnKey,
-  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,

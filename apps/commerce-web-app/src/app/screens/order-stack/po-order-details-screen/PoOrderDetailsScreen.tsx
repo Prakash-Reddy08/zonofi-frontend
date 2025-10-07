@@ -88,6 +88,7 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
 import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -776,7 +777,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (updatedLineData?.price) {
       lines = {
         ...lines,
-        ...{ unitPrice: updatedLineData?.price },
+        ...{
+          unitPrice: i18nService.convertToMinorCurrency(updatedLineData?.price),
+        },
       };
     }
     if (oldLineData) {

@@ -60,7 +60,6 @@ import {
 import './invoice.scss';
 import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
 import { ChatActionType, MessageType } from '@zonofi/common';
-import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import {
   ChatActionViewInvoiceDrawer,
@@ -78,9 +77,7 @@ interface searchInvoice {
 }
 
 export const InvoicesScreen: React.FC = () => {
-  const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage, publishToBotRes } =
-    usePublishMessage();
+  const { publishBotMessage, publishToBotRes } = usePublishMessage();
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchList, searchResponse] =

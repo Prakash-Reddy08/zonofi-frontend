@@ -183,9 +183,10 @@ export const SearchSelectCustomersDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
+      <img
+        src={SHARED_SVGS.CrossIcon}
         onClick={() => onClose()}
-        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+        style={{ width: '20px', height: '20px', cursor: 'pointer' }}
       />
     </div>
   );
@@ -294,7 +295,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           }}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={isMappingLoading}
-          assignedCustomerIds={priceListData?.customerIds ?? []}
+          assignedCustomerIds={[]}
         />
       </div>
     </DrawerWrapperNew>

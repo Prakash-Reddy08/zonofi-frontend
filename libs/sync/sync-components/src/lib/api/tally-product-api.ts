@@ -2,12 +2,14 @@ import { toast } from 'react-toastify';
 import {
   getTallyProductsWithAlterId,
   getTallyProductsWithDateRange,
+  getTallyStockGroups,
 } from '../helpers/tally-product-payload';
 import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
   sanitizeCompanyName,
   replaceSpecialCharacters,
+  extractExcludedStockGroupNames,
 } from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
@@ -43,15 +45,40 @@ export const TallyProductAPI = async ({
       })
     : [];
   let productsResponse = null;
+  let stockGroupResponse: any = null;
   if (
     PRODUCT_ALTERID &&
     PRODUCT_ALTERID !== undefined &&
     PRODUCT_ALTERID > '0'
   ) {
+    // Call stock groups collection before fetching stock items
+    try {
+      //@ts-ignore
+      stockGroupResponse = await window.electron.getStockGroups({
+        hostname,
+        xmlReqData: getTallyStockGroups(replacedCompanyName),
+      });
+      console.log('xmlReqData', getTallyStockGroups(replacedCompanyName));
+      console.log('stockGroupResponse', stockGroupResponse);
+    } catch (e) {
+      console.log('StockGroup pre-call failed (non-blocking):', e);
+    }
+    const childrenOfExcluded = extractExcludedStockGroupNames(
+      stockGroupResponse,
+      excludedProductCategories
+    );
+    const childrenOfExcludedSanitized =
+      replaceSpecialCharacters(childrenOfExcluded);
+
+    const unique = new Set<string>([
+      ...excludedProductCategories,
+      ...childrenOfExcludedSanitized,
+    ]);
+    const finalExcluded = Array.from(unique);
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
       replacedCompanyName,
-      excludedProductCategories
+      finalExcluded
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -66,11 +93,37 @@ export const TallyProductAPI = async ({
     const prefs = await window.electron?.getPreferences();
     const resolvedCompanyName = companyName || prefs?.settings?.companyNamePrev;
     const replacedCompanyNames = sanitizeCompanyName(resolvedCompanyName || '');
+    // Call stock groups collection before fetching stock items
+    try {
+      //@ts-ignore
+      stockGroupResponse = await window.electron.getStockGroups({
+        hostname,
+        xmlReqData: getTallyStockGroups(replacedCompanyNames),
+      });
+      console.log('xmlReqData', getTallyStockGroups(replacedCompanyNames));
+      console.log('stockGroupResponse', stockGroupResponse);
+    } catch (e) {
+      console.log('StockGroup pre-call failed (non-blocking):', e);
+    }
+    const childrenOfExcluded = await extractExcludedStockGroupNames(
+      stockGroupResponse,
+      excludedProductCategories
+    );
+    const childrenOfExcludedSanitized =
+      replaceSpecialCharacters(childrenOfExcluded);
+
+    console.log('childrenOfExcluded', childrenOfExcluded);
+    const unique = new Set<string>([
+      ...excludedProductCategories,
+      ...childrenOfExcludedSanitized,
+    ]);
+    const finalExcluded = Array.from(unique);
+    console.log('finalExcluded', finalExcluded);
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
       replacedCompanyNames,
-      excludedProductCategories
+      finalExcluded
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 

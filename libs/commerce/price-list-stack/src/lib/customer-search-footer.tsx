@@ -19,16 +19,13 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   assignedCustomerIds,
 }) => {
   const isContinueDisabled = _.isEmpty(selectedIds);
-  const newCustomerIds = selectedIds?.filter(
-    (id) => !assignedCustomerIds?.includes(id)
-  );
   return (
     <div className="search-select-customer-drawer-footer">
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         <GetString
-          text={`${newCustomerIds?.length} Customers Selected`}
+          text={`${selectedIds?.length} Customers Selected`}
           fontColor="#fff"
           fontSize="12px"
         />
@@ -53,10 +50,11 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
       </div>
       <DualButton
         primary={{
-          text: 'Add to campaign',
+          text: 'Add to Pricelist',
           onClick: () => {
             searchAddCustomers();
           },
+          styles: { marginRight: 60 },
           disabled: isMappingLoading || isContinueDisabled ? true : false,
           backgroundColor: isContinueDisabled ? '#999' : '#32A7E8',
           borderRadius: '4px',

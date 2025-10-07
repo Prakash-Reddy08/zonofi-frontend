@@ -107,7 +107,7 @@ export const ImportSettingsLayout: React.FC = () => {
                 ? false
                 : true) || false,
             isVisible: Boolean(apiData),
-            isAvailable: apiData?.isSubscribed,
+            // isAvailable: apiData?.isSubscribed,
           };
         });
         setIntegrations(integrations);

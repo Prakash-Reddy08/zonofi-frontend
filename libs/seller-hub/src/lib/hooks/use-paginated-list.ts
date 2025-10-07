@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
-import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
+import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
@@ -26,7 +26,7 @@ export const usePaginatedList = <T>({
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedPagesRef = useRef<Set<number>>(new Set());

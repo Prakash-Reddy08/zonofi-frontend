@@ -38,7 +38,6 @@ export * from './lib/push-notification-pop-up/push-notification-pop-up';
 export * from './lib/date-range-calender-view/date-range-calender-view';
 export * from './lib/sku-name-order-details/sku-name-order-details';
 export * from './lib/discount-pop-up/discount-pop-up';
-export * from './lib/order-level-discount/order-level-discount';
 export * from './lib/new-switch-tabs/new-switch-tabs';
 export * from './lib/discount-details-below-sku/discount-details-below-sku';
 export * from './lib/multi-toast/multi-toast';

@@ -246,7 +246,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         condition: formData?.conditions,
         facets: updatedFacets as any,
         MRP: i18nService.convertToMinorCurrency(Number(formData?.mrp)),
-
         price: i18nService.convertToMinorCurrency(Number(formData?.price)),
         PTR: i18nService.convertToMinorCurrency(Number(formData?.ptr)),
         upcCode: formData?.upc,
@@ -450,9 +449,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             }) || [],
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
-          price: productDetails.price ? productDetails.price.toString() : '',
+          price: productDetails.price
+            ? i18nService
+                .convertToMajorCurrency(productDetails.price)
+                .toString()
+            : '',
           sku: productDetails.sku || '',
-          ptr: productDetails.PTR ? productDetails.PTR.toString() : '',
+          ptr: productDetails.PTR
+            ? i18nService.convertToMajorCurrency(productDetails.PTR).toString()
+            : '',
 
           categories:
             productDetails.categories?.map((cat) =>
@@ -479,7 +484,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             : '',
 
           // Pricing and tax
-          mrp: productDetails.MRP ? productDetails.MRP.toString() : '',
+          mrp: productDetails.MRP
+            ? i18nService.convertToMajorCurrency(productDetails.MRP).toString()
+            : '',
           tax: productDetails.taxCategory
             ? {
                 value: productDetails.taxCategory.id?.toString() || '',

@@ -1,41 +1,30 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, ChevronDown, Check } from 'lucide-react';
 import {
   Select,
   MenuItem,
   ListSubheader,
   FormControl,
-  InputLabel,
   Tooltip,
   SelectChangeEvent,
-  Autocomplete,
   TextField,
   Chip,
-  Paper,
   Checkbox,
   Box,
 } from '@mui/material';
 import {
-  useLazyGetDivisionsQuery,
-  useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
-import {
-  AvatarNameStatus,
-  taxOptions,
-  uomOptions,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
+import { taxOptions, uomOptions, SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
-import dayjs from 'dayjs';
-import { width } from '@mui/system';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { i18nService } from '@zonofi/i18n';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -188,14 +177,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   console.log(formData, 'formData formData formData');
 
-  const isValidDecimal = (value: string): boolean => {
-    // This regex allows for:
-    // - Optional digits before decimal point
-    // - Optional decimal point followed by up to 2 digits
-    // - Accounts for commas being removed before testing
-    const cleanValue = value.replace(/,/g, '');
-    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
-  };
   const [displayMrp, setDisplayMrp] = useState(formData.price || '');
   // Effects
   useEffect(() => {
@@ -363,40 +344,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               division, and CFA assignment.
             </span>
           </div>
-          {/* <p className="products-section-description">
-            Below are CFAs assigned to this product.
-          </p> */}
-
           <div className="product-form-row two-columns">
             <div className="form-field">
-              {/* <label>HSN</label>
-              <div
-                className="input-wrapper"
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <input
-                  type="text"
-                  value={formData.hsn}
-                  onChange={(e) => handleInputChange('hsn', e.target.value)}
-                  placeholder="Ex: 27285607"
-                  maxLength={8}
-                  style={{
-                    //@ts-ignore
-                    '&::placeholder': {
-                      fontFamily: 'Segoe-UI-VF',
-                      fontSize: '14px',
-                    },
-                  }}
-                />
-                <span className="character-count">
-                  {formData.hsn?.length || 0}/8
-                </span>
-              </div> */}
-
               <ZoInputText
                 title="HSN"
                 placeholder="Ex: 27285607"
@@ -419,26 +368,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              {/* <label>UPC</label>
-              <div
-                className="input-wrapper"
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <input
-                  type="text"
-                  value={formData.upc}
-                  onChange={(e) => handleInputChange('upc', e.target.value)}
-                  placeholder="Ex: 04637333"
-                  maxLength={8}
-                />
-                <span className="character-count">
-                  {formData.upc?.length || 0}/8
-                </span>
-              </div> */}
               <ZoInputText
                 title="UPC"
                 placeholder="Ex: 04637333"
@@ -878,15 +807,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name: 'mrp',
                   value: displayMrp || '',
                   onChange: (e) => {
-                    if (isValidDecimal(e.target.value)) {
-                      setDisplayMrp(e.target.value);
-                      handleInputChange('mrp', e.target.value);
+                    const raw = e.target.value;
+                    if (i18nService.isValidDecimalCurrency(raw)) {
+                      setDisplayMrp(raw);
+                      handleInputChange('mrp', raw);
                     }
                   },
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                startAdornment={i18nService.getCurrencySymbol()}
                 name={''}
               />
             </div>

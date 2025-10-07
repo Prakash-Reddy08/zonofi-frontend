@@ -24,6 +24,7 @@ import './offer-tooltip.scss';
 import { getToolTip } from '../tool-tip/tool-tip';
 import { BorderDotStyle } from '../border-dot-styles';
 import { borderRadius } from '@mui/system';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -150,7 +151,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     },
     {
       label: 'Buying Price',
-      value: schemeData?.ptr ? `₹ ${Number(schemeData?.ptr).toFixed(2)}` : '-',
+      value: schemeData?.ptr
+        ? getFormattedAmount(Number(schemeData?.ptr))
+        : '-',
     },
   ];
 
