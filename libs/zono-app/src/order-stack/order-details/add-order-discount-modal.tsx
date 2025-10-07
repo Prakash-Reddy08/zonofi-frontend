@@ -24,6 +24,7 @@ import {
   OrderDiscount,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
@@ -94,7 +95,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 
     const maxDiscountValue = React.useMemo(() => {
       return orderDiscountType === OrderDiscountLevel.ITEM
-        ? data?.price * data?.newQty
+        ? i18nService.convertToMajorCurrency(data?.price) * data?.newQty
         : Number(orderSummary?.total) + Number(orderSummary?.discount);
     }, [data, orderSummary, orderDiscountType]);
 
@@ -131,9 +132,9 @@ export const AddOrderDiscountModal = React.forwardRef(
     const newPrice = React.useMemo(() => {
       const price =
         orderDiscountType === OrderDiscountLevel.ITEM
-          ? data?.price
-          : Number(orderSummary?.total || 0) +
-            Number(orderSummary?.discount || 0);
+          ? i18nService.convertToMajorCurrency(data?.price)
+          : i18nService.convertToMajorCurrency(orderSummary?.total || 0) +
+            i18nService.convertToMajorCurrency(orderSummary?.discount || 0);
 
       if (!price) {
         return 0;
@@ -170,14 +171,16 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
     ];
 
+    console.log('orderSummary-==--=-=<>>>', orderSummary);
+
     const estimate = [
       {
         text: Strings.OLD_PRICE,
-        value: `₹${
+        value: `${i18nService.getCurrencySymbol()}${
           orderDiscountType === OrderDiscountLevel.ITEM
-            ? data?.price
-            : Number(orderSummary?.total || 0) +
-              Number(orderSummary?.discount || 0)
+            ? i18nService.convertToMajorCurrency(data?.price)
+            : i18nService.convertToMajorCurrency(orderSummary?.total || 0) +
+              i18nService.convertToMajorCurrency(orderSummary?.discount || 0)
         }`,
       },
       {
@@ -186,15 +189,21 @@ export const AddOrderDiscountModal = React.forwardRef(
         } Discount`,
         value: `${
           discountType === 'percent' && discountValue
-            ? `₹${(orderDiscountType === OrderDiscountLevel.ITEM
-                ? Number(data?.price) * Number(discountValue)
-                : (Number(orderSummary?.total || 0) +
-                    Number(orderSummary?.discount || 0)) *
+            ? `${i18nService.getCurrencySymbol()}${(orderDiscountType ===
+              OrderDiscountLevel.ITEM
+                ? i18nService.convertToMajorCurrency(data?.price) *
+                  Number(discountValue)
+                : (i18nService.convertToMajorCurrency(
+                    orderSummary?.total || 0
+                  ) +
+                    i18nService.convertToMajorCurrency(
+                      orderSummary?.discount || 0
+                    )) *
                   Number(discountValue)
               ).toFixed(2)}`
             : orderDiscountType === OrderDiscountLevel.ITEM
-            ? `₹${discountPerQnty.toFixed(2)}`
-            : `₹${discountValue}`
+              ? `${i18nService.getCurrencySymbol()}${i18nService.convertToMajorCurrency(discountPerQnty)}`
+              : `${i18nService.getCurrencySymbol()}${discountValue}`
         }`,
         valColor: colors['lightTheme'].limeGreen,
         textColor: colors['lightTheme'].limeGreen,
@@ -203,7 +212,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.NEW_PRICE,
-        value: `₹${newPrice.toFixed(2)}`,
+        value: `${i18nService.getCurrencySymbol()}${newPrice}`,
         sign: '= ',
       },
       {
@@ -215,8 +224,8 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.INLINE_PRICE,
-        value: `₹${formatNumberWithCommas(
-          Number(((data?.newQty || 0) * newPrice).toFixed(2))
+        value: `${i18nService.getCurrencySymbol()}${formatNumberWithCommas(
+          Number((data?.newQty || 0) * newPrice)
         )}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,

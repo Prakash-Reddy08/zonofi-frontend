@@ -1,12 +1,3 @@
-import {
-  CatalogueView,
-  ComOrderDataLine,
-  getCatalogConfig,
-  useAppSelector,
-  useGetLoggedInUserType,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-rtk-store';
-import { camelCase, startCase, uniq } from 'lodash';
 import React from 'react';
 import {
   Image,
@@ -16,6 +7,15 @@ import {
   TextInput as RNTextInput,
   View,
 } from 'react-native';
+import {
+  CatalogueView,
+  ComOrderDataLine,
+  getCatalogConfig,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, startCase, uniq } from 'lodash';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import { Strings } from '../../locales';
@@ -25,7 +25,7 @@ import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
 import { getFormattedAmount, isIos } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
+import { i18nService } from '@zonofi/i18n';
 
 const size = 46;
 interface Props {
@@ -297,17 +297,24 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[isEditable && globalStyles.gap4]}>
               {isPriceOrDiscountEdit ? (
                 <View style={[styles.priceContainer]}>
-                  <Icon
-                    name={'rupee'}
-                    type="font-awesome"
-                    size={14}
-                    style={styles.rupeeIcon}
-                    color={colors['lightTheme'].black}
-                  />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium15,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {i18nService.getCurrencySymbol()}
+                  </Text>
                   <TextInput
                     ref={priceTextInputRef}
                     style={styles.priceTextInput}
-                    value={`${isEdit ? price : data.newPrice}`}
+                    value={`${
+                      isEdit
+                        ? i18nService
+                            .convertToMajorCurrency(Number(price))
+                            .toString()
+                        : i18nService.convertToMajorCurrency(data.newPrice)
+                    }`}
                     onChangeText={(text) => {
                       onChangePrice(text);
                     }}
