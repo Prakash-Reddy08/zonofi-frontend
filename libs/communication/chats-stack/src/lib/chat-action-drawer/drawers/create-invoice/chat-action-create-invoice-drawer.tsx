@@ -529,8 +529,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
-            invoiceAmount: Number(
-              invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+            invoiceAmount: i18nService.convertToMinorCurrency(
+              Number(invoiceDetails?.invoiceAmount)
             ),
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
@@ -781,7 +781,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       });
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceAmount: totalAmount?.toFixed(2),
+        invoiceAmount: i18nService
+          .convertToMajorCurrency(totalAmount)
+          .toString(),
       });
     }
   }, [listOptions]);

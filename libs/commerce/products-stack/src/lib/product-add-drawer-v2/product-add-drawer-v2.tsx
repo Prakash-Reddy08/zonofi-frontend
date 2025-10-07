@@ -246,7 +246,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         condition: formData?.conditions,
         facets: updatedFacets as any,
         MRP: i18nService.convertToMinorCurrency(Number(formData?.mrp)),
-
         price: i18nService.convertToMinorCurrency(Number(formData?.price)),
         PTR: i18nService.convertToMinorCurrency(Number(formData?.ptr)),
         upcCode: formData?.upc,
