@@ -97,10 +97,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [displayPTR, setDisplayPTR] = useState('');
 
   useEffect(() => {
-    if (displayPTR !== '') {
+    if (displayPTR === '') {
       setDisplayPTR(formData.ptr);
     }
-    if (displayPrice !== '') {
+    if (displayPrice === '') {
       setDisplayPrice(formData.price);
     }
   }, [formData.price, formData.ptr]);

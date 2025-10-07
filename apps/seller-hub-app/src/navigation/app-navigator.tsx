@@ -8,7 +8,7 @@ import {
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   getIsAuthenticated,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -57,7 +57,7 @@ const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
 
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspace = useAppSelector(getSellerWorkspaceId);
+  const workspace = useAppSelector(getWorkspaceId);
 
   const { isLoading } = useAppInitialization();
   const location = useLocation();

@@ -2,7 +2,7 @@ import {
   dispatch,
   ErrorVariants,
   FieldState,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   showToast,
   updateEditPaymentDetails,
   useAppSelector,
@@ -39,7 +39,7 @@ export const useParseImageFile = ({
   setImageParseState,
   uploadedMedia,
 }: UseParseImageFileProps) => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
 
   const parseImageFile = async (media: FileUploadOutput) => {
