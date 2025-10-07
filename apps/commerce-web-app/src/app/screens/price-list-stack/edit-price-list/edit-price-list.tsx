@@ -171,11 +171,6 @@ export const EditPriceList = () => {
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
           .map((pvItems, index) => {
-            console.log(
-              pvItems,
-              columnConfig,
-              'pvItems =========================> Hi'
-            );
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,

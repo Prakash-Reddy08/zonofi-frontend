@@ -12,7 +12,7 @@ import {
   PaymentInvoiceMap,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { currencyFormat } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../assets';
 
 interface PaymentDetailsProps {
@@ -127,7 +127,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {currencyFormat.format(item?.invoice?.invoiceAmount)}
+            {getFormattedAmount(item?.invoice?.invoiceAmount)}
           </div>
         ),
         amountCleared: (
@@ -137,7 +137,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {currencyFormat.format(item?.amountCleared)}
+            {getFormattedAmount(item?.amountCleared)}
           </div>
         ),
         totalSettled: (
@@ -147,7 +147,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {currencyFormat.format(item?.invoice?.paidAmount)}
+            {getFormattedAmount(item?.invoice?.paidAmount)}
           </div>
         ),
         totalPending: (
@@ -157,7 +157,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {currencyFormat.format(
+            {getFormattedAmount(
               item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
             )}
           </div>
