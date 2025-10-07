@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  getSellerWorkspaceId,
+  getWorkspaceId,
   PaymentAccountsMethodType,
   useAppSelector,
   useGetAccountsMutation,
@@ -8,7 +8,7 @@ import {
 
 export const usePaymentMethods = () => {
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [paymentMethodData, setPaymentMethodData] = useState<
     PaymentAccountsMethodType[]
