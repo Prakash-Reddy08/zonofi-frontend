@@ -33,6 +33,12 @@ async function initChatWidget() {
   try {
     // Get parameters from script URL first
     const scriptParams = getScriptParameters();
+    console.log(
+      'initChatWidget',
+      scriptParams,
+      'workspaceId',
+      scriptParams?.workspaceId
+    );
     const workspaceId = scriptParams?.workspaceId ?? '';
 
     // Build config URL based on workspaceId
@@ -85,6 +91,13 @@ function getScriptParameters(): ScriptParameters {
 // Build iframe URL with parameters
 function buildIframeUrl(baseUrl, params) {
   const url = new URL(baseUrl);
+
+  console.log(
+    'baseUrl',
+    baseUrl,
+    'params ===========================>',
+    params
+  );
 
   // Add parameters as query string
   Object.keys(params).forEach((key) => {
@@ -174,7 +187,7 @@ function createChatWidget(finalConfig, scriptParams = {}) {
   console.log('Iframe created:', iframe);
 
   // Set the source with parameters including the fetched config
-  const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
+  const baseUrl = 'https://chat-app-main.d3g7i7uwtr4d4f.amplifyapp.com/';
   // const baseUrl = 'http://localhost:4209/';
 
   // Combine script params with config
