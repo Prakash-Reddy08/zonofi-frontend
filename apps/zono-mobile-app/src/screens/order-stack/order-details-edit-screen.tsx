@@ -194,9 +194,6 @@ export const OrderDetailsEditScreen: React.FC<
   const showDiscountModal = () => {
     orderDetailsEditModalGroupRef?.current?.showDiscountModal();
   };
-  const showOrderLineDetailModal = () => {
-    orderDetailsEditModalGroupRef?.current?.showOrderLineDetailModal();
-  };
   const showOrderSummaryModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderSummaryModal();
   };
@@ -228,10 +225,6 @@ export const OrderDetailsEditScreen: React.FC<
     showDiscountModal();
   };
 
-  const onOpenOrderLineDetailModal = (line: ComOrderDataLine) => {
-    setSelectedLine(line);
-    showOrderLineDetailModal();
-  };
   // actions
   const handleReorderClick = () => {
     dispatch(updateReOrderProductList(data.lines));
@@ -364,7 +357,6 @@ export const OrderDetailsEditScreen: React.FC<
                     }
                     onRemap={onOpenRemapProductModal}
                     onOpenDiscountModal={onOpenDiscountModal}
-                    onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
                   />
                 );
               }}

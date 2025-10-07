@@ -42,7 +42,6 @@ interface Props {
   onDelete?: (item: ComOrderDataLine) => void;
   onRemap?: (orderLine: ComOrderDataLine) => void;
   onOpenDiscountModal?: (line: ComOrderDataLine) => void;
-  onOpenOrderLineDetailModal?: (line: ComOrderDataLine) => void;
 }
 
 export const ProductEditCard: React.FC<Props> = ({
@@ -53,7 +52,6 @@ export const ProductEditCard: React.FC<Props> = ({
   isRemapable,
   onRemap,
   onOpenDiscountModal,
-  onOpenOrderLineDetailModal,
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
