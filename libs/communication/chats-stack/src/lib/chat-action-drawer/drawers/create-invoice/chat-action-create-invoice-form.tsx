@@ -38,6 +38,7 @@ import {
 import GetString from '../create-dispatch-note/components/getString';
 import { borderColor } from '@mui/system';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
+import { i18nService } from '@zonofi/i18n';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -771,7 +772,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                     sx: { borderRadius: '8px' },
                     startAdornment: (
                       <InputAdornment position="start">
-                        <span style={{ fontSize: '13px' }}>&#8377;</span>
+                        <span style={{ fontSize: '13px' }}>
+                          {i18nService.getCurrencySymbol()}
+                        </span>
                       </InputAdornment>
                     ),
                   }}

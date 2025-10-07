@@ -1,7 +1,7 @@
 import {
   dispatch,
   ErrorVariants,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   showToast,
   useAppSelector,
   useLazyGetInvoiceDetailsQuery,
@@ -16,7 +16,7 @@ export const useInvoiceDetails = () => {
 
   const { invoiceId } = params;
 
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null>(null);
 
@@ -60,7 +60,9 @@ export const useInvoiceDetails = () => {
 
     handleDownload(
       invoiceDocBlob,
-      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format('DD-MM-YYYY')}.pdf`,
+      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
+        'DD-MM-YYYY'
+      )}.pdf`,
       [
         () =>
           dispatch(

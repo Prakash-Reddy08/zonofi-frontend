@@ -37,6 +37,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 import { emailValidate } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -226,12 +227,12 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix = null;
+      let prefix: string = '';
       if (drawerInput?.prefixType === 'mobile') {
         prefix = '+91';
       }
       if (drawerInput?.prefixType === 'currency') {
-        prefix = <>&#8377;</>;
+        prefix = i18nService.getCurrencySymbol();
       }
       const startAdornment = prefix ? (
         <InputAdornment position="start">
@@ -1058,9 +1059,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                    inputType === 'checkboxDropdownInput'
-                  ? formDetails[inputName]?.value
-                  : 'valid';
+                  inputType === 'checkboxDropdownInput'
+                ? formDetails[inputName]?.value
+                : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&

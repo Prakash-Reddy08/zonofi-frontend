@@ -84,13 +84,13 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                         text={
                           item?.supplierName?.length > 26
                             ? `${item?.supplierName?.slice(0, 26)}...`
-                            : (item?.supplierName ?? '-')
+                            : item?.supplierName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    (item?.supplierName ?? '-')
+                    item?.supplierName ?? '-'
                   ),
                 customerName: item?.fulfillmentLocationCode || 'N/A',
                 mobileNumber: '',
@@ -162,7 +162,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
       <img
         src={SHARED_SVGS.CrossIcon}
         onClick={() => onClose()}
-        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+        style={{ width: '20px', height: '20px', cursor: 'pointer' }}
       />
     </div>
   );
@@ -260,7 +260,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
           }}
           searchAddcfa={searchAddCfa}
           isMappingLoading={isMappingLoading}
-          assignedcfaIds={priceListData?.cfaIds ?? []}
+          assignedcfaIds={[]}
         />
       </div>
     </DrawerWrapperNew>

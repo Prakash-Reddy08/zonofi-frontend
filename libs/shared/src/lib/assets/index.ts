@@ -833,7 +833,8 @@ import ZoeyZoaiBlack from './svgs/zoey-zoai-black.svg';
 import ZotokBotIcon from './svgs/zotok-icon.svg';
 import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
 import TeamMemberOwner from './svgs/team-member-owner.svg';
-
+import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
+import EmptySearchState from './svgs/empty-search-state.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1663,6 +1664,8 @@ export const SHARED_SVGS = {
   ZotokBotIcon,
   CloseBlackOutlineCircle,
   TeamMemberOwner,
+  CloseCrossIconRed,
+  EmptySearchState,
 };
 
 export * from './svgs/sidebar-icons';

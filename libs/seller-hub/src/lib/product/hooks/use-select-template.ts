@@ -4,7 +4,7 @@ import {
   GenerateProductCatalogPDFRequest,
   getExtraDetails,
   getSelectedProducts,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   SelectedTemplateType,
   updateSelectedTemplate,
   useAppSelector,
@@ -13,7 +13,7 @@ import {
 } from '@zonofi/zono-money-store';
 
 export const useSelectTemplate = () => {
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const customerInfo = useAppSelector(getExtraDetails);
   const selectedProducts = useAppSelector(getSelectedProducts);
 
