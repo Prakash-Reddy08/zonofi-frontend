@@ -16,6 +16,7 @@ import './whatsapp-chat-item.scss';
 import { dispatch, upsertMessage } from '@zonofi/simulator-store';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
+import { isEmpty } from 'lodash';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -146,7 +147,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       },
                       onKeyDown: (e) => {
                         if (e.key === 'Enter') {
-                          sendInputMessage(envelope, index);
+                          if (!isEmpty(inputValues[index])) {
+                            sendInputMessage(envelope, index);
+                          }
                         }
                       },
                     }}
@@ -165,7 +168,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     alt=""
                     className="input-item-icon"
                     onClick={() => {
-                      sendInputMessage(envelope, index);
+                      if (!isEmpty(inputValues[index])) {
+                        sendInputMessage(envelope, index);
+                      }
                     }}
                   />
                 </div>
