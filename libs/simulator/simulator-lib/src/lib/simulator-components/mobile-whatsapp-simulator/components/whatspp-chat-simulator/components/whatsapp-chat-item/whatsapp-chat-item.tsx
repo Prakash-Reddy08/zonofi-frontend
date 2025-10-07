@@ -17,6 +17,38 @@ import { dispatch, upsertMessage } from '@zonofi/simulator-store';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 
+// utils/colorUtils.js
+export function isColorDark(color) {
+  let r, g, b;
+
+  // Handle HEX colors (#RRGGBB or #RGB)
+  if (color.startsWith('#')) {
+    const hex = color.replace('#', '');
+    if (hex.length === 3) {
+      r = parseInt(hex[0] + hex[0], 16);
+      g = parseInt(hex[1] + hex[1], 16);
+      b = parseInt(hex[2] + hex[2], 16);
+    } else if (hex.length === 6) {
+      r = parseInt(hex.slice(0, 2), 16);
+      g = parseInt(hex.slice(2, 4), 16);
+      b = parseInt(hex.slice(4, 6), 16);
+    }
+  }
+  // Handle rgb(x, y, z)
+  else if (color.startsWith('rgb')) {
+    const rgb = color.match(/\d+/g);
+    [r, g, b] = rgb.map(Number);
+  } else {
+    throw new Error('Unsupported color format');
+  }
+
+  // Convert to luminance (formula from W3C)
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  // Return true if dark, false if light
+  return luminance < 128;
+}
+
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   clickOnReplyMessage: (val: {
@@ -109,8 +141,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             ? {
                 paddingTop: '2px',
                 background: chatWidgetTheme?.branding?.primaryColor,
+                color: isColorDark(chatWidgetTheme?.branding?.primaryColor)
+                  ? '#fff'
+                  : '#000',
               }
-            : { background: '#F5F5F5' }
+            : {
+                background: '#F5F5F5',
+                color: isColorDark(chatWidgetTheme?.branding?.primaryColor)
+                  ? '#fff'
+                  : '#000',
+              }
         }
       >
         {variant === 'sender' && (
