@@ -1,0 +1,46 @@
+.razor-pay-install-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &-content {
+    border: 1px solid #d9d9d9;
+    background-color: #fff;
+    padding: 24px 20px;
+    border-radius: 8px;
+    display: flex;
+    gap: 20px;
+    &-left {
+      flex: 1;
+      &-card {
+        border: 1px solid #d9d9d9;
+        border-radius: 4px;
+        padding: 16px;
+        background-color: #fcfcfc;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+      }
+    }
+    &-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      ul {
+        margin: 0;
+        padding-left: 1.6rem;
+        line-height: 24px;
+        font-size: 14px;
+      }
+      a {
+        background-color: #ebf6fd;
+        color: #32a7e8;
+        padding: 4px 8px;
+        width: max-content;
+        text-decoration: none;
+      }
+    }
+  }
+}
