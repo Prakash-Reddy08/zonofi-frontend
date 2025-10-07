@@ -49,7 +49,7 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const settingsUrl = `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  const settingsUrl = `https://dr1ghpddozga2.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
   const [chatWidgetSettings, setChatWidgetSettings] =
     useState<ChatWidgetSettings>(chatWidgetSettingsInitialState);
   const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
