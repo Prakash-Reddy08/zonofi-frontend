@@ -118,7 +118,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           ]}
         >
           <HeaderWithInfo
-            amount={productDetails?.price}
+            amount={Number(productDetails?.price)}
             firstSub={Strings.PRICE}
             secondSub={Strings.X_GST_APPLICABLE.replace(
               'X',
@@ -138,7 +138,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             amountColor={colors['lightTheme'].magentaViolet}
           />
           <HeaderWithInfo
-            amount={productDetails?.stock}
+            amount={Number(productDetails?.stock)}
             firstSub={Strings.CRR_STOCK}
             secondSub={Strings.PACK_SIZE_X.replace(
               'X',
@@ -192,7 +192,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               header={Strings.DIVSN}
               sub={
                 !_.isEmpty(productDetails?.division)
-                  ? productDetails?.division[0]?.name
+                  ? productDetails?.division?.[0]?.name
                   : '-'
               }
             />
@@ -254,7 +254,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             {productDetails?.promotions?.map((item, index) => (
               <SchemesListItem
                 item={item}
-                dataLength={productDetails?.promotions.length}
+                dataLength={Number(productDetails?.promotions?.length)}
                 index={index}
               />
             ))}
