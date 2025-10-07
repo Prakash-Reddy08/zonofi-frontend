@@ -168,9 +168,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               }
             : {
                 background: '#F5F5F5',
-                color: isColorDark(chatWidgetTheme?.branding?.primaryColor)
-                  ? '#fff'
-                  : '#000',
+                color: '#000',
               }
         }
       >
