@@ -125,6 +125,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     publishInputMessage(inputValues[index] || '');
   };
 
+  console.log(
+    'isColorDark ============>',
+    isColorDark(chatWidgetTheme?.branding?.primaryColor)
+  );
+
   return (
     <div
       className={`whatsapp-chat-item ${
