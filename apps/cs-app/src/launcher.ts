@@ -1,4 +1,12 @@
 /* eslint-disable max-lines */
+/**
+ * Chat Widget Launcher Script
+ *
+ * Environment Variables:
+ * - NX_BOT_SETTINGS_CDN_URL: CloudFront CDN URL for fetching bot config files
+ *   QA: https://d3tuosqbpd8tx8.cloudfront.net
+ *   PROD: https://dr1ghpddozga2.cloudfront.net
+ */
 const defaultConfig = {
   branding: {
     primaryColor: '#589981',
@@ -25,8 +33,13 @@ interface ScriptParameters {
 const notificationSoundUrl =
   'https://notificationsounds.com/storage/sounds/file-sounds-1150-pristine.mp3';
 
+// Get bot settings CDN URL from environment variable or use default (PROD)
+const BOT_SETTINGS_CDN_URL =
+  (typeof process !== 'undefined' && process.env?.NX_BOT_SETTINGS_CDN_URL) ||
+  'https://dr1ghpddozga2.cloudfront.net';
+
 function buildConfigUrl(workspaceId) {
-  return `https://dr1ghpddozga2.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  return `${BOT_SETTINGS_CDN_URL}/${workspaceId}/chat-widget/settings.json`;
 }
 
 async function initChatWidget() {
@@ -188,7 +201,7 @@ function createChatWidget(finalConfig, scriptParams = {}) {
 
   // Set the source with parameters including the fetched config
   const baseUrl = 'https://chat-app-main.d3g7i7uwtr4d4f.amplifyapp.com/';
-  // const baseUrl = 'http://localhost:4209/';
+  // const baseUrl = 'http://localhost:4209/'; // For local development
 
   // Combine script params with config
   const iframeParams = {

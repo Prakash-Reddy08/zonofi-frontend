@@ -42,11 +42,27 @@ export function isColorDark(color) {
     throw new Error('Unsupported color format');
   }
 
-  // Convert to luminance (formula from W3C)
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Normalize RGB values to 0-1 range
+  r = r / 255;
+  g = g / 255;
+  b = b / 255;
 
-  // Return true if dark, false if light
-  return luminance < 128;
+  // Apply gamma correction (sRGB to linear RGB)
+  const gammaCorrect = (value) => {
+    return value <= 0.03928
+      ? value / 12.92
+      : Math.pow((value + 0.055) / 1.055, 2.4);
+  };
+
+  const rLinear = gammaCorrect(r);
+  const gLinear = gammaCorrect(g);
+  const bLinear = gammaCorrect(b);
+
+  // Calculate relative luminance using W3C formula
+  const luminance = 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear;
+
+  // Return true if dark (luminance < 0.5), false if light
+  return luminance < 0.5;
 }
 
 interface WhatsappChatItemProps {
