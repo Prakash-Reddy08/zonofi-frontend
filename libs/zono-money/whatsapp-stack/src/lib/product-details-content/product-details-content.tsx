@@ -89,7 +89,11 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 </div>
               )}
             <div className="product-price font-primary-bold">
-              {hidePrice ? '-' : `₹${productDetails?.price.toFixed(2)}`}
+              {hidePrice
+                ? '-'
+                : productDetails?.price
+                  ? `₹${productDetails?.price?.toFixed(2)}`
+                  : '-'}
             </div>
           </div>
 

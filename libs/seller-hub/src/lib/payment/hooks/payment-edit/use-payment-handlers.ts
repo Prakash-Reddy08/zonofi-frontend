@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction, useCallback, useRef } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import {
-  getSellerWorkspaceId,
+  getWorkspaceId,
   PaymentDetailsMap,
   useAppSelector,
   useLazyDeleteDocumentQuery,
@@ -58,7 +58,7 @@ export const usePaymentEditHandlers = ({
   setImageParseState,
   parseId,
 }: UsePaymentEditHandlersProps) => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
   const handleFieldChange = useCallback(

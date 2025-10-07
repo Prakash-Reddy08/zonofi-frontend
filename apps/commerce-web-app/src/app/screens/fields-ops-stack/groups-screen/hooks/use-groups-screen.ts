@@ -23,7 +23,6 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
   useUpdateGroupMutation,
-  TreeInput,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
@@ -31,6 +30,7 @@ import { searchAddCustomersConfig } from '../configs/search-add-customers';
 import _ from 'lodash';
 import { useLocation } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 
 export const useGroups = () => {
   const [selectedTab, setSelectedTab] = useState(1);
@@ -109,25 +109,6 @@ export const useGroups = () => {
     groupId: '',
     isEdit: true,
   });
-  const getSelectedPaths = (data: TreeInput[], parentPath = ''): string[] => {
-    const results: string[] = [];
-
-    data.forEach((item) => {
-      const currentPath = parentPath
-        ? `${parentPath}#${item.value}`
-        : item.value;
-
-      if (item.selected && (!item.TreeData || item.TreeData.length === 0)) {
-        results.push(currentPath);
-      }
-
-      if (item.TreeData && item.TreeData.length > 0) {
-        results.push(...getSelectedPaths(item.TreeData, currentPath));
-      }
-    });
-
-    return results;
-  };
 
   const goToCustomers = () => {
     navigateFunctions.navigateToCustomers();
@@ -248,8 +229,8 @@ export const useGroups = () => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =
@@ -455,8 +436,8 @@ export const useGroups = () => {
     selectedCustomerGroupType === 'ROUTE'
       ? routes
       : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-      ? customerLifeCycleFolders
-      : segments;
+        ? customerLifeCycleFolders
+        : segments;
 
   const onCreateGroup = (payload: {
     name: string;
@@ -521,7 +502,7 @@ export const useGroups = () => {
             groupOperator:
               payload?.segmentRules?.length === index + 1
                 ? payload?.segmentRules[index - 1]?.groupOperator
-                : item?.groupOperator ?? 'AND',
+                : (item?.groupOperator ?? 'AND'),
             metricId: item?.metricId,
           })) ?? [],
       },
@@ -630,8 +611,8 @@ export const useGroups = () => {
             selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
               : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                ? 'Group'
+                : 'Segment'
           } created successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -652,8 +633,8 @@ export const useGroups = () => {
             selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
               : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                ? 'Group'
+                : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -677,9 +658,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           } updated successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -700,9 +681,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,

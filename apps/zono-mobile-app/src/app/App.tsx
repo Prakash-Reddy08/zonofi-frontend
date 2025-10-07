@@ -26,7 +26,7 @@ const App = () => {
   useInAppUpdates({
     enableAutoCheck: true,
     checkOnMount: true,
-    checkOnForeground: true,
+    checkOnForeground: false,
   });
 
   const {

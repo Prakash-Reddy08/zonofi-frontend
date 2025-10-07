@@ -35,6 +35,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import _ from 'lodash';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
@@ -201,8 +202,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
@@ -258,25 +259,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     pageSize,
     pageNo,
   ]);
-  const getSelectedPaths = (data: TreeInput[], parentPath = ''): string[] => {
-    const results: string[] = [];
-
-    data.forEach((item) => {
-      const currentPath = parentPath
-        ? `${parentPath}#${item.value}`
-        : item.value;
-
-      if (item.selected && (!item.TreeData || item.TreeData.length === 0)) {
-        results.push(currentPath);
-      }
-
-      if (item.TreeData && item.TreeData.length > 0) {
-        results.push(...getSelectedPaths(item.TreeData, currentPath));
-      }
-    });
-
-    return results;
-  };
 
   useEffect(() => {
     buildData();
@@ -459,8 +441,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =

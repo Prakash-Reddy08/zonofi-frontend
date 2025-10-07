@@ -1,6 +1,6 @@
 import {
   ConversationMessage,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetConversationMessageQuery,
 } from '@zonofi/zono-money-store';
@@ -14,7 +14,7 @@ export const useGetConversationMessageList = ({
   const [fetchMessages, messagesResponse] =
     useLazyGetConversationMessageQuery();
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [oldestFirst, setOldestFirst] = useState<boolean>(false);
 

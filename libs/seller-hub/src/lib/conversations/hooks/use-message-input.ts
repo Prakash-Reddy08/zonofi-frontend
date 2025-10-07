@@ -1,5 +1,5 @@
 import {
-  getSellerWorkspaceId,
+  getWorkspaceId,
   getWaConfig,
   getWorkspace,
   store,
@@ -25,7 +25,7 @@ export const useMessageInput = ({
 }: MessageInputCoreProps) => {
   const workspace = useAppSelector(getWorkspace);
   const waConfig = useAppSelector(getWaConfig);
-  const sellerWorkspaceId = getSellerWorkspaceId(store.getState());
+  const sellerWorkspaceId = getWorkspaceId(store.getState());
   const waConfigId = waConfig?.id;
   console.log('waConfigId: ', waConfigId);
   const user = workspace?.user;

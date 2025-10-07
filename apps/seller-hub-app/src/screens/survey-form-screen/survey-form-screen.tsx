@@ -8,7 +8,7 @@ import { LoadingSpinner, SVGS } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import {
   getCustomerInvite,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   getTeamMemberId,
   useAppSelector,
   useLazyGetSurveyFormByIdQuery,
@@ -20,7 +20,7 @@ export const SurveyFormScreen: React.FC = () => {
   const params = useParams();
 
   const inviteData = useAppSelector(getCustomerInvite);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getTeamMemberId);
   const customerId = inviteData?.inviteId;
 

@@ -1,7 +1,7 @@
 import {
   ConversationData,
   ConversationStatusGroup,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -39,7 +39,7 @@ export const useGetConversationList = () => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [appliedStatus, setAppliedStatus] = useState<string>('');
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
@@ -78,8 +78,8 @@ export const useGetConversationList = () => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-          ? { assignedToMe: true }
-          : { category: appliedStatus }),
+            ? { assignedToMe: true }
+            : { category: appliedStatus }),
       });
     },
     [appliedDateRange, appliedStatus, startKey]

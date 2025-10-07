@@ -5,7 +5,7 @@ import {
   ErrorVariants,
   getPaymentCustomerInfo,
   getSelectedItems,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
@@ -45,7 +45,7 @@ export const useSavePayment = ({
   setSaveLoader,
 }: UseSavePaymentProps) => {
   const navigate = useNavigate();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 

@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './list.scss';
 import {
   AllInclusiveTable,
+  CustomFooter,
   EmptyViewNew,
   InputText,
   LightTooltip,
@@ -21,7 +22,12 @@ import {
   SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { GetString, ZoCustomerDetails, ZoSelect } from '@zonofi/zo-components';
+import {
+  DualButton,
+  GetString,
+  ZoCustomerDetails,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { usePriceListForm } from './hooks/use-price-list-form';
 import { SegmentGroup } from '@zonofi/seller-design-system';
@@ -322,6 +328,25 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     );
   };
 
+  const draftKey =
+    priceListData?.selectedCriteria === 'customer'
+      ? 'draftCustomerIds'
+      : priceListData?.selectedCriteria === 'cfa'
+        ? 'draftCfaIds'
+        : 'draftSegmentIds';
+  const activeKey =
+    priceListData?.selectedCriteria === 'customer'
+      ? 'customerIds'
+      : priceListData?.selectedCriteria === 'cfa'
+        ? 'cfaIds'
+        : 'segmentIds';
+  const activeDataKey =
+    priceListData?.selectedCriteria === 'customer'
+      ? 'customersData'
+      : priceListData?.selectedCriteria === 'cfa'
+        ? 'cfaData'
+        : 'segmentsData';
+
   return (
     <div
       style={{
@@ -599,25 +624,126 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               button={renderAddButton()}
             />
           ) : (
-            <AllInclusiveTable
-              columns={
-                priceListData?.selectedCriteria === 'customer'
-                  ? customerColumns
-                  : cfaColumns
-              }
-              data={
-                priceListData?.selectedCriteria === 'customer'
-                  ? getCustomerColumnData()
-                  : getCfaColumnData()
-              }
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
-                backgroundColor: '#fff',
-              }}
-              wrapperClassName={'fixActionColumn customer-data-table'}
-            />
+            <>
+              <AllInclusiveTable
+                columns={
+                  priceListData?.selectedCriteria === 'customer'
+                    ? customerColumns
+                    : cfaColumns
+                }
+                data={
+                  priceListData?.selectedCriteria === 'customer'
+                    ? getCustomerColumnData()
+                    : getCfaColumnData()
+                }
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                  backgroundColor: '#fff',
+                }}
+                wrapperClassName={'fixActionColumn customer-data-table'}
+              />
+              {priceListData?.[draftKey]?.length > 0 && (
+                <CustomFooter
+                  customInnerStyles={{
+                    paddingLeft: 16,
+                    paddingRight: 16,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                  }}
+                  marginLeft="0px"
+                  customStyles={{ position: 'absolute', bottom: 0, left: 0 }}
+                  // position=''
+                  left={
+                    <div
+                      style={{ display: 'flex', alignItems: 'center', gap: 4 }}
+                    >
+                      <GetString
+                        text={`${priceListData?.[draftKey]?.length} ${priceListData?.selectedCriteria}s Selected`}
+                        fontColor="#FFFFFF"
+                        fontSize="14px"
+                        fontStyle="regular"
+                        style={{ marginRight: 6 }}
+                      />
+                      <div
+                        onClick={() => {
+                          onChange(draftKey, []);
+                        }}
+                        style={{ cursor: 'ponter' }}
+                      >
+                        <GetString
+                          text={'Clear Selection'}
+                          fontColor="#DD360C"
+                          fontSize="14px"
+                          fontStyle="regular"
+                          style={{
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  }
+                  right={
+                    <div className="custom-footer-container">
+                      <DualButton
+                        primary={{
+                          text: `${
+                            priceListData?.[draftKey]?.length ===
+                            priceListData?.[activeKey]?.length
+                              ? ' Remove All'
+                              : ' Remove'
+                          }`,
+                          styles: { fontWeight: '600' },
+                          onClick: () => {
+                            const remainIds = priceListData?.[
+                              activeKey
+                            ]?.filter(
+                              (x) => !priceListData?.[draftKey]?.includes(x)
+                            );
+                            if (
+                              priceListData?.selectedCriteria === 'segement'
+                            ) {
+                              const filteredData = filterFoldersByGroupIds(
+                                criteriaData?.segmentData?.data,
+                                remainIds
+                              );
+                              onChange('segmentsData', filteredData);
+                            } else {
+                              const newData = priceListData?.[
+                                activeDataKey
+                              ]?.filter(
+                                (x) =>
+                                  !priceListData?.[draftKey]?.includes(x?.id)
+                              );
+                              onChange(activeDataKey, newData);
+                            }
+
+                            onChange(draftKey, []);
+                            onChange(activeKey, remainIds);
+                          },
+                          disabled: false,
+                          backgroundColor: '#DD360C',
+                          width: '122px',
+                          fontColor: 'white',
+                          border: '1px solid #DD360C',
+                          borderRadius: '4px',
+                          height: '44px',
+
+                          icon: (
+                            <SHARED_SVGS.MinusComponent
+                              color={'white'}
+                              height={20}
+                              width={20}
+                            />
+                          ),
+                        }}
+                      />
+                    </div>
+                  }
+                />
+              )}
+            </>
           )}
         </div>
       </div>

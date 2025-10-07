@@ -26,6 +26,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { useSearchParams } from 'react-router-dom';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
@@ -85,25 +86,6 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     }
 
     return selectedItems;
-  };
-  const getSelectedPaths = (data: TreeInput[], parentPath = ''): string[] => {
-    const results: string[] = [];
-
-    data.forEach((item) => {
-      const currentPath = parentPath
-        ? `${parentPath}#${item.value}`
-        : item.value;
-
-      if (item.selected && (!item.TreeData || item.TreeData.length === 0)) {
-        results.push(currentPath);
-      }
-
-      if (item.TreeData && item.TreeData.length > 0) {
-        results.push(...getSelectedPaths(item.TreeData, currentPath));
-      }
-    });
-
-    return results;
   };
 
   const checkboxData = {
@@ -307,8 +289,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =

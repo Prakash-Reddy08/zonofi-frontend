@@ -26,3 +26,12 @@
   border-radius: 8px;
   cursor: not-allowed;
 }
+.grow-dashboard-empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #262626;
+  flex: 0.9;
+}

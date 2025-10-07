@@ -26,4 +26,4 @@ export * from './payment-remainder-drawer';
 export * from './invoice-message-status';
 export * from './invoice-engaged-status';
 export * from './send-invoice';
-export * from './get-dynamic-path/get-dynamic-path';
+export * from './get-dynamic-path/get-selected-paths';

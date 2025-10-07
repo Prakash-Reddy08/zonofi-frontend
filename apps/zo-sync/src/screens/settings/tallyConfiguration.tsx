@@ -469,7 +469,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -490,7 +490,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
@@ -721,7 +721,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -742,7 +742,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
