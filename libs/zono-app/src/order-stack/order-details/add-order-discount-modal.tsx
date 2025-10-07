@@ -171,8 +171,6 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
     ];
 
-    console.log('orderSummary-==--=-=<>>>', orderSummary);
-
     const estimate = [
       {
         text: Strings.OLD_PRICE,
