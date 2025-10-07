@@ -112,6 +112,9 @@ import FileUpload from './file-upload.svg';
 import SendOrderReceipt from './send-order-receipt.svg';
 import SendPaymentReceipt from './send-payment-receipt.svg';
 import DispatchNotNative from './dispatch-note-native.svg';
+import UserSmall from './user-small.svg';
+import NotePad from './note-pad.svg';
+import BlueCheck from './blue-check.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -120,6 +123,9 @@ export const ChatSVGS = {
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
+  UserSmall,
+  BlueCheck,
+  NotePad,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   Forward: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
   Eye: isWeb() ? EyeWeb : EyeNative,

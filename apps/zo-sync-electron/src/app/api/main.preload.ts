@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getStockItems', payload),
   getVoucherStockItems: async (payload) =>
     ipcRenderer.invoke('getVoucherStockItems', payload),
+  getStockGroups: async (payload) =>
+    ipcRenderer.invoke('getStockGroups', payload),
   getTallyVoucherCustomers: async (payload) =>
     ipcRenderer.invoke('getTallyVoucherCustomers', payload),
   getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),

@@ -93,6 +93,7 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
 import { getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -232,7 +233,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (updatedLineData?.price) {
       lines = {
         ...lines,
-        ...{ unitPrice: updatedLineData?.price },
+        ...{
+          unitPrice: i18nService.convertToMinorCurrency(updatedLineData?.price),
+        },
       };
     }
     if (oldLineData) {
@@ -531,7 +534,9 @@ export const OrderDetailsScreen: React.FC = () => {
           searchKey
         )}
         pts={getFormattedAmount(Number(item?.unitPrice))}
-        tax={`${getFormattedAmount(Number(item.linePriceWithTax) - Number(item.linePrice))} ${
+        tax={`${getFormattedAmount(
+          Number(item.linePriceWithTax) - Number(item.linePrice)
+        )} ${
           item.taxLines && !_.isEmpty(item.taxLines)
             ? `(${item.taxLines[0]?.taxCategory})`
             : ''

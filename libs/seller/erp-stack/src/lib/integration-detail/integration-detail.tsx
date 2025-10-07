@@ -14,6 +14,7 @@ import { ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
 import { ZoSyncInstallView } from '../zo-sync-install-view/zo-sync-install-view';
 import { SFTPCredentialsDrawer } from '../sftp-credentials-drawer/sftp-credentials-drawer';
+import { RazorPayInstallView } from '../razorpay-install-view/razorpay-install-view';
 
 interface MetadataItemProps {
   label: string;
@@ -238,6 +239,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
               isLoading={getCredentialsResponse.isLoading}
             />
           )}
+          {installed && AppListCodes.RAZORPAY === id && <RazorPayInstallView />}
         </DetailWrapper>
       )}
       {isInstallModalOpen && (

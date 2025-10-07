@@ -89,7 +89,7 @@ export const availableIntegrationApps: AvailableApps[] = [
     logoSrc: SHARED_SVGS.RazorpayIcon,
     isInstalled: false,
     isVisible: false,
-    isAvailable: false,
+    isAvailable: true,
   },
   {
     id: AppListCodes.GOOGLESHEETS,

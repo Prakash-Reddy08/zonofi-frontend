@@ -867,6 +867,33 @@ export default class App {
     );
 
     ipcMain.handle(
+      'getStockGroups',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling stockgroups');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            console.log('stockgroups response', response?.data);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching stock group data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getStockItems',
       async (event, { hostname, xmlReqData, workspaceId }) => {
         if (!xmlReqData) {
@@ -1485,8 +1512,8 @@ export default class App {
                 ext === '.csv'
                   ? 'text/csv'
                   : ext === '.xls' || ext === '.xlsx'
-                    ? 'application/vnd.ms-excel'
-                    : 'unknown';
+                  ? 'application/vnd.ms-excel'
+                  : 'unknown';
 
               return {
                 fileName: file,

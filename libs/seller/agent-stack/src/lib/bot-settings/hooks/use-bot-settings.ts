@@ -127,7 +127,7 @@ export const useBotSettings = () => {
   };
 
   const isSettingsChanged = useMemo(() => {
-    if (!settingsJson) return false;
+    if (!settingsJson) return true;
     return !isEqual(chatWidgetSettings, settingsJson);
   }, [chatWidgetSettings, settingsJson]);
 

@@ -23,7 +23,6 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
   useUpdateGroupMutation,
-  TreeInput,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
@@ -31,6 +30,7 @@ import { searchAddCustomersConfig } from '../configs/search-add-customers';
 import _ from 'lodash';
 import { useLocation } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 
 export const useGroups = () => {
   const [selectedTab, setSelectedTab] = useState(1);
@@ -109,25 +109,6 @@ export const useGroups = () => {
     groupId: '',
     isEdit: true,
   });
-  const getSelectedPaths = (data: TreeInput[], parentPath = ''): string[] => {
-    const results: string[] = [];
-
-    data.forEach((item) => {
-      const currentPath = parentPath
-        ? `${parentPath}#${item.value}`
-        : item.value;
-
-      if (item.selected && (!item.TreeData || item.TreeData.length === 0)) {
-        results.push(currentPath);
-      }
-
-      if (item.TreeData && item.TreeData.length > 0) {
-        results.push(...getSelectedPaths(item.TreeData, currentPath));
-      }
-    });
-
-    return results;
-  };
 
   const goToCustomers = () => {
     navigateFunctions.navigateToCustomers();

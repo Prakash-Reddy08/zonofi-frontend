@@ -31,7 +31,7 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { currencyFormat, titleTruncate } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import { i18nService } from '@zonofi/i18n';
 
 interface PaymentFeedItemProps {
@@ -335,7 +335,7 @@ const getPaymentFeed = (
                   ''}
               </Text>
               <Text style={[styles.amountText, { color: theme.text.primary }]}>
-                {currencyFormat.format(addInfo?.amountPaid)}
+                {getFormattedAmount(addInfo?.amountPaid)}
               </Text>
             </>
           )}

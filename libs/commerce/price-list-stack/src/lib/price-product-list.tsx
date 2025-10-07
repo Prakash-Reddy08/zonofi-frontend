@@ -231,7 +231,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   const getRowData = useCallback(() => {
     let tableData = page === 3 ? filteredData : temp;
     if (modifiedProductsData.length > 0 && page !== 3) {
-      const modifiedIds = modifiedProductsData.map((item) => item.id);
       tableData = tableData.map((item) => {
         const modifiedItem = modifiedProductsData.find(
           (modItem) => modItem.id === item.id
@@ -240,8 +239,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       });
     }
     return tableData?.map((item: ColumnData, index) => {
-      const modifiedItem: any =
-        modifiedColumns.find((col) => col.id === item?.id) || {};
       const priceInputKey = `price-input-${index}`;
       const marginInputKey = `margin-input-${index}`;
       const segments = item?.segments || [];
@@ -334,7 +331,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               }
             }}
             value={
-              item?.isModified && item?.price ? (Number(item.price) ?? 0) : ''
+              item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
             }
             startAdornment={i18nService.getCurrencySymbol()}
             onKeyDown={(e, value) =>
@@ -377,7 +374,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             value={
               item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
-                ? (Number(item.ptr) ?? 0)
+                ? Number(item.ptr) ?? 0
                 : ''
             }
             startAdornment={i18nService.getCurrencySymbol()}

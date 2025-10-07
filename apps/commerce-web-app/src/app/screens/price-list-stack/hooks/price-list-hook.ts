@@ -672,10 +672,22 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                   (category) => category?.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              sellingPrice: (pvItems?.price || 0).toString() || '',
-              marginPrice: (pvItems?.PTR || 0)?.toString() || '',
-              price: (pvItems?.mPrice || 0)?.toString() || '',
-              ptr: (pvItems?.mPTR || 0)?.toString() || '',
+              sellingPrice:
+                i18nService
+                  .convertToMajorCurrency(pvItems?.price || 0)
+                  .toString() || '',
+              marginPrice:
+                i18nService
+                  .convertToMajorCurrency(pvItems?.PTR || 0)
+                  ?.toString() || '',
+              price:
+                i18nService
+                  .convertToMajorCurrency(pvItems?.mPrice || 0)
+                  ?.toString() || '',
+              ptr:
+                i18nService
+                  .convertToMajorCurrency(pvItems?.mPTR || 0)
+                  ?.toString() || '',
               isModified: false,
               segments: pvItems?.segments || [],
             };
@@ -699,6 +711,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     if (page === 1) {
       const updatedModifiedList = priceListData.modifiedList.map((item) => ({
         ...item,
+
         isModified: true,
       }));
       setModifiedProductsData(updatedModifiedList);
@@ -749,10 +762,22 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 (category: { categoryName: any }) => category.categoryName
               )[0] || '-',
             id: pvItems.productVariantId,
-            sellingPrice: (pvItems.price || 0).toString() || '',
-            marginPrice: (pvItems.PTR || 0)?.toString() || '',
-            price: (pvItems.mPrice || 0)?.toString() || '',
-            ptr: (pvItems.mPTR || 0)?.toString() || '',
+            sellingPrice:
+              i18nService
+                .convertToMajorCurrency(pvItems.price || 0)
+                .toString() || '',
+            marginPrice:
+              i18nService
+                .convertToMajorCurrency(pvItems.PTR || 0)
+                ?.toString() || '',
+            price:
+              i18nService
+                .convertToMajorCurrency(pvItems.mPrice || 0)
+                ?.toString() || '',
+            ptr:
+              i18nService
+                .convertToMajorCurrency(pvItems.mPTR || 0)
+                ?.toString() || '',
             facets: pvItems.facets || [],
             segments: pvItems?.segments,
           };
@@ -763,42 +788,32 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
       if (getUpdatePriceListValue()) {
         const previousModifiedData = productPriceListRes?.data?.products
-          .flatMap(
-            (product: { productVariants: any }) => product.productVariants
-          )
-          .map(
-            (
-              items: {
-                sku: any;
-                name: any;
-                enabled: any;
-                categories: any[];
-                productVariantId: any;
-                price: any;
-                PTR: any;
-                mPrice: any;
-                mPTR: any;
-                facets: any[];
-              },
-              index: number
-            ) => ({
-              sNo: index + 1,
-              skuCode: items.sku,
-              productTitle: items.name || '-',
-              status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-              categories:
-                items.categories?.map(
-                  (category: { categoryName: any }) => category.categoryName
-                )[0] || '-',
-              id: items.productVariantId,
-              sellingPrice: (items.price || 0).toString() || '',
-              marginPrice: (items.PTR || 0)?.toString() || '',
-              price: (items.mPrice || 0)?.toString() || '',
-              ptr: (items.mPTR || 0)?.toString() || '',
-              isPreviouslyModified: true,
-              facets: items.facets || [],
-            })
-          );
+          .flatMap((item) => item.productVariants ?? [])
+          .map((items, index: number) => ({
+            sNo: index + 1,
+            skuCode: items.sku,
+            productTitle: items.name || '-',
+            status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+            categories:
+              items.categories?.map((category) => category.categoryName)[0] ||
+              '-',
+            id: items.productVariantId,
+            sellingPrice:
+              i18nService.convertToMajorCurrency(items.price || 0).toString() ||
+              '',
+            marginPrice:
+              i18nService.convertToMajorCurrency(items.PTR || 0)?.toString() ||
+              '',
+            price:
+              i18nService
+                .convertToMajorCurrency(items.mPrice || 0)
+                ?.toString() || '',
+            ptr:
+              i18nService.convertToMajorCurrency(items.mPTR || 0)?.toString() ||
+              '',
+            isPreviouslyModified: true,
+            facets: items.facets || [],
+          }));
 
         setModifiedData(previousModifiedData);
       }
@@ -961,8 +976,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-                ? 'cfas'
-                : 'channels',
+              ? 'cfas'
+              : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,
