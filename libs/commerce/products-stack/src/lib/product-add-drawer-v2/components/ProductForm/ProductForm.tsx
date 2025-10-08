@@ -38,7 +38,7 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/commerce-common';
 import { FacetCreator } from './facet-creator';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrenySign, isValidCurrencyAmount } from '@zonofi/common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -479,7 +479,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPrice,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (i18nService.isValidDecimalCurrency(raw)) {
+                      if (isValidCurrencyAmount(raw)) {
                         setDisplayPrice(raw); // No formatting while typing
                         handleInputChange('price', raw); // Keep raw numeric string in formData
                       }
@@ -490,7 +490,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={i18nService.getCurrencySymbol()}
+                  startAdornment={getCurrenySign()}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -504,7 +504,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPTR,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (i18nService.isValidDecimalCurrency(raw)) {
+                      if (isValidCurrencyAmount(raw)) {
                         setDisplayPTR(raw);
                         handleInputChange('ptr', raw);
                       }
@@ -515,7 +515,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={i18nService.getCurrencySymbol()}
+                  startAdornment={getCurrenySign()}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"

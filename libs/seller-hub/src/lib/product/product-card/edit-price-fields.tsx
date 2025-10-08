@@ -3,7 +3,10 @@ import { View } from '../../common';
 import { RupeeInputField } from '../../components';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
-import { i18nService } from '@zonofi/i18n';
+import {
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common/functions/format-amount';
 
 interface EditPriceFieldsProps {
   product: ProductVariant;
@@ -17,11 +20,9 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
   onUpdatePrice,
 }) => {
   const currentProduct = updatedProducts?.[product.id.toString()];
-  const initialPrice = i18nService
-    .convertToMajorCurrency(
-      (currentProduct ? currentProduct?.price : product?.price) ?? 0
-    )
-    .toString();
+  const initialPrice = toMajorCurrency(
+    (currentProduct ? currentProduct?.price : product?.price) ?? 0
+  ).toString();
 
   const [price, setPrice] = useState(initialPrice);
 
@@ -30,8 +31,8 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
       onUpdatePrice?.({
         pvId: product.id,
         productId: product.parentProductId ?? 0,
-        price: i18nService.convertToMinorCurrency(Number(price)),
-        ptr: i18nService.convertToMinorCurrency(Number(product.PTR)),
+        price: toMinorCurrency(Number(price)),
+        ptr: toMinorCurrency(Number(product.PTR)),
       });
     }
   };

@@ -40,13 +40,17 @@ import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
-import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
+import {
+  UploadToS3,
+  FileUploadOutput,
+  ChatActionType,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
-import DispatchDetails from '../create-dispatch-note/components/form-section/dispatch-details';
 import moment from 'moment';
-import { i18nService } from '@zonofi/i18n';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -364,7 +368,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           return {
             ...orderLine,
             editedQty: newQty,
-            editedAmt: editedAmt,
+            editedAmt: toMajorCurrency(editedAmt),
           };
         }
         return orderLine;
@@ -504,7 +508,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
-            invoiceAmount: i18nService.convertToMinorCurrency(
+            invoiceAmount: toMinorCurrency(
               Number(invoiceDetails?.invoiceAmount)
             ),
             invoiceDate: invoiceDetails?.invoiceDate,
@@ -756,9 +760,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       });
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceAmount: i18nService
-          .convertToMajorCurrency(totalAmount)
-          .toString(),
+        invoiceAmount: totalAmount.toString(),
       });
     }
   }, [listOptions]);

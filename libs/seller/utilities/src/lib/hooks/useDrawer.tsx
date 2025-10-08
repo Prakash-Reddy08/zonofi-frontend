@@ -36,8 +36,7 @@ import {
   DrawerInput,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { emailValidate } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import { emailValidate, getCurrenySign } from '@zonofi/common';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -232,7 +231,7 @@ export const useDrawer = ({
         prefix = '+91';
       }
       if (drawerInput?.prefixType === 'currency') {
-        prefix = i18nService.getCurrencySymbol();
+        prefix = getCurrenySign();
       }
       const startAdornment = prefix ? (
         <InputAdornment position="start">

@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
 import { FieldState } from '@zonofi/zono-money-store';
 import { initialPaymentModeData } from '../constant';
 import { PaymentFieldKeys } from '../../constants';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrenySign } from '@zonofi/common/functions/format-amount';
 
 interface PaymentInputFieldProps {
   field: FieldState;
@@ -150,7 +150,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           value={
             field.key === PaymentFieldKeys.AMOUNT_PAID
               ? value
-                ? `${i18nService.getCurrencySymbol()} ${Number(
+                ? `${getCurrenySign()} ${Number(
                     value.toString().replace(/,/g, '')
                   )}`
                 : ''

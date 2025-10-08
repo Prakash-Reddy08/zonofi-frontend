@@ -4,11 +4,15 @@ import Box from '@mui/material/Box';
 import clsx from 'clsx';
 import './discount-modal.scss';
 import { DiscountType, OrderDiscountLevel } from '../../constants';
-import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import {
+  getCurrenySign,
+  getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common/functions/format-amount';
 import { OrderDataLine, OrderDataSummary } from '@zonofi/zono-money-store';
 import { ItemLevelSummary } from './item-level-summary';
 import { OrderLedgerSummary } from './order-ledger-summary';
-import { i18nService } from '@zonofi/i18n';
 
 interface AddOrderDiscountModalProps {
   open: boolean;
@@ -91,7 +95,7 @@ export function DiscountModal({
         orderDiscountType === 'item'
           ? Number(discountValue) / data?.newQty
           : Number(discountValue);
-      return i18nService.convertToMinorCurrency(directDiscount);
+      return toMinorCurrency(directDiscount);
     }
   }, [
     discountValue,
@@ -139,7 +143,7 @@ export function DiscountModal({
       // Convert to major currency if it's a direct discount
       const displayValue =
         existingDiscountType === 'direct'
-          ? i18nService.convertToMajorCurrency(orderLevelDiscount.discount)
+          ? toMajorCurrency(orderLevelDiscount.discount)
           : orderLevelDiscount.discount;
 
       setDiscountValue(String(displayValue));
@@ -173,8 +177,8 @@ export function DiscountModal({
       }
     } else {
       // For direct discount, compare in minor currency
-      const discountInMinor = i18nService.convertToMinorCurrency(numValue);
-      const maxInMajor = i18nService.convertToMajorCurrency(maxDiscountValue);
+      const discountInMinor = toMinorCurrency(numValue);
+      const maxInMajor = toMajorCurrency(maxDiscountValue);
 
       if (discountInMinor > maxDiscountValue) {
         setError(
@@ -226,7 +230,7 @@ export function DiscountModal({
     const finalDiscount =
       discountType === 'percent'
         ? Number(discountValue) // Percent as-is
-        : i18nService.convertToMinorCurrency(Number(discountValue)); // Convert to minor currency
+        : toMinorCurrency(Number(discountValue)); // Convert to minor currency
 
     onApply(orderline, discountType, finalDiscount, orderDiscountType);
     handleClose();
@@ -288,12 +292,10 @@ export function DiscountModal({
         highlight: false,
       },
       {
-        text: `${
-          discountType === 'percent' ? '%' : i18nService.getCurrencySymbol()
-        } Discount`,
+        text: `${discountType === 'percent' ? '%' : getCurrenySign()} Discount`,
         value: discountValue
           ? `- ${getFormattedAmount(discountAmountInMinor)}`
-          : `- ${i18nService.getCurrencySymbol()} 0.00`,
+          : `- ${getCurrenySign()} 0.00`,
         highlight: true,
         divider: true,
       },
@@ -393,7 +395,7 @@ export function DiscountModal({
                       onClick={() => handleDiscountTypeChange('direct')}
                       type="button"
                     >
-                      {i18nService.getCurrencySymbol()}
+                      {getCurrenySign()}
                     </button>
                     <button
                       className={clsx(

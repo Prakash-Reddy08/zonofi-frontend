@@ -30,7 +30,7 @@ import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { Spinner } from '@zonofi/commerce-common';
-import { i18nService } from '@zonofi/i18n';
+import { toMajorCurrency, toMinorCurrency } from '@zonofi/common';
 
 interface TostMsg {
   toast: boolean;
@@ -243,9 +243,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
         facets: updatedFacets as any,
-        MRP: i18nService.convertToMinorCurrency(Number(formData?.mrp)),
-        price: i18nService.convertToMinorCurrency(Number(formData?.price)),
-        PTR: i18nService.convertToMinorCurrency(Number(formData?.ptr)),
+        MRP: toMinorCurrency(Number(formData?.mrp)),
+        price: toMinorCurrency(Number(formData?.price)),
+        PTR: toMinorCurrency(Number(formData?.ptr)),
         upcCode: formData?.upc,
         stock: 0, // Add if needed
         ZINS: false, // Add if needed
@@ -448,13 +448,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
           price: productDetails.price
-            ? i18nService
-                .convertToMajorCurrency(productDetails.price)
-                .toString()
+            ? toMajorCurrency(productDetails.price).toString()
             : '',
           sku: productDetails.sku || '',
           ptr: productDetails.PTR
-            ? i18nService.convertToMajorCurrency(productDetails.PTR).toString()
+            ? toMajorCurrency(productDetails.PTR).toString()
             : '',
 
           categories:
@@ -483,7 +481,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
           // Pricing and tax
           mrp: productDetails.MRP
-            ? i18nService.convertToMajorCurrency(productDetails.MRP).toString()
+            ? toMajorCurrency(productDetails.MRP).toString()
             : '',
           tax: productDetails.taxCategory
             ? {

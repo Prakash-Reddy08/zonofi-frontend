@@ -18,7 +18,7 @@ export const getCalculatedAmount = (
   if (!isUndefined(val) && !isNull(val) && isFinite(Number(val))) {
     const amount = parseFloat(val.toString());
     if (isMajor) {
-      return i18nService.formatMajorCurrency(amount);
+      return i18nService.formatCompactMajorCurrency(amount);
     }
     return i18nService.formatCompactCurrency(amount);
   }
@@ -41,4 +41,8 @@ export const toMajorCurrency = (amt?: number | null) => {
     return i18nService.convertToMajorCurrency(amt);
   }
   return 0;
+};
+
+export const isValidCurrencyAmount = (amt: string) => {
+  return i18nService.isValidDecimalCurrency(amt);
 };

@@ -1,5 +1,5 @@
-import { i18nService } from '@zonofi/i18n';
 import { PaymentFieldKeys, PaymentModeType } from '../../constants';
+import { getCurrenySign } from '@zonofi/common/functions/format-amount';
 
 export const initialPaymentModeData = [
   { label: PaymentModeType.CASH, value: PaymentModeType.CASH },
@@ -21,7 +21,7 @@ export const defaultPaymentDetails = [
     key: PaymentFieldKeys.AMOUNT_PAID,
     label: 'Amount Paid',
     required: true,
-    prefix: i18nService.getCurrencySymbol(),
+    prefix: getCurrenySign(),
   },
   {
     key: PaymentFieldKeys.PAYMENT_DATE,
