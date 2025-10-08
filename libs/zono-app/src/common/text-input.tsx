@@ -2,14 +2,15 @@ import { forwardRef } from 'react';
 import { TextInput as RNTextInput, TextInputProps } from 'react-native';
 
 interface Props extends TextInputProps {
-  validateInput?: (text: string) => string;
+  validateInput?: (text: string) => boolean;
 }
 
 export const TextInput = forwardRef<RNTextInput, Props>(
   ({ validateInput, onChangeText, ...rest }, ref) => {
     const handleChangeText = (text: string) => {
-      const newText = validateInput ? validateInput(text) : text;
-      onChangeText?.(newText);
+      if (!validateInput || validateInput(text)) {
+        onChangeText?.(text);
+      }
     };
 
     return (
