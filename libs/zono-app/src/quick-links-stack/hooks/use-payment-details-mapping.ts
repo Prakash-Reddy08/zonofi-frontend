@@ -64,7 +64,7 @@ export const usePaymentDetailsData = () => {
     // Extract and format time from paymentDate
     let paymentTime = 'N/A';
     if (paymentData.paymentDate) {
-      const timePart = paymentData.paymentDate.split(' ')[1];
+      const timePart = paymentData.paymentDate?.split(/T| /)[1]?.split('.')[0];
       if (timePart) {
         paymentTime = formatTo12Hour(timePart);
       }
