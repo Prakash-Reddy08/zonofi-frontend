@@ -82,7 +82,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       id: 'amountPaid',
       header: 'Amount Paid',
       value:
-        getFormattedAmount(Number(paymentDetails?.amountPaid ?? 0, true)) ??
+        getFormattedAmount(Number(paymentDetails?.amountPaid ?? 0), true) ??
         '-',
       size: 1,
     },
