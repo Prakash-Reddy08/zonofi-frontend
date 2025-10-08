@@ -26,18 +26,17 @@ const defaultConfig = {
 interface ScriptParameters {
   workspaceId?: string;
   port?: string;
+  env?: string;
   [key: string]: string | undefined;
 }
 
 const notificationSoundUrl =
   'https://notificationsounds.com/storage/sounds/file-sounds-1150-pristine.mp3';
 
-// Get bot settings CDN URL from environment variable or use default (PROD)
-const BOT_SETTINGS_CDN_URL =
-  (typeof process !== 'undefined' && process.env?.NX_BOT_SETTINGS_CDN_URL) ||
-  'https://dr1ghpddozga2.cloudfront.net';
-
-function buildConfigUrl(workspaceId) {
+function buildConfigUrl(workspaceId: string, IS_QA: boolean) {
+  const BOT_SETTINGS_CDN_URL = IS_QA
+    ? 'https://d3tuosqbpd8tx8.cloudfront.net'
+    : 'https://dr1ghpddozga2.cloudfront.net';
   return `${BOT_SETTINGS_CDN_URL}/${workspaceId}/chat-widget/settings.json`;
 }
 
@@ -52,9 +51,10 @@ async function initChatWidget() {
       scriptParams?.workspaceId
     );
     const workspaceId = scriptParams?.workspaceId ?? '';
+    const IS_QA = scriptParams?.env === 'qa';
 
     // Build config URL based on workspaceId
-    const configUrl = buildConfigUrl(workspaceId);
+    const configUrl = buildConfigUrl(workspaceId, IS_QA);
     console.log('Using config URL:', configUrl);
 
     const response = await fetch(configUrl, { cache: 'no-store' });
@@ -144,9 +144,10 @@ function playNotificationSound() {
 }
 
 // Create the chat widget wrapper and button
-function createChatWidget(finalConfig, scriptParams = {}) {
+function createChatWidget(finalConfig, scriptParams) {
   // Create wrapper container
   const wrapper = document.createElement('div');
+  const IS_QA = scriptParams?.env === 'qa';
   wrapper.id = 'chat-widget-wrapper';
   wrapper.style.cssText = `
     position: fixed;
@@ -199,7 +200,9 @@ function createChatWidget(finalConfig, scriptParams = {}) {
   console.log('Iframe created:', iframe);
 
   // Set the source with parameters including the fetched config
-  const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
+  const baseUrl = `https://${
+    IS_QA ? 'chat-app' : 'chat-app-main'
+  }.d3g7i7uwtr4d4f.amplifyapp.com/`;
   // const baseUrl = 'http://localhost:4209/'; // For local development
 
   // Combine script params with config
