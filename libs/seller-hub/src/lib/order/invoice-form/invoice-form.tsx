@@ -29,7 +29,10 @@ import { InvoiceDetailsProps } from '../hooks';
 import { TextField } from '@mui/material';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
-import { getCurrenySign } from '@zonofi/common/functions/format-amount';
+import {
+  getCurrenySign,
+  isValidCurrencyAmount,
+} from '@zonofi/common/functions/format-amount';
 
 interface InvoiceFormProps {
   orderId: string;
@@ -568,7 +571,10 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             name: 'Invoice Amount',
             value: invoiceDetails?.invoiceAmount,
             onChange: (e) => {
-              onChange(e.target.value, 'invoiceAmount');
+              const raw = e.target.value;
+              if (isValidCurrencyAmount(raw)) {
+                onChange(raw, 'invoiceAmount');
+              }
             },
             style: {
               width: '100%',
