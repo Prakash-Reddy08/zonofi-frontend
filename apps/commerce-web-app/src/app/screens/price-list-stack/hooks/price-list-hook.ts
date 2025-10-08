@@ -629,14 +629,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
       setPriceListDetailsRes({
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
 
@@ -646,14 +642,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         name: responseData?.name,
         code: responseData?.code,
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
         type: 'manual',
         criteria: responseData?.criteria,
