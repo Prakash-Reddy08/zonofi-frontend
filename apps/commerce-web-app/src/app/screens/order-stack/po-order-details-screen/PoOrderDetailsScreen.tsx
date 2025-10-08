@@ -830,13 +830,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onAddNewProduct = (selectedProduct: EditLineData) => {
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: [
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: selectedProduct?.unitPrice * 100,
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -853,12 +853,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });
 
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
       orderId: orderId,
