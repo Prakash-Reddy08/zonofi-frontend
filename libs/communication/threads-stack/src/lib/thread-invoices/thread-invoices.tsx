@@ -155,7 +155,7 @@ export const getThreadInvoiceItem = (
               color: '#676769',
             }}
           >
-            {getFormattedAmount(Number(invoice?.invoiceAmount, true))}
+            {getFormattedAmount(Number(invoice?.invoiceAmount), true)}
           </div>
           {showRight && (
             <div className="arrow right" style={{ ...globalStyles.mL10 }}>
