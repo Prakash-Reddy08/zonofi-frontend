@@ -5,7 +5,6 @@ import { AnimatedTextInput } from '../../../common';
 import { Strings } from '../../../locales';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
 import { isIos, valueRequired } from '@zonofi/common';
-import { formatToIndianCurrency } from '../../../helpers';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { i18nService } from '@zonofi/i18n';
@@ -30,7 +29,7 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
     {
       key: 'amount',
       ref: amountRef,
-      value: formatToIndianCurrency(state.amount),
+      value: state.amount,
       label: ` ${Strings.AMOUNT} `,
       prefix: `${i18nService.getCurrencySymbol()} `,
       maxLength: 16,

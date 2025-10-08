@@ -2,11 +2,11 @@ import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, TextInput, Text } from '../../common';
-import { formatToIndianCurrency } from '../../helpers';
 import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
 import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -145,9 +145,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     },
                   ]}
                   onChangeText={handlePriceChange}
-                  value={formatToIndianCurrency(
-                    String(item?.productVariantPrice)
-                  )}
+                  value={String(item?.productVariantPrice)}
                   placeholder="000"
                   keyboardType={InputKeyboardType.NUMBER}
                 />
@@ -160,9 +158,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {`${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
-                    String(item?.productVariantPrice)
-                  )}`}
+                  {getFormattedAmount(item?.productVariantPrice)}
                 </Text>
               </View>
             )}

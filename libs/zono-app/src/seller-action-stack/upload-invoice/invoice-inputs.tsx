@@ -1,8 +1,7 @@
 import React from 'react';
-import { formatToIndianCurrency } from '../../helpers';
+import { View } from 'react-native';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
-import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -163,10 +162,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                     }
                     key={inputProps?.key}
                     onChangeText={(text) => {
-                      const changedText =
-                        inputProps?.key === 'invoiceAmount'
-                          ? formatToIndianCurrency(text)
-                          : text;
+                      const changedText = text;
                       onUpdateInvoiceDetails(inputProps.key, changedText);
                     }}
                     labelText={globalStyles.ttHovesMedium14.fontFamily}

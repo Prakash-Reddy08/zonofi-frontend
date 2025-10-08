@@ -5,11 +5,11 @@ import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
-import { formatToIndianCurrency, getMetricValue } from '../../helpers';
+import { getMetricValue } from '../../helpers';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { Strings } from '../../locales';
-import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface CampaignReturnOnInvestProps {
   ROIData: ReturnOnInvestmentsDetails;
@@ -29,7 +29,7 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
       label: Strings.CAMPAIGN_BUDGET,
     },
     {
-      value: `${i18nService.getCurrencySymbol()}${formatToIndianCurrency(getMetricValue(ROIData?.totalReturn))}`,
+      value: getFormattedAmount(ROIData?.totalReturn),
       label: Strings.TOTAL_RETURN,
     },
   ];
