@@ -1,14 +1,39 @@
 import React, { PropsWithChildren } from 'react';
 import './simulator-mobile-layout.scss';
 
-export const SimulatorMobileLayout: React.FC<PropsWithChildren> = ({
+interface SimulatorMobileLayoutProps extends PropsWithChildren {
+  fullScreen?: boolean;
+  noFrame?: boolean;
+}
+
+export const SimulatorMobileLayout: React.FC<SimulatorMobileLayoutProps> = ({
   children,
+  fullScreen = false,
+  noFrame = false,
 }) => {
   return (
-    <div className="simulator-mobile-layout">
-      <div className="simulator-mobile-layout-border1">
-        <div className="simulator-mobile-layout-border2">
-          <div className="simulator-mobile-layout-container">{children}</div>
+    <div
+      className={`simulator-mobile-layout ${noFrame ? 'no-frame' : ''} ${
+        fullScreen ? 'full-screen' : ''
+      }`}
+    >
+      <div
+        className={`simulator-mobile-layout-border1 ${
+          noFrame ? 'no-frame' : ''
+        }`}
+      >
+        <div
+          className={`simulator-mobile-layout-border2 ${
+            noFrame ? 'no-frame' : ''
+          }`}
+        >
+          <div
+            className={`simulator-mobile-layout-container ${
+              noFrame ? 'no-frame' : ''
+            }`}
+          >
+            {children}
+          </div>
         </div>
       </div>
     </div>

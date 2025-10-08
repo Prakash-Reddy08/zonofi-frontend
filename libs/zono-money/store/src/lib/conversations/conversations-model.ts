@@ -9,6 +9,7 @@ export interface ConversationListRequest {
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
   conversationId?: string;
+  startKey?: string;
 }
 
 export interface ConversationListResponse {
@@ -60,6 +61,12 @@ export interface UpdateConversationAssigneeRequest {
   sellerWorkspaceId: string;
   conversationId: string;
   teamMemberId: string;
+  type?: UpdateConversationAssigneeType;
+}
+
+export enum UpdateConversationAssigneeType {
+  ASSIGN = 'assign',
+  WATCHER = 'watcher',
 }
 
 export interface ConversationAssignee {
@@ -118,23 +125,12 @@ export interface MsgStats {
 }
 
 export interface ConversationMessage {
-  entityType: string;
   stats: MsgStats;
-  workspace_entityType_entityId: string;
-  created_at: string;
-  attemptId: string;
-  entityId: string;
   pubnubMessage: MessagePayload;
-  message: any;
-  conversationId: string;
-  workspaceId: string;
-  sid: string;
-  entityType_entityId: string;
-  update_at: string;
-  channelId: string;
   timetoken: string;
-  workspace_entityType: string;
   customerId: string;
+  isInternalNote?: boolean;
+  message?: { text: string };
 }
 
 export interface MessageMediaRequest {
@@ -153,4 +149,51 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
+  isInternalNote?: boolean;
+}
+
+export interface WaConfigData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string;
+  whatsappPhoneNoId: null;
+  whatsappPhoneNo: string;
+  namespaceId: null;
+  metaBusinessToken: null;
+  provider: string;
+  sid: null;
+  qualityRating: string;
+  messageLimit: number;
+  isDefault: boolean;
+  isShared: boolean;
+  isDeleted: boolean;
+  deletedAt: null;
+  status: string;
+  displayName: string;
+  authCode: null;
+  profilePic: null;
+  projectId: string;
+  isCoexistence: boolean;
+  branch: string;
+  tag: string;
+  esLinkID: string;
+  info: {
+    step: string;
+    message: string;
+  };
+  isCatalogueSyncEnable: boolean;
+}
+
+export interface UpdateConversationTagsRequest {
+  tags: string[];
+  workspaceId: string;
+  conversationId: string;
+}
+
+export interface UpdateConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
 }

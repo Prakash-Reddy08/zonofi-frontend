@@ -2,20 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  clearMobileAppliedFiltersByScreen,
   ConversationData,
-  dispatch,
   getCurrentConversation,
   getMobileAppliedFilterByScreen,
   getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
-  StartKeyCursor,
   useAppSelector,
   useLazyGetConversationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { isUndefined } from 'lodash';
+import { DEFAULT_DATE_RANGE_MAP } from '../../../constants';
 
 export const useConversationsList = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -26,13 +24,11 @@ export const useConversationsList = () => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS)
   );
-  const { config, paginate, resetPageNo } = usePagination();
+  const { config, paginate } = usePagination();
 
   const [refreshing, setRefreshing] = useState(false);
   const [nextToken, setNextToken] = useState<string | undefined>(undefined);
-  const [startKey, setStartKey] = useState<StartKeyCursor | undefined>(
-    undefined
-  );
+  const [startKey, setStartKey] = useState<string | undefined>(undefined);
 
   const [conversationsData, setConversationsData] = useState<
     ConversationData[]
@@ -40,7 +36,6 @@ export const useConversationsList = () => {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    conversationsListApiCall();
 
     setTimeout(() => {
       setRefreshing(false);
@@ -48,7 +43,6 @@ export const useConversationsList = () => {
   }, []);
 
   useEffect(() => {
-    resetPageNo();
     setNextToken(undefined);
     setStartKey(undefined);
   }, [appliedFilters, refreshing]);
@@ -56,16 +50,19 @@ export const useConversationsList = () => {
   const conversationsListApiCall = () => {
     const appliedStatus =
       appliedFilters?.listFilter?.[ListFilterKeys.ConversationStatus]?.[0]?.id;
+    const appliedDateRange =
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.CONVERSATIONS];
 
     fetchConversationsApi({
       sellerWorkspaceId: workspaceId,
       limit: 20,
       lastMessageAt: nextToken,
       startKey: startKey,
-      startDate: moment(appliedFilters?.dateRange?.startDate, 'DD-MM-YYYY')
+      startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
         .startOf('day')
         .toISOString(),
-      endDate: moment(appliedFilters?.dateRange?.endDate, 'DD-MM-YYYY')
+      endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
         .startOf('day')
         .toISOString(),
       ...(appliedStatus === 'AssignedToMe'
@@ -80,20 +77,14 @@ export const useConversationsList = () => {
     useCallback(() => {
       if (nextToken === 'stop') return;
       conversationsListApiCall();
-    }, [appliedFilters, nextToken, startKey])
+    }, [appliedFilters, nextToken, startKey, refreshing])
   );
 
   useFocusEffect(
     useCallback(() => {
       return () => {
-        resetPageNo();
         setNextToken(undefined);
         setStartKey(undefined);
-        dispatch(
-          clearMobileAppliedFiltersByScreen({
-            screen: MobileSiftScreen.CONVERSATIONS,
-          })
-        );
       };
     }, [])
   );

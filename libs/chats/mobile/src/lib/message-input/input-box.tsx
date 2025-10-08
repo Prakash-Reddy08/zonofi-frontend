@@ -7,10 +7,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import { messageInputStyles } from './styles';
-import { conversationStyles } from '../styles';
-import { theme } from '@zonofi/common';
-import { chatStyles, ChatSVGS } from '@zonofi/chats-common';
+import { ACTUAL_HEIGHT, conversationStyles } from '../styles';
+import { colors, theme } from '@zonofi/common';
+import { chatStyles, ChatSVGS, MessageInputModes } from '@zonofi/chats-common';
 import { ActivityIndicator } from 'react-native-paper';
+import { TouchableEvent } from '../touchable-event';
+import Icon from 'react-native-easy-icon';
 
 interface InputBoxProps {
   disabled: boolean;
@@ -20,6 +22,9 @@ interface InputBoxProps {
   text: string;
   loader: boolean;
   style?: StyleProp<ViewStyle>;
+  onModePress?: () => void;
+  isMessageModeShown?: boolean;
+  messageMode?: MessageInputModes;
 }
 
 export const InputBox: React.FC<InputBoxProps> = ({
@@ -30,19 +35,55 @@ export const InputBox: React.FC<InputBoxProps> = ({
   text,
   loader,
   style,
+  onModePress,
+  isMessageModeShown,
+  messageMode,
 }) => {
   return (
     <View
       style={[
         conversationStyles.flexRowAlCenterJcFlexStart,
         messageInputStyles.inputBox,
+        {
+          backgroundColor:
+            messageMode === 'internal'
+              ? colors.cosmicLatte
+              : theme.chat.input.background,
+        },
         style,
       ]}
     >
+      <TouchableEvent
+        style={conversationStyles.flexRowAlCenter}
+        onPress={onModePress}
+      >
+        {messageMode === 'internal' ? (
+          <ChatSVGS.NotePad />
+        ) : (
+          <ChatSVGS.UserSmall />
+        )}
+        <Icon
+          type={'feather'}
+          name={isMessageModeShown ? 'chevron-up' : 'chevron-down'}
+          size={24}
+        />
+      </TouchableEvent>
+      <View
+        style={{
+          width: 1.5,
+          backgroundColor: colors.mistGray,
+          minHeight: 50,
+          maxHeight: ACTUAL_HEIGHT * 0.2,
+        }}
+      />
       <TextInput
         allowFontScaling={false}
         placeholder={
-          disabled ? 'You can send only template messages' : 'Type message...'
+          disabled
+            ? 'You can send only template messages'
+            : messageMode === 'internal'
+              ? 'Type Note...'
+              : 'Type message...'
         }
         placeholderTextColor={theme.text.secondary}
         style={[

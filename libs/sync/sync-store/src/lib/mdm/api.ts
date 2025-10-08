@@ -15,6 +15,7 @@ import {
   UploadWorkspaceDocumentRequest,
   UploadWorkspaceDocumentResponse,
   TriggerSFTPRequest,
+  ErpSyncSettingsResponse,
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -178,6 +179,18 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    updateErpSyncAdvancedSettings: builder.mutation<
+      ErpSyncSettingsResponse,
+      { params: { sellerWorkspaceId: string } }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/erp-sync/settings',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -193,4 +206,5 @@ export const {
   useGetSalesOrdersMutation,
   useResetAlterIdMutation,
   useTriggerSFTPMutation,
+  useUpdateErpSyncAdvancedSettingsMutation,
 } = erpApi;

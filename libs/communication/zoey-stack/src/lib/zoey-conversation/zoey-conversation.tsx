@@ -102,7 +102,7 @@ export const ZoeyConversation: React.FC = () => {
         text,
       };
       if (!isBot)
-        await publishMessage(channelId, message).then(() => {
+        await publishMessage({ channelId, message }).then(() => {
           const messageTypeEventTypeConfig = {
             [MessageType.PRICE_LIST?.toString()]:
               TrackEventType.SEND_PRICE_ENQUIRY,

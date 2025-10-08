@@ -15,7 +15,11 @@ export const getTallyVoucherProductsWithDateRange = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                 ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -51,7 +55,11 @@ export const getTallyVoucherProductsWithAlterId = (
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                 ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -74,11 +82,21 @@ export const getTallyVoucherProductsWithAlterId = (
 export const getTallyVoucherProducts = (
   fromDate: string,
   alterId?: string,
-  companyName?: string
+  companyName?: string,
+  excludedProductCategories?: string[]
 ) => {
   // const alterIdNumber = Number(alterId);
   // const alterIdCondition =
   //   alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
+
+  const excludeConditionSuffix =
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? ' AND NOT (' +
+        excludedProductCategories
+          .map((stockGroup) => `$PARENT = "${stockGroup}"`)
+          .join(' OR ') +
+        ')'
+      : '';
 
   return `
   <ENVELOPE>
@@ -93,7 +111,11 @@ export const getTallyVoucherProducts = (
         <STATICVARIABLES>
           <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
           <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
-           ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
+           ${
+             companyName
+               ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+               : ''
+           }
         </STATICVARIABLES>
         <TDL>
           <TDLMESSAGE>
@@ -104,7 +126,7 @@ export const getTallyVoucherProducts = (
               <FILTER>HasTransaction</FILTER>
             </COLLECTION>
             <SYSTEM TYPE="Formula" NAME="HasTransaction">
-              (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)
+              (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)${excludeConditionSuffix}
             </SYSTEM>
           </TDLMESSAGE>
         </TDL>

@@ -7,19 +7,15 @@ export const salesLeaderboardReportConfig: Record<
   sNo: {
     name: 'S.No',
   },
-  orderDate: {
-    name: 'Date',
-    sortField: 'orderDate',
-  },
   salespersonName: {
     name: 'Salesperson Name',
   },
-  clockIns: {
-    name: 'Clock In',
-  },
-  clockOuts: {
-    name: 'Clock Out',
-  },
+  // clockIns: {
+  //   name: 'Clock In',
+  // },
+  // clockOuts: {
+  //   name: 'Clock Out',
+  // },
   customers: {
     name: 'Customers',
     sortField: 'customers',

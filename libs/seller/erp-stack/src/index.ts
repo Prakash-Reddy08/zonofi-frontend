@@ -1,7 +1,7 @@
 export * from './lib/erp-data-sync-list/erp-data-sync-list';
 export * from './lib/erp-data-sync-setup/erp-data-sync-setup';
 export * from './lib/erp-sync-config-drawer/erp-sync-config-drawer';
-export * from './lib/column-mapping/column-mapping';
+export * from './lib/column-mapping-layout/column-mapping-layout';
 export * from './lib/erp-order-list/erp-order-list';
 export * from './lib/erp-order-list/erp-order-list-column-config';
 export * from './lib/helpers';
@@ -16,3 +16,4 @@ export * from './lib/helpers/available-apps';
 export * from './lib/erp-beat-preview/erp-beat-preview';
 export * from './lib/erp-cfa-preview/erp-cfa-preview';
 export * from './lib/erp-division-preview/erp-division-preview';
+export * from './lib/razorpay-install-view/razorpay-install-view';

@@ -15,7 +15,9 @@ const CustomerGroupKebabMenu: React.FC<Props> = ({
   groupId,
 }) => {
   const [src, setSrc] = useState<string>(SHARED_SVGS.KebabMenu);
+  const [isOpen, setIsOpen] = useState(false);
   const position = [
+    'bottom left',
     'bottom right',
     'left top',
     'right bottom',
@@ -27,9 +29,9 @@ const CustomerGroupKebabMenu: React.FC<Props> = ({
     <Popup
       trigger={
         <div
-          className={`customer-card-kebab-trigger ${
+          className={`customer-group-kebab-trigger ${
             src === SHARED_SVGS.kebabMenuBlueIcon ? 'active' : ''
-          }`}
+          } ${isOpen ? 'open' : ''}`}
           onMouseEnter={() => {
             setSrc(SHARED_SVGS.kebabMenuBlueIcon);
           }}
@@ -45,6 +47,12 @@ const CustomerGroupKebabMenu: React.FC<Props> = ({
       arrow={false}
       nested
       ref={parentRef}
+      onOpen={() => {
+        setIsOpen(true);
+      }}
+      onClose={() => {
+        setIsOpen(false);
+      }}
     >
       <div className="customer-group-kebab-menu">
         {getKebabMenuOptions?.(groupId).map((opt, i) =>

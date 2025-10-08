@@ -4,7 +4,7 @@ import {
   FilterRoute,
   getAppliedFilters,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   ListFilterKey,
   Payment,
   updatePaymentCustomerInfo,
@@ -31,7 +31,7 @@ export const usePaymentList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Payment),
@@ -90,8 +90,12 @@ export const usePaymentList = () => {
         appliedFilters.listFilter?.[ListFilterKey.PaymentMode];
 
       getPaymentListApi({
-        endDate: `${moment(appliedDateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
-        startDate: `${moment(appliedDateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment(appliedDateRange?.endDate).format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        startDate: `${moment(appliedDateRange?.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
         sellerWorkspaceId,
         includeSettlement: true,
         ...(!isEmpty(appliedStatus) ? { status: appliedStatus } : {}),

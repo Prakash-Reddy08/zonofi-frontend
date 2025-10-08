@@ -20,6 +20,7 @@ import {
   AttributeOptionValue,
   CompleteCustomerFormData,
   CustomerAttribute,
+  selectedDivisionList,
 } from '../../types';
 import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
@@ -28,11 +29,6 @@ import CfaDivision from './CfaDivision';
 import { PriceListDropdown } from '@zonofi/shared';
 import { CustomFieldsTab } from './custom-fields-tab';
 import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
-
-// Handle 'Add Segment' click
-const handleAddSegment = () => {
-  alert('Add a new segment'); // Replace with logic to add a new segment
-};
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -45,39 +41,6 @@ const CustomDropdownIcon = () => (
     alt=""
   />
 );
-
-const getImageIcon = (src: string, marginRight?: string, size?: string) => {
-  return (
-    <img
-      alt="icon"
-      src={src}
-      width={size || '20px'}
-      height={size || '20px'}
-      style={{ marginRight: marginRight || '8px', cursor: 'pointer' }}
-    />
-  );
-};
-// Common Select styles you can reuse
-const commonSelectStyles = {
-  height: '40px',
-  '& .MuiSelect-select': {
-    paddingTop: '8px',
-    paddingBottom: '8px',
-    color: 'black',
-    fontSize: '14px',
-    fontFamily: 'Segoe-UI-VF',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI-VF',
-  //   fontSize: '10px',
-  // },
-};
 
 const IOSSwitch = styled(Switch)(({ theme }) => ({
   width: 42,
@@ -143,9 +106,10 @@ interface OtherDetailsProps {
   customFields: CustomerAttribute[];
   updateCustomFieldValue: (
     id: string,
-    value: string | AttributeOptionValue[]
+    value: string | AttributeOptionValue[] | string[]
   ) => void;
   openCustomFieldsDrawer: () => void;
+  submitForm: () => void;
 }
 
 interface DivisionOption {
@@ -161,16 +125,6 @@ interface Option {
   id: string;
   cfaCode: string;
 }
-
-// export const stateOptions = [
-//   { value: 'Maharashtra', label: 'Maharashtra' },
-//   { value: 'Delhi', label: 'Delhi' },
-//   { value: 'Karnataka', label: 'Karnataka' },
-//   { value: 'Tamil Nadu', label: 'Tamil Nadu' },
-//   { value: 'Telangana', label: 'Telangana' },
-//   { value: 'Rajasthan', label: 'Rajasthan' },
-//   // Add more states as needed
-// ];
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
@@ -188,6 +142,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   customFields,
   updateCustomFieldValue,
   openCustomFieldsDrawer,
+  submitForm,
 }) => {
   // RTK Queries
 
@@ -200,6 +155,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       label: string;
     }[]
   >([]);
+  const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(true);
+  const [assignCfaScreenList, setAssignCfaScreenList] =
+    useState<SelectedDivisions>({});
 
   const [shippingStateOptions, setShippingStateOptions] = useState<
     {
@@ -212,10 +170,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   useEffect(() => {
     getStatesAPI();
@@ -246,7 +200,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  console.log(cfaDivisionData, 'rerererer');
 
   const [isFocused, setIsFocused] = useState(false);
 
@@ -272,15 +225,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  // Load data on component mount instead of dropdown open
   useEffect(() => {
-    // if (selectedPrincipal?.sellerId) {
-    //   listHeadDivisionAPI(selectedPrincipal.sellerId);
-    //   listDivisionAPI({
-    //     workspaceId: selectedPrincipal.sellerId,
-    //   });
-    // }
-  }, [selectedPrincipal?.sellerId]);
+    setIsSwitchEnabled(true);
+  }, [selectedTab]);
+
+  // Load data on component mount instead of dropdown open
 
   // Remove the onOpenHeadDivisionDropdown handler since we're loading data on mount
 
@@ -305,8 +254,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
     return result;
   };
-
-  console.log(formData, 'formData');
 
   // Effects
   useEffect(() => {
@@ -339,55 +286,21 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     });
   };
 
-  const onSelectCfa = (selectedCfaId: string) => {
-    const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find(
-      (cfa) => cfa?.fulfillmentLocationCode === selectedCfaId
+  const updateLocalCfaDivisionToSelectedDivision = () => {
+    const filtered = Object.fromEntries(
+      Object.entries(assignCfaScreenList).filter(
+        ([, divisions]) => divisions.length > 0
+      )
     );
-    if (selectedCfa) {
-      setFormData({
-        ...formData,
-        cfas: [
-          ...(formData.cfas || []),
-          {
-            ...selectedCfa,
-            minOrderQty: 1,
-            cfaCode: selectedCfa.fulfillmentLocationCode || '',
-          },
-        ],
-      });
-    }
-  };
 
-  const onUpdateMOQ = (moqValue: number, selectedCfaId: string) => {
-    if (formData.cfas && moqValue > 0) {
-      setFormData({
-        ...formData,
-        cfas: formData.cfas.map((item) => {
-          if (item?.id === selectedCfaId) {
-            return { ...item, minOrderQty: moqValue };
-          }
-          return item;
-        }),
-      });
-    }
-  };
-
-  const onDeleteCfa = (id: string) => {
-    if (formData.cfas) {
-      setFormData({
-        ...formData,
-        cfas: formData.cfas.filter((cfa) => cfa?.id !== id),
-      });
-    }
-  };
-
-  // Add search handler
-  const handleCfaSearch = (searchValue: string) => {
-    setCfaSearchTerm(searchValue);
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: searchValue,
+    setSelectedDivisions((prev) => {
+      return {
+        ...prev,
+        ...filtered,
+      };
     });
+    setAssignCfaScreenList([]);
+    setIsSwitchEnabled(!isSwitchEnabled);
   };
 
   React.useEffect(() => {
@@ -396,7 +309,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   useEffect(() => {
     if (formData.allCfa && !Array.isArray(formData?.allCfa)) {
-      console.log(formData?.allCfa, 'calling useEffect');
       setSelectedDivisions(formData?.allCfa);
     }
   }, []);
@@ -415,250 +327,73 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return () => clearTimeout(timer);
   }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
 
-  const handleChipDelete = (cfaCode: string, event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const updatedCfas =
-      formData.cfas?.filter((item) => item.cfaCode !== cfaCode) || [];
-    setFormData({
-      ...formData,
-      cfas: updatedCfas,
-    });
-  };
-
   return (
     <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
-      <div className="customer-form-header fixed">
+      <div
+        className="customer-form-header fixed"
+        style={{
+          paddingBottom: isSwitchEnabled ? '0px' : '16px',
+        }}
+      >
         <div className="header-left">
-          <button className="back-button" onClick={onBack}>
+          <button
+            className="back-button"
+            onClick={() => {
+              if (isSwitchEnabled) {
+                onBack();
+              } else {
+                setIsSwitchEnabled(true);
+              }
+            }}
+          >
             <ChevronLeft size={24} />
           </button>
           <div className="header-content">
-            <h2>Other details (Optional)</h2>
+            <h2>
+              {isSwitchEnabled
+                ? 'Other details (Optional)'
+                : "Assign CFA's/Divisions"}
+            </h2>
             <div className="breadcrumb">
-              <button className="back-button-addNewProduct" onClick={onBack}>
-                {isEdit ? 'Edit customer' : 'Add new customer'}
-              </button>{' '}
-              / Customer list
+              <button
+                className="back-button-addNewProduct"
+                onClick={() => {
+                  if (isSwitchEnabled) {
+                    onBack();
+                  } else {
+                    setIsSwitchEnabled(true);
+                  }
+                }}
+              >
+                {isSwitchEnabled
+                  ? isEdit
+                    ? 'Edit customer'
+                    : 'Add new customer'
+                  : 'Other Details'}
+              </button>
+              {!isSwitchEnabled && ' / Add new customer '}/ Customer list
             </div>
           </div>
         </div>
         <Tooltip title="Close" arrow>
-          <button
-            className="close-button"
-            onClick={onClose}
-            // style={{
-            //   backgroundColor: '#d9d9d9',
-            //   borderRadius: '50%',
-            //   padding: '4px',
-            //   display: 'flex',
-            //   alignItems: 'center',
-            //   justifyContent: 'center',
-            // }}
-          >
+          <button className="close-button" onClick={onClose}>
             <img src={SHARED_SVGS.CloseIconNew} />
           </button>
         </Tooltip>
       </div>
-
-      <Tabs
-        value={selectedTab}
-        onChange={handleTabChange}
-        aria-label="Form Tabs"
-      >
-        <Tab label="Details" />
-        <Tab label="CFA's/Divisions" />
-        <Tab label="Custom Fields" />
-      </Tabs>
+      {isSwitchEnabled && (
+        <Tabs
+          value={selectedTab}
+          onChange={handleTabChange}
+          aria-label="Form Tabs"
+        >
+          <Tab label="Details" />
+          <Tab label="CFA's/Divisions" />
+          <Tab label="Custom Fields" />
+        </Tabs>
+      )}
       {selectedTab === 0 && (
         <div className="form-content scrollable">
-          {/* <section className="segments-routes">
-            <h3>Segments/Routes</h3>
-            <p className="section-description">
-              Assign segments/routes to this Customer
-            </p>
-
-            <div className="form-field">
-              <FormControl fullWidth>
-                <div
-                  className="form-field"
-                  style={{
-                    marginBottom: 20,
-                    fontFamily: "'Seogoe-UI-VF', sans-serif",
-                  }}
-                >
-                  
-                  <span
-                    className="title"
-                    style={{
-                      fontSize: '14px',
-                      paddingBottom: '2px',
-                      display: 'block',
-                    }}
-                  >
-                    Segments
-                  </span>
-                  <div className="segment_list">
-                    <div className="segmentlist_data_sec">
-                      {segments.length > 0 ? (
-                        <>
-                          <ul>
-                            {segments.slice(0, 3).map((segment, index) => (
-                              <li
-                                key={index}
-                                className="segment_item"
-                                title={segment}
-                              >
-                                {segment.length > 15
-                                  ? `${segment.slice(0, 15)}...`
-                                  : segment}
-                              </li>
-                            ))}
-                          </ul>
-                          {segments.length > 3 && (
-                            <div className="more_segment_wrapper">
-                              <span className="more_segment">
-                                +{segments.length - 3}
-                              </span>
-                              <div className="hover_segments">
-                                <ul>
-                                  {segments.slice(3).map((segment, index) => (
-                                    <li key={index}>{segment}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        ''
-                      )}
-                    </div>
-                    <span className="add_segment" onClick={handleAddSegment}>
-                      <span className="icon">+</span> Add
-                    </span>
-                  </div>
-                </div>
-                <div
-                  className="form-field"
-                  style={{
-                    marginBottom: 20,
-                    fontFamily: "'Seogoe-UI-VF', sans-serif",
-                  }}
-                >
-                 
-                  <span
-                    className="title"
-                    style={{
-                      fontSize: '14px',
-                      paddingBottom: '2px',
-                      display: 'block',
-                    }}
-                  >
-                    Routes
-                  </span>
-                  <div className="segment_list">
-                    <div className="segmentlist_data_sec">
-                      {routes.length > 0 ? (
-                        <>
-                          <ul>
-                            {routes.slice(0, 3).map((route, index) => (
-                              <li
-                                key={index}
-                                className="segment_item"
-                                title={route}
-                              >
-                                {route.length > 15
-                                  ? `${route.slice(0, 15)}...`
-                                  : route}
-                              </li>
-                            ))}
-                          </ul>
-                          {routes.length > 3 && (
-                            <div className="more_segment_wrapper">
-                              <span className="more_segment">
-                                +{routes.length - 3}
-                              </span>
-                              <div className="hover_segments">
-                                <ul>
-                                  {routes.slice(3).map((route, index) => (
-                                    <li key={index}>{route}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        ''
-                      )}
-                    </div>
-                    <span className="add_segment" onClick={handleAddSegment}>
-                      <span className="icon">+</span> Add
-                    </span>
-                  </div>
-                </div>
-              </FormControl>
-            </div>
-          </section> */}
-
-          {/* <section className="team-member">
-            <h3>Team Member</h3>
-            <p className="section-description">
-              Add Team Members to this customer
-            </p>
-
-            <FormControl fullWidth>
-              <div
-                className="form-field"
-                style={{
-                  marginBottom: 20,
-                  fontFamily: "'Seogoe-UI-VF', sans-serif",
-                }}
-              >
-                <div className="segment_list">
-                  <div className="segmentlist_data_sec">
-                    {teams.length > 0 ? (
-                      <>
-                        <ul>
-                          {teams.slice(0, 3).map((team, index) => (
-                            <li
-                              key={index}
-                              className="segment_item"
-                              title={team}
-                            >
-                              {team.length > 15
-                                ? `${team.slice(0, 15)}...`
-                                : team}
-                            </li>
-                          ))}
-                        </ul>
-                        {teams.length > 3 && (
-                          <div className="more_segment_wrapper">
-                            <span className="more_segment">
-                              +{teams.length - 3}
-                            </span>
-                            <div className="hover_segments">
-                              <ul>
-                                {teams.slice(3).map((team, index) => (
-                                  <li key={index}>{team}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      ''
-                    )}
-                  </div>
-                  <span className="add_segment" onClick={handleAddSegment}>
-                    <span className="icon">+</span> Add
-                  </span>
-                </div>
-              </div>
-            </FormControl>
-          </section> */}
           <section className="price-list">
             <div className="title-with-tooltip">
               <h3>Price List</h3>
@@ -1027,23 +762,57 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       {selectedTab === 1 && (
         <div className="cfa_division">
           <section style={{ background: 'none' }}>
-            {/* <div>
-              <input title='Search Cfa' placeholder='Search to add CFA' onChange={(e) => handleCfaSearch(e.target.value)} />
-            </div>
-            {cfaDivisionData && cfaDivisionData?.map((eachCfa) => <div>{eachCfa?.supplierName}</div>)} */}
-            {/* <CustomerDrawerCfaAccordionSection
-              cfaDivisions={cfaDivisionData} // Pass data from state
-              onSelectCfa={onSelectCfa} // Handler for selecting CFA
-              onUpdateMOQ={onUpdateMOQ} // Handler for updating MOQ
-              onDeleteCfa={onDeleteCfa} // Handler for deleting CFA
-              formData={formData} // Pass current form data
-            /> */}
-            <CfaDivision
-              formData={formData}
-              setFormData={setFormData}
-              setSelectedDivisions={setSelectedDivisions}
-              selectedDivisions={selectedDivisions}
-            />
+            {Object.values(selectedDivisions)?.length > 0 ||
+            !isSwitchEnabled ? (
+              <CfaDivision
+                formData={formData}
+                setFormData={setFormData}
+                setSelectedDivisions={setSelectedDivisions}
+                selectedDivisions={selectedDivisions}
+                isSwitchEnabled={isSwitchEnabled}
+                setIsSwitchEnabled={setIsSwitchEnabled}
+                isEdit={isEdit}
+                assignCfaScreenList={assignCfaScreenList}
+                setAssignCfaScreenList={setAssignCfaScreenList}
+              />
+            ) : (
+              <div className="cfa-division-empty-screen">
+                <img
+                  src={SHARED_SVGS?.HomeLocation}
+                  alt=""
+                  width={80}
+                  height={80}
+                />
+                <span className="cfa-division-empty-screen-title primary-font-semibold">
+                  Assign CFAs to Customer
+                </span>
+                <span className="cfa-division-empty-screen-description primary-font-regular">
+                  By adding CFA and Divison, when ever the customer place an{' '}
+                  <br />
+                  order the CFA will receive an order to fullfill
+                </span>
+                <ZoButton
+                  label="Assign CFAs"
+                  onClick={() => {
+                    setIsSwitchEnabled(false);
+                  }}
+                  startIcon={
+                    <img
+                      src={SHARED_SVGS?.AddCircle}
+                      alt=""
+                      width={20}
+                      height={20}
+                    />
+                  }
+                  style={{
+                    backgroundColor: 'transparent',
+                    borderRadius: 4,
+                    border: '1px solid #32A7E8',
+                    color: '#32A7E8',
+                  }}
+                />
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -1069,36 +838,40 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           paddingRight: '24px',
           borderTop: '1px solid #e5e7eb',
           display: 'flex',
-          justifyContent: 'space-around',
+          justifyContent: isSwitchEnabled ? 'space-around' : 'center',
           zIndex: 100,
           margin: 0,
           width: '100%',
           boxSizing: 'border-box',
           backgroundColor: '#132c45',
+          alignItems: 'center',
         }}
       >
+        {isSwitchEnabled && (
+          <ZoButton
+            className="font-semiBold"
+            style={{ width: '48%' }}
+            label="Cancel"
+            variant="secondaryDanger"
+            size="medium"
+            shape="squared"
+            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
+            // endIcon={<ArrowForwardIcon />}
+            onClick={onClose}
+          />
+        )}
         <ZoButton
           className="font-semiBold"
-          style={{ width: '48%' }}
-          label="Cancel"
-          variant="secondaryDanger"
-          size="medium"
-          shape="squared"
-          startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-          // endIcon={<ArrowForwardIcon />}
-          onClick={onClose}
-        />
-
-        <ZoButton
-          className="font-semiBold"
-          style={{ width: '48%' }}
+          style={{ width: !isSwitchEnabled ? '90%' : '48%' }}
           // label="Add Customer"
           label={
-            isLoading
-              ? 'Adding...'
-              : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
+            !isSwitchEnabled
+              ? 'Assign CFAs'
+              : isLoading
+                ? 'Adding...'
+                : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
           }
           variant="primary"
           size="medium"
@@ -1106,8 +879,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           startIcon={<Check size={20} />}
           isLoading={isLoading}
           // disabled={isLoading || isLoadingCustomer}
-          onClick={onContinue}
+          onClick={() => {
+            if (isSwitchEnabled) {
+              submitForm();
+            } else {
+              updateLocalCfaDivisionToSelectedDivision();
+            }
+          }}
         />
+        :
       </div>
     </div>
   );

@@ -86,10 +86,10 @@ export const updateAlterIdsForVouchers = async (
   await window.electron.setAlterId4(alterIdParams);
   // @ts-ignore
   await window.electron.setAlterId5(alterIdParams);
-  // @ts-ignore
-  await window.electron.setDate();
-  // @ts-ignore
-  await window.electron.setDateVoucherProduct();
+  // // @ts-ignore
+  // await window.electron.setDate();
+  // // @ts-ignore
+  // await window.electron.setDateVoucherProduct();
 };
 
 export const parseActiveCompanies = (

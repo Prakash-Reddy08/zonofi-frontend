@@ -71,8 +71,10 @@ const config = createViteConfig({
       ...manifestForPlugIn,
     }),
   ],
-  svgrOptions: {
-    exportType: 'named',
+  svgrPlugin: {
+    svgrOptions: {
+      exportType: 'named',
+    },
     include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   optimizeDeps: {

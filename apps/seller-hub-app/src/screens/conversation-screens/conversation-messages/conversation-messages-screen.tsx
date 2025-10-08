@@ -1,6 +1,6 @@
 import { ScreenWrapper } from '../../../layout';
 import React, { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import {
   ConversationsModalGroup,
@@ -16,21 +16,20 @@ import {
   dispatch,
   getChannel,
   getCurrentConversation,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationsQuery,
 } from '@zonofi/zono-money-store';
 
 export const ConversationMessagesScreen: React.FC = () => {
-  const navigate = useNavigate();
   const params = useParams();
   const conversationId = params['conversationId'] ?? '';
   const currentConversation = useAppSelector(getCurrentConversation);
   const channel = useAppSelector(getChannel);
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     console.log('currentConversation', currentConversation);
@@ -63,13 +62,13 @@ export const ConversationMessagesScreen: React.FC = () => {
     updateSelectedConversation,
     modalState,
     onCloseModal,
+    findTagType,
   } = useGetCommonConverationFunctions();
 
   return (
     <ScreenWrapper
       headerProps={{
         title: currentConversation?.customerName ?? '-',
-        onLeftPress: () => navigate(-1),
         rightIcons: phoneNumber
           ? [
               {
@@ -88,9 +87,16 @@ export const ConversationMessagesScreen: React.FC = () => {
       {currentConversation && (
         <ConversationSummary
           findStatusCategory={findStatusCategory}
+          findTagType={findTagType}
           onAssignTeamMember={() =>
             onActionPress({
               action: 'assign',
+              conversation: currentConversation,
+            })
+          }
+          onAddTag={() =>
+            onActionPress({
+              action: 'tags',
               conversation: currentConversation,
             })
           }
@@ -113,6 +119,7 @@ export const ConversationMessagesScreen: React.FC = () => {
         onCloseModal={onCloseModal}
         updateConversations={updateSelectedConversation}
         onActionPress={onActionPress}
+        findTagType={findTagType}
       />
     </ScreenWrapper>
   );

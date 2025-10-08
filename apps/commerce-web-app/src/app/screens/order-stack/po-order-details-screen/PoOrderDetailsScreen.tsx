@@ -87,6 +87,7 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
 import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -777,7 +778,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (updatedLineData?.price) {
       lines = {
         ...lines,
-        ...{ unitPrice: updatedLineData?.price },
+        ...{
+          unitPrice: i18nService.convertToMinorCurrency(updatedLineData?.price),
+        },
       };
     }
     if (oldLineData) {
@@ -1271,21 +1274,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
                         roundedAmount: '',
                         discountedLinePriceWithTax: obj?.orderLine
                           ?.discountedLinePriceWithTax
-                          ? (
-                              obj?.orderLine?.discountedLinePriceWithTax / 100
-                            )?.toString()
+                          ? obj?.orderLine?.discountedLinePriceWithTax?.toString()
                           : '',
                         unitPrice: obj?.pts,
                         linePriceWithTax: obj?.orderLine?.linePriceWithTax
-                          ? (obj?.orderLine?.linePriceWithTax / 100)?.toString()
+                          ? obj?.orderLine?.linePriceWithTax?.toString()
                           : '',
                         linePrice: obj?.orderLine?.linePrice
-                          ? (obj?.orderLine?.linePrice / 100)?.toString()
+                          ? obj?.orderLine?.linePrice?.toString()
                           : '',
                         discountedLinePrice: obj?.orderLine?.discountedLinePrice
-                          ? (
-                              obj?.orderLine?.discountedLinePrice / 100
-                            )?.toString()
+                          ? obj?.orderLine?.discountedLinePrice?.toString()
                           : '',
                         divisionName: obj?.divisionName,
                         cfa: '',
@@ -1374,7 +1373,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unitPrice: line?.unitPrice,
             orderId: line?.orderId,
             customerId: response?.data?.customerId,
-          }) as UpdatedLine
+          } as UpdatedLine)
       ) ?? ([] as UpdatedLine[])
     );
   }, [response?.data?.lines, response?.data?.customerId]);

@@ -12,6 +12,7 @@ import {
   AssignedTeamMemberAction,
   CustomerDetailsData,
   customerDetailTeamMemberResponse,
+  customerLifeCycleGroupObj,
   CustomerRoute,
   CustomerSegment,
   getActiveTourTooltipIndex,
@@ -157,6 +158,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const [customerSegments, setCustomerSegments] = useState<CustomerSegment[]>(
     []
   );
+  const [customerLifeCycleGroupsList, setCustomerLifeCycleGroupsList] =
+    useState<customerLifeCycleGroupObj[]>([]);
+  console.log(customerLifeCycleGroupsList, 'return the customerLifeCycle');
   const [customerTeamMembers, setCustomerTeamMembers] = useState<
     customerDetailTeamMemberResponse[]
   >([]);
@@ -199,7 +203,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     setTab?.(0);
   };
 
+  const handleAddLifecycle = () => {
+    setSegmentDrawerType?.('assign');
+    setIsCustomerDetailsDrawerOpen?.(false);
+    setTab?.(2);
+  };
+
   const [visibleSegments, setVisibleSegments] = useState(3);
+
   useEffect(() => {
     const updateSegmentCount = () => {
       if (window.innerWidth < 1600) {
@@ -232,6 +243,19 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     return () => window.removeEventListener('resize', updateRouteCount);
   }, []);
 
+  const [visibleLifeCycle, setVisibleLifeCycle] = useState(3);
+  useEffect(() => {
+    const updateLifeCycleCount = () => {
+      if (window.innerWidth < 1600) {
+        setVisibleLifeCycle(2);
+      } else {
+        setVisibleLifeCycle(3);
+      }
+    };
+    updateLifeCycleCount();
+    window.addEventListener('resize', updateLifeCycleCount);
+  });
+
   useEffect(() => {
     if (customerDetails?.routes && customerDetails?.routes?.length) {
       setCustomerRoutes((prev) => {
@@ -248,6 +272,19 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           (segment) => !prev.includes(segment)
         );
         if (newSegments) return [...prev, ...newSegments];
+        else return [...prev];
+      });
+    }
+    if (
+      customerDetails?.customerLifeCycleGroups &&
+      customerDetails?.customerLifeCycleGroups?.length
+    ) {
+      setCustomerLifeCycleGroupsList((prev) => {
+        const newCustomerLifeCycle =
+          customerDetails?.customerLifeCycleGroups?.filter(
+            (eachCycle) => !prev.includes(eachCycle)
+          );
+        if (newCustomerLifeCycle) return [...prev, ...newCustomerLifeCycle];
         else return [...prev];
       });
     }
@@ -744,8 +781,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <div
               className="form-field"
               style={{
-                marginBottom: 0,
+                marginBottom: 16,
+                paddingBottom: 16,
                 fontFamily: "'Segoe-UI-VF', sans-serif",
+                borderBottom: '1px solid #d9d9d9',
               }}
             >
               <div className="head_sec">
@@ -803,6 +842,115 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           <ul>
                             {customerRoutes
                               .slice(visibleRoutes)
+                              .map((route, index) => (
+                                <li key={index}>{route?.name}</li>
+                              ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CustomerDetailsEmptySection>
+              {openDialogRoute && (
+                <div className="popup_dialog">
+                  <div className="popup_content">
+                    <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
+                      Delete Route
+                    </h3>
+                    <p>
+                      Customer will be removed from this route. Are you sure you
+                      want to proceed?
+                    </p>
+                    <div className="popup_actions">
+                      <button
+                        onClick={routeCloseDialog}
+                        className="cancel_button"
+                        style={{ fontFamily: 'Segoe-UI-semiBold' }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleDeleteRoute}
+                        className="delete_button"
+                        style={{ fontFamily: 'Segoe-UI-semiBold' }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div
+              className="form-field"
+              style={{
+                marginBottom: 0,
+                fontFamily: "'Segoe-UI-VF', sans-serif",
+              }}
+            >
+              <div className="head_sec">
+                <div className="title_with_tooltip">
+                  <span className="title">Life Cycle</span>
+                  <CustomerDetailsTooltip tooltipKey="LifeCyle" />
+                </div>
+                {customerLifeCycleGroupsList.length > 0 ? null : (
+                  <Tooltip title="Add">
+                    <CustomSvg
+                      svg={SHARED_SVGS.AddCircleComp}
+                      colors={{
+                        fill: ![2, 3].includes(activeTourStepIndex)
+                          ? '#32A7E8'
+                          : '#BFBFBF',
+                      }}
+                      className={`head_sec_icon${
+                        isTourActive && [2, 3].includes(activeTourStepIndex)
+                          ? '-disabled'
+                          : ''
+                      }`}
+                      onClick={() => {
+                        !isTourActive && handleAddLifecycle();
+                      }}
+                    />
+                  </Tooltip>
+                )}
+              </div>
+              <CustomerDetailsEmptySection
+                dataKey="LifeCyle"
+                data={customerLifeCycleGroupsList}
+              >
+                <div className="segment_list">
+                  <div className="segmentlist_data_sec">
+                    <ul>
+                      {customerLifeCycleGroupsList
+                        .slice(0, visibleLifeCycle)
+                        .map((lifecycle, index) => (
+                          <li
+                            key={index}
+                            className="segment_item"
+                            title={lifecycle?.name}
+                            style={getRouteStyle(index)}
+                          >
+                            <span style={{ fontSize: 10 }}>
+                              {lifecycle?.emojiId}
+                            </span>
+                            {lifecycle?.name.length > 15
+                              ? `${lifecycle?.name.slice(0, 15)}...`
+                              : lifecycle?.name}
+                          </li>
+                        ))}
+                    </ul>
+                    {customerLifeCycleGroupsList.length > visibleLifeCycle && (
+                      <div className="more_segment_wrapper">
+                        <span className="more_segment">
+                          +{' '}
+                          {customerLifeCycleGroupsList.length -
+                            visibleLifeCycle}
+                        </span>
+                        <div className="hover_segments">
+                          <ul>
+                            {customerLifeCycleGroupsList
+                              .slice(visibleLifeCycle)
                               .map((route, index) => (
                                 <li key={index}>{route?.name}</li>
                               ))}

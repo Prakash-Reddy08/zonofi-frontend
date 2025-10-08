@@ -1,0 +1,114 @@
+import { ChannelDetails, getUserId, store } from '@zonofi/simulator-store';
+import { usePubNub } from 'pubnub-react';
+import { useCallback } from 'react';
+import { ChannelCustomType, ChannelMetaData } from '../types';
+import Pubnub from 'pubnub';
+import { formatChannelMetaData } from '../functions';
+
+const BATCH_SIZE = 100;
+
+interface FetchChannelDataFromPubnubPayload {
+  nextPageToken: string | undefined;
+  type: ChannelCustomType;
+  channelIds?: string[];
+}
+
+export const useGetThreadsListFromPubnub = () => {
+  const pubnub = usePubNub();
+  const uuid = getUserId(store.getState());
+
+  const getFilter = useCallback(
+    (type: ChannelCustomType, channelIds?: string[]) => {
+      const constantFilter = `channel.custom.title != ""`;
+      const filterType =
+        type === ChannelCustomType.All
+          ? `channel.custom.type LIKE "*thread"`
+          : type === ChannelCustomType.Zoai
+            ? `channel.custom.title == "zo.ai"`
+            : `channel.custom.type == "${type}"`;
+      const channelIdFilter =
+        channelIds && channelIds?.length > 0
+          ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')
+          : undefined;
+
+      const filter = `${filterType} && ${constantFilter}`;
+      return channelIdFilter ? `(${filter}) && (${channelIdFilter})` : filter;
+    },
+    []
+  );
+
+  const fetchChannelDataFromPubnub = useCallback(
+    async ({
+      nextPageToken,
+      type,
+      channelIds = [],
+    }: FetchChannelDataFromPubnubPayload): Promise<{
+      data: Pubnub.ChannelMembershipObject<
+        Pubnub.ObjectCustom,
+        Pubnub.ObjectCustom
+      >[];
+      nextPage: string | undefined;
+    } | null> => {
+      if (!pubnub) return null;
+
+      const filter = getFilter(type, channelIds);
+
+      const response: Pubnub.ManageMembershipsResponse<
+        Pubnub.ObjectCustom,
+        Pubnub.ObjectCustom
+      > = await pubnub.objects.getMemberships({
+        uuid,
+        include: {
+          customFields: true,
+          channelFields: true,
+          customChannelFields: true,
+          totalCount: true,
+        },
+        limit: BATCH_SIZE,
+        page: { next: nextPageToken },
+        sort: { 'channel.updated': 'desc' },
+        filter,
+      });
+
+      if (response.status !== 200 || !response?.data?.length) {
+        return null;
+      }
+
+      return { data: response.data, nextPage: response.next };
+    },
+    [getFilter, pubnub, uuid]
+  );
+
+  const processChannelMetaData = useCallback(
+    (
+      item: Pubnub.ChannelMembershipObject<
+        Pubnub.ObjectCustom,
+        Pubnub.ObjectCustom
+      >
+    ): Partial<ChannelDetails> | undefined => {
+      const channel =
+        item.channel as Pubnub.ChannelMetadataObject<Pubnub.ObjectCustom> & {
+          status?: string;
+        };
+      const sellerId = item?.custom?.['sid'] as string;
+      const lastTimeToken =
+        (item?.custom?.['last_message_time_token'] as string) || '0';
+      if (!channel?.id || !channel?.['custom']) return undefined;
+      const channelCustom = {
+        ...channel?.['custom'],
+        id: channel.id,
+        sellerWorkspaceId: sellerId,
+        updatedAt: channel?.updated,
+        latestMessageTimeToken:
+          channel?.['custom']?.latestMessageTimeToken ||
+          new Date(channel?.updated).getTime().toString() + '0000',
+        lastVisitedTimeToken: lastTimeToken,
+      } as ChannelMetaData;
+
+      return formatChannelMetaData(channelCustom);
+    },
+    []
+  );
+
+  return { fetchChannelDataFromPubnub, processChannelMetaData };
+};

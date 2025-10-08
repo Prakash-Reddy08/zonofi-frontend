@@ -443,7 +443,8 @@ export const useProductsList = ({
   const getProductTitle = (
     name: string,
     isActiveForOrder: boolean,
-    id: number
+    id: number,
+    segments: any[] = []
   ) => (
     <div
       style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}
@@ -578,8 +579,8 @@ export const useProductsList = ({
 
           let discountedPrice;
           if (disc) {
-            const orgPrice = variant?.price / 100;
-            const discAmt = (orgPrice / 100) * disc;
+            const orgPrice = variant?.price;
+            const discAmt = orgPrice * disc;
             discountedPrice = orgPrice - discAmt;
           }
 
@@ -606,22 +607,22 @@ export const useProductsList = ({
             enableProducts && variant.enabled
               ? SVGS.CheckboxDisabledNew
               : disableProducts && !variant.enabled
-                ? SVGS.CheckboxDisabledNew
-                : selectedIds?.includes(variant?.productVariantId)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck;
+              ? SVGS.CheckboxDisabledNew
+              : selectedIds?.includes(variant?.productVariantId)
+              ? SVGS.Checked
+              : SVGS.DefaultCheck;
           if (categoryEdit) {
             checkbox =
               categoryActionType === 'remove' &&
               variant?.categories?.length === 0
                 ? SVGS.CheckBoxGrey
                 : selectedIds?.includes(product.id!)
-                  ? index === 0
-                    ? SVGS.Checked
-                    : SVGS.CheckBoxGrey
-                  : index === 0
-                    ? SVGS.DefaultCheck
-                    : SVGS.CheckboxDisabledNew;
+                ? index === 0
+                  ? SVGS.Checked
+                  : SVGS.CheckBoxGrey
+                : index === 0
+                ? SVGS.DefaultCheck
+                : SVGS.CheckboxDisabledNew;
           }
           rows.push({
             type: 'variant',
@@ -801,8 +802,8 @@ export const useProductsList = ({
                             variant?.categories?.length === 0
                               ? SVGS.CheckBoxGrey
                               : selectedIds?.includes(variant?.productVariantId)
-                                ? SVGS.Checked
-                                : SVGS.DefaultCheck,
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
                         }}
                         style={[
                           {
@@ -898,10 +899,10 @@ export const useProductsList = ({
                               : SVGS.DefaultCheck
                             : SVGS.DefaultCheck
                           : productInACart === 0
-                            ? selectedIds?.includes(variant?.id)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck
-                            : SVGS.DefaultCheck,
+                          ? selectedIds?.includes(variant?.id)
+                            ? SVGS.Checked
+                            : SVGS.DefaultCheck
+                          : SVGS.DefaultCheck,
                       }}
                       style={{
                         height: 15,
@@ -928,7 +929,8 @@ export const useProductsList = ({
                     getProductTitle(
                       _.startCase(variant?.name.toLowerCase()),
                       isActiveForOrder,
-                      variant?.id
+                      variant?.id,
+                      variant?.segments ?? []
                     )
                   ) : (
                     <View
@@ -1001,14 +1003,14 @@ export const useProductsList = ({
                         return item === 'isSpecial'
                           ? getTag('Special Product', SVGS.Special, index)
                           : item?.toLowerCase() === 'new'
-                            ? getTag(
-                                item,
-                                item?.toLowerCase() === 'new'
-                                  ? SVGS.New
-                                  : SVGS.Folder,
-                                index
-                              )
-                            : null;
+                          ? getTag(
+                              item,
+                              item?.toLowerCase() === 'new'
+                                ? SVGS.New
+                                : SVGS.Folder,
+                              index
+                            )
+                          : null;
                       } else
                         return (
                           <OfferTooltip
@@ -1079,11 +1081,42 @@ export const useProductsList = ({
                     ) : null}
                   </div>
                 ) : null,
+                variant?.segments && variant?.segments?.length > 0
+                  ? (() => {
+                      const segments = variant?.segments || [];
+                      const visibleSegments = segments.slice(
+                        0,
+                        visibleTagsCount
+                      );
+                      const moreSegments = segments.slice(visibleTagsCount);
+
+                      return (
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.alignItemsCenter,
+                            gap: '6px',
+                            marginTop: '8px',
+                          }}
+                        >
+                          {visibleSegments.map((item, index) => (
+                            <SegmentTag
+                              key={index}
+                              mainText={item.segmentName}
+                            />
+                          ))}
+                          {moreSegments.length > 0 && (
+                            <SegmentTagsPopup tags={moreSegments} />
+                          )}
+                        </div>
+                      );
+                    })()
+                  : null,
               ],
               scheme: promotion?.promotion ?? 'N.A',
               pts: (
                 <View style={styles.ptsWrapper}>
-                  <Text>{getFormattedAmount((variant.price ?? 0) / 100)}</Text>
+                  <Text>{getFormattedAmount(variant.price ?? 0)}</Text>
                 </View>
               ),
               categories: (
@@ -1106,7 +1139,7 @@ export const useProductsList = ({
                 </View>
               ),
               ptr: (
-                // getFormattedAmount((product.PTR ?? 0) / 100),
+                // getFormattedAmount((product.PTR ?? 0) ),
                 <View style={styles.ptsWrapper}>
                   {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
                     <Text>
@@ -1115,9 +1148,7 @@ export const useProductsList = ({
                       )}
                     </Text>
                   ) : (
-                    <Text>
-                      {getFormattedAmount((variant.price ?? 0) / 100)}
-                    </Text>
+                    <Text>{getFormattedAmount(variant.price ?? 0)}</Text>
                   )}
                 </View>
               ),
@@ -1134,7 +1165,7 @@ export const useProductsList = ({
                   }}
                 >
                   <span style={styles.marginWrapper}>
-                    {getFormattedAmount(variant?.PTR / 100)}
+                    {getFormattedAmount(variant?.PTR)}
                   </span>
                   {/* {!_.isNaN(disc) && (
               <span
@@ -1174,7 +1205,7 @@ export const useProductsList = ({
               //   Math.ceil(
               //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
               //     100
-              //   ) / 100 + '%' : '-',
+              //   )  + '%' : '-',
               packSize: variant.packSize ?? '1',
               status: (
                 <Tag
@@ -1320,8 +1351,8 @@ export const useProductsList = ({
 
       let discountedPrice;
       if (disc) {
-        const orgPrice = product?.price / 100;
-        const discAmt = (orgPrice / 100) * disc;
+        const orgPrice = product?.price;
+        const discAmt = orgPrice * disc;
         discountedPrice = orgPrice - discAmt;
       }
 
@@ -1373,13 +1404,13 @@ export const useProductsList = ({
                       enableProducts && product.enabled
                         ? SVGS.CheckboxDisabledNew
                         : disableProducts && !product.enabled
-                          ? SVGS.CheckboxDisabledNew
-                          : categoryActionType === 'remove' &&
-                              product?.categories?.length === 0
-                            ? SVGS.CheckBoxGrey
-                            : selectedIds?.includes(product?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
+                        ? SVGS.CheckboxDisabledNew
+                        : categoryActionType === 'remove' &&
+                          product?.categories?.length === 0
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
 
                     // /**
                     //      *   ? SVGS.CheckBoxGrey
@@ -1464,8 +1495,8 @@ export const useProductsList = ({
                       product?.categories?.length === 0
                         ? SVGS.CheckBoxGrey
                         : selectedIds?.includes(product?.productVariantId)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck,
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
                   }}
                   style={[
                     {
@@ -1555,10 +1586,10 @@ export const useProductsList = ({
                         : SVGS.DefaultCheck
                       : SVGS.DefaultCheck
                     : productInACart === 0
-                      ? selectedIds?.includes(product?.id)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck
-                      : SVGS.DefaultCheck,
+                    ? selectedIds?.includes(product?.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
+                    : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -1585,7 +1616,8 @@ export const useProductsList = ({
               getProductTitle(
                 _.startCase(product?.name.toLowerCase()),
                 isActiveForOrder,
-                product?.id
+                product?.id,
+                product?.segments ?? []
               )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1643,19 +1675,39 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
-          <Tooltip
-            title={(product?.facets || [])
-              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
-              .join(' • ')}
-          >
-            <span className="primary-font-regular product-title-with-image-facets">
-              {(product?.facets || [])?.map((item, i, arr) => {
-                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
-                  i < arr.length - 1 ? ' • ' : ''
-                }`;
-              })}
-            </span>
-          </Tooltip>,
+          // <Tooltip
+          //   title={(product?.facets || [])
+          //     ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+          //     .join(' • ')}
+          // >
+          //   <span className="primary-font-regular product-title-with-image-facets">
+          //     {(product?.facets || [])?.map((item, i, arr) => {
+          //       return `${item?.name}: ${item?.values?.[0]?.facetValue}${i < arr.length - 1 ? ' • ' : ''
+          //         }`;
+          //     })}
+          //   </span>
+          // </Tooltip>,
+          (product?.facets?.filter((item) => item?.values?.[0]?.facetValue)
+            .length ?? 0) > 0 ? (
+            <Tooltip
+              title={(product?.facets || [])
+                .filter((item) => item?.values?.[0]?.facetValue)
+                .map(
+                  (item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                )
+                .join(' • ')}
+            >
+              <span className="primary-font-regular product-title-with-image-facets">
+                {(product?.facets || [])
+                  .filter((item) => item?.values?.[0]?.facetValue)
+                  .map((item, i, arr) => {
+                    return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                      i < arr.length - 1 ? ' • ' : ''
+                    }`;
+                  })}
+              </span>
+            </Tooltip>
+          ) : null,
           !_.isEmpty(allOffers) ? (
             <div
               style={{
@@ -1669,14 +1721,12 @@ export const useProductsList = ({
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special, index)
                     : item?.toLowerCase() === 'new'
-                      ? getTag(
-                          item,
-                          item?.toLowerCase() === 'new'
-                            ? SVGS.New
-                            : SVGS.Folder,
-                          index
-                        )
-                      : null;
+                    ? getTag(
+                        item,
+                        item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
+                        index
+                      )
+                    : null;
                 } else
                   return (
                     <OfferTooltip
@@ -1768,7 +1818,7 @@ export const useProductsList = ({
         scheme: promotion?.promotion ?? 'N.A',
         pts: (
           <View style={styles.ptsWrapper}>
-            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
+            <Text>{getFormattedAmount(product.price ?? 0)}</Text>
           </View>
         ),
         categories: (
@@ -1791,14 +1841,14 @@ export const useProductsList = ({
           </View>
         ),
         ptr: (
-          // getFormattedAmount((product.PTR ?? 0) / 100),
+          // getFormattedAmount((product.PTR ?? 0) ),
           <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
               <Text>
                 {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
               </Text>
             ) : (
-              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
+              <Text>{getFormattedAmount(product.price ?? 0)}</Text>
             )}
           </View>
         ),
@@ -1815,7 +1865,7 @@ export const useProductsList = ({
             }}
           >
             <span style={styles.marginWrapper}>
-              {getFormattedAmount(product?.PTR / 100)}
+              {getFormattedAmount(product?.PTR)}
             </span>
             {/* {!_.isNaN(disc) && (
               <span
@@ -1855,7 +1905,7 @@ export const useProductsList = ({
         //   Math.ceil(
         //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
         //     100
-        //   ) / 100 + '%' : '-',
+        //   )  + '%' : '-',
         packSize: product.packSize ?? '1',
         status: (
           <Tag

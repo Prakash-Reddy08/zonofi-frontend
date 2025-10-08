@@ -29,6 +29,7 @@ import {
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
+import { i18nService } from '@zonofi/i18n';
 
 export interface PoOrderDetailsListProps {
   data: POLines[];
@@ -422,9 +423,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               <InputField
-                prefix="₹ "
+                prefix={i18nService.getCurrencySymbol()}
                 theme={theme}
-                initialVal={Number(item?.discountedUnitPrice) || 0}
+                initialVal={i18nService.convertToMajorCurrency(
+                  Number(item?.discountedUnitPrice) || 0
+                )}
                 onChange={(index, val) => {
                   onSave({
                     qty: item?.quantity || 0,

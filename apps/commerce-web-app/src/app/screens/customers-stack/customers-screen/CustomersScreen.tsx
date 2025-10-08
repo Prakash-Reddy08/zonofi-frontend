@@ -84,7 +84,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
-import { CfaSelectionModal } from '@zonofi/commerce-common';
+import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -111,20 +111,6 @@ interface TostMsg {
   title: string;
   extraComponents?: JSX.Element | null;
 }
-
-const traverseTreeData = (data: TreeInput[]): string[] => {
-  const selectedIds: string[] = [];
-
-  data.forEach((item) => {
-    if (item.selected && (!item.TreeData || item.TreeData?.length === 0)) {
-      selectedIds.push(item.id);
-    }
-    if (item.TreeData && item.TreeData?.length > 0) {
-      selectedIds.push(...traverseTreeData(item.TreeData));
-    }
-  });
-  return selectedIds;
-};
 
 const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
@@ -479,21 +465,41 @@ const Customers: React.FC = () => {
 
     const selectRoutes =
       (appliedFilters?.treeInputItem &&
-        traverseTreeData(
+        getSelectedPaths(
           appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+        )) ||
+      [];
+
+    const selectDynamicSegments =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[
+            TreeInputItemOptions.threadDynamicSegments
+          ] || []
         )) ||
       [];
 
     const selectedSegment =
       (appliedFilters?.treeInputItem &&
-        traverseTreeData(
+        getSelectedPaths(
           appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] ||
             []
         )) ||
       [];
+    const customerLifecycle =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[
+            TreeInputItemOptions.threadCustomerLifeCycleGroups
+          ] || []
+        )) ||
+      [];
 
     if (customerCode?.length > 0) {
-      payloadObj = { ...payloadObj, customerCode: customerCode };
+      payloadObj = { ...payloadObj, customerCodes: customerCode };
+    }
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, mobileNumbers: mobileNumber };
     }
 
     if (selectedRoutes?.length > 0) {
@@ -502,10 +508,27 @@ const Customers: React.FC = () => {
         customerGroupIds: selectedRoutes.map((x) => x.id),
       };
     }
-    if (selectRoutes?.length > 0 || selectedSegment?.length > 0) {
+    if (customerLifecycle?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerLifeCycleGroups: customerLifecycle,
+      };
+    }
+    if (selectRoutes?.length > 0) {
       payloadObj = {
         ...payloadObj,
         routes: selectRoutes,
+      };
+    }
+    if (selectDynamicSegments?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        dynamicSegments: selectDynamicSegments,
+      };
+    }
+    if (selectedSegment?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
         customer_segment: selectedSegment,
       };
     }
@@ -528,9 +551,6 @@ const Customers: React.FC = () => {
       };
     }
 
-    if (mobileNumber?.length > 0) {
-      payloadObj = { ...payloadObj, searchKey: mobileNumber };
-    }
     if (searchText?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: searchText };
     }
@@ -594,6 +614,9 @@ const Customers: React.FC = () => {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
         x.data?.customers && setIsSearchShow(true);
+        setStartRecord(x.data?.startRecord);
+        setEndRecord(x.data?.endRecord);
+        setTotalCount(x.data?.totalCount);
       });
     }
     setIsLoading(false);
@@ -1087,6 +1110,7 @@ const Customers: React.FC = () => {
       !getUserViewPreferenceResponse.isUninitialized &&
       !getUserViewPreferenceResponse?.isFetching
     ) {
+      setIsSearchShow(false);
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
@@ -1119,10 +1143,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-                ? 'cfaCustomers'
-                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-                  ? 'cfaSelectCustomer'
-                  : 'customers',
+              ? 'cfaCustomers'
+              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+              ? 'cfaSelectCustomer'
+              : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1219,10 +1243,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                    ? 'Find Customer & add to cart'
-                    : isLedgerFlow
-                      ? 'Select Customer & Go to Ledger'
-                      : ''),
+                  ? 'Find Customer & add to cart'
+                  : isLedgerFlow
+                  ? 'Select Customer & Go to Ledger'
+                  : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1264,7 +1288,6 @@ const Customers: React.FC = () => {
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
               ],
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
@@ -1274,6 +1297,7 @@ const Customers: React.FC = () => {
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
                 TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                TreeInputItemOptions.threadDynamicSegments,
               ],
               sales: editIcon,
             }}
@@ -1325,8 +1349,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                  ? []
-                  : []
+                ? []
+                : []
             }
           />
           <AppliedSmartFilterView
@@ -1494,6 +1518,9 @@ const Customers: React.FC = () => {
         }}
         type={segmentDrawerType}
         selectedCustomers={[{ id: selectedId }]}
+        selectedRoutes={[]}
+        selectedLifecycles={[]}
+        selectedSegments={[]}
       />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}

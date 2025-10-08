@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 import { KeyboardItemMetaData, Tag, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -12,6 +12,7 @@ import {
 import Parser from 'html-react-parser';
 import { getToolTipMap } from '../scheme-list/scheme-list';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface SchemesSearchCardProps {
@@ -123,10 +124,10 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
               }}
             >
               {Parser(
-                `Date: ${value?.title} | Scheme Code: ${item?.id} | PTS: ₹${(
-                  (pts ?? 0) / 100
-                ).toFixed(
-                  2
+                `Date: ${value?.title} | Scheme Code: ${
+                  item?.id
+                } | PTS: ${getFormattedAmount(
+                  pts
                 )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | ${
                   isBuyXGetY
                     ? `Free Qty: ${item?.qtyY}`

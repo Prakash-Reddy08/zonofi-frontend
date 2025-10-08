@@ -1,34 +1,35 @@
-import { useMemo, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import {
   ConversationAssignee,
   ConversationData,
+  dispatch,
+  ErrorVariants,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
+  showToast,
+  UpdateConversationAssigneeType,
   useAppSelector,
   useLazyGetTeamSearchQuery,
+  useRemoveAssigneeMutation,
   UserType,
   useUpdateAssigneeMutation,
 } from '@zonofi/zono-money-store';
-import { ToastMessageProps } from '@zonofi/zo-components/toast/zo-toast';
 
 interface AssignTeamMembersPayload {
   assigned: ConversationAssignee[];
   open: boolean;
   updateConversations: (item: ConversationData) => void;
-  toast?: ToastMessageProps;
-  setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
 export const useAssignTeamMember = ({
   assigned,
   open,
   updateConversations,
-  toast = {} as ToastMessageProps,
-  setToast = () => {},
 }: AssignTeamMembersPayload) => {
   const [fetchTeamMembers, teamMembersResponse] = useLazyGetTeamSearchQuery();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
+  const [removeAssignee, removeAssigneeResponse] = useRemoveAssigneeMutation();
   const searchKey = useAppSelector(getSearchKey);
 
   const assignedTeamMembers = useMemo(
@@ -72,25 +73,58 @@ export const useAssignTeamMember = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       teamMemberId,
+      type: UpdateConversationAssigneeType.ASSIGN,
     })?.then(() => {
-      setToast((prev) => ({
-        ...prev,
-        toastMessage: 'Assigned team member successfully',
-        displayToast: true,
-        type: 'success',
-      }));
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Assigned team member successfully',
+          type: ErrorVariants.SUCCESS,
+          responseStatus: 'success',
+        })
+      );
+    });
+  };
+
+  const onRemoveAssignee = ({
+    teamMemberId,
+    conversationId,
+  }: {
+    teamMemberId: string;
+    conversationId: string;
+  }) => {
+    removeAssignee({
+      conversationId,
+      sellerWorkspaceId: workspaceId,
+      teamMemberId,
+    })?.then(() => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Assigned team member removed successfully',
+          type: ErrorVariants.SUCCESS,
+          responseStatus: 'success',
+        })
+      );
     });
   };
 
   useEffect(() => {
-    if (updateAssigneeResponse.isSuccess && updateAssigneeResponse.data?.data) {
-      updateConversations(updateAssigneeResponse.data?.data);
+    if (
+      (updateAssigneeResponse.isSuccess && updateAssigneeResponse.data?.data) ||
+      (removeAssigneeResponse.isSuccess && removeAssigneeResponse.data?.data)
+    ) {
+      const updatedConversation =
+        updateAssigneeResponse.data?.data ?? removeAssigneeResponse.data?.data;
+      if (updatedConversation) updateConversations(updatedConversation);
+      updateAssigneeResponse.reset();
+      removeAssigneeResponse.reset();
     }
-  }, [updateAssigneeResponse]);
+  }, [updateAssigneeResponse, removeAssigneeResponse]);
 
   return {
     teamMemberData,
     onUpdateAssignee,
-    toast,
+    onRemoveAssignee,
   };
 };

@@ -77,6 +77,7 @@ export const ConversationListScreen: React.FC = () => {
         onCloseModal={onCloseModal}
         updateConversations={updateConversations}
         onActionPress={onActionPress}
+        findTagType={findTagType}
         filterState={{
           open: showFilter,
           page: filterPage ?? '',

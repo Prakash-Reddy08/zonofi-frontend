@@ -1,5 +1,4 @@
 import {
-  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   updateAppliedFilters,
@@ -21,12 +20,17 @@ import {
   EpochScreenType,
   getEpochRangeWithScreen,
   updateEpochTimeWithScreen,
+  ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
-import { getSiftKey, routeSiftMap } from '@zonofi/seller-utilities';
+import {
+  getSiftKey,
+  routeSiftMap,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
-import _, { startCase, toLower } from 'lodash';
+import _, { startCase } from 'lodash';
 import moment from 'moment';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -44,17 +48,23 @@ interface AppliedSmartFilterViewProps {
     right?: React.JSX.Element[];
   };
   epochScreenType?: EpochScreenType;
+  preferenceScreenEnum?: ScreenNameEnums;
 }
 
 export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
   epochScreenType,
+  preferenceScreenEnum,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const { updatePreferences } = useUserViewPreferenceUtils(
+    preferenceScreenEnum ?? ScreenNameEnums.DRAFT_LIST
+  );
 
   const dateSelectionRange =
     epochScreenType && useAppSelector(getEpochRangeWithScreen(epochScreenType));
@@ -700,9 +710,11 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   { color: theme.text.primary, ...theme.fontConfig.regular },
                 ]}
               >
-                {`${moment(dateSelectionRange.startDate).format('DD MMMM YYYY')} - ${moment(
-                  dateSelectionRange.endDate
-                ).format('DD MMMM YYYY')} `}
+                {`${moment(dateSelectionRange.startDate).format(
+                  'DD MMMM YYYY'
+                )} - ${moment(dateSelectionRange.endDate).format(
+                  'DD MMMM YYYY'
+                )} `}
               </Text>
             </View>
           ) : (
@@ -730,9 +742,11 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             ]}
           >
             {dateSelectionRange
-              ? `${moment(dateSelectionRange.startDate).format('DD MMMM YYYY')} - ${moment(
-                  dateSelectionRange.endDate
-                ).format('DD MMMM YYYY')} `
+              ? `${moment(dateSelectionRange.startDate).format(
+                  'DD MMMM YYYY'
+                )} - ${moment(dateSelectionRange.endDate).format(
+                  'DD MMMM YYYY'
+                )} `
               : ''}
           </Text>
         </View>
@@ -755,7 +769,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           styles.container,
           {
             zIndex: 0,
-            marginHorizontal: 16,
+            paddingHorizontal: 16,
             backgroundColor: theme.enableEdit
               ? theme.header.primary
               : theme.primary,
@@ -787,7 +801,6 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             onPress={() => {
               if (currentScreenShiftKey) {
                 const currentPath = location.pathname;
-
                 navigate({
                   pathname: currentPath,
                   search: '',
@@ -798,6 +811,15 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   })
                 );
               }
+              preferenceScreenEnum &&
+                updatePreferences({
+                  dateRange: {
+                    startDate: defaultDates?.startDate.toString(),
+                    endDate: defaultDates?.endDate.toString(),
+                  },
+                  pageNo: 1,
+                });
+
               if (isAppliedDateSelection) {
                 dispatch(
                   updateEpochTimeWithScreen({

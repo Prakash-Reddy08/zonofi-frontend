@@ -7,13 +7,14 @@ export interface ConversationListRequest {
   assigneeId?: string;
   category?: string;
   tags?: string[];
+  teamMemberIds?: string[];
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
+  startKey?: string;
   customerId?: string;
   conversationId?: string;
   status?: string;
-  startKey?: StartKeyCursor;
 }
 
 export interface ConversationListResponse {
@@ -21,6 +22,44 @@ export interface ConversationListResponse {
   data: ConversationData[];
   message: string;
   pagination: ConversationPagination;
+}
+
+export interface InternalNoteLastKey {
+  sid: string;
+  customerId_isInternalNote: string;
+  timetoken: string;
+}
+
+export interface InternalNotesApiRequest extends Partial<InternalNoteLastKey> {
+  customerId: string;
+  workspaceId: string;
+  limit?: number;
+}
+
+export interface InternalNoteData {
+  isInternalNote: boolean;
+  message: InternalNoteMessage;
+  summary?: string | null;
+  sid?: string;
+  lastMessage?: string;
+  lastMessageAt?: string;
+  conversationId?: string;
+  stats: MsgStats;
+  timetoken: string;
+}
+
+export interface InternalNoteMessage {
+  text: string;
+  actionBy?: {
+    email: string;
+    firstName: string;
+  };
+}
+
+export interface InternalNotesApiResponse {
+  success: boolean;
+  data: { messages: InternalNoteData[]; lastKey: InternalNoteLastKey };
+  message: string;
 }
 
 export interface ConversationData {
@@ -38,7 +77,7 @@ export interface ConversationData {
   summary?: string;
 }
 
-interface ConversationMetadata {
+export interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
   customerType?: 'new' | 'new_lead';
@@ -53,14 +92,7 @@ export interface ConversationPagination {
 
 interface NextCursor {
   lastMessageAt: string;
-  startKey: StartKeyCursor;
-}
-
-export interface StartKeyCursor {
-  createdAt: string;
-  workspaceId: string;
-  customerId: string;
-  lastMessageAt: string;
+  startKey: string;
 }
 
 export interface UpdateConversationStatusRequest {
@@ -70,15 +102,40 @@ export interface UpdateConversationStatusRequest {
 }
 
 export interface UpdateConversationAssigneeRequest {
-  sellerWorkspaceId: string;
-  conversationId: string;
   teamMemberId: string;
+  conversationId: string;
+  type?: UpdateConversationAssigneeType;
+  workspaceId: string;
+}
+
+export enum UpdateConversationAssigneeType {
+  ASSIGN = 'assign',
+  WATCHER = 'watcher',
 }
 
 export interface ConversationAssignee {
   teamMemberName: string;
   teamMemberId: string;
+  role: ConversationAssigneType;
 }
+
+export enum ConversationAssigneType {
+  VIEWER = 'viewer',
+  MEMBER = 'member',
+}
+
+export const TeamMemerRoleMap = {
+  [ConversationAssigneType.VIEWER]: UpdateConversationAssigneeType.WATCHER,
+  [ConversationAssigneType.MEMBER]: UpdateConversationAssigneeType.ASSIGN,
+};
+
+export const TeamMemberRoleDrawerDisplay: Record<
+  UpdateConversationAssigneeType,
+  string
+> = {
+  [UpdateConversationAssigneeType.ASSIGN]: 'Owner',
+  [UpdateConversationAssigneeType.WATCHER]: 'Watcher',
+};
 
 export interface UpdateConversationResponse {
   data: ConversationData;
@@ -137,9 +194,13 @@ export interface MsgStats {
 export interface ConversationMessage {
   stats: MsgStats;
   pubnubMessage: MessagePayload;
+  message?: { text: string; actionBy?: { email: string; firstName: string } };
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;
+  message?: {
+    text: string;
+  };
 }
 
 export interface MessageMediaRequest {
@@ -207,6 +268,16 @@ export const TagsIcon: Record<TagsKey, string> = {
 export enum CustomerTypeKey {
   NEW = 'new',
   NEW_LEAD = 'new_lead',
+}
+export interface GetConversationTagsRequest {
+  sellerWorkspaceId: string;
+  conversationId: string;
+}
+
+export interface GetConversationTagsResponse {
+  tags: string[];
+  conversationId: string;
+  totalCount: number;
 }
 
 export interface UpdateConversationTagsRequest {

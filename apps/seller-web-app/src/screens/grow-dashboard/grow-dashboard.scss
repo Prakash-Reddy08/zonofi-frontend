@@ -4,7 +4,6 @@
   background-color: #fff;
   margin: 8px 12px;
   flex: 1;
-  gap: 8px;
   overflow: hidden;
   background: radial-gradient(
       510px at 20% 63%,
@@ -24,6 +23,10 @@
     gap: 8px;
     overflow-x: auto;
     flex-wrap: nowrap;
+    position: relative;
+    &.empty {
+      flex: 0.1;
+    }
     &-add-group {
       cursor: pointer;
       align-items: center;

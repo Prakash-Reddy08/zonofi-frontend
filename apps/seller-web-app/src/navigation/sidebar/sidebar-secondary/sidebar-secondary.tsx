@@ -101,12 +101,17 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
                 const Icon = SidebarIcons?.[icon];
                 const reqPath =
                   typeof path === 'string' ? path : path(selectedPrincipalName);
-                const isSelected =
+                let isSelected =
                   currentPath === reqPath || activePaths.includes(currentPath);
+                if (key === 'grow' && currentPath.includes('grow-dashboard')) {
+                  isSelected = true;
+                }
                 return (
                   <div
                     key={key}
-                    className={`secondary-item ${isSelected ? 'is-active-secondary' : ''}`}
+                    className={`secondary-item ${
+                      isSelected ? 'is-active-secondary' : ''
+                    }`}
                     onClick={() => onItemPress(item)}
                   >
                     {Icon && <Icon height={24} width={24} />}

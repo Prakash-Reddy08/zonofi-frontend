@@ -34,7 +34,7 @@ export const onClickRaiseRequest = ({
   workspaceId?: string;
 }) => {
   const encodedMessage = encodeURIComponent(
-    `I have a query related to ${title}`
+    `I need more information about ${title}`
   );
   if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
     window.location.href = `https://wa.me/${whatsappPhoneNo}?text=${encodedMessage}`;

@@ -1,4 +1,3 @@
-import { MessagePayload } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
@@ -17,6 +16,7 @@ import {
   usePublishMessageMutation,
   usePublishToBotMutation,
   useSendWhatsappMessageMutation,
+  updateShowTypingIndicator,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { updateChannelMetaData } from '../functions';
@@ -24,9 +24,17 @@ import { updateChannelMetaData } from '../functions';
 interface PublishWhatsapp {
   name: string;
   customerPhone: string;
-  text: string;
+  text?: string;
+  type?: string;
+  intent?: string;
+  reaction?: string;
+  replyText?: string;
   contextId?: string;
+  passContextId?: boolean;
+  _id?: string;
 }
+
+type PublishMessage = Omit<PublishMessagePayload, 'sellerWorkspaceId'>;
 
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
@@ -39,13 +47,13 @@ export const usePublishMessage = () => {
   const workspace = getWorkspace(store.getState());
   const waConfigId = useAppSelector(getWaConfigId);
 
-  const publishMessage = async (
-    channel: string,
-    message: MessagePayload,
-    inviteIds?: string[],
-    conversationId?: string,
-    isInternalNote?: boolean
-  ) => {
+  const publishMessage = async ({
+    channelId: channel = '',
+    message,
+    inviteIds = [],
+    isInternalNote = false,
+    conversationId,
+  }: PublishMessage) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
     try {
@@ -65,6 +73,17 @@ export const usePublishMessage = () => {
           .unwrap()
           .then(() => {
             dispatch(updateScrollToBottom(true));
+            if (isInternalNote && !conversationId) {
+              dispatch(
+                upsertMessage({
+                  channel,
+                  message,
+                  timetoken: Date.now() + '0000',
+                  publisher: uuid,
+                  isInternalNote: true,
+                })
+              );
+            }
           });
       } else {
         dispatch(
@@ -121,7 +140,13 @@ export const usePublishMessage = () => {
     name,
     customerPhone,
     text,
+    type = 'text',
+    intent,
+    reaction,
+    replyText,
     contextId,
+    passContextId = true,
+    _id = `campaign-jtbd-${uuidv4()}`,
   }: PublishWhatsapp) => {
     sendWhatsappMessage({
       params: {
@@ -152,11 +177,29 @@ export const usePublishMessage = () => {
                   messages: [
                     {
                       from: customerPhone,
-                      id: `campaign-jtbd-${uuidv4()}`,
+                      id: _id,
                       timestamp: `${Math.floor(Date.now() / 1000)}`,
-                      type: 'text',
-                      ...(contextId ? { context: { id: contextId } } : {}),
-                      text: { body: text },
+                      type: type,
+                      ...(contextId
+                        ? {
+                            context: {
+                              ...(passContextId ? { id: contextId } : {}),
+                              ...(type === 'reaction'
+                                ? { text: replyText }
+                                : {}),
+                            },
+                          }
+                        : {}),
+                      ...(text ? { text: { body: text } } : {}),
+                      ...(type === 'reaction'
+                        ? {
+                            reaction: {
+                              message_id: contextId,
+                              emoji: reaction,
+                            },
+                          }
+                        : {}),
+                      ...(intent ? { intent: intent } : {}),
                     },
                   ],
                 },
@@ -168,10 +211,15 @@ export const usePublishMessage = () => {
     });
   };
 
+  const activateTypingIndicator = (showTypingIndicator: boolean) => {
+    dispatch(updateShowTypingIndicator(showTypingIndicator));
+  };
+
   return {
     publishMessage,
     publishBotMessage,
     publishToBotRes,
     publishWhatsappMessage,
+    activateTypingIndicator,
   };
 };

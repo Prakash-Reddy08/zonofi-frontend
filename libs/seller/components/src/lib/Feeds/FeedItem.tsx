@@ -31,7 +31,8 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { currencyFormat, titleTruncate } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface PaymentFeedItemProps {
   item: Event;
@@ -143,7 +144,9 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
                           addInfo?.erpOrderNumber ||
                           addInfo?.billingRefNumber ||
                           ''
-                        } - ${toTitleCase(getOrderVariant(addInfo?.status || 'Billed'))}`.trim(),
+                        } - ${toTitleCase(
+                          getOrderVariant(addInfo?.status || 'Billed')
+                        )}`.trim(),
                         45
                       )}
                 </Text>
@@ -332,7 +335,7 @@ const getPaymentFeed = (
                   ''}
               </Text>
               <Text style={[styles.amountText, { color: theme.text.primary }]}>
-                {currencyFormat.format(addInfo?.amountPaid)}
+                {getFormattedAmount(addInfo?.amountPaid)}
               </Text>
             </>
           )}
@@ -427,7 +430,9 @@ const getLedgerFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `${selectedPrincipal ?? ''} New Ledger Transactions - Uploaded`.trim(),
+                  `${
+                    selectedPrincipal ?? ''
+                  } New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
               </Text>
@@ -487,7 +492,9 @@ const getSettlementFeed = (
         <View>
           {addInfo?.settlementAmount && (
             <Text style={[styles.amountText, { color: theme.text.primary }]}>
-              <Text style={styles.rupeeSymStyle}>₹</Text>
+              <Text style={styles.rupeeSymStyle}>
+                {i18nService.getCurrencySymbol()}
+              </Text>
               {addInfo?.settlementAmount}
             </Text>
           )}

@@ -56,16 +56,20 @@ export const CollectPaymentsScreen: React.FC = () => {
             onPress: () => setShowSearch(true),
           },
         ],
-        showSearch,
-        placeholderText: 'Search for Customer',
-        onSearchLeft: () => {
-          setShowSearch(false);
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Customer',
+          onSearchAction: () => {
+            setShowSearch(false);
+          },
         },
       }}
       screenProps={{ onScroll }}
     >
       <View
-        className={`collect-payment-container ${selectedItems ? 'with-padding-bottom' : ''}`}
+        className={`collect-payment-container ${
+          selectedItems ? 'with-padding-bottom' : ''
+        }`}
       >
         <HeaderCard
           title={'SELECT A CUSTOMER'}

@@ -9,7 +9,10 @@ import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
   sanitizeCompanyName,
+  replaceSpecialCharacters,
+  extractExcludedStockGroupNames,
 } from '../helpers/xml-helpers';
+import { getTallyStockGroups } from '../helpers/tally-product-payload';
 
 interface TallyAPIVoucherProductsProps {
   VOUCHERS_PRODUCTS_ALTERID: string;
@@ -32,18 +35,55 @@ export const TallyAPIVoucherProducts = async ({
 }: TallyAPIVoucherProductsProps) => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const SPECIAL_PREFIX = '&#4;';
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
+  const excludedStockGroups = pref?.settings?.excludedProductCategories
+    ? replaceSpecialCharacters(
+        pref?.settings?.excludedProductCategories
+          .split(',')
+          .map((s: string) => s.trim())
+      ).map((item) => {
+        const isPrimary = item?.toLowerCase().includes('primary');
+        return isPrimary ? `${SPECIAL_PREFIX} ${item}` : item;
+      })
+    : [];
+
+  let stockGroupResponse: any = null;
+  try {
+    //@ts-ignore
+    stockGroupResponse = await window.electron.getStockGroups({
+      hostname,
+      xmlReqData: getTallyStockGroups(replacedCompanyName),
+    });
+    console.log('xmlReqData', getTallyStockGroups(replacedCompanyName));
+    console.log('stockGroupResponse', stockGroupResponse);
+  } catch (e) {
+    console.log('StockGroup pre-call failed (non-blocking):', e);
+  }
+  const childrenOfExcluded = extractExcludedStockGroupNames(
+    stockGroupResponse,
+    excludedStockGroups
+  );
+  const childrenOfExcludedSanitized =
+    replaceSpecialCharacters(childrenOfExcluded);
+
+  const unique = new Set<string>([
+    ...excludedStockGroups,
+    ...childrenOfExcludedSanitized,
+  ]);
+  const finalExcluded = Array.from(unique);
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
     getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      replacedCompanyName
+      replacedCompanyName,
+      finalExcluded
     )
   );
 
@@ -53,7 +93,8 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      replacedCompanyName
+      replacedCompanyName,
+      finalExcluded
     ),
     workspaceId: pref?.userData?.workspaceId,
     companyGuid: replacedCompanyName,

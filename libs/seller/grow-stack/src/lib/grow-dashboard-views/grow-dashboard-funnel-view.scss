@@ -14,3 +14,24 @@
     background-color: #ebf6fd;
   }
 }
+.grow-dashboard-category-faded-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  opacity: 0.5;
+  background-color: #a1b8cb;
+  border-radius: 8px;
+  cursor: not-allowed;
+}
+.grow-dashboard-empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #262626;
+  flex: 0.9;
+}

@@ -9,7 +9,7 @@ import {
   POLine,
   LineDiscount,
   dispatch,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useCheckoutOrdersMutation,
   updateProductLineItems,
@@ -38,7 +38,7 @@ export const useOrderDetailsApi = ({
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();

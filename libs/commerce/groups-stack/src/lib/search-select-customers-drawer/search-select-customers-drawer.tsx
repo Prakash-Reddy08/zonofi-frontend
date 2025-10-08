@@ -172,7 +172,9 @@ export const SearchSelectCustomersDrawer: React.FC<
               >
                 <GetString text={item.companyName || 'NA'} fontColor="#000" />
                 <GetString
-                  text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
+                  text={`${item.name} | ${
+                    item.phone ? item.phone.slice(3) : ''
+                  }`}
                   fontColor="#8C8C8C"
                   fontSize="12px"
                 />
@@ -187,10 +189,10 @@ export const SearchSelectCustomersDrawer: React.FC<
                   item?.customerLifeCycleGroups?.length > 0)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
-                    ? SHARED_SVGS.NeutralGrey
-                    : customersIds?.includes(item.id)
-                      ? SHARED_SVGS.CheckBoxBlueSVG
-                      : SHARED_SVGS.UncheckedBox
+                  ? SHARED_SVGS.NeutralGrey
+                  : customersIds?.includes(item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
               }
               alt=""
               width={'15px'}
@@ -453,12 +455,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                   ListInputItemOptions.divisions,
                   // ListInputItemOptions.groups,
                   ListInputItemOptions.customerStatus,
-                  ListInputItemOptions.onboardingStatus,
                 ],
                 treeInputItemOptions: [
                   TreeInputItemOptions.threadRoutes,
                   TreeInputItemOptions.threadSegments,
                   TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                  TreeInputItemOptions.threadDynamicSegments,
                 ],
                 stringInputItemOptions: [
                   StringInputItemOptions.customerCode,

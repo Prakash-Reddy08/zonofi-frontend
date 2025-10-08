@@ -1,26 +1,17 @@
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { View, Modal, Image } from 'react-native';
+import { View, Modal } from 'react-native';
 import 'react-modern-drawer/dist/index.css';
-import {
-  LoadingSpinner,
-  ThemeContext,
-  DrawerTab,
-  TabNavigator,
-  TabBarItem,
-} from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
   GetScheme,
-  useLazyGetCustomersByParamsQuery,
   ProductVariants,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '@zonofi/commerce-design-system';
-import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
 import { SchemeDrawerHeader } from './Components/scheme-drawer-header';
 import { SchemeDetailsList } from './Components/SchemeDetailsList';
 import { SchemeProductDetails } from './Components/SchemeProductDetails';

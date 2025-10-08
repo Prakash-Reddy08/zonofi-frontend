@@ -39,6 +39,7 @@ const themeConfig: ThemeConfig = {
           sender: colors.lavenderWeb,
           receiver: colors.white,
           failure: colors.msgFailure,
+          internalNote: colors.bisque,
         },
       },
       reply: {
@@ -49,7 +50,11 @@ const themeConfig: ThemeConfig = {
       },
       dateSeparator: colors.lavenderGray,
       header: colors.white,
-      input: { container: colors.white, background: colors.msgInputBg },
+      input: {
+        container: colors.white,
+        background: colors.msgInputBg,
+        internalNote: colors.cosmicLatte,
+      },
       unreadCount: { background: colors.gray90Opacity, text: colors.white },
     },
   },

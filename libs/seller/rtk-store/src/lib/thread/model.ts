@@ -273,12 +273,16 @@ export interface ThreadFilterResponse {
   status?: ThreadFilterStatus;
   routes?: GroupData;
   customerSegment?: GroupData;
+  dynamicSegment?: GroupData;
+  customerLifeCycle?: GroupData;
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
   customerStatus?: Record<string, number>;
   whatsapp?: Record<string, number>;
   type?: Record<string, number>;
+  dynamicSegment?: GroupData;
+  customerLifeCycle?: GroupData;
 }
 
 export type GroupData = Record<string, GroupDataNode>;
@@ -354,10 +358,15 @@ export interface ThreadsFilterRequest {
   customers?: string[];
   routes?: string[];
   customerSegment?: string[];
+  dynamicSegment?: string[];
+  customerLifeCycle?: string[];
   type?: string[];
   customerStatus?: string[];
   whatsapp?: string[];
+  customerLifeCycle?: string[];
+  dynamicSegment?: string[];
 }
+
 export interface ThreadStatusFilterRequest {
   Campaign?: string[];
   Order?: string[];
@@ -421,6 +430,8 @@ export interface ThreadsFitlers {
   filteredChannels: string[] | null;
   routes: string[];
   customerSegment: string[];
+  customerLifeCycle?: string[];
+  dynamicSegment?: string[];
   others: {
     Type: string[];
     Status: string[];
@@ -449,6 +460,8 @@ export const threadsFiltersInitialState = {
   divisionList: [],
   customer: [],
   customerSegment: [],
+  customerLifeCycle: [],
+  dynamicSegment: [],
   routes: [],
   issueThreadTransaction: [],
   filteredChannels: null,

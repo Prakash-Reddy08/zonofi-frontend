@@ -89,30 +89,6 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           <div className="plan-selector-container primary-font-bold">
             Simple pricing. Single product. Unlimited users
           </div>
-          {/* <div className="plan-selector">
-            <h3 className="primary-font-semibold">Choose Your Plan</h3>
-            <ZoSelect
-              value={currency}
-              onSelectValue={(value) => setCurrency(value as 'INR' | 'USD')}
-              options={[
-                { value: 'INR', label: ' ₹ INR' },
-                { value: 'USD', label: '$ USD' },
-              ]}
-              placeholder="Select Currency"
-              customInputStyle={{
-                width: 'max-content',
-                backgroundColor: '#FFFFFF',
-              }}
-              customZoContainerStyle={{
-                width: 'max-content',
-              }}
-              startAdornment={
-                <div className="primary-font-regular seller-font-regular">
-                  {currency === 'INR' ? ' ₹' : '$'}
-                </div>
-              }
-            />
-          </div> */}
           {showCustomerSlider && (
             <div className="customer-slider">
               <div
@@ -161,7 +137,11 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 <div
                   key={plan.id}
                   className={`plan-card 
-                  ${(plan.suggested && !currentPlan) || isCurrentPlanSelected ? 'suggested' : ''}`}
+                  ${
+                    (plan.suggested && !currentPlan) || isCurrentPlanSelected
+                      ? 'suggested'
+                      : ''
+                  }`}
                 >
                   {plan.suggested && !currentPlan && !isCurrentPlanSelected && (
                     <div className="suggested-badge primary-font-regular">
@@ -212,7 +192,9 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                         }
                         onClick={() => handlePlanSelect(plan)}
                         variant="primary"
-                        className={`plan-btn ${plan.suggested ? 'btn-suggested' : ''}`}
+                        className={`plan-btn ${
+                          plan.suggested ? 'btn-suggested' : ''
+                        }`}
                         isLoading={isLoading && selectedPlan?.id === plan.id}
                       />
                     )}

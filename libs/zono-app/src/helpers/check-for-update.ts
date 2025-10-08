@@ -10,7 +10,11 @@ import { useEffect } from 'react';
 
 let updateInProgress = false;
 let lastUpdateCheck = 0;
+let lastFailedUpdate = 0;
+let consecutiveFailures = 0;
 const UPDATE_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 minutes cooldown
+const FAILED_UPDATE_COOLDOWN = 30 * 60 * 1000; // 30 minutes cooldown after failure
+const MAX_CONSECUTIVE_FAILURES = 3;
 
 // Utility function for delays
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -23,7 +27,6 @@ const checkPlayStoreAvailability = async (): Promise<boolean> => {
 
   try {
     const inAppUpdates = new SpInAppUpdates(false);
-    // Quick availability check - this will throw if services aren't available
     const result = await Promise.race([
       inAppUpdates.checkNeedsUpdate(),
       new Promise((_, reject) =>
@@ -56,6 +59,17 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
   // Implement cooldown to prevent too frequent checks
   if (now - lastUpdateCheck < UPDATE_CHECK_COOLDOWN) {
     console.log('Update check cooldown active, skipping.');
+    return false;
+  }
+
+  // Extended cooldown after failures to prevent infinite prompts
+  if (
+    consecutiveFailures >= MAX_CONSECUTIVE_FAILURES &&
+    now - lastFailedUpdate < FAILED_UPDATE_COOLDOWN
+  ) {
+    console.log(
+      `Update check blocked due to ${consecutiveFailures} consecutive failures. Cooldown: ${Math.round((FAILED_UPDATE_COOLDOWN - (now - lastFailedUpdate)) / 60000)} minutes remaining`
+    );
     return false;
   }
 
@@ -105,6 +119,7 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
         switch (status.status) {
           case IAUInstallStatus.DOWNLOADED:
             console.log('Update downloaded, installing...');
+            consecutiveFailures = 0; // Reset on success
             try {
               inAppUpdates.installUpdate();
             } catch (installErr) {
@@ -113,9 +128,14 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
             break;
           case IAUInstallStatus.FAILED:
             console.error('Update installation failed');
+            consecutiveFailures++;
+            lastFailedUpdate = Date.now();
             break;
           case IAUInstallStatus.CANCELED:
             console.log('Update canceled by user');
+            // Don't count user cancellation as a failure
+            // but set a moderate cooldown
+            lastFailedUpdate = Date.now();
             break;
           case IAUInstallStatus.PENDING:
             console.log('Update installation pending...');
@@ -139,9 +159,11 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
       await Promise.race([updatePromise, updateTimeoutPromise]);
 
       console.log('Update process initiated successfully');
+      consecutiveFailures = 0; // Reset on successful start
       return true;
     } else {
       console.log('No update available');
+      consecutiveFailures = 0; // Reset when no update needed
       return false;
     }
   } catch (err: any) {
@@ -150,6 +172,22 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
       `Error during update check (attempt ${retryCount + 1}):`,
       errorMessage
     );
+
+    // Check for SendIntentException - this indicates update flow conflicts
+    const isSendIntentException =
+      errorMessage.includes('SendIntentException') ||
+      errorMessage.includes('IntentSender');
+
+    if (isSendIntentException) {
+      console.log(
+        '⚠️ SendIntentException detected - update flow conflict. Applying extended cooldown.'
+      );
+      consecutiveFailures++;
+      lastFailedUpdate = Date.now();
+      
+      // Don't retry SendIntentException - it indicates a state conflict
+      return false;
+    }
 
     // Log specific error types for debugging
     if (
@@ -162,11 +200,14 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
         'Play Store service connection issue detected:',
         errorMessage
       );
+      consecutiveFailures++;
+      lastFailedUpdate = Date.now();
     }
 
-    // Retry logic for specific errors
+    // Retry logic for specific errors (but NOT SendIntentException)
     const shouldRetry =
       retryCount < maxRetries &&
+      !isSendIntentException &&
       (errorMessage.includes('linkToDeath') ||
         errorMessage.includes('AppUpdateService') ||
         errorMessage.includes('timeout') ||
@@ -175,11 +216,17 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
 
     if (shouldRetry) {
       updateInProgress = false;
-      const delayMs = Math.pow(2, retryCount) * 1000 + Math.random() * 1000; // Exponential backoff with jitter
+      const delayMs = Math.pow(2, retryCount) * 1000 + Math.random() * 1000;
       console.log(`Retrying update check in ${Math.round(delayMs)}ms...`);
 
       await delay(delayMs);
       return checkForUpdate(retryCount + 1);
+    }
+
+    // Mark as failed if not retrying
+    if (!shouldRetry) {
+      consecutiveFailures++;
+      lastFailedUpdate = Date.now();
     }
 
     return false;
@@ -205,7 +252,6 @@ const redirectToPlayStore = () => {
 
     console.log('Redirecting to Play Store for manual update...');
 
-    // You'll need to import Linking from react-native
     Linking.openURL(playStoreUrl).catch(() => {
       Linking.openURL(webPlayStoreUrl);
     });
@@ -224,13 +270,21 @@ const getUpdateStatus = () => {
       0,
       UPDATE_CHECK_COOLDOWN - (Date.now() - lastUpdateCheck)
     ),
+    consecutiveFailures,
+    lastFailedUpdate: lastFailedUpdate
+      ? new Date(lastFailedUpdate).toISOString()
+      : 'Never',
+    failedUpdateCooldownRemaining: Math.max(
+      0,
+      FAILED_UPDATE_COOLDOWN - (Date.now() - lastFailedUpdate)
+    ),
   };
 };
 
 // Function to force update check (bypasses cooldown)
 const forceUpdateCheck = async () => {
   console.log('Forcing update check...');
-  lastUpdateCheck = 0; // Reset cooldown
+  lastUpdateCheck = 0;
   return checkForUpdate();
 };
 
@@ -238,6 +292,8 @@ const forceUpdateCheck = async () => {
 const resetUpdateState = () => {
   updateInProgress = false;
   lastUpdateCheck = 0;
+  lastFailedUpdate = 0;
+  consecutiveFailures = 0;
   console.log('Update state reset');
 };
 
@@ -254,7 +310,6 @@ const checkForUpdateIOS = async () => {
 
     console.log('Redirecting to App Store for iOS update...');
 
-    // You'll need to import Linking from react-native
     await Linking.openURL(appStoreUrl);
 
     return true;
@@ -274,13 +329,9 @@ const checkForUpdateUnified = async () => {
       console.log(
         'In-app update not available, consider manual Play Store update'
       );
-      // Optionally redirect to Play Store
-      // redirectToPlayStore();
     }
 
     return updateAvailable;
-    // } else if (isIos()) {
-    //   return checkForUpdateIOS();
   }
 
   console.log('Unsupported platform for updates');
@@ -312,7 +363,7 @@ export const useInAppUpdates = (options?: {
       } catch (err) {
         console.error('Error in initial update check:', err);
       }
-    }, 2000); // 2 second delay
+    }, 2000);
 
     return () => clearTimeout(timeoutId);
   }, [enableAutoCheck, checkOnMount]);
@@ -327,7 +378,6 @@ export const useInAppUpdates = (options?: {
 
     const handleAppStateChange = (nextAppState: string) => {
       if (nextAppState === 'active') {
-        // Clear any existing timeout
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
@@ -340,11 +390,10 @@ export const useInAppUpdates = (options?: {
           } catch (err) {
             console.error('Error in foreground update check:', err);
           }
-        }, 3000); // 3 second delay for foreground checks
+        }, 3000);
       }
     };
 
-    // You'll need to import AppState from react-native
     const subscription = AppState.addEventListener(
       'change',
       handleAppStateChange

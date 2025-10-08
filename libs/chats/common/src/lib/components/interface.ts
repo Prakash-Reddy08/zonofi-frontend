@@ -143,6 +143,8 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
+export type MessageInputModes = 'customer' | 'internal';
+
 export interface MessageLabelProps {
   text: string;
 }
@@ -158,4 +160,10 @@ export interface ChannelUpdateMessageProps {
 
 export interface MessageReactionProps {
   reactions: ReactionList[];
+}
+
+export interface MessageModeIterface {
+  key: MessageInputModes;
+  icon: JSX.Element;
+  title: string;
 }

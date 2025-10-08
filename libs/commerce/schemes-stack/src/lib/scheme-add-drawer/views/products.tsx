@@ -113,12 +113,8 @@ export const SchemeAddDrawerProducts: React.FC<
             letterSpacing={true}
           />
         ),
-        pts: getFormattedAmount(
-          (product?.productVariants?.[0]?.price || 0) / 100
-        ),
-        ptr: getFormattedAmount(
-          (product?.productVariants?.[0]?.PTR || 0) / 100
-        ),
+        pts: getFormattedAmount(product?.productVariants?.[0]?.price || 0),
+        ptr: getFormattedAmount(product?.productVariants?.[0]?.PTR || 0),
         packSize: product?.productVariants?.[0]?.minOrderQty,
         action: (
           <div
@@ -184,7 +180,9 @@ export const SchemeAddDrawerProducts: React.FC<
               />
             )}
             <div
-              className={`scheme-drawer-search-dropdown ${hideDropdown && ' hide-dropdown'}`}
+              className={`scheme-drawer-search-dropdown ${
+                hideDropdown && ' hide-dropdown'
+              }`}
               style={theme.fontConfig.regular}
             >
               {fetchProductsListResponse?.isLoading ? (

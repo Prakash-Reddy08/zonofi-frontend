@@ -13,7 +13,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
-import { currencyFormat } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface PaymentInfoListProps {
@@ -55,14 +55,14 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
           ? getLedgerDocType(item?.invoice?.docType)
           : '-',
         invoiceAmount: item?.invoice
-          ? currencyFormat.format(item?.invoice?.invoiceAmount)
+          ? getFormattedAmount(item?.invoice?.invoiceAmount)
           : '-',
-        amountCleared: currencyFormat.format(item?.amountCleared),
+        amountCleared: getFormattedAmount(item?.amountCleared),
         totalSettled: item?.invoice
-          ? currencyFormat.format(item?.invoice?.paidAmount)
+          ? getFormattedAmount(item?.invoice?.paidAmount)
           : '-',
         totalPending: item?.invoice
-          ? currencyFormat.format(
+          ? getFormattedAmount(
               item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
             )
           : '-',

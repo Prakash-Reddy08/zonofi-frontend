@@ -23,6 +23,8 @@ import moment from 'moment';
 import './offer-tooltip.scss';
 import { getToolTip } from '../tool-tip/tool-tip';
 import { BorderDotStyle } from '../border-dot-styles';
+import { borderRadius } from '@mui/system';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -119,14 +121,14 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         schemeData?.promotionType === 'buy_x_get_y_free'
           ? 'Free Product'
           : schemeData?.promotionType
-            ? 'Discount'
-            : '-',
+          ? 'Discount'
+          : '-',
       color:
         schemeData?.promotionType === 'buy_x_get_y_free'
           ? '#28a745'
           : schemeData?.promotionType
-            ? '#f08943'
-            : '',
+          ? '#f08943'
+          : '',
       icon: (
         <div
           style={{
@@ -150,7 +152,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     {
       label: 'Buying Price',
       value: schemeData?.ptr
-        ? `₹ ${(Number(schemeData?.ptr) / 100).toFixed(2)}`
+        ? getFormattedAmount(Number(schemeData?.ptr))
         : '-',
     },
   ];
@@ -159,8 +161,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     text: offerApplied
       ? theme.status.success
       : offerMissed
-        ? theme.status.danger
-        : theme.text.primary,
+      ? theme.status.danger
+      : theme.text.primary,
     borderColor:
       offerApplied || offerMissed
         ? colors.transparent.color
@@ -169,20 +171,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       !highlight && (offerApplied || offerMissed)
         ? colors.transparent.color
         : offerApplied
-          ? theme.status.background.success
-          : offerMissed
-            ? theme.status.background.danger
-            : theme.primary,
+        ? theme.status.background.success
+        : offerMissed
+        ? theme.status.background.danger
+        : theme.primary,
     borderRadius: 4,
   };
 
   const icon = offerApplied
     ? Z_SVGS.DoubleTickComp
     : offerMissed
-      ? Z_SVGS.DangerComp
-      : variant === 'Free Product'
-        ? Z_SVGS.FreeProduct
-        : Z_SVGS.DiscountOffer;
+    ? Z_SVGS.DangerComp
+    : variant === 'Free Product'
+    ? Z_SVGS.FreeProduct
+    : Z_SVGS.DiscountOffer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {
@@ -351,6 +353,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             : '#B57900'
           : theme.primary
       }
+      contentStyles={{ borderRadius: 12 }}
+      containerStyles={{ borderRadius: 12 }}
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}
       content={

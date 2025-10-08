@@ -166,7 +166,7 @@ export const useUpdateAddProductInfo = () => {
           title: productVariant.name || productVariant.shortName || '',
           description: productVariant.shortDescription || '',
           price: formatToIndianCurrency(
-            (productVariant?.price / 100).toString() || ''
+            (productVariant?.price).toString() || ''
           ),
           category: modifiedCategoryPayload(rootCategoryPayload),
           sku: productVariant.sku,

@@ -117,10 +117,10 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             text: row?.name,
             promotionId: row?.promotions ? Number(row?.promotions[0]) : 0,
           },
-          pts: row?.price / 100 - disc,
+          pts: row?.price - disc,
           uploadedQty: 0,
           orderedAmt:
-            (row?.price / 100 - disc) *
+            (row?.price - disc) *
             (row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC),
           id: '',
           productVariantId: row?.productVariantId,
@@ -167,7 +167,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={(item?.productVariants[0]?.price / 100)?.toFixed(2)}
+        pts={(item?.productVariants[0]?.price ?? 0)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={item?.productVariants[0]?.stock}
         collections={[
@@ -394,7 +394,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                   pageNo: pageNo,
                   lastPage:
                     activeResponse?.total && pageSize
-                      ? (Math.ceil(activeResponse?.total / pageSize) ?? 0)
+                      ? Math.ceil(activeResponse?.total / pageSize) ?? 0
                       : 0,
                   setPageSize: onSelectPage,
                   pageSize: pageSize,

@@ -46,7 +46,7 @@ export const Toast: React.FC = () => {
   return (
     <View className={`toast-container ${showToast ? 'visible' : ''}`}>
       <View className={`toast-container-card ${toast?.type?.toLowerCase()}`}>
-        <img src={icon} />
+        <img src={icon} alt="" />
         <Text className="toast-container-text font-regular">{message}</Text>
       </View>
     </View>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
+import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 
 interface UseTokenizedPaginatedListProps<T> {
   fetchDataApiCall: (params: { nextToken?: string; pageSize: number }) => void;
@@ -27,7 +27,7 @@ export const useTokenizedPaginatedList = <T>({
   const [data, setData] = useState<T[]>([]);
   const [currentToken, setCurrentToken] = useState<string>();
   const [isPageLoading, setIsPageLoading] = useState(false);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedTokensRef = useRef<Set<string>>(new Set());
@@ -88,7 +88,7 @@ export const useTokenizedPaginatedList = <T>({
     ) {
       fetchDataApiCall({ nextToken: currentToken, pageSize });
     }
-  }, [currentToken, ...combinedDeps]);
+  }, [currentToken]);
 
   // Check if more data should be loaded automatically (when content doesn't fill viewport)
   const checkAndLoadMoreData = () => {

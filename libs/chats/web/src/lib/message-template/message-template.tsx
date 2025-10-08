@@ -38,6 +38,7 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -81,6 +82,7 @@ const MessageTemplateView = forwardRef(
       generateFileUrlPayload,
       text,
       customerId,
+      isInternalNote,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderTemplateUi(
@@ -147,12 +149,16 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${msgType} ${connectedThread ? 'have-reply' : ''}`}
+        className={`message-template ${variant} ${msgType} ${
+          connectedThread ? 'have-reply' : ''
+        }`}
         style={{
           ...(customStyles || {}),
-          background: failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+          background: isInternalNote
+            ? msgTheme.background.internalNote
+            : failedToSend
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (
@@ -194,7 +200,9 @@ const MessageTemplateView = forwardRef(
                     className="user-name-number comms-font-size-mini"
                     style={{ color: '#B0B0B0' }}
                   >
-                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(2)}`}
+                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(
+                      2
+                    )}`}
                   </div>
                 ) : null}
               </div>
@@ -271,6 +279,7 @@ const MessageTemplateView = forwardRef(
           />
         )}
         <MessageLabel text={label} />
+        {isInternalNote && <InternalNoteLabel />}
         {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"

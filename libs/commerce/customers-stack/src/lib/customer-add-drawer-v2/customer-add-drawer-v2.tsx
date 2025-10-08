@@ -188,26 +188,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [isOpenDrawer]);
 
   const transformData = (cfaList) => {
-    const hashCode = (str: string) => {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = (hash << 5) - hash + char;
-        hash |= 0;
-      }
-      return hash;
-    };
-
     const result = {};
 
     cfaList.forEach((cfa) => {
-      const key = hashCode(cfa.id); // Convert UUID to a numeric key
-      const divisions = cfa.divisions.map((division) => ({
-        name: division.name,
-        code: division.code,
+      if (!cfa?.id) return;
+      const key = cfa?.id; // Convert UUID to a numeric key
+      const divisions = cfa?.divisions?.map((division) => ({
+        name: division?.name,
+        code: division?.code,
       }));
 
-      result[key] = divisions;
+      result[key ?? '0'] = divisions;
     });
 
     return result;
@@ -677,6 +668,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         creditLimit: details?.grossCreditLimit?.toString() || '',
         creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
         allCfa: transformData(details?.cfa) || [],
+        cfas: details?.cfa || [],
         language: details?.languageCode === 'en' ? 'English' : 'Hindi',
         // Ensure missing required fields are provided
         segments: details?.segments || [],
@@ -685,6 +677,43 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         invited: details?.inviteId,
         customAttributes: details?.attributeValues,
       });
+      const attributeValues = details.attributeValues || {};
+      const fields = customFields.map((item) => {
+        const attribute = attributeValues[item?.displayName || ''];
+        let value;
+        switch (item?.fieldType) {
+          case FieldTypeEnum.TEXT:
+          case FieldTypeEnum.NUMBER:
+          case FieldTypeEnum.DATE:
+          case FieldTypeEnum.PICKLIST:
+            value =
+              typeof attribute === 'string' || typeof attribute === 'number'
+                ? attribute
+                : '';
+            break;
+          case FieldTypeEnum.LIST:
+            value = Array.isArray(attribute) ? attribute : [];
+            break;
+          case FieldTypeEnum.MULTI_PICKLIST:
+            value =
+              item?.attributeOptions?.map((option) => ({
+                optionId: option?.optionId || '',
+                textOptionValue: option?.textOptionValue || '',
+                isSelected: Array.isArray(attribute)
+                  ? attribute.includes(option?.textOptionValue)
+                  : false,
+              })) || [];
+            break;
+          default:
+            value = '';
+            break;
+        }
+        return {
+          ...item,
+          value: value,
+        };
+      });
+      setCustomFields(fields);
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading, isOpenDrawer]);
 
@@ -738,43 +767,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       setCustomFields(attributes);
     }
   }, [fetchCustomerAttributesRes]);
-
-  useEffect(() => {
-    const attributeValues = formData.customAttributes || {};
-    const fields = customFields.map((item) => {
-      const attribute = attributeValues[item?.displayName || ''];
-      let value;
-      switch (item?.fieldType) {
-        case FieldTypeEnum.TEXT:
-        case FieldTypeEnum.NUMBER:
-        case FieldTypeEnum.DATE:
-        case FieldTypeEnum.PICKLIST:
-          value =
-            typeof attribute === 'string' || typeof attribute === 'number'
-              ? attribute
-              : '';
-          break;
-        case FieldTypeEnum.MULTI_PICKLIST:
-          value =
-            item?.attributeOptions?.map((option) => ({
-              optionId: option?.optionId || '',
-              textOptionValue: option?.textOptionValue || '',
-              isSelected: Array.isArray(attribute)
-                ? attribute.includes(option?.textOptionValue)
-                : false,
-            })) || [];
-          break;
-        default:
-          value = '';
-          break;
-      }
-      return {
-        ...item,
-        value: value,
-      };
-    });
-    setCustomFields(fields);
-  }, [formData.customAttributes]);
 
   return (
     <Drawer

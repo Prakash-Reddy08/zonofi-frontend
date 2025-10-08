@@ -38,7 +38,7 @@ export const FileCard: React.FC<FileCardProps> = ({
     <div className="file-card">
       <img src={SVGS.Document} alt="" className="file-card-icon" />
       <div className="file-card-data">
-        <span className="file-card-data-heading primary-font-bold">
+        <span className="file-card-data-heading primary-font-regular">
           {fileName}
         </span>
       </div>

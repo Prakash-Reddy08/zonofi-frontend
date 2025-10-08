@@ -30,11 +30,11 @@ export const useBusinessMetricCard = ({
     const name = `${moment(prevDate, 'DD-MM-YYYY').format('DD-MMM')}`;
     const updateCurValue =
       type === BusinessMetricsEnum.TOTAL_REVENUE
-        ? Number(item?.currValue) / 100
+        ? Number(item?.currValue)
         : Number(item?.currValue);
     const updatePrevValue =
       type === BusinessMetricsEnum.TOTAL_REVENUE
-        ? Number(item?.prevValue) / 100
+        ? Number(item?.prevValue)
         : item?.prevValue;
     const tooltipValue =
       selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
@@ -47,14 +47,14 @@ export const useBusinessMetricCard = ({
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? 'Revenue'
         : type === BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT
-          ? 'Revenue'
-          : type === BusinessMetricsEnum.NO_OF_INVOICES_SENT
-            ? 'Invoices'
-            : type === BusinessMetricsEnum.TOTAL_OUTSTANDING
-              ? 'Outstanding'
-              : type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
-                ? 'Payments'
-                : '';
+        ? 'Revenue'
+        : type === BusinessMetricsEnum.NO_OF_INVOICES_SENT
+        ? 'Invoices'
+        : type === BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? 'Outstanding'
+        : type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
+        ? 'Payments'
+        : '';
 
     return {
       name,

@@ -5,6 +5,7 @@ import React from 'react';
 import moment from 'moment';
 
 import { BorderDotStyle } from '@zonofi/seller-design-system';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeDetailsListProps {
   schemeDetails: GetScheme | undefined;
@@ -53,7 +54,7 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
     {
       label: 'Buying Price',
       value: schemeDetails?.pts
-        ? `₹ ${(Number(schemeDetails?.pts) / 100).toFixed(2)}`
+        ? getFormattedAmount(Number(schemeDetails?.pts ?? 0))
         : '-',
     },
   ];

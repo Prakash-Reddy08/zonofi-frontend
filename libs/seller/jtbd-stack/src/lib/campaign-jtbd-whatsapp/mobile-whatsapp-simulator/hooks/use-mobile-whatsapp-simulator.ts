@@ -1,0 +1,301 @@
+import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
+import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
+import { usePublishMessage } from '@zonofi/chats-common/hooks/publish-message';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { MessageType } from '@zonofi/common/schema/message/enum';
+import {
+  CustomerSearchResponse,
+  dispatch,
+  getAllMessages,
+  getChannelMessages,
+  getCurrentChannelId,
+  getWorkspace,
+  getWorkspaceId,
+  updateCurrentChannel,
+  useAppSelector,
+  useCreateTrialCampaignMutation,
+  useGetAllCampaignsMutation,
+  useLazyGetCampaignCustomersQuery,
+  useLazySearchCustomerQuery,
+} from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+import { useEffect, useMemo, useRef, useState } from 'react';
+// import { MenuItem } from '../../../common/interface';
+
+interface useMobileWhatsappSimulatorProps {
+  setContentIndex: (val: number) => void;
+}
+
+export const useMobileWhatsappSimulator = ({
+  setContentIndex,
+}: useMobileWhatsappSimulatorProps) => {
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
+  const [msgText, setMsgText] = useState<string>('');
+  const [quickReply, setQuickReply] = useState<string>('');
+  const [openMenu, setOpenMenu] = useState<boolean>(false);
+  const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [msgId, setMsgId] = useState<string>('');
+  const channelId = useAppSelector(getCurrentChannelId);
+  const messages = useAppSelector(
+    getChannelMessages(channelId)
+  ) as MessageEnvelope[];
+  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getCampaignsListReq, getCampaignsListRes] =
+    useGetAllCampaignsMutation();
+  const [getCampaignCustomersReq, getCampaignCustomersRes] =
+    useLazyGetCampaignCustomersQuery();
+  const [getCustomerDetailsReq, getCustomerDetailsRes] =
+    useLazySearchCustomerQuery();
+  const [createTrialCampaignReq, createTrialCampaignRes] =
+    useCreateTrialCampaignMutation();
+  const { publishWhatsappMessage } = usePublishMessage();
+
+  const { getChannelDetailsByCustomer } = useGetChannelDetails({
+    onSuccess: (data) => {
+      dispatch(updateCurrentChannel(data?.id || ''));
+    },
+  });
+
+  const messagesData = useAppSelector(getAllMessages);
+
+  console.log('test: allMessages: ', messagesData);
+
+  const textLines = useMemo(() => {
+    if (!msgText) return false;
+    return msgText.includes('\n') || msgText.length > 35;
+  }, [msgText]);
+
+  const chatInputBorderRadius = useMemo(
+    () => (textLines ? '12px' : '50px'),
+    [textLines]
+  );
+
+  const createTrialCampaign = () => {
+    createTrialCampaignReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const getCampaignCustomers = (id: string) => {
+    getCampaignCustomersReq({
+      id: id,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+    });
+  };
+
+  const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
+    const gMsgs = groupMessagesByDay(messages);
+    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+      .filter(([_, msgList]) =>
+        (msgList as MessageEnvelope[]).some(({ actions }) =>
+          isEmpty(Object.keys(actions?.['deleted'] || {}))
+        )
+      )
+      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+        const temp = (v as MessageEnvelope[]).filter(
+          (item) => item.message.type !== MessageType.CHANNEL_UPDATE
+        );
+        if (temp.length > 0) {
+          acc.push(...(v as MessageEnvelope[]));
+          acc.push(k);
+        }
+        return acc;
+      }, []);
+    return msgs;
+  }, [messages]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter') {
+      if (e.shiftKey) {
+        return;
+      } else {
+        e.preventDefault();
+        if (!isEmpty(msgText.trim())) {
+          sendWhatsappMessage();
+        }
+      }
+    }
+  };
+
+  const onOpenMenu = () => {
+    setOpenMenu(true);
+  };
+
+  const onCloseMenu = () => {
+    setOpenMenu(false);
+  };
+
+  const onMenuClick = (menuItems: any[], msgId: string) => {
+    setMenuItems(menuItems);
+    onOpenMenu();
+    setMsgId(msgId);
+  };
+
+  const onMenuItemClick = (quickReply: string) => {
+    setQuickReply(quickReply);
+  };
+
+  const onSendMenuClick = () => {
+    publishWhatsappMessage({
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      text: quickReply,
+      contextId: msgId,
+    });
+    setMsgId('');
+    setQuickReply('');
+    onCloseMenu();
+  };
+
+  const publishQuickReply = (contextId: string, text: string) => {
+    publishWhatsappMessage({
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      text: text,
+      contextId: contextId,
+    });
+  };
+
+  const publishReaction = (contextId: string, reaction: string) => {
+    publishWhatsappMessage({
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      type: 'reaction',
+      contextId: contextId,
+      reaction: reaction,
+    });
+  };
+
+  const sendWhatsappMessage = () => {
+    if (!isEmpty(msgText.trim())) {
+      publishWhatsappMessage({
+        name: customer?.name || '',
+        customerPhone: customer?.telephone?.slice(1) || '',
+        text: msgText.trim(),
+      });
+      setMsgText('');
+    }
+  };
+
+  const scrollToBottom = () => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  useEffect(() => {
+    getCampaignsListReq({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {},
+    });
+  }, []);
+
+  useEffect(() => {
+    if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {
+      const data = getCampaignsListRes?.data?.data || [];
+      const trialCampaign = data?.find(
+        (item) => item?.name === 'Trial Campaign'
+      );
+      if (trialCampaign) {
+        getCampaignCustomers(trialCampaign?.id ?? '');
+      } else {
+        createTrialCampaign();
+      }
+    }
+  }, [getCampaignsListRes]);
+
+  useEffect(() => {
+    if (getCampaignCustomersRes?.isSuccess && getCampaignCustomersRes?.data) {
+      const data = getCampaignCustomersRes?.data?.data;
+      const customerId = data?.customers?.[0]?.inviteId ?? '';
+
+      getCustomerDetailsReq({
+        workspaceId: workspaceId,
+        inviteId: customerId,
+        includeCFA: false,
+        includeInactive: false,
+      });
+    }
+  }, [getCampaignCustomersRes]);
+
+  useEffect(() => {
+    if (getCustomerDetailsRes?.isSuccess) {
+      setCustomer(getCustomerDetailsRes?.data);
+      getChannelDetailsByCustomer(
+        getCustomerDetailsRes?.data?.inviteId ?? '',
+        'C'
+      );
+    }
+  }, [getCustomerDetailsRes]);
+
+  // useEffect(() => {
+  //   if (channelDetails) {
+  //     console.log('test: channelDetails: ', channelDetails);
+  //     dispatch(updateCurrentChannel(channelDetails?.id));
+  //   }
+  // }, [channelDetails]);
+
+  useEffect(() => {
+    if (
+      createTrialCampaignRes?.isSuccess &&
+      createTrialCampaignRes?.data?.statusCode === 201
+    ) {
+      getCampaignCustomers(createTrialCampaignRes?.data?.id);
+    }
+  }, [createTrialCampaignRes]);
+
+  useEffect(() => {
+    scrollToBottom();
+    console.log('test: groupedMessages: ', groupedMessages);
+  }, [groupedMessages]);
+
+  useEffect(() => {
+    if (messages) {
+      if (
+        messages[messages?.length - 1]?.message?.template?.action?.parameters
+          ?.display_text === 'Order Now'
+      ) {
+        setContentIndex(2);
+      }
+    }
+    console.log('test: messages: ', messages);
+  }, [messages]);
+
+  return {
+    chatContainerRef,
+    chatInputBorderRadius,
+    containerRef,
+    customer,
+    firmName: workspace?.spaceName || '',
+    groupedMessages,
+    handleKeyDown,
+    menuItems,
+    msgText,
+    onCloseMenu,
+    onMenuClick,
+    onMenuItemClick,
+    onOpenMenu,
+    onSendMenuClick,
+    openMenu,
+    publishQuickReply,
+    publishReaction,
+    publishWhatsappMessage,
+    scrollToBottom,
+    sendWhatsappMessage,
+    setMenuItems,
+    setMsgText,
+    quickReply,
+  };
+};

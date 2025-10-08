@@ -106,10 +106,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               assignedCustomerIds?.includes(item.id)
                 ? SHARED_SVGS.ChechBoxGreySVG
                 : item?.isActive === 0
-                  ? SHARED_SVGS.NeutralGrey
-                  : campaignData?.customersIds?.includes(item.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
+                ? SHARED_SVGS.NeutralGrey
+                : campaignData?.customersIds?.includes(item.id)
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.UncheckedBox
             }
             width={'15px'}
             height={'15px'}
@@ -228,11 +228,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
               ],
               treeInputItemOptions: [
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
+                TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                TreeInputItemOptions.threadDynamicSegments,
               ],
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
