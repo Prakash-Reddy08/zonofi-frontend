@@ -190,6 +190,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               const newDraftCustomerIds =
                 priceListData?.draftCustomerIds?.filter((y) => y !== item?.id);
               onChange('customersData', newData);
+              onChange('draftCustomerData', newData);
               onChange('customerIds', newCustomerIds);
               onChange('draftCustomerIds', newDraftCustomerIds);
             }}
@@ -290,6 +291,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 (y) => y !== item?.id
               );
               onChange('cfaData', newData);
+              onChange('draftCfaData', newData);
               onChange('cfaIds', newCfaIds);
               onChange('draftCfaIds', newDraftCfaIds);
             }}
@@ -331,6 +333,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       <div></div>
     );
   };
+
+  console.log('priceListData', priceListData);
 
   const renderAddButton = () => {
     return (
@@ -375,6 +379,11 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       : priceListData?.selectedCriteria === 'cfa'
       ? 'cfaData'
       : 'segmentsData';
+
+  const draftDataKey =
+    priceListData?.selectedCriteria === 'customer'
+      ? 'draftCustomerData'
+      : 'draftCfaData';
 
   return (
     <div
@@ -629,6 +638,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 textContainerStyles={{
                   width: '380px',
                 }}
+                headerStyles={{ fontSize: 16 }}
+                contentStyles={{ fontSize: 12 }}
                 button={renderAddButton()}
               />
             )
@@ -641,6 +652,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : priceListData?.selectedCriteria === 'cfa' &&
@@ -652,6 +665,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : (
@@ -743,8 +758,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                           (x) => !priceListData?.[draftKey]?.includes(x?.id)
                         );
                         onChange(activeDataKey, newData);
+                        onChange(draftDataKey, newData);
                       }
-
                       onChange(draftKey, []);
                       onChange(activeKey, remainIds);
                     },

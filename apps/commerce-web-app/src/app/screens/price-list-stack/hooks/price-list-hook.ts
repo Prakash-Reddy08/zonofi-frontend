@@ -147,8 +147,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [params] = useSearchParams();
   const [isOpenDetailsDrawer, setIsOpenDetailsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const priceListId =
-    priceListIdFromProps || params?.get('id') || priceListData?.priceListId;
+  const priceListId = priceListIdFromProps || params?.get('id');
   const dispatch = useDispatch();
   const location = useLocation();
   const currentTheme = useContext(ThemeContext); // theme context
