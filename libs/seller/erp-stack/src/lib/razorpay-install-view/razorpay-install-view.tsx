@@ -1,7 +1,17 @@
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import './razorpay-install-view.scss';
-export const RazorPayInstallView = () => {
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useUpdateRazorPayCredentialsMutation,
+} from '@zonofi/seller-rtk-store';
+export const RazorPayInstallView: React.FC = () => {
+  const [keyId, setKeyId] = React.useState('');
+  const [keySecret, setKeySecret] = React.useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [updateRazorPayCredentials, updateRazorPayCredentialsResponse] =
+    useUpdateRazorPayCredentialsMutation();
   return (
     <div className="razor-pay-install-view">
       <div className="razor-pay-install-view-header primary-font-semibold seller-font-size-medium">
@@ -21,25 +31,38 @@ export const RazorPayInstallView = () => {
               required
               inputFieldProps={{
                 placeholder: 'Enter Id',
-                value: '',
-                onChange: () => {},
+                value: keyId,
+                onChange: (e) => {
+                  setKeyId(e.target.value);
+                },
                 required: true,
               }}
             />
             <ZoInputText
               name="key secret"
               title="Key Secret"
-              placeholder="Enter Id"
+              placeholder="Enter Secret"
               onBlur={() => {}}
               required
               inputFieldProps={{
-                placeholder: 'Enter Id',
-                value: '',
-                onChange: () => {},
+                placeholder: 'Enter Secret',
+                value: keySecret,
+                onChange: (e) => {
+                  setKeySecret(e.target.value);
+                },
               }}
             />
             <ZoButton
-              onClick={() => {}}
+              onClick={() => {
+                updateRazorPayCredentials({
+                  sellerWorkspaceId: workspaceId,
+                  config: {
+                    key_id: keyId,
+                    key_secret: keySecret,
+                  },
+                });
+              }}
+              isLoading={updateRazorPayCredentialsResponse.isLoading}
               label={'Save'}
               style={{ width: 'max-content' }}
             />
