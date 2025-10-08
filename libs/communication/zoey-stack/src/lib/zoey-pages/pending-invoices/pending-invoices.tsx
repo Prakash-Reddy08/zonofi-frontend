@@ -62,7 +62,7 @@ export const PendingInvoices: React.FC = () => {
         dueDate: !isNull(invoice?.dueDate)
           ? moment(invoice?.dueDate).format('DD/MM/YYYY')
           : '-',
-        invoiceAmt: getFormattedAmount(invoice?.invoiceAmount),
+        invoiceAmt: getFormattedAmount(invoice?.invoiceAmount, true),
         action: <></>,
       };
     });

@@ -1,0 +1,114 @@
+.erp-data-sync-setup.newDataSync {
+  padding: 0;
+  margin: 0;
+  gap: 12px;
+
+  .erp-data-sync-setup-title-section {
+    background-color: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 2px;
+    box-shadow: 0px 0px 2px 0px #00000040;
+    border: 0;
+
+    span {
+      font-weight: 500;
+      color: #454545;
+      font-size: 16px;
+    }
+  }
+
+  .erp-data-sync-body {
+    padding: 0px;
+
+    .erp-data-sync-body-top-sec {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      gap: 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0px 0px 2px 0px #00000040;
+      border: 0;
+
+      .erp-data-sync-body-head-sec {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .downloadSampleTemplate {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+
+        .download-template-list {
+          border: 1px solid #d9d9d9;
+          border-radius: 8px;
+          padding: 0;
+          width: 50%;
+
+          .download-template-header {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #d9d9d9;
+            display: flex;
+
+            .left {
+              padding-left: 16px;
+              padding-right: 0;
+              width: 30%;
+              display: inline-block;
+              color: #8C8C8C;
+              font-size: 12px;
+            }
+
+            span.devideLine {
+              font-size: 16px;
+              height: 16px;
+              width: 46%;
+              color: #d9d9d9;
+              line-height: 16px;
+            }
+
+            .right {
+              padding-left: 16px;
+              padding-right: 16px;
+              font-size: 12px;
+              color: #8C8C8C;
+            }
+          }
+
+          .download-template-row {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+
+            &:last-child {
+              border-bottom: 0;
+            }
+
+            .template-file-name {
+              padding-left: 16px;
+              padding-right: 0;
+              width: 76%;
+              display: inline-block;
+              color: #262626;
+              font-size: 14px;
+            }
+
+            .template-download-link {
+              margin-left: 16px;
+              margin-right: 16px;
+              font-size: 14px;
+              font-weight: 600;
+              color: #32A7E8;
+              cursor: pointer;
+            }
+          }
+        }
+      }
+    }
+  }
+
+}

@@ -5,7 +5,7 @@ import {
   dispatch,
   ErrorVariants,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   showToast,
   UpdateConversationAssigneeType,
   useAppSelector,
@@ -27,7 +27,7 @@ export const useAssignTeamMember = ({
   updateConversations,
 }: AssignTeamMembersPayload) => {
   const [fetchTeamMembers, teamMembersResponse] = useLazyGetTeamSearchQuery();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
   const [removeAssignee, removeAssigneeResponse] = useRemoveAssigneeMutation();
   const searchKey = useAppSelector(getSearchKey);

@@ -214,8 +214,7 @@ export const useInvoiceReport = () => {
       title: 'Total Amount Paid',
       value: getFormattedAmount(
         invoicePerformanceReportAPIResponse?.data?.totalAmountPaid
-          ? Number(invoicePerformanceReportAPIResponse?.data?.totalAmountPaid) /
-              100
+          ? Number(invoicePerformanceReportAPIResponse?.data?.totalAmountPaid)
           : 0
       ),
       color: colors.middleGreen.color,

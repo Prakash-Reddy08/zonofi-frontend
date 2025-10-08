@@ -9,8 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { weeklySalesDummyData } from '../utils/dummyData';
-import { getCalculatedAmount } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import { getCalculatedAmount, getCurrenySign } from '@zonofi/common';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
@@ -102,7 +101,7 @@ export const useWeeklySalesTrends = () => {
       const formatted = getCalculatedAmount(maxValue);
       const match = formatted.match(/[\d.,]+(\D+)$/);
       const unit = match ? match[1].trim() : '';
-      salesUnit = `(${i18nService.getCurrencySymbol()} ${unit})`;
+      salesUnit = `(${getCurrenySign()} ${unit})`;
     }
 
     return { convertedSalesData, salesUnit };
@@ -284,17 +283,7 @@ export const useWeeklySalesTrends = () => {
         position: 'right',
         axisLabel: {
           formatter: function (value: number) {
-            // Format based on the unit
-            const unitSymbol =
-              salesUnit === 'Crores' ? 'Cr' : salesUnit === 'Lakhs' ? 'L' : 'K';
-
-            if (value >= 100) {
-              return `${Math.round(value)}${unitSymbol}`;
-            } else if (value >= 10) {
-              return `${Math.round(value * 10) / 10}${unitSymbol}`;
-            } else {
-              return `${Math.round(value * 100) / 100}${unitSymbol}`;
-            }
+            return getCalculatedAmount(value);
           },
         },
         // Ensure unique tick values to avoid duplicates

@@ -10,6 +10,7 @@ import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { Toast } from '@zonofi/seller-design-system';
 import { DrawerHeader } from '../drawer-header';
+import './send-payment.scss';
 
 export const ChatActionReviewInvoiceDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
