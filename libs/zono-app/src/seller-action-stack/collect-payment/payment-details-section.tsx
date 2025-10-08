@@ -124,6 +124,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 onChangeText={(text) => handleValueChange(item.key, text)}
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                keyboardType={item?.keyboardType}
               />
             );
         }
@@ -135,7 +136,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
       const defaultFields = [...defaultPaymentDetails];
 
       const paymentModeFields = paymentState.selectedPaymentMode
-        ? [...paymentTypeFields[paymentState.selectedPaymentMode]] || []
+        ? [...paymentTypeFields[paymentState.selectedPaymentMode]]
         : [];
 
       const narrationIndex = paymentModeFields.findIndex(

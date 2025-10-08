@@ -250,7 +250,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 headerFontStyle={globalStyles.ttHovesMedium12}
                 subFontStyle={globalStyles.ttHovesMedium14}
                 header={Strings.ORDER_AMOUNT}
-                sub={getCalculatedAmount(orderItem?.totalWithTax || '0', true)}
+                sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
                 alignContents="flex-start"
               />
             </View>

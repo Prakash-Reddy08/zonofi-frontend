@@ -13,6 +13,7 @@ import {
   useInAppUpdates,
 } from '@zonofi/zono-app';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { i18nService } from '@zonofi/i18n';
 
 const theme = {
   ...DefaultTheme,
@@ -50,6 +51,12 @@ const App = () => {
       unsubscribeForegroundEventListener();
       unsubscribeNotificationListener();
     };
+  }, []);
+
+  React.useEffect(() => {
+    if (!i18nService.isInitialized()) {
+      i18nService.initialize({});
+    }
   }, []);
 
   return (

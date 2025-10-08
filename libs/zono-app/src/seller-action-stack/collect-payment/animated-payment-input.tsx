@@ -18,6 +18,7 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 import { colors, globalStyles } from '../../styles';
+import { InputKeyboardType } from '../../types';
 
 interface AnimatedPaymentInputProps {
   value: string;
@@ -33,6 +34,7 @@ interface AnimatedPaymentInputProps {
   inputProps?: TextInputProps;
   prefix?: string;
   prefixTextStyle?: StyleProp<ViewStyle>;
+  keyboardType?: InputKeyboardType;
 }
 
 export const AnimatedPaymentInput = forwardRef<
@@ -53,6 +55,7 @@ export const AnimatedPaymentInput = forwardRef<
     inputProps,
     prefix,
     prefixTextStyle,
+    keyboardType = InputKeyboardType.TEXT,
   } = props;
 
   const inputRef = useRef<TextInput>(null);
@@ -156,7 +159,7 @@ export const AnimatedPaymentInput = forwardRef<
               borderColor: borderColor,
             },
           ]}
-          blurOnSubmit={false}
+          keyboardType={keyboardType}
           {...inputProps}
         />
       </View>
