@@ -148,9 +148,11 @@ const messagePayloadSchema = (
         name: z.string(),
       })
       .optional(),
-    reply: z.object({
-      text: z.string(),
-    }),
+    reply: z
+      .object({
+        text: z.string(),
+      })
+      .optional(),
     formAnswerId: z.string().optional(),
     formId: z.string().optional(),
     actionBy: userSchema.optional(),
@@ -225,4 +227,5 @@ export const messageEnvelopeSchema = z.object({
   publisher: z.string().optional(),
   uuid: z.string().optional(),
   actions: messageActionSchema,
+  isInternalNote: z.boolean().optional(),
 });

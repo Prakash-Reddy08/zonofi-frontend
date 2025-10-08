@@ -51,4 +51,17 @@
 
 .fixActionColumn.scheme-data-table .generic-table.table tr td:first-child {
   padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.scheme-data-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.scheme-data-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.scheme-data-table .generic-table.table tr:hover td:last-child {
+  background-color: #ebf6fd !important;
 }

@@ -7,7 +7,7 @@ import {
   usePublishToBotMutation,
   getCustomerInvite,
   getSelectedItems,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   PaymentAccountsMethodType,
 } from '@zonofi/zono-money-store';
 import { usePaymentMethods } from './use-payment-methods';
@@ -15,7 +15,7 @@ import { onClickBackToWhatsapp } from '../../helper';
 
 export const useSendPaymentRequest = () => {
   const selectedInvoices = useAppSelector(getSelectedItems);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails;
 

@@ -42,6 +42,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 import DispatchDetails from '../create-dispatch-note/components/form-section/dispatch-details';
+import moment from 'moment';
+import { i18nService } from '@zonofi/i18n';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -247,7 +249,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         )
           ? invoiceParsedDataResponse?.data?.invoiceNumber
           : '',
-        invoiceAmount: amount,
+        invoiceAmount: i18nService
+          .convertToMajorCurrency(Number(amount))
+          .toString(),
         invoiceDate: invoiceDate ?? '-',
         dueDate: dueDate ?? '-',
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
@@ -525,8 +529,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
-            invoiceAmount: Number(
-              invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+            invoiceAmount: i18nService.convertToMinorCurrency(
+              Number(invoiceDetails?.invoiceAmount)
             ),
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
@@ -538,7 +542,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             isVersionTwo: true,
             dispatchDetails: {
               dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
-              dispatchDate: dispatchNoteData?.dispatchDate,
+              dispatchDate: dispatchNoteData?.dispatchDate
+                ? moment(new Date(dispatchNoteData?.dispatchDate))?.format(
+                    'YYYY-MM-DD'
+                  )
+                : '',
               type: activeSelectOption,
               numOfBoxes: dispatchNoteData?.totalBox,
               totalWeightINKg: dispatchNoteData?.totalWeight,
@@ -596,7 +604,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             ],
             dispatchDetails: {
               dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
-              dispatchDate: dispatchNoteData?.dispatchDate,
+              dispatchDate: dispatchNoteData?.dispatchDate
+                ? moment(new Date(dispatchNoteData?.dispatchDate))?.format(
+                    'YYYY-MM-DD'
+                  )
+                : '',
               type: activeSelectOption,
               numOfBoxes: dispatchNoteData?.totalBox,
               totalWeightINKg: dispatchNoteData?.totalWeight,
@@ -769,7 +781,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       });
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceAmount: totalAmount?.toFixed(2),
+        invoiceAmount: i18nService
+          .convertToMajorCurrency(totalAmount)
+          .toString(),
       });
     }
   }, [listOptions]);

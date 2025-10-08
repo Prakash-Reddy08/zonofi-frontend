@@ -30,11 +30,6 @@ import { PriceListDropdown } from '@zonofi/shared';
 import { CustomFieldsTab } from './custom-fields-tab';
 import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
 
-// Handle 'Add Segment' click
-const handleAddSegment = () => {
-  alert('Add a new segment'); // Replace with logic to add a new segment
-};
-
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
   // <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
@@ -46,39 +41,6 @@ const CustomDropdownIcon = () => (
     alt=""
   />
 );
-
-const getImageIcon = (src: string, marginRight?: string, size?: string) => {
-  return (
-    <img
-      alt="icon"
-      src={src}
-      width={size || '20px'}
-      height={size || '20px'}
-      style={{ marginRight: marginRight || '8px', cursor: 'pointer' }}
-    />
-  );
-};
-// Common Select styles you can reuse
-const commonSelectStyles = {
-  height: '40px',
-  '& .MuiSelect-select': {
-    paddingTop: '8px',
-    paddingBottom: '8px',
-    color: 'black',
-    fontSize: '14px',
-    fontFamily: 'Segoe-UI-VF',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI-VF',
-  //   fontSize: '10px',
-  // },
-};
 
 const IOSSwitch = styled(Switch)(({ theme }) => ({
   width: 42,
@@ -164,16 +126,6 @@ interface Option {
   cfaCode: string;
 }
 
-// export const stateOptions = [
-//   { value: 'Maharashtra', label: 'Maharashtra' },
-//   { value: 'Delhi', label: 'Delhi' },
-//   { value: 'Karnataka', label: 'Karnataka' },
-//   { value: 'Tamil Nadu', label: 'Tamil Nadu' },
-//   { value: 'Telangana', label: 'Telangana' },
-//   { value: 'Rajasthan', label: 'Rajasthan' },
-//   // Add more states as needed
-// ];
-
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
   setFormData,
@@ -248,7 +200,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  console.log(cfaDivisionData, 'rerererer');
 
   const [isFocused, setIsFocused] = useState(false);
 
@@ -304,8 +255,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return result;
   };
 
-  console.log(formData, 'formData');
-
   // Effects
   useEffect(() => {
     if (listDivisionAPIResponse?.isSuccess) {
@@ -354,64 +303,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchEnabled(!isSwitchEnabled);
   };
 
-  const onSelectCfa = (selectedCfaId: string) => {
-    const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find(
-      (cfa) => cfa?.fulfillmentLocationCode === selectedCfaId
-    );
-    if (selectedCfa) {
-      setFormData({
-        ...formData,
-        cfas: [
-          ...(formData.cfas || []),
-          {
-            ...selectedCfa,
-            minOrderQty: 1,
-            cfaCode: selectedCfa.fulfillmentLocationCode || '',
-          },
-        ],
-      });
-    }
-  };
-
-  const onUpdateMOQ = (moqValue: number, selectedCfaId: string) => {
-    if (formData.cfas && moqValue > 0) {
-      setFormData({
-        ...formData,
-        cfas: formData.cfas.map((item) => {
-          if (item?.id === selectedCfaId) {
-            return { ...item, minOrderQty: moqValue };
-          }
-          return item;
-        }),
-      });
-    }
-  };
-
-  const onDeleteCfa = (id: string) => {
-    if (formData.cfas) {
-      setFormData({
-        ...formData,
-        cfas: formData.cfas.filter((cfa) => cfa?.id !== id),
-      });
-    }
-  };
-
-  // Add search handler
-  const handleCfaSearch = (searchValue: string) => {
-    setCfaSearchTerm(searchValue);
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: searchValue,
-    });
-  };
-
   React.useEffect(() => {
     onOpenCFADropdown();
   }, []);
 
   useEffect(() => {
     if (formData.allCfa && !Array.isArray(formData?.allCfa)) {
-      console.log(formData?.allCfa, 'calling useEffect');
       setSelectedDivisions(formData?.allCfa);
     }
   }, []);
@@ -429,17 +326,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
     return () => clearTimeout(timer);
   }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
-
-  const handleChipDelete = (cfaCode: string, event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const updatedCfas =
-      formData.cfas?.filter((item) => item.cfaCode !== cfaCode) || [];
-    setFormData({
-      ...formData,
-      cfas: updatedCfas,
-    });
-  };
 
   return (
     <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
@@ -490,18 +376,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
         </div>
         <Tooltip title="Close" arrow>
-          <button
-            className="close-button"
-            onClick={onClose}
-            // style={{
-            //   backgroundColor: '#d9d9d9',
-            //   borderRadius: '50%',
-            //   padding: '4px',
-            //   display: 'flex',
-            //   alignItems: 'center',
-            //   justifyContent: 'center',
-            // }}
-          >
+          <button className="close-button" onClick={onClose}>
             <img src={SHARED_SVGS.CloseIconNew} />
           </button>
         </Tooltip>
@@ -519,193 +394,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       )}
       {selectedTab === 0 && (
         <div className="form-content scrollable">
-          {/* <section className="segments-routes">
-            <h3>Segments/Routes</h3>
-            <p className="section-description">
-              Assign segments/routes to this Customer
-            </p>
-
-            <div className="form-field">
-              <FormControl fullWidth>
-                <div
-                  className="form-field"
-                  style={{
-                    marginBottom: 20,
-                    fontFamily: "'Seogoe-UI-VF', sans-serif",
-                  }}
-                >
-                  
-                  <span
-                    className="title"
-                    style={{
-                      fontSize: '14px',
-                      paddingBottom: '2px',
-                      display: 'block',
-                    }}
-                  >
-                    Segments
-                  </span>
-                  <div className="segment_list">
-                    <div className="segmentlist_data_sec">
-                      {segments.length > 0 ? (
-                        <>
-                          <ul>
-                            {segments.slice(0, 3).map((segment, index) => (
-                              <li
-                                key={index}
-                                className="segment_item"
-                                title={segment}
-                              >
-                                {segment.length > 15
-                                  ? `${segment.slice(0, 15)}...`
-                                  : segment}
-                              </li>
-                            ))}
-                          </ul>
-                          {segments.length > 3 && (
-                            <div className="more_segment_wrapper">
-                              <span className="more_segment">
-                                +{segments.length - 3}
-                              </span>
-                              <div className="hover_segments">
-                                <ul>
-                                  {segments.slice(3).map((segment, index) => (
-                                    <li key={index}>{segment}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        ''
-                      )}
-                    </div>
-                    <span className="add_segment" onClick={handleAddSegment}>
-                      <span className="icon">+</span> Add
-                    </span>
-                  </div>
-                </div>
-                <div
-                  className="form-field"
-                  style={{
-                    marginBottom: 20,
-                    fontFamily: "'Seogoe-UI-VF', sans-serif",
-                  }}
-                >
-                 
-                  <span
-                    className="title"
-                    style={{
-                      fontSize: '14px',
-                      paddingBottom: '2px',
-                      display: 'block',
-                    }}
-                  >
-                    Routes
-                  </span>
-                  <div className="segment_list">
-                    <div className="segmentlist_data_sec">
-                      {routes.length > 0 ? (
-                        <>
-                          <ul>
-                            {routes.slice(0, 3).map((route, index) => (
-                              <li
-                                key={index}
-                                className="segment_item"
-                                title={route}
-                              >
-                                {route.length > 15
-                                  ? `${route.slice(0, 15)}...`
-                                  : route}
-                              </li>
-                            ))}
-                          </ul>
-                          {routes.length > 3 && (
-                            <div className="more_segment_wrapper">
-                              <span className="more_segment">
-                                +{routes.length - 3}
-                              </span>
-                              <div className="hover_segments">
-                                <ul>
-                                  {routes.slice(3).map((route, index) => (
-                                    <li key={index}>{route}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        ''
-                      )}
-                    </div>
-                    <span className="add_segment" onClick={handleAddSegment}>
-                      <span className="icon">+</span> Add
-                    </span>
-                  </div>
-                </div>
-              </FormControl>
-            </div>
-          </section> */}
-
-          {/* <section className="team-member">
-            <h3>Team Member</h3>
-            <p className="section-description">
-              Add Team Members to this customer
-            </p>
-
-            <FormControl fullWidth>
-              <div
-                className="form-field"
-                style={{
-                  marginBottom: 20,
-                  fontFamily: "'Seogoe-UI-VF', sans-serif",
-                }}
-              >
-                <div className="segment_list">
-                  <div className="segmentlist_data_sec">
-                    {teams.length > 0 ? (
-                      <>
-                        <ul>
-                          {teams.slice(0, 3).map((team, index) => (
-                            <li
-                              key={index}
-                              className="segment_item"
-                              title={team}
-                            >
-                              {team.length > 15
-                                ? `${team.slice(0, 15)}...`
-                                : team}
-                            </li>
-                          ))}
-                        </ul>
-                        {teams.length > 3 && (
-                          <div className="more_segment_wrapper">
-                            <span className="more_segment">
-                              +{teams.length - 3}
-                            </span>
-                            <div className="hover_segments">
-                              <ul>
-                                {teams.slice(3).map((team, index) => (
-                                  <li key={index}>{team}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      ''
-                    )}
-                  </div>
-                  <span className="add_segment" onClick={handleAddSegment}>
-                    <span className="icon">+</span> Add
-                  </span>
-                </div>
-              </div>
-            </FormControl>
-          </section> */}
           <section className="price-list">
             <div className="title-with-tooltip">
               <h3>Price List</h3>
@@ -1074,17 +762,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       {selectedTab === 1 && (
         <div className="cfa_division">
           <section style={{ background: 'none' }}>
-            {/* <div>
-              <input title='Search Cfa' placeholder='Search to add CFA' onChange={(e) => handleCfaSearch(e.target.value)} />
-            </div>
-            {cfaDivisionData && cfaDivisionData?.map((eachCfa) => <div>{eachCfa?.supplierName}</div>)} */}
-            {/* <CustomerDrawerCfaAccordionSection
-              cfaDivisions={cfaDivisionData} // Pass data from state
-              onSelectCfa={onSelectCfa} // Handler for selecting CFA
-              onUpdateMOQ={onUpdateMOQ} // Handler for updating MOQ
-              onDeleteCfa={onDeleteCfa} // Handler for deleting CFA
-              formData={formData} // Pass current form data
-            /> */}
             {Object.values(selectedDivisions)?.length > 0 ||
             !isSwitchEnabled ? (
               <CfaDivision

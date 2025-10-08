@@ -106,6 +106,7 @@ export interface UpdateCustomerFunnelGroupRequest {
           groupId?: string;
           fromFunnelId?: string;
           toFunnelId?: string;
+          name?: string;
         }
       | { funnelId: string; sequence: number }[];
   };
@@ -266,6 +267,7 @@ export interface GetFunnelGroupMembersRequest {
     conversationPageSize?: number;
     searchAfterTimestamp?: string;
     lastChannelId?: string;
+    searchKey?: string;
   };
 }
 
@@ -327,4 +329,39 @@ export interface GetFunnelGroupMembersResponse {
   endRecord: number;
   totalPages: number;
   totalRecords: number;
+}
+
+export interface UpdateNewFunnelResponse {
+  success: boolean;
+  data: {
+    id: string;
+    name: string;
+    description: string;
+    sequence: number;
+    icon: string;
+    workspaceId: string;
+    createdAt: string;
+    updatedAt: string;
+    type: string;
+    hasGroups: boolean;
+  };
+}
+export interface UpdateNewFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    name: string;
+    description?: string;
+    sequence?: number;
+    type?: string;
+  };
+}
+
+export interface DeleteFunnelRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  funnelId: string;
 }

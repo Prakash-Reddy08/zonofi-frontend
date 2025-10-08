@@ -18,7 +18,7 @@ import {
   getPaymentCustomerInfo,
   getSearchKey,
   getSelectedItems,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   Invoice,
   updateSelectedItemsMap,
   useAppSelector,
@@ -39,7 +39,7 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
   const navigateBack = onClose;
 
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 

@@ -59,6 +59,10 @@
     .editIcon {
       display: flex;
       border-radius: 4px;
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      align-items: center;
 
       &:hover {
         background-color: #ebf6fd;
@@ -68,12 +72,20 @@
     .closeIcon {
       display: flex;
       border-radius: 4px;
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      align-items: center;
 
       &:hover {
         background-color: #ebf6fd;
       }
     }
   }
+}
+
+.scheme-details-container:first-child {
+  margin-top: 16px;
 }
 
 .scheme-details-container {
@@ -86,7 +98,7 @@
   padding: 16px;
   gap: 16px;
   margin: 0px 16px;
-  margin-top: 16px;
+  margin-top: 12px;
 
   &-header {
     display: flex;
@@ -147,11 +159,12 @@
   border-radius: 6px;
   padding: 8px;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 0px;
 
   &-qty {
     display: flex;
     flex-direction: column;
+    width: 33%;
 
     &-heading {
       font-family: 'Segoe-UI-semiBold';

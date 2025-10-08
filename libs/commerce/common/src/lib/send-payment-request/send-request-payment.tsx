@@ -8,6 +8,7 @@ import BankSelection, {
   BankSelectionAccount,
   BankSelectionUPIAccount,
 } from './bank-selection';
+import { i18nService } from '@zonofi/i18n';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -98,7 +99,9 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   startAdornment={
                     <div>
                       <InputAdornment position="start">
-                        <span style={{ fontSize: '13px' }}>&#8377;</span>
+                        <span style={{ fontSize: '13px' }}>
+                          {i18nService.getCurrencySymbol()}
+                        </span>
                       </InputAdornment>
                     </div>
                   }

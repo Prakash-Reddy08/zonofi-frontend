@@ -122,6 +122,10 @@ import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
 import DebitCardIcon from './svgs/debitCardIcon.svg';
 import DownloadApp from './svgs/download-app.svg';
+import DetailsIcon from './svgs/Details.svg';
+import EmailIcon from './svgs/email_Icon.svg';
+import WhatsAppIcon from './svgs/WhatsappIcon.svg';
+import ZotokIcon from './svgs/Zotok_Icon.svg';
 import UnReadBellIcon from './svgs/unread-bellicon.svg';
 import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
@@ -210,6 +214,7 @@ import ERP3 from './pngs/erp-3.png';
 import ERP4 from './pngs/erp-4.png';
 import ERP5 from './pngs/erp-5.png';
 import ERP6 from './pngs/erp-6.png';
+import ERPCustom from './pngs/erp-custom.png';
 import ERP2Blur from './pngs/erp-2-blur.png';
 import ERP3Blur from './pngs/erp-3-blur.png';
 import ERP4Blur from './pngs/erp-4-blur.png';
@@ -273,6 +278,10 @@ export const Z_SVGS = {
   CustomerIcon,
   PriceListIcon,
   DownloadApp: DownloadApp,
+  DetailsIcon: DetailsIcon,
+  EmailIcon: EmailIcon,
+  WhatsAppIcon: WhatsAppIcon,
+  ZotokIcon: ZotokIcon,
   UnReadBellIcon: UnReadBellIcon,
   BellIcon: BellIcon,
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -523,6 +532,7 @@ export const Z_PNGS = {
   ERP4,
   ERP5,
   ERP6,
+  ERPCustom,
   ERP2Blur,
   ERP3Blur,
   ERP4Blur,

@@ -3,7 +3,7 @@ import {
   CfaData,
   CustomerData,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useLazyGetCfaListQuery,
   useLazyGetCustomerListQuery,
   useAppSelector,
@@ -36,7 +36,7 @@ export const usePricingData = (pathname: string) => {
   const [selectedItems, setSelectedItems] = useState<any>();
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
 
   const [getCustomerListApi, customerListApiResponse] =

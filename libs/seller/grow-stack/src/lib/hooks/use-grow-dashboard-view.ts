@@ -14,7 +14,7 @@ import {
   FunnelCustomerGroupMembers,
   FunnelGroupMemberConversationPagination,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
 import { triggerToastMessage } from '../utils/toast-utils';
 
@@ -77,7 +77,6 @@ export interface AppliedCustomerFilters {
   status: string;
   tagIds: string[];
   teamMemberIds: string[];
-  searchKey: string;
   groupById?: string;
 }
 
@@ -111,9 +110,18 @@ export const useGrowDashboardView = ({
     status: 'all',
     tagIds: [],
     teamMemberIds: [],
-    searchKey: '',
     groupById: 'default',
   });
+  const [searchText, setSearchText] = useState('');
+
+  const areAllEmpty = useMemo(() => {
+    if (funnelGroups.every((group) => groupMetadata[group.id]?.isLoading)) {
+      return false;
+    }
+    return funnelGroups.every(
+      (group) => (groupMembersData[group.id]?.length || 0) === 0
+    );
+  }, [funnelGroups, groupMetadata, groupMembersData]);
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
     async ({
@@ -181,6 +189,7 @@ export const useGrowDashboardView = ({
               ? { searchAfterTimestamp: latestMessageTimeToken }
               : {}),
             ...(lastChannelId ? { lastChannelId } : {}),
+            ...(searchText.length > 2 ? { searchKey: searchText } : {}),
           },
         }).unwrap();
 
@@ -253,7 +262,7 @@ export const useGrowDashboardView = ({
         }));
       }
     },
-    [workspaceId, appliedFilters]
+    [workspaceId, appliedFilters, searchText]
   );
 
   const loadMoreGroupMembers = useCallback(
@@ -324,6 +333,7 @@ export const useGrowDashboardView = ({
           customerId,
           conversationPageNo: nextPageNo,
           conversationPageSize: CONVERSATION_PAGE_SIZE,
+          ...(searchText.length > 2 ? { searchKey: searchText } : {}),
         },
         groupId,
         params: {
@@ -764,15 +774,24 @@ export const useGrowDashboardView = ({
     fetchAllGroupMembers(funnelGroups);
   }, [appliedFilters]);
   useEffect(() => {
+    if (isInitial.current) return () => {};
+    const timeout = setTimeout(() => {
+      if (searchText.length > 2 || searchText.length === 0) {
+        fetchAllGroupMembers(funnelGroups);
+      }
+    }, 500);
+    return () => clearTimeout(timeout);
+  }, [searchText]);
+  useEffect(() => {
     if (!funnelId) return;
     isInitial.current = true;
     setAppliedFilters({
       status: 'all',
       tagIds: [],
       teamMemberIds: [],
-      searchKey: '',
       groupById: '',
     });
+    setSearchText('');
     getGroupAPI({
       sellerWorkspaceId: workspaceId,
       params: {
@@ -854,5 +873,8 @@ export const useGrowDashboardView = ({
     metricOptions,
     appliedFilters,
     setAppliedFilters,
+    searchText,
+    setSearchText,
+    areAllEmpty,
   };
 };

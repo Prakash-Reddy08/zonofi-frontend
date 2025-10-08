@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   TextField,
   InputAdornment,
-  Button,
   Checkbox,
   Avatar,
   Typography,
@@ -12,12 +11,10 @@ import {
   ListItemAvatar,
   ListItemText,
   ListItemSecondaryAction,
-  Switch,
 } from '@mui/material';
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
-import { styled } from '@mui/system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -58,17 +55,16 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   isEdit,
 }) => {
   const { t } = useTranslation('customer');
+  const avatarColors = ['#F9D5FE', '#FDF7BC', '#FFE1D9', '#E5EFFF', '#FEE2BE'];
 
-  const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
+  const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
 
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
-  const [divisionsApiResponse, setDivisionApiResponse] = useState<
-    selectedDivisionList[]
-  >([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [suppliers, setSupplier] = useState<Supplier[]>([]);
+  const [unAssignedSupplier, setUnAssignedSupplier] = useState<Supplier[]>([]);
   const [searchKey, setSearchKey] = useState('');
 
   useEffect(() => {
@@ -79,6 +75,20 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       sortBy: 'createdDate',
     });
+  }, []);
+  useEffect(() => {
+    const updateInitialSupplier = formData?.cfas?.map((each, index) => {
+      return {
+        cfaCode: each?.cfaCode,
+        id: each?.id,
+        name: each?.name,
+        mobile: '',
+        backgroundColor: avatarColors[index % avatarColors.length],
+        isLocked: false,
+        divisions: each?.divisions,
+      };
+    });
+    setSupplier(updateInitialSupplier ?? []);
   }, []);
   useEffect(() => {
     setSearchKey('');
@@ -103,43 +113,27 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   useEffect(() => {
     if (cfaSearchAPIResponse.isSuccess) {
-      if (divisionsAPIResponse.isSuccess) {
-        const divisionsRes = divisionsAPIResponse?.data?.divisions.map(
-          (eachDivision) => {
-            return {
-              code: eachDivision?.code,
-              name: eachDivision?.name,
-            };
-          }
-        );
-        const avatarColors = [
-          '#F9D5FE',
-          '#FDF7BC',
-          '#FFE1D9',
-          '#E5EFFF',
-          '#FEE2BE',
-        ];
-        setDivisionApiResponse(divisionsRes);
+      const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
+        (eachCfaRes, index) => {
+          return {
+            id: eachCfaRes?.id ?? '',
+            name: eachCfaRes?.supplierName,
+            mobile: eachCfaRes?.phone,
+            backgroundColor: avatarColors[index % avatarColors.length],
+            isLocked: !eachCfaRes?.isActive,
+            divisions: [],
+            cfaCode: eachCfaRes?.fulfillmentLocationCode,
+          };
+        }
+      );
+      const cfaResWithoutSelectedDivisions: Supplier[] = cfaRes.filter(
+        (sup) => !suppliers.some((each) => each.id === sup.id)
+      );
 
-        const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
-          (eachCfaRes, index) => {
-            const eachCfaResId = eachCfaRes?.id ? hashCode(eachCfaRes.id) : 0;
-            return {
-              id: eachCfaResId,
-              name: eachCfaRes?.supplierName,
-              mobile: eachCfaRes?.phone,
-              // backgroundColor: '#F9D5FE',
-              backgroundColor: avatarColors[index % avatarColors.length],
-              isLocked: !eachCfaRes?.isActive,
-              divisions: divisionsRes,
-              cfaCode: eachCfaRes?.fulfillmentLocationCode,
-            };
-          }
-        );
-        setSupplier(cfaRes);
-      }
+      setSupplier([...suppliers, ...cfaResWithoutSelectedDivisions]);
+      setUnAssignedSupplier(cfaRes);
     }
-  }, [cfaSearchAPIResponse, divisionsAPIResponse]);
+  }, [cfaSearchAPIResponse]);
 
   // Handle toggle of IOSSwitch
 
@@ -148,10 +142,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     return true;
   });
 
-  // Filter suppliers based on the search term
-  const searchFilteredSuppliers = suppliers;
-
-  const deleteDivisionList = (supplierId: number) => {
+  const deleteDivisionList = (supplierId: string) => {
     if (supplierId) {
       setSelectedDivisions((prev) => {
         const updatedKey = { ...prev };
@@ -164,24 +155,18 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Handle division selection
 
   useEffect(() => {
-    const allDivisionCodes = new Set(
-      divisionsAPIResponse?.data?.divisions.map((division) => division.code)
-    );
-
     const filteredSelectedDivisions = (
       Object.entries(selectedDivisions) as [string, selectedDivisionList[]][]
     )
       .map(([supplierId, divisions]) => {
         // Find the supplier based on supplierId
-        const supplier = suppliers.find(
-          (sup) => sup.id === parseInt(supplierId)
-        );
+        const supplier = suppliers.find((sup) => sup.id === supplierId);
 
         return supplier
           ? {
-              divisionCodes: divisions
-                ?.filter((division) => allDivisionCodes?.has(division.code)) // filter valid divisions
-                ?.map((division) => ({ code: division.code })),
+              divisionCodes: divisions?.map((division) => ({
+                code: division.code,
+              })),
               cfaCode: supplier?.cfaCode,
               salesOrg: '',
             }
@@ -200,7 +185,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   // Clear selections
 
-  const handleSelectedCfa = (supplierId: number) => {
+  const handleSelectedCfa = (supplierId: string) => {
     if (expandedSupplier === supplierId) {
       setExpandedSupplier(null);
     } else {
@@ -209,7 +194,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   };
 
   const handleCheckboxClick = (
-    supplierId: number,
+    supplierId: string,
     allDivisions: selectedDivisionList[]
   ) => {
     if (assignCfaScreenList[supplierId]) {
@@ -240,11 +225,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   const searchFilteredSuppliersRes = isSwitchEnabled
     ? (Object.entries(selectedDivisions) as [string, selectedDivisionList[]][])
-        .map(([supplierId]) =>
-          suppliers.find((sup) => sup.id === Number(supplierId))
-        )
+        .map(([supplierId]) => suppliers.find((sup) => sup.id === supplierId))
         .filter(Boolean)
-    : suppliers.filter((sup) => !selectedDivisions[sup.id]);
+    : unAssignedSupplier.filter((sup) => !selectedDivisions[sup.id]);
 
   return (
     <div id="cfa_division">
@@ -500,7 +483,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             </span>
                             <span className="pointer">•</span>
                             <span className="divisionnumber">
-                              {supplier?.divisions.length} Divisions
+                              {divisionsAPIResponse?.data?.divisions?.length ??
+                                0}{' '}
+                              Divisions
                             </span>
                           </Typography>
                         }

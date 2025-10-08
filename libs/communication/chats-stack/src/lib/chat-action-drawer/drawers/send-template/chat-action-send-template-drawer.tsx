@@ -636,7 +636,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       text: textData,
     } as unknown as MessagePayload;
 
-    publishMessage(channelId, message).then(() => {
+    publishMessage({ channelId, message }).then(() => {
       if (timetoken)
         pubnub.addMessageAction({
           channel: channelId,

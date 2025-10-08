@@ -20,6 +20,7 @@ import {
 import _ from 'lodash';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import BankSelection from './bank-selection';
+import { i18nService } from '@zonofi/i18n';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -204,7 +205,9 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
               startAdornment={
                 <div>
                   <InputAdornment position="start">
-                    <span style={{ fontSize: '13px' }}>&#8377;</span>
+                    <span style={{ fontSize: '13px' }}>
+                      {i18nService.getCurrencySymbol()}
+                    </span>
                   </InputAdornment>
                 </div>
               }

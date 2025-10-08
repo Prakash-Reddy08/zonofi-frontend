@@ -19,16 +19,9 @@ import {
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
 import { amountValidate, getFormattedAmount } from '@zonofi/common';
-import {
-  Button,
-  ClickAwayListener,
-  Grow,
-  MenuItem,
-  MenuList,
-  Paper,
-  Popper,
-} from '@mui/material';
+import { Button } from '@mui/material';
 import './view-order.scss';
+import { i18nService } from '@zonofi/i18n';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -268,7 +261,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           price: isEdit ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <InputField
-                prefix="₹ "
+                prefix={i18nService.getCurrencySymbol()}
                 theme={theme}
                 initialVal={item?.newPrice}
                 onChange={(index, val) => {

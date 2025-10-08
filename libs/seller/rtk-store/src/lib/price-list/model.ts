@@ -1,5 +1,8 @@
+import { CustomerData } from '../customers';
+import { FolderItem } from '../groups';
 import { ProductVariant } from '../orders';
 import { ProductSegment, ProductVariants } from '../products/model';
+import { Location } from '../cfa';
 
 export type PriceListResponse = PriceListItem;
 export interface PriceListSearchResponse {
@@ -267,19 +270,24 @@ export interface PriceListState {
   startDate: string;
   endDate: string;
   codeErr?: boolean;
-
+  selectedCriteria: string;
   dateSelected: string;
-
-  cfaValue: { name: string; id: string }[];
-  customerValue: { name: string; id: string }[];
-  segmentValue: { name: string; id: string }[];
+  cfaData: Location[];
+  customersData: CustomerData[];
+  segmentsData: FolderItem[];
+  draftCustomerData: CustomerData[];
+  draftCfaData: Location[];
+  draftSegmentData: FolderItem[];
+  priceListId: string;
   segmentIds: string[];
   cfaIds: string[];
   customerIds: string[];
+  draftCustomerIds: string[];
+  draftCfaIds: string[];
+  draftSegmentIds: string[];
   pincode?: string[];
   cfaName: string[];
   customerName: string[];
-
   modifiedList: ModifiedList[];
   totalCount: number;
 }

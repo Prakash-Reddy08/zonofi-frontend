@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { TopUpModal } from './topUpModal';
 import './topUpModalDetails.scss';
 import {
-  BillingAndPlanDetailsResponse,
   GetBillingSummaryResponse,
   getWorkspace,
   TrackEventType,
@@ -61,25 +60,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     // - Accounts for commas being removed before testing
     const cleanValue = value.replace(/,/g, '');
     return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
-  };
-
-  const formatCurrency = (value: string | number): string => {
-    if (!value) return '';
-    const number = parseFloat(value.toString().replace(/,/g, ''));
-    if (isNaN(number)) return '';
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    })
-      .format(number)
-      .replace(/,/g, '');
-  };
-
-  const updateTotalAmount = (order: string | null, message: string | null) => {
-    const total = (
-      parseInt(order || '0', 10) + parseInt(message || '0', 10)
-    ).toString();
-    setAmount(total);
   };
 
   const topUpClick = ({ amount }: { amount: string }) => {
@@ -195,30 +175,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 </span>
               </div>
             </div>
-            {/* <div className="top-up-modal-content-main-usage-metrics-block">
-              <CustomSvg
-                svg={SHARED_SVGS.OrderComp}
-                width={20}
-                height={20}
-                className="top-up-modal-content-main-usage-metrics-block-icon"
-                colors={{ fill: '#262626' }}
-              />
-              <div className="top-up-modal-content-main-usage-metrics-block-data">
-                <span className="primary-font-regular top-up-modal-content-main-usage-metrics-block-data-title">
-                  Order Usage
-                </span>
-                <span className="primary-font-semibold top-up-modal-content-main-usage-metrics-block-data-count">
-                  ₹
-                  {-1 *
-                    Number(
-                      billingSummary?.orderConsumptionReport?.amountSpent ?? 0
-                    )}
-                </span>
-                <span className="primary-font-semibold top-up-modal-content-main-usage-metrics-block-data-rate">
-                  Price per order: ₹{billingSummary?.perOrderPrice ?? '20'}
-                </span>
-              </div>
-            </div> */}
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
                 svg={SHARED_SVGS.SettingsIconComponent}
@@ -284,7 +240,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                     Number(val) < 5000
                       ? setError({ minAmount: 'Minimum amount is ₹5000' })
                       : setError({ minAmount: '' });
-                    const formatted = formatCurrency(val);
+                    const formatted = getFormattedAmount(Number(val));
                     setAmount(formatted);
                   }}
                   error={!!error.minAmount}
@@ -361,15 +317,15 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
         </div>
         {/* <div className="content-divider-horizontal" /> */}
         <div className="primary-font-regular top-up-modal-content-main-policyPage">
-          <a target="_blank" href="//www.zotok.ai/privacypolicy">
+          <a target="_blank" href="/admin/privacyPolicy">
             Privacy Policy
           </a>
           <span className="lineDot"></span>
-          <a target="_blank" href="//www.zotok.ai/termsandconditions">
+          <a target="_blank" href="/admin/termsAndConditions">
             Terms and Conditions
           </a>
           <span className="lineDot"></span>
-          <a target="_blank" href="//www.zotok.ai/cancellationrefundpolicy">
+          <a target="_blank" href="/admin/cancellationRefundPolicy">
             Cancellation, Refund & Pricing Policy
           </a>
         </div>

@@ -88,9 +88,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             ? Number(product?.promotions[0])
             : 0,
       },
-      pts: product?.price / 100 - disc,
-      unitPrice: product?.price / 100 - disc,
-      unitPriceWithTax: (product?.PTR ?? 0) / 100,
+      pts: product?.price - disc,
+      unitPrice: product?.price - disc,
+      unitPriceWithTax: product?.PTR ?? 0,
       uploadedQty: 0,
       orderedAmt: 0,
       id: '',

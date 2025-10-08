@@ -5,7 +5,7 @@ import {
   ConversationData,
   ConversationStatusGroup,
   dispatch,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   updateChannel,
   updateCurrentConversation,
   useAppSelector,
@@ -50,7 +50,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   } = item;
   const navigate = useNavigate();
 
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
 

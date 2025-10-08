@@ -12,6 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import { OrderStatusTags } from '@zonofi/commerce-common';
+import { getFormattedAmount } from '@zonofi/common';
 
 export interface PoorderSearchCardProps {
   id: string;
@@ -67,7 +68,11 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
             }}
-          >{`SKU Count: ${skuCount} | Ordered Amt: ₹  ${orderedAmt} | Invoice No: ${invoiceNo} | Invoice Amt: ₹ ${invoiceAmt}`}</Text>
+          >{`SKU Count: ${skuCount} | Ordered Amt:  ${getFormattedAmount(
+            Number(orderedAmt)
+          )} | Invoice No: ${invoiceNo} | Invoice Amt: ${getFormattedAmount(
+            Number(invoiceAmt)
+          )}`}</Text>
         </View>
       }
       right={

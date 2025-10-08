@@ -3,9 +3,11 @@ import { GrowDashboardTabs, triggerToastMessage } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
+  useDeleteFunnelMutation,
   useInitialzeFunnelMutation,
   useLazyGetCustomerFunnelsQuery,
   useUpdateCustomerFunnelGroupMutation,
+  useUpdateFunnelMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -21,8 +23,12 @@ export const useGrowDashboard = () => {
     useLazyGetCustomerFunnelsQuery();
   const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
     useInitialzeFunnelMutation();
+  const [updateFunnelAPI, updateFunnelResponse] = useUpdateFunnelMutation();
+  const [editFunnelAPI, editFunnelAPIResponse] =
+    useUpdateCustomerFunnelGroupMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
+  const [deleteFunnelAPI, deleteFunnelAPIResponse] = useDeleteFunnelMutation();
   const conversationId = useMemo(() => {
     let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
@@ -87,28 +93,21 @@ export const useGrowDashboard = () => {
       return;
     }
     const tempTabs = Array.from(tabs);
-    const newTabs = tabs
-      .map((x, i) => {
-        if (result.source.index === i) {
-          return {
-            ...x,
-            sequence: tabs[result.destination.index].sequence,
-          };
-        } else if (result.destination.index === i) {
-          return {
-            ...x,
-            sequence: tabs[result.source.index].sequence,
-          };
-        }
-        return x;
-      })
-      .sort((a, b) => a.sequence - b.sequence);
+    let newItems = Array.from(tabs);
+    const [reorderedItem] = newItems.splice(result.source.index, 1);
+    newItems.splice(result.destination.index, 0, reorderedItem);
+    newItems = newItems.map((item, i) => {
+      return {
+        ...item,
+        sequence: i + 1,
+      };
+    });
     try {
-      setTabs(newTabs);
+      setTabs(newItems);
       await updateFunnelSequenceAPI({
         body: {
           action: 'update_sequence',
-          data: newTabs.map((x) => ({
+          data: newItems.map((x) => ({
             funnelId: x.id,
             sequence: x.sequence,
           })),
@@ -136,6 +135,92 @@ export const useGrowDashboard = () => {
       sellerWorkspaceId: workspaceId,
     });
   };
+
+  const createNewFunnel = (name: string) => {
+    updateFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        name,
+        type: 'user_created',
+        description: '',
+        sequence: tabs.at(-1)?.sequence + 1 || 1,
+      },
+    });
+  };
+  const updateFunnel = (id: string, name: string) => {
+    editFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        action: 'rename_funnel',
+        data: {
+          name,
+          funnelId: id,
+        },
+      },
+    });
+  };
+  const deleteFunnel = (funnelId: string) => {
+    deleteFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      funnelId,
+    });
+  };
+  useEffect(() => {
+    if (updateFunnelResponse.isSuccess) {
+      triggerToastMessage({
+        message: updateFunnelResponse.originalArgs?.body?.id
+          ? `Funnel renamed to ${updateFunnelResponse.originalArgs?.body?.name} successfully`
+          : `Funnel ${updateFunnelResponse.originalArgs?.body?.name} created successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (updateFunnelResponse.isError) {
+      triggerToastMessage({
+        message:
+          (updateFunnelResponse?.error as any)?.data?.message ||
+          `Funnel creation failed`,
+        type: 'error',
+      });
+    }
+  }, [updateFunnelResponse]);
+
+  useEffect(() => {
+    if (editFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Funnel renamed successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (editFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: `Funnel renaming failed`,
+        type: 'error',
+      });
+    }
+  }, [editFunnelAPIResponse]);
+  useEffect(() => {
+    if (deleteFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Funnel deleted successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (deleteFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: `Funnel deletion failed`,
+        type: 'error',
+      });
+    }
+  }, [deleteFunnelAPIResponse]);
   return {
     activeTabId,
     setActiveTabId,
@@ -152,5 +237,10 @@ export const useGrowDashboard = () => {
     isListView,
     setIsListView,
     onChangeActiveTab,
+    createNewFunnel,
+    updateFunnelResponse,
+    editFunnelAPIResponse,
+    updateFunnel,
+    deleteFunnel,
   };
 };

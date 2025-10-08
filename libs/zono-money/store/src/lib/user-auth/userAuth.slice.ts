@@ -275,7 +275,7 @@ export const getWorkspaces = createSelector(
   (state) => state.workspaces
 );
 
-export const getSellerWorkspaceId = createSelector(
+export const getWorkspaceId = createSelector(
   getUserAuthState,
   (state) => state?.workspace?.id || ''
 );

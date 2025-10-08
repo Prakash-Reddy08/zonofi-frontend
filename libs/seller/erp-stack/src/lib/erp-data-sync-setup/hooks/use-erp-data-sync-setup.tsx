@@ -45,7 +45,7 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
   }[] = [
     {
       id: 'other',
-      icon: Z_PNGS.ERP6,
+      icon: Z_PNGS.ERPCustom,
       disable: false,
     },
     {
