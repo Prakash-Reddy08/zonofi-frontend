@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Avatar } from '../../components';
 import './message-card.scss';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
@@ -8,11 +8,18 @@ import {
 } from '../hooks/get-conversation-message';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { TemplateComponents } from './template-component-ui';
+import { renderTextWithLinks } from './helpers';
+import { v4 as uuidV4 } from 'uuid';
 
 export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   isInternalNote = false,
   internalNoteMessages = false,
+  summary,
+  internalNoteMessage = {} as {
+    text: string;
+    actionBy?: { email: string; firstName: string };
+  },
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
@@ -22,6 +29,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
     null,
     TemplateComponents
   );
+
   return (
     <div
       className={`message-card ${
@@ -41,7 +49,15 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
             width={32}
           />
         ) : (
-          <Avatar id={userId} title={userName} size={32} />
+          <Avatar
+            id={userId !== '-' && userId !== undefined ? userId : uuidV4()}
+            title={
+              userName !== '-' && userName !== undefined
+                ? userName
+                : internalNoteMessage?.actionBy?.firstName
+            }
+            size={32}
+          />
         )}
       </div>
       <div className="msg-contents">
@@ -52,7 +68,9 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
                 isSeller ? 'seller' : ''
               } primary-font-semibold seller-font-size-regular`}
             >
-              {userName}
+              {userName !== '-' && userName !== undefined
+                ? userName
+                : internalNoteMessage?.actionBy?.firstName}
               {isWhatsapp && <div className="customer-tag">Customer</div>}
               {isSeller && '(You)'}
             </span>
@@ -68,10 +86,16 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
             </div>
           )}
         </div>
-        {renderedComponents}
-        {internalNoteMessages && (
+        {isInternalNote ? (
+          <span className="msg-contents-node-body primary-font-regular">
+            {renderTextWithLinks(internalNoteMessage?.text || '')}
+          </span>
+        ) : (
+          renderedComponents
+        )}
+        {internalNoteMessages && summary && (
           <span className="conversation-info primary-font-regular seller-font-size-small">
-            Conversation :{' '}
+            Conversation : {summary}
           </span>
         )}
         {stats && stats?.error && (

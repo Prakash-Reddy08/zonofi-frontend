@@ -36,7 +36,7 @@
     .unchecked-radio-icon {
       width: 20px;
       height: 20px;
-      fill: #8C8C8C;
+      fill: #8c8c8c;
       flex-shrink: 0;
     }
 
@@ -46,6 +46,7 @@
       align-items: center;
       gap: 12px;
       flex: 1;
+      flex-shrink: 0;
 
       &-info {
         display: flex;

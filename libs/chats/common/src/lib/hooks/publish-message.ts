@@ -1,4 +1,3 @@
-// import { MessagePayload } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
@@ -35,6 +34,8 @@ interface PublishWhatsapp {
   _id?: string;
 }
 
+type PublishMessage = Omit<PublishMessagePayload, 'sellerWorkspaceId'>;
+
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
@@ -46,11 +47,13 @@ export const usePublishMessage = () => {
   const workspace = getWorkspace(store.getState());
   const waConfigId = useAppSelector(getWaConfigId);
 
-  const publishMessage = async (
-    channel: string,
-    message: any,
-    inviteIds?: string[]
-  ) => {
+  const publishMessage = async ({
+    channelId: channel = '',
+    message,
+    inviteIds = [],
+    isInternalNote = false,
+    conversationId,
+  }: PublishMessage) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
     try {
@@ -61,6 +64,8 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
+        if (conversationId) payload.conversationId = conversationId;
+        if (isInternalNote) payload.isInternalNote = isInternalNote;
         if (waConfigId) {
           payload.message.waConfigId = waConfigId;
         }
@@ -68,6 +73,17 @@ export const usePublishMessage = () => {
           .unwrap()
           .then(() => {
             dispatch(updateScrollToBottom(true));
+            if (isInternalNote && !conversationId) {
+              dispatch(
+                upsertMessage({
+                  channel,
+                  message,
+                  timetoken: Date.now() + '0000',
+                  publisher: uuid,
+                  isInternalNote: true,
+                })
+              );
+            }
           });
       } else {
         dispatch(
@@ -78,16 +94,19 @@ export const usePublishMessage = () => {
             publisher: uuid,
           })
         );
-        pubnub.publish({ channel, message }, async function (status) {
-          if (!status.error) {
-            await updateChannelMetaData(
-              pubnub,
-              channel,
-              message.text || message.type
-            );
-            dispatch(updateScrollToBottom(true));
+        pubnub.publish(
+          { channel, message },
+          async function (status: { error: any }) {
+            if (!status.error) {
+              await updateChannelMetaData(
+                pubnub,
+                channel,
+                message.text || message.type
+              );
+              dispatch(updateScrollToBottom(true));
+            }
           }
-        });
+        );
       }
     } catch (error) {
       console.error(error);

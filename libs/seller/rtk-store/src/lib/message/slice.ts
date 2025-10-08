@@ -105,7 +105,7 @@ export const msgSlice = createSlice({
       if (!message || !message.channel || !message.message) {
         return;
       }
-      const { channel, message: messagePayload, timetoken } = message;
+      const { channel, message: messagePayload } = message;
 
       if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
         const start = performance.now();

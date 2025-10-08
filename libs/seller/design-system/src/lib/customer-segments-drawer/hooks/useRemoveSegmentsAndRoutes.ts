@@ -159,6 +159,7 @@ export const useRemoveSegmentsAndRoutes = ({
         : setSelectedCustomerSegmentChannels;
     if (select) {
       setter((prev) => [...prev, id]);
+      ``;
     } else {
       setter((prev) => prev.filter((i) => i !== id));
     }

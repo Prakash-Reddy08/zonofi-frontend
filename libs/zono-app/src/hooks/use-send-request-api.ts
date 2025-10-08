@@ -64,7 +64,7 @@ export const useSendAction = ({
     };
 
     try {
-      await publishMessage(String(channelId), message);
+      await publishMessage({ channelId: String(channelId), message });
       if (trackeventType) {
         trackEventAPI({ eventType: trackeventType });
       }
