@@ -25,6 +25,7 @@ import {
   View,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 export const CollectPaymentsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -43,7 +44,11 @@ export const CollectPaymentsScreen: React.FC = () => {
   } = useCustomerListForPayment();
 
   const successDescription = useMemo(() => {
-    return `Payment of ₹${collectPaymentSuccess?.amount} via ${collectPaymentSuccess?.mode} has been collected from ${collectPaymentSuccess?.customerName}`;
+    return `Payment of ${getFormattedAmount(
+      collectPaymentSuccess?.amount
+    )} via ${collectPaymentSuccess?.mode} has been collected from ${
+      collectPaymentSuccess?.customerName
+    }`;
   }, [collectPaymentSuccess]);
 
   return (

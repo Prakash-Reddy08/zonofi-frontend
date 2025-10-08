@@ -29,6 +29,7 @@ import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { camelCase, startCase } from 'lodash';
 import { RupeeInputField } from '../../components';
 import { QuantityEditorCard } from '../quantity-editor';
+import { i18nService } from '@zonofi/i18n';
 
 interface ProductLineCardProps {
   lineItem: POLine;
@@ -166,6 +167,14 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     [lineItem]
   );
 
+  const price = editState.price
+    ? inputState.price
+    : i18nService
+        .convertToMajorCurrency(
+          Number(String(Math.ceil(Number(lineItem?.discountedUnitPrice))))
+        )
+        .toString();
+
   return (
     <View key={lineItem.productVariantId}>
       <View className="order-details-product-line-card">
@@ -295,11 +304,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
           ) : (
             <View className="order-product-botttom-view">
               <RupeeInputField
-                value={
-                  editState.price
-                    ? inputState.price
-                    : String(Math.ceil(Number(lineItem?.discountedUnitPrice)))
-                }
+                value={price}
                 onChange={(val) => {
                   setEditState((prev) => ({ ...prev, price: true }));
                   setInputState((prev) => ({ ...prev, price: val }));

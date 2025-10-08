@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { i18nService } from '@zonofi/i18n';
 import {
   useAppSelector,
   getEditPaymentDetails,
@@ -54,7 +55,9 @@ export const useInitializePaymentData = ({
             break;
           case PaymentFieldKeys.AMOUNT_PAID:
             if (typeof value === 'string') {
-              value = value.replace(/^₹\s?/, '');
+              const symbol = i18nService.getCurrencySymbol() || '';
+              const escaped = symbol.replace(/[-\\/\\^$*+?.()|[\]{}]/g, '\\$&');
+              value = value.replace(new RegExp(`^${escaped}\\s?`), '');
             }
             break;
           default:
