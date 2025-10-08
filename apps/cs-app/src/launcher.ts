@@ -37,8 +37,6 @@ const BOT_SETTINGS_CDN_URL =
   (typeof process !== 'undefined' && process.env?.NX_BOT_SETTINGS_CDN_URL) ||
   'https://dr1ghpddozga2.cloudfront.net';
 
-console.log('test: process: ', process);
-
 function buildConfigUrl(workspaceId) {
   return `${BOT_SETTINGS_CDN_URL}/${workspaceId}/chat-widget/settings.json`;
 }
