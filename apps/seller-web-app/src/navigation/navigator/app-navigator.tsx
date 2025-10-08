@@ -187,7 +187,7 @@ const AppNavigator: React.FC = () => {
         state: { refUrl: location.pathname + location.search },
       });
     }
-  }, [isAuthenticated, location.pathname, location.search, navigate]);
+  }, [location.pathname, location.search, navigate]);
 
   useEffect(() => {
     if (encodedData) {
@@ -398,7 +398,9 @@ const permissionWrapper = (
   Children: React.FC,
   location: Location
 ) => {
+  console.log('hasPermission', hasPermission);
   if (!hasPermission) {
+    console.log('hasPermission permissionMissing', location);
     return (
       <Navigate
         to={ALL_ROUTES.HOME_PAGE.path}
