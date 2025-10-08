@@ -37,6 +37,8 @@ const BOT_SETTINGS_CDN_URL =
   (typeof process !== 'undefined' && process.env?.NX_BOT_SETTINGS_CDN_URL) ||
   'https://dr1ghpddozga2.cloudfront.net';
 
+console.log('test: process: ', process);
+
 function buildConfigUrl(workspaceId) {
   return `${BOT_SETTINGS_CDN_URL}/${workspaceId}/chat-widget/settings.json`;
 }
@@ -199,7 +201,7 @@ function createChatWidget(finalConfig, scriptParams = {}) {
   console.log('Iframe created:', iframe);
 
   // Set the source with parameters including the fetched config
-  const baseUrl = 'https://chat-app-main.d3g7i7uwtr4d4f.amplifyapp.com/';
+  const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
   // const baseUrl = 'http://localhost:4209/'; // For local development
 
   // Combine script params with config
