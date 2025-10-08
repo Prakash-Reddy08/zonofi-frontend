@@ -219,7 +219,7 @@ export const uploadErpFile = async (
       erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
       companyCode: companyCode || pref?.userData?.code,
     },
-    workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
     body: formData,
   })
     ?.unwrap()
@@ -258,7 +258,7 @@ export const createVoucherUploadCallback = (
         erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
         companyCode: companyCode || pref?.userData?.code,
       },
-      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -411,7 +411,7 @@ export const handleVouchersWithProductsCustomers = async (
         erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
         companyCode: companyCode || pref?.userData?.code,
       },
-      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
       body: formData,
     })
       ?.unwrap()
