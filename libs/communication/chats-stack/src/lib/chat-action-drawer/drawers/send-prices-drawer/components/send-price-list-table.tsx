@@ -12,11 +12,10 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../../assets';
 import { PriceListItemForPayload } from '../../../../data-hooks';
 import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
-import { i18nService } from '@zonofi/i18n';
 
 export interface SendPriceListTableProps {
   selectedOption: Array<string>;
@@ -281,7 +280,7 @@ const InputField = ({
             padding: 8,
           }}
         >
-          {i18nService.getCurrencySymbol()}
+          {getCurrenySign()}
           <input
             style={{
               border: 'none',

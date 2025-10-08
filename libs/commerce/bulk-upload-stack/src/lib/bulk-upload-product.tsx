@@ -56,7 +56,7 @@ import {
   isUndefined,
 } from 'lodash';
 import dayjs from 'dayjs';
-import { i18nService } from '@zonofi/i18n';
+import { toMinorCurrency } from '@zonofi/common';
 
 interface BulkUploadProductProps {
   fileData: ProductUpload[];
@@ -182,15 +182,13 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             warrentyInformation: item?.warrantyInformation,
             condition: item?.conditions,
             facets: [],
-            MRP: i18nService.convertToMinorCurrency(Number(item?.mrp)),
-            PTR: i18nService.convertToMinorCurrency(Number(item?.sellerPrice)),
-            price: i18nService.convertToMinorCurrency(Number(item?.buyerPrice)),
+            MRP: toMinorCurrency(Number(item?.mrp)),
+            PTR: toMinorCurrency(Number(item?.sellerPrice)),
+            price: toMinorCurrency(Number(item?.buyerPrice)),
             upcCode: item?.upcCode,
             stock: Number(item?.currentStock),
             ZINS: false,
-            listPrice: i18nService.convertToMinorCurrency(
-              Number(item?.buyerPrice)
-            ),
+            listPrice: toMinorCurrency(Number(item?.buyerPrice)),
             sales: Number(item?.sales),
             minRemShelfLife: Number(item?.shelfLife),
             expiryDate: item?.expiryDate

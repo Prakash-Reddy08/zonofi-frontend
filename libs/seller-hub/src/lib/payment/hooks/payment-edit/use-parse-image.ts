@@ -8,7 +8,6 @@ import {
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/zono-money-store';
-import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
@@ -16,6 +15,7 @@ import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import moment from 'moment';
 import dayjs from 'dayjs';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { getCurrenySign } from '@zonofi/common/functions/format-amount';
 
 interface UseParseImageFileProps {
   setPaymentState: Dispatch<
@@ -99,7 +99,7 @@ export const useParseImageFile = ({
 
             case PaymentFieldKeys.AMOUNT_PAID:
               if (value) {
-                const symbol = i18nService.getCurrencySymbol() || '';
+                const symbol = getCurrenySign() || '';
                 const escaped = symbol.replace(
                   /[-\\/\\^$*+?.()|[\\]{}]/g,
                   '\\$&'
