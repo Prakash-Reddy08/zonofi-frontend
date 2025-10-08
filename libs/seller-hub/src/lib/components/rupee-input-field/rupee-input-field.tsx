@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from '../../common';
 import './rupee-input-field.scss';
+import { i18nService } from '@zonofi/i18n';
 
 interface RupeeInputFieldProps {
   value: string;
@@ -27,7 +28,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
         className="rupee-input-container-text font-medium"
         style={{ color: inputColor }}
       >
-        {'₹'}
+        {i18nService.getCurrencySymbol()}
       </Text>
       <input
         type="number"

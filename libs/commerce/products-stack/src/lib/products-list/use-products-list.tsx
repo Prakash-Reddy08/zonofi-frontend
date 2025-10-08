@@ -607,22 +607,22 @@ export const useProductsList = ({
             enableProducts && variant.enabled
               ? SVGS.CheckboxDisabledNew
               : disableProducts && !variant.enabled
-              ? SVGS.CheckboxDisabledNew
-              : selectedIds?.includes(variant?.productVariantId)
-              ? SVGS.Checked
-              : SVGS.DefaultCheck;
+                ? SVGS.CheckboxDisabledNew
+                : selectedIds?.includes(variant?.productVariantId)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck;
           if (categoryEdit) {
             checkbox =
               categoryActionType === 'remove' &&
               variant?.categories?.length === 0
                 ? SVGS.CheckBoxGrey
                 : selectedIds?.includes(product.id!)
-                ? index === 0
-                  ? SVGS.Checked
-                  : SVGS.CheckBoxGrey
-                : index === 0
-                ? SVGS.DefaultCheck
-                : SVGS.CheckboxDisabledNew;
+                  ? index === 0
+                    ? SVGS.Checked
+                    : SVGS.CheckBoxGrey
+                  : index === 0
+                    ? SVGS.DefaultCheck
+                    : SVGS.CheckboxDisabledNew;
           }
           rows.push({
             type: 'variant',
@@ -802,8 +802,8 @@ export const useProductsList = ({
                             variant?.categories?.length === 0
                               ? SVGS.CheckBoxGrey
                               : selectedIds?.includes(variant?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
+                                ? SVGS.Checked
+                                : SVGS.DefaultCheck,
                         }}
                         style={[
                           {
@@ -899,10 +899,10 @@ export const useProductsList = ({
                               : SVGS.DefaultCheck
                             : SVGS.DefaultCheck
                           : productInACart === 0
-                          ? selectedIds?.includes(variant?.id)
-                            ? SVGS.Checked
-                            : SVGS.DefaultCheck
-                          : SVGS.DefaultCheck,
+                            ? selectedIds?.includes(variant?.id)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck
+                            : SVGS.DefaultCheck,
                       }}
                       style={{
                         height: 15,
@@ -1003,14 +1003,14 @@ export const useProductsList = ({
                         return item === 'isSpecial'
                           ? getTag('Special Product', SVGS.Special, index)
                           : item?.toLowerCase() === 'new'
-                          ? getTag(
-                              item,
-                              item?.toLowerCase() === 'new'
-                                ? SVGS.New
-                                : SVGS.Folder,
-                              index
-                            )
-                          : null;
+                            ? getTag(
+                                item,
+                                item?.toLowerCase() === 'new'
+                                  ? SVGS.New
+                                  : SVGS.Folder,
+                                index
+                              )
+                            : null;
                       } else
                         return (
                           <OfferTooltip
@@ -1167,28 +1167,6 @@ export const useProductsList = ({
                   <span style={styles.marginWrapper}>
                     {getFormattedAmount(variant?.PTR)}
                   </span>
-                  {/* {!_.isNaN(disc) && (
-              <span
-                style={{
-                  ...styles.notStrikedText,
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  width: '100%',
-                  height: '100%',
-                  // color: 'rgba(128,128,128,0.7)'
-                  color: theme.details.subheader,
-                }}
-              >
-                {Math.ceil(
-                  parseFloat(
-                    product?.margin?.slice(0, product?.margin?.length - 1)
-                  ) * 100
-                ) /
-                  100 +
-                  '%'}
-              </span>
-            )} */}
                 </div>
               ) : (
                 <View
@@ -1201,27 +1179,15 @@ export const useProductsList = ({
                   -
                 </View>
               ),
-              // product?.margin ?
-              //   Math.ceil(
-              //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
-              //     100
-              //   )  + '%' : '-',
+
               packSize: variant.packSize ?? '1',
               status: (
                 <Tag
                   style={{
-                    // backgroundColor: product.enabled
-                    //   ? theme.status.background.success
-                    //   : theme.status.background.danger,
-                    // text: product.enabled
-                    //   ? theme.status.success
-                    //   : theme.status.danger,
                     backgroundColor: variant.enabled ? '#CCEFE0' : '#F7CFC5',
                     text: variant.enabled ? '#135439' : '#631805',
                     borderColor: colors.transparent.color,
                     borderRadius: 4,
-                    // paddingVertical:4,
-                    // paddingHorizontal:8,
                   }}
                   isBold={false}
                   label={variant.enabled ? 'Enabled' : 'Disabled'}
@@ -1404,13 +1370,13 @@ export const useProductsList = ({
                       enableProducts && product.enabled
                         ? SVGS.CheckboxDisabledNew
                         : disableProducts && !product.enabled
-                        ? SVGS.CheckboxDisabledNew
-                        : categoryActionType === 'remove' &&
-                          product?.categories?.length === 0
-                        ? SVGS.CheckBoxGrey
-                        : selectedIds?.includes(product?.productVariantId)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                          ? SVGS.CheckboxDisabledNew
+                          : categoryActionType === 'remove' &&
+                              product?.categories?.length === 0
+                            ? SVGS.CheckBoxGrey
+                            : selectedIds?.includes(product?.productVariantId)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
 
                     // /**
                     //      *   ? SVGS.CheckBoxGrey
@@ -1495,8 +1461,8 @@ export const useProductsList = ({
                       product?.categories?.length === 0
                         ? SVGS.CheckBoxGrey
                         : selectedIds?.includes(product?.productVariantId)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                          ? SVGS.Checked
+                          : SVGS.DefaultCheck,
                   }}
                   style={[
                     {
@@ -1586,10 +1552,10 @@ export const useProductsList = ({
                         : SVGS.DefaultCheck
                       : SVGS.DefaultCheck
                     : productInACart === 0
-                    ? selectedIds?.includes(product?.id)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck
-                    : SVGS.DefaultCheck,
+                      ? selectedIds?.includes(product?.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                      : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -1721,12 +1687,14 @@ export const useProductsList = ({
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special, index)
                     : item?.toLowerCase() === 'new'
-                    ? getTag(
-                        item,
-                        item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
-                        index
-                      )
-                    : null;
+                      ? getTag(
+                          item,
+                          item?.toLowerCase() === 'new'
+                            ? SVGS.New
+                            : SVGS.Folder,
+                          index
+                        )
+                      : null;
                 } else
                   return (
                     <OfferTooltip
@@ -1797,22 +1765,20 @@ export const useProductsList = ({
             </div>
           ) : null,
           product?.segments && product?.segments?.length > 0 ? (
-            <>
-              <div
-                style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.alignItemsCenter,
-                  gap: '6px',
-                }}
-              >
-                {visibleSegments?.map((item, index) => (
-                  <SegmentTag key={index} mainText={item.segmentName} />
-                ))}
-                {moreSegments.length > 0 && (
-                  <SegmentTagsPopup tags={moreSegments} />
-                )}
-              </div>
-            </>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.alignItemsCenter,
+                gap: '6px',
+              }}
+            >
+              {visibleSegments?.map((item, index) => (
+                <SegmentTag key={index} mainText={item.segmentName} />
+              ))}
+              {moreSegments.length > 0 && (
+                <SegmentTagsPopup tags={moreSegments} />
+              )}
+            </div>
           ) : null,
         ],
         scheme: promotion?.promotion ?? 'N.A',
@@ -1867,28 +1833,6 @@ export const useProductsList = ({
             <span style={styles.marginWrapper}>
               {getFormattedAmount(product?.PTR)}
             </span>
-            {/* {!_.isNaN(disc) && (
-              <span
-                style={{
-                  ...styles.notStrikedText,
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  width: '100%',
-                  height: '100%',
-                  // color: 'rgba(128,128,128,0.7)'
-                  color: theme.details.subheader,
-                }}
-              >
-                {Math.ceil(
-                  parseFloat(
-                    product?.margin?.slice(0, product?.margin?.length - 1)
-                  ) * 100
-                ) /
-                  100 +
-                  '%'}
-              </span>
-            )} */}
           </div>
         ) : (
           <View
@@ -1901,27 +1845,15 @@ export const useProductsList = ({
             -
           </View>
         ),
-        // product?.margin ?
-        //   Math.ceil(
-        //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
-        //     100
-        //   )  + '%' : '-',
+
         packSize: product.packSize ?? '1',
         status: (
           <Tag
             style={{
-              // backgroundColor: product.enabled
-              //   ? theme.status.background.success
-              //   : theme.status.background.danger,
-              // text: product.enabled
-              //   ? theme.status.success
-              //   : theme.status.danger,
               backgroundColor: product.enabled ? '#CCEFE0' : '#F7CFC5',
               text: product.enabled ? '#135439' : '#631805',
               borderColor: colors.transparent.color,
               borderRadius: 4,
-              // paddingVertical:4,
-              // paddingHorizontal:8,
             }}
             isBold={false}
             label={product.enabled ? 'Enabled' : 'Disabled'}

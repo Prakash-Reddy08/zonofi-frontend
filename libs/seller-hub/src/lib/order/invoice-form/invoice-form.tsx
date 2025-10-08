@@ -29,6 +29,7 @@ import { InvoiceDetailsProps } from '../hooks';
 import { TextField } from '@mui/material';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
+import { i18nService } from '@zonofi/i18n';
 
 interface InvoiceFormProps {
   orderId: string;
@@ -562,7 +563,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           name="Invoice Amount"
           onBlur={() => {}}
           borderColor="#8C8C8C"
-          startAdornment={'₹'}
+          startAdornment={i18nService.getCurrencySymbol()}
           inputFieldProps={{
             name: 'Invoice Amount',
             value: invoiceDetails?.invoiceAmount,

@@ -55,7 +55,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
           ? getLedgerDocType(item?.invoice?.docType)
           : '-',
         invoiceAmount: item?.invoice
-          ? getFormattedAmount(item?.invoice?.invoiceAmount)
+          ? getFormattedAmount(item?.invoice?.invoiceAmount, true)
           : '-',
         amountCleared: getFormattedAmount(item?.amountCleared),
         totalSettled: item?.invoice
@@ -63,7 +63,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
           : '-',
         totalPending: item?.invoice
           ? getFormattedAmount(
-              item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
+              item?.invoice?.invoiceAmount - item?.invoice?.paidAmount,
+              true
             )
           : '-',
       };

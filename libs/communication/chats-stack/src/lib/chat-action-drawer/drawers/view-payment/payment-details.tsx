@@ -127,7 +127,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.invoice?.invoiceAmount)}
+            {getFormattedAmount(item?.invoice?.invoiceAmount, true)}
           </div>
         ),
         amountCleared: (
@@ -158,7 +158,8 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
             }}
           >
             {getFormattedAmount(
-              item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
+              item?.invoice?.invoiceAmount - item?.invoice?.paidAmount,
+              true
             )}
           </div>
         ),

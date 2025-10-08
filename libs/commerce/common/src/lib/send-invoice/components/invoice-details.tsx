@@ -19,7 +19,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Invoice Amount
           </span>
           <span className="invoice-details-body-item-text invoice-amount">
-            {getFormattedAmount(invoice?.invoiceAmount) || '-'}
+            {getFormattedAmount(invoice?.invoiceAmount, true) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">

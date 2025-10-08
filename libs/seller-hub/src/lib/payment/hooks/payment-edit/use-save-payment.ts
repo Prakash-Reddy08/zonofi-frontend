@@ -93,7 +93,7 @@ export const useSavePayment = ({
     return payload;
   };
 
-  const onSavePrices = async () => {
+  const onSavePayment = async () => {
     setSaveLoader(true);
     const payload = createPaymentPayload();
     await createPaymentTransaction(payload);
@@ -206,5 +206,5 @@ export const useSavePayment = ({
     }
   };
 
-  return { onSavePrices };
+  return { onSavePayment };
 };

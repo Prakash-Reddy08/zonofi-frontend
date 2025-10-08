@@ -34,10 +34,12 @@ const DraggableMenuItem = ({
   remainingListOfOptions,
   onRemove,
   onChangeOption,
+  isPlatForm,
   selectedLanguage,
   updateSelectedOptionDescription,
 }: {
   item: BotSettingsOptionInfo;
+  isPlatForm?: string;
   remainingListOfOptions: BotSettingsOptionInfo[];
   onRemove: () => void;
   onChangeOption: (newId: string) => void;
@@ -88,13 +90,16 @@ const DraggableMenuItem = ({
             onBlur={() => {}}
             inputFieldProps={{
               name: 'Name',
+              readOnly: isPlatForm === 'false' ? false : true,
               value: item?.title?.[selectedLanguage],
               onChange: (e) => {
                 if (e?.target?.value?.length < 25) {
                   updateSelectedOptionDescription(e?.target?.value, 'title');
                 }
               },
-              onClick: () => setIsOpen(true),
+              onClick: () => {
+                setIsOpen(true);
+              },
             }}
             endAdornment={
               <div
@@ -143,6 +148,7 @@ const DraggableMenuItem = ({
           inputFieldProps={{
             name: 'Name',
             value: item?.description?.[selectedLanguage],
+
             onChange: (e) => {
               if (e?.target?.value?.length < 73) {
                 updateSelectedOptionDescription(
@@ -480,6 +486,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                             onChangeOption={(newId) => {
                               updateSelectedOptions(item?.id, newId);
                             }}
+                            isPlatForm={isPlatForm}
                             updateSelectedOptionDescription={(
                               updateDescriptionValue,
                               selectedType

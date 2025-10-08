@@ -66,8 +66,8 @@ export const useSalesLeaderboardReport = () => {
       type === 'search'
         ? salesLeaderboardSearchReq
         : type === 'enter'
-        ? salesLeaderboardEnterReq
-        : salesLeaderboardReq;
+          ? salesLeaderboardEnterReq
+          : salesLeaderboardReq;
     apiRequest && apiRequest(payload);
   };
 
@@ -150,8 +150,7 @@ export const useSalesLeaderboardReport = () => {
       value:
         reportSummaryCurrencyValue(
           salesLeaderboardResponse?.data?.totalPaymentCollected
-            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
-                100
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
           'Total Payments Collected'
         ) ?? 0,

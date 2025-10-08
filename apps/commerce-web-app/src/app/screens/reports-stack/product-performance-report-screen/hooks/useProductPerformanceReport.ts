@@ -73,8 +73,8 @@ export const useProductPerformanceReport = () => {
       type === 'search'
         ? productPerformanceReportSearchAPI
         : type === 'enter'
-        ? productPerformanceReportEnterAPI
-        : productPerformanceReportAPI;
+          ? productPerformanceReportEnterAPI
+          : productPerformanceReportAPI;
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,
@@ -152,8 +152,7 @@ export const useProductPerformanceReport = () => {
       title: 'Total Sales Value',
       value: reportSummaryCurrencyValue(
         productPerformanceReportAPIResponse?.data?.totalSalesValue
-          ? Number(productPerformanceReportAPIResponse?.data?.totalSalesValue) /
-              100
+          ? Number(productPerformanceReportAPIResponse?.data?.totalSalesValue)
           : 0,
         'Total Sales Value'
       ),

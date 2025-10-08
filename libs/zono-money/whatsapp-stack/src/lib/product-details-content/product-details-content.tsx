@@ -9,6 +9,7 @@ import {
 import './product-details-content.scss';
 import { SVGS, SegmentTag } from '@zonofi/zono-money-design-system';
 import { ProductDetailsFacets } from '../product-details-facets/product-details-facets';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductDetailsContentProps {
   productDetails: ProductDetails;
@@ -92,7 +93,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               {hidePrice
                 ? '-'
                 : productDetails?.price
-                  ? `₹${productDetails?.price?.toFixed(2)}`
+                  ? getFormattedAmount(productDetails?.price)
                   : '-'}
             </div>
           </div>
@@ -132,13 +133,15 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 <div className="font-primary price-container">
                   <span className="font-primary price-category">PTR</span>
                   <span className="value font-primary-semibold">
-                    ₹ {productDetails?.details?.ptr}
+                    {getFormattedAmount(Number(productDetails?.details?.ptr))}
                   </span>
                 </div>
                 <div className="price-container">
                   <span className="font-primary price-category">Margin</span>
                   <span className="value font-primary-semibold">
-                    ₹ {productDetails?.details?.margin}
+                    {getFormattedAmount(
+                      Number(productDetails?.details?.margin)
+                    )}
                   </span>
                 </div>
               </div>
