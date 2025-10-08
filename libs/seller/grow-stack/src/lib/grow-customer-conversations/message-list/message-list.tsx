@@ -55,15 +55,30 @@ export const MessageList: React.FC<MessageListProps> = ({
         selectedOption={selectedOption}
         setSelectedOption={setSelectedOption}
       />
-      {data.map(({ pubnubMessage, timetoken, stats, isInternalNote }) => (
-        <MessageCard
-          key={timetoken}
-          message={pubnubMessage}
-          timetoken={timetoken}
-          stats={stats}
-          isInternalNote={isInternalNote}
-        />
-      ))}
+      {data.map(
+        ({
+          pubnubMessage,
+          message = {} as {
+            text: string;
+            actionBy?: {
+              email: string;
+              firstName: string;
+            };
+          },
+          timetoken,
+          stats,
+          isInternalNote,
+        }) => (
+          <MessageCard
+            key={timetoken}
+            message={pubnubMessage}
+            internalNoteMessage={message}
+            timetoken={timetoken}
+            stats={stats}
+            isInternalNote={isInternalNote}
+          />
+        )
+      )}
     </div>
   );
 };

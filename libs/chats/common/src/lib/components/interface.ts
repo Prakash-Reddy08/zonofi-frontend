@@ -143,6 +143,8 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
+export type MessageInputModes = 'customer' | 'internal';
+
 export interface MessageLabelProps {
   text: string;
 }
