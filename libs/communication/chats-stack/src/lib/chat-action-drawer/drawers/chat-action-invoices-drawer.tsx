@@ -444,8 +444,8 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         dueDate: !isNull(invoice?.dueDate)
           ? moment(invoice?.dueDate).format('Do MMM, YYYY')
           : '-',
-        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount),
-        amountPaid: getFormattedAmount(invoice?.paidAmount),
+        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount, true),
+        amountPaid: getFormattedAmount(invoice?.paidAmount, true),
         paymentId: '-',
         action: (
           <div

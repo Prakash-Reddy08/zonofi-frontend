@@ -95,7 +95,7 @@ export const GrowCustomerInvoices: React.FC = () => {
             </span>
           </div>
         ),
-        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount, true),
         status: <InvoiceStatusTags invoiceStatus={invoice?.invoiceStatus} />,
       };
     });

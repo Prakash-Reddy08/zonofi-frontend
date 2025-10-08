@@ -206,11 +206,29 @@ class I18nService {
   }
 
   /**
+   * Format number as currency
+   * @param amount - Numeric amount
+   */
+  formatMajorCurrency(amount: number): string {
+    const amt = this.convertToMinorCurrency(amount);
+    return formatCurrency(amt, this._currency, this.getLocale());
+  }
+
+  /**
    * Format number as compact currency
    * @param amount - Numeric amount
    */
   formatCompactCurrency(amount: number): string {
     return formatCompactCurrency(amount, this._currency, this.getLocale());
+  }
+
+  /**
+   * Format number as currency
+   * @param amount - Numeric amount
+   */
+  formatCompactMajorCurrency(amount: number): string {
+    const amt = this.convertToMinorCurrency(amount);
+    return formatCompactCurrency(amt, this._currency, this.getLocale());
   }
 
   /**

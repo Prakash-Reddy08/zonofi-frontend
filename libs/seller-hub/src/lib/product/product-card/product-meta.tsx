@@ -18,7 +18,7 @@ export const ProductMeta: React.FC<ProductMetaProps> = ({
     <View className="product-price-view">
       <Text className="title title-color font-medium">{'Price:'}</Text>
       <Text className="title price-color font-medium">
-        {getFormattedAmount(Number(price))}
+        {getFormattedAmount(price)}
       </Text>
       {(variant === ProductCardVariant.ORDER_ADD ||
         variant === ProductCardVariant.ORDER_REPLACE ||
@@ -27,7 +27,7 @@ export const ProductMeta: React.FC<ProductMetaProps> = ({
           <Text className="dot-view">{'•'}</Text>
           <Text className="title title-color font-medium">{'Margin:'}</Text>
           <Text className="title margin-color font-medium">
-            {getFormattedAmount(Number(product?.PTR) - Number(product?.price))}
+            {getFormattedAmount(product?.PTR - product?.price)}
           </Text>
         </>
       )}

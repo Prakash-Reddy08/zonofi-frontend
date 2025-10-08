@@ -42,7 +42,7 @@ import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { i18nService } from '@zonofi/i18n';
+import { toMajorCurrency, toMinorCurrency } from '@zonofi/common';
 
 interface ColumnData {
   sNo: number;
@@ -137,8 +137,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [params] = useSearchParams();
   const [isOpenDetailsDrawer, setIsOpenDetailsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const priceListId =
-    priceListIdFromProps || params?.get('id') || priceListData?.priceListId;
+  const priceListId = priceListIdFromProps || params?.get('id');
   const dispatch = useDispatch();
   const location = useLocation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -457,10 +456,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           const modData = filteredData.find((data) => data.id === item.id);
           return {
             productVariantId: Number(item.id),
-            pts: i18nService.convertToMinorCurrency(
+            pts: toMinorCurrency(
               Number(modData?.price ? modData?.price : item.price)
             ),
-            ptr: i18nService.convertToMinorCurrency(
+            ptr: toMinorCurrency(
               Number(modData?.ptr ? modData?.ptr : item.ptr)
             ),
           };
@@ -629,14 +628,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
       setPriceListDetailsRes({
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
 
@@ -646,14 +641,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         name: responseData?.name,
         code: responseData?.code,
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
         type: 'manual',
         criteria: responseData?.criteria,
@@ -673,21 +664,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 )[0] || '-',
               id: pvItems?.productVariantId,
               sellingPrice:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.price || 0)
-                  .toString() || '',
-              marginPrice:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.PTR || 0)
-                  ?.toString() || '',
-              price:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.mPrice || 0)
-                  ?.toString() || '',
-              ptr:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.mPTR || 0)
-                  ?.toString() || '',
+                toMajorCurrency(pvItems?.price || 0).toString() || '',
+              marginPrice: toMajorCurrency(pvItems?.PTR || 0)?.toString() || '',
+              price: toMajorCurrency(pvItems?.mPrice || 0)?.toString() || '',
+              ptr: toMajorCurrency(pvItems?.mPTR || 0)?.toString() || '',
               isModified: false,
               segments: pvItems?.segments || [],
             };
@@ -762,22 +742,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 (category: { categoryName: any }) => category.categoryName
               )[0] || '-',
             id: pvItems.productVariantId,
-            sellingPrice:
-              i18nService
-                .convertToMajorCurrency(pvItems.price || 0)
-                .toString() || '',
-            marginPrice:
-              i18nService
-                .convertToMajorCurrency(pvItems.PTR || 0)
-                ?.toString() || '',
-            price:
-              i18nService
-                .convertToMajorCurrency(pvItems.mPrice || 0)
-                ?.toString() || '',
-            ptr:
-              i18nService
-                .convertToMajorCurrency(pvItems.mPTR || 0)
-                ?.toString() || '',
+            sellingPrice: toMajorCurrency(pvItems.price || 0).toString() || '',
+            marginPrice: toMajorCurrency(pvItems.PTR || 0)?.toString() || '',
+            price: toMajorCurrency(pvItems.mPrice || 0)?.toString() || '',
+            ptr: toMajorCurrency(pvItems.mPTR || 0)?.toString() || '',
             facets: pvItems.facets || [],
             segments: pvItems?.segments,
           };
@@ -798,19 +766,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               items.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: items.productVariantId,
-            sellingPrice:
-              i18nService.convertToMajorCurrency(items.price || 0).toString() ||
-              '',
-            marginPrice:
-              i18nService.convertToMajorCurrency(items.PTR || 0)?.toString() ||
-              '',
-            price:
-              i18nService
-                .convertToMajorCurrency(items.mPrice || 0)
-                ?.toString() || '',
-            ptr:
-              i18nService.convertToMajorCurrency(items.mPTR || 0)?.toString() ||
-              '',
+            sellingPrice: toMajorCurrency(items.price || 0).toString() || '',
+            marginPrice: toMajorCurrency(items.PTR || 0)?.toString() || '',
+            price: toMajorCurrency(items.mPrice || 0)?.toString() || '',
+            ptr: toMajorCurrency(items.mPTR || 0)?.toString() || '',
             isPreviouslyModified: true,
             facets: items.facets || [],
           }));

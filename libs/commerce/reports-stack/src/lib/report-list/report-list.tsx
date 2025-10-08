@@ -448,12 +448,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.orderValue === 'string' ||
           item?.totalvalue === 'string'
         ? getFormattedAmount(
-            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-              100
+            Number(item?.orderValue || item?.totalValue || item?.totalvalue)
           )
         : getFormattedAmount(
-            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-              100
+            Number(item?.orderValue || item?.totalValue || item?.totalvalue)
           ) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'

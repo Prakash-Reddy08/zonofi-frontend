@@ -99,7 +99,7 @@ const useReference = () => {
         id: invoice.id,
         name: invoice.docNumber || 'N/A',
         date: moment(invoice.invoiceDate).format('DD/MM/YYYY'),
-        orderValue: getFormattedAmount(invoice.invoiceAmount),
+        orderValue: getFormattedAmount(invoice.invoiceAmount, true),
       }));
 
       setInvoiceOption(option);

@@ -13,6 +13,7 @@ import { isEmpty } from 'lodash';
 import { dispatch } from '@zonofi/zono-money-store';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import { useNavigate } from 'react-router-dom';
+import { getCurrenySign } from '@zonofi/common/functions/format-amount';
 
 export const useInitializePaymentData = ({
   setPaymentDetails,
@@ -54,7 +55,9 @@ export const useInitializePaymentData = ({
             break;
           case PaymentFieldKeys.AMOUNT_PAID:
             if (typeof value === 'string') {
-              value = value.replace(/^₹\s?/, '');
+              const symbol = getCurrenySign() || '';
+              const escaped = symbol.replace(/[-\\/\\^$*+?.()|[\]{}]/g, '\\$&');
+              value = value.replace(new RegExp(`^${escaped}\\s?`), '');
             }
             break;
           default:

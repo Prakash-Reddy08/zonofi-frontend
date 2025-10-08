@@ -87,8 +87,11 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { getConfigValue, getFormattedAmount } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  getConfigValue,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -778,7 +781,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       lines = {
         ...lines,
         ...{
-          unitPrice: i18nService.convertToMinorCurrency(updatedLineData?.price),
+          unitPrice: toMinorCurrency(updatedLineData?.price),
         },
       };
     }
@@ -830,13 +833,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onAddNewProduct = (selectedProduct: EditLineData) => {
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: [
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: selectedProduct?.unitPrice * 100,
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -853,12 +856,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });
 
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
       orderId: orderId,
