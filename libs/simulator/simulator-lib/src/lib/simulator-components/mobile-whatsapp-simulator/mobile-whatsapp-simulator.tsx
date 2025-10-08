@@ -108,7 +108,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
             background: chatWidgetTheme?.colors?.senderTextColor,
           }}
         >
-          {hideInput && (
+          {!hideInput && (
             <>
               <div className="chat-bar-input">
                 <CustomInputTextArea
