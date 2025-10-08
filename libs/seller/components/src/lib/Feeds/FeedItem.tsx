@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../Assets';
 import moment from 'moment';
-import { getClaimType, getPaymentMode, toTitleCase } from '../Home/helpers';
+import { getPaymentMode, toTitleCase } from '../Home/helpers';
 import { OrderStatus, OrderVariants } from '../Home/types/enum';
 import {
   ClaimAddInfo,
@@ -31,8 +31,11 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  getCurrenySign,
+  getFormattedAmount,
+  titleTruncate,
+} from '@zonofi/common';
 
 interface PaymentFeedItemProps {
   item: Event;
@@ -492,9 +495,7 @@ const getSettlementFeed = (
         <View>
           {addInfo?.settlementAmount && (
             <Text style={[styles.amountText, { color: theme.text.primary }]}>
-              <Text style={styles.rupeeSymStyle}>
-                {i18nService.getCurrencySymbol()}
-              </Text>
+              <Text style={styles.rupeeSymStyle}>{getCurrenySign()}</Text>
               {addInfo?.settlementAmount}
             </Text>
           )}

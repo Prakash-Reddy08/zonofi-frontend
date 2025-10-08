@@ -8,10 +8,9 @@ import {
   useAppSelector,
   useLazyGetSignedUrlListQuery,
   getCurrentChannel,
-  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrenySign } from '@zonofi/common';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -107,9 +106,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
             sx: { borderRadius: '10px' },
             startAdornment: (
               <InputAdornment position="start">
-                <span style={{ fontSize: '13px' }}>
-                  {i18nService.getCurrencySymbol()}
-                </span>
+                <span style={{ fontSize: '13px' }}>{getCurrenySign()}</span>
               </InputAdornment>
             ),
           }}

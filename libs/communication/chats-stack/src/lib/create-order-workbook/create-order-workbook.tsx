@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import { TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
@@ -10,7 +10,6 @@ import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import {
   ActionIntention,
-  cartSummary,
   DiscountType,
   POLineData,
   SelectedLine,
@@ -21,7 +20,6 @@ import {
   OrderNoteDisplay,
 } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { i18nService } from '@zonofi/i18n';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -302,7 +300,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       isUserAllowedToEditPrice &&
                       row?.discountedPrice !== undefined ? (
                         <PriceInputField
-                          initialVal={i18nService.convertToMajorCurrency(
+                          initialVal={toMajorCurrency(
                             row?.discountedPrice || 0
                           )}
                           rowIndex={rowIndex}
@@ -537,7 +535,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                 quantity: line?.quantity,
                 productVariantId: line?.productVariantId,
                 unitPrice: line?.unitPrice,
-              }) as UpdatedLine
+              } as UpdatedLine)
           )}
           shippingAddress={shippingAddress}
         />
