@@ -84,8 +84,21 @@
       }
 
       &-send {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50px;
         margin-bottom: 2px;
+        position: relative;
+
+        &-icon {
+          position: absolute;
+          top: 11px;
+          left: 13px;
+        }
       }
     }
   }

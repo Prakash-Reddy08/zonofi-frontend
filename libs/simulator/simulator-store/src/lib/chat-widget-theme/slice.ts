@@ -14,7 +14,6 @@ export const initialChatWidgetThemeState: ChatWidgetThemeState = {
       primaryColor: '#1DAB62',
       homeScreenLogo: '',
       launcherLogo: '',
-      headerBackground: '',
     },
     colors: {
       senderTextColor: '#FFFFFF',
