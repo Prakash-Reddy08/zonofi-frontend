@@ -204,7 +204,7 @@ const AppNavigator: React.FC = () => {
     if (fetchWorkspacesRes.isSuccess && fetchWorkspacesRes.data) {
       if (!_.isEmpty(fetchWorkspacesRes.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }, [fetchWorkspacesRes.isSuccess, fetchWorkspacesRes.data, navigate]);
