@@ -42,7 +42,6 @@ import {
   FileUploadOutput,
   ChatActionType,
   toMajorCurrency,
-  toMinorCurrency,
 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
@@ -391,7 +390,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           return {
             ...orderLine,
             editedQty: newQty,
-            editedAmt: toMajorCurrency(editedAmt),
+            editedAmt: editedAmt,
           };
         }
         return orderLine;
@@ -511,14 +510,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             itemList?.push({
               sku: line?.productVariant?.sku,
               Qty: line?.editedQty,
-              UnitPrice: Number(line?.unitPrice),
-              lineTotal: Number(line?.editedAmt),
-              lineTotalWithTax: Number(line?.editedAmt),
+              UnitPrice: toMajorCurrency(Number(line?.unitPrice)),
+              lineTotal: toMajorCurrency(Number(line?.editedAmt)),
+              lineTotalWithTax: toMajorCurrency(Number(line?.editedAmt)),
               lineDiscount: 0,
-              ptrDiscAmt: Number(line?.discountedUnitPrice),
+              ptrDiscAmt: toMajorCurrency(Number(line?.discountedUnitPrice)),
               productTitle: line?.productVariant?.translations?.[0]?.name,
-              MRP: Number(line?.unitPrice),
-              PTR: Number(line?.unitPrice),
+              MRP: toMajorCurrency(Number(line?.unitPrice)),
+              PTR: toMajorCurrency(Number(line?.unitPrice)),
               freeQuantity: 0,
             });
           }
@@ -531,9 +530,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
-            invoiceAmount: toMinorCurrency(
-              Number(invoiceDetails?.invoiceAmount)
-            ),
+            invoiceAmount: Number(invoiceDetails?.invoiceAmount),
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -783,7 +780,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       });
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceAmount: totalAmount.toString(),
+        invoiceAmount: toMajorCurrency(totalAmount).toString(),
       });
     }
   }, [listOptions]);
