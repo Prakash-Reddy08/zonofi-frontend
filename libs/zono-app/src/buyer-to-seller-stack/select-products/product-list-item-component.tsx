@@ -6,6 +6,7 @@ import { formatToIndianCurrency } from '../../helpers';
 import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -124,7 +125,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     },
                   ]}
                 >
-                  {Strings.RUPEE_SIGN}
+                  {i18nService.getCurrencySymbol()}
                 </Text>
                 <TextInput
                   editable={isSelected}
@@ -159,7 +160,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+                  {`${i18nService.getCurrencySymbol()}${formatToIndianCurrency(
                     String(item?.productVariantPrice)
                   )}`}
                 </Text>

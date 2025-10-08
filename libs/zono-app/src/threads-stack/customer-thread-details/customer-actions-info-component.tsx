@@ -14,6 +14,7 @@ import { useChannelDetails } from '../useChannelDetails';
 import moment from 'moment';
 import { ScrollView } from 'react-native';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 export const CustomerActionsInfoScroll: React.FC = () => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -142,7 +143,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
   const customerInfoArray = [
     {
       icon: <SVGS.IconRupee />,
-      text: `Last order value ${Strings.RUPEE_SIGN}${formatToIndianCurrency(lastOrderValue)}`,
+      text: `Last order value ${i18nService.getCurrencySymbol()}${formatToIndianCurrency(lastOrderValue)}`,
     },
     {
       icon: <SVGS.IconProduct />,
@@ -150,7 +151,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     },
     {
       icon: <SVGS.IconCash />,
-      text: `Payment received ${Strings.RUPEE_SIGN}${paymentDone}`,
+      text: `Payment received ${i18nService.getCurrencySymbol()}${paymentDone}`,
     },
   ];
 

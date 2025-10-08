@@ -9,6 +9,7 @@ import { formatToIndianCurrency, getMetricValue } from '../../helpers';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 interface CampaignReturnOnInvestProps {
   ROIData: ReturnOnInvestmentsDetails;
@@ -28,7 +29,7 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
       label: Strings.CAMPAIGN_BUDGET,
     },
     {
-      value: `${Strings.RUPEE_SIGN}${formatToIndianCurrency(getMetricValue(ROIData?.totalReturn))}`,
+      value: `${i18nService.getCurrencySymbol()}${formatToIndianCurrency(getMetricValue(ROIData?.totalReturn))}`,
       label: Strings.TOTAL_RETURN,
     },
   ];

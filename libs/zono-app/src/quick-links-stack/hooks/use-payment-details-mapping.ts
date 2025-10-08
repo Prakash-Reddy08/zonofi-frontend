@@ -10,6 +10,7 @@ import {
 } from '../../seller-action-stack';
 import { Strings } from '../../locales';
 import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
+import { i18nService } from '@zonofi/i18n';
 
 interface ProcessedPaymentData {
   paymentDetails: MappedPaymentDetailsState;
@@ -91,7 +92,7 @@ export const usePaymentDetailsData = () => {
           value = String(mode);
           break;
         case PaymentFieldKeys.AMOUNT_PAID:
-          value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(String(value))}`;
+          value = `${i18nService.getCurrencySymbol()} ${formatToIndianCurrency(String(value))}`;
           break;
         case PaymentFieldKeys.PAYMENT_DATE: {
           let formattedDate = 'N/A';

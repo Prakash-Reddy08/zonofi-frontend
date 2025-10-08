@@ -1,3 +1,4 @@
+import { i18nService } from '@zonofi/i18n';
 import { Strings } from '../../locales';
 import {
   InputKeyboardType,
@@ -26,7 +27,7 @@ export const defaultPaymentDetails = [
   {
     key: PaymentFieldKeys.AMOUNT_PAID,
     label: Strings.AMOUNT_PAID,
-    prefix: Strings.RUPEE_SIGN,
+    prefix: i18nService.getCurrencySymbol(),
     keyboardType: InputKeyboardType.NUMBER,
     required: true,
   },

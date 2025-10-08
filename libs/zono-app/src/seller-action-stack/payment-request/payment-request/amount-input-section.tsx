@@ -8,6 +8,7 @@ import { isIos, valueRequired } from '@zonofi/common';
 import { formatToIndianCurrency } from '../../../helpers';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { i18nService } from '@zonofi/i18n';
 
 interface AmountInputSectionProps {
   onChangeText: (key: 'amount' | 'notes', value: string) => void;
@@ -31,7 +32,7 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
       ref: amountRef,
       value: formatToIndianCurrency(state.amount),
       label: ` ${Strings.AMOUNT} `,
-      prefix: `${Strings.RUPEE_SIGN} `,
+      prefix: `${i18nService.getCurrencySymbol()} `,
       maxLength: 16,
       placeholder: Strings.ENTER_AMOUNT,
       onChangeText: (text: string) => onChangeText('amount', text),

@@ -445,7 +445,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                               : styles.buttonText,
                           ]}
                         >
-                          {Strings.RUPEE_SIGN}
+                          {i18nService.getCurrencySymbol()}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
