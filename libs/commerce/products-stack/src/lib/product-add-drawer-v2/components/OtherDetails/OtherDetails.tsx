@@ -24,7 +24,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrenySign, isValidCurrencyAmount } from '@zonofi/common';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -808,7 +808,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   value: displayMrp || '',
                   onChange: (e) => {
                     const raw = e.target.value;
-                    if (i18nService.isValidDecimalCurrency(raw)) {
+                    if (isValidCurrencyAmount(raw)) {
                       setDisplayMrp(raw);
                       handleInputChange('mrp', raw);
                     }
@@ -816,7 +816,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={i18nService.getCurrencySymbol()}
+                startAdornment={getCurrenySign()}
                 name={''}
               />
             </div>

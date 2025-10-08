@@ -7,7 +7,7 @@ import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrenySign, toMajorCurrency } from '@zonofi/common';
 
 export interface IDiscountPopupProps {
   test?: any;
@@ -154,7 +154,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
                 fontWeight: 500,
               }}
             >
-              {i18nService.getCurrencySymbol()}
+              {getCurrenySign()}
             </em>
           </MenuItem>
         </Select>
@@ -219,7 +219,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           props.discountDetails?.quantity
         : (props.discountDetails?.oldPrice - discountedPricePerQuantity) *
           props.discountDetails?.quantity;
-    return i18nService.convertToMajorCurrency(value);
+    return toMajorCurrency(value);
   };
   const renderBody = () => (
     <div
@@ -255,9 +255,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       >
         {' '}
         <div>Old Price</div>{' '}
-        <div>
-          {i18nService.convertToMajorCurrency(props.discountDetails?.oldPrice)}
-        </div>{' '}
+        <div>{toMajorCurrency(props.discountDetails?.oldPrice)}</div>{' '}
       </div>
       <div
         style={{
@@ -275,7 +273,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>
           {discountType === 'percent'
             ? `${discountInputValue || 0} %`
-            : i18nService.convertToMajorCurrency(discountedPricePerQuantity)}
+            : toMajorCurrency(discountedPricePerQuantity)}
         </div>{' '}
       </div>
       <Divider
@@ -305,13 +303,13 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>New Price</div>{' '}
         <div>
           {discountType === 'percent'
-            ? i18nService.convertToMajorCurrency(
+            ? toMajorCurrency(
                 props.discountDetails?.oldPrice -
                   (discountInputValue || 0) *
                     0.01 *
                     props.discountDetails?.oldPrice
               )
-            : i18nService.convertToMajorCurrency(
+            : toMajorCurrency(
                 parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
                   parseFloat(discountedPricePerQuantity.toFixed(2))
               )}
