@@ -16,9 +16,9 @@ import { isEmpty } from 'lodash';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { cleanCurrencyString } from '../../../helpers';
 import { ZONOAPPROUTES } from '../../../constants';
 import { Strings } from '../../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -175,7 +175,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
         ...(!isEmpty(selectedMethods?.bank)
           ? { bankAccount: getBankDetails(String(selectedMethods?.bank)) }
           : {}),
-        amount: cleanCurrencyString(state.amount),
+        amount: i18nService.convertToMinorCurrency(Number(state.amount)),
         note: state.notes,
       },
     };
