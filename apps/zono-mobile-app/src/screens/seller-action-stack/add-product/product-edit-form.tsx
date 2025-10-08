@@ -7,7 +7,6 @@ import {
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
-  formatToIndianCurrency,
   globalStyles,
   InputKeyboardType,
   SelectInput,
