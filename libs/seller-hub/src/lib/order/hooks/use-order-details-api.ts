@@ -28,6 +28,7 @@ import {
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
+import { i18nService } from '@zonofi/i18n';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -116,7 +117,9 @@ export const useOrderDetailsApi = ({
             : {
                 quantity: Number(item?.quantity),
                 productVariantId: item?.productVariantId,
-                unitPrice: item?.newPrice,
+                unitPrice: i18nService.convertToMinorCurrency(
+                  item?.newPrice ?? 0
+                ),
               },
         ],
         orderId: currentOrderId,

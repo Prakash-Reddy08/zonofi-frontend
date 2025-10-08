@@ -1,3 +1,4 @@
+import { i18nService } from '@zonofi/i18n';
 import { PaymentFieldKeys, PaymentModeType } from '../../constants';
 
 export const initialPaymentModeData = [
@@ -20,7 +21,7 @@ export const defaultPaymentDetails = [
     key: PaymentFieldKeys.AMOUNT_PAID,
     label: 'Amount Paid',
     required: true,
-    prefix: '₹',
+    prefix: i18nService.getCurrencySymbol(),
   },
   {
     key: PaymentFieldKeys.PAYMENT_DATE,
