@@ -91,7 +91,7 @@ export const usePaymentDetailsData = () => {
           value = String(mode);
           break;
         case PaymentFieldKeys.AMOUNT_PAID:
-          value = getFormattedAmount(value);
+          value = getFormattedAmount(value, true);
           break;
         case PaymentFieldKeys.PAYMENT_DATE: {
           let formattedDate = 'N/A';
