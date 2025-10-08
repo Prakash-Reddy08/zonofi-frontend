@@ -1,6 +1,3 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { amountValidate, getCalculatedAmount } from '@zonofi/common';
-import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
 import React, { Ref, useCallback, useEffect, useMemo, Fragment } from 'react';
 import {
   Keyboard,
@@ -9,6 +6,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  amountValidate,
+  getCalculatedAmount,
+  getFormattedAmount,
+} from '@zonofi/common';
+import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
 import {
   BottomSheetModalWrapper,
   Divider,
@@ -87,151 +91,200 @@ export const AddOrderDiscountModal = React.forwardRef(
         !isEmpty(orderLevelDiscount?.discount) &&
         orderDiscountType === OrderDiscountLevel.ORDER
       ) {
-        setDiscountValue(String(orderLevelDiscount?.discount));
+        const existingDiscountType =
+          orderLevelDiscount.discountType as DiscountType;
+        setDiscountType(existingDiscountType);
+
+        const displayValue =
+          existingDiscountType === 'direct'
+            ? i18nService.convertToMajorCurrency(orderLevelDiscount.discount)
+            : orderLevelDiscount.discount;
+
+        setDiscountValue(String(displayValue));
       } else {
         setDiscountValue('');
       }
     }, [orderLevelDiscount, orderDiscountType]);
 
+    const itemTotalPrice = useMemo(() => {
+      return (data?.price || 0) * (data?.newQty || 0);
+    }, [data]);
+
+    const orderTotalPrice = useMemo(() => {
+      return Number(orderSummary?.total || 0);
+    }, [orderSummary]);
+
     const maxDiscountValue = React.useMemo(() => {
       return orderDiscountType === OrderDiscountLevel.ITEM
-        ? i18nService.convertToMajorCurrency(data?.price) * data?.newQty
-        : Number(orderSummary?.total) + Number(orderSummary?.discount);
-    }, [data, orderSummary, orderDiscountType]);
+        ? itemTotalPrice
+        : orderTotalPrice;
+    }, [data, itemTotalPrice, orderTotalPrice]);
 
-    const discountPerQnty = React.useMemo(
-      () => Number(discountValue) / (data?.newQty || 1),
-      [discountValue, data?.newQty]
-    );
+    const discountAmountInMinor = useMemo(() => {
+      if (!discountValue || isNaN(Number(discountValue))) return 0;
+
+      const basePrice =
+        orderDiscountType === OrderDiscountLevel.ITEM
+          ? data?.price
+          : orderTotalPrice;
+
+      if (discountType === 'percent') {
+        return Math.round((basePrice * Number(discountValue)) / 100);
+      } else {
+        const directDiscount =
+          orderDiscountType === OrderDiscountLevel.ITEM
+            ? Number(discountValue) / data?.newQty
+            : Number(discountValue);
+        return i18nService.convertToMinorCurrency(directDiscount);
+      }
+    }, [
+      discountValue,
+      discountType,
+      orderDiscountType,
+      data?.price,
+      orderTotalPrice,
+      data?.newQty,
+    ]);
+
+    const discountPerQnty = React.useMemo(() => {
+      if (
+        orderDiscountType !== OrderDiscountLevel.ITEM ||
+        !data?.newQty ||
+        data.newQty === 0
+      )
+        return 0;
+      return discountAmountInMinor;
+    }, [discountAmountInMinor, orderDiscountType, data?.newQty]);
+
     const snapPoints = useMemo(
       () => (isKeyboardVisible ? ['100%'] : ['75%']),
       [isKeyboardVisible, orderDiscountType]
     );
+
+    const newPrice = useMemo(() => {
+      const basePrice =
+        orderDiscountType === 'item' ? data?.price || 0 : orderTotalPrice;
+
+      if (orderDiscountType === 'item') {
+        return Math.max(0, basePrice - discountPerQnty);
+      } else {
+        return Math.max(0, basePrice - discountAmountInMinor);
+      }
+    }, [
+      orderDiscountType,
+      data?.price,
+      orderTotalPrice,
+      discountPerQnty,
+      discountAmountInMinor,
+    ]);
+
+    const handleApply = () => {
+      const orderline =
+        orderDiscountType === OrderDiscountLevel.ITEM
+          ? data
+          : orderSummary?.lines?.[0] || data;
+
+      if (orderline) {
+        const finalDiscount =
+          discountType === 'percent'
+            ? Number(discountValue)
+            : i18nService.convertToMinorCurrency(Number(discountValue));
+
+        onApply(
+          orderline as ComOrderDataLine,
+          discountType,
+          finalDiscount,
+          orderDiscountType
+        );
+
+        handleClosePress();
+      }
+    };
 
     const onChangeDiscountType = (discountType: DiscountType) => {
       setDiscountValue('');
       setDiscountType(discountType);
     };
 
-    const handleApply = () => {
-      const orderline =
+    const actions = useMemo(
+      () => [
+        {
+          text: Strings.CANCEL,
+          onPress: handleClosePress,
+          textColor: colors['lightTheme'].primaryTextBlack,
+          bgColor: colors['lightTheme'].grayishblue,
+        },
+        {
+          text: Strings.APPLY,
+          onPress: handleApply,
+          textColor:
+            Boolean(error) || isEmpty(discountValue)
+              ? colors['lightTheme'].primaryTextBlack
+              : colors['lightTheme'].white,
+          bgColor:
+            Boolean(error) || isEmpty(discountValue)
+              ? colors['lightTheme'].grayishblue
+              : colors['lightTheme'].black,
+          disabled: Boolean(error) || isEmpty(discountValue) ? true : false,
+        },
+      ],
+      [handleClosePress, handleApply, discountValue]
+    );
+
+    const estimate = useMemo(() => {
+      const basePrice =
         orderDiscountType === OrderDiscountLevel.ITEM
-          ? data
-          : orderSummary?.lines.find((line) => line.productVariantId);
+          ? data?.price || 0
+          : orderTotalPrice;
 
-      onApply(
-        orderline,
-        discountType,
-        Number(discountValue),
-        orderDiscountType
-      );
-
-      handleClosePress();
-    };
-
-    const newPrice = React.useMemo(() => {
-      const price =
-        orderDiscountType === OrderDiscountLevel.ITEM
-          ? i18nService.convertToMajorCurrency(data?.price)
-          : i18nService.convertToMajorCurrency(orderSummary?.total || 0) +
-            i18nService.convertToMajorCurrency(orderSummary?.discount || 0);
-
-      if (!price) {
-        return 0;
-      }
-      if (discountType === 'percent') {
-        return price - price * Number(discountValue) * 0.01;
-      }
-
-      if (orderDiscountType === OrderDiscountLevel.ITEM) {
-        return price - discountPerQnty;
-      }
-      return price - Number(discountValue);
-    }, [data, discountValue, discountType, orderSummary, orderDiscountType]);
-
-    const actions = [
-      {
-        textColor: colors['lightTheme'].primaryTextBlack,
-        bgColor: colors['lightTheme'].grayishblue,
-        text: Strings.CANCEL,
-        onPress: handleClosePress,
-      },
-      {
-        textColor:
-          Boolean(error) || isEmpty(discountValue)
-            ? colors['lightTheme'].primaryTextBlack
-            : colors['lightTheme'].white,
-        bgColor:
-          Boolean(error) || isEmpty(discountValue)
-            ? colors['lightTheme'].grayishblue
-            : colors['lightTheme'].black,
-        text: Strings.APPLY,
-        onPress: handleApply,
-        disabled: Boolean(error) || isEmpty(discountValue) ? true : false,
-      },
-    ];
-
-    const estimate = [
-      {
-        text: Strings.OLD_PRICE,
-        value: `${i18nService.getCurrencySymbol()}${
-          orderDiscountType === OrderDiscountLevel.ITEM
-            ? i18nService.convertToMajorCurrency(data?.price)
-            : i18nService.convertToMajorCurrency(orderSummary?.total || 0) +
-              i18nService.convertToMajorCurrency(orderSummary?.discount || 0)
-        }`,
-      },
-      {
-        text: `${
-          discountType === 'percent'
-            ? `${discountValue}%`
-            : `${i18nService.getCurrencySymbol()}${discountValue}`
-        } Discount`,
-        value: `${
-          discountType === 'percent' && discountValue
-            ? `${i18nService.getCurrencySymbol()}${(orderDiscountType ===
-              OrderDiscountLevel.ITEM
-                ? i18nService.convertToMajorCurrency(data?.price) *
-                  Number(discountValue)
-                : (i18nService.convertToMajorCurrency(
-                    orderSummary?.total || 0
-                  ) +
-                    i18nService.convertToMajorCurrency(
-                      orderSummary?.discount || 0
-                    )) *
-                  Number(discountValue)
-              ).toFixed(2)}`
-            : orderDiscountType === OrderDiscountLevel.ITEM
-              ? `${i18nService.getCurrencySymbol()}${i18nService.convertToMajorCurrency(discountPerQnty)}`
-              : `${i18nService.getCurrencySymbol()}${discountValue}`
-        }`,
-        valColor: colors['lightTheme'].limeGreen,
-        textColor: colors['lightTheme'].limeGreen,
-        sign: '- ',
-        isDivider: true,
-      },
-      {
-        text: Strings.NEW_PRICE,
-        value: `${i18nService.getCurrencySymbol()}${newPrice}`,
-        sign: '= ',
-      },
-      {
-        text: Strings.QUANTITY,
-        value: data?.quantity || '0',
-        sign: 'x ',
-        isDivider: true,
-        level: 'item',
-      },
-      {
-        text: Strings.INLINE_PRICE,
-        value: `${i18nService.getCurrencySymbol()}${formatNumberWithCommas(
-          Number((data?.newQty || 0) * newPrice)
-        )}`,
-        sign: '= ',
-        color: colors['lightTheme'].primaryTextBlack,
-        level: 'item',
-      },
-    ];
+      return [
+        {
+          text: Strings.OLD_PRICE,
+          value: getFormattedAmount(basePrice),
+        },
+        {
+          text: `${
+            discountType === 'percent'
+              ? `%`
+              : `${i18nService.getCurrencySymbol()}`
+          } Discount`,
+          value: discountValue
+            ? `${getFormattedAmount(discountAmountInMinor)}`
+            : `${i18nService.getCurrencySymbol()} 0.00`,
+          valColor: colors['lightTheme'].limeGreen,
+          textColor: colors['lightTheme'].limeGreen,
+          sign: '- ',
+          isDivider: true,
+        },
+        {
+          text: Strings.NEW_PRICE,
+          value: getFormattedAmount(newPrice),
+          sign: '= ',
+        },
+        {
+          text: Strings.QUANTITY,
+          value: data?.newQty || '0',
+          sign: 'x ',
+          isDivider: true,
+          level: 'item',
+        },
+        {
+          text: Strings.INLINE_PRICE,
+          value: getFormattedAmount(newPrice * (data?.newQty || 0)),
+          sign: '= ',
+          color: colors['lightTheme'].primaryTextBlack,
+          level: 'item',
+        },
+      ];
+    }, [
+      orderDiscountType,
+      data,
+      orderTotalPrice,
+      discountType,
+      discountValue,
+      discountAmountInMinor,
+      newPrice,
+    ]);
 
     React.useEffect(() => {
       const onKeyboardShow: KeyboardEventListener = () =>

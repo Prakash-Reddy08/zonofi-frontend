@@ -22,6 +22,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
   onRemoveDiscount,
 }) => {
   const isPercentDiscount = discount?.discountType === 'percent';
+
   return (
     <View
       style={[
@@ -46,7 +47,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
             </Text>
             <Text>
               {getCalculatedAmount(
-                String(price * qnty * Number(discount?.discount))
+                String((price * Number(discount?.discount)) / 100)
               )}
             </Text>
           </Text>
