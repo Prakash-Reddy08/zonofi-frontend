@@ -24,3 +24,21 @@ export const getCalculatedAmount = (
   }
   return i18nService.getCurrencySymbol();
 };
+
+export const getCurrenySign = () => {
+  return i18nService.getCurrencySymbol();
+};
+
+export const toMinorCurrency = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return i18nService.convertToMinorCurrency(amt);
+  }
+  return 0;
+};
+
+export const toMajorCurrency = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return i18nService.convertToMajorCurrency(amt);
+  }
+  return 0;
+};

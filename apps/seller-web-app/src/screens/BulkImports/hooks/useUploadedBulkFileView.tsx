@@ -786,7 +786,7 @@ export const useUploadedBulkFileView = () => {
         invoiceCustomerName: item?.customerName || '-',
         invoiceNumber: item?.docNumber || '-',
         invoiceDate: item?.invoiceDate || '-',
-        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount, true),
         invoiceStatus: (
           <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
         ),

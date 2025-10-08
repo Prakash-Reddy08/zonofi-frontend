@@ -187,7 +187,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               />
               <PaymentSummary
                 label="Amount"
-                value={getFormattedAmount(formData?.amountPaid)}
+                value={getFormattedAmount(formData?.amountPaid, true)}
               />
             </div>
             <div className="payment-details-body-section">
