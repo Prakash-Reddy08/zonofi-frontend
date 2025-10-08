@@ -140,7 +140,7 @@ export const fetchSalesOrders = async (
   const response = await salesOrderApi({
     params: {
       sellerWorkspaceId:
-        sellerWorkspaceId || configOrder?.userData?.workspaceId,
+        configOrder?.userData?.workspaceId || sellerWorkspaceId,
       timestamp: epochTime,
     },
   }).unwrap();
