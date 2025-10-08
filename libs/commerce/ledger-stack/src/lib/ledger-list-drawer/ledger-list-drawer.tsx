@@ -107,7 +107,7 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
           textOverflowLimit: 25,
         },
         paymentType: payment?.paymentType ?? '-',
-        amount: getFormattedAmount(payment?.amountPaid),
+        amount: getFormattedAmount(payment?.amountPaid, true),
         status: <PaymentStatusTags paymentStatus={payment?.status} />,
         action: (
           <div

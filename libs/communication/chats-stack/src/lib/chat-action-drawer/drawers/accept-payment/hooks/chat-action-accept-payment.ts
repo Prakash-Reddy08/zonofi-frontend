@@ -143,7 +143,7 @@ export const useAcceptPayment = () => {
       inviteId: String(customerId),
       createdBy: userId,
       paymentDate: convertToUTC(paymentDetails?.paymentDate),
-      amountPaid: Number(paymentDetails?.paymentAmount),
+      amountPaid: Number(paymentDetails?.paymentAmount, true),
       allocatedAmount: response?.data?.allocatedAmount,
       currencyCode: 'INR',
       paymentMode: paymentDetails?.paymentMode,

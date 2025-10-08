@@ -21,7 +21,6 @@ import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { useNavigate } from 'react-router-dom';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
-import { i18nService } from '@zonofi/i18n';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -68,9 +67,7 @@ export const useSavePayment = ({
       createdBy: paymentCustomerInfo?.createdBy,
       paymentDate: paymentDate,
       paymentMode: paymentMode,
-      amountPaid: i18nService.convertToMinorCurrency(
-        Number(String(paymentDetails?.amountPaid)?.replace(/,/g, ''))
-      ),
+      amountPaid: Number(String(paymentDetails?.amountPaid)?.replace(/,/g, '')),
       doctype: 'PYMNT',
       currencyCode: 'INR',
       bankReference: sanitizeValue(paymentDetails?.bankReference),

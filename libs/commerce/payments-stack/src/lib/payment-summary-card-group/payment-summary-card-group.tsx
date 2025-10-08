@@ -81,11 +81,11 @@ export const PaymentSummaryCardGroup: React.FC<
           }}
           nativeID="summary-card-value-text"
         >
-          {getCalculatedAmount(amount)}
+          {getCalculatedAmount(amount, true)}
         </Text>
         <TogglePopUp
           heading={getPaymentSummaryCardType(summaryType).text}
-          value={getFormattedAmount(Number(amount))}
+          value={getFormattedAmount(Number(amount), true)}
         />
       </View>
     </View>
