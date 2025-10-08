@@ -49,6 +49,7 @@ import { DocumentPickerResponse } from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { useGetMediaActions } from '@zonofi/chats-native';
+import { i18nService } from '@zonofi/i18n';
 
 const initialInvoiceDetails: UploadInvoiceInputs = {
   orderNumbers: {
@@ -250,7 +251,9 @@ export const UploadInvoiceScreen: React.FC<
     setUploadButtonLoading(true);
     createInvoice({
       workspaceId: workspaceId,
-      invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
+      invoiceAmount: i18nService.convertToMinorCurrency(
+        Number(invoiceDetails?.invoiceAmount?.replace(/,/g, ''))
+      ),
       invoiceDate: formatDate(invoiceDetails?.invoiceDate),
       dueDate: formatDate(invoiceDetails?.dueDate),
       docNumber: invoiceDetails?.invoiceNumber,
