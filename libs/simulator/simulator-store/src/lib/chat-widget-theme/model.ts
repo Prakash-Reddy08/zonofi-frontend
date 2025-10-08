@@ -2,7 +2,6 @@ export interface BrandingModel {
   primaryColor: string;
   homeScreenLogo: string;
   launcherLogo: string;
-  headerBackground: string;
 }
 
 export interface ColorModel {

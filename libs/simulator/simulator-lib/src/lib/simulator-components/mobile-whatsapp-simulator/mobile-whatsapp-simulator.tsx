@@ -53,7 +53,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
       <div
         className="profile-bar"
-        style={{ background: chatWidgetTheme?.branding?.headerBackground }}
+        style={{ background: chatWidgetTheme?.branding?.primaryColor }}
       >
         <img
           src={
@@ -108,7 +108,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
             background: chatWidgetTheme?.colors?.senderTextColor,
           }}
         >
-          {!hideInput && (
+          {hideInput && (
             <>
               <div className="chat-bar-input">
                 <CustomInputTextArea
@@ -140,13 +140,21 @@ export const MobileWhatsappSimulator: React.FC = () => {
                   ref={inputRef}
                 />
               </div>
-              <img
-                src={JTBD_SVGS.SendGreenIcon}
-                alt=""
+              <div
                 className="chat-bar-send"
-                height={38}
                 onClick={() => sendWhatsappMessage()}
-              />
+                style={{
+                  backgroundColor: chatWidgetTheme?.branding?.primaryColor,
+                }}
+              >
+                <img
+                  src={JTBD_SVGS.SendIcon}
+                  alt=""
+                  width={16}
+                  height={18}
+                  className="chat-bar-send-icon"
+                />
+              </div>
             </>
           )}
         </div>

@@ -36,7 +36,6 @@ interface ConfigData {
     homeScreenLogo: string;
     launcherLogo: string;
     closeLogo?: string;
-    headerBackground: string;
   };
   welcomeMessage: string;
   launcher: {
