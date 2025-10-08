@@ -30,6 +30,7 @@ import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { isEmpty } from 'lodash';
 import { Strings } from '../../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 interface UseUploadPaymentProps {
   mediaState: MediaState;
@@ -239,8 +240,8 @@ export const useUploadPayment = ({
       inviteId: customerId ? String(customerId) : customer_Id,
       createdBy: userId,
       paymentDate: paymentDate,
-      amountPaid: amountPaid,
-      allocatedAmount: amountPaid,
+      amountPaid: i18nService.convertToMinorCurrency(amountPaid),
+      allocatedAmount: i18nService.convertToMinorCurrency(amountPaid),
       paymentMode: paymentModeKey,
       bankReference: sanitizeValue(paymentDetails?.bankReference),
       bankName: sanitizeValue(paymentDetails?.bankName),
