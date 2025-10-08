@@ -177,8 +177,22 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             alt=""
             style={{
               cursor: 'pointer',
+              height: 16,
+              width: 16,
             }}
-            onClick={() => {}}
+            onClick={() => {
+              const newData = priceListData?.customersData?.filter(
+                (x) => x?.id !== item?.id
+              );
+              const newCustomerIds = priceListData?.customerIds?.filter(
+                (y) => y !== item?.id
+              );
+              const newDraftCustomerIds =
+                priceListData?.draftCustomerIds?.filter((y) => y !== item?.id);
+              onChange('customersData', newData);
+              onChange('customerIds', newCustomerIds);
+              onChange('draftCustomerIds', newDraftCustomerIds);
+            }}
           />
         ),
       };
@@ -262,8 +276,23 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             alt=""
             style={{
               cursor: 'pointer',
+              height: 16,
+              width: 16,
             }}
-            onClick={() => {}}
+            onClick={() => {
+              const newData = priceListData?.cfaData?.filter(
+                (x) => x?.id !== item?.id
+              );
+              const newCfaIds = priceListData?.cfaIds?.filter(
+                (y) => y !== item?.id
+              );
+              const newDraftCfaIds = priceListData?.draftCfaIds?.filter(
+                (y) => y !== item?.id
+              );
+              onChange('cfaData', newData);
+              onChange('cfaIds', newCfaIds);
+              onChange('draftCfaIds', newDraftCfaIds);
+            }}
           />
         ),
       };
@@ -493,7 +522,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             style={{
               ...globalStyles.pL8,
               ...globalStyles.pR8,
-              marginBottom: '1px solid #D9D9D9',
+              borderBottom: '1px solid #D9D9D9',
             }}
           >
             <CustomHeader
@@ -571,25 +600,27 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           {priceListData?.selectedCriteria === 'segment' ? (
             priceListData?.segmentsData &&
             priceListData?.segmentsData?.length > 0 ? (
-              <SegmentGroup
-                folders={priceListData?.segmentsData}
-                selectedChannelIds={priceListData?.segmentIds}
-                toggleChecked={(id, select) => {
-                  if (priceListData?.draftSegmentIds?.includes(id)) {
-                    onChange(
-                      'draftSegmentIds',
-                      priceListData?.draftSegmentIds?.filter((x) => x !== id)
-                    );
-                  } else {
-                    onChange('draftSegmentIds', [
-                      ...(priceListData?.draftSegmentIds
-                        ? priceListData?.draftSegmentIds
-                        : []),
-                      id,
-                    ]);
-                  }
-                }}
-              />
+              <div style={{ margin: 16 }}>
+                <SegmentGroup
+                  folders={priceListData?.segmentsData ?? []}
+                  selectedChannelIds={priceListData?.draftSegmentIds ?? []}
+                  toggleChecked={(id, select) => {
+                    if (priceListData?.draftSegmentIds?.includes(id)) {
+                      onChange(
+                        'draftSegmentIds',
+                        priceListData?.draftSegmentIds?.filter((x) => x !== id)
+                      );
+                    } else {
+                      onChange('draftSegmentIds', [
+                        ...(priceListData?.draftSegmentIds
+                          ? priceListData?.draftSegmentIds
+                          : []),
+                        id,
+                      ]);
+                    }
+                  }}
+                />
+              </div>
             ) : (
               <EmptyViewNew
                 imageUrl={SHARED_PNGS.NoSegmentChart}
@@ -644,108 +675,99 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 }}
                 wrapperClassName={'fixActionColumn customer-data-table'}
               />
-              {priceListData?.[draftKey]?.length > 0 && (
-                <CustomFooter
-                  customInnerStyles={{
-                    paddingLeft: 16,
-                    paddingRight: 16,
-                    paddingTop: 8,
-                    paddingBottom: 8,
-                  }}
-                  marginLeft="0px"
-                  customStyles={{ position: 'absolute', bottom: 0, left: 0 }}
-                  // position=''
-                  left={
-                    <div
-                      style={{ display: 'flex', alignItems: 'center', gap: 4 }}
-                    >
-                      <GetString
-                        text={`${priceListData?.[draftKey]?.length} ${priceListData?.selectedCriteria}s Selected`}
-                        fontColor="#FFFFFF"
-                        fontSize="14px"
-                        fontStyle="regular"
-                        style={{ marginRight: 6 }}
-                      />
-                      <div
-                        onClick={() => {
-                          onChange(draftKey, []);
-                        }}
-                        style={{ cursor: 'ponter' }}
-                      >
-                        <GetString
-                          text={'Clear Selection'}
-                          fontColor="#DD360C"
-                          fontSize="14px"
-                          fontStyle="regular"
-                          style={{
-                            cursor: 'pointer',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  }
-                  right={
-                    <div className="custom-footer-container">
-                      <DualButton
-                        primary={{
-                          text: `${
-                            priceListData?.[draftKey]?.length ===
-                            priceListData?.[activeKey]?.length
-                              ? ' Remove All'
-                              : ' Remove'
-                          }`,
-                          styles: { fontWeight: '600' },
-                          onClick: () => {
-                            const remainIds = priceListData?.[
-                              activeKey
-                            ]?.filter(
-                              (x) => !priceListData?.[draftKey]?.includes(x)
-                            );
-                            if (
-                              priceListData?.selectedCriteria === 'segement'
-                            ) {
-                              const filteredData = filterFoldersByGroupIds(
-                                criteriaData?.segmentData?.data,
-                                remainIds
-                              );
-                              onChange('segmentsData', filteredData);
-                            } else {
-                              const newData = priceListData?.[
-                                activeDataKey
-                              ]?.filter(
-                                (x) =>
-                                  !priceListData?.[draftKey]?.includes(x?.id)
-                              );
-                              onChange(activeDataKey, newData);
-                            }
-
-                            onChange(draftKey, []);
-                            onChange(activeKey, remainIds);
-                          },
-                          disabled: false,
-                          backgroundColor: '#DD360C',
-                          width: '122px',
-                          fontColor: 'white',
-                          border: '1px solid #DD360C',
-                          borderRadius: '4px',
-                          height: '44px',
-
-                          icon: (
-                            <SHARED_SVGS.MinusComponent
-                              color={'white'}
-                              height={20}
-                              width={20}
-                            />
-                          ),
-                        }}
-                      />
-                    </div>
-                  }
-                />
-              )}
             </>
           )}
         </div>
+
+        {priceListData?.[draftKey]?.length > 0 && (
+          <CustomFooter
+            customInnerStyles={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+            marginLeft="0px"
+            customStyles={{ position: 'absolute', bottom: 0, left: 0 }}
+            // position=''
+            left={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <GetString
+                  text={`${priceListData?.[draftKey]?.length} ${priceListData?.selectedCriteria}s Selected`}
+                  fontColor="#FFFFFF"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{ marginRight: 6 }}
+                />
+                <div
+                  onClick={() => {
+                    onChange(draftKey, []);
+                  }}
+                  style={{ cursor: 'ponter' }}
+                >
+                  <GetString
+                    text={'Clear Selection'}
+                    fontColor="#DD360C"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                </div>
+              </div>
+            }
+            right={
+              <div className="custom-footer-container">
+                <DualButton
+                  primary={{
+                    text: `${
+                      priceListData?.[draftKey]?.length ===
+                      priceListData?.[activeKey]?.length
+                        ? ' Remove All'
+                        : ' Remove'
+                    }`,
+                    styles: { fontWeight: '600', ...globalStyles.mR42 },
+                    onClick: () => {
+                      const remainIds = priceListData?.[activeKey]?.filter(
+                        (x) => !priceListData?.[draftKey]?.includes(x)
+                      );
+                      if (priceListData?.selectedCriteria === 'segment') {
+                        const filteredData = filterFoldersByGroupIds(
+                          criteriaData?.segmentData?.data,
+                          remainIds
+                        );
+                        onChange('segmentsData', filteredData);
+                      } else {
+                        const newData = priceListData?.[activeDataKey]?.filter(
+                          (x) => !priceListData?.[draftKey]?.includes(x?.id)
+                        );
+                        onChange(activeDataKey, newData);
+                      }
+
+                      onChange(draftKey, []);
+                      onChange(activeKey, remainIds);
+                    },
+                    disabled: false,
+                    backgroundColor: '#DD360C',
+                    width: '122px',
+                    fontColor: 'white',
+                    border: '1px solid #DD360C',
+                    borderRadius: '4px',
+                    height: '44px',
+                    icon: (
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
+                        height={20}
+                        width={20}
+                      />
+                    ),
+                  }}
+                />
+              </div>
+            }
+          />
+        )}
       </div>
 
       {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'customer' && (

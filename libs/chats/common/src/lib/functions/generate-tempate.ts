@@ -190,7 +190,7 @@ export const getInvoiceTemplateParams = (
           { type: 'text', text: data?.invoiceNumber || '-' },
           {
             type: 'text',
-            text: getFormattedAmount(Number(data?.invoiceAmount) || 0),
+            text: getFormattedAmount(Number(data?.invoiceAmount) || 0, true),
           },
           {
             type: 'text',

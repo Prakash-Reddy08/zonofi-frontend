@@ -143,6 +143,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                   ]);
                 }
               }}
+              alt=""
             />
           ),
         },

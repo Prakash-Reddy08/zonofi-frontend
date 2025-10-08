@@ -8,6 +8,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/zono-money-store';
+import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
@@ -97,9 +98,19 @@ export const useParseImageFile = ({
               break;
 
             case PaymentFieldKeys.AMOUNT_PAID:
-              extractedData[field.key] = value
-                ? String(value).replace(/^₹\s?/, '')
-                : '';
+              if (value) {
+                const symbol = i18nService.getCurrencySymbol() || '';
+                const escaped = symbol.replace(
+                  /[-\\/\\^$*+?.()|[\\]{}]/g,
+                  '\\$&'
+                );
+                extractedData[field.key] = String(value).replace(
+                  new RegExp(`^${escaped}\\s?`),
+                  ''
+                );
+              } else {
+                extractedData[field.key] = '';
+              }
               break;
 
             case PaymentFieldKeys.PAYMENT_DATE:

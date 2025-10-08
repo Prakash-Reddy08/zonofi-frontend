@@ -12,6 +12,7 @@ import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import InvoiceDetails from '../invoice-details/invoice-details';
 import _ from 'lodash';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface Loaders {
   pdf: boolean;
@@ -103,8 +104,8 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                   lineData?.skuCode
                     ? `${lineData?.skuCode} - SKU Code`
                     : lineData?.sku
-                      ? `${lineData?.sku} - SKU Code`
-                      : '-'
+                    ? `${lineData?.sku} - SKU Code`
+                    : '-'
                 }`}
               </Text>
               {isHovered ? (
@@ -139,8 +140,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
     </Modal>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   text: {

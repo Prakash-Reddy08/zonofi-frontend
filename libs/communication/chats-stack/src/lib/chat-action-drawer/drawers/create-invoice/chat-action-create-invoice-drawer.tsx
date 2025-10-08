@@ -226,9 +226,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         )
           ? invoiceParsedDataResponse?.data?.invoiceNumber
           : '',
-        invoiceAmount: i18nService
-          .convertToMajorCurrency(Number(amount))
-          .toString(),
+        invoiceAmount: amount,
         invoiceDate: invoiceDate ?? '-',
         dueDate: dueDate ?? '-',
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)

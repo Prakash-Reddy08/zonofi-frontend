@@ -157,7 +157,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
         customerName: item?.customerName || '-',
         customerCode: item?.distributorCode || '-',
         dueDate: item?.dueDate || '-',
-        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount, true),
         amountPaid: getFormattedAmount(0),
         paymentID: '-',
         invoiceStatus: (

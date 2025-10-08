@@ -227,21 +227,21 @@ export const usePriceListForm = (props: {
       onChange(
         field,
         isAllSelected
-          ? (remainIds ?? [])
-          : ([...(allIds ?? []), ...(selectedIds ?? [])] ?? [])
+          ? remainIds ?? []
+          : [...(allIds ?? []), ...(selectedIds ?? [])] ?? []
       );
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? (customerRes?.data?.customers ?? [])
-            : (cfaResponse?.data?.cfas ?? []);
+            ? customerRes?.data?.customers ?? []
+            : cfaResponse?.data?.cfas ?? [];
         const data =
           draftField === 'draftCustomerData'
-            ? (priceListData?.draftCustomerData ?? [])
-            : (priceListData?.draftCfaData ?? []);
+            ? priceListData?.draftCustomerData ?? []
+            : priceListData?.draftCfaData ?? [];
         onChange(
           draftField,
-          isAllSelected ? data : ([...data, ...selectedData] ?? [])
+          isAllSelected ? data : [...data, ...selectedData] ?? []
         );
       }
     };
@@ -249,26 +249,31 @@ export const usePriceListForm = (props: {
     return { checkboxIcon, handleCheckboxClick };
   };
 
-  const customerIds = customerRes?.data?.customers?.map((x) => x?.id) ?? [];
+  const currentPageCustomerIds =
+    customerRes?.data?.customers?.map((x) => x?.id) ?? [];
   const currentPagecfaIds = cfaResponse?.data?.cfas?.map((x) => x?.id) ?? [];
 
   const customerCheckboxData = getCheckboxData(
     priceListData?.customersData?.map((x) => x?.id),
-    priceListData?.draftCustomerIds,
+    priceListData?.draftCustomerIds?.length > 0
+      ? priceListData?.customersData?.map((x) => x?.id)
+      : [],
     'draftCustomerIds',
     onChange
   );
 
   const draftCustomerCheckboxData = getCheckboxData(
     priceListData?.customerIds,
-    customerIds,
+    currentPageCustomerIds,
     'customerIds',
     onChange,
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
     priceListData?.cfaData?.map((x) => x?.id),
-    priceListData?.draftCfaIds,
+    priceListData?.draftCfaIds?.length > 0
+      ? priceListData?.cfaData?.map((x) => x?.id)
+      : [],
     'draftCfaIds',
     onChange
   );

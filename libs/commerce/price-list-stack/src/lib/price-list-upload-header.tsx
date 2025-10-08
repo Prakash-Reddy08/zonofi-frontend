@@ -60,7 +60,12 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
   return (
     <div className="header">
       <div className="left">
-        <div style={{ cursor: 'pointer' }}>
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            onClikBackButton();
+          }}
+        >
           <Icon
             type={'entypo'}
             name={'chevron-thin-left'}
@@ -127,8 +132,8 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
                 page > 2
                   ? '#2ABB7F'
                   : page === 2
-                    ? colors.raisinBlack.secondary
-                    : '#758195'
+                  ? colors.raisinBlack.secondary
+                  : '#758195'
               }`,
             }}
           >

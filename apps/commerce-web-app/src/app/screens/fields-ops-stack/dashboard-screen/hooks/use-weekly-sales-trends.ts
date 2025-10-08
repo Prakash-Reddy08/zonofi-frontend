@@ -284,17 +284,7 @@ export const useWeeklySalesTrends = () => {
         position: 'right',
         axisLabel: {
           formatter: function (value: number) {
-            // Format based on the unit
-            const unitSymbol =
-              salesUnit === 'Crores' ? 'Cr' : salesUnit === 'Lakhs' ? 'L' : 'K';
-
-            if (value >= 100) {
-              return `${Math.round(value)}${unitSymbol}`;
-            } else if (value >= 10) {
-              return `${Math.round(value * 10) / 10}${unitSymbol}`;
-            } else {
-              return `${Math.round(value * 100) / 100}${unitSymbol}`;
-            }
+            return getCalculatedAmount(value);
           },
         },
         // Ensure unique tick values to avoid duplicates

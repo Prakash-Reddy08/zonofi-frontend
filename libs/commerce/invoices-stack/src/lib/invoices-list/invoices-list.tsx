@@ -263,17 +263,17 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ? item?.messageStatus?.MESSAGE_SEEN
           ? MessageStatus.MESSAGE_SEEN
           : item?.messageStatus?.MESSAGE_DELIVERED
-            ? MessageStatus.MESSAGE_DELIVERED
-            : item?.messageStatus?.MESSAGE_SENT
-              ? MessageStatus.MESSAGE_SENT
-              : null
+          ? MessageStatus.MESSAGE_DELIVERED
+          : item?.messageStatus?.MESSAGE_SENT
+          ? MessageStatus.MESSAGE_SENT
+          : null
         : null;
       const engagedStatus = item?.messageStatus
         ? item?.messageStatus?.generate_payment_advice
           ? EngagedStatus.generate_payment_advice
           : item?.messageStatus?.raise_an_issue
-            ? EngagedStatus.raise_an_issue
-            : null
+          ? EngagedStatus.raise_an_issue
+          : null
         : null;
       return {
         invoiceNumberDate: (
@@ -354,8 +354,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                         bulkSendPaymentRequest && disabled
                           ? SVGS.CheckBoxGrey
                           : selectedIds.some((obj) => obj.id === item.id)
-                            ? SVGS.Checked
-                            : SVGS.DefaultCheck,
+                          ? SVGS.Checked
+                          : SVGS.DefaultCheck,
                     }}
                     style={{
                       height: 15,
@@ -417,7 +417,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
-        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount, true),
         // amountPaid: getFormattedAmount(item?.paidAmount),
         // paymentId:
         //   item?.payments?.length > 0

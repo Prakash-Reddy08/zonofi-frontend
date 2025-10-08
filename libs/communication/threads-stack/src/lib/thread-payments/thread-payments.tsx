@@ -112,7 +112,9 @@ export const getThreadPaymentItem = (
                 ...theme.fontConfig.semiBold,
                 color: '#676769',
               }}
-            >{`Payment ID: ${payment?.paymentRefCode ?? '<Not Available>'}`}</div>
+            >{`Payment ID: ${
+              payment?.paymentRefCode ?? '<Not Available>'
+            }`}</div>
             <div
               className="comms-font-size-semi-regular thread-orders-items-font"
               style={{
@@ -142,7 +144,7 @@ export const getThreadPaymentItem = (
                 color: '#676769',
               }}
             >
-              {getFormattedAmount(Number(payment?.amountPaid))}
+              {getFormattedAmount(Number(payment?.amountPaid, true))}
             </div>
             <PaymentStatusTags paymentStatus={payment?.status} fontSize={10} />
           </div>
