@@ -203,13 +203,13 @@ export const useMobileWhatsappSimulator = () => {
               value: {
                 messages: [
                   {
-                    // ...(contextId
-                    //   ? {
-                    //       context: {
-                    //         id: contextId,
-                    //       },
-                    //     }
-                    //   : {}),
+                    ...(contextId
+                      ? {
+                          context: {
+                            id: contextId,
+                          },
+                        }
+                      : {}),
                     id: msgUUID,
                     type: 'text',
                     text: {
