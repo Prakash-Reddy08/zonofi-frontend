@@ -27,6 +27,7 @@ import {
   valueRequired,
   emailOrMobileValidate,
   ERROR_MESSAGES,
+  onlyDigits,
 } from '@zonofi/common';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
@@ -298,6 +299,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             globalStyles.textAlignLeft,
             { color: colors['lightTheme'].danger },
           ]}
+          validateInput={inputIsMobileNumber ? onlyDigits : undefined}
         />
 
         <View style={[globalStyles.pV4]}>

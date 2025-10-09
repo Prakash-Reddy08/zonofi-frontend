@@ -70,6 +70,7 @@ interface AnimatedTextInputProps {
   placeholder?: string;
   placeholderTextColor?: ColorValue;
   needErrorIcon?: boolean;
+  validateInput?: ValidationRule;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -104,6 +105,7 @@ export const AnimatedTextInput = forwardRef(
       placeholder = '',
       placeholderTextColor,
       needErrorIcon,
+      validateInput,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -287,6 +289,7 @@ export const AnimatedTextInput = forwardRef(
               placeholder={isFocused ? ` ${placeholder}` : ''}
               placeholderTextColor={placeholderTextColor}
               allowFontScaling={false}
+              validateInput={validateInput}
             />
             {requireCount && (
               <Text

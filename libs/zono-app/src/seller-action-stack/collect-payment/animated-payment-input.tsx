@@ -4,11 +4,11 @@ import {
   StyleProp,
   ViewStyle,
   ColorValue,
-  TextInput,
   TextInputProps,
   NativeSyntheticEvent,
   TextInputFocusEventData,
   Text,
+  TextInput as RNTextInput,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -19,6 +19,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { colors, globalStyles } from '../../styles';
 import { InputKeyboardType } from '../../types';
+import { TextInput } from '../../common';
+import { ValidationRule } from '@zonofi/common';
 
 interface AnimatedPaymentInputProps {
   value: string;
@@ -35,6 +37,7 @@ interface AnimatedPaymentInputProps {
   prefix?: string;
   prefixTextStyle?: StyleProp<ViewStyle>;
   keyboardType?: InputKeyboardType;
+  validateInput?: ValidationRule;
 }
 
 export const AnimatedPaymentInput = forwardRef<
@@ -56,9 +59,10 @@ export const AnimatedPaymentInput = forwardRef<
     prefix,
     prefixTextStyle,
     keyboardType = InputKeyboardType.TEXT,
+    validateInput,
   } = props;
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<RNTextInput>(null);
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
     containerHeight: 0,
@@ -160,6 +164,7 @@ export const AnimatedPaymentInput = forwardRef<
             },
           ]}
           keyboardType={keyboardType}
+          validateInput={validateInput}
           {...inputProps}
         />
       </View>

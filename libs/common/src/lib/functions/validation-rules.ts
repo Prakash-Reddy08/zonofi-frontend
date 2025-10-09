@@ -136,6 +136,12 @@ export const vechileValidate: ValidationRule = (
   return onValidate(value, REGEX.VEHICLE, ERROR_MESSAGES.VEHICLE);
 };
 
+export const priceValidate: ValidationRule = (
+  value: string
+): ValidationResult => {
+  return onValidate(value, REGEX.PRICE, ERROR_MESSAGES.AMOUNT);
+};
+
 function deepEqual(a: any, b: any): boolean {
   if (Object.is(a, b)) return true;
   if (
