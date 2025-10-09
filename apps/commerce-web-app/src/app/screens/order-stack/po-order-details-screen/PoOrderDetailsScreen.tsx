@@ -1376,7 +1376,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unitPrice: line?.unitPrice,
             orderId: line?.orderId,
             customerId: response?.data?.customerId,
-          } as UpdatedLine)
+          }) as UpdatedLine
       ) ?? ([] as UpdatedLine[])
     );
   }, [response?.data?.lines, response?.data?.customerId]);

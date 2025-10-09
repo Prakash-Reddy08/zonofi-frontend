@@ -936,8 +936,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-              ? 'cfas'
-              : 'channels',
+                ? 'cfas'
+                : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,

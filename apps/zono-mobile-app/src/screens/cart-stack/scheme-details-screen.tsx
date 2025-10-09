@@ -99,17 +99,17 @@ export const SchemeDetailsScreen: React.FC<
     productVariantId: Number(
       JSON.parse(
         isBuyXGetY
-          ? schemeDetails?.variantIdsX ?? '[0]'
-          : schemeDetails?.productVariantIds ?? '[0]'
+          ? (schemeDetails?.variantIdsX ?? '[0]')
+          : (schemeDetails?.productVariantIds ?? '[0]')
       )[0]
     ),
     baseUom: schemeDetails?.baseUom ? schemeDetails?.baseUom : '-',
     minOrderQty: isBuyXGetY
       ? Number(schemeDetails?.qtyXFrom)
-      : schemeDetails?.minimumQty ?? 1,
+      : (schemeDetails?.minimumQty ?? 1),
     maxOrderQty: isBuyXGetY
       ? Number(schemeDetails?.qtyXTo)
-      : schemeDetails?.maximumQty ?? 100,
+      : (schemeDetails?.maximumQty ?? 100),
     packSize: schemeDetails?.packSize ?? '1',
   };
 
@@ -121,6 +121,9 @@ export const SchemeDetailsScreen: React.FC<
     schemeDetails?.startsAt,
     schemeDetails?.endsAt
   );
+
+  console.log('productDetails-==-=-=-<>>>', productDetails);
+  console.log('schemeDetails-==-=-=-<>>>', schemeDetails);
 
   return (
     <ScreenWrapper
@@ -220,16 +223,20 @@ export const SchemeDetailsScreen: React.FC<
             <HeaderWithInfo
               amount={Number(schemeDetails?.pts)}
               firstSub={Strings.PRICE}
-              secondSub={'18% GST is applicable'}
+              secondSub={
+                productDetails?.taxCategory?.name
+                  ? `${productDetails?.taxCategory?.name} is applicable`
+                  : ''
+              }
             />
             <HeaderWithInfo
               amount={10}
               firstSub={Strings.YOUR_MARGIN}
-              secondSub={Strings.X_PERCENT.replace('X', '12')}
+              secondSub={''}
               amountColor={colors['lightTheme'].magentaViolet}
             />
             <HeaderWithInfo
-              amount={productDetails?.stock}
+              amount={Number(productDetails?.stock)}
               firstSub={Strings.CRR_STOCK}
               secondSub={Strings.PACK_SIZE_X.replace(
                 'X',

@@ -23,7 +23,6 @@ import {
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
 import { OrderDownloadModal } from './order-download-modal';
-import { OrderLineDetailModal } from './order-line-detail-modal';
 import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
@@ -82,7 +81,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const reorderRef = React.useRef<BottomSheetModal>(null);
     const addProductToOrderModalRef = React.useRef<BottomSheetModal>(null);
     const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
-    const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
     const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
     const orderTagModalRef = React.useRef<BottomSheetModal>(null);
     const cancelOrderRef = React.useRef<BottomSheetModal>(null);
@@ -95,9 +93,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
       addProductToOrderModalRef?.current?.present();
     //discount ref
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
-
-    const showOrderLineDetailModal = () =>
-      orderLineDetailModalRef?.current?.present();
 
     const showOrderSummaryModal = () =>
       orderSummaryModalRef?.current?.present();
@@ -155,7 +150,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
       showReorderModal,
       showAddProductModal,
       showDiscountModal,
-      showOrderLineDetailModal,
       showOrderSummaryModal,
       showOrderTagModal,
       showCancelOrderModal,
@@ -201,10 +195,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
         />
         <ReorderModal ref={reorderRef} />
         <StatusHistoryModal ref={statusHistoryRef} status={status as string} />
-        <OrderLineDetailModal
-          ref={orderLineDetailModalRef}
-          orderLine={selectedLine}
-        />
         <OrderSummaryModal ref={orderSummaryModalRef} data={orderSummary} />
         <OrderTagModal
           ref={orderTagModalRef}

@@ -1,8 +1,7 @@
 import React from 'react';
-import { formatToIndianCurrency } from '../../helpers';
+import { View } from 'react-native';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
-import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -16,7 +15,8 @@ import {
 } from '../../common';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import { ValidationRule, valueRequired } from '@zonofi/common';
+import { amountValidate, ValidationRule, valueRequired } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -38,6 +38,7 @@ interface InputFields {
   keyboardType?: InputKeyboardType;
   textInputheight?: number;
   multiline?: boolean;
+  validateInput?: ValidationRule;
 }
 
 const getMandatoryString = (value: string) => `${value}*`;
@@ -75,9 +76,10 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         type: 'text',
         key: 'invoiceAmount',
         label: getMandatoryString(Strings.INVOICE_AMOUNT),
-        prefix: '₹',
+        prefix: i18nService.getCurrencySymbol(),
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
+        validateInput: amountValidate,
       },
       {
         type: 'date',
@@ -162,10 +164,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                     }
                     key={inputProps?.key}
                     onChangeText={(text) => {
-                      const changedText =
-                        inputProps?.key === 'invoiceAmount'
-                          ? formatToIndianCurrency(text)
-                          : text;
+                      const changedText = text;
                       onUpdateInvoiceDetails(inputProps.key, changedText);
                     }}
                     labelText={globalStyles.ttHovesMedium14.fontFamily}
@@ -173,6 +172,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                     labeltextColor={colors['lightTheme'].textSecondary}
                     textFontStyle={globalStyles.ttHovesMedium16}
                     checkFocus={false}
+                    validateInput={
+                      inputProps.key === 'invoiceAmount'
+                        ? inputProps.validateInput
+                        : undefined
+                    }
                   />
                 );
               case 'date': {

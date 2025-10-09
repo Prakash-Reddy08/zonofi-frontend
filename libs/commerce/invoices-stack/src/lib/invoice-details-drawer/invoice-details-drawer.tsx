@@ -104,8 +104,8 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                   lineData?.skuCode
                     ? `${lineData?.skuCode} - SKU Code`
                     : lineData?.sku
-                    ? `${lineData?.sku} - SKU Code`
-                    : '-'
+                      ? `${lineData?.sku} - SKU Code`
+                      : '-'
                 }`}
               </Text>
               {isHovered ? (

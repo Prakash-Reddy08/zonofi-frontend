@@ -94,13 +94,13 @@ export const SearchSelectCustomersDrawer: React.FC<
                         text={
                           item?.companyName?.length > 26
                             ? `${item?.companyName?.slice(0, 26)}...`
-                            : item?.companyName ?? '-'
+                            : (item?.companyName ?? '-')
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.companyName ?? '-'
+                    (item?.companyName ?? '-')
                   ),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
@@ -165,13 +165,13 @@ export const SearchSelectCustomersDrawer: React.FC<
                 text={
                   address?.length > 26
                     ? `${address?.slice(0, 26)}...`
-                    : address ?? '-'
+                    : (address ?? '-')
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            address ?? '-'
+            (address ?? '-')
           ),
         action: null,
       };

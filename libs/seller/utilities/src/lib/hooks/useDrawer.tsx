@@ -1058,9 +1058,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                  inputType === 'checkboxDropdownInput'
-                ? formDetails[inputName]?.value
-                : 'valid';
+                    inputType === 'checkboxDropdownInput'
+                  ? formDetails[inputName]?.value
+                  : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&

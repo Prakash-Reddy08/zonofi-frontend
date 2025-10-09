@@ -394,19 +394,19 @@ export const useAddProductAction = () => {
     }
 
     defaultProductVariant.sku = product.sku;
-    defaultProductVariant.price = i18nService.convertToMajorCurrency(
+    defaultProductVariant.price = i18nService.convertToMinorCurrency(
       Number(product.price) ?? 0
     );
 
     defaultProductVariant.name = product.title;
     defaultProductVariant.shortName = product.title;
     defaultProductVariant.shortDescription = product.description;
-    defaultProductVariant.MRP = i18nService.convertToMajorCurrency(
+    defaultProductVariant.MRP = i18nService.convertToMinorCurrency(
       Number(product.price || 0)
     );
     defaultProductVariant.PTR = product.ptr
-      ? i18nService.convertToMajorCurrency(Number(product.ptr))
-      : i18nService.convertToMajorCurrency(Number(product.price || 0));
+      ? Number(product.ptr)
+      : i18nService.convertToMinorCurrency(Number(product.price || 0));
     defaultProductVariant.minOrderQty = product.minOrderQty
       ? Number(product.minOrderQty)
       : 1;

@@ -1,6 +1,7 @@
 import React, { ReactElement } from 'react';
 import { ERROR_MESSAGES, REGEX } from '../constants';
 import { ValidationResult, ValidationRule } from '../types';
+import { isValidCurrencyAmount } from './format-amount';
 
 type AnyProps = Record<string, unknown>;
 
@@ -79,7 +80,10 @@ export const nameLenValidation: ValidationRule = (
 export const amountValidate: ValidationRule = (
   value: string
 ): ValidationResult => {
-  return onValidate(value, REGEX.AMOUNT, ERROR_MESSAGES.AMOUNT);
+  if (isValidCurrencyAmount(value)) {
+    return { success: true };
+  }
+  return { success: false, error: ERROR_MESSAGES.AMOUNT };
 };
 
 export const dateValidation: ValidationRule = (

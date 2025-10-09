@@ -5,7 +5,7 @@ import _ from 'lodash';
 
 export const getSchemeStartEndDates = (startsAt: string, endsAt: string) => {
   const now = moment();
-  const dommmyyyyf = 'Do MMMM, YYYY';
+  const dommmyyyyf = 'Do MMM, YYYY';
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];

@@ -36,8 +36,8 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
         isInternalNote
           ? 'internal-note'
           : internalNoteMessages
-          ? 'internal-notes-tab'
-          : ''
+            ? 'internal-notes-tab'
+            : ''
       } primary-font-regular`}
     >
       <div className="msg-avatar">

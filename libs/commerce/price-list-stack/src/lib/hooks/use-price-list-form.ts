@@ -227,21 +227,21 @@ export const usePriceListForm = (props: {
       onChange(
         field,
         isAllSelected
-          ? remainIds ?? []
-          : [...(allIds ?? []), ...(selectedIds ?? [])] ?? []
+          ? (remainIds ?? [])
+          : ([...(allIds ?? []), ...(selectedIds ?? [])] ?? [])
       );
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? customerRes?.data?.customers ?? []
-            : cfaResponse?.data?.cfas ?? [];
+            ? (customerRes?.data?.customers ?? [])
+            : (cfaResponse?.data?.cfas ?? []);
         const data =
           draftField === 'draftCustomerData'
-            ? priceListData?.draftCustomerData ?? []
-            : priceListData?.draftCfaData ?? [];
+            ? (priceListData?.draftCustomerData ?? [])
+            : (priceListData?.draftCfaData ?? []);
         onChange(
           draftField,
-          isAllSelected ? data : [...data, ...selectedData] ?? []
+          isAllSelected ? data : ([...data, ...selectedData] ?? [])
         );
       }
     };

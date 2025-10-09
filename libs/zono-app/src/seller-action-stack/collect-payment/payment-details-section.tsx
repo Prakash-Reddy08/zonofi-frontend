@@ -24,6 +24,7 @@ import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { AnimatedPaymentInput } from './animated-payment-input';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -120,10 +121,16 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 key={index}
                 label={label}
                 value={String(currentValue)}
-                prefix={item?.prefix || undefined}
+                prefix={item?.prefix ? i18nService.getCurrencySymbol() : ''}
                 onChangeText={(text) => handleValueChange(item.key, text)}
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                keyboardType={item?.keyboardType}
+                validateInput={
+                  item.key === PaymentFieldKeys.AMOUNT_PAID
+                    ? item?.validateInput
+                    : undefined
+                }
               />
             );
         }
@@ -135,7 +142,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
       const defaultFields = [...defaultPaymentDetails];
 
       const paymentModeFields = paymentState.selectedPaymentMode
-        ? [...paymentTypeFields[paymentState.selectedPaymentMode]] || []
+        ? [...paymentTypeFields[paymentState.selectedPaymentMode]]
         : [];
 
       const narrationIndex = paymentModeFields.findIndex(

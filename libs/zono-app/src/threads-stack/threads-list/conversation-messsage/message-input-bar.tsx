@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
   View,
-  TextInput,
   TouchableOpacity,
   TextInputProps,
   NativeSyntheticEvent,
@@ -12,7 +11,7 @@ import { ACTUAL_WIDTH } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
 import { ActivityIndicator } from 'react-native-paper';
 import { Strings } from '../../../locales';
-import { TouchableEvent, Text } from '../../../common';
+import { TouchableEvent, Text, TextInput } from '../../../common';
 import Icon from 'react-native-easy-icon';
 import { MessageTypeModal } from './message-type-modal';
 import { MessageTypeData } from '../../../types';

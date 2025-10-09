@@ -154,7 +154,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                     value.toString().replace(/,/g, '')
                   )}`
                 : ''
-              : value ?? ''
+              : (value ?? '')
           }
           onChange={(e) => {
             const input = e.target.value;

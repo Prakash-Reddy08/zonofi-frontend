@@ -52,8 +52,8 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           item?.doctype === 'PYMNT'
             ? 'Payment'
             : item?.doctype === 'CN'
-            ? 'Credit Note'
-            : '-',
+              ? 'Credit Note'
+              : '-',
         utr: item?.bankReference ?? '-',
         InstrumentNo: item?.instrumentNumber ?? '-',
         referenceTransactionNumber: item?.referenceTransactionNumber ?? '-',
