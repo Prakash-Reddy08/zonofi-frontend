@@ -1,7 +1,4 @@
-import {
-  tallyCustomersGroupRequestPayload,
-  replaceSpecialCharsForNameTags,
-} from '../helpers/constants';
+import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import {
   getTallyCustomerWithDateRange,
   getTallyCustomersWithAlterId,
@@ -82,9 +79,8 @@ export const TallyCustomerAPI = async ({
       hostname,
       xmlReqData: getCustomerGroupsRequestPayload,
     });
-    console.log('customerGroupsResponse', customerGroupsResponse);
+
     groupNames = await extractGroupNames(customerGroupsResponse);
-    console.log('groupNames', groupNames);
 
     console.log(
       'Request Payload Customers(Ledger): ',
@@ -105,14 +101,7 @@ export const TallyCustomerAPI = async ({
 
   // Process XML responses
   if (customersResponse) {
-    customersResponse = replaceSpecialCharsForNameTags(customersResponse);
     customersResponse = addLedgerTags(customersResponse);
-  }
-
-  if (customerGroupsResponse) {
-    customerGroupsResponse = replaceSpecialCharsForNameTags(
-      customerGroupsResponse
-    );
   }
 
   return {

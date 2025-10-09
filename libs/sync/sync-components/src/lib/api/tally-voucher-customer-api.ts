@@ -5,11 +5,7 @@ import {
 } from '../helpers/tally-voucher-customer-payload';
 import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import moment from 'moment';
-import {
-  replaceXmlSpecialCharacters,
-  addLedgerTags,
-  sanitizeCompanyName,
-} from '../helpers/xml-helpers';
+import { addLedgerTags, sanitizeCompanyName } from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -48,11 +44,6 @@ export const TallyVoucherCustomersAPI = async ({
       companyGuid: replacedCompanyName,
     });
 
-    console.log(
-      'voucherCustomerGroupsResponse: ',
-      voucherCustomerGroupsResponse
-    );
-
     groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
     console.log(
       'Request Payload VoucherCustomers(Ledger): ',
@@ -76,11 +67,8 @@ export const TallyVoucherCustomersAPI = async ({
     });
 
     if (response) {
-      VoucherCustomersResponse = await replaceXmlSpecialCharacters(response);
-      VoucherCustomersResponse = addLedgerTags(VoucherCustomersResponse);
+      VoucherCustomersResponse = addLedgerTags(response);
     }
-
-    console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
 
     return {
       voucherCustomerGroupsResponse: voucherCustomerGroupsResponse || '',
@@ -104,9 +92,6 @@ const extractGroupNames = (xmlData: string): string[] => {
     const groupNames: string[] = [];
     for (let i = 0; i < groupElements.length; i++) {
       const groupName = groupElements[i].getAttribute('NAME');
-      if (groupName) {
-        groupNames.push(groupName.replace(/&/g, '&amp;'));
-      }
     }
     return groupNames;
   } catch (error) {
