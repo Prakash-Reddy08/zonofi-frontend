@@ -92,17 +92,16 @@ export const SarchSelectSegmentDrawer: React.FC<
                 }}
               />
             )}
-          </div>
-
-          <div
-            className="create-campaign-drawer-header-coin-close-btn"
-            style={{ ...globalStyles.mR14 }}
-          >
-            <img
-              src={SHARED_SVGS.CrossIcon}
-              onClick={() => onClose()}
-              style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-            />
+            <div
+              className="create-campaign-drawer-header-coin-close-btn"
+              style={{ ...globalStyles.mR14 }}
+            >
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                onClick={() => onClose()}
+                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+              />
+            </div>
           </div>
         </div>
 
@@ -134,7 +133,7 @@ export const SarchSelectSegmentDrawer: React.FC<
               onChange('segmentIds', []);
             }}
             primaryBtnAction={searchAddSegments}
-            selectedCountText={`${priceListData?.segmentIds?.length} Customer Segments & Lifecycles selected`}
+            selectedCountText={`${priceListData?.segmentIds?.length} Segments selected`}
             primaryBtnIcon="save"
             primaryBtnText="Save"
             primaryBtnIconType="fontisto"

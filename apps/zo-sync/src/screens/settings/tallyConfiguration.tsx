@@ -112,22 +112,18 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-              ? moment(value).format('YYYY-MM-DD')
-              : configKey === 'customerStartDate'
-                ? moment(config.customerStartDate).format('YYYY-MM-DD')
-                : configKey === 'productStartDate'
-                  ? moment(config.productStartDate).format('YYYY-MM-DD')
-                  : configKey === 'voucherStartDate'
-                    ? moment(config.voucherStartDate).format('YYYY-MM-DD')
-                    : configKey === 'voucherCustomerStartDate'
-                      ? moment(config.voucherCustomerStartDate).format(
-                          'YYYY-MM-DD'
-                        )
-                      : configKey === 'voucherProductStartDate'
-                        ? moment(config.voucherProductStartDate).format(
-                            'YYYY-MM-DD'
-                          )
-                        : 'YYYY-MM-DD'}
+            ? moment(value).format('YYYY-MM-DD')
+            : configKey === 'customerStartDate'
+            ? moment(config.customerStartDate).format('YYYY-MM-DD')
+            : configKey === 'productStartDate'
+            ? moment(config.productStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherStartDate'
+            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherCustomerStartDate'
+            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherProductStartDate'
+            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
+            : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -469,7 +465,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -490,7 +486,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
@@ -721,7 +717,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -742,7 +738,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"

@@ -224,68 +224,25 @@ export const processOrders = async (
   isManual: boolean
 ): Promise<void> => {
   for (const order of updatedJson) {
-    const lines = Array.isArray(order?.lines) ? order.lines : [];
+    const xmlRequest = getTallySalesOrderInsert([order], selectedCompany?.name);
+    console.log('xmlRequest', xmlRequest);
 
-    if (lines.length > 0) {
-      for (const line of lines) {
-        const singleLineOrder = {
-          ...order,
-          lines: [line],
-          total: line?.linePrice ?? order.total,
-          subTotal: line?.linePrice ?? order.subTotal,
-          totalWithTax: line?.linePrice ?? order.totalWithTax,
-          subTotalWithTax: line?.linePrice ?? order.subTotalWithTax,
-          totalQuantity: line?.quantity ?? order.totalQuantity,
-        } as SalesOrder;
+    if (!xmlRequest) continue;
 
-        const xmlRequest = getTallySalesOrderInsert(
-          [singleLineOrder],
-          selectedCompany?.name
-        );
-        console.log('xmlRequest (per-item)', xmlRequest);
+    try {
+      // @ts-ignore
+      const orderResponse = await window.electron.gettallySalesOrderInsert({
+        hostname,
+        xmlReqData: xmlRequest,
+      });
 
-        if (!xmlRequest) continue;
-
-        try {
-          // @ts-ignore
-          const orderResponse = await window.electron.gettallySalesOrderInsert({
-            hostname,
-            xmlReqData: xmlRequest,
-          });
-
-          console.log('orderResponse (per-item)', orderResponse);
-          order.syncType = isManual
-            ? getSyncType(SyncType.MANUAL)
-            : getSyncType(SyncType.AUTOMATIC);
-          handleOrderError(orderResponse, order);
-        } catch (error) {
-          order.status = 'Failed';
-        }
-      }
-    } else {
-      const xmlRequest = getTallySalesOrderInsert(
-        [order],
-        selectedCompany?.name
-      );
-      console.log('xmlRequest (no-lines fallback)', xmlRequest);
-
-      if (!xmlRequest) continue;
-
-      try {
-        // @ts-ignore
-        const orderResponse = await window.electron.gettallySalesOrderInsert({
-          hostname,
-          xmlReqData: xmlRequest,
-        });
-
-        console.log('orderResponse (no-lines fallback)', orderResponse);
-        order.syncType = isManual
-          ? getSyncType(SyncType.MANUAL)
-          : getSyncType(SyncType.AUTOMATIC);
-        handleOrderError(orderResponse, order);
-      } catch (error) {
-        order.status = 'Failed';
-      }
+      console.log('orderResponse', orderResponse);
+      order.syncType = isManual
+        ? getSyncType(SyncType.MANUAL)
+        : getSyncType(SyncType.AUTOMATIC);
+      handleOrderError(orderResponse, order);
+    } catch (error) {
+      order.status = 'Failed';
     }
   }
 };

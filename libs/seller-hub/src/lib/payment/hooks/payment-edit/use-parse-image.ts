@@ -2,7 +2,7 @@ import {
   dispatch,
   ErrorVariants,
   FieldState,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   showToast,
   updateEditPaymentDetails,
   useAppSelector,
@@ -15,6 +15,7 @@ import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import moment from 'moment';
 import dayjs from 'dayjs';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { getCurrenySign } from '@zonofi/common/functions/format-amount';
 
 interface UseParseImageFileProps {
   setPaymentState: Dispatch<
@@ -39,7 +40,7 @@ export const useParseImageFile = ({
   setImageParseState,
   uploadedMedia,
 }: UseParseImageFileProps) => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
 
   const parseImageFile = async (media: FileUploadOutput) => {
@@ -97,9 +98,19 @@ export const useParseImageFile = ({
               break;
 
             case PaymentFieldKeys.AMOUNT_PAID:
-              extractedData[field.key] = value
-                ? String(value).replace(/^₹\s?/, '')
-                : '';
+              if (value) {
+                const symbol = getCurrenySign() || '';
+                const escaped = symbol.replace(
+                  /[-\\/\\^$*+?.()|[\\]{}]/g,
+                  '\\$&'
+                );
+                extractedData[field.key] = String(value).replace(
+                  new RegExp(`^${escaped}\\s?`),
+                  ''
+                );
+              } else {
+                extractedData[field.key] = '';
+              }
               break;
 
             case PaymentFieldKeys.PAYMENT_DATE:

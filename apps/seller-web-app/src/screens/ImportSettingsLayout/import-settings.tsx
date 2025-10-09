@@ -36,6 +36,7 @@ export const ImportSettingsLayout: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(1);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
+  const [showSetup, setShowSetup] = useState(false);
   const [integrations, setIntegrations] = useState<AvailableApps[]>(
     availableIntegrationApps
   );
@@ -106,7 +107,7 @@ export const ImportSettingsLayout: React.FC = () => {
                 ? false
                 : true) || false,
             isVisible: Boolean(apiData),
-            isAvailable: apiData?.isSubscribed,
+            // isAvailable: apiData?.isSubscribed,
           };
         });
         setIntegrations(integrations);
@@ -128,19 +129,21 @@ export const ImportSettingsLayout: React.FC = () => {
 
   return (
     <div className="import-setting">
-      <div
-        className="import-setting-tabs"
-        style={{ ...theme.fontConfig.semiBold }}
-      >
-        <NewSwitchTabs
-          tabs={tabs}
-          selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
-        />
-      </div>
+      {!(selectedTab === 0 && showSetup) && (
+        <div
+          className="import-setting-tabs"
+          style={{ ...theme.fontConfig.semiBold }}
+        >
+          <NewSwitchTabs
+            tabs={tabs}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+        </div>
+      )}
       {/* {selectedTab === 0 ? <BulkImports /> : <ERPDataSync />} */}
       {selectedTab === 0 ? (
-        <ERPDataSync />
+        <ERPDataSync showSetup={showSetup} setShowSetup={setShowSetup} />
       ) : // ) : selectedTab === 1 ? (
       //   <BulkImports />
       selectedTab === 1 ? (

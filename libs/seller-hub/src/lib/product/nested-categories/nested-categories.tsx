@@ -108,7 +108,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
 
     traverse(activeParent?.children || categories.children || []);
     return { parentItems, childItems };
-  }, [categories.children, activeParent, selectedCategories]);
+  }, [categories?.children, activeParent, selectedCategories]);
 
   if (!categories) return null;
 

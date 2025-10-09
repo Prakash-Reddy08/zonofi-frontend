@@ -178,13 +178,13 @@ export const useConversationDetails = (
 
       try {
         setListLoader(false);
-        await publishMessage(
+        await publishMessage({
           channelId,
           message,
-          [],
+          inviteIds: [],
+          isInternalNote: selectedType === 'note',
           conversationId,
-          selectedType === 'note'
-        );
+        });
         handleSendMsg();
       } finally {
         setMessageInput('');

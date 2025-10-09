@@ -2,8 +2,7 @@ import React, { useContext } from 'react';
 import { globalStyles } from '../styles/global-style';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { isNull, isUndefined } from 'lodash';
-import { getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 interface SummaryCurrencyValue {
   value: any;
@@ -30,7 +29,7 @@ export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
       </span>
       <TogglePopUp
         heading={popupLabel}
-        value={value ? '₹' + value?.toString() : '0'}
+        value={value ? getFormattedAmount(Number(value)) : '0'}
       />
     </div>
   );

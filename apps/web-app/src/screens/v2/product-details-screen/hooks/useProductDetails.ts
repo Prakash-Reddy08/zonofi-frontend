@@ -227,8 +227,8 @@ export const useProductDetails = () => {
         description: activeProduct?.shortDescription,
         promotions: activeProduct?.promotions,
         details: {
-          ptr: `${(activeProduct?.PTR).toFixed(2)}`,
-          margin: `${(activeProduct?.PTR - activeProduct?.price).toFixed(2)}`,
+          ptr: `${activeProduct?.PTR?.toFixed(2)}`,
+          margin: `${(activeProduct?.PTR - activeProduct?.price)?.toFixed(2)}`,
           moq: activeProduct?.minOrderQty,
         },
         // images: activeProduct?.assets?.map((i) => i?.redirectUrl),

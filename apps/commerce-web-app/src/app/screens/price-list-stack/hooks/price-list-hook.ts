@@ -42,7 +42,7 @@ import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { i18nService } from '@zonofi/i18n';
+import { toMajorCurrency, toMinorCurrency } from '@zonofi/common';
 
 interface ColumnData {
   sNo: number;
@@ -457,10 +457,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           const modData = filteredData.find((data) => data.id === item.id);
           return {
             productVariantId: Number(item.id),
-            pts: i18nService.convertToMinorCurrency(
+            pts: toMinorCurrency(
               Number(modData?.price ? modData?.price : item.price)
             ),
-            ptr: i18nService.convertToMinorCurrency(
+            ptr: toMinorCurrency(
               Number(modData?.ptr ? modData?.ptr : item.ptr)
             ),
           };
@@ -629,14 +629,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
       setPriceListDetailsRes({
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
 
@@ -646,14 +642,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         name: responseData?.name,
         code: responseData?.code,
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
         type: 'manual',
         criteria: responseData?.criteria,
@@ -672,10 +664,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                   (category) => category?.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              sellingPrice: (pvItems?.price || 0).toString() || '',
-              marginPrice: (pvItems?.PTR || 0)?.toString() || '',
-              price: (pvItems?.mPrice || 0)?.toString() || '',
-              ptr: (pvItems?.mPTR || 0)?.toString() || '',
+              sellingPrice:
+                toMajorCurrency(pvItems?.price || 0).toString() || '',
+              marginPrice: toMajorCurrency(pvItems?.PTR || 0)?.toString() || '',
+              price: toMajorCurrency(pvItems?.mPrice || 0)?.toString() || '',
+              ptr: toMajorCurrency(pvItems?.mPTR || 0)?.toString() || '',
               isModified: false,
               segments: pvItems?.segments || [],
             };
@@ -699,6 +692,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     if (page === 1) {
       const updatedModifiedList = priceListData.modifiedList.map((item) => ({
         ...item,
+
         isModified: true,
       }));
       setModifiedProductsData(updatedModifiedList);
@@ -749,10 +743,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 (category: { categoryName: any }) => category.categoryName
               )[0] || '-',
             id: pvItems.productVariantId,
-            sellingPrice: (pvItems.price || 0).toString() || '',
-            marginPrice: (pvItems.PTR || 0)?.toString() || '',
-            price: (pvItems.mPrice || 0)?.toString() || '',
-            ptr: (pvItems.mPTR || 0)?.toString() || '',
+            sellingPrice: toMajorCurrency(pvItems.price || 0).toString() || '',
+            marginPrice: toMajorCurrency(pvItems.PTR || 0)?.toString() || '',
+            price: toMajorCurrency(pvItems.mPrice || 0)?.toString() || '',
+            ptr: toMajorCurrency(pvItems.mPTR || 0)?.toString() || '',
             facets: pvItems.facets || [],
             segments: pvItems?.segments,
           };
@@ -763,42 +757,23 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
       if (getUpdatePriceListValue()) {
         const previousModifiedData = productPriceListRes?.data?.products
-          .flatMap(
-            (product: { productVariants: any }) => product.productVariants
-          )
-          .map(
-            (
-              items: {
-                sku: any;
-                name: any;
-                enabled: any;
-                categories: any[];
-                productVariantId: any;
-                price: any;
-                PTR: any;
-                mPrice: any;
-                mPTR: any;
-                facets: any[];
-              },
-              index: number
-            ) => ({
-              sNo: index + 1,
-              skuCode: items.sku,
-              productTitle: items.name || '-',
-              status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-              categories:
-                items.categories?.map(
-                  (category: { categoryName: any }) => category.categoryName
-                )[0] || '-',
-              id: items.productVariantId,
-              sellingPrice: (items.price || 0).toString() || '',
-              marginPrice: (items.PTR || 0)?.toString() || '',
-              price: (items.mPrice || 0)?.toString() || '',
-              ptr: (items.mPTR || 0)?.toString() || '',
-              isPreviouslyModified: true,
-              facets: items.facets || [],
-            })
-          );
+          .flatMap((item) => item.productVariants ?? [])
+          .map((items, index: number) => ({
+            sNo: index + 1,
+            skuCode: items.sku,
+            productTitle: items.name || '-',
+            status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+            categories:
+              items.categories?.map((category) => category.categoryName)[0] ||
+              '-',
+            id: items.productVariantId,
+            sellingPrice: toMajorCurrency(items.price || 0).toString() || '',
+            marginPrice: toMajorCurrency(items.PTR || 0)?.toString() || '',
+            price: toMajorCurrency(items.mPrice || 0)?.toString() || '',
+            ptr: toMajorCurrency(items.mPTR || 0)?.toString() || '',
+            isPreviouslyModified: true,
+            facets: items.facets || [],
+          }));
 
         setModifiedData(previousModifiedData);
       }
@@ -961,8 +936,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-                ? 'cfas'
-                : 'channels',
+              ? 'cfas'
+              : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,

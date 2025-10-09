@@ -3,7 +3,7 @@ import {
   useAppSelector,
   getExtraDetails,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useEditOrderMutation,
   dispatch,
   updateProductLineItems,
@@ -40,7 +40,7 @@ export const useProductByCustomerList = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
     shallowEqual

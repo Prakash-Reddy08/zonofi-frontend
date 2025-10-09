@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
+import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
@@ -9,13 +9,11 @@ import {
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import Popup from 'reactjs-popup';
-import { CircularProgress, MenuItem, Select } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useChatActionCreateOrderFooter } from '../hooks/use-chat-action-create-order-footer';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { FooterFocusedAction } from '../hooks/interface';
-import { i18nService } from '@zonofi/i18n';
 
 interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
@@ -281,7 +279,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           className="select-option primary-font-regular"
                           value="direct"
                         >
-                          {i18nService.getCurrencySymbol()}
+                          {getCurrenySign()}
                         </option>
                       </select>
                       <input

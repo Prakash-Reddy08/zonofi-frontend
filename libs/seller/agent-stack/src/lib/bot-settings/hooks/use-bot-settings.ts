@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -49,7 +50,9 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const settingsUrl = `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  const settingsUrl = `${getConfigValue(
+    'CLOUDFRONT_URL'
+  )}${workspaceId}/chat-widget/settings.json`;
   const [chatWidgetSettings, setChatWidgetSettings] =
     useState<ChatWidgetSettings>(chatWidgetSettingsInitialState);
   const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
@@ -127,7 +130,7 @@ export const useBotSettings = () => {
   };
 
   const isSettingsChanged = useMemo(() => {
-    if (!settingsJson) return false;
+    if (!settingsJson) return true;
     return !isEqual(chatWidgetSettings, settingsJson);
   }, [chatWidgetSettings, settingsJson]);
 

@@ -3,7 +3,6 @@ export * from './types/enum';
 export * from './constants/routes';
 export * from './assits/date-formatter';
 export * from './constants/searchParams';
-export * from './assits/currency-formatter';
 export * from './assits/functions';
 export * from './hooks/useReduxHooks';
 export * from './hooks/usePagination';

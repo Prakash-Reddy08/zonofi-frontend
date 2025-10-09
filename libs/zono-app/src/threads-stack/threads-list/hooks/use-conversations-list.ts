@@ -24,7 +24,7 @@ export const useConversationsList = () => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS)
   );
-  const { config, paginate, resetPageNo } = usePagination();
+  const { config, paginate } = usePagination();
 
   const [refreshing, setRefreshing] = useState(false);
   const [nextToken, setNextToken] = useState<string | undefined>(undefined);
@@ -36,7 +36,6 @@ export const useConversationsList = () => {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    conversationsListApiCall();
 
     setTimeout(() => {
       setRefreshing(false);
@@ -44,7 +43,6 @@ export const useConversationsList = () => {
   }, []);
 
   useEffect(() => {
-    resetPageNo();
     setNextToken(undefined);
     setStartKey(undefined);
   }, [appliedFilters, refreshing]);
@@ -79,13 +77,12 @@ export const useConversationsList = () => {
     useCallback(() => {
       if (nextToken === 'stop') return;
       conversationsListApiCall();
-    }, [appliedFilters, nextToken, startKey])
+    }, [appliedFilters, nextToken, startKey, refreshing])
   );
 
   useFocusEffect(
     useCallback(() => {
       return () => {
-        resetPageNo();
         setNextToken(undefined);
         setStartKey(undefined);
       };
