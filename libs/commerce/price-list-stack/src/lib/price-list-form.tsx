@@ -11,7 +11,6 @@ import {
   Strings,
   globalStyles,
 } from '@zonofi/shared';
-import { MultiInputDropDown } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
@@ -72,6 +71,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     draftCustomerColumns,
     draftCfaColumns,
     filterFoldersByGroupIds,
+    onSearchSelectEnter,
+    handleCancelSearch,
   } = usePriceListForm({
     priceListData,
     onChange,
@@ -333,8 +334,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       <div></div>
     );
   };
-
-  console.log('priceListData', priceListData);
 
   const renderAddButton = () => {
     return (
@@ -808,8 +807,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
           startRecord={startRecord}
           endRecord={endRecord}
@@ -842,8 +841,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
         />
       )}

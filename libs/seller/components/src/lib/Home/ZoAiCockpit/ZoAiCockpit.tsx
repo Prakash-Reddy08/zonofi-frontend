@@ -112,7 +112,10 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             if (
               (item &&
                 item?.kpi_name?.toLowerCase()?.includes('order value')) ||
-              item?.kpi_name?.toLowerCase()?.includes(' sales per salesperson')
+              item?.kpi_name
+                ?.toLowerCase()
+                ?.includes(' sales per salesperson') ||
+              item?.kpi_name?.toLowerCase()?.includes('average invoice value')
             ) {
               isCurrency = true;
               kpi_value = kpi_value;
@@ -134,6 +137,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     <SummaryCurrencyValue
                       value={kpi_value}
                       popupLabel={item?.kpi_name}
+                      isRupees={
+                        !item?.kpi_name?.toLowerCase()?.includes('order value')
+                      }
                     />
                   ) : (
                     <div

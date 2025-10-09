@@ -1283,3 +1283,20 @@ export interface GetColumnMappingStatusResponse {
     isMapped: boolean;
   }[];
 }
+
+export interface UpdateRazorPayCredentialsRequest {
+  sellerWorkspaceId: string;
+  config: {
+    key_id: string;
+    key_secret: string;
+  };
+}
+export interface GetRazorPayCredentialsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+export interface GetRazorPayCredentialsResponse {
+  key_id: string;
+  key_secret: string;
+}

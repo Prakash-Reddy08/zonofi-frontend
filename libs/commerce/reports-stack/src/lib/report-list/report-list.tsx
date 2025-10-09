@@ -243,8 +243,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       ),
       orderDate:
         item?.date && !_.isEmpty(item?.date)
-          ? moment(item?.orderdate).format('Do MMM, YYYY')
-          : item?.date,
+          ? moment(item?.date).format('Do MMM, YYYY')
+          : item?.orderDate,
       // clockIns: item?.isFooter
       //   ? ''
       //   : item?.clockInTime
@@ -720,7 +720,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       invoiceValue:
         typeof item?.invoiceValue === 'string' ||
         typeof item?.totalValue === 'string'
-          ? getFormattedAmount(Number(item?.invoiceValue || item?.totalValue))
+          ? getFormattedAmount(
+              Number(item?.invoiceValue || item?.totalValue),
+              true
+            )
           : item?.invoiceValue ?? item?.totalValue ?? '-',
       dueDate: item?.dueDate
         ? moment(item?.dueDate).format('Do MMM, YYYY')
@@ -764,7 +767,8 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(
               !isNaN(Number(item?.transactionValue))
                 ? Number(item?.transactionValue)
-                : 0
+                : 0,
+              true
             )
           : item?.transactionValue ?? '-',
       paymentStatus:
