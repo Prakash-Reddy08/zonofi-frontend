@@ -125,15 +125,24 @@ export const AnimatedPaymentInput = forwardRef<
       }}
       style={containerStyle}
     >
-      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
+      <View
+        style={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.width100,
+          globalStyles.borderSolid,
+          globalStyles.borderRd8,
+          globalStyles.pH12,
+          {
+            borderColor: borderColor,
+          },
+        ]}
+      >
         {prefix && (
           <Text
             style={
               prefixTextStyle || [
                 globalStyles.ttHovesMedium16,
-                globalStyles.posAbsolute,
-                globalStyles.posLeft12,
-                globalStyles.mR8,
+                globalStyles.mR4,
                 { color: colors['lightTheme'].textPrimary },
               ]
             }
@@ -153,14 +162,10 @@ export const AnimatedPaymentInput = forwardRef<
           style={[
             globalStyles.ttHovesMedium16,
             globalStyles.pV0,
-            prefix ? globalStyles.pH26 : globalStyles.pH14,
-            globalStyles.borderRd6,
-            globalStyles.borderWidth1,
-            globalStyles.height50,
+            globalStyles.height47,
             globalStyles.flex1,
             {
               color: colors['lightTheme'].textPrimary,
-              borderColor: borderColor,
             },
           ]}
           keyboardType={keyboardType}
