@@ -137,6 +137,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     <SummaryCurrencyValue
                       value={kpi_value}
                       popupLabel={item?.kpi_name}
+                      isMajor={
+                        !item?.kpi_name?.toLowerCase()?.includes('order value')
+                      }
                     />
                   ) : (
                     <div

@@ -150,7 +150,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: currentColor }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
+              ? getCalculatedAmount(
+                  payload?.[1]?.value,
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                )
               : payload?.[1]?.value
           }`}</span>
           <span
@@ -158,7 +161,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: previousColor }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getCalculatedAmount(
+                  payload?.[0]?.value,
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                )
               : payload?.[0]?.value
           }`}</span>
         </div>
@@ -172,7 +178,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: currentColor }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getCalculatedAmount(
+                  payload?.[0]?.value,
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                )
               : payload?.[0]?.value
           }`}</span>
         </div>
@@ -260,6 +269,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     : 0
                 }
                 popupLabel={metricsData?.title}
+                isMajor={
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                }
               />
             ) : (
               <div
@@ -316,8 +328,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                         : metricsData?.type ===
                           BusinessMetricsEnum.NO_OF_INVOICES_SENT
                         ? metricsData?.data?.prevTotal
-                        : getCalculatedAmount(metricsData?.data?.prevTotal) ??
-                          '0'}
+                        : getCalculatedAmount(
+                            metricsData?.data?.prevTotal,
+                            true
+                          ) ?? '0'}
                     </div>
                   </span>
                 </span>
