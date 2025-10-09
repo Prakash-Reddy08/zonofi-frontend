@@ -269,7 +269,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     : 0
                 }
                 popupLabel={metricsData?.title}
-                isMajor={
+                isRupees={
                   metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
                 }
               />
