@@ -10,6 +10,7 @@ import {
   AllInclusiveTable,
   Modal,
   ModalType,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -62,6 +63,7 @@ export const Customers: React.FC<CustomersProps> = ({
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -126,9 +128,32 @@ export const Customers: React.FC<CustomersProps> = ({
               wrapperClassName={'fixActionColumn'}
               showFixedColumnShadow={true}
             />
+          ) : searchKey?.length > 0 ? (
+            <div className="erp-empty-search-screen">
+              <img
+                className="erp-empty-search-screen-img"
+                src={SHARED_SVGS.EmptySearchState}
+                alt=""
+              />
+              <div className="erp-empty-search-screen-title primary-font-regular seller-font-size-medium">
+                No results found with{' '}
+                <span className="primary-font-semibold">“{searchKey}”</span>
+              </div>
+            </div>
           ) : (
-            <div className="erp-error-screen">
-              <span style={theme.fontConfig.regular}>No records found</span>
+            <div className="erp-empty-search-screen">
+              <img
+                className="erp-empty-search-screen-img"
+                src={SHARED_SVGS.EmptySearchState}
+                alt=""
+              />
+              <div className="primary-font-regular seller-font-size-medium">
+                No Data
+              </div>
+              <div className="primary-font-semibold seller-font-size-medium">
+                Mapping pending. Records will be visible here after mapping is
+                done, click on “Done” to start mapping.
+              </div>
             </div>
           )}
           <Footer

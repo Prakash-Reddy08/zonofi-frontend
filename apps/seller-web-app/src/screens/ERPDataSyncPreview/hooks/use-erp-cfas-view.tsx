@@ -488,5 +488,6 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     onClickFirstButton,
     customersListDrawer,
     setCustomersListDrawer,
+    searchKey,
   };
 };

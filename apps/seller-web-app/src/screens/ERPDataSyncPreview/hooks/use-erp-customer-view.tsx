@@ -786,5 +786,6 @@ export const useErpCustomerView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   };
 };

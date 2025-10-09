@@ -803,5 +803,6 @@ export const useErpProductView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   };
 };
