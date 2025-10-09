@@ -6,7 +6,6 @@ import {
 } from '../helpers/tally-voucher-product-payload';
 import moment from 'moment';
 import {
-  replaceXmlSpecialCharacters,
   addStockItemTags,
   sanitizeCompanyName,
   replaceSpecialCharacters,
@@ -100,9 +99,6 @@ export const TallyAPIVoucherProducts = async ({
     companyGuid: replacedCompanyName,
   });
   if (voucherProductsResponse) {
-    voucherProductsResponse = await replaceXmlSpecialCharacters(
-      voucherProductsResponse
-    );
     voucherProductsResponse = addStockItemTags(voucherProductsResponse);
   }
   return { voucherProductsResponse };

@@ -5,7 +5,6 @@ import {
   getTallyStockGroups,
 } from '../helpers/tally-product-payload';
 import {
-  replaceXmlSpecialCharacters,
   addStockItemTags,
   sanitizeCompanyName,
   replaceSpecialCharacters,
@@ -138,9 +137,7 @@ export const TallyProductAPI = async ({
   }
 
   if (productsResponse) {
-    productsResponse = await replaceXmlSpecialCharacters(productsResponse);
     productsResponse = addStockItemTags(productsResponse);
   }
-  console.log('productsResponseAfterReplacement', productsResponse);
   return { productsResponse };
 };
