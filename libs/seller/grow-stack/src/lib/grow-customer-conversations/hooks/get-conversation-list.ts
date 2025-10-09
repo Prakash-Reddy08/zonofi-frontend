@@ -56,7 +56,6 @@ export interface AppliedCustomerFilters {
   status: string;
   tagIds: string[];
   teamMemberIds: string[];
-  searchKey: string;
   groupById?: string;
 }
 
@@ -209,8 +208,18 @@ export const useGetConversationList = (props: GetConversationListProps) => {
             }),
         ...(appliedStatus === '' ? {} : { status: appliedStatus }),
         ...(appliedFilters && !_.isEmpty(appliedFilters.tagIds)
-          ? { tag: appliedFilters.tagIds }
+          ? { tags: appliedFilters.tagIds }
           : {}),
+
+        ...(appliedFilters && !_.isEmpty(appliedFilters.teamMemberIds)
+          ? { teamMemberIds: appliedFilters.teamMemberIds }
+          : {}),
+
+        ...(appliedStatus === ''
+          ? ''
+          : appliedStatus === 'assigned'
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
         ...(appliedFilters &&
         !_.isEmpty(getStatus(appliedFilters?.status)) &&
         getStatus(appliedFilters?.status) !== 'closed'

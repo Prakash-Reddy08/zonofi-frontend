@@ -171,11 +171,6 @@ export const EditPriceList = () => {
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
           .map((pvItems, index) => {
-            console.log(
-              pvItems,
-              columnConfig,
-              'pvItems =========================> Hi'
-            );
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,
@@ -187,8 +182,8 @@ export const EditPriceList = () => {
                 )[0] || '-',
               id: pvItems?.productVariantId,
 
-              sellingPrice: pvItems?.mPrice / 100,
-              marginPrice: pvItems?.mPTR / 100,
+              sellingPrice: pvItems?.mPrice,
+              marginPrice: pvItems?.mPTR,
             };
           }) ?? [];
 

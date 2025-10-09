@@ -103,7 +103,7 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
         ),
         orderDate: item?.orderdate,
         qty: item?.numproducts,
-        value: getFormattedAmount(Number(item?.totalvalue) / 100),
+        value: getFormattedAmount(Number(item?.totalvalue)),
         customer: (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span

@@ -45,6 +45,9 @@ export const GrowDashboardFunnelView: React.FC<
     getMetricOperator,
     appliedFilters,
     setAppliedFilters,
+    searchText,
+    setSearchText,
+    areAllEmpty,
   } = useGrowDashboardView({
     funnelId: id,
     funnelsData,
@@ -114,6 +117,8 @@ export const GrowDashboardFunnelView: React.FC<
         }}
         appliedFilters={appliedFilters}
         setAppliedFilters={setAppliedFilters}
+        searchKey={searchText}
+        setSearchKey={setSearchText}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
@@ -121,7 +126,9 @@ export const GrowDashboardFunnelView: React.FC<
             <div
               {...provided.droppableProps}
               ref={provided.innerRef}
-              className="grow-dashboard-categories-container"
+              className={`grow-dashboard-categories-container ${
+                areAllEmpty && (searchText?.length || 0) > 0 ? 'empty' : ''
+              }`}
             >
               {funnelGroups?.map((data, index) => (
                 <GrowDashboardGroupContainer
@@ -137,7 +144,8 @@ export const GrowDashboardFunnelView: React.FC<
                   {getGroupAPIResponse?.isLoading ||
                   groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
-                  ) : groupMembersData[data.id]?.length === 0 ? (
+                  ) : groupMembersData[data.id]?.length === 0 &&
+                    !(areAllEmpty && (searchText?.length || 0) > 0) ? (
                     <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
                       <img src={SHARED_SVGS.InfoIcon} alt="" />
                       {data.group_type === 'automatic' &&
@@ -240,6 +248,12 @@ export const GrowDashboardFunnelView: React.FC<
           )}
         </Droppable>
       </DragDropContext>
+      {areAllEmpty && (searchText?.length || 0) > 0 && (
+        <div className="grow-dashboard-empty-container primary-font-regular seller-font-size-medium">
+          <img src={SHARED_SVGS.EmptySearchState} alt="" />
+          No results found, Try a different keyword
+        </div>
+      )}
       {!allGroupsResponse?.isFetching &&
         allGroupsResponse?.isSuccess &&
         allGroupsResponse?.data &&

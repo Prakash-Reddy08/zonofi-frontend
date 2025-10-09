@@ -25,7 +25,7 @@ export const ProductDetailsParentVariantList: React.FC<{
               <span>SKU: {variant?.sku}</span>
             </div>
             <span className="product-details-parent-drawer-variant-price primary-font-semibold">
-              Price: {getFormattedAmount(variant?.price / 100)}
+              Price: {getFormattedAmount(variant?.price)}
             </span>
             <div className="product-details-parent-drawer-variant-categories">
               {variant?.categories?.map(

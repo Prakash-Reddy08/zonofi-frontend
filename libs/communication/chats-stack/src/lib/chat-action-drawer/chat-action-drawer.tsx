@@ -102,7 +102,7 @@ export const ChatActionDrawer: React.FC = () => {
         source: '',
       };
       if (!isBot)
-        await publishMessage(channelId, message).then(() => {
+        await publishMessage({ channelId, message }).then(() => {
           const messageTypeEventTypeConfig = {
             [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
             [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
@@ -146,13 +146,6 @@ export const ChatActionDrawer: React.FC = () => {
   };
 
   switch (type) {
-    // case ChatActionType.SEND_PRICES:
-    //   return (
-    //     <ChatActionPricesDrawer
-    //       publishMessage={onPublishMessage}
-    //       suggestions={suggestions}
-    //     />
-    //   );
     case ChatActionType.SEND_INVOICES:
       return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_SCHEMES:

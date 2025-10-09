@@ -4,7 +4,7 @@ import {
   FilterRoute,
   getAppliedFilters,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   ListFilterKey,
   Payment,
   updatePaymentCustomerInfo,
@@ -31,7 +31,7 @@ export const usePaymentList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Payment),

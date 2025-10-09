@@ -68,6 +68,12 @@ export interface UpdateConversationAssigneeRequest {
   sellerWorkspaceId: string;
   conversationId: string;
   teamMemberId: string;
+  type?: UpdateConversationAssigneeType;
+}
+
+export enum UpdateConversationAssigneeType {
+  ASSIGN = 'assign',
+  WATCHER = 'watcher',
 }
 
 export interface ConversationAssignee {
@@ -131,6 +137,7 @@ export interface ConversationMessage {
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;
+  message?: { text: string };
 }
 
 export interface MessageMediaRequest {

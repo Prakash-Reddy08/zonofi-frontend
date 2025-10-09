@@ -22,12 +22,16 @@ import RadioUnSelected from './svgs/radio-unselected.svg?url';
 import ReplyIcon from './svgs/reply-icon.svg?url';
 import SendBlueIcon from './svgs/send-blue-icon.svg?url';
 import SendGreenIcon from './svgs/send-green-icon.svg?url';
+import SendIcon from './svgs/send-icon.svg?url';
 import SendOutlinedIcon from './svgs/send-outlined-icon.svg?url';
 import StickersBlackIcon from './svgs/stickers-black-icon.svg?url';
 import StickersBlueIcon from './svgs/stickers-blue-icon.svg?url';
 import UploadColorIcon from './svgs/upload-color-icon.svg?url';
 import QuestionBlueIcon from './svgs/question-blue-icon.svg?url';
 import WhatsappWhiteIcon from './svgs/whatsapp-white-icon.svg?url';
+
+/* SVG Components */
+import SendIconComponent from './svgs/send-icon.svg';
 
 export const JTBD_PNGS = {
   MobileWhatsappBackground,
@@ -54,6 +58,8 @@ export const JTBD_SVGS = {
   ReplyIcon,
   SendBlueIcon,
   SendGreenIcon,
+  SendIcon,
+  SendIconComponent,
   SendOutlinedIcon,
   StickersBlackIcon,
   StickersBlueIcon,

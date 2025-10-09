@@ -12,7 +12,7 @@ import {
   dispatch,
   DispatchNoteState,
   ErrorVariants,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   InvoiceLine,
   ItemList,
   showToast,
@@ -89,7 +89,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [createInvoiceWithFile, createInvoiceWithFileResponse] =
     useCreateInvoiceMutation();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     if (!isEmpty(uploadedFiles) && channelDetailsApiResponse) {

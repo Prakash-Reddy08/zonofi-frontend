@@ -199,9 +199,7 @@ export default function SearchAndAddProductsDrawerTable(
         newPrice:
           item?.productVariants[0]?.price != null
             ? getString(
-                getFormattedAmount(
-                  Math.floor(item?.productVariants[0].price / 100)
-                )
+                getFormattedAmount(Math.floor(item?.productVariants[0].price))
               )
             : '',
       })) || []

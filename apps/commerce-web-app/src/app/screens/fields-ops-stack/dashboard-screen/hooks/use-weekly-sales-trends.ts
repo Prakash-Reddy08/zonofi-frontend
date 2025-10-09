@@ -9,11 +9,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { weeklySalesDummyData } from '../utils/dummyData';
-import { formatIndianCurrency } from '../utils/commonFunctions';
+import { getCalculatedAmount } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = currentDate.getMonth();
+
+const safe = (val: string | undefined) => (val && val !== '' ? val : '--');
 
 const formatDateRange = (startDate: string, endDate: string) => {
   if (!startDate || !endDate) return '';
@@ -80,56 +83,29 @@ export const useWeeklySalesTrends = () => {
     ].filter((val) => val > 0);
 
     const convertValue = (value: string) => {
-      if (allRawValues.length === 0) {
-        return Math.round(((parseFloat(value) || 0) / 100000) * 100) / 100;
-      }
-
-      const maxValue = Math.max(...allRawValues);
-      let divisor: number;
-
-      if (maxValue >= 1000000000) {
-        // >= 10 Crores in paise
-        divisor = 10000000; // Convert paise to crores
-      } else if (maxValue >= 10000000) {
-        // >= 1 Lakh in paise
-        divisor = 10000000; // Convert paise to lakhs
-      } else {
-        divisor = 100000; // Convert paise to thousands
-      }
-
-      return Math.round(((parseFloat(value) || 0) / divisor) * 100) / 100;
+      const num = parseFloat(value) || 0;
+      return getCalculatedAmount(num);
     };
 
-    // Determine appropriate unit based on maximum value
-    let unit: string;
+    const convertedSalesData = {
+      totalSales: data?.week.map((w) => convertValue(w.totalSalesValue)) || [],
+      totalFieldSales:
+        data?.week.map((w) => convertValue(w.totalFieldSales)) || [],
+      totalInvoiceValue:
+        data?.week.map((w) => convertValue(w.totalInvoiceValue)) || [],
+    };
 
-    if (allRawValues.length === 0) {
-      unit = 'Thousands';
-    } else {
+    // Sales unit is now inferred from the max formatted string
+    let salesUnit = '';
+    if (allRawValues.length > 0) {
       const maxValue = Math.max(...allRawValues);
-
-      if (maxValue >= 1000000000) {
-        // >= 10 Crores in paise
-        unit = 'Crores';
-      } else if (maxValue >= 10000000) {
-        // >= 1 Lakh in paise
-        unit = 'Lakhs';
-      } else {
-        unit = 'Thousands';
-      }
+      const formatted = getCalculatedAmount(maxValue);
+      const match = formatted.match(/[\d.,]+(\D+)$/);
+      const unit = match ? match[1].trim() : '';
+      salesUnit = `(${i18nService.getCurrencySymbol()} ${unit})`;
     }
 
-    return {
-      convertedSalesData: {
-        totalSales:
-          data?.week.map((w) => convertValue(w.totalSalesValue)) || [],
-        totalFieldSales:
-          data?.week.map((w) => convertValue(w.totalFieldSales)) || [],
-        totalInvoiceValue:
-          data?.week.map((w) => convertValue(w.totalInvoiceValue)) || [],
-      },
-      salesUnit: unit,
-    };
+    return { convertedSalesData, salesUnit };
   }, [data]);
 
   const fetchSegmentsData = async (search: string) => {
@@ -169,8 +145,6 @@ export const useWeeklySalesTrends = () => {
 
         if (!weekData) return '';
         const location = selectedFolderName || '';
-        const safe = (val: string | undefined) =>
-          val && val !== '' ? val : '--';
 
         return `
         <div style="display: flex; justify-content:space-between; align-items:center; background-color:#F5F5F5; padding:8px 16px" class="primary-font-semibold">
@@ -196,19 +170,19 @@ export const useWeeklySalesTrends = () => {
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
-              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${formatIndianCurrency(
+              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${getCalculatedAmount(
                 safe(weekData.totalSalesValue)
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #A0D911; border-radius: 1px;"></div>
-              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${formatIndianCurrency(
+              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${getCalculatedAmount(
                 safe(weekData.totalFieldSales)
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #F95F53; border-radius: 50%;"></div>
-              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${formatIndianCurrency(
+              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${getCalculatedAmount(
                 safe(weekData.totalInvoiceValue)
               )}</span></span>
             </div>
@@ -296,7 +270,7 @@ export const useWeeklySalesTrends = () => {
       },
       {
         type: 'value',
-        name: `Total Sales (₹ ${salesUnit})`,
+        name: `Total Sales ${salesUnit}`,
         min: 0,
         nameLocation: 'middle',
         nameRotate: 270,

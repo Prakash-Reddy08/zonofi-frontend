@@ -809,12 +809,13 @@
     align-items: center;
     &-select {
       background-color: #ffffff;
-      height: 36px;
+      height: 20px;
       border: none;
       border-radius: 0;
       border-top-left-radius: 4px;
       border-bottom-left-radius: 4px;
-      width: 44px;
+      text-align: center;
+
       .select-option {
         background-color: #ffffff;
         color: #000000;

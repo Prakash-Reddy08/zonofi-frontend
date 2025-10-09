@@ -2,15 +2,10 @@ import React, { useState } from 'react';
 import './simulator-layout.scss';
 import {
   dispatch,
-  getChosenPlanInMyAccount,
-  Plan,
   updateChosenPlanInMyAccount,
-  updateInfoModal,
   updateIsPaymentModalOpen,
   updateOverlay,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { InfoModalEnum } from '@zonofi/seller-rtk-store';
 import { CustomRadio, plans } from '@zonofi/seller-components';
 import { ZoButton } from '@zonofi/zo-components';
 

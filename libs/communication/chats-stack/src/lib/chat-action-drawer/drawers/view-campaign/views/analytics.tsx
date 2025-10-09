@@ -452,10 +452,7 @@ const MobilePreview = ({
           <div>
             {processProductText(
               {
-                messages: [
-                  product?.name,
-                  (Number(product?.price) / 100)?.toString(),
-                ],
+                messages: [product?.name, Number(product?.price)?.toString()],
                 productDescription: templateProduct?.productDescription ?? '',
               },
               theme

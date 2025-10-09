@@ -36,7 +36,6 @@ interface ConfigData {
     homeScreenLogo: string;
     launcherLogo: string;
     closeLogo?: string;
-    headerBackground: string;
   };
   welcomeMessage: string;
   launcher: {
@@ -128,28 +127,33 @@ export const useMobileWhatsappSimulator = () => {
             dispatch(updateChatId(response.data.chatId));
           }
           if (response?.data?.messages) {
+            const channel = chatId ?? response?.data?.chatId ?? '';
+            const messages = response?.data?.messages ?? [];
             if (!isEmpty(response?.data?.inputs)) {
               setHideInput(true);
             } else {
               setHideInput(false);
             }
-            const incomingMessage: WidgetMessageEnvelope = {
-              channel: chatId ?? response.data.chatId ?? '',
-              timetoken: Date.now() + '0000',
-              message: {
-                sId: workspaceId ?? '',
-                _id: response?.data?.messageId ?? uuidv4(),
-                type: response?.data?.messages?.[0].type ?? MessageType.TEXT,
-                text: response?.data?.messages?.[0].text?.body ?? '',
-                template: response?.data?.messages?.[0].interactive ?? {},
-                user: {
-                  fName: 'ZoAI • AI Agent',
+            messages?.map((message, index) => {
+              const incomingMessage: WidgetMessageEnvelope = {
+                channel: channel,
+                timetoken: Date.now() + '0000',
+                message: {
+                  sId: workspaceId ?? '',
+                  _id: message?.id ?? uuidv4(),
+                  type: message.type ?? MessageType.TEXT,
+                  text: message.text?.body ?? '',
+                  template: message.interactive ?? {},
+                  user: {
+                    fName: 'ZoAI • AI Agent',
+                  },
                 },
-              },
-              inputs: response?.data?.inputs ?? [],
-            };
-            console.log('test: incomingMessage: ', incomingMessage);
-            dispatch(upsertMessage(incomingMessage));
+                ...(messages.length <= 1 || index !== messages.length - 1
+                  ? { inputs: response?.data?.inputs ?? [] }
+                  : {}),
+              };
+              dispatch(upsertMessage(incomingMessage));
+            });
           }
           if (response?.data?.customer) {
             const customer: RegisteredCustomer = response.data.customer;

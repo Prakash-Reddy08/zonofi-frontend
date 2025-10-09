@@ -7,7 +7,7 @@ import {
   FilterRoute,
   getAppliedFilters,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   ProductVariant,
   showToast,
   updateSearchKey,
@@ -39,7 +39,7 @@ export const useProductList = () => {
     useCreateUpdateProductMutation();
   const [buldUpdateProduct, bulkUpdateProductResponse] =
     useBulkUpdateProductsMutation();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
     shallowEqual

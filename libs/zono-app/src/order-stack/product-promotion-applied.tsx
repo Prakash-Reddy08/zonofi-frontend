@@ -24,7 +24,7 @@ export const ProductPromotionApplied: React.FC<ProductPromotionProps> = ({
     if (scheme) {
       const { promotionType, qtyY, discountPercentage, minimumQty } = scheme;
       const discount = Number(unitPrice) * Number(qtyY);
-      const total = (discountPercentage / 100) * Number(linePrice);
+      const total = discountPercentage * Number(linePrice);
       switch (promotionType) {
         case SchemeTypes.BUYXGETY:
           promotion = {

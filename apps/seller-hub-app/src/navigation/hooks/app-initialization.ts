@@ -14,7 +14,7 @@ import {
   getToken,
   useLazyGetWorkspaceQuery,
   updateWorkspace,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useGetConfigDetailsMutation,
   ConfigModule,
   updateCatalogConfig,
@@ -26,6 +26,7 @@ import {
   clearSelectedItemsMap,
   updateWorkspaces,
   useLogoutMutation,
+  getWorkspace,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -33,7 +34,8 @@ import { useFirebasePushNotifications } from './firebase-push-notifications';
 export const useAppInitialization = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const token = useAppSelector(getToken);
-  const workspace = useAppSelector(getSellerWorkspaceId);
+  const workspace = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   const navigate = useNavigate();
   const location = useLocation();

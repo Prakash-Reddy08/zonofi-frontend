@@ -17,13 +17,13 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
 }) => {
   const currentProduct = updatedProducts?.[product.id.toString()];
   const initialPrice = (
-    (currentProduct ? currentProduct?.price : product?.price) / 100
+    currentProduct ? currentProduct?.price : product?.price
   ).toString();
 
   const [price, setPrice] = useState(initialPrice);
 
   const update = () => {
-    if (Number(price) !== product?.price / 100) {
+    if (Number(price) !== product?.price) {
       onUpdatePrice?.({
         pvId: product.id,
         productId: product.parentProductId ?? 0,

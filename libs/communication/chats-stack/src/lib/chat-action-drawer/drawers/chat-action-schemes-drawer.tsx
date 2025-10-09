@@ -296,7 +296,7 @@ export const ChatActionSchemesDrawer: React.FC<
         skuCode: scheme?.sku,
         title: scheme?.title,
         moq: scheme?.minimumQty,
-        price: getFormattedAmount(scheme?.pts / 100),
+        price: getFormattedAmount(scheme?.pts),
       };
     });
   };
