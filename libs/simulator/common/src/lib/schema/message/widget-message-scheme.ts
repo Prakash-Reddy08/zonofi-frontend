@@ -8,7 +8,11 @@ const labelsSchema = z.object({
 
 const optionsSchema = z.object({
   labels: labelsSchema,
-  variableId: z.string(),
+  variableId: z.string().optional(),
+  isMaskInput: z.boolean().optional(),
+  maskType: z.string().optional(),
+  maskValue: z.string().optional(),
+  characterLimit: z.number().optional(),
 });
 
 export const inputSchema = z.object({
