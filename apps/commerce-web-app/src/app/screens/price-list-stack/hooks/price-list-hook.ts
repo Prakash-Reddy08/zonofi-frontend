@@ -137,8 +137,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [params] = useSearchParams();
   const [isOpenDetailsDrawer, setIsOpenDetailsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const priceListId =
-    priceListIdFromProps || params?.get('id') || priceListData?.priceListId;
+  const priceListId = priceListIdFromProps || params?.get('id');
   const dispatch = useDispatch();
   const location = useLocation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -928,6 +927,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   useEffect(() => {
     if (priceListId && priceListDetailsResponse?.isSuccess) {
       const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
+
       getPriceListAllDataAPI({
         params: {
           limit: 100,
@@ -936,8 +936,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-                ? 'cfas'
-                : 'channels',
+              ? 'cfas'
+              : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,

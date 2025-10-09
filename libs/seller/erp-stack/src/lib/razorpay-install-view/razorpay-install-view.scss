@@ -21,6 +21,40 @@
         flex-direction: column;
         gap: 16px;
         padding: 16px;
+        &-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          &-linked {
+            border: 1px solid #2abb7f;
+            background-color: #eaf8f2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #2abb7f;
+          }
+        }
+        &-key-id {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          &-label {
+            color: #8c8c8c;
+          }
+          &-value {
+            color: #262626;
+          }
+        }
+        &-key-secret {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          &-label {
+            color: #8c8c8c;
+          }
+          &-value {
+            color: #262626;
+          }
+        }
       }
     }
     &-right {
@@ -43,4 +77,9 @@
       }
     }
   }
+}
+.razorpay-app-loading-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

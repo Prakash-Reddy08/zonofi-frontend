@@ -9,7 +9,10 @@ import dayjs from 'dayjs';
 import { FieldState } from '@zonofi/zono-money-store';
 import { initialPaymentModeData } from '../constant';
 import { PaymentFieldKeys } from '../../constants';
-import { getCurrenySign } from '@zonofi/common/functions/format-amount';
+import {
+  getCurrenySign,
+  isValidCurrencyAmount,
+} from '@zonofi/common/functions/format-amount';
 
 interface PaymentInputFieldProps {
   field: FieldState;
@@ -154,13 +157,15 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                     value.toString().replace(/,/g, '')
                   )}`
                 : ''
-              : (value ?? '')
+              : value ?? ''
           }
           onChange={(e) => {
             const input = e.target.value;
             if (field.key === PaymentFieldKeys.AMOUNT_PAID) {
               const rawValue = input.replace(/,/g, '').replace(/[^\d.]/g, '');
-              onChange(field.key, rawValue);
+              if (isValidCurrencyAmount(rawValue)) {
+                onChange(field.key, rawValue);
+              }
             } else {
               onChange(field.key, input);
             }

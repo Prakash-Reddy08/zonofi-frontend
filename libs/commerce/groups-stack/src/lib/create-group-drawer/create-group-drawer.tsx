@@ -133,8 +133,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
       ? 'Group'
       : selectedCustomerGroupType === 'ROUTE'
-        ? 'Route'
-        : 'Segment';
+      ? 'Route'
+      : 'Segment';
 
   return (
     <Drawer
@@ -255,6 +255,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 text={`Provide ${type} name, a short description to define this ${type}’s purpose and usage.`}
                 fontColor="#8C8C8C"
                 fontSize="14px"
+                style={{ marginTop: '2px' }}
               />
               <div style={{ ...globalStyles.mT12 }}>
                 <ZoInputText
@@ -265,16 +266,16 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   placeholder="Enter text in english"
                   required={true}
                   startAdornment={
-                    <IconButton
-                      size="small"
+                    <div
                       onClick={() => {
+                        console.log('clicked');
                         setEmojiPickerShown(true);
                       }}
                       className="emoji-button create__group-emoji"
                     >
                       <span className="emoji-char">{emoji}</span>
                       <KeyboardArrowDown fontSize="small" />
-                    </IconButton>
+                    </div>
                   }
                   inputFieldProps={{
                     name: '',
@@ -1111,50 +1112,47 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                     <img src={SHARED_SVGS.Manual} alt="" />
                   )}
                 </div>
-                {isAutomatic &&
-                  segmentDetailsState?.segmentRules?.length > 0 && (
-                    <div className="segment-rule-text">
-                      {segmentDetailsState?.segmentRules?.map(
-                        (rules, index) => (
-                          <>
-                            <GetString
-                              text={`${
-                                metricOptions?.metricNames?.find(
-                                  (x) => x?.value === rules?.metricId
-                                )?.label
-                              } ${getMetricOperator(rules.operator)} ${
-                                rules.metricValue
-                              }${
-                                rules?.metricName ===
-                                'Number of days since last order'
-                                  ? ''
-                                  : rules.metricPeriod &&
-                                      !_.isNull(rules.metricPeriod)
-                                    ? `in Last ${rules.metricPeriod} days`
-                                    : ''
-                              }`}
-                              fontSize="14px"
-                              style={{
-                                backgroundColor: '#F5F5F5',
-                                border: '1px solid #D9D9D9',
-                                padding: '4px 8px',
-                                borderRadius: '4px',
-                              }}
-                            />
-                            {segmentDetailsState?.segmentRules?.length !==
-                              index + 1 && (
-                              <GetString
-                                text={rules.groupOperator}
-                                fontSize="14px"
-                                fontStyle="semibold"
-                                style={{ ...globalStyles.mL8 }}
-                              />
-                            )}
-                          </>
-                        )
-                      )}
-                    </div>
-                  )}
+                {isAutomatic && segmentDetailsState?.segmentRules?.length > 0 && (
+                  <div className="segment-rule-text">
+                    {segmentDetailsState?.segmentRules?.map((rules, index) => (
+                      <>
+                        <GetString
+                          text={`${
+                            metricOptions?.metricNames?.find(
+                              (x) => x?.value === rules?.metricId
+                            )?.label
+                          } ${getMetricOperator(rules.operator)} ${
+                            rules.metricValue
+                          }${
+                            rules?.metricName ===
+                            'Number of days since last order'
+                              ? ''
+                              : rules.metricPeriod &&
+                                !_.isNull(rules.metricPeriod)
+                              ? `in Last ${rules.metricPeriod} days`
+                              : ''
+                          }`}
+                          fontSize="14px"
+                          style={{
+                            backgroundColor: '#F5F5F5',
+                            border: '1px solid #D9D9D9',
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                          }}
+                        />
+                        {segmentDetailsState?.segmentRules?.length !==
+                          index + 1 && (
+                          <GetString
+                            text={rules.groupOperator}
+                            fontSize="14px"
+                            fontStyle="semibold"
+                            style={{ ...globalStyles.mL8 }}
+                          />
+                        )}
+                      </>
+                    ))}
+                  </div>
+                )}
               </>
             )}
           </div>

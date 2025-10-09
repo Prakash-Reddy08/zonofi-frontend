@@ -166,9 +166,6 @@ export const useLoginSignupScreen = () => {
     return registerSellerAPIResponse?.isLoading;
   }, [registerSellerAPIResponse]);
 
-  const token = useAppSelector(getToken);
-  const refreshToken = useAppSelector(getRefreshToken);
-
   const handleLaunchApp = () => {
     regenerateTokenAPI({ token, refreshToken });
   };
@@ -328,6 +325,19 @@ export const useLoginSignupScreen = () => {
     });
   };
 
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const encodedData = localStorage.getItem('encodedData');
+  let newEncodedData = '';
+  if (encodedData) {
+    const decodedData = atob(encodedData);
+    const decodedDataObj = JSON.parse(decodedData);
+    decodedDataObj.token = token;
+    decodedDataObj.refreshToken = refreshToken;
+    decodedDataObj.userRoles = ['adm'];
+    newEncodedData = btoa(JSON.stringify(decodedDataObj));
+  }
+
   const handleAppRedirection = () => {
     const encodedData = localStorage.getItem('encodedData');
 
@@ -338,7 +348,7 @@ export const useLoginSignupScreen = () => {
     }
 
     if (encodedData) {
-      window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+      window.location.href = `${baseUrl}/authenticate?data=${newEncodedData}`;
     } else {
       window.location.href = baseUrl;
     }

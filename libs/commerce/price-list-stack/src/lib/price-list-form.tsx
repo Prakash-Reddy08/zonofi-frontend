@@ -11,7 +11,6 @@ import {
   Strings,
   globalStyles,
 } from '@zonofi/shared';
-import { MultiInputDropDown } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
@@ -72,6 +71,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     draftCustomerColumns,
     draftCfaColumns,
     filterFoldersByGroupIds,
+    onSearchSelectEnter,
+    handleCancelSearch,
   } = usePriceListForm({
     priceListData,
     onChange,
@@ -100,13 +101,13 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                         text={
                           item?.companyName?.length > 26
                             ? `${item?.companyName?.slice(0, 26)}...`
-                            : (item?.companyName ?? '-')
+                            : item?.companyName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    (item?.companyName ?? '-')
+                    item?.companyName ?? '-'
                   ),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
@@ -163,13 +164,13 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 text={
                   address?.length > 26
                     ? `${address?.slice(0, 26)}...`
-                    : (address ?? '-')
+                    : address ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            (address ?? '-')
+            address ?? '-'
           ),
         action: (
           <img
@@ -190,6 +191,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               const newDraftCustomerIds =
                 priceListData?.draftCustomerIds?.filter((y) => y !== item?.id);
               onChange('customersData', newData);
+              onChange('draftCustomerData', newData);
               onChange('customerIds', newCustomerIds);
               onChange('draftCustomerIds', newDraftCustomerIds);
             }}
@@ -217,13 +219,13 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                         text={
                           item?.supplierName?.length > 26
                             ? `${item?.supplierName?.slice(0, 26)}...`
-                            : (item?.supplierName ?? '-')
+                            : item?.supplierName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    (item?.supplierName ?? '-')
+                    item?.supplierName ?? '-'
                   ),
                 customerName: item?.fulfillmentLocationCode || 'N/A',
                 mobileNumber: '',
@@ -290,6 +292,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 (y) => y !== item?.id
               );
               onChange('cfaData', newData);
+              onChange('draftCfaData', newData);
               onChange('cfaIds', newCfaIds);
               onChange('draftCfaIds', newDraftCfaIds);
             }}
@@ -361,20 +364,25 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     priceListData?.selectedCriteria === 'customer'
       ? 'draftCustomerIds'
       : priceListData?.selectedCriteria === 'cfa'
-        ? 'draftCfaIds'
-        : 'draftSegmentIds';
+      ? 'draftCfaIds'
+      : 'draftSegmentIds';
   const activeKey =
     priceListData?.selectedCriteria === 'customer'
       ? 'customerIds'
       : priceListData?.selectedCriteria === 'cfa'
-        ? 'cfaIds'
-        : 'segmentIds';
+      ? 'cfaIds'
+      : 'segmentIds';
   const activeDataKey =
     priceListData?.selectedCriteria === 'customer'
       ? 'customersData'
       : priceListData?.selectedCriteria === 'cfa'
-        ? 'cfaData'
-        : 'segmentsData';
+      ? 'cfaData'
+      : 'segmentsData';
+
+  const draftDataKey =
+    priceListData?.selectedCriteria === 'customer'
+      ? 'draftCustomerData'
+      : 'draftCfaData';
 
   return (
     <div
@@ -629,6 +637,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 textContainerStyles={{
                   width: '380px',
                 }}
+                headerStyles={{ fontSize: 16 }}
+                contentStyles={{ fontSize: 12 }}
                 button={renderAddButton()}
               />
             )
@@ -641,6 +651,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : priceListData?.selectedCriteria === 'cfa' &&
@@ -652,6 +664,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : (
@@ -743,8 +757,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                           (x) => !priceListData?.[draftKey]?.includes(x?.id)
                         );
                         onChange(activeDataKey, newData);
+                        onChange(draftDataKey, newData);
                       }
-
                       onChange(draftKey, []);
                       onChange(activeKey, remainIds);
                     },
@@ -770,38 +784,37 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         )}
       </div>
 
-      {openAddCriteriaDrawer &&
-        priceListData?.selectedCriteria === 'customer' && (
-          <SearchSelectCustomersDrawer
-            drawerOpen={openAddCriteriaDrawer}
-            onClose={() => {
-              setOpenAddCriteriaDrawer(false);
-            }}
-            columns={draftCustomerColumns}
-            customerData={criteriaData?.customerData}
-            setPageNo={(number) => {
-              updatePreferences({ pageNo: number });
-            }}
-            pageNo={pageNo}
-            pageSize={pageSize}
-            setPageSize={(pageSize) => {
-              updatePreferences({ pageSize, pageNo: 1 });
-            }}
-            onChange={onChange}
-            searchAddCustomers={() => {
-              onChange('customersData', priceListData?.draftCustomerData);
-              // createPriceList();
-              setOpenAddCriteriaDrawer(false);
-            }}
-            isMappingLoading={false}
-            onSearchSelectEnter={() => {}}
-            handleSearchSelectCancelSearch={() => {}}
-            priceListData={priceListData}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalCount={totalCount}
-          />
-        )}
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'customer' && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
+          }}
+          columns={draftCustomerColumns}
+          customerData={criteriaData?.customerData}
+          setPageNo={(number) => {
+            updatePreferences({ pageNo: number });
+          }}
+          pageNo={pageNo}
+          pageSize={pageSize}
+          setPageSize={(pageSize) => {
+            updatePreferences({ pageSize, pageNo: 1 });
+          }}
+          onChange={onChange}
+          searchAddCustomers={() => {
+            onChange('customersData', priceListData?.draftCustomerData);
+            // createPriceList();
+            setOpenAddCriteriaDrawer(false);
+          }}
+          isMappingLoading={false}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
+          priceListData={priceListData}
+          startRecord={startRecord}
+          endRecord={endRecord}
+          totalCount={totalCount}
+        />
+      )}
       {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'cfa' && (
         <SearchSelectCfaDrawer
           drawerOpen={openAddCriteriaDrawer}
@@ -828,33 +841,32 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
         />
       )}
 
-      {openAddCriteriaDrawer &&
-        priceListData?.selectedCriteria === 'segment' && (
-          <SarchSelectSegmentDrawer
-            drawerOpen={openAddCriteriaDrawer}
-            onClose={() => {
-              setOpenAddCriteriaDrawer(false);
-            }}
-            priceListData={priceListData}
-            onChange={onChange}
-            segmentData={criteriaData?.segmentData}
-            searchAddSegments={() => {
-              const filteredData = filterFoldersByGroupIds(
-                criteriaData?.segmentData?.data,
-                priceListData?.segmentIds
-              );
-              onChange('segmentsData', filteredData);
-              setOpenAddCriteriaDrawer(false);
-            }}
-            isMappingLoading={false}
-          />
-        )}
+      {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'segment' && (
+        <SarchSelectSegmentDrawer
+          drawerOpen={openAddCriteriaDrawer}
+          onClose={() => {
+            setOpenAddCriteriaDrawer(false);
+          }}
+          priceListData={priceListData}
+          onChange={onChange}
+          segmentData={criteriaData?.segmentData}
+          searchAddSegments={() => {
+            const filteredData = filterFoldersByGroupIds(
+              criteriaData?.segmentData?.data,
+              priceListData?.segmentIds
+            );
+            onChange('segmentsData', filteredData);
+            setOpenAddCriteriaDrawer(false);
+          }}
+          isMappingLoading={false}
+        />
+      )}
     </div>
   );
 };
