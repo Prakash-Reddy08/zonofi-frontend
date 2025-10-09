@@ -845,6 +845,10 @@ import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
 import TeamMemberOwner from './svgs/team-member-owner.svg';
 import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
 import EmptySearchState from './svgs/empty-search-state.svg';
+import SendIcon from './svgs/send-icon.svg';
+import ColorPalette from './svgs/color-palette.svg';
+import WhiteTick from './svgs/white-tick.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1685,6 +1689,9 @@ export const SHARED_SVGS = {
   TeamMemberOwner,
   CloseCrossIconRed,
   EmptySearchState,
+  SendIcon,
+  ColorPalette,
+  WhiteTick,
 };
 
 export * from './svgs/sidebar-icons';
