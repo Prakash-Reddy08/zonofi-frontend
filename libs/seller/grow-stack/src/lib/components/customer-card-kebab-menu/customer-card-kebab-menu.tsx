@@ -48,6 +48,7 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
                   <div className="customer-card-submenu-header seller-font-size-regular primary-font-regular">
                     Move To {data.funnelName}
                   </div>
+
                   {data.groups
                     .filter((item) => item.group_type === 'manual')
                     ?.map((item) => {
@@ -105,30 +106,32 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
               marginInline: '8px',
             }}
           />
-          {groupsData
-            ?.filter(
-              (i) =>
-                i.name.toLowerCase().includes(searchKey.toLowerCase()) &&
-                i.group_type === 'manual' &&
-                i.id !== currentGroupId
-            )
-            ?.map((item) => (
-              <div
-                key={item.id}
-                className="customer-card-submenu-item"
-                onClick={() => onMoveCustomerToDifferentGroup(item.id)}
-              >
-                <span className="icon">{item.icon}</span>
-                <div className="customer-card-submenu-item-right">
-                  <span className="label primary-font-regular seller-font-size-medium">
-                    {item.name}
-                  </span>
-                  <span className="count primary-font-regular seller-font-size-regular">
-                    Customers: {item.stats.total_customers}
-                  </span>
+          <div className="customer-card-submenu-items-container">
+            {groupsData
+              ?.filter(
+                (i) =>
+                  i.name.toLowerCase().includes(searchKey.toLowerCase()) &&
+                  i.group_type === 'manual' &&
+                  i.id !== currentGroupId
+              )
+              ?.map((item) => (
+                <div
+                  key={item.id}
+                  className="customer-card-submenu-item"
+                  onClick={() => onMoveCustomerToDifferentGroup(item.id)}
+                >
+                  <span className="icon">{item.icon}</span>
+                  <div className="customer-card-submenu-item-right">
+                    <span className="label primary-font-regular seller-font-size-medium">
+                      {item.name}
+                    </span>
+                    <span className="count primary-font-regular seller-font-size-regular">
+                      Customers: {item.stats.total_customers}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+          </div>
         </>
       )}
     </div>
