@@ -24,7 +24,7 @@ import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { getFormattedAmount, isIos } from '@zonofi/common';
+import { amountValidate, getFormattedAmount, isIos } from '@zonofi/common';
 import { i18nService } from '@zonofi/i18n';
 
 const size = 46;
@@ -320,6 +320,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     textAlign="left"
                     onBlur={onUpdatePrice}
                     onFocus={onFocus}
+                    validateInput={amountValidate}
                   />
                 </View>
               ) : (
