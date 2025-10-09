@@ -4,7 +4,7 @@
   flex: 1;
   margin: 8px 10px;
   overflow: hidden;
-  
+
   &-tab {
     text-transform: none !important;
     min-height: 60px !important;
@@ -25,7 +25,7 @@
   &-pay {
     color: #d62b00;
   }
-  
+
   &-span-black {
     color: #000;
   }
@@ -59,7 +59,7 @@
     flex-direction: column;
     margin: 4px;
     gap: 4px;
-    
+
     div {
       padding: 4px 8px;
       background-color: #f0f0f0;
@@ -69,7 +69,7 @@
 
   &-container {
     background-color: #fff;
-    border-radius: 10px;
+    border-radius: 8px;
     border: 1px solid #dfe0e0;
     padding: 20px;
     flex: 1;
@@ -87,7 +87,7 @@
   &-body {
     display: flex;
     flex: 1;
-    gap: 10px;
+    gap: 12px;
     overflow: hidden;
 
     &-left {
@@ -103,7 +103,7 @@
       flex-direction: column;
       overflow: auto;
       flex: 0.35;
-      gap: 10px;
+      gap: 16px;
 
       &-conversations {
         display: flex;
@@ -349,6 +349,7 @@
   border-left: 20px solid #f0f0f0;
   z-index: 2;
 }
+
 .grow-customer-details-ledger-lifecycle-group-active::after {
   content: '';
   position: absolute;
@@ -360,6 +361,7 @@
   border-left: 20px solid #32a7e8;
   z-index: 2;
 }
+
 .grow-customer-details-ledger-lifecycle-group::before {
   content: '';
   position: absolute;
@@ -371,6 +373,7 @@
   border-left: 20px solid #ffffff;
   z-index: 1;
 }
+
 .grow-customer-details-ledger-lifecycle-group-active::before {
   content: '';
   position: absolute;
