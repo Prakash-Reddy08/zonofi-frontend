@@ -69,6 +69,19 @@ export const useBotSettings = () => {
   const [updateChatWidgetSettingsReq, updateChatWidgetSettingsRes] =
     useUpdateChatWidgetSettingsMutation();
 
+  const colors = [
+    '#FF4500',
+    '#2196F3',
+    '#00BFA5',
+    '#3F51B5',
+    '#E53935',
+    '#7E57C2',
+    '#37474F',
+    '#1DAB62',
+    '#9C27B0',
+    '#EC407A',
+  ];
+
   const positions = [
     { label: 'Right', value: 'right' },
     { label: 'Left', value: 'left' },
@@ -231,7 +244,17 @@ export const useBotSettings = () => {
     }));
   };
 
-  const updatePrimaryColor = (color: ColorResult) => {
+  const updatePrimaryColor = (color: string) => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev.branding,
+        primaryColor: color,
+      },
+    }));
+  };
+
+  const updatePrimaryColorPalette = (color: ColorResult) => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
@@ -264,6 +287,7 @@ export const useBotSettings = () => {
     chatWidgetSettings,
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
+    colors,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -288,6 +312,7 @@ export const useBotSettings = () => {
     updateLaunchMessageContent,
     updateLanuchMessageEnabled,
     updatePrimaryColor,
+    updatePrimaryColorPalette,
     updateWelcomeMessage,
   };
 };
