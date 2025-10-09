@@ -40,13 +40,17 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     <div className="search-bar-with-cancel">
       <div className={clsx('search-bar', className)}>
         {isString(leftIcon) ? (
-          <img src={leftIcon} alt="" onClick={onLeftClick} color="#000000" />
+          <span style={{ display: 'flex' }}>
+            <img src={leftIcon} alt="" onClick={onLeftClick} color="#000000" />
+          </span>
         ) : (
-          <div onClick={onLeftClick}>{leftIcon}</div>
+          <div onClick={onLeftClick} style={{ display: 'flex' }}>
+            {leftIcon}
+          </div>
         )}
         <input
           type="text"
-          className="search-input primary-font-semibold"
+          className="search-input primary-font-regular"
           placeholder={placeholderText}
           value={searchKey}
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
