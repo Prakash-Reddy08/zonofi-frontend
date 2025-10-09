@@ -294,8 +294,11 @@ export const useMessageBotWelcomeSetting = () => {
   };
 
   const onAddItemToList = (item: BotSettingsOptionInfo) => {
-    let temp = [...selectedOptions];
-    temp.push(item);
+    const newId = `${item.title.en.replace(/\s+/g, '_')}_${
+      selectedOptions.length
+    }`;
+    const updatedItem = { ...item, id: newId };
+    const temp = [...selectedOptions, updatedItem];
     setSelectedOptions(temp);
     setOpenOptionsPopUp(!openOptionsPopUp);
   };
