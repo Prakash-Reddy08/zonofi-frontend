@@ -17,7 +17,12 @@ import {
   SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { ValidationRule, isIos, valueRequired } from '@zonofi/common';
+import {
+  ValidationRule,
+  amountValidate,
+  isIos,
+  valueRequired,
+} from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { i18nService } from '@zonofi/i18n';
 
@@ -36,6 +41,7 @@ interface InputItem {
   textInputheight?: number;
   maxLength?: number;
   requireCount?: boolean;
+  validateInput?: ValidationRule;
 }
 
 export const ProductEditForm: React.FC<ProductEditFormProps> = ({
@@ -81,6 +87,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         prefix: i18nService.getCurrencySymbol(),
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
+        validateInput: amountValidate,
       },
       {
         type: 'text',
@@ -170,6 +177,11 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
                   globalStyles.flex1,
                   isIos() ? globalStyles.pV2 : globalStyles.pV0,
                 ]}
+                validateInput={
+                  inputProps.keyVal === 'price'
+                    ? inputProps.validateInput
+                    : undefined
+                }
                 {...inputProps}
               />
             );

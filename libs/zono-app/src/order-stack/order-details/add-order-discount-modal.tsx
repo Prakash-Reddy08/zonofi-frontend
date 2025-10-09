@@ -21,7 +21,11 @@ import {
 } from '../../common';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
-import { DiscountType, OrderDiscountLevel } from '../../types';
+import {
+  DiscountType,
+  InputKeyboardType,
+  OrderDiscountLevel,
+} from '../../types';
 import {
   ComOrderData,
   ComOrderDataLine,
@@ -533,11 +537,12 @@ export const AddOrderDiscountModal = React.forwardRef(
                         colors['lightTheme'].primaryTextBlack
                       }
                       placeholder={Strings.ENTER_VALUE}
-                      keyboardType="numeric"
+                      keyboardType={InputKeyboardType.NUMBER}
                       value={discountValue}
                       onChangeText={(text) => {
                         setDiscountValue(text);
                       }}
+                      validateInput={amountValidate}
                     />
                   </View>
                   {Boolean(error) && (

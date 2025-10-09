@@ -6,7 +6,7 @@ import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
 import { i18nService } from '@zonofi/i18n';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, onlyDigits } from '@zonofi/common';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -148,6 +148,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   value={String(item?.productVariantPrice)}
                   placeholder="000"
                   keyboardType={InputKeyboardType.NUMBER}
+                  validateInput={onlyDigits}
                 />
               </View>
             ) : (

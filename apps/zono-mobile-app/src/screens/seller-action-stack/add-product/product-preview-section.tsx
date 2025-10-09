@@ -7,6 +7,7 @@ import {
   colors,
   globalStyles,
   ListShimmerLoader,
+  Strings,
   Tag,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -16,6 +17,7 @@ import { CfaPreviewSection } from './cfa-preview-section';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount } from '@zonofi/common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
@@ -174,7 +176,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
               },
             ]}
           >
-            {`Price: `}
+            {`${Strings.PRICE}: `}
           </Text>
           <ShimmerView
             visible={!isShowLoader}
@@ -194,7 +196,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
                 },
               ]}
             >
-              {`${i18nService.getCurrencySymbol()} ${product.price}`}
+              {getFormattedAmount(Number(product.price), true)}
             </Text>
           </ShimmerView>
         </View>
@@ -208,7 +210,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
               },
             ]}
           >
-            DESCRIPTION
+            {'DESCRIPTION'}
           </Text>
           <ShimmerView
             visible={!isShowLoader}

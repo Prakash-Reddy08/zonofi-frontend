@@ -13,6 +13,7 @@ import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
 import _ from 'lodash';
 import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
@@ -216,7 +217,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 ]}
               >
                 {schemeItem?.pts
-                  ? `${i18nService.getCurrencySymbol()}${i18nService.convertToMajorCurrency(Number(schemeItem.pts) || 0)}`
+                  ? getFormattedAmount(Number(schemeItem.pts) || 0)
                   : '-'}
               </Text>
             </View>

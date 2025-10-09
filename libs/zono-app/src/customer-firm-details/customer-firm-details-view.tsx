@@ -16,6 +16,7 @@ import {
   valueRequired,
   emailValidate,
   nameLenValidation,
+  onlyDigits,
 } from '@zonofi/common';
 import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
 
@@ -173,6 +174,7 @@ export const CustomerFirmDetailsView: React.FC<
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [valueRequired, mobileNumberValidate],
+      validateInput: onlyDigits,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
@@ -182,6 +184,7 @@ export const CustomerFirmDetailsView: React.FC<
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [mobileNumberValidate],
+      validateInput: onlyDigits,
     },
   ];
 
