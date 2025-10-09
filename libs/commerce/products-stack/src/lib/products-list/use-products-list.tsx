@@ -575,7 +575,7 @@ export const useProductsList = ({
           const promotion = variant.promotions?.[0];
 
           // Calculate discount
-          const disc = Number(variant?.promotions?.[0]?.discount);
+          const disc = Number(variant?.promotions?.[0]?.discount) * 0.01;
           const discType = variant?.promotions?.[0]?.promotionType;
           const cfaId = variant?.cfas ? variant?.cfas[0]?.cfaId : '';
 
@@ -1145,9 +1145,7 @@ export const useProductsList = ({
                 <View style={styles.ptsWrapper}>
                   {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
                     <Text>
-                      {getFormattedAmount(
-                        Number(discountedPrice?.toFixed(2)) ?? 0
-                      )}
+                      {getFormattedAmount(Number(discountedPrice) ?? 0)}
                     </Text>
                   ) : (
                     <Text>{getFormattedAmount(variant.price ?? 0)}</Text>
