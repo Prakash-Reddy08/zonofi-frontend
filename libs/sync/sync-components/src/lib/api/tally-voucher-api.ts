@@ -2,7 +2,6 @@ import { toast } from 'react-toastify';
 import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
-  replaceSpecialCharsForNameTags,
   extractVoucherTypesForParents,
   generateRanges,
 } from '../helpers/constants';
@@ -14,7 +13,6 @@ import {
 } from '../helpers/tally-voucher-payload';
 import { getTallyTrailBalanceWithDateRange } from '../helpers/tally-customer-payload';
 import {
-  replaceXmlSpecialCharacters,
   extractLedgerNamesFromVouchers,
   addTrialBalanceTags,
   addVoucherTags,
@@ -210,9 +208,6 @@ export const TallyVoucherAPI = async ({
                 companyGuid || preferences?.settings?.companyGuidPrev,
             });
             if (vouchersResponse) {
-              vouchersResponse = await replaceXmlSpecialCharacters(
-                vouchersResponse
-              );
               vouchersResponse = addVoucherTags(vouchersResponse);
             }
             console.log('vouchersResponse: ', vouchersResponse);
@@ -485,20 +480,11 @@ export const TallyVoucherAPI = async ({
     }
 
     if (vouchersResponse) {
-      vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
       vouchersResponse = addVoucherTags(vouchersResponse);
       console.log('vouchersResponseAfterReplacement', vouchersResponse);
     }
 
-    if (voucherGroupsResponse) {
-      voucherGroupsResponse = await replaceXmlSpecialCharacters(
-        voucherGroupsResponse
-      );
-      console.log(
-        'voucherGroupsResponseAfterReplacement',
-        voucherGroupsResponse
-      );
-    }
+    console.log('voucherGroupsResponseAfterReplacement', voucherGroupsResponse);
 
     let trialBalanceResponse = null;
     let customerGroupsResponse = null;
@@ -520,15 +506,10 @@ export const TallyVoucherAPI = async ({
       });
       console.log('customerGroupsResponse: ', customerGroupsResponse);
 
-      if (customerGroupsResponse) {
-        customerGroupsResponse = await replaceXmlSpecialCharacters(
-          customerGroupsResponse
-        );
-        console.log(
-          'customerGroupsResponseAfterReplacement',
-          customerGroupsResponse
-        );
-      }
+      console.log(
+        'customerGroupsResponseAfterReplacement',
+        customerGroupsResponse
+      );
 
       let trialBalanceDate;
 
@@ -574,14 +555,6 @@ export const TallyVoucherAPI = async ({
       console.log('trialBalanceResponse: ', trialBalanceResponse);
 
       if (trialBalanceResponse) {
-        trialBalanceResponse = await replaceSpecialCharsForNameTags(
-          trialBalanceResponse
-        );
-        console.log(
-          'trialBalanceResponseAfterReplacement',
-          trialBalanceResponse
-        );
-
         if (hasLedger(trialBalanceResponse)) {
           const modifiedTrialBalanceResponse = addTrialBalanceTags(
             trialBalanceResponse,
