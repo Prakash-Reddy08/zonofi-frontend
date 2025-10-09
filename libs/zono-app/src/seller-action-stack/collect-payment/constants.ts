@@ -5,6 +5,7 @@ import {
   PaymentFieldKeys,
   PaymentModeType,
 } from '../../types';
+import { amountValidate } from '@zonofi/common';
 
 // Initial data for payment mode options in dropdown
 export const initialPaymentModeData = [
@@ -30,6 +31,7 @@ export const defaultPaymentDetails = [
     prefix: i18nService.getCurrencySymbol(),
     keyboardType: InputKeyboardType.NUMBER,
     required: true,
+    validateInput: amountValidate,
   },
   {
     key: PaymentFieldKeys.PAYMENT_DATE,

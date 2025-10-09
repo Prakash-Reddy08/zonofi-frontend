@@ -125,6 +125,11 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
                 keyboardType={item?.keyboardType}
+                validateInput={
+                  item.key === PaymentFieldKeys.AMOUNT_PAID
+                    ? item?.validateInput
+                    : undefined
+                }
               />
             );
         }

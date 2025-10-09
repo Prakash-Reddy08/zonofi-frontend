@@ -15,5 +15,4 @@ export const REGEX = {
   IFSC: /^[A-Z0-9]{11}$/,
   CHEQUE: /^[0-9]{6}$/,
   VEHICLE: /^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$/,
-  PRICE: /^\d*\.?\d{0,2}$/,
 };
