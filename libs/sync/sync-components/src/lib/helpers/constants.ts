@@ -534,20 +534,6 @@ export const handleXmlContent = async (content: string): Promise<string> => {
   );
 };
 
-export const replaceSpecialCharsForNameTags = (xmlData: string): string => {
-  if (!xmlData || typeof xmlData !== 'string') return '';
-
-  return xmlData.replace(/<NAME[^>]*>([^<]*)<\/NAME>/gi, (match, content) => {
-    const sanitizedContent = content
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-    return match.replace(content, sanitizedContent);
-  });
-};
-
 export const extractVoucherTypesForParents = (xmlData: string): string[] => {
   try {
     const parser = new DOMParser();
