@@ -492,5 +492,6 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     onClickFirstButton,
     customersListDrawer,
     setCustomersListDrawer,
+    searchKey,
   };
 };

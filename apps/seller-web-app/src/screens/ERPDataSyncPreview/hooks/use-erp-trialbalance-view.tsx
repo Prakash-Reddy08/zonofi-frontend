@@ -782,5 +782,6 @@ export const useErpTrialBalanceView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   };
 };
