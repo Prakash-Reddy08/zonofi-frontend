@@ -154,7 +154,8 @@ export const usePaymentReport = () => {
         paymentResponse?.data?.totalTransactionsValue
           ? Number(paymentResponse?.data?.totalTransactionsValue)
           : 0,
-        'Total Payments Value'
+        'Total Payments Value',
+        true
       ),
     },
   ];
@@ -180,7 +181,8 @@ export const usePaymentReport = () => {
         value: getFormattedAmount(
           paymentResponse?.data?.totalTransactionsValue
             ? Number(paymentResponse?.data?.totalTransactionsValue)
-            : 0
+            : 0,
+          true
         ),
       },
       theme,

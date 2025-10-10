@@ -1,8 +1,6 @@
 import {
   CustomerByOrderValuee,
   EpochScreenType,
-  ListInputItemOptions,
-  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   getAppliedFilters,
   getAppliedFiltersByScreen,
@@ -125,15 +123,18 @@ export const useCustomerPerformanceReport = () => {
     )} | No of Invoices: ${
       data?.totalInvoices
     } | Invoices Value : ${getFormattedAmount(
-      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) : 0
+      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) : 0,
+      true
     )} | Total Pending Invoices: ${
       data?.totalPendingInvoices
     } | Total Pending Invoices Value: ${getFormattedAmount(
       data?.totalPendingInvoicesValue
         ? Number(data?.totalPendingInvoicesValue)
-        : 0
+        : 0,
+      true
     )} | Total Outstanding: ${getFormattedAmount(
-      data?.totalOutstandingAmount ? Number(data?.totalOutstandingAmount) : 0
+      data?.totalOutstandingAmount ? Number(data?.totalOutstandingAmount) : 0,
+      true
     )}`;
     return {
       searchCardHeaderText,
@@ -229,7 +230,8 @@ export const useCustomerPerformanceReport = () => {
               customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
             )
           : 0,
-        'Total Invoices Value'
+        'Total Invoices Value',
+        true
       ),
       percentage: 0,
     },
@@ -239,7 +241,8 @@ export const useCustomerPerformanceReport = () => {
         customerPerformanceReportAPIResponse?.data?.totalOutStanding
           ? Number(customerPerformanceReportAPIResponse?.data?.totalOutStanding)
           : 0,
-        'Total Outstanding'
+        'Total Outstanding',
+        true
       ),
       percentage: 0,
     },
@@ -320,7 +323,8 @@ export const useCustomerPerformanceReport = () => {
             ? Number(
                 customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
               )
-            : 0
+            : 0,
+          true
         ),
       },
       theme,
@@ -347,7 +351,8 @@ export const useCustomerPerformanceReport = () => {
                 customerPerformanceReportAPIResponse?.data
                   ?.totalPendingInvoicesValue
               )
-            : 0
+            : 0,
+          true
         ),
       },
       theme,
@@ -362,7 +367,8 @@ export const useCustomerPerformanceReport = () => {
             ? Number(
                 customerPerformanceReportAPIResponse?.data?.totalOutStanding
               )
-            : 0
+            : 0,
+          true
         ),
       },
       theme,

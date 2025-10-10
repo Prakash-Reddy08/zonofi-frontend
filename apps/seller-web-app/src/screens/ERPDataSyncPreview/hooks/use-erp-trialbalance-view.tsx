@@ -476,8 +476,8 @@ export const useErpTrialBalanceView = (
           toDate: item?.toDate
             ? moment(item?.toDate).format('DD-MM-YYYY')
             : '-',
-          openingBalance: getFormattedAmount(item?.openingBalance || 0),
-          closingBalance: getFormattedAmount(item?.closingBalance || 0),
+          openingBalance: getFormattedAmount(item?.openingBalance || 0, true),
+          closingBalance: getFormattedAmount(item?.closingBalance || 0, true),
           reason: (
             <div
               style={{
