@@ -45,7 +45,8 @@ export const useErpCartInboundView = (
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
-
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -365,8 +366,8 @@ export const useErpCartInboundView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getOrdersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -374,7 +375,7 @@ export const useErpCartInboundView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -407,6 +408,15 @@ export const useErpCartInboundView = (
     }
   }, [updateRecordAPIResponse]);
 
+  useEffect(() => {
+    if (getOrdersPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getOrdersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getOrdersPreviewAPIResponse]);
+
   console.log('editedRecords: ', editedRecords);
 
   return {
@@ -429,5 +439,8 @@ export const useErpCartInboundView = (
     progressBar,
     onClickFirstButton,
     searchKey,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

@@ -61,6 +61,8 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   const [itemsToBeUpdated, setItemsToBeUpdated] = useState<
     Record<string, BeatPlanSchedules[]>
   >({});
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -598,8 +600,8 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getBeatPlansPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -607,7 +609,7 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -623,6 +625,7 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -668,5 +671,8 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
     setCustomersListDrawer,
     columnIndicesAllowedToBeSpanned,
     searchKey,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

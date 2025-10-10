@@ -20,6 +20,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useErpPricelistView } from '../hooks/use-erp-pricelist-view';
 import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
 import { useErpCfasView } from '../hooks/use-erp-cfas-view';
+import { camelCase, startCase } from 'lodash';
 
 interface CfasProps {
   onContinue: () => any;
@@ -58,6 +59,9 @@ export const Cfas: React.FC<CfasProps> = ({
     customersListDrawer,
     setCustomersListDrawer,
     searchKey,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpCfasView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -78,7 +82,7 @@ export const Cfas: React.FC<CfasProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getCfasPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -96,6 +100,13 @@ export const Cfas: React.FC<CfasProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

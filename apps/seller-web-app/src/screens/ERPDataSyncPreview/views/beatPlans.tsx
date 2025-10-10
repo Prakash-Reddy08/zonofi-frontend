@@ -19,6 +19,7 @@ import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
 import { useErpBeatplanView } from '../hooks/use-erp-beatplan-view';
+import { camelCase, startCase } from 'lodash';
 
 interface BeatPlansProps {
   onContinue: () => any;
@@ -60,6 +61,9 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
     setCustomersListDrawer,
     columnIndicesAllowedToBeSpanned,
     searchKey,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpBeatplanView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -80,7 +84,7 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getBeatplansPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -99,6 +103,13 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
