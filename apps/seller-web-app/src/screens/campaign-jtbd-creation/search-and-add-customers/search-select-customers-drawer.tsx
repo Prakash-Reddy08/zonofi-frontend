@@ -137,6 +137,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                     ]);
               }
             }}
+            alt=""
           />
         ),
       },

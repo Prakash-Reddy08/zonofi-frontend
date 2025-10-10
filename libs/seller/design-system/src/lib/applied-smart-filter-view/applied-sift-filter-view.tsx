@@ -1,5 +1,4 @@
 import {
-  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   updateAppliedFilters,
@@ -29,9 +28,9 @@ import {
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
-import _, { startCase, toLower } from 'lodash';
+import _, { startCase } from 'lodash';
 import moment from 'moment';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useLocation, useNavigate } from 'react-router-dom';

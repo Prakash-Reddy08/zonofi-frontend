@@ -27,6 +27,11 @@ export const PriceListDetails: React.FC<PriceListDetailsProps> = ({
         cfaNames={priceListData?.cfaName}
         customerNames={priceListData?.customerName}
         segments={priceListData?.segmentValue?.map((x) => x?.name)}
+        cfaNames={priceListData?.cfaData?.map((x) => x?.name ?? '') ?? []}
+        customerNames={
+          priceListData?.customersData?.map((x) => x?.name ?? '') ?? []
+        }
+        segments={priceListData?.segmentsData?.map((x) => x?.name)}
         totalCount={priceListData?.totalCount}
       />
     </div>

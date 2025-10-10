@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import './product-details-info-section.scss';
 import { isNumber } from 'lodash';
 import { ProductVariantCategory } from '@zonofi/zono-money-store';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductDetailsProps {
   productDetails: {
@@ -45,8 +46,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       <h1 className="title font-primary-bold">{title}</h1>
 
       <div className="price font-primary-bold">
-        <span className="currency font-primary-bold">₹</span>
-        {hidePrice ? '-' : price.toFixed(2)}
+        {hidePrice ? '-' : getFormattedAmount(price)}
       </div>
 
       <div className="section">

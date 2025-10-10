@@ -80,11 +80,11 @@ export const getTallyProductsWithinAlterIds = (
 export const getTallyProductsWithAlterId = (
   alterId: string,
   companyName: string,
-  excludeStockGroup?: string[]
+  excludedProductCategories?: string[]
 ) => {
   const excludeCondition =
-    excludeStockGroup && excludeStockGroup?.length > 0
-      ? excludeStockGroup
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? excludedProductCategories
           .map((stockGroup) => `$PARENT = "${stockGroup}"`)
           .join(' OR ')
       : '';
@@ -131,11 +131,11 @@ export const getTallyProductsWithDateRange = (
   fromDate: string,
   toDate: string,
   companyName?: string,
-  excludeStockGroup?: string[]
+  excludedProductCategories?: string[]
 ) => {
   const excludeCondition =
-    excludeStockGroup && excludeStockGroup?.length > 0
-      ? `NOT ( ${excludeStockGroup
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? `NOT ( ${excludedProductCategories
           .map((stockGroup) => `$PARENT = "${stockGroup}"`)
           .join(' OR ')} )`
       : '';
@@ -182,5 +182,36 @@ export const getTallyProductsWithDateRange = (
                 </TDL>
             </DESC>
         </BODY>
+    </ENVELOPE>`;
+};
+
+export const getTallyStockGroups = (companyName: string) => {
+  return `
+    <ENVELOPE>
+      <HEADER>
+        <VERSION>1</VERSION>
+        <TALLYREQUEST>Export</TALLYREQUEST>
+        <TYPE>Collection</TYPE>
+        <ID>STOCKGROUPCOL</ID>
+      </HEADER>
+      <BODY>
+        <DESC>
+          <STATICVARIABLES>
+            <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+            <SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>
+          </STATICVARIABLES>
+          <TDL>
+            <TDLMESSAGE>
+              <COLLECTION NAME="STOCKGROUPCOL">
+                <TYPE>StockGroup</TYPE>
+                <FETCH>
+                  NAME,
+                  PARENT,
+                </FETCH>
+              </COLLECTION>
+            </TDLMESSAGE>
+          </TDL>
+        </DESC>
+      </BODY>
     </ENVELOPE>`;
 };

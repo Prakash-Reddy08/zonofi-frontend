@@ -86,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const initialPrice = useMemo(() => {
     const price = currentProduct?.price ?? product?.price ?? 0;
-    return (price / 100).toString();
+    return price;
   }, [currentProduct?.price, product?.price]);
 
   const isOrderFlow = useMemo(
@@ -114,11 +114,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
     return (
       <>
-        <ProductMeta
-          variant={variant}
-          product={product}
-          price={Number(initialPrice)}
-        />
+        <ProductMeta variant={variant} product={product} price={initialPrice} />
         <PromotionsList product={product} />
       </>
     );

@@ -134,6 +134,8 @@ export interface CustomerInviteDetailsResponse {
     spaceName: string;
     location: string;
     address: string;
+    defaultCurrencyCode: string;
+    timezone: string;
   };
   priceLists: any[];
   routes: any[];

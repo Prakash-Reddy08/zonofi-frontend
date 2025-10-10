@@ -186,7 +186,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
           <Text className="invoice-card-content-data-key font-semibold">
             Amt:{' '}
             <Text className="invoice-card-content-data-key-value font-regular">
-              {getFormattedAmount(invoiceItem?.invoiceAmount)}
+              {getFormattedAmount(invoiceItem?.invoiceAmount, true)}
             </Text>
           </Text>
           <Text className="invoice-card-content-data-key font-semibold">

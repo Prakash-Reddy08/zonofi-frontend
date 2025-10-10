@@ -75,6 +75,9 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           name="search"
           inputFieldProps={{
+            style: {
+              padding: '8px 4px',
+            },
             placeholder: 'Search',
             onChange: (e) => {
               setSearchValue(e.target.value);
@@ -479,6 +482,20 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
               inputStyles={{
                 height: '28px',
               }}
+              endAdornment={
+                (searchKey?.length || 0) > 0 ? (
+                  <img
+                    src={SHARED_SVGS.CloseCrossIconRed}
+                    alt=""
+                    onClick={() => {
+                      setSearchKey?.('');
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                ) : undefined
+              }
             />
             <div className="groups-filter-vertical-line"></div>
           </>

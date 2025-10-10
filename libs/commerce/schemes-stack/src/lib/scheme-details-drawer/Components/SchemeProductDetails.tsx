@@ -1,6 +1,7 @@
 import React from 'react';
 import { GetScheme } from '@zonofi/seller-rtk-store';
 import { ProductImage, SegmentTag } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeProductDetailsProps {
   schemeDetails: GetScheme | undefined;
@@ -13,19 +14,19 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
     {
       label: 'Price',
       amount: schemeDetails?.pts
-        ? `₹ ${(Number(schemeDetails?.pts) / 100).toFixed(2)}`
+        ? getFormattedAmount(Number(schemeDetails?.pts ?? 0))
         : '-',
     },
     {
       label: 'Price with Margin',
       amount: schemeDetails?.ptr
-        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+        ? getFormattedAmount(Number(schemeDetails?.ptr ?? 0))
         : '',
     },
     {
       label: 'MRP',
       amount: schemeDetails?.mrp
-        ? `₹ ${(Number(schemeDetails?.mrp) / 100).toFixed(2)}`
+        ? getFormattedAmount(Number(schemeDetails?.mrp ?? 0))
         : '',
     },
   ];

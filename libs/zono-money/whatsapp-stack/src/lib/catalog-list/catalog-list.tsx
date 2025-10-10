@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import {
-  PNGS,
   SVGS,
   SegmentTag,
   SegmentTagsPopup,
@@ -11,13 +10,12 @@ import {
   CatalogListData,
   CatalogueView,
   LineInOrder,
-  SchemeTypes,
   getCustomerInvite,
   ProductSegmentMetric,
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
-import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
 import { MoqErrorSnackBar } from '../moq-error-snackbar/moq-error-snackbar';
 import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
@@ -99,7 +97,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     let showStrikeThroughPrice = false;
     let margin = 0;
     if (item?.ptr && item?.pts) {
-      margin = item.ptr / 100 - item.pts / 100;
+      margin = item.ptr - item.pts;
     }
     showStrikeThroughPrice = Boolean(
       item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
@@ -224,22 +222,22 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     {showStrikeThroughPrice ? (
                       <div className="catalog-list-item-info-price-container">
                         <span className="catalog-list-item-info-price-container font-primary-semibold">
-                          {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                          {getFormattedAmount(item?.pts ?? 0) ?? 0}
                         </span>
                         <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
-                          {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                          {getFormattedAmount(item?.mrp ?? 0) ?? 0}
                         </span>
                       </div>
                     ) : (
                       <span className="catalog-list-item-info-price-container font-primary-semibold">
-                        {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                        {getFormattedAmount(item?.pts ?? 0) ?? 0}
                       </span>
                     )}
                     {isNumber(item?.ptr) && item?.ptr > 1 && margin > 0 && (
                       <>
                         <span> • </span>
                         <span className="catalog-list-item-info-price-container-margin font-primary">
-                          {`Margin: ₹${margin.toFixed(2)}`}
+                          {`Margin: ${getFormattedAmount(margin)}`}
                         </span>
                       </>
                     )}

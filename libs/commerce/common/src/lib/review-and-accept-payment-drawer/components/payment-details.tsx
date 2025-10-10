@@ -7,14 +7,13 @@ import {
 } from '@zonofi/zo-components';
 import { InputType, ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
 import {
   PaymentModeEnum,
   PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { spawn } from 'child_process';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -187,7 +186,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               />
               <PaymentSummary
                 label="Amount"
-                value={getFormattedAmount(formData?.amountPaid)}
+                value={getFormattedAmount(formData?.amountPaid, true)}
               />
             </div>
             <div className="payment-details-body-section">
@@ -286,7 +285,9 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 value={formData?.amountPaid}
                 required={true}
                 placeholder="4000"
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={
+                  <span style={{ fontSize: '16px' }}>{getCurrenySign()}</span>
+                }
               />
             </div>
             {rows}

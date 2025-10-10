@@ -7,7 +7,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
-  useSalesLeaderClockinsReportMutation,
+  useSalesLeaderboardReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
 import {
@@ -34,11 +34,11 @@ export const useSalesLeaderboardReport = () => {
 
   const [inviteId, setInviteId] = useState('');
   const [salesLeaderboardReq, salesLeaderboardResponse] =
-    useSalesLeaderClockinsReportMutation();
+    useSalesLeaderboardReportMutation();
   const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
-    useSalesLeaderClockinsReportMutation();
+    useSalesLeaderboardReportMutation();
   const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
-    useSalesLeaderClockinsReportMutation();
+    useSalesLeaderboardReportMutation();
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
@@ -140,7 +140,7 @@ export const useSalesLeaderboardReport = () => {
       title: 'Total Order Value',
       value: reportSummaryCurrencyValue(
         salesLeaderboardResponse?.data?.totalOrderValue
-          ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+          ? Number(salesLeaderboardResponse?.data?.totalOrderValue)
           : 0,
         'Total Order Value'
       ),
@@ -150,8 +150,7 @@ export const useSalesLeaderboardReport = () => {
       value:
         reportSummaryCurrencyValue(
           salesLeaderboardResponse?.data?.totalPaymentCollected
-            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
-                100
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
           'Total Payments Collected'
         ) ?? 0,
@@ -213,7 +212,7 @@ export const useSalesLeaderboardReport = () => {
         title: 'Total Order Value',
         value: getFormattedAmount(
           salesLeaderboardResponse?.data?.totalOrderValue
-            ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+            ? Number(salesLeaderboardResponse?.data?.totalOrderValue)
             : 0
         ),
         color: colors.middleGreen.color,
@@ -249,7 +248,7 @@ export const useSalesLeaderboardReport = () => {
             salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
-                ) / 100
+                )
               : 0
           ) ?? 0,
       },
@@ -265,7 +264,7 @@ export const useSalesLeaderboardReport = () => {
             salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
-                ) / 100
+                )
               : 0
           ) ?? 0,
       },
@@ -281,7 +280,7 @@ export const useSalesLeaderboardReport = () => {
             salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
-                ) / 100
+                )
               : 0
           ) ?? 0,
       },

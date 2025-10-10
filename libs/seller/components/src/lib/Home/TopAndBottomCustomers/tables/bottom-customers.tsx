@@ -53,9 +53,7 @@ export const BottomCustomers: React.FC<{
             </span>
           </div>
         ),
-        ordersValue: getCalculatedAmount(
-          String(Number(item?.totalValue) / 100)
-        ),
+        ordersValue: getCalculatedAmount(String(Number(item?.totalValue))),
         orderCount: item?.totalOrders,
       };
     });

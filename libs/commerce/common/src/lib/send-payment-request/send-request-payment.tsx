@@ -8,6 +8,7 @@ import BankSelection, {
   BankSelectionAccount,
   BankSelectionUPIAccount,
 } from './bank-selection';
+import { getCurrenySign } from '@zonofi/common';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -98,7 +99,9 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   startAdornment={
                     <div>
                       <InputAdornment position="start">
-                        <span style={{ fontSize: '13px' }}>&#8377;</span>
+                        <span style={{ fontSize: '13px' }}>
+                          {getCurrenySign()}
+                        </span>
                       </InputAdornment>
                     </div>
                   }

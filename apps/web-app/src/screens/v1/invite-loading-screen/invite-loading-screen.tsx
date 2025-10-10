@@ -1,4 +1,5 @@
 import { getConfigValue } from '@zonofi/common';
+import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -170,6 +171,18 @@ export const InviteLoadingScreen: React.FC = () => {
               wabaId: responseData?.waConfig?.wabaId,
               whatsappPhoneNo: responseData?.waConfig?.whatsappPhoneNo,
             };
+          }
+          if (responseData.workspace) {
+            const config = {
+              currency: responseData.workspace
+                .defaultCurrencyCode as SupportedCurrency,
+              timezone: responseData.workspace.timezone,
+            };
+            if (i18nService.isInitialized()) {
+              i18nService.updateConfig(config);
+            } else {
+              i18nService.initialize(config);
+            }
           }
           dispatch(onSuccess(storeData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);

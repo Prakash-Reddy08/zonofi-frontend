@@ -18,14 +18,13 @@ export const transformNewProductVariants = (
       minOrderQty: variant.productVariantAttribute?.minOrderQty || 0,
       maxOrderQty: variant.productVariantAttribute?.maxOrderQty || 0,
       quantity: variant.productVariantAttribute?.quantity || 0,
-      MRP: Number(variant.productVariantAttribute?.MRP) / 100,
-      PTR: Number(variant.productVariantAttribute?.PTR) / 100,
+      MRP: Number(variant.productVariantAttribute?.MRP),
+      PTR: Number(variant.productVariantAttribute?.PTR),
       manufacturingDate:
         variant.productVariantAttribute?.manufacturingDate || '',
       expiryDate: variant.productVariantAttribute?.expiryDate || '',
-      productVariantPrice:
-        Number(variant.productVariantPrices[0]?.price) / 100 || 0,
-      price: Number(variant?.price) / 100 || 0,
+      productVariantPrice: Number(variant.productVariantPrices[0]?.price) || 0,
+      price: Number(variant?.price) || 0,
       expiryBeforeAfter:
         variant.productVariantAttribute?.bestBeforeOrAfter || '',
       expiryPeriod: variant.productVariantAttribute?.bestAfter || '',

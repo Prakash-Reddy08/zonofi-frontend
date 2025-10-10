@@ -109,11 +109,11 @@ export const usePriceList = (props: usePriceListProps) => {
               productId,
               name,
               productVariantId: Number(productVariantId),
-              ptr: Number((PTR ?? 0) / 100),
-              pts: Number((price ?? 0) / 100),
+              ptr: Number(PTR ?? 0),
+              pts: Number(price ?? 0),
               cfas: cfas || [],
               sku,
-              oldPts: Number((price ?? 0) / 100),
+              oldPts: Number(price ?? 0),
               assets,
             };
           }
@@ -189,8 +189,8 @@ export const usePriceList = (props: usePriceListProps) => {
           newPriceListItems.push({
             productVariantId: variant.id,
             name: variant.name,
-            ptr: Number((variant.PTR ?? 0) / 100),
-            pts: Number((variant.price ?? 0) / 100),
+            ptr: Number(variant.PTR ?? 0),
+            pts: Number(variant.price ?? 0),
             sku: variant.sku,
           });
         }

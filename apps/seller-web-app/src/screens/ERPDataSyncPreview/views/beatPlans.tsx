@@ -9,6 +9,7 @@ import {
   AllInclusiveTable,
   Modal,
   ModalType,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -58,10 +59,17 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
     customersListDrawer,
     setCustomersListDrawer,
     columnIndicesAllowedToBeSpanned,
+    searchKey,
+    getUploadedFileData,
   } = useErpBeatplanView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (erpBatchStatus === 'COMPLETED') {
       items.splice(2, 0, 'filter');
     }
@@ -97,6 +105,13 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -129,9 +144,32 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
                   borderBottom: '1px solid #F0F0F0',
                 }}
               />
+            ) : searchKey?.length > 0 ? (
+              <div className="erp-empty-search-screen">
+                <img
+                  className="erp-empty-search-screen-img"
+                  src={SHARED_SVGS.EmptySearchState}
+                  alt=""
+                />
+                <div className="erp-empty-search-screen-title primary-font-regular seller-font-size-medium">
+                  No results found with{' '}
+                  <span className="primary-font-semibold">“{searchKey}”</span>
+                </div>
+              </div>
             ) : (
-              <div className="erp-error-screen">
-                <span style={theme.fontConfig.regular}>No records found</span>
+              <div className="erp-empty-search-screen">
+                <img
+                  className="erp-empty-search-screen-img"
+                  src={SHARED_SVGS.EmptySearchState}
+                  alt=""
+                />
+                <div className="primary-font-regular seller-font-size-medium">
+                  No Data
+                </div>
+                <div className="primary-font-semibold seller-font-size-medium">
+                  Mapping pending. Records will be visible here after mapping is
+                  done, click on “Done” to start mapping.
+                </div>
               </div>
             )}
             <Footer

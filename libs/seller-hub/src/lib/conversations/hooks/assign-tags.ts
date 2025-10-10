@@ -2,7 +2,7 @@ import {
   ConversationData,
   dispatch,
   ErrorVariants,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   showToast,
   useAppSelector,
   useUpdateConversationTagsMutation,
@@ -19,7 +19,7 @@ export const useAssignTags = ({
   updateConversations,
 }: AssignTagPayload) => {
   const [updateTags, updateTagsResponse] = useUpdateConversationTagsMutation();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const assignedTags = useMemo(
     () => conversation.metadata.tags ?? [],

@@ -314,6 +314,9 @@ import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
 import { ReactComponent as DownArrowComp } from './svgs/down-arrow.svg';
+import { ReactComponent as UpArrowComp } from './svgs/arrow-up-new.svg';
+import { ReactComponent as SelectArrowDownComp } from './svgs/select_arrow_down.svg';
+import { ReactComponent as SelectArrowUpComp } from './svgs/select_arrow_up.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
 import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
@@ -504,6 +507,8 @@ import NoBotsImage from './pngs/no-bots-image.png';
 import NoSyncImage from './pngs/no-sync-image.png';
 import NoImportsImage from './pngs/no-imports-image.png';
 import NoCfaImage from './pngs/no-cfa-image.png';
+import cfaLocationIcon from './pngs/cfa-location-icon.png';
+import NoSegmentChart from './pngs/no-segments-chart.png';
 import NoHeadDivisions from './pngs/no-head-divisions.png';
 import NoDivisionsImage from './pngs/no-divisions-image.png';
 import NoFilteredResults from './pngs/no-filtered-results.png';
@@ -807,6 +812,7 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import ArrowRightGreyNew from './svgs/arrow_right_grey_new.svg';
 import ArrowRightBlack from './svgs/arrow-right-black.svg';
 import WhatsappIcon from './svgs/whatsapp.svg';
 import ErrorInfoIcon from './svgs/error-info.svg';
@@ -837,6 +843,11 @@ import ZoeyZoaiBlack from './svgs/zoey-zoai-black.svg';
 import ZotokBotIcon from './svgs/zotok-icon.svg';
 import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
 import TeamMemberOwner from './svgs/team-member-owner.svg';
+import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
+import EmptySearchState from './svgs/empty-search-state.svg';
+import SendIcon from './svgs/send-icon.svg';
+import ColorPalette from './svgs/color-palette.svg';
+import WhiteTick from './svgs/white-tick.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -863,6 +874,8 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  cfaLocationIcon,
+  NoSegmentChart,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
   BankEmptyStateImage: BankEmptyStateImage,
@@ -1396,6 +1409,9 @@ export const SHARED_SVGS = {
   NoResults,
   DownArrow,
   DownArrowComp,
+  UpArrowComp,
+  SelectArrowDownComp,
+  SelectArrowUpComp,
   ArrowUpNew,
   RefreshIconCampaign,
   MiscTagForCustomer,
@@ -1643,6 +1659,7 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  ArrowRightGreyNew,
   ArrowRightBlack,
   WhatsappIcon,
   ErrorInfoIcon,
@@ -1670,6 +1687,11 @@ export const SHARED_SVGS = {
   ZotokBotIcon,
   CloseBlackOutlineCircle,
   TeamMemberOwner,
+  CloseCrossIconRed,
+  EmptySearchState,
+  SendIcon,
+  ColorPalette,
+  WhiteTick,
 };
 
 export * from './svgs/sidebar-icons';
