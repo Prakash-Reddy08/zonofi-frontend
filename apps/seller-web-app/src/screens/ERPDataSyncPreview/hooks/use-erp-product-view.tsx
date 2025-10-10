@@ -341,8 +341,8 @@ export const useErpProductView = (
   const getPrice = (text1: number, text2?: number) => {
     return (
       <TextPair
-        firstText={getFormattedAmount(text1)}
-        secondText={(text2 && getFormattedAmount(text2)) || ''}
+        firstText={getFormattedAmount(text1, true)}
+        secondText={(text2 && getFormattedAmount(text2, true)) || ''}
       />
     );
   };

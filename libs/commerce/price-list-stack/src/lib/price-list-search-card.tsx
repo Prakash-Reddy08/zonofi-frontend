@@ -12,7 +12,6 @@ interface EditPriceListProps {
   status: string;
   createdOn: string;
   criteria: string;
-  configName: string;
   onClick: () => void;
 }
 
@@ -24,7 +23,6 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
     name = '',
     status = '',
     type = '',
-    configName,
     onClick,
   } = props || {};
   const currentTheme = useContext(ThemeContext);
@@ -62,7 +60,7 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
           >
             Code:{code}
           </span>
-          <IconWithText
+          {/* <IconWithText
             title={''}
             iconProps={
               status !== 'Draft'
@@ -77,7 +75,7 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
                   }
                 : {}
             }
-          />
+          /> */}
           <span
             style={{
               ...theme.fontConfig.regular,

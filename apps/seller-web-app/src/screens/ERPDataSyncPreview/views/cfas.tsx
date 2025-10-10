@@ -62,10 +62,16 @@ export const Cfas: React.FC<CfasProps> = ({
     selectedTab,
     setSelectedTab,
     tabs,
+    getUploadedFileData,
   } = useErpCfasView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (erpBatchStatus === 'COMPLETED') {
       items.splice(2, 0, 'filter');
     }
@@ -105,6 +111,13 @@ export const Cfas: React.FC<CfasProps> = ({
             selectedTab,
             setSelectedTab: (number) => {
               setSelectedTab(number);
+            },
+          }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
             },
           }}
         />

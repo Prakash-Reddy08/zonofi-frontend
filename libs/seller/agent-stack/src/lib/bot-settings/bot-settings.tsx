@@ -15,31 +15,28 @@ import { ColorPicker } from './components/color-picker';
 export const BotSettings: React.FC = () => {
   const {
     chatWidgetSettings,
-    closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
+    colors,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
     handleLauncherLogoUpload,
-    headerBackgroundPickerOpen,
-    headerBackgroundRef,
     homeScreenLogoRef,
     isSettingsChanged,
     isUpdatingSettings,
     launcherLogoRef,
-    onHeaderBackgroundPickerClick,
     onPrimaryColorPickerClick,
     positions,
     primaryColorPickerOpen,
     primaryColorRef,
     updateChatWidgetSettings,
-    updateHeaderBackground,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
     updateLaunchMessageContent,
     updateLanuchMessageEnabled,
     updatePrimaryColor,
+    updatePrimaryColorPalette,
     updateWelcomeMessage,
   } = useBotSettings();
 
@@ -62,19 +59,70 @@ export const BotSettings: React.FC = () => {
                 emphasize
               </span>
             </div>
-            <div
-              className="bot-settings-section-item-picker"
-              ref={primaryColorRef}
-              onClick={onPrimaryColorPickerClick}
-            >
-              <span className="bot-settings-section-item-picker-text primary-font-regular">
-                {chatWidgetSettings?.branding?.primaryColor}
-              </span>
-              <span
-                className="bot-settings-section-item-picker-color"
+            <div className="bot-settings-section-item-colors">
+              {colors.map((color) => {
+                const selectedColor =
+                  chatWidgetSettings?.branding?.primaryColor;
+                return (
+                  <div
+                    className="color-palette"
+                    style={{
+                      backgroundColor: color,
+                    }}
+                    onClick={() => {
+                      updatePrimaryColor(color);
+                    }}
+                  >
+                    {color === selectedColor && (
+                      <img src={SHARED_SVGS.WhiteTick} alt="" />
+                    )}
+                  </div>
+                );
+              })}
+              <div
+                ref={primaryColorRef}
+                onClick={onPrimaryColorPickerClick}
                 style={{
-                  backgroundColor: chatWidgetSettings?.branding?.primaryColor,
+                  background: `url(${SHARED_SVGS.ColorPalette})`,
                 }}
+                className="color-picker"
+              >
+                {!colors.find(
+                  (color) =>
+                    color === chatWidgetSettings?.branding?.primaryColor
+                ) && <img src={SHARED_SVGS.WhiteTick} alt="" />}
+              </div>
+            </div>
+            <div className="bot-settings-section-item-color">
+              <ZoInputText
+                onBlur={() => {}}
+                name=""
+                value={chatWidgetSettings?.branding?.primaryColor}
+                inputFieldProps={{
+                  onChange: (e) => {
+                    const val = e.target.value;
+                    if (/^#?[0-9A-Fa-f]{0,6}$/.test(val) && val.length < 8) {
+                      updatePrimaryColor(val);
+                    } else {
+                      updatePrimaryColor(
+                        chatWidgetSettings?.branding?.primaryColor
+                      );
+                    }
+                  },
+                }}
+                endAdornment={
+                  <div
+                    className="input-color-palette"
+                    style={{
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '100%',
+                      backgroundColor:
+                        chatWidgetSettings?.branding?.primaryColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                }
               />
             </div>
             <Menu
@@ -91,7 +139,7 @@ export const BotSettings: React.FC = () => {
             >
               <ColorPicker
                 color={chatWidgetSettings?.branding?.primaryColor}
-                onChangeComplete={updatePrimaryColor}
+                onChangeComplete={updatePrimaryColorPalette}
               />
             </Menu>
           </div>
@@ -155,7 +203,7 @@ export const BotSettings: React.FC = () => {
               style={{ display: 'none' }}
             />
           </div>
-          <div className="bot-settings-section-seperator" />
+          {/* <div className="bot-settings-section-seperator" />
           <div className="bot-settings-section-item">
             <div className="bot-settings-section-item-text">
               <span className="bot-settings-section-item-text-heading primary-font-semibold">
@@ -198,7 +246,7 @@ export const BotSettings: React.FC = () => {
                 onChangeComplete={updateHeaderBackground}
               />
             </Menu>
-          </div>
+          </div> */}
         </div>
         <div className="bot-settings-section">
           <div className="bot-settings-section-header">
@@ -349,8 +397,7 @@ export const BotSettings: React.FC = () => {
               <div
                 className="profile-bar"
                 style={{
-                  backgroundColor:
-                    chatWidgetSettings?.branding.headerBackground,
+                  backgroundColor: chatWidgetSettings?.branding.primaryColor,
                 }}
               >
                 <img
@@ -386,11 +433,18 @@ export const BotSettings: React.FC = () => {
                     Ask me anything
                   </span>
                 </div>
-                <img
-                  src={SHARED_SVGS.SendGreenIcon}
-                  alt=""
-                  className="send-icon"
-                />
+                <div
+                  className="send-btn"
+                  style={{
+                    backgroundColor: chatWidgetSettings?.branding?.primaryColor,
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.SendIcon}
+                    alt=""
+                    className="send-btn-icon"
+                  />
+                </div>
               </div>
             </div>
             <div className="bot-settings-preview-body-logo">

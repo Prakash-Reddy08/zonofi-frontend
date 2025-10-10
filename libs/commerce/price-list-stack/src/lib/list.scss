@@ -54,7 +54,7 @@
     background-color: #ffffff;
 
     .table-content {
-      border: solid 1px #D9D9D9;
+      border: solid 1px #d9d9d9;
       border-radius: 8px;
       display: flex;
       flex-direction: column;
@@ -65,7 +65,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #D9D9D9;
+        border-bottom: 1px solid #d9d9d9;
       }
     }
   }
@@ -250,7 +250,6 @@
   font-weight: 600;
 }
 
-
 .price-list-criteria-add-button {
   position: relative;
   border: 1px solid transparent;
@@ -268,3 +267,14 @@
   }
 }
 
+.price-list-criteria-hover-container {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+  width: 244px;
+  max-height: 472px;
+  height: auto;
+  overflow: scroll;
+  scrollbar-width: 0px;
+}

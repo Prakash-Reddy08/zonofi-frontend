@@ -14,6 +14,7 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateProcessingStatusMutation,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { Chips, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -24,6 +25,9 @@ import { ERPDataSyncBeatPlanConfig } from '../configs/beatPlans';
 import moment from 'moment';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useJsonToCsv } from 'react-json-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 
 export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);
@@ -63,6 +67,12 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   >({});
   const [tabs, setTabs] = useState(['All']);
   const [selectedTab, setSelectedTab] = useState(0);
+
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  const { saveAsCsv } = useJsonToCsv();
+  const headers: any = {};
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -643,6 +653,79 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
     }
   }, [updateRecordAPIResponse]);
 
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+          ? fileDataResponse?.data?.records
+          : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
+      }
+    }
+  }, [fileDataResponse]);
+
   console.log('editedRecords: ', editedRecords);
   const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
     getColumnData();
@@ -674,5 +757,6 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
     tabs,
     selectedTab,
     setSelectedTab,
+    getUploadedFileData,
   };
 };

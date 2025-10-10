@@ -61,10 +61,16 @@ export const CartInbound: React.FC<OrdersProps> = ({
     selectedTab,
     setSelectedTab,
     tabs,
+    getUploadedFileData,
   } = useErpCartInboundView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -110,6 +116,13 @@ export const CartInbound: React.FC<OrdersProps> = ({
             selectedTab,
             setSelectedTab: (number) => {
               setSelectedTab(number);
+            },
+          }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
             },
           }}
         />

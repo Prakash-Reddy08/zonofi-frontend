@@ -9,8 +9,6 @@ interface TopUpStatusModalProps {
   paymentSuccess: boolean;
   closeModal: () => void;
   onClickSuccess: () => void;
-  selectedMessageAmount: string;
-  selectedOrderAmount: string;
   retryPayment: () => void;
 }
 
@@ -18,8 +16,6 @@ export const TopUpStatusModal: React.FC<TopUpStatusModalProps> = ({
   paymentSuccess,
   closeModal,
   onClickSuccess,
-  selectedMessageAmount,
-  selectedOrderAmount,
   retryPayment,
 }) => {
   return (
@@ -45,15 +41,6 @@ export const TopUpStatusModal: React.FC<TopUpStatusModalProps> = ({
             <span className="top-up-status-modal-body-content-text-heading primary-font-semibold">
               {paymentSuccess ? 'Payment Success' : 'Payment Failure'}
             </span>
-            {/* <span className="top-up-status-modal-body-content-text-subheading primary-font-regular">
-              {paymentSuccess
-                ? `Top-up successful: ${getFormattedAmount(
-                    Number(selectedOrderAmount ?? 0)
-                  )} Order Credits and ${getFormattedAmount(
-                    Number(selectedMessageAmount ?? 0)
-                  )} Message Credits added.`
-                : 'Top up failed due to insufficient balance'}
-            </span> */}
           </div>
           {paymentSuccess ? (
             <ZoButton label="Ok, done" onClick={() => onClickSuccess()} />

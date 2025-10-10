@@ -64,10 +64,16 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
     selectedTab,
     setSelectedTab,
     tabs,
+    getUploadedFileData,
   } = useErpBeatplanView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (erpBatchStatus === 'COMPLETED') {
       items.splice(2, 0, 'filter');
     }
@@ -108,6 +114,13 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
             selectedTab,
             setSelectedTab: (number) => {
               setSelectedTab(number);
+            },
+          }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
             },
           }}
         />

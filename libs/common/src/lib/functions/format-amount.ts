@@ -87,3 +87,21 @@ export const toMajorCurrency = (amt?: number | null): number => {
 export const isValidCurrencyAmount = (amt: string): boolean => {
   return i18nService.isValidDecimalCurrency(amt);
 };
+
+/**
+ * getAmountByCurrencyCode(amt: number, currencyCode: string): string
+ *
+ * Formats amount with currency symbol by currency code.
+ * Maps INR to 'en-IN', others to 'en-US' locale.
+ */
+export const getAmountByCurrencyCode = (
+  amt: number,
+  currencyCode: string
+): string => {
+  const locale = currencyCode === 'INR' ? 'en-IN' : 'en-US';
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currencyCode,
+  });
+  return formatter.format(amt);
+};

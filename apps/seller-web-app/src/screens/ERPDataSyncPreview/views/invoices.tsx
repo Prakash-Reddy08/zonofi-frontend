@@ -57,9 +57,15 @@ export const Invoices: React.FC<InvoicesProps> = ({
     progressBar,
     onClickFirstButton,
     searchKey,
+    getUploadedFileData,
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -100,6 +106,13 @@ export const Invoices: React.FC<InvoicesProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
