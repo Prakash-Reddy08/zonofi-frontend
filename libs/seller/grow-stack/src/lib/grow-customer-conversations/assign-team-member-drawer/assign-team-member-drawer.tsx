@@ -155,7 +155,7 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           variant="secondaryDanger"
         />
         <ZoButton
-          label={'Modify'}
+          label={'Save'}
           className="primary-font-semiBold seller-font-size-medium assign-team-member-footer-modify"
           onClick={() => {
             onUpdateAssignee({
