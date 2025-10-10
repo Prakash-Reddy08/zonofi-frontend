@@ -37,12 +37,21 @@ export interface InternalNotesApiRequest extends Partial<InternalNoteLastKey> {
 export interface InternalNoteData {
   isInternalNote: boolean;
   message: InternalNoteMessage;
+  summary?: string | null;
+  sid?: string;
+  lastMessage?: string;
+  lastMessageAt?: string;
+  conversationId?: string;
   stats: MsgStats;
   timetoken: string;
 }
 
 export interface InternalNoteMessage {
   text: string;
+  actionBy?: {
+    email: string;
+    firstName: string;
+  };
 }
 
 export interface InternalNotesApiResponse {
@@ -183,7 +192,7 @@ export interface MsgStats {
 export interface ConversationMessage {
   stats: MsgStats;
   pubnubMessage: MessagePayload;
-  message?: { text: string };
+  message?: { text: string; actionBy?: { email: string; firstName: string } };
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;

@@ -16,7 +16,6 @@ import {
   useGetLoggedInUserType,
   ColumnConfig,
   ColumnKey,
-  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
@@ -31,8 +30,11 @@ import {
 import { TexWithTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getFormattedAmount } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  getCurrenySign,
+  getFormattedAmount,
+  toMajorCurrency,
+} from '@zonofi/common';
 
 /* eslint-disable-next-line */
 
@@ -446,9 +448,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <InputField
-                prefix={i18nService.getCurrencySymbol()}
+                prefix={getCurrenySign()}
                 theme={theme}
-                initialVal={i18nService.convertToMajorCurrency(
+                initialVal={toMajorCurrency(
                   Number(item?.discountedUnitPrice) || 0
                 )}
                 onChange={(index, val) => {

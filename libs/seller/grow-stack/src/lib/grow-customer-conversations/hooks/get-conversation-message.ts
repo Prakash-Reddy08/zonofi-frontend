@@ -33,7 +33,11 @@ export interface ConversationMessageProps {
   stats?: MsgStats;
   isInternalNote?: boolean;
   internalNoteMessages?: boolean;
-  internalNoteMessage?: { text: string };
+  internalNoteMessage?: {
+    text: string;
+    actionBy?: { email: string; firstName: string };
+  };
+  summary?: string;
 }
 
 export const useGetConversationMessage = ({
@@ -70,7 +74,7 @@ export const useGetConversationMessage = ({
 
   const [media, setMedia] = useState<Media[]>(msgMedia);
 
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isWhatsapp = source === 'whatsapp';
   const isSeller = sId === currentUserId;
   const msgTime = displayDateTime(String(timetoken));

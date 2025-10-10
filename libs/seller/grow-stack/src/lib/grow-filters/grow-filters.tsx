@@ -75,6 +75,9 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           name="search"
           inputFieldProps={{
+            style: {
+              padding: '8px 4px',
+            },
             placeholder: 'Search',
             onChange: (e) => {
               setSearchValue(e.target.value);
@@ -458,27 +461,46 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        <ZoInputText
-          startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
-          placeholder="Search by customer name"
-          name="search"
-          onBlur={() => {}}
-          inputFieldProps={{
-            placeholder: 'Search by customer name',
-            onChange: (e) => {
-              setSearchKey?.(e.target.value);
-            },
-            value: searchKey || '',
-          }}
-          customZoInputContainerStyle={{
-            backgroundColor: '#fff',
-            height: '28px',
-          }}
-          inputStyles={{
-            height: '28px',
-          }}
-        />
-        <div className="groups-filter-vertical-line"></div>
+        {!fromConversation && (
+          <>
+            <ZoInputText
+              startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
+              placeholder="Search by customer name"
+              name="search"
+              onBlur={() => {}}
+              inputFieldProps={{
+                placeholder: 'Search by customer name',
+                onChange: (e) => {
+                  setSearchKey?.(e.target.value);
+                },
+                value: searchKey || '',
+              }}
+              customZoInputContainerStyle={{
+                backgroundColor: '#fff',
+                height: '28px',
+              }}
+              inputStyles={{
+                height: '28px',
+              }}
+              endAdornment={
+                (searchKey?.length || 0) > 0 ? (
+                  <img
+                    src={SHARED_SVGS.CloseCrossIconRed}
+                    alt=""
+                    onClick={() => {
+                      setSearchKey?.('');
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                ) : undefined
+              }
+            />
+            <div className="groups-filter-vertical-line"></div>
+          </>
+        )}
+
         {!fromConversation ? (
           <div
             className="grow-dashboard-filters-right-actions-dropdown"

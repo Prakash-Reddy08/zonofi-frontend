@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -49,7 +50,9 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const settingsUrl = `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  const settingsUrl = `${getConfigValue(
+    'CLOUDFRONT_URL'
+  )}${workspaceId}/chat-widget/settings.json`;
   const [chatWidgetSettings, setChatWidgetSettings] =
     useState<ChatWidgetSettings>(chatWidgetSettingsInitialState);
   const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
@@ -65,6 +68,19 @@ export const useBotSettings = () => {
   const primaryColorRef = useRef<HTMLDivElement | null>(null);
   const [updateChatWidgetSettingsReq, updateChatWidgetSettingsRes] =
     useUpdateChatWidgetSettingsMutation();
+
+  const colors = [
+    '#FF4500',
+    '#2196F3',
+    '#00BFA5',
+    '#3F51B5',
+    '#E53935',
+    '#7E57C2',
+    '#37474F',
+    '#1DAB62',
+    '#9C27B0',
+    '#EC407A',
+  ];
 
   const positions = [
     { label: 'Right', value: 'right' },
@@ -127,7 +143,7 @@ export const useBotSettings = () => {
   };
 
   const isSettingsChanged = useMemo(() => {
-    if (!settingsJson) return false;
+    if (!settingsJson) return true;
     return !isEqual(chatWidgetSettings, settingsJson);
   }, [chatWidgetSettings, settingsJson]);
 
@@ -228,7 +244,17 @@ export const useBotSettings = () => {
     }));
   };
 
-  const updatePrimaryColor = (color: ColorResult) => {
+  const updatePrimaryColor = (color: string) => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev.branding,
+        primaryColor: color,
+      },
+    }));
+  };
+
+  const updatePrimaryColorPalette = (color: ColorResult) => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
@@ -261,6 +287,7 @@ export const useBotSettings = () => {
     chatWidgetSettings,
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
+    colors,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -285,6 +312,7 @@ export const useBotSettings = () => {
     updateLaunchMessageContent,
     updateLanuchMessageEnabled,
     updatePrimaryColor,
+    updatePrimaryColorPalette,
     updateWelcomeMessage,
   };
 };

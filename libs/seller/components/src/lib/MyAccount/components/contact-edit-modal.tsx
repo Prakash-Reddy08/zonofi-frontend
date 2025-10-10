@@ -91,7 +91,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
             value={`+${userDetails?.phone?.slice(
               1,
               userDetails?.phone?.length - 10
-            )}${userDetails?.phone?.slice(3)}`}
+            )}${userDetails?.phone}`}
             placeholder="Mobile Number"
             startAdornment={
               <SHARED_SVGS.PhoneIcon color="#262626" width={20} height={20} />

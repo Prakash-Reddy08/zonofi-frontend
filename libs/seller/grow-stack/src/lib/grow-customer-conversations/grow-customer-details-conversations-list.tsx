@@ -88,7 +88,7 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                     status={item?.status || ''}
                     tags={item?.metadata?.tags || []}
                   />
-                  <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
+                  <img src={SHARED_SVGS.ArrowRightGreyNew} alt="" />
                 </div>
                 {arr?.length - 1 !== index && (
                   <div className="grow-customer-details-conversations-container-divider" />

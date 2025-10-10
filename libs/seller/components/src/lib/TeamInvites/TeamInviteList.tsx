@@ -646,15 +646,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {`${
-                    item?.mobile
-                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
-                          3
-                        )} `
-                      : ''
-                  }${item?.userType ? ` | ${item?.userType}` : ''} ${
-                    item?.inviteType === 'teamowner' ? '| Team Owner' : ''
-                  }${item?.userId === userId ? ' | self' : ''}`}
+                  {`${item?.mobile ? `+${item?.mobile}${item?.mobile} ` : ''}${
+                    item?.userType ? ` | ${item?.userType}` : ''
+                  } ${item?.inviteType === 'teamowner' ? '| Team Owner' : ''}${
+                    item?.userId === userId ? ' | self' : ''
+                  }`}
                 </Text>
               </View>
             </View>

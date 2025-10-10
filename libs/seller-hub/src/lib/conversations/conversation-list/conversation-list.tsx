@@ -2,7 +2,7 @@ import {
   ConversationData,
   ConversationStatusGroup,
   dispatch,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   updateWaConfig,
   useAppSelector,
   useLazyGetWhatsappConfigQuery,
@@ -39,7 +39,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   findStatusCategory,
   findTagType,
 }) => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   useEffect(() => {

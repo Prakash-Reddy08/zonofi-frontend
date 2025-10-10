@@ -103,7 +103,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                     item?.companyName ?? '-'
                   ),
                 customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: '',
                 invitationNotSent: item?.status === 'N' ?? false,
                 invitationSent: item?.status === 'P' ?? false,
@@ -161,6 +161,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                   ]);
                 }
               }}
+              alt=""
             />
           ),
         },

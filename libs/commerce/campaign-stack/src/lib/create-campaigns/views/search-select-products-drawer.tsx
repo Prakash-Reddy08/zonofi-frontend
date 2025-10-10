@@ -288,7 +288,7 @@ export const SearchSelectProductsDrawer: React.FC<
         ),
         moq: product?.minOrderQty ?? '-',
         scheme: product?.promotions?.[0]?.promotion ?? '-',
-        price: product?.price ? product?.price?.toFixed(0) : '-',
+        price: product?.price ? getFormattedAmount(product?.price ?? 0) : '-',
       };
     });
   };

@@ -172,9 +172,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               >
                 <GetString text={item.companyName || 'NA'} fontColor="#000" />
                 <GetString
-                  text={`${item.name} | ${
-                    item.phone ? item.phone.slice(3) : ''
-                  }`}
+                  text={`${item.name} | ${item.phone ? item.phone : ''}`}
                   fontColor="#8C8C8C"
                   fontSize="12px"
                 />
@@ -455,12 +453,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                   ListInputItemOptions.divisions,
                   // ListInputItemOptions.groups,
                   ListInputItemOptions.customerStatus,
-                  ListInputItemOptions.onboardingStatus,
                 ],
                 treeInputItemOptions: [
                   TreeInputItemOptions.threadRoutes,
                   TreeInputItemOptions.threadSegments,
                   TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                  TreeInputItemOptions.threadDynamicSegments,
                 ],
                 stringInputItemOptions: [
                   StringInputItemOptions.customerCode,

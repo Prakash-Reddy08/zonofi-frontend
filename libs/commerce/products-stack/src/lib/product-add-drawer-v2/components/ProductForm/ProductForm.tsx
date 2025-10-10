@@ -37,7 +37,7 @@ import {
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
 import { FacetCreator } from './facet-creator';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrenySign, isValidCurrencyAmount } from '@zonofi/common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -97,13 +97,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [displayPTR, setDisplayPTR] = useState('');
 
   useEffect(() => {
-    const ptr = !isNaN(Number(formData.ptr)) ? Number(formData.ptr) : 0;
-    const price = !isNaN(Number(formData.price)) ? Number(formData.price) : 0;
-    if (displayPTR !== '' || displayPTR !== ptr.toString()) {
-      setDisplayPTR(i18nService.convertToMajorCurrency(ptr).toString());
+    if (displayPTR === '') {
+      setDisplayPTR(formData.ptr);
     }
-    if (displayPrice !== '' || displayPrice !== price.toString()) {
-      setDisplayPrice(i18nService.convertToMajorCurrency(price).toString());
+    if (displayPrice === '') {
+      setDisplayPrice(formData.price);
     }
   }, [formData.price, formData.ptr]);
 
@@ -382,14 +380,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <p className="section-description">
                 Fill the below details to create a product.
               </p>
-
-              {/* <TextInput
-              label={<>Product title</>}
-              name="title"
-              value={formData.title}
-              onChange={handleInputChange}
-              required
-            /> */}
               <div
                 style={{
                   marginBottom: 20,
@@ -434,12 +424,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   position: 'relative',
                 }}
               >
-                {/* <TextArea
-              label={<>Description</>}
-              name="description"
-              value={formData.description}
-              onChange={handleInputChange}
-            /> */}
                 <span
                   style={{
                     fontSize: '14px',
@@ -467,13 +451,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       .join(' ');
                     handleInputChange('description', formatted);
                   }}
-                  // onBlur={(value) => {
-                  //   // setIsFocused(false);
-                  //   console.log('Description blurred with value:', value);
-                  // }}
-                  // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
-                  //   throw new Error('Function not implemented.');
-                  // }}
                   onChange={(e) => {
                     const input = e.target.value;
 
@@ -482,9 +459,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   inputFieldProps={{
                     name: 'description',
                     value: formData.description,
-
-                    // onChange: (e: { target: { value: string } }) =>
-                    //   handleInputChange('description', e.target.value),
                     maxLength: 250,
                   }}
                   inputTextAreaStyle={{
@@ -504,7 +478,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPrice,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (i18nService.isValidDecimalCurrency(raw)) {
+                      if (isValidCurrencyAmount(raw)) {
                         setDisplayPrice(raw); // No formatting while typing
                         handleInputChange('price', raw); // Keep raw numeric string in formData
                       }
@@ -515,7 +489,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={i18nService.getCurrencySymbol()}
+                  startAdornment={getCurrenySign()}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -529,7 +503,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPTR,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (i18nService.isValidDecimalCurrency(raw)) {
+                      if (isValidCurrencyAmount(raw)) {
                         setDisplayPTR(raw);
                         handleInputChange('ptr', raw);
                       }
@@ -540,7 +514,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={i18nService.getCurrencySymbol()}
+                  startAdornment={getCurrenySign()}
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"

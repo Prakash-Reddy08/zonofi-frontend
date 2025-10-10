@@ -12,7 +12,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../../assets';
 import { PriceListItemForPayload } from '../../../../data-hooks';
 import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
@@ -120,33 +120,25 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   const getData = () => {
     console.log(addedPriceListItems, 'i am the addedPriceListItems');
-    const data = [];
-    const currentItems: PriceListItemForPayload[] = addedPriceListItems;
-    for (let i = 0; i < currentItems.length; i++) {
-      console.log(currentItems[i], 'i am the currentItems');
-      data.push({
+
+    return addedPriceListItems.map((item, i) => {
+      console.log(item, 'i am the currentItem');
+
+      return {
         sNo: getString((i + 1).toString(), '12px'),
-        productVariantId: currentItems[i].productVariantId,
+        productVariantId: item.productVariantId,
         productTitle: (
           <ProductTitleWithImageCommon
             product={{
-              name: currentItems[i].name,
-              sku: currentItems[i].sku,
-              categories: currentItems[i].categories,
-              redirectUrl: currentItems[i].assets?.[0]?.redirectUrl,
-              // price: currentItems[i].pts,
-              // id: currentItems[i].productVariantId,
-              // assets: currentItems[i].assets || [],
-              // minOrderQty: 1,
+              name: item.name,
+              sku: item.sku,
+              categories: item.categories,
+              redirectUrl: item.assets?.[0]?.redirectUrl,
             }}
             onClick={() => null}
           />
         ),
-        // {
-        //   title: getString(currentItems[i].name, '12px'),
-        //   image: null,
-        // },
-        price: getString(getFormattedAmount(currentItems[i].pts)),
+        price: getString(getFormattedAmount(item.pts)),
         newPrice: (
           <div
             style={{
@@ -161,35 +153,31 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
                 marginRight: 8,
                 textDecoration: 'line-through',
                 color: '#808080',
-                visibility: currentItems[i].isModified ? 'visible' : 'hidden',
+                visibility: item.isModified ? 'visible' : 'hidden',
               }}
-            >{`₹ ${currentItems[i].pts}`}</div>
+            >
+              {getFormattedAmount(item.pts)}
+            </div>
             <InputField
               key={i}
               initialVal={
                 addedPriceListItems
-                  .find(
-                    (item) =>
-                      item.productVariantId === currentItems[i].productVariantId
-                  )
+                  .find((x) => x.productVariantId === item.productVariantId)
                   ?.newPrice.toString() || ''
               }
               activeRowInput={activeRowInput}
               itemIndex={i}
               keyboardHandler={keyboardHandler}
               onChange={(newVal) => {
-                const newData = addedPriceListItems.map((item) => {
-                  if (
-                    item.productVariantId === currentItems[i].productVariantId
-                  ) {
-                    return {
-                      ...item,
-                      newPrice: Number(newVal),
-                      isModified: newVal !== item.pts.toString(),
-                    };
-                  }
-                  return item;
-                });
+                const newData = addedPriceListItems.map((x) =>
+                  x.productVariantId === item.productVariantId
+                    ? {
+                        ...x,
+                        newPrice: Number(newVal),
+                        isModified: newVal !== x.pts.toString(),
+                      }
+                    : x
+                );
                 setAddedPriceListItems(newData);
                 keyboardHandler('blur', activeRowInput);
               }}
@@ -205,14 +193,12 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
                 color: colors.persianRed.color,
               }}
               width={22}
-              onClick={() => onDelete(currentItems[i].productVariantId)}
+              onClick={() => onDelete(item.productVariantId)}
             />
           </div>
         ),
-      });
-    }
-
-    return data;
+      };
+    });
   };
 
   return (
@@ -294,7 +280,7 @@ const InputField = ({
             padding: 8,
           }}
         >
-          {`₹ `}
+          {getCurrenySign()}
           <input
             style={{
               border: 'none',

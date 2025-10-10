@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
 import { getInteractiveTemplateWithButtons } from '@zonofi/common/functions/message-template-functions/get-interactive-template';
 import { getUnknownTemplateV2 } from '@zonofi/common/functions/message-template-functions/get-unknown-template';
@@ -25,18 +26,20 @@ import {
   useGetMessageMediaUrlMutation,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 
 export interface ConversationMessageProps {
-  message: MessagePayload;
+  customerMessage: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
   isInternalNote?: boolean;
+  noteMessage?: {
+    text: string;
+  };
 }
 
 export const useGetConversationMessage = ({
-  message,
+  customerMessage,
   timetoken,
 }: ConversationMessageProps) => {
   const channel = useAppSelector(getChannel);
@@ -58,7 +61,7 @@ export const useGetConversationMessage = ({
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
-  } = message || {};
+  } = customerMessage || {};
 
   const {
     id: userId = '',
@@ -69,7 +72,7 @@ export const useGetConversationMessage = ({
 
   const [media, setMedia] = useState<Media[]>(msgMedia);
 
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isWhatsapp = source === 'whatsapp';
   const msgTime = displayDateTime(String(timetoken));
   let type: MessageType;

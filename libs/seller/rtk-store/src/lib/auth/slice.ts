@@ -10,23 +10,9 @@ import {
   ResendOTPResponse,
 } from './model';
 import { RootState } from '../root';
-import { CreateUserResponse } from '../onboarding';
-import exp from 'constants';
+import { CreateUserResponse, Plan } from '../onboarding/model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
-
-interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  customers: string;
-  priceINR: number;
-  priceUSD: number;
-  icon: string;
-  suggested?: boolean;
-  discount?: string;
-  planCode?: string;
-}
 
 export interface UserAuthState {
   userData: User;

@@ -2,7 +2,7 @@ import {
   ConversationData,
   ConversationStatusGroup,
   getConversationStatusMap,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetConversationStatusesQuery,
   useUpdateStatusMutation,
@@ -26,7 +26,7 @@ const StatusImageMap: Record<ConversationStatusGroup, string> = {
 export const useUpdateStatus = ({
   updateConversations,
 }: UpdateStatusPayload) => {
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const statusMap = useAppSelector(getConversationStatusMap);
   const [updateStatus, updateStatusResponse] = useUpdateStatusMutation();
 

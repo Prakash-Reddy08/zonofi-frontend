@@ -218,6 +218,7 @@ export interface GSTAddress {
   lg: string;
 }
 export interface BusinessPlanDetailsResponse {
+  CurrencyCode: string;
   code: number;
   message: string;
   plans: Plan[];
@@ -290,6 +291,7 @@ export interface Plan {
   updated_time_formatted: string;
   addons: Addon[];
   custom_fields: any[];
+  suggested?: boolean;
 }
 
 export interface PriceBracket {

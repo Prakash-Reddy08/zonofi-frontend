@@ -57,7 +57,7 @@ export const ZoeyFooter: React.FC = () => {
       } as MessagePayload;
       setLoader(true);
 
-      publishMessage(zoeyChannel, message);
+      publishMessage({ channelId: zoeyChannel, message });
     } catch (e) {
       console.error('ERROR: ', e);
     } finally {

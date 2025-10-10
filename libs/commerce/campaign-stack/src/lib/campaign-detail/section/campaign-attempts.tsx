@@ -131,8 +131,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+91${
-                (item?.mobileNo?.slice(3) || item?.phoneNumber?.slice(3)) ?? '-'
+              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+${
+                (item?.mobileNo || item?.phoneNumber) ?? '-'
               }`,
               profilePic: '',
               status: '',

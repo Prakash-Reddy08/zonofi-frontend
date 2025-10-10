@@ -39,6 +39,7 @@ switch (appName) {
 
   default:
     patterns = [`./dist/apps/${appName}-web-app/*.js`];
+    // patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
     break;
 }
 

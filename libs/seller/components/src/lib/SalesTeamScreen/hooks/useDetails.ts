@@ -145,7 +145,7 @@ export const useDetails = (props: UseDetailsProps) => {
     }
 
     if (salesManData.mobile) {
-      setUserMobile(salesManData.mobile.slice(3));
+      setUserMobile(salesManData.mobile);
     }
 
     if (salesManData.cfas) {

@@ -1,5 +1,5 @@
 import { Button } from '@mui/material';
-import { getFormattedAmount } from '@zonofi/common';
+import { getAmountByCurrencyCode } from '@zonofi/common';
 import * as React from 'react';
 import './CreditsMetrics.scss';
 import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
@@ -36,15 +36,6 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           : '-',
         isAmount: false,
       },
-      // {
-      //   title: 'Order Usage',
-      //   amount:
-      //     -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
-      //   color: '#FFAB00',
-      //   message: billingSummary?.perOrderPrice ?? '20',
-      //   count: 0,
-      //   isAmount: true,
-      // },
       {
         title: 'Utiltiy Usage',
         amount: Number(
@@ -140,7 +131,10 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
             </ZoTooltip>
           </span>
           <span className="credit-metrics-headers-balance">
-            {getFormattedAmount(Number(billingSummary?.Balance?.balance))}
+            {getAmountByCurrencyCode(
+              Number(billingSummary?.Balance?.balance),
+              billingSummary?.CurrencyCode ?? 'INR'
+            )}
           </span>
 
           <Button
@@ -178,12 +172,18 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
               {eachMetric?.isAmount ? (
                 <div className="each-metrics-container-wrapper">
                   <span className="each-metrics-container-amount">
-                    ₹{eachMetric?.amount}
+                    {getAmountByCurrencyCode(
+                      Number(eachMetric?.amount),
+                      billingSummary?.CurrencyCode ?? 'INR'
+                    )}
                   </span>
                   <span className="each-metrics-container-message">
                     {eachMetric?.title === 'Service Usage'
                       ? eachMetric.message
-                      : getFormattedAmount(Number(eachMetric?.message))}
+                      : getAmountByCurrencyCode(
+                          Number(eachMetric?.message),
+                          billingSummary?.CurrencyCode ?? 'INR'
+                        )}
                     /{eachMetric?.title === 'Order Usage' ? 'order' : 'message'}
                   </span>
                 </div>

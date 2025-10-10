@@ -149,6 +149,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   ]);
                 }
               }}
+              alt=""
             />
           ),
         },
@@ -263,6 +264,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                       item?.cfaId,
                     ]);
               }}
+              alt=""
             />
           ),
         },

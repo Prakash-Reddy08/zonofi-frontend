@@ -28,9 +28,7 @@ export const useWabaSetupScreen = () => {
   const navigate = useNavigate();
   const path = location.pathname;
   const userData = useAppSelector(getUserData);
-  const [mobileNumber, setMobileNumber] = useState(
-    userData?.mobile?.slice(-10) || ''
-  );
+  const [mobileNumber, setMobileNumber] = useState(userData?.mobile || '');
   const [isSuccess, setIsSuccess] = useState(false);
   const [esLinkId, setEsLinkId] = useState<string>('');
   const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
@@ -337,7 +335,7 @@ export const useWabaSetupScreen = () => {
 
   useEffect(() => {
     if (userData?.mobile) {
-      setMobileNumber(userData?.mobile?.slice(-10));
+      setMobileNumber(userData?.mobile);
     }
   }, [userData]);
 

@@ -89,7 +89,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember?.name,
-    mobileNumber: teamMember?.mobile.slice(3, teamMember?.mobile?.length),
+    mobileNumber: teamMember?.mobile,
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
@@ -182,8 +182,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       });
     } else if (updateMobileResponse?.isError) {
       if (
-        teamMember?.mobile.slice(3, teamMember?.mobile?.length) !==
-          teamDetails?.mobileNumber &&
+        teamMember?.mobile !== teamDetails?.mobileNumber &&
         //@ts-ignore
         updateMobileResponse?.error?.data?.message?.includes('mobile')
       ) {
@@ -346,10 +345,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       if (teamDetails?.emailAdress !== teamMember?.email) {
         updateEmailId();
       }
-      if (
-        teamDetails?.mobileNumber !==
-        teamMember?.mobile.slice(3, teamMember?.mobile?.length)
-      ) {
+      if (teamDetails?.mobileNumber !== teamMember?.mobile) {
         updateMobileNumber();
       }
     }

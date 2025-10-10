@@ -58,7 +58,13 @@ export const MessageList: React.FC<MessageListProps> = ({
       {data.map(
         ({
           pubnubMessage,
-          message = {} as { text: string },
+          message = {} as {
+            text: string;
+            actionBy?: {
+              email: string;
+              firstName: string;
+            };
+          },
           timetoken,
           stats,
           isInternalNote,
