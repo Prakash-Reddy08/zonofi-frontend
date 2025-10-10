@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SVGS } from '../../Assets';
 import {
   getWorkspace,
@@ -11,6 +11,7 @@ import {
   finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useGetPlansData } from '@zonofi/seller-utilities';
 
 export const useMyAccount = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -25,8 +26,8 @@ export const useMyAccount = () => {
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
   const [getBillingSummary, billingSummary] = useGetBillingSummaryMutation();
+  const { fetchPlans, currency, plans, isEntrepreneurPlan } = useGetPlansData();
 
-  const [trackEventApi] = useTrackEventMutation();
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(0);
   const [pageSize, setPageSize] = useState(20);
@@ -97,6 +98,15 @@ export const useMyAccount = () => {
     });
   }, [pageNo, pageSize, dateSelectionRange]);
 
+  useEffect(() => {
+    fetchPlans();
+  }, []);
+
+  const minAmountValue = useMemo(() => {
+    const plan = plans.find((x) => isEntrepreneurPlan(x.plan_code));
+    return plan.recurring_price ?? 0;
+  }, [plans]);
+
   return {
     tabs,
     selectedTab,
@@ -117,5 +127,7 @@ export const useMyAccount = () => {
     setPageSize,
     dateSelectionRange,
     setDateSelectionRange,
+    currency,
+    minAmountValue,
   };
 };
