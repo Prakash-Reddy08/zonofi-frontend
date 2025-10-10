@@ -257,7 +257,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 fontSize="14px"
                 style={{ marginTop: '2px' }}
               />
-              <div style={{ ...globalStyles.mT12 }}>
+              <div style={{ ...globalStyles.mT16 }}>
                 <ZoInputText
                   title={`${type} name`}
                   name={`${type}Name`}
@@ -268,7 +268,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   startAdornment={
                     <div
                       onClick={() => {
-                        console.log('clicked');
                         setEmojiPickerShown(true);
                       }}
                       className="emoji-button create__group-emoji"
@@ -277,10 +276,19 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                       <KeyboardArrowDown fontSize="small" />
                     </div>
                   }
+                  endAdornment={
+                    <span className="group-name-count primary-font-regular">
+                      {groupName?.length}/20
+                    </span>
+                  }
                   inputFieldProps={{
                     name: '',
                     value: groupName,
-                    onChange: (e) => setGroupName(e.target.value),
+                    onChange: (e) => {
+                      if (e.target.value.length <= 20) {
+                        setGroupName(e.target.value);
+                      }
+                    },
                   }}
                   onFocus={() => {}}
                   onBlur={(val) => {}}
@@ -305,7 +313,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 </div>
               )}
 
-              <div style={{ ...globalStyles.mT12 }}>
+              <div style={{ ...globalStyles.mT16 }}>
                 <ZoInputTextArea
                   title={'Description'}
                   value={groupDescription}
@@ -401,7 +409,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           )}
         </div>
         {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
-          <div className="create-route-panel">
+          <div className="create-route-panel group-type-section">
             <GetString
               text={`Group Type`}
               fontSize="16px"
@@ -419,11 +427,12 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   style={{
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexRowAlCenter,
-                    width: '95%',
-                    margin: '12px 0px',
+                    marginTop: '16px',
+                    gap: '12px',
+                    justifyContent: 'space-around',
                   }}
                 >
-                  <Hoverable style={{ width: '44.5%', marginRight: '12%' }}>
+                  <Hoverable style={{ display: 'flex', flex: 1 }}>
                     {(hovered) => (
                       <div
                         style={{
@@ -439,7 +448,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                             : {
                                 border: hovered
                                   ? '1.5px solid #32A7E8'
-                                  : '1px solid #F0F0F0',
+                                  : '1px solid #D9D9D9',
                               }),
                           padding: '0px 12px',
                           borderRadius: 8,
@@ -455,8 +464,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                           size="small"
                           value={'Automatic'}
                           sx={{
-                            height: 20,
-                            width: 20,
+                            height: 24,
+                            width: 24,
                           }}
                           style={{
                             padding: '0px',
@@ -473,7 +482,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                     )}
                   </Hoverable>
 
-                  <Hoverable style={{ width: '44.5%' }}>
+                  <Hoverable style={{ display: 'flex', flex: 1 }}>
                     {(hovered) => (
                       <div
                         style={{
@@ -482,17 +491,17 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                           width: '100%',
                           ...(!isAutomatic
                             ? {
-                                border: '1.5px solid #32A7E8',
+                                border: '2px solid #32A7E8',
                                 backgroundColor: '#ebf6fd',
                               }
                             : {
                                 border: hovered
-                                  ? '1.5px solid #32A7E8'
-                                  : '1px solid #F0F0F0',
+                                  ? '2px solid #32A7E8'
+                                  : '1px solid #D9D9D9',
                               }),
                           height: 48,
                           padding: '0px 12px',
-                          borderRadius: 8,
+                          borderRadius: 12,
                           cursor: 'pointer',
                         }}
                         onClick={() => {
@@ -504,8 +513,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                           size="small"
                           value={'Change Manually'}
                           sx={{
-                            height: 20,
-                            width: 20,
+                            height: 24,
+                            width: 24,
                           }}
                           style={{
                             padding: '0px',
