@@ -220,7 +220,7 @@ const DivisionComponent = (props: {
                   }
                   secondary={
                     <Typography variant="body2" color="text.secondary">
-                      <span className="mobile">+91 {data?.mobile}</span>
+                      <span className="mobile">+{data?.mobile}</span>
                       <span className="pointer">•</span>
                       <span className="divisionnumber">
                         {data?.divisions.length} Divisions

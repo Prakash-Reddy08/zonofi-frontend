@@ -19,7 +19,7 @@ export const CustomerVariantContents: React.FC<
 > = ({ isLoading = false, companyName, customerName, mobile, address }) => {
   const getFormattedPhone = (phone = '') => {
     if (!phone) return '';
-    return `+${phone.slice(1, 3)} ${phone.slice(3)}`;
+    return `+${phone}`;
   };
 
   return (

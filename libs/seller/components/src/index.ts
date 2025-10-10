@@ -1,4 +1,3 @@
-export * from './lib/seller-components';
 export * from './lib/Assets';
 export * from './lib/Icons';
 export * from './lib/AlertMessage';
@@ -14,7 +13,6 @@ export { default as CommonSuccessScreen } from './lib/SuccessScreen';
 export { default as Tooltip } from './lib/Tooltip';
 export * from './lib/Reports';
 export * from './lib/SalesReport';
-export * from './lib/SentTeamInviteList';
 export * from './lib/Settings';
 export * from './lib/SuccessInviteScreen';
 export * from './lib/SuccessWorkspace';

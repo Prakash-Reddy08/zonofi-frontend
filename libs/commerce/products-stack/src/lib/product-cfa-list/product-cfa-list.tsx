@@ -110,7 +110,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
             {`#${item?.cfaCode}`}
           </Text>,
         ],
-        currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
+        currentStock: '-',
         moq: item.minOrderQty,
         divisions: isZonoDigital ? (
           division[0]?.name

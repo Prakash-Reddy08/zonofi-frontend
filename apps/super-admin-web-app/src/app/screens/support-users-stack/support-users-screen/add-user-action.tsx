@@ -176,7 +176,7 @@ export const AddUserAction: React.FC<Props> = ({
       setUserDetails((prev) => ({
         ...prev,
         fullName: fetchSupportUserResponse?.data?.firstName,
-        mobileNumber: fetchSupportUserResponse?.data?.mobile.slice(-10),
+        mobileNumber: fetchSupportUserResponse?.data?.mobile,
         emailAdress: fetchSupportUserResponse?.data?.email,
       }));
       setOpenSupportUserModal({

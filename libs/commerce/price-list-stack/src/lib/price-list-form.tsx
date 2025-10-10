@@ -110,7 +110,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                     item?.companyName ?? '-'
                   ),
                 customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: '',
                 invitationNotSent: item?.status === 'N' ?? false,
                 invitationSent: item?.status === 'P' ?? false,
@@ -154,6 +154,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   ]);
                 }
               }}
+              alt=""
             />
           ),
         },
@@ -266,6 +267,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                       item?.id,
                     ]);
               }}
+              alt=""
             />
           ),
         },

@@ -17,7 +17,6 @@ export const BotSettings: React.FC = () => {
     chatWidgetSettings,
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
-    closePrimaryColorPicker,
     colors,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,

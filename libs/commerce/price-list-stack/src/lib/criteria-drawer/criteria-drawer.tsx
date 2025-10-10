@@ -148,7 +148,7 @@ export const CriteriaDrawer: React.FC<CriteriaDrawerProps> = ({
                         {name}
                         {item?.phoneNumber && (
                           <div className="criteria-drawer-container-content-list-item-sub-text primary-font-regular seller-font-size-small">
-                            {item?.phoneNumber?.slice(3)}
+                            {item?.phoneNumber}
                           </div>
                         )}
                       </div>

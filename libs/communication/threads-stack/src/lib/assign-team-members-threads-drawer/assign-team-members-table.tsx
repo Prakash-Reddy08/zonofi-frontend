@@ -345,7 +345,7 @@ export const AssignTeamMembersTable: React.FC<{
               className="comms-font-size-small"
               style={{ ...theme.fontConfig.regular, color: 'grey' }}
             >
-              {item?.phone ? `+91-${item?.phone.substring(3)}` : '-'}
+              {item?.phone ? `+${item?.phone}` : '-'}
             </span>
           </span>
         ),

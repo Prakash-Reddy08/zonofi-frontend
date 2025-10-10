@@ -151,9 +151,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
         >
           {Strings.WE_SENT_CODE_ON}
         </Text>
-        <Text style={styles.phoneNumber}>
-          {'+91 ' + mobileNumber?.slice(3)}
-        </Text>
+        <Text style={styles.phoneNumber}>{'+' + mobileNumber}</Text>
         <Text
           style={[
             styles.info,

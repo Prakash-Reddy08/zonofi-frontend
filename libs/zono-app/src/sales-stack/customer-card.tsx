@@ -86,7 +86,7 @@ export const CustomerCard: React.FC<Props> = ({
           ? //@ts-ignore
             formatAddress(JSON.parse(data?.physicalAddress), data.cityName)
           : formatAddress(data?.physicalAddress),
-        phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
+        phone: data?.phone ? `+${data?.phone}` : '',
       })
     );
     fetchCartSummary({
@@ -218,7 +218,7 @@ export const CustomerCard: React.FC<Props> = ({
                 },
               ]}
             >
-              {data?.phone ? `+91 ${data?.phone?.slice(3)}` : '-'}
+              {data?.phone ? `+${data?.phone}` : '-'}
             </Text>
           )}
           {isPrincipalOrIsCfa &&

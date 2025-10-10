@@ -191,8 +191,7 @@ export const useErpCustomerView = (
                 ?.map((option) => ({
                   id: option?.inviteId,
                   text1: option?.firmName,
-                  text2:
-                    '+91 ' + option?.phone?.slice(3, option?.phone?.length),
+                  text2: '+' + option?.phone,
                 }))) ||
             []
           }
@@ -424,16 +423,8 @@ export const useErpCustomerView = (
         ),
         phone: (
           <TextPair
-            firstText={
-              item?.phone
-                ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
-                : 'N/A'
-            }
-            secondText={
-              isMapped
-                ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
-                : 'N/A'
-            }
+            firstText={item?.phone ? '+' + item?.phone : 'N/A'}
+            secondText={isMapped ? '+' + mappedTo?.phone : 'N/A'}
           />
         ),
         name: (

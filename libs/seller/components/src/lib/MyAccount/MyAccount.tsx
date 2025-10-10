@@ -179,7 +179,7 @@ export const MyAccount: React.FC = () => {
         pinCode: physicalAddress?.pinCode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
-      mobile: workspaceData?.businessDetails?.mobile?.substring(3) ?? '',
+      mobile: workspaceData?.businessDetails?.mobile ?? '',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
@@ -491,7 +491,7 @@ export const MyAccount: React.FC = () => {
                       ? `+${workspaceData?.businessDetails?.mobile?.slice(
                           1,
                           workspaceData?.businessDetails?.mobile?.length - 10
-                        )} ${workspaceData?.businessDetails?.mobile?.slice(3)}`
+                        )} ${workspaceData?.businessDetails?.mobile}`
                       : ''
                   }
                 />
@@ -502,7 +502,7 @@ export const MyAccount: React.FC = () => {
                   phoneNumber={`+${user?.mobile?.slice(
                     1,
                     user?.mobile?.length - 10
-                  )} ${user?.mobile?.slice(3)}`}
+                  )} ${user?.mobile}`}
                   email={user?.email}
                   isVerified={true}
                   onEdit={openContactEdit}

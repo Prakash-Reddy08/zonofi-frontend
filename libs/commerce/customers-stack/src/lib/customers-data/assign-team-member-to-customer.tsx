@@ -168,11 +168,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                       ]}
                     >
                       {`${
-                        item?.mobile
-                          ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
-                              3
-                            )} `
-                          : ''
+                        item?.mobile ? `+${item?.mobile}${item?.mobile} ` : ''
                       }${item?.userType ? ` | ${item?.userType}` : ''}`}
                     </Text>
                   </View>
