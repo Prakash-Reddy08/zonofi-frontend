@@ -428,5 +428,6 @@ export const useErpCartInboundView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   };
 };

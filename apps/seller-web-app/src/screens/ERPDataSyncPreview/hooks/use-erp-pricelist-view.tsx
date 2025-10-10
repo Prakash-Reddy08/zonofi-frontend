@@ -533,5 +533,6 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     onClickFirstButton,
     customersListDrawer,
     setCustomersListDrawer,
+    searchKey,
   };
 };

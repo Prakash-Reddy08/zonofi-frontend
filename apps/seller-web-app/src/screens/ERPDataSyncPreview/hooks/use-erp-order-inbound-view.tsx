@@ -549,5 +549,6 @@ export const useErpOrderInboundView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   };
 };

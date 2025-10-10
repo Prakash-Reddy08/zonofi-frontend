@@ -419,5 +419,6 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
   };
 };
