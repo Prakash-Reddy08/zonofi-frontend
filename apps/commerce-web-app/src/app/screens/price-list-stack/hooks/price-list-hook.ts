@@ -31,6 +31,8 @@ import {
   ProductSegment,
   useLazyGetPriceListCriteriaListQuery,
   PriceConditions,
+  FolderItem,
+  CustomerGroupType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -491,47 +493,91 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     }
   }, [createPriceListres]);
 
+  const filterExistingChannels = (folders: FolderItem[]): FolderItem[] => {
+    return folders
+      .map((folder) => {
+        const filteredGroups = folder.customerGroups.filter(
+          (group) => group.isExistingChannel === true
+        );
+        const filteredSubFolders = filterExistingChannels(folder.subFolders);
+        if (filteredGroups.length > 0 || filteredSubFolders.length > 0) {
+          return {
+            ...folder,
+            customerGroups: filteredGroups,
+            subFolders: filteredSubFolders,
+          };
+        }
+
+        return null;
+      })
+      .filter((folder): folder is FolderItem => folder !== null);
+  };
+
   useEffect(() => {
     if (
       !priceListDetailsResponse.isLoading &&
       priceListDetailsResponse.isSuccess &&
       getPriceListAllDataAPIResponse.isSuccess
     ) {
-      let cfaValue = [];
-      let customerValue = [];
-      let segmentValue = [];
-      const criteria = priceListDetailsResponse.data.priceList[0].criteria;
+      let customers = [];
+      let cfas = [];
+      let segments = [];
+      let lifecycles = [];
+      const criteria = priceListDetailsResponse?.data?.priceList[0]?.criteria;
       if (criteria === CriteriaEnum.CFA) {
-        cfaValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
-          id: item.cfaId,
-          name: item.cfaName,
+        cfas = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          cfaId: item?.cfaId,
+          cfaName: item?.cfaName,
+          cfaCode: item?.cfaCode,
+          city: item?.city,
+          country: item?.country,
+          mobile: item?.mobile,
+          pinCode: item?.pinCode,
         }));
+
+        getPriceListAllDataAPIResponse.data.data;
       }
       if (criteria === CriteriaEnum.CUSTOMER) {
-        customerValue = getPriceListAllDataAPIResponse.data.data.map(
-          (item) => ({
-            id: item.inviteId,
-            name: item.firstName,
-          })
-        );
+        customers = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          customerName: item?.firstName,
+          customerCode: item?.customerCode,
+          firmName: item?.firmName,
+          phoneNumber: item?.phoneNumber,
+          id: item?.inviteId,
+        }));
       }
       if (criteria === CriteriaEnum.SEGMENT) {
-        segmentValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
-          id: item.channelId,
-          name: item.channelName,
-        }));
+        segments = filterExistingChannels(
+          getPriceListAllDataAPIResponse?.data?.updatedChannelData?.find(
+            (x) => x?.groupType === 'SEGMENT'
+          )?.folders
+        );
+        lifecycles = filterExistingChannels(
+          getPriceListAllDataAPIResponse?.data?.updatedChannelData?.find(
+            (x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
+          )?.folders
+        );
       }
       setPriceListData((prev) => {
         return {
           ...prev,
-          segmentValue: segmentValue,
-          segmentIds: segmentValue?.map((item) => item.id),
-          cfaValue: cfaValue,
-          customerValue: customerValue,
-          cfaIds: cfaValue?.map((item) => item.id),
-          customerIds: customerValue?.map((item) => item.id),
-          cfaName: cfaValue?.map((item) => item.name),
-          customerName: customerValue?.map((item) => item.name),
+          segmentIds: [],
+          cfaIds: [],
+          customerIds: [],
+          cfaData: cfas,
+          customersData: customers,
+          segmentsData: [...lifecycles, ...segments],
+          selectedCriteria:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customer'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfa'
+              : 'segment',
+          //  cfaIds:
+          // cfaName: [],
+          // customerName: [],
+          // draftCfaData: [],
+          // draftCustomerData: [],
         };
       });
     }
@@ -625,7 +671,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   useEffect(() => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
-
+      const criteria = priceListDetailsResponse?.data?.priceList[0]?.criteria;
       setPriceListDetailsRes({
         startDate: responseData?.startDate
           ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
@@ -636,7 +682,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
 
       const newState = {
-        ...priceListData,
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
@@ -650,6 +695,12 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         criteria: responseData?.criteria,
         codeErr: false,
         dateSelected: 'activateEndStart',
+        selectedCriteria:
+          criteria === CriteriaEnum.CUSTOMER
+            ? 'customer'
+            : criteria === CriteriaEnum.CFA
+            ? 'cfa'
+            : 'segment',
         modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
@@ -683,9 +734,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         totalCount: responseData?.totalCount,
       };
 
-      setPriceListData(newState);
+      setPriceListData((prevState) => ({ ...prevState, ...newState }));
     }
   }, [priceListDetailsResponse]);
+
+  console.log('priceListData', priceListData);
 
   useEffect(() => {
     if (page === 1) {

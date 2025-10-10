@@ -151,7 +151,13 @@ export const SearchSelectCustomersDrawer: React.FC<
                     ...(priceListData?.draftCustomerData
                       ? priceListData?.draftCustomerData
                       : []),
-                    item,
+                    {
+                      id: item?.id,
+                      customerName: item?.name ?? '',
+                      customerCode: item?.customerCode ?? '',
+                      firmName: item?.companyName ?? '',
+                      phoneNumber: item?.phone ?? '',
+                    },
                   ]);
                 }
               }}
@@ -159,20 +165,20 @@ export const SearchSelectCustomersDrawer: React.FC<
             />
           ),
         },
-        address:
-          address && address?.length > 26 ? (
-            <LightTooltip title={address ?? '-'} placement="bottom">
+        customerCode:
+          item?.customerCode && item?.customerCode?.length > 32 ? (
+            <LightTooltip title={item?.customerCode ?? '-'} placement="bottom">
               <GetString
                 text={
-                  address?.length > 26
-                    ? `${address?.slice(0, 26)}...`
-                    : address ?? '-'
+                  item?.customerCode?.length > 26
+                    ? `${item?.customerCode?.slice(0, 26)}...`
+                    : item?.customerCode ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            address ?? '-'
+            item?.customerCode ?? '-'
           ),
         action: null,
       };
