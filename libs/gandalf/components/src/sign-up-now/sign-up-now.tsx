@@ -4,7 +4,7 @@ import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 
 import './sign-up-now.scss';
-import { COUNTRIES_DATA, useSignUpNow } from '@zonofi/gandalf-utilities';
+import { useSignUpNow } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';

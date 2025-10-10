@@ -59,7 +59,7 @@ export const CountriesList: React.FC<CountriesListProps> = ({
               key={index}
             >
               <span className="countries-list-body-item-flag">
-                {country?.emoji}
+                {country?.flag}
               </span>
               <span className="countries-list-body-item-name primary-font-regular">
                 {country?.name}

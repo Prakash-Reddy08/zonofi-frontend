@@ -90,11 +90,11 @@ export const useSignUpNow = ({
   });
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
     name: 'India',
+    flag: '🇮🇳',
     code: 'IN',
-    emoji: '🇮🇳',
-    unicode: 'U+1F1EE U+1F1F3',
-    image: 'IN.svg',
     dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
   });
   const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
   const mobileInputRef = useRef(null);
@@ -252,7 +252,7 @@ export const useSignUpNow = ({
       // For non-login screens, always use mobile
       verifyOtpAPI({
         authChannel: 'mobile' as AuthChannel,
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
         otp: otpToLogin,
         mfaStatus: false,
       });
@@ -273,7 +273,7 @@ export const useSignUpNow = ({
       // For non-login screens, always use mobile
       resendOtp({
         authChannel: 'mobile' as AuthChannel,
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
       });
     }
     setOtpToLogin('');
@@ -369,7 +369,10 @@ export const useSignUpNow = ({
           onUpdateValue('emailId', loginVal || '');
         } else {
           // For non-login screens, always use mobile
-          onUpdateValue('phoneNumber', loginVal || '');
+          onUpdateValue(
+            'phoneNumber',
+            `${selectedCountry?.dial_code}${loginVal}` || ''
+          );
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.removeItem('encodedData');
@@ -552,7 +555,7 @@ export const useSignUpNow = ({
           // For non-login screens, always use mobile
           sendOtpAPI({
             authChannel: 'mobile' as AuthChannel,
-            mobile: `091${loginVal}`,
+            mobile: `${selectedCountry?.dial_code}${loginVal}`,
           });
         }
       } else {

@@ -131,6 +131,8 @@ export interface CreateSellerRequest {
   industry: string;
   planCode?: string;
   gstValidityEndDate?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
 }
 
 export interface SellerDetails {
@@ -418,8 +420,8 @@ export interface SubscribePlanRequest {
 export interface CountryObject {
   name: string;
   code: string;
-  emoji: string;
-  unicode: string;
-  image: string;
+  flag: string;
   dial_code: string;
+  currency_code: string;
+  time_zones: string[];
 }
