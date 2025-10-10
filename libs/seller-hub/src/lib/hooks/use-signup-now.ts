@@ -165,14 +165,14 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email' as AuthChannel,
         email: loginVal,
-        isSelfOnboarding: false,
+        doCreateUser: false,
       };
     } else {
       // For non-login screens, always use mobile
       payload = {
         authChannel: 'mobile' as AuthChannel,
         mobile: `091${loginVal}`,
-        isSelfOnboarding: false,
+        doCreateUser: false,
       };
     }
     if (isValid) {
