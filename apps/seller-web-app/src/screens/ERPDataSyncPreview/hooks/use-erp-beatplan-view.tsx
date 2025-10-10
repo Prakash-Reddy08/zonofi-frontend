@@ -667,5 +667,6 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
     customersListDrawer,
     setCustomersListDrawer,
     columnIndicesAllowedToBeSpanned,
+    searchKey,
   };
 };
