@@ -2,6 +2,7 @@ import React, { ReactNode, UIEventHandler } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
 import { Toast, View } from '@zonofi/seller-hub';
+import PullToRefresh from 'react-simple-pull-to-refresh';
 
 export interface ScreenWrapperProps {
   containerClassName?: string;
@@ -12,6 +13,7 @@ export interface ScreenWrapperProps {
   chipFilters?: ReactNode;
   onScroll?: UIEventHandler<HTMLDivElement>;
   tabs?: ReactNode;
+  onRefresh?: () => Promise<void> | void;
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -23,19 +25,36 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   selectCheckbox,
   onScroll,
   tabs,
+  onRefresh,
 }) => {
+  const handleRefresh = async () => {
+    if (onRefresh) {
+      await onRefresh();
+    } else {
+      window.location.reload();
+    }
+  };
+
   return (
     <View className={`screen-container ${containerClassName}`}>
       {headerProps && <Header {...headerProps} />}
       {selectCheckbox && selectCheckbox}
       {chipFilters && chipFilters}
       {tabs && tabs}
-      <View
-        onScroll={onScroll}
-        className={`screen-children ${childrenClassName}`}
+
+      <PullToRefresh
+        onRefresh={handleRefresh}
+        refreshingContent={<div className="refresh-loader"></div>}
+        resistance={1.2}
+        pullDownThreshold={60}
       >
-        {children}
-      </View>
+        <View
+          onScroll={onScroll}
+          className={`screen-children ${childrenClassName}`}
+        >
+          {children}
+        </View>
+      </PullToRefresh>
       <Toast />
     </View>
   );
