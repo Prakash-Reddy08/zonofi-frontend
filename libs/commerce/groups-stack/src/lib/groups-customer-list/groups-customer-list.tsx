@@ -146,7 +146,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               id: item?.id,
               companyName: item?.companyName,
               customerName: item?.name || 'N/A',
-              mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+              mobileNumber: item?.phone || '+XXXXX XXXXX',
               address: '',
               invitationNotSent: false,
               invitationSent: false,

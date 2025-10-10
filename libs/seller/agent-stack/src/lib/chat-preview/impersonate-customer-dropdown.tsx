@@ -81,7 +81,7 @@ export const ImpersonateCustomerDropdown: React.FC<
           ({ id, name, companyName, phone }) => ({
             id,
             name: companyName || name || '-',
-            details: `${name} • +${phone?.slice(0, 3)} ${phone?.slice(3)}`,
+            details: `${name} • +${phone}`,
           })
         ) || [];
       newCustomers.unshift(TestCustomer);

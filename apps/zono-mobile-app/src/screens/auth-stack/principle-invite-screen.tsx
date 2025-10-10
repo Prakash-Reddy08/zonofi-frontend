@@ -81,7 +81,7 @@ export const PrincipleInviteScreen: React.FC<
   const toggleBottomSheetModal = (item: any) => {
     const teamMember = {
       name: item?.inviteeUser?.firstName,
-      mobile: `+91 ${item?.inviteeUser?.mobile?.substring(3)}`,
+      mobile: `+${item?.inviteeUser?.mobile}`,
       profilePic: item?.inviteeUser?.profilePic,
     };
     if (bottomSheetIndex === -1) {

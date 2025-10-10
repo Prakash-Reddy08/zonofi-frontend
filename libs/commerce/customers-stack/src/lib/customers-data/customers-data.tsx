@@ -177,9 +177,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
 
     const profilePic = item.profilePic || '';
-    const mobile = item.mobile
-      ? `+91 ${item?.mobile?.slice(3)}`
-      : `+91 ${item?.phone?.slice(3)}`;
+    const mobile = item.mobile ? `+${item?.mobile}` : `+${item?.phone}`;
     const name = `${item.companyName || ''}`;
 
     return (
@@ -576,7 +574,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? item?.companyName
                     : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: item?.address || 'Address not available',
                 invitationNotSent: item?.status === 'N',
                 invitationSent: item?.status === 'P',

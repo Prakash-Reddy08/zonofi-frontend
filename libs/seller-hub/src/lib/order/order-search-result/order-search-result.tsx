@@ -86,7 +86,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                     {highlightMatchingText(teamMember?.name, searchKey)}
                   </Text>
                   <Text className="order-search-result-teamMembers-teamMember-info-mobile font-regular">
-                    {teamMember?.mobile?.slice(3)}
+                    {teamMember?.mobile}
                   </Text>
                   <Text className="order-search-result-teamMembers-teamMember-info-bullet font-regular">
                     •

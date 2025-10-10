@@ -72,7 +72,7 @@ export const useGetConversationMessage = ({
 
   const [media, setMedia] = useState<Media[]>(msgMedia);
 
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isWhatsapp = source === 'whatsapp';
   const msgTime = displayDateTime(String(timetoken));
   let type: MessageType;

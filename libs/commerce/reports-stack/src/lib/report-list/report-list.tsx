@@ -214,7 +214,7 @@ export const ReportList: React.FC<ReportListProps> = ({
               </span>
               <span className="pointer">•</span>
               <span className="primary-font-regular">
-                {item?.mobileNumber || '+91 XXXXX XXXXX'}
+                {item?.mobileNumber || '+XXXXX XXXXX'}
               </span>
             </div>
           </div>

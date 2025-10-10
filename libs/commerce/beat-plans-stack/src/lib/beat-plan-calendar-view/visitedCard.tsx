@@ -124,8 +124,8 @@ const VisitedCard = (props: VisitedCarsProps) => {
           <GetString
             text={
               !isEmpty(visits?.customerDetails?.phone)
-                ? `+91 ${visits?.customerDetails?.phone?.slice(3)}`
-                : '+91 xxxxxxxxxx'
+                ? `+${visits?.customerDetails?.phone}`
+                : '+xxxxxxxxxx'
             }
             fontSize="12px"
             fontColor="#758195"

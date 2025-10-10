@@ -167,8 +167,7 @@ export const useGrowCustomerDetailsLedger = ({
         name: 'phone',
         label: 'Phone No.',
         value:
-          (customerData?.invite?.phone &&
-            `+91 ${customerData?.invite?.phone?.slice(3)}`) ||
+          (customerData?.invite?.phone && `+${customerData?.invite?.phone}`) ||
           '',
         disable: true,
       },
@@ -245,7 +244,7 @@ export const useGrowCustomerDetailsLedger = ({
           return {
             label: i?.name,
             val: i?.id,
-            info: i?.mobile ? `+91 ${i?.mobile?.substring(3)}` : undefined,
+            info: i?.mobile ? `+${i?.mobile}` : undefined,
           };
         }),
         options:
@@ -253,7 +252,7 @@ export const useGrowCustomerDetailsLedger = ({
             return {
               label: i?.name,
               val: i?.id,
-              info: i?.mobile ? `+91 ${i?.mobile?.substring(3)}` : undefined,
+              info: i?.mobile ? `+${i?.mobile}` : undefined,
             };
           }) || [],
         isLoadingOptions:
