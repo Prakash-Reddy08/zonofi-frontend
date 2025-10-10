@@ -57,10 +57,16 @@ export const Divisions: React.FC<DivisionProps> = ({
     customersListDrawer,
     setCustomersListDrawer,
     searchKey,
+    getUploadedFileData,
   } = useErpDivisionView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (erpBatchStatus === 'COMPLETED') {
       items.splice(2, 0, 'filter');
     }
@@ -96,6 +102,13 @@ export const Divisions: React.FC<DivisionProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

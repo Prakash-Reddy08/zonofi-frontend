@@ -60,10 +60,16 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
     setCustomersListDrawer,
     columnIndicesAllowedToBeSpanned,
     searchKey,
+    getUploadedFileData,
   } = useErpBeatplanView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (erpBatchStatus === 'COMPLETED') {
       items.splice(2, 0, 'filter');
     }
@@ -99,6 +105,13 @@ export const BeatPlans: React.FC<BeatPlansProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
