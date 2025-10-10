@@ -4,13 +4,15 @@ import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 
 import './sign-up-now.scss';
-import { useSignUpNow } from '@zonofi/gandalf-utilities';
+import { COUNTRIES_DATA, useSignUpNow } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useNavigate } from 'react-router-dom';
 import { PNGS } from '../assets';
+import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
+import { CountriesList } from '../countries-list/countries-list';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -49,6 +51,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     validateInput,
     isLoginScreen,
     setIsLoginScreen,
+    mobileInputRef,
+    countryDrawerOpen,
+    openCountriesDrawer,
+    closeCountriesDrawer,
+    selectedCountry,
+    setSelectedCountry,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const navigate = useNavigate();
   const signupContent = [
@@ -129,54 +137,84 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
-            // <></>
-            <ZoInputText
-              title={
-                isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
-              }
-              name={'email'}
-              required={true}
-              startAdornment={isEmail ? '' : '+91'}
-              value={loginVal}
-              onBlur={(val: string) => {}}
-              focusInput={!showOtpInput}
-              disabled={showOtpInput}
-              error={inputErrors?.isError}
-              helperText={inputErrors?.errorMsg}
-              helperTextProps={{
-                style: {
-                  color: '#DD360C',
-                },
-              }}
-              showIcon={inputErrors?.isError}
-              inputFieldProps={{
-                name: 'loginVal',
-                value: loginVal,
-                style: {
-                  letterSpacing: '1px',
-                },
-                onChange: (e: { target: { value: string } }) => {
-                  let value;
-                  if (!isEmail) {
-                    value = e.target.value.replace(/\D/g, '');
-                  } else {
-                    value = e.target.value;
+            <>
+              <div ref={mobileInputRef}>
+                <ZoInputText
+                  title={
+                    isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
                   }
-                  console.log(errorMessage, value, '23 errorMessage');
-                  inputErrors?.isError && validateInput(value);
-                  if (!isLoginScreen && isNaN(Number(value))) {
-                    setErrorMessage('Please enter a valid mobile number');
-                  } else if (isLoginScreen) {
-                    setErrorMessage('');
-                    setLoginVal(value);
-                  } else if (!isLoginScreen && !isNaN(Number(value))) {
-                    setErrorMessage('');
-                    setLoginVal(value);
+                  name={'email'}
+                  required={true}
+                  startAdornment={
+                    !isEmail ? (
+                      <span
+                        onClick={() =>
+                          countryDrawerOpen
+                            ? closeCountriesDrawer()
+                            : openCountriesDrawer()
+                        }
+                        className="input-dial-code"
+                      >
+                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                      </span>
+                    ) : null
                   }
-                },
-                maxLength: !isEmail ? 10 : undefined,
-              }}
-            />
+                  value={loginVal}
+                  onBlur={(val: string) => {}}
+                  focusInput={!showOtpInput}
+                  disabled={showOtpInput}
+                  error={inputErrors?.isError}
+                  helperText={inputErrors?.errorMsg}
+                  helperTextProps={{
+                    style: {
+                      color: '#DD360C',
+                    },
+                  }}
+                  showIcon={inputErrors?.isError}
+                  inputFieldProps={{
+                    name: 'loginVal',
+                    value: loginVal,
+                    style: {
+                      letterSpacing: '1px',
+                    },
+                    onChange: (e: { target: { value: string } }) => {
+                      let value;
+                      if (!isEmail) {
+                        value = e.target.value.replace(/\D/g, '');
+                      } else {
+                        value = e.target.value;
+                      }
+                      console.log(errorMessage, value, '23 errorMessage');
+                      inputErrors?.isError && validateInput(value);
+                      if (!isLoginScreen && isNaN(Number(value))) {
+                        setErrorMessage('Please enter a valid mobile number');
+                      } else if (isLoginScreen) {
+                        setErrorMessage('');
+                        setLoginVal(value);
+                      } else if (!isLoginScreen && !isNaN(Number(value))) {
+                        setErrorMessage('');
+                        setLoginVal(value);
+                      }
+                    },
+                    maxLength: !isEmail ? 10 : undefined,
+                  }}
+                />
+              </div>
+
+              <SwipeableDrawer
+                open={countryDrawerOpen}
+                anchorRef={mobileInputRef}
+                openDrawer={openCountriesDrawer}
+                closeDrawer={closeCountriesDrawer}
+              >
+                <CountriesList
+                  closeCountriesDrawer={closeCountriesDrawer}
+                  selectedCountry={selectedCountry}
+                  setSelectedCountry={setSelectedCountry}
+                  showCountryCode={true}
+                />
+              </SwipeableDrawer>
+            </>
           )}
           {showOtpInput && (
             <div className="sign-up-now-inputs-change">

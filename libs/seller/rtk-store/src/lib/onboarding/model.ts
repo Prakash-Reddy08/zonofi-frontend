@@ -414,3 +414,12 @@ export interface SubscribePlanRequest {
   body: { plan: { plan_code: string }; workspaceId: string };
   params: { sellerWorkspaceId: string };
 }
+
+export interface CountryObject {
+  name: string;
+  code: string;
+  emoji: string;
+  unicode: string;
+  image: string;
+  dial_code: string;
+}
