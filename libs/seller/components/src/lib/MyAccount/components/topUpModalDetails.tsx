@@ -12,7 +12,6 @@ import {
 import { SVGS } from '../../Assets';
 import {
   getAmountByCurrencyCode,
-  getFormattedAmount,
   getS3AssetUrl,
   isValidCurrencyAmount,
 } from '@zonofi/common';
@@ -246,7 +245,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                     Number(val) < minAmountValue
                       ? setError({ minAmount: 'Minimum amount is ₹5000' })
                       : setError({ minAmount: '' });
-                    const formatted = getFormattedAmount(Number(val));
+                    const formatted = getAmountByCurrencyCode(
+                      Number(val),
+                      currencyCode
+                    );
                     setAmount(formatted);
                   }}
                   error={!!error.minAmount}
@@ -297,7 +299,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                         }}
                         className="primary-font-regular top-up-modal-content-main-topup-input-increment-item-value"
                       >
-                        {getFormattedAmount(val)}
+                        {getAmountByCurrencyCode(val, currencyCode)}
                       </span>
                     </div>
                   );
