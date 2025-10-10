@@ -14,11 +14,7 @@ import {
   useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataCustomer,
-} from '@zonofi/seller-erp-stack';
+import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
@@ -181,7 +177,7 @@ export const useErpCartInboundView = (
         },
         skuCount: skuCount,
         netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue)
+          ? getFormattedAmount(item?.totalOrderValue, true)
           : '-',
         tags: item?.tag
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
