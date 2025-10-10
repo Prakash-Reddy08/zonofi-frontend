@@ -651,7 +651,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 heading={'Credit Limit'}
                 value={
                   customerDetails?.creditLimit
-                    ? getFormattedAmount(customerDetails?.creditLimit)
+                    ? getFormattedAmount(customerDetails?.creditLimit, true)
                     : '-'
                 }
               />

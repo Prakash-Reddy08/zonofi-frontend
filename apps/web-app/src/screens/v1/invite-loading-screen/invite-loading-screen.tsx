@@ -181,7 +181,7 @@ export const InviteLoadingScreen: React.FC = () => {
             if (i18nService.isInitialized()) {
               i18nService.updateConfig(config);
             } else {
-              i18nService.initialize({});
+              i18nService.initialize(config);
             }
           }
           dispatch(onSuccess(storeData));
