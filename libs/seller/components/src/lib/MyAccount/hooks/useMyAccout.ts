@@ -104,7 +104,7 @@ export const useMyAccount = () => {
 
   const minAmountValue = useMemo(() => {
     const plan = plans.find((x) => isEntrepreneurPlan(x.plan_code));
-    return plan.recurring_price ?? 0;
+    return plan?.recurring_price ?? 0;
   }, [plans]);
 
   return {
