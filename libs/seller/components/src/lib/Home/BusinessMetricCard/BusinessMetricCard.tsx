@@ -297,9 +297,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     >
                       {Math.abs(
                         Math.round(
-                          (metricsData?.data?.percentageIncrease
+                          metricsData?.data?.percentageIncrease
                             ? metricsData?.data?.percentageIncrease
-                            : 0 + Number.EPSILON) * 100
+                            : 0 + Number.EPSILON
                         )
                       )}
                       {'% '}
