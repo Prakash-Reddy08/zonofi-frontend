@@ -68,9 +68,7 @@ export const LightTooltip = styled(
         <span
           ref={tooltipRef}
           onMouseEnter={handleOpen}
-          onMouseLeave={handleClose}
           onFocus={handleOpen}
-          onBlur={handleClose}
           style={{ display: 'inline-flex' }}
         >
           {children}

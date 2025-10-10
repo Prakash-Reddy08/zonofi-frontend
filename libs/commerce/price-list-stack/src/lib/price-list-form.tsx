@@ -80,11 +80,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const getCustomerColumnData = () => {
     return priceListData?.customersData?.map((item, index) => {
-      const address = item?.physicalAddress
-        ? JSON.parse(item?.physicalAddress)?.address1 ||
-          JSON.parse(item?.physicalAddress)?.address2 ||
-          '-'
-        : '-';
       return {
         firmName: {
           title: (
@@ -92,30 +87,30 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               customer={{
                 id: item?.id,
                 companyName:
-                  item?.companyName && item?.companyName?.length > 26 ? (
+                  item?.firmName && item?.firmName?.length > 26 ? (
                     <LightTooltip
-                      title={item?.companyName ?? '-'}
+                      title={item?.firmName ?? '-'}
                       placement="bottom"
                     >
                       <GetString
                         text={
-                          item?.companyName?.length > 26
-                            ? `${item?.companyName?.slice(0, 26)}...`
-                            : item?.companyName ?? '-'
+                          item?.firmName?.length > 26
+                            ? `${item?.firmName?.slice(0, 26)}...`
+                            : item?.firmName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.companyName ?? '-'
+                    item?.firmName ?? '-'
                   ),
-                customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                customerName: item?.customerName || 'N/A',
+                mobileNumber: item?.phoneNumber || '+91 XXXXX XXXXX',
                 address: '',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
-                isLocked: item?.isActive === 0,
+                invitationNotSent: false,
+                invitationSent: false,
+                newEntry: false,
+                isLocked: false,
               }}
               index={index}
               onClick={() => {}}
@@ -157,20 +152,20 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             />
           ),
         },
-        address:
-          address && address?.length > 26 ? (
-            <LightTooltip title={address ?? '-'} placement="bottom">
+        customerCode:
+          item?.customerCode && item?.customerCode?.length > 32 ? (
+            <LightTooltip title={item?.customerCode ?? '-'} placement="bottom">
               <GetString
                 text={
-                  address?.length > 26
-                    ? `${address?.slice(0, 26)}...`
-                    : address ?? '-'
+                  item?.customerCode?.length > 26
+                    ? `${item?.customerCode?.slice(0, 26)}...`
+                    : item?.customerCode ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            address ?? '-'
+            item?.customerCode ?? '-'
           ),
         action: (
           <img
@@ -208,26 +203,26 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           title: (
             <ZoCustomerDetails
               customer={{
-                id: item?.id,
+                id: item?.cfaId,
                 companyName:
-                  item?.supplierName && item?.supplierName.length > 26 ? (
+                  item?.cfaName && item?.cfaName.length > 26 ? (
                     <LightTooltip
-                      title={item?.supplierName ?? '-'}
+                      title={item?.cfaName ?? '-'}
                       placement="bottom"
                     >
                       <GetString
                         text={
-                          item?.supplierName?.length > 26
-                            ? `${item?.supplierName?.slice(0, 26)}...`
-                            : item?.supplierName ?? '-'
+                          item?.cfaName?.length > 26
+                            ? `${item?.cfaName?.slice(0, 26)}...`
+                            : item?.cfaName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.supplierName ?? '-'
+                    item?.cfaName ?? '-'
                   ),
-                customerName: item?.fulfillmentLocationCode || 'N/A',
+                customerName: item?.cfaCode || 'N/A',
                 mobileNumber: '',
                 address: '',
                 invitationNotSent: false,
@@ -242,7 +237,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           image: (
             <img
               src={
-                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                priceListData?.draftCfaIds?.some((id) => item.cfaId === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -254,24 +249,26 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                priceListData?.draftCfaIds?.some((id) => item.cfaId === id)
                   ? onChange(
                       'draftCfaIds',
-                      priceListData?.draftCfaIds?.filter((x) => x !== item?.id)
+                      priceListData?.draftCfaIds?.filter(
+                        (x) => x !== item?.cfaId
+                      )
                     )
                   : onChange('draftCfaIds', [
                       ...(priceListData?.draftCfaIds
                         ? priceListData?.draftCfaIds
                         : []),
-                      item?.id,
+                      item?.cfaId,
                     ]);
               }}
             />
           ),
         },
-        mobileNo: item?.phone ?? '-',
+        mobileNo: item?.mobile ?? '-',
         cityAndState: item?.city,
-        pincode: item?.postalCode ?? '-',
+        pincode: item?.pinCode ?? '-',
         action: (
           <img
             src={SHARED_SVGS.TrashIcon}
@@ -283,13 +280,13 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             }}
             onClick={() => {
               const newData = priceListData?.cfaData?.filter(
-                (x) => x?.id !== item?.id
+                (x) => x?.cfaId !== item?.cfaId
               );
               const newCfaIds = priceListData?.cfaIds?.filter(
-                (y) => y !== item?.id
+                (y) => y !== item?.cfaId
               );
               const newDraftCfaIds = priceListData?.draftCfaIds?.filter(
-                (y) => y !== item?.id
+                (y) => y !== item?.cfaId
               );
               onChange('cfaData', newData);
               onChange('draftCfaData', newData);
@@ -372,17 +369,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       : priceListData?.selectedCriteria === 'cfa'
       ? 'cfaIds'
       : 'segmentIds';
-  const activeDataKey =
-    priceListData?.selectedCriteria === 'customer'
-      ? 'customersData'
-      : priceListData?.selectedCriteria === 'cfa'
-      ? 'cfaData'
-      : 'segmentsData';
-
-  const draftDataKey =
-    priceListData?.selectedCriteria === 'customer'
-      ? 'draftCustomerData'
-      : 'draftCfaData';
 
   return (
     <div
@@ -752,12 +738,21 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                           remainIds
                         );
                         onChange('segmentsData', filteredData);
-                      } else {
-                        const newData = priceListData?.[activeDataKey]?.filter(
-                          (x) => !priceListData?.[draftKey]?.includes(x?.id)
+                      } else if (
+                        priceListData?.selectedCriteria === 'customer'
+                      ) {
+                        const newData = priceListData?.customersData?.filter(
+                          (x) =>
+                            !priceListData?.draftCustomerIds?.includes(x?.id)
                         );
-                        onChange(activeDataKey, newData);
-                        onChange(draftDataKey, newData);
+                        onChange('customersData', newData);
+                        onChange('draftCustomerData', newData);
+                      } else {
+                        const newData = priceListData?.cfaData?.filter(
+                          (x) => !priceListData?.draftCfaIds?.includes(x?.cfaId)
+                        );
+                        onChange('cfaData', newData);
+                        onChange('draftCfaData', newData);
                       }
                       onChange(draftKey, []);
                       onChange(activeKey, remainIds);
