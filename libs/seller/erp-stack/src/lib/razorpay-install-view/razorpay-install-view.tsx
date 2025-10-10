@@ -1,8 +1,55 @@
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import './razorpay-install-view.scss';
-export const RazorPayInstallView = () => {
-  return (
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetRazorPayCredentialsQuery,
+  useUpdateRazorPayCredentialsMutation,
+} from '@zonofi/seller-rtk-store';
+import { LoadingSpinner } from '@zonofi/shared';
+export const RazorPayInstallView: React.FC = () => {
+  const [keyId, setKeyId] = React.useState('');
+  const [keySecret, setKeySecret] = React.useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [updateRazorPayCredentials, updateRazorPayCredentialsResponse] =
+    useUpdateRazorPayCredentialsMutation();
+  const [getCredentialsAPI, getCredentialsAPIResponse] =
+    useLazyGetRazorPayCredentialsQuery();
+  const [isMaskedView, setIsMaskedView] = React.useState(false);
+  useEffect(() => {
+    getCredentialsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+  useEffect(() => {
+    if (getCredentialsAPIResponse.isSuccess) {
+      setKeyId(getCredentialsAPIResponse.data.key_id || '');
+      setKeySecret(getCredentialsAPIResponse.data.key_secret || '');
+      if (
+        getCredentialsAPIResponse.data.key_id &&
+        getCredentialsAPIResponse.data.key_secret
+      ) {
+        setIsMaskedView(true);
+      }
+    }
+  }, [getCredentialsAPIResponse]);
+  useEffect(() => {
+    if (updateRazorPayCredentialsResponse.isSuccess) {
+      getCredentialsAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [updateRazorPayCredentialsResponse]);
+  return getCredentialsAPIResponse.isFetching ? (
+    <div className="razorpay-app-loading-spinner">
+      <LoadingSpinner size={'large'} />
+    </div>
+  ) : (
     <div className="razor-pay-install-view">
       <div className="razor-pay-install-view-header primary-font-semibold seller-font-size-medium">
         Please provide your API keys for successful integration
@@ -11,37 +58,87 @@ export const RazorPayInstallView = () => {
         <div className="razor-pay-install-view-content-left">
           <div className="razor-pay-install-view-content-left-card">
             <div className="razor-pay-install-view-content-left-card-header primary-font-semibold seller-font-size-regular">
-              Enter your API key's here
+              {isMaskedView ? (
+                <>
+                  API Key{' '}
+                  <div className="razor-pay-install-view-content-left-card-header-linked primary-font-regular seller-font-size-regular">
+                    Linked
+                  </div>
+                </>
+              ) : (
+                "Enter your API key's here"
+              )}
             </div>
-            <ZoInputText
-              name="key id"
-              title="Key ID"
-              placeholder="Enter Id"
-              onBlur={() => {}}
-              required
-              inputFieldProps={{
-                placeholder: 'Enter Id',
-                value: '',
-                onChange: () => {},
-                required: true,
-              }}
-            />
-            <ZoInputText
-              name="key secret"
-              title="Key Secret"
-              placeholder="Enter Id"
-              onBlur={() => {}}
-              required
-              inputFieldProps={{
-                placeholder: 'Enter Id',
-                value: '',
-                onChange: () => {},
-              }}
-            />
+            {isMaskedView ? (
+              <>
+                <div className="razor-pay-install-view-content-left-card-key-id">
+                  <div className="razor-pay-install-view-content-left-card-key-id-label primary-font-regular seller-font-size-regular">
+                    Key Id
+                  </div>
+                  <div className="razor-pay-install-view-content-left-card-key-id-value primary-font-regular seller-font-size-medium">
+                    {keyId.slice(-4).padStart(keyId.length, 'X')}
+                  </div>
+                </div>
+                <div className="razor-pay-install-view-content-left-card-key-secret">
+                  <div className="razor-pay-install-view-content-left-card-key-secret-label primary-font-regular seller-font-size-regular">
+                    Key Secret
+                  </div>
+                  <div className="razor-pay-install-view-content-left-card-key-secret-value primary-font-regular seller-font-size-medium">
+                    {keySecret.slice(-4).padStart(keySecret.length, 'X')}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <ZoInputText
+                  name="key id"
+                  title="Key ID"
+                  placeholder="Enter Id"
+                  onBlur={() => {}}
+                  required
+                  inputFieldProps={{
+                    placeholder: 'Enter Id',
+                    value: keyId,
+                    onChange: (e) => {
+                      setKeyId(e.target.value);
+                    },
+                    required: true,
+                  }}
+                />
+                <ZoInputText
+                  name="key secret"
+                  title="Key Secret"
+                  placeholder="Enter Secret"
+                  onBlur={() => {}}
+                  required
+                  inputFieldProps={{
+                    placeholder: 'Enter Secret',
+                    value: keySecret,
+                    onChange: (e) => {
+                      setKeySecret(e.target.value);
+                    },
+                  }}
+                />
+              </>
+            )}
             <ZoButton
-              onClick={() => {}}
-              label={'Save'}
+              onClick={() => {
+                if (isMaskedView) {
+                  setIsMaskedView(false);
+                  return;
+                }
+                updateRazorPayCredentials({
+                  sellerWorkspaceId: workspaceId,
+                  config: {
+                    key_id: keyId,
+                    key_secret: keySecret,
+                  },
+                });
+              }}
+              isLoading={updateRazorPayCredentialsResponse.isLoading}
+              label={isMaskedView ? 'Edit' : 'Save'}
               style={{ width: 'max-content' }}
+              variant={isMaskedView ? 'secondary' : 'primary'}
             />
           </div>
         </div>

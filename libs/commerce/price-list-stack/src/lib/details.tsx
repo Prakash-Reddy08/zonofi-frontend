@@ -118,9 +118,7 @@ export const Details = (props: DetailsProps) => {
                     color: '#091E42',
                   }}
                 >
-                  {startDate
-                    ? moment(startDate, 'YYYY-MM-DD').format('DD-MM-YYYY')
-                    : '-'}
+                  {startDate ? startDate : '-'}
                 </span>
               </div>
             )}
@@ -152,9 +150,7 @@ export const Details = (props: DetailsProps) => {
                     color: '#091E42',
                   }}
                 >
-                  {endDate
-                    ? moment(endDate, 'YYYY-MM-DD').format('DD-MM-YYYY')
-                    : '-'}
+                  {endDate ? endDate : '-'}
                 </span>
               </div>
             )}

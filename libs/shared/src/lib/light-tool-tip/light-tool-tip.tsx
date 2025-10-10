@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { styled } from '@mui/material/styles';
 import Tooltip, { TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
-import { borderRadius } from '@mui/system';
 
 type LightTooltipProps = TooltipProps & {
   /** Show tooltip on first render (uncontrolled). Ignored if `open` is provided */
@@ -21,16 +20,39 @@ export const LightTooltip = styled(
   }: LightTooltipProps) => {
     const controlled = openProp !== undefined;
     const [open, setOpen] = React.useState(defaultOpen);
+    const tooltipRef = React.useRef<HTMLSpanElement | null>(null);
     const isOpen = controlled ? openProp : open;
 
     const handleOpen = (e: unknown) => {
       onOpen?.(e as any);
       if (!controlled) setOpen(true);
     };
-    const handleClose = (e: unknown) => {
+
+    const handleClose = (e?: unknown) => {
       onClose?.(e as any);
       if (!controlled) setOpen(false);
     };
+
+    React.useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+        if (
+          tooltipRef.current &&
+          !tooltipRef.current.contains(event.target as Node)
+        ) {
+          handleClose();
+        }
+      };
+
+      if (isOpen) {
+        document.addEventListener('mousedown', handleClickOutside);
+      } else {
+        document.removeEventListener('mousedown', handleClickOutside);
+      }
+
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }, [isOpen]);
 
     return (
       <Tooltip
@@ -44,6 +66,7 @@ export const LightTooltip = styled(
         onClose={handleClose}
       >
         <span
+          ref={tooltipRef}
           onMouseEnter={handleOpen}
           onMouseLeave={handleClose}
           onFocus={handleOpen}

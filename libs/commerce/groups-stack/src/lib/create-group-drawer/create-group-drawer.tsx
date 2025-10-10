@@ -255,6 +255,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 text={`Provide ${type} name, a short description to define this ${type}’s purpose and usage.`}
                 fontColor="#8C8C8C"
                 fontSize="14px"
+                style={{ marginTop: '2px' }}
               />
               <div style={{ ...globalStyles.mT12 }}>
                 <ZoInputText
@@ -265,16 +266,16 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   placeholder="Enter text in english"
                   required={true}
                   startAdornment={
-                    <IconButton
-                      size="small"
+                    <div
                       onClick={() => {
+                        console.log('clicked');
                         setEmojiPickerShown(true);
                       }}
                       className="emoji-button create__group-emoji"
                     >
                       <span className="emoji-char">{emoji}</span>
                       <KeyboardArrowDown fontSize="small" />
-                    </IconButton>
+                    </div>
                   }
                   inputFieldProps={{
                     name: '',

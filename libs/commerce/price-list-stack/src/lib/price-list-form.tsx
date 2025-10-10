@@ -11,7 +11,6 @@ import {
   Strings,
   globalStyles,
 } from '@zonofi/shared';
-import { MultiInputDropDown } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
@@ -72,6 +71,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     draftCustomerColumns,
     draftCfaColumns,
     filterFoldersByGroupIds,
+    onSearchSelectEnter,
+    handleCancelSearch,
   } = usePriceListForm({
     priceListData,
     onChange,
@@ -190,6 +191,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               const newDraftCustomerIds =
                 priceListData?.draftCustomerIds?.filter((y) => y !== item?.id);
               onChange('customersData', newData);
+              onChange('draftCustomerData', newData);
               onChange('customerIds', newCustomerIds);
               onChange('draftCustomerIds', newDraftCustomerIds);
             }}
@@ -290,6 +292,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 (y) => y !== item?.id
               );
               onChange('cfaData', newData);
+              onChange('draftCfaData', newData);
               onChange('cfaIds', newCfaIds);
               onChange('draftCfaIds', newDraftCfaIds);
             }}
@@ -375,6 +378,11 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       : priceListData?.selectedCriteria === 'cfa'
       ? 'cfaData'
       : 'segmentsData';
+
+  const draftDataKey =
+    priceListData?.selectedCriteria === 'customer'
+      ? 'draftCustomerData'
+      : 'draftCfaData';
 
   return (
     <div
@@ -629,6 +637,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 textContainerStyles={{
                   width: '380px',
                 }}
+                headerStyles={{ fontSize: 16 }}
+                contentStyles={{ fontSize: 12 }}
                 button={renderAddButton()}
               />
             )
@@ -641,6 +651,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : priceListData?.selectedCriteria === 'cfa' &&
@@ -652,6 +664,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : (
@@ -743,8 +757,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                           (x) => !priceListData?.[draftKey]?.includes(x?.id)
                         );
                         onChange(activeDataKey, newData);
+                        onChange(draftDataKey, newData);
                       }
-
                       onChange(draftKey, []);
                       onChange(activeKey, remainIds);
                     },
@@ -793,8 +807,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
           startRecord={startRecord}
           endRecord={endRecord}
@@ -827,8 +841,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
         />
       )}
