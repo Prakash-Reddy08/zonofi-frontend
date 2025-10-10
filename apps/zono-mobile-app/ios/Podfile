@@ -69,14 +69,19 @@ target 'ZoTok' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # Firebase / RNFB dependencies (use versions compatible with RNFB 23.3.1)
+  pod 'RNFBApp', :path => '../node_modules/@react-native-firebase/app'
+  pod 'RNFBMessaging', :path => '../node_modules/@react-native-firebase/messaging'
+
   # Force image crop library to use stable version
   pod 'TOCropViewController', '~> 2.6.1'
 
   post_install do |installer|
-    # Set the iOS deployment target to 12.0 for all pods
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.4'
+        # Exclude arm64 for simulator (M1/M2)
+        config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
       end
     end
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
