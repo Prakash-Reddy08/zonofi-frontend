@@ -65,6 +65,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -475,8 +477,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getLedgerPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -484,7 +486,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -501,8 +503,16 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    selectedTab,
   ]);
-
+  useEffect(() => {
+    if (getLedgerPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getLedgerPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getLedgerPreviewAPIResponse]);
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       onContinue();
@@ -611,5 +621,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     setOpenPaymentListDrawer,
     onSelectLedger,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

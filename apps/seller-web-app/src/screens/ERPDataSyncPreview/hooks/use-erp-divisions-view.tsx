@@ -67,6 +67,8 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -435,8 +437,8 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getDivisionPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -444,7 +446,7 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -461,7 +463,17 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
+
+  useEffect(() => {
+    if (getDivisionsPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getDivisionsPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getDivisionsPreviewAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -576,5 +588,8 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     setCustomersListDrawer,
     searchKey,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

@@ -19,6 +19,7 @@ import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useErpPricelistView } from '../hooks/use-erp-pricelist-view';
 import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
+import { camelCase, startCase } from 'lodash';
 
 interface PriceListProps {
   onContinue: () => any;
@@ -58,6 +59,9 @@ export const PriceList: React.FC<PriceListProps> = ({
     setCustomersListDrawer,
     searchKey,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpPricelistView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -83,7 +87,7 @@ export const PriceList: React.FC<PriceListProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord:
@@ -108,6 +112,13 @@ export const PriceList: React.FC<PriceListProps> = ({
               getUploadedFileData({
                 uploadBatchId: uploadBatchId,
               });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
             },
           }}
         />

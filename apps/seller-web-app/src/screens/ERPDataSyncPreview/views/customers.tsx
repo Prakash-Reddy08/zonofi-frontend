@@ -21,10 +21,9 @@ import { useSearchParams } from 'react-router-dom';
 import { useErpCustomerView } from '../hooks/use-erp-customer-view';
 import {
   BulkImportStatus,
-  EpochScreenType,
   ListInputItemOptions,
-  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
+import { camelCase, startCase } from 'lodash';
 
 interface CustomersProps {
   onContinue: () => any;
@@ -65,6 +64,9 @@ export const Customers: React.FC<CustomersProps> = ({
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -89,7 +91,7 @@ export const Customers: React.FC<CustomersProps> = ({
       <div className="erp-sync-preview-custom-header">
         <CustomHeader
           customHeight={50}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -108,6 +110,13 @@ export const Customers: React.FC<CustomersProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
+            },
+          }}
           heading={{
             text: 'Customers',
           }}
@@ -124,9 +133,9 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      <div style={{ zIndex: 1, position: 'relative' }}>
+      {/* <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
-      </div>
+      </div> */}
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
