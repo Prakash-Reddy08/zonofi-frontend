@@ -84,7 +84,8 @@ export const useErpCustomerView = (
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
-
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -708,8 +709,8 @@ export const useErpCustomerView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -717,7 +718,7 @@ export const useErpCustomerView = (
           pageNo,
           pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -734,6 +735,7 @@ export const useErpCustomerView = (
     appliedFilters?.listInputItem,
     appliedSiftFilters,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -761,6 +763,10 @@ export const useErpCustomerView = (
           criteria: item?.mapping_criteria?.criteria,
         };
       });
+      setTabs([
+        'All',
+        ...(getCustomersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
       setOriginalStatuses((prevState) => {
         return {
           ...prevState,
@@ -870,5 +876,8 @@ export const useErpCustomerView = (
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

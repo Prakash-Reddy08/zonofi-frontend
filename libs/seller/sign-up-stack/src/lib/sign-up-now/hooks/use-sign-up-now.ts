@@ -146,13 +146,13 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email',
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        doCreateUser: !isLoginScreen ? true : false,
       };
     } else {
       payload = {
         authChannel: 'mobile',
         mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        doCreateUser: !isLoginScreen ? true : false,
       };
     }
     if (isValid) {
@@ -227,16 +227,33 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
         } else if (sendOtpAPIResponse?.data?.message) {
-          setInputErrors({
-            isError: true,
-            errorMsg: sendOtpAPIResponse?.data?.message,
-          });
+          if (
+            sendOtpAPIResponse?.data?.message === 'Requested user not found'
+          ) {
+            setInputErrors({
+              isError: true,
+              errorMsg: 'User not found',
+            });
+          } else {
+            setInputErrors({
+              isError: true,
+              errorMsg: sendOtpAPIResponse?.data?.message,
+            });
+          }
         }
       } else {
         navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
           replace: false,
         });
       }
+    } else if (sendOtpAPIResponse.isError) {
+      //@ts-ignore
+      sendOtpAPIResponse?.error?.data?.message &&
+        setInputErrors({
+          isError: true,
+          //@ts-ignore
+          errorMsg: sendOtpAPIResponse?.error?.data?.message,
+        });
     }
   }, [sendOtpAPIResponse]);
 

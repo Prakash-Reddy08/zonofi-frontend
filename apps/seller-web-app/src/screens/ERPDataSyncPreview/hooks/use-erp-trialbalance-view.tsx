@@ -84,6 +84,8 @@ export const useErpTrialBalanceView = (
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -707,8 +709,8 @@ export const useErpTrialBalanceView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getTrialBalancePreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -716,7 +718,7 @@ export const useErpTrialBalanceView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -732,6 +734,7 @@ export const useErpTrialBalanceView = (
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -749,6 +752,14 @@ export const useErpTrialBalanceView = (
           ...temp,
         };
       });
+    }
+  }, [getTrialBalancePreviewAPIResponse]);
+  useEffect(() => {
+    if (getTrialBalancePreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getTrialBalancePreviewAPIResponse?.data?.upload_status || []),
+      ]);
     }
   }, [getTrialBalancePreviewAPIResponse]);
 
@@ -866,5 +877,8 @@ export const useErpTrialBalanceView = (
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };
