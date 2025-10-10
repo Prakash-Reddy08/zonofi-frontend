@@ -580,6 +580,7 @@ export const MyAccount: React.FC = () => {
               billingSummary={billingSummary?.data}
               setSelectedTab={setSelectedTab}
               currencyCode={currencyCode}
+              minAmountValue={minAmountValue}
             />
           )}
           {paymentProcessing && <TopUpPaymentLoader />}
