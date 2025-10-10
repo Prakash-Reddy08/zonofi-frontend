@@ -64,10 +64,16 @@ export const Customers: React.FC<CustomersProps> = ({
     progressBar,
     onClickFirstButton,
     searchKey,
+    getUploadedFileData,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -108,6 +114,13 @@ export const Customers: React.FC<CustomersProps> = ({
           subHeading={{
             text: 'Please map these below customers with the Zotok customers for synchronization and better experience.',
             textColor: '#44546F',
+          }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
           }}
         />
       </div>

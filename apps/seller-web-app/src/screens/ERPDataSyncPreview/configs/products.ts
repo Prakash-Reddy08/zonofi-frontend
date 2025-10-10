@@ -8,16 +8,16 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
   productName: {
     name: 'Product Name',
     field: 'component',
+  },
+  sku: {
+    name: 'SKU',
+    field: 'component',
     headerExtra: {
       type: 'info',
       details:
         'A unique identification number for each product in any alphanumeric format.',
       title: 'SKU Code',
     },
-  },
-  sku: {
-    name: 'SKU',
-    field: 'component',
   },
   // buyingPrice: {
   //   name: 'Buying Price',

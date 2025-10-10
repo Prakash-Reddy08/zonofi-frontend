@@ -21,6 +21,7 @@ import { useErpProductView } from '../hooks/use-erp-product-view';
 import {
   BulkImportStatus,
   ListInputItemOptions,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface ProductsProps {
@@ -62,9 +63,15 @@ export const Products: React.FC<ProductsProps> = ({
     progressBar,
     onClickFirstButton,
     searchKey,
+    getUploadedFileData,
   } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -103,6 +110,13 @@ export const Products: React.FC<ProductsProps> = ({
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
             textColor: '#44546F',
+          }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
           }}
         />
       </div>
