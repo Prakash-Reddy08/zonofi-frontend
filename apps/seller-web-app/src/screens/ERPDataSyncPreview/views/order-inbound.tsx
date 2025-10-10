@@ -57,10 +57,16 @@ export const OrderInbound: React.FC<OrdersProps> = ({
     progressBar,
     onClickFirstButton,
     searchKey,
+    getUploadedFileData,
   } = useErpOrderInboundView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -101,6 +107,13 @@ export const OrderInbound: React.FC<OrdersProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

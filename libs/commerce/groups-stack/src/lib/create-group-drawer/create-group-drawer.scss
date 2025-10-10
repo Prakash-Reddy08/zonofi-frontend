@@ -39,7 +39,7 @@
   border-radius: 8px;
   padding: 16px;
   width: -webkit-fill-available;
-  margin: 16px;
+  margin: 16px 16px 12px 16px;
   border: 1px solid #D9D9D9;
 
   .MuiFormLabel-root {
@@ -59,6 +59,13 @@
       margin-right: 2px;
     }
   }
+  .group-name-count{
+    color: #8C8C8C;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
+
+  }
 
   .create-route-panel__actions {
     display: flex;
@@ -69,6 +76,10 @@
       margin-left: 8px;
     }
   }
+}
+
+.group-type-section{
+  margin-top: 12px;
 }
 
 .emoji-picker {

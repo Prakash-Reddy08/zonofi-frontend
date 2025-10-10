@@ -3,7 +3,12 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  TableSkeleton,
+  ThemeContext,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React, { useContext, useMemo } from 'react';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
@@ -46,9 +51,15 @@ export const Ledger: React.FC<LedgerProps> = ({
     setOpenConfirmationModal,
     setOpenPaymentListDrawer,
     onSelectLedger,
+    getUploadedFileData,
   } = useErpLedgerView(onContinue, uploadBatchId);
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -88,6 +99,13 @@ export const Ledger: React.FC<LedgerProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

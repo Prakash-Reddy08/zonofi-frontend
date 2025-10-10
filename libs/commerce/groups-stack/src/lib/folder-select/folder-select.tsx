@@ -261,7 +261,13 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
   return (
     <Box className="fs-container">
       {label && <div className="fs-label input_text__title">{label}</div>}
-      <Box className="fs-toggle" onClick={toggleDropdown}>
+      <Box
+        className="fs-toggle"
+        onClick={toggleDropdown}
+        sx={{
+          '&:hover': { borderColor: '#000' },
+        }}
+      >
         <input
           readOnly
           placeholder={placeholder}

@@ -57,6 +57,7 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
     onClickFirstButton,
     getTrialBalancePreviewAPIResponse,
     searchKey,
+    getUploadedFileData,
   } = useErpTrialBalanceView(
     onContinue,
     uploadBatchId,
@@ -64,7 +65,12 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
     isLastPage
   );
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -105,6 +111,13 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
           //     text: 'Please map these below products with the Zotok products for synchronization and better experience.',
           //     textColor: '#44546F',
           //   }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

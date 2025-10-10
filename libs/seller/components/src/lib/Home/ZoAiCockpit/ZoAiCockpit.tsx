@@ -150,9 +150,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     >
                       {Math.abs(
                         Math.round(
-                          (item?.kpi_value
-                            ? item?.kpi_value
-                            : 0 + Number.EPSILON) * 100
+                          item?.kpi_value ? item?.kpi_value : 0 + Number.EPSILON
                         )
                       )}
                     </div>
@@ -191,9 +189,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                         {' '}
                         {Math.abs(
                           Math.round(
-                            (item?.comparison_percent
+                            item?.comparison_percent
                               ? item?.comparison_percent
-                              : 0 + Number.EPSILON) * 100
+                              : 0 + Number.EPSILON
                           )
                         )}
                         {'% '}

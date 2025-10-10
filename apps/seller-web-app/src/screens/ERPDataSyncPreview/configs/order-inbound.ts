@@ -6,7 +6,7 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
     alignment: 'flex-end',
   },
   updateData: {
-    name: 'Update Data',
+    name: '',
     field: 'component',
   },
   customerName: {
