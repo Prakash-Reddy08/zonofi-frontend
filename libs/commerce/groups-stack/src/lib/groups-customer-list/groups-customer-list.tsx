@@ -218,115 +218,172 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       }}
     >
       {!_.isUndefined(selectedMember) && (
-        <>
-          <div
-            style={{
-              ...globalStyles.pL16,
-              ...globalStyles.pR12,
-              ...(groupMembersData?.data?.length > 0
-                ? {}
-                : { borderBottom: '1px solid #d9d9d9' }),
+        <div
+          style={{
+            ...globalStyles.pL16,
+            ...globalStyles.pR12,
+            ...(groupMembersData?.data?.length > 0
+              ? {}
+              : { borderBottom: '1px solid #d9d9d9' }),
+          }}
+        >
+          <CustomHeader
+            left={['action']}
+            right={['search', 'filter', 'break', 'other', 'pagination']}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
             }}
-          >
-            <CustomHeader
-              left={['action']}
-              right={['search', 'filter', 'break', 'other', 'pagination']}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: onSelectPage,
-              }}
-              heading={{
-                text: `Customers`,
-              }}
-              actionJsxElement={
+            heading={{
+              text: `Customers`,
+            }}
+            actionJsxElement={
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <div className="MuiListItemIcon__emoji">
+                  {selectedMember?.emojiId}
+                </div>
                 <div
                   style={{
                     ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
+                    ...globalStyles.flexColumn,
                   }}
                 >
-                  <div className="MuiListItemIcon__emoji">
-                    {selectedMember?.emojiId}
-                  </div>
                   <div
                     style={{
                       ...globalStyles.displayFlex,
-                      ...globalStyles.flexColumn,
+                      ...globalStyles.flexRowAlCenter,
                     }}
                   >
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenter,
+                    <GetString text={selectedMember?.name} />
+                    {selectedMember?.isAutomatic && (
+                      <CustomSvg
+                        svg={SHARED_SVGS.AutomaticComponent}
+                        colors={{
+                          fill: '#B57900',
+                        }}
+                        height={14}
+                        width={14}
+                        style={{ ...globalStyles.mL4 }}
+                      />
+                    )}
+                  </div>
+
+                  <GetString
+                    text={`Customers: ${totalCount}`}
+                    fontColor="#8c8c8c"
+                    fontSize="12px"
+                  />
+                </div>
+              </div>
+            }
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.divisions,
+              ],
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText: 'Search by Customer Name, Phone',
+            }}
+            extraJSXElements={[
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                {((selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                  !selectedMember?.isAutomatic) ||
+                  selectedCustomerGroupType === 'ROUTE' ||
+                  selectedCustomerGroupType === 'SEGMENT') && (
+                  <div className="create-customer-button">
+                    <Button
+                      variant="outlined"
+                      startIcon={
+                        <SHARED_SVGS.AddCircleUnfilled
+                          color="#33a7e8"
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      endIcon={null}
+                      onClick={() => {
+                        setSearchSelectCustomerDrawer(true);
+                      }}
+                      sx={{
+                        color: '#33A7E8',
+                        textTransform: 'none',
+                        backgroundColor: 'transparent',
+                        borderColor: 'transparent',
+                        '&:hover': {
+                          backgroundColor: '#e0f2fe',
+                          borderColor: '#33A7E8',
+                        },
+                        fontSize: {
+                          xs: 14,
+                          sm: 14,
+                          md: 14,
+                          lg: 14,
+                          xl: 16,
+                        },
                       }}
                     >
-                      <GetString text={selectedMember?.name} />
-                      {selectedMember?.isAutomatic && (
-                        <CustomSvg
-                          svg={SHARED_SVGS.AutomaticComponent}
-                          colors={{
-                            fill: '#B57900',
-                          }}
-                          height={14}
-                          width={14}
-                          style={{ ...globalStyles.mL4 }}
-                        />
-                      )}
-                    </div>
-
-                    <GetString
-                      text={`Customers: ${totalCount}`}
-                      fontColor="#8c8c8c"
-                      fontSize="12px"
-                    />
+                      <span className="primary-font-semibold">Assign</span>
+                    </Button>
                   </div>
-                </div>
-              }
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.cfa,
-                  ListInputItemOptions.divisions,
-                ],
-              }}
-              search={{
-                handleKeyEnter: handleKeyEnter,
-                onCancelSearch: onClearSearch,
-                searchData: [],
-                showSearchCard: false,
-                isLoading: false,
-                showEnterIcon: true,
-                placeholderText: 'Search by Customer Name, Phone',
-              }}
-              extraJSXElements={[
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                  }}
-                >
-                  {((selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
-                    !selectedMember?.isAutomatic) ||
-                    selectedCustomerGroupType === 'ROUTE' ||
-                    selectedCustomerGroupType === 'SEGMENT') && (
+                )}
+
+                {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
+                  <>
+                    {!selectedMember?.isAutomatic && (
+                      <div
+                        style={{
+                          width: 2,
+                          height: 20,
+                          backgroundColor: '#E0E0E0',
+                          marginLeft: 8,
+                          marginRight: 8,
+                          display: 'inline-block',
+                        }}
+                      />
+                    )}
+
                     <div className="create-customer-button">
                       <Button
                         variant="outlined"
                         startIcon={
-                          <SHARED_SVGS.AddCircleUnfilled
-                            color="#33a7e8"
-                            width={20}
+                          <CustomSvg
+                            svg={SHARED_SVGS.WorkFlowComponent}
+                            colors={{
+                              fill: '#32A7E8',
+                            }}
                             height={20}
+                            width={20}
                           />
                         }
                         endIcon={null}
                         onClick={() => {
-                          setSearchSelectCustomerDrawer(true);
+                          setOpenWorkflowDrawer({
+                            open: true,
+                            id: selectedGroupId,
+                          });
                         }}
                         sx={{
                           color: '#33A7E8',
@@ -346,77 +403,18 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                           },
                         }}
                       >
-                        <span className="primary-font-semibold">Assign</span>
+                        <span className="primary-font-semibold">
+                          View Workflow
+                        </span>
                       </Button>
                     </div>
-                  )}
-
-                  {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
-                    <>
-                      {!selectedMember?.isAutomatic && (
-                        <div
-                          style={{
-                            width: 2,
-                            height: 20,
-                            backgroundColor: '#E0E0E0',
-                            marginLeft: 8,
-                            marginRight: 8,
-                            display: 'inline-block',
-                          }}
-                        />
-                      )}
-
-                      <div className="create-customer-button">
-                        <Button
-                          variant="outlined"
-                          startIcon={
-                            <CustomSvg
-                              svg={SHARED_SVGS.WorkFlowComponent}
-                              colors={{
-                                fill: '#32A7E8',
-                              }}
-                              height={20}
-                              width={20}
-                            />
-                          }
-                          endIcon={null}
-                          onClick={() => {
-                            setOpenWorkflowDrawer({
-                              open: true,
-                              id: selectedGroupId,
-                            });
-                          }}
-                          sx={{
-                            color: '#33A7E8',
-                            textTransform: 'none',
-                            backgroundColor: 'transparent',
-                            borderColor: 'transparent',
-                            '&:hover': {
-                              backgroundColor: '#e0f2fe',
-                              borderColor: '#33A7E8',
-                            },
-                            fontSize: {
-                              xs: 14,
-                              sm: 14,
-                              md: 14,
-                              lg: 14,
-                              xl: 16,
-                            },
-                          }}
-                        >
-                          <span className="primary-font-semibold">
-                            View Workflow
-                          </span>
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                </div>,
-              ]}
-              SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
-            />
-          </div>
-        </>
+                  </>
+                )}
+              </div>,
+            ]}
+            SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
+          />
+        </div>
       )}
 
       {/* <AppliedSiftFilterView /> */}
