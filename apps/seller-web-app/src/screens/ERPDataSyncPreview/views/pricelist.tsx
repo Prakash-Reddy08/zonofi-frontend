@@ -57,10 +57,16 @@ export const PriceList: React.FC<PriceListProps> = ({
     customersListDrawer,
     setCustomersListDrawer,
     searchKey,
+    getUploadedFileData,
   } = useErpPricelistView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (erpBatchStatus === 'COMPLETED') {
       items.splice(2, 0, 'filter');
     }
@@ -97,6 +103,13 @@ export const PriceList: React.FC<PriceListProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
