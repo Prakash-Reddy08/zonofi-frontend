@@ -427,7 +427,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   style={{
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexRowAlCenter,
-                    margin: '16px 0px',
+                    marginTop: '16px',
                     gap: '12px',
                     justifyContent: 'space-around',
                   }}
@@ -448,7 +448,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                             : {
                                 border: hovered
                                   ? '1.5px solid #32A7E8'
-                                  : '1px solid #F0F0F0',
+                                  : '1px solid #D9D9D9',
                               }),
                           padding: '0px 12px',
                           borderRadius: 8,
