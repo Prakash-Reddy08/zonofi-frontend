@@ -229,8 +229,10 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           name: '',
           productSku: product?.skuCode || '-',
           productTitle: product?.productName || '-',
-          productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+          productPts:
+            getFormattedAmount(Number(product?.pts) || 0, true) || '-',
+          productPtr:
+            getFormattedAmount(Number(product?.ptr) || 0, true) || '-',
           priceListItems: [],
           toBeProcessed: false,
           sNo: '',

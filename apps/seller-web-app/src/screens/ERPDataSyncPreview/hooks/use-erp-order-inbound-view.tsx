@@ -261,7 +261,7 @@ export const useErpOrderInboundView = (
 
           if (product?.discount && product?.discountType) {
             if (product?.discountType === 'direct') {
-              discount = getFormattedAmount(Number(product?.discount));
+              discount = getFormattedAmount(Number(product?.discount), true);
             } else {
               discount = `${product?.discount}%`;
             }
@@ -276,7 +276,7 @@ export const useErpOrderInboundView = (
             title: product?.productName || '-',
             qty: product?.quantity || '-',
             price: product?.unitPrice
-              ? getFormattedAmount(Number(product?.unitPrice))
+              ? getFormattedAmount(Number(product?.unitPrice), true)
               : '-',
             discount: discount,
             mappingStatus: (
