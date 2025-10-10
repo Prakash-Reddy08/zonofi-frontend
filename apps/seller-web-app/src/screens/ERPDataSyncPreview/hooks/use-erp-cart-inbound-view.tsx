@@ -401,6 +401,7 @@ export const useErpCartInboundView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    selectedTab,
   ]);
 
   useEffect(() => {

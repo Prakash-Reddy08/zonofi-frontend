@@ -18,6 +18,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { LedgerListDrawer } from '@zonofi/commerce-ledger-stack';
+import { camelCase, startCase } from 'lodash';
 
 interface LedgerProps {
   onContinue: () => any;
@@ -52,6 +53,9 @@ export const Ledger: React.FC<LedgerProps> = ({
     setOpenPaymentListDrawer,
     onSelectLedger,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpLedgerView(onContinue, uploadBatchId);
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = [
@@ -81,7 +85,7 @@ export const Ledger: React.FC<LedgerProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -104,6 +108,13 @@ export const Ledger: React.FC<LedgerProps> = ({
               getUploadedFileData({
                 uploadBatchId: uploadBatchId,
               });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
             },
           }}
         />

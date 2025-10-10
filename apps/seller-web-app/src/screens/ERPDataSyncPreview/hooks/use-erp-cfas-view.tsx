@@ -459,6 +459,7 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
   useEffect(() => {
     if (getCfasPreviewAPIResponse.isSuccess) {
