@@ -162,7 +162,7 @@ function createChatWidget(finalConfig, scriptParams) {
   const toggleButton = document.createElement('button');
   toggleButton.id = 'chat-toggle-btn';
   toggleButton.innerHTML = `
-    <img id="chat-icon" src="${chatIconBase64}" width="50" height="50" style="display: block;" alt="Chat Icon" />
+    <img id="chat-icon" src="${chatIconBase64}" width="100%" height="100%" style="display: block;border-radius:100%" alt="Chat Icon" />
     <svg id="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
       <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" fill="#589981"/>
     </svg>

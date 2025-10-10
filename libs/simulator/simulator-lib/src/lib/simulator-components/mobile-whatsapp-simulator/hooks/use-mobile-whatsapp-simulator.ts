@@ -203,13 +203,13 @@ export const useMobileWhatsappSimulator = () => {
               value: {
                 messages: [
                   {
-                    // ...(contextId
-                    //   ? {
-                    //       context: {
-                    //         id: contextId,
-                    //       },
-                    //     }
-                    //   : {}),
+                    ...(contextId
+                      ? {
+                          context: {
+                            id: contextId,
+                          },
+                        }
+                      : {}),
                     id: msgUUID,
                     type: 'text',
                     text: {
@@ -311,7 +311,7 @@ export const useMobileWhatsappSimulator = () => {
 
   const changeToZonoMoneySimulator = (url: string) => {
     const separator = url.includes('?') ? '&' : '?';
-    setZonoMoneyUrl(`${url}${separator}isSimulation=true`);
+    setZonoMoneyUrl(`${url}${separator}isSimulation=true&hideTour=true`);
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 

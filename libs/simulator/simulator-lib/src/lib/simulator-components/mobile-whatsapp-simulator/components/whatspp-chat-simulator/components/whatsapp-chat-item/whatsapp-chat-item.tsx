@@ -1,5 +1,4 @@
 import { Button } from '@mui/material';
-import { chatStyles } from '@zonofi/simulator-chats-common/styles';
 import { useGetMessageData } from '@zonofi/simulator-chats-common/hooks/get-message-data';
 import { TemplateComponents } from '@zonofi/simulator-chats-web/message-template/template-components';
 import { WidgetMessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
@@ -133,9 +132,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         )}
         {renderedComponents}
 
-        <div className="inputs-container">
-          {inputs &&
-            inputs.map((input, index) => {
+        {!isEmpty(inputs) && (
+          <div className="inputs-container">
+            {inputs.map((input, index) => {
               if (input.hideInput) return null;
               return (
                 <div key={index} className="input-item tertiary-font-regular">
@@ -195,65 +194,68 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 </div>
               );
             })}
-        </div>
+          </div>
+        )}
 
-        <div className="button-container">
-          {buttons?.map(
-            (
-              { text, color, isLoading = false, navigateTo, type, menuItems },
-              index
-            ) => {
-              let isDisabled = !(
-                type === TemplateButtonTypeEnum.QUICK_REPLY ||
-                type === TemplateButtonTypeEnum.URL ||
-                type === TemplateButtonTypeEnum.INTERACTIVE
-              );
-              if (
-                intent === MessageType.TRIAL &&
-                type === TemplateButtonTypeEnum.INTERACTIVE
-              )
-                return null;
-              return (
-                <Button
-                  variant="text"
-                  key={index}
-                  style={{
-                    color: isDisabled ? theme.text.secondary : color,
-                  }}
-                  onClick={() => {
-                    if (navigateTo) {
-                      changeToZonoMoneySimulator?.(navigateTo);
+        {!isEmpty(buttons) && (
+          <div className="button-container">
+            {buttons?.map(
+              (
+                { text, color, isLoading = false, navigateTo, type, menuItems },
+                index
+              ) => {
+                let isDisabled = !(
+                  type === TemplateButtonTypeEnum.QUICK_REPLY ||
+                  type === TemplateButtonTypeEnum.URL ||
+                  type === TemplateButtonTypeEnum.INTERACTIVE
+                );
+                if (
+                  intent === MessageType.TRIAL &&
+                  type === TemplateButtonTypeEnum.INTERACTIVE
+                )
+                  return null;
+                return (
+                  <Button
+                    variant="text"
+                    key={index}
+                    style={{
+                      color: isDisabled ? theme.text.secondary : color,
+                    }}
+                    onClick={() => {
+                      if (navigateTo) {
+                        changeToZonoMoneySimulator?.(navigateTo);
+                      }
+                      if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
+                        publishQuickReply(msgId, text);
+                        isDisabled = true;
+                      } else if (
+                        type === TemplateButtonTypeEnum.INTERACTIVE &&
+                        menuItems
+                      ) {
+                        onMenuClick(menuItems, msgId);
+                      }
+                    }}
+                    className={`template-button comms-font-size-regular tertiary-font-semibold ${
+                      isDisabled ? 'disabled' : ''
+                    } ${text?.toLowerCase().replace(/\s+/g, '-')}`}
+                    disabled={isDisabled}
+                    startIcon={
+                      type === TemplateButtonTypeEnum.QUICK_REPLY ? (
+                        <ReplyIcon fontSize="small" />
+                      ) : type === TemplateButtonTypeEnum.URL ? (
+                        <LaunchIcon fontSize="small" />
+                      ) : type === TemplateButtonTypeEnum.INTERACTIVE ? (
+                        <ListIcon fontSize="small" />
+                      ) : null
                     }
-                    if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
-                      publishQuickReply(msgId, text);
-                      isDisabled = true;
-                    } else if (
-                      type === TemplateButtonTypeEnum.INTERACTIVE &&
-                      menuItems
-                    ) {
-                      onMenuClick(menuItems, msgId);
-                    }
-                  }}
-                  className={`template-button comms-font-size-regular tertiary-font-semibold ${
-                    isDisabled ? 'disabled' : ''
-                  } ${text?.toLowerCase().replace(/\s+/g, '-')}`}
-                  disabled={isDisabled}
-                  startIcon={
-                    type === TemplateButtonTypeEnum.QUICK_REPLY ? (
-                      <ReplyIcon fontSize="small" />
-                    ) : type === TemplateButtonTypeEnum.URL ? (
-                      <LaunchIcon fontSize="small" />
-                    ) : type === TemplateButtonTypeEnum.INTERACTIVE ? (
-                      <ListIcon fontSize="small" />
-                    ) : null
-                  }
-                >
-                  {isLoading ? 'Please Wait...' : text}
-                </Button>
-              );
-            }
-          )}
-        </div>
+                  >
+                    {isLoading ? 'Please Wait...' : text}
+                  </Button>
+                );
+              }
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
