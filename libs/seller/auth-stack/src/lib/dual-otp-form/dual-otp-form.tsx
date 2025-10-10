@@ -495,7 +495,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 getCellOnLayoutHandler={getCellOnLayoutHandler}
                 contact={
                   verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
-                    ? verifyFirstContactResponse?.data?.mobile?.slice(3)
+                    ? verifyFirstContactResponse?.data?.mobile
                     : verifyFirstContactResponse?.data?.email || ''
                 }
                 error={error}

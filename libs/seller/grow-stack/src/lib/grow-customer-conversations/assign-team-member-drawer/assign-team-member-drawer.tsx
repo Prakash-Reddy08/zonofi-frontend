@@ -74,7 +74,7 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
         id: id,
         title: name,
         icon: <Avatar id={id} title={name} />,
-        description: `+${mobile.slice(1, 3)} ${mobile.slice(3)} • ${
+        description: `+${mobile} ${mobile} • ${
           userType === null
             ? 'Team Owner'
             : userType === 'M'

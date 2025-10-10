@@ -19,6 +19,7 @@ import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
 import { useErpDivisionView } from '../hooks/use-erp-divisions-view';
+import { camelCase, startCase } from 'lodash';
 
 interface DivisionProps {
   onContinue: () => any;
@@ -58,6 +59,9 @@ export const Divisions: React.FC<DivisionProps> = ({
     setCustomersListDrawer,
     searchKey,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpDivisionView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -83,7 +87,7 @@ export const Divisions: React.FC<DivisionProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getDivisionsPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -107,6 +111,13 @@ export const Divisions: React.FC<DivisionProps> = ({
               getUploadedFileData({
                 uploadBatchId: uploadBatchId,
               });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
             },
           }}
         />

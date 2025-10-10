@@ -82,7 +82,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
           </span>
         </div>
       ),
-      mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',
+      mobile: user?.mobile ? `+${user.mobile}` : '-',
       email: user?.email ?? '-',
 
       access: (

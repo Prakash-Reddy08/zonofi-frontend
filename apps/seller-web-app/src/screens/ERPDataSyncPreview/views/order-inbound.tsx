@@ -21,6 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useErpOrderInboundView } from '../hooks/use-erp-order-inbound-view';
+import { camelCase, startCase } from 'lodash';
 
 interface OrdersProps {
   onContinue: () => any;
@@ -58,6 +59,9 @@ export const OrderInbound: React.FC<OrdersProps> = ({
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpOrderInboundView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -89,7 +93,7 @@ export const OrderInbound: React.FC<OrdersProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getOrdersPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -112,6 +116,13 @@ export const OrderInbound: React.FC<OrdersProps> = ({
               getUploadedFileData({
                 uploadBatchId: uploadBatchId,
               });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
             },
           }}
         />

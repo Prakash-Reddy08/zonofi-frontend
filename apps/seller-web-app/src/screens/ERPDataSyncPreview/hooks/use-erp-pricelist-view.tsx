@@ -82,7 +82,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
-
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -229,8 +230,10 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           name: '',
           productSku: product?.skuCode || '-',
           productTitle: product?.productName || '-',
-          productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+          productPts:
+            getFormattedAmount(Number(product?.pts) || 0, true) || '-',
+          productPtr:
+            getFormattedAmount(Number(product?.ptr) || 0, true) || '-',
           priceListItems: [],
           toBeProcessed: false,
           sNo: '',
@@ -476,8 +479,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getPriceListsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -485,7 +488,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -501,7 +504,17 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    selectedTab,
   ]);
+
+  useEffect(() => {
+    if (getPriceListsPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getPriceListsPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getPriceListsPreviewAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -616,5 +629,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     setCustomersListDrawer,
     searchKey,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

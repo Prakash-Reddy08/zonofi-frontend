@@ -21,6 +21,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import { camelCase, startCase } from 'lodash';
 
 interface InvoicesProps {
   onContinue: () => any;
@@ -58,6 +59,9 @@ export const Invoices: React.FC<InvoicesProps> = ({
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = [
@@ -87,7 +91,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getInvoicesPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -111,6 +115,13 @@ export const Invoices: React.FC<InvoicesProps> = ({
               getUploadedFileData({
                 uploadBatchId: uploadBatchId,
               });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
             },
           }}
         />

@@ -48,7 +48,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             icon: SHARED_SVGS.DriverIcon,
           },
           {
-            text: `+91 ${dispatchNoteDetails.driverPhoneNumber}`,
+            text: `+${dispatchNoteDetails.driverPhoneNumber}`,
             icon: SHARED_SVGS.PhoneIcon,
           },
         ]}

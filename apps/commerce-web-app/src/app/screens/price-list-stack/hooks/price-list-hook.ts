@@ -927,7 +927,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   useEffect(() => {
     if (priceListId && priceListDetailsResponse?.isSuccess) {
       const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
-
       getPriceListAllDataAPI({
         params: {
           limit: 100,

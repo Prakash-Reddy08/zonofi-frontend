@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useErpTrialBalanceView } from '../hooks/use-erp-trialbalance-view';
+import { camelCase, startCase } from 'lodash';
 
 interface TrialBalanceProps {
   onContinue: () => any;
@@ -58,6 +59,9 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
     getTrialBalancePreviewAPIResponse,
     searchKey,
     getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpTrialBalanceView(
     onContinue,
     uploadBatchId,
@@ -86,7 +90,7 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
       <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
         <CustomHeader
           customHeight={50}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord:
@@ -116,6 +120,13 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
               getUploadedFileData({
                 uploadBatchId: uploadBatchId,
               });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
             },
           }}
         />

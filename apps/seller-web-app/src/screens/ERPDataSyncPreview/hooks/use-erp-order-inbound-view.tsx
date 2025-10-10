@@ -57,6 +57,8 @@ export const useErpOrderInboundView = (
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -261,7 +263,7 @@ export const useErpOrderInboundView = (
 
           if (product?.discount && product?.discountType) {
             if (product?.discountType === 'direct') {
-              discount = getFormattedAmount(Number(product?.discount));
+              discount = getFormattedAmount(Number(product?.discount), true);
             } else {
               discount = `${product?.discount}%`;
             }
@@ -276,7 +278,7 @@ export const useErpOrderInboundView = (
             title: product?.productName || '-',
             qty: product?.quantity || '-',
             price: product?.unitPrice
-              ? getFormattedAmount(Number(product?.unitPrice))
+              ? getFormattedAmount(Number(product?.unitPrice), true)
               : '-',
             discount: discount,
             mappingStatus: (
@@ -494,8 +496,8 @@ export const useErpOrderInboundView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getOrdersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -503,7 +505,7 @@ export const useErpOrderInboundView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -520,8 +522,16 @@ export const useErpOrderInboundView = (
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
-
+  useEffect(() => {
+    if (getOrdersPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getOrdersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getOrdersPreviewAPIResponse]);
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       onContinue();
@@ -633,5 +643,8 @@ export const useErpOrderInboundView = (
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

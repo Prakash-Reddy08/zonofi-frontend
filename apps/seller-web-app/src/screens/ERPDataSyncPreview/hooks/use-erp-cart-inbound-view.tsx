@@ -14,11 +14,7 @@ import {
   useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataCustomer,
-} from '@zonofi/seller-erp-stack';
+import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
@@ -49,6 +45,8 @@ export const useErpCartInboundView = (
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
@@ -181,7 +179,7 @@ export const useErpCartInboundView = (
         },
         skuCount: skuCount,
         netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue)
+          ? getFormattedAmount(item?.totalOrderValue, true)
           : '-',
         tags: item?.tag
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
@@ -374,8 +372,8 @@ export const useErpCartInboundView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getOrdersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -383,7 +381,7 @@ export const useErpCartInboundView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -399,6 +397,7 @@ export const useErpCartInboundView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -416,6 +415,14 @@ export const useErpCartInboundView = (
     }
   }, [updateRecordAPIResponse]);
 
+  useEffect(() => {
+    if (getOrdersPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getOrdersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getOrdersPreviewAPIResponse]);
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
       if (fileDataResponse?.data?.signedURL) {
@@ -511,6 +518,9 @@ export const useErpCartInboundView = (
     progressBar,
     onClickFirstButton,
     searchKey,
+    tabs,
+    selectedTab,
+    setSelectedTab,
     getUploadedFileData,
   };
 };

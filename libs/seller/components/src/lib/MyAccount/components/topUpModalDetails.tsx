@@ -9,9 +9,9 @@ import {
   useTopUpMutation,
   finService,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../Assets';
 import {
   getAmountByCurrencyCode,
+  getCurrenySign,
   getS3AssetUrl,
   isValidCurrencyAmount,
 } from '@zonofi/common';
@@ -245,15 +245,11 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                     Number(val) < minAmountValue
                       ? setError({ minAmount: 'Minimum amount is ₹5000' })
                       : setError({ minAmount: '' });
-                    const formatted = getAmountByCurrencyCode(
-                      Number(val),
-                      currencyCode
-                    );
-                    setAmount(formatted);
+                    setAmount(isNaN(Number(val)) ? '0' : val);
                   }}
                   error={!!error.minAmount}
                   helperText={error.minAmount}
-                  startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                  startAdornment={<div>{getCurrenySign()}</div>}
                   showIcon
                   containerStyles={{
                     background: 'white',

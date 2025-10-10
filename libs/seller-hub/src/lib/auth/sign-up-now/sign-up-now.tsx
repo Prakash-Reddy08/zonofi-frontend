@@ -123,7 +123,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </span>
               <div className="sign-up-now-inputs-change-number">
                 <span className="sign-up-now-inputs-change-number-text font-regular">{`${
-                  !isEmail ? '+91 ' : ''
+                  !isEmail ? '+' : ''
                 }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button font-regular"

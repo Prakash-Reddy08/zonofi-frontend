@@ -278,7 +278,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div className="contactInfo">
                   <label>Mobile Number</label>
                   <p className="primary-font-regular">
-                    +91 {sellerDetails?.phoneNumber}{' '}
+                    +{sellerDetails?.phoneNumber}{' '}
                     <span
                       className="icon"
                       style={{ marginLeft: '2px', lineHeight: '28px' }}

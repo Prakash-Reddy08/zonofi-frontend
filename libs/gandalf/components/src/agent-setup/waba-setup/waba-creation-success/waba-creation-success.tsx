@@ -37,7 +37,7 @@ export const WabaCreationSuccess: React.FC<WabaCreationSuccessProps> = ({
           <div className="waba-creation-success-container-details-item">
             <span className="item-key">Phone Number</span>
             <span className="item-value primary-font-semibold">
-              {`+91 ${userData?.phoneNumber}`}
+              {`+${userData?.phoneNumber}`}
             </span>
           </div>
           <div className="waba-creation-success-container-details-item">

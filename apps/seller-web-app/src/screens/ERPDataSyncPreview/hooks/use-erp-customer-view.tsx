@@ -84,7 +84,8 @@ export const useErpCustomerView = (
     useLazyGetuploadedFileDataQuery();
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
-
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -190,8 +191,7 @@ export const useErpCustomerView = (
                 ?.map((option) => ({
                   id: option?.inviteId,
                   text1: option?.firmName,
-                  text2:
-                    '+91 ' + option?.phone?.slice(3, option?.phone?.length),
+                  text2: '+' + option?.phone,
                 }))) ||
             []
           }
@@ -423,16 +423,8 @@ export const useErpCustomerView = (
         ),
         phone: (
           <TextPair
-            firstText={
-              item?.phone
-                ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
-                : 'N/A'
-            }
-            secondText={
-              isMapped
-                ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
-                : 'N/A'
-            }
+            firstText={item?.phone ? '+' + item?.phone : 'N/A'}
+            secondText={isMapped ? '+' + mappedTo?.phone : 'N/A'}
           />
         ),
         name: (
@@ -708,8 +700,8 @@ export const useErpCustomerView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -717,7 +709,7 @@ export const useErpCustomerView = (
           pageNo,
           pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -734,6 +726,7 @@ export const useErpCustomerView = (
     appliedFilters?.listInputItem,
     appliedSiftFilters,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -761,6 +754,10 @@ export const useErpCustomerView = (
           criteria: item?.mapping_criteria?.criteria,
         };
       });
+      setTabs([
+        'All',
+        ...(getCustomersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
       setOriginalStatuses((prevState) => {
         return {
           ...prevState,
@@ -870,5 +867,8 @@ export const useErpCustomerView = (
     onClickFirstButton,
     searchKey,
     getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };
