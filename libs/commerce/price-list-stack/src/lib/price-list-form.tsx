@@ -321,6 +321,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     );
   };
 
+  const getUniqueByKey = <T, K extends keyof T>(arr: T[], key: K): T[] =>
+    Array.from(new Map(arr.map((item) => [item[key], item])).values());
+
   const startEdornment = (): React.JSX.Element => {
     const Icon = criteriaOptions?.find(
       (x) => x?.id === priceListData?.selectedCriteria
@@ -734,7 +737,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                       );
                       if (priceListData?.selectedCriteria === 'segment') {
                         const filteredData = filterFoldersByGroupIds(
-                          criteriaData?.segmentData?.data,
+                          priceListData?.segmentsData,
                           remainIds
                         );
                         onChange('segmentsData', filteredData);
@@ -797,7 +800,12 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           onChange={onChange}
           searchAddCustomers={() => {
-            onChange('customersData', priceListData?.draftCustomerData);
+            const allData = [
+              ...priceListData?.customersData,
+              ...priceListData?.draftCustomerData,
+            ];
+            const uniqueCustomerData = getUniqueByKey(allData, 'id');
+            onChange('customersData', uniqueCustomerData);
             // createPriceList();
             setOpenAddCriteriaDrawer(false);
           }}
@@ -831,7 +839,12 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           onChange={onChange}
           searchAddCfa={() => {
-            onChange('cfaData', priceListData?.draftCfaData);
+            const allData = [
+              ...priceListData?.cfaData,
+              ...priceListData?.draftCfaData,
+            ];
+            const uniqueCfaData = getUniqueByKey(allData, 'cfaId');
+            onChange('cfaData', uniqueCfaData);
             // createPriceList();
             setOpenAddCriteriaDrawer(false);
           }}
@@ -856,6 +869,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               criteriaData?.segmentData?.data,
               priceListData?.segmentIds
             );
+
             onChange('segmentsData', filteredData);
             setOpenAddCriteriaDrawer(false);
           }}
