@@ -64,6 +64,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   );
 
   const [inputValues, setInputValues] = useState<string[]>([]);
+  const [inputErrors, setInputErrors] = useState<
+    {
+      isError: boolean;
+      errorMsg: string;
+    }[]
+  >([]);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -94,10 +100,35 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     publishInputMessage(inputValues[index] || '');
   };
 
-  console.log(
-    'isColorDark ============>',
-    isColorDark(chatWidgetTheme?.branding?.primaryColor)
-  );
+  const validateInput = (
+    value: string,
+    options: {
+      maskValue?: string;
+      characterLimit?: number;
+    },
+    hasError: boolean
+  ): boolean => {
+    if (isEmpty(value)) {
+      return false;
+    }
+
+    if (hasError) {
+      return false;
+    }
+
+    if (options.characterLimit && value.length !== options.characterLimit) {
+      return false;
+    }
+
+    if (options.maskValue) {
+      const regex = new RegExp(options.maskValue);
+      if (!regex.test(value)) {
+        return false;
+      }
+    }
+
+    return true;
+  };
 
   return (
     <div
@@ -141,29 +172,91 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   <CustomInputText
                     name={`input-${index}`}
                     value={inputValues[index] || ''}
-                    onBlur={(val) =>
-                      setInputValues((prev) => {
-                        const newValues = [...prev];
-                        newValues[index] = val;
-                        return newValues;
-                      })
-                    }
+                    onBlur={(val) => {
+                      const regex = input?.options?.maskValue
+                        ? new RegExp(input.options.maskValue)
+                        : null;
+
+                      if (regex && val !== '' && !regex.test(val)) {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: true,
+                            errorMsg: 'Invalid input format',
+                          };
+                          return newErrors;
+                        });
+                      } else {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: false,
+                            errorMsg: '',
+                          };
+                          return newErrors;
+                        });
+                      }
+                    }}
                     inputFieldProps={{
                       onChange: (e) => {
+                        const inputValue = e.target.value;
+                        const maxLen = input?.options?.characterLimit;
+
+                        // Apply maxLength validation only
+                        if (maxLen && inputValue.length > maxLen) {
+                          return;
+                        }
+
+                        // Update state if maxLength validation passes
                         setInputValues((prev) => {
                           const newValues = [...prev];
-                          newValues[index] = e.target.value;
+                          newValues[index] = inputValue;
                           return newValues;
                         });
                       },
                       onKeyDown: (e) => {
                         if (e.key === 'Enter') {
-                          if (!isEmpty(inputValues[index])) {
+                          const value = inputValues[index];
+                          const regex = input?.options?.maskValue
+                            ? new RegExp(input.options.maskValue)
+                            : null;
+                          const newErrors = inputErrors;
+
+                          // Validate and set errors
+                          if (regex && value !== '' && !regex.test(value)) {
+                            setInputErrors(() => {
+                              newErrors[index] = {
+                                isError: true,
+                                errorMsg: 'Invalid input format',
+                              };
+                              return newErrors;
+                            });
+                          } else {
+                            setInputErrors(() => {
+                              newErrors[index] = {
+                                isError: false,
+                                errorMsg: '',
+                              };
+                              return newErrors;
+                            });
+                          }
+
+                          // Check if valid before sending
+                          const isValid = validateInput(
+                            value,
+                            input?.options || {},
+                            newErrors[index]?.isError
+                          );
+
+                          if (isValid) {
                             sendInputMessage(envelope, index);
                           }
                         }
                       },
                     }}
+                    {...(input?.options?.characterLimit
+                      ? { maxLength: input?.options?.characterLimit }
+                      : {})}
                     ref={(el) => {
                       inputRefs.current[index] = el;
                     }}
@@ -173,11 +266,19 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     placeholder={
                       input.options?.labels?.placeholder || 'Enter value'
                     }
+                    error={inputErrors[index]?.isError}
+                    helperText={inputErrors[index]?.errorMsg}
                   />
                   <div
                     className="input-item-send"
                     onClick={() => {
-                      if (!isEmpty(inputValues[index])) {
+                      const isValid = validateInput(
+                        inputValues[index],
+                        input?.options || {},
+                        inputErrors[index]?.isError
+                      );
+
+                      if (isValid) {
                         sendInputMessage(envelope, index);
                       }
                     }}
