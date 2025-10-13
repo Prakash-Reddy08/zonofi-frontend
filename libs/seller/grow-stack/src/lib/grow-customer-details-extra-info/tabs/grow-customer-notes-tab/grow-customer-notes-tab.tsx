@@ -12,7 +12,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ListSkeleton } from '../../../components';
 import { MessagePayload } from '@zonofi/common';
 import { ZoSpinner } from '@zonofi/zo-components';
-import { Spinner } from '@zonofi/shared';
+import { Spinner, SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 
 export const GrowCustomerNotes: React.FC = () => {
   const [params] = useSearchParams();
@@ -100,7 +100,18 @@ export const GrowCustomerNotes: React.FC = () => {
           )}
         </>
       ) : (
-        'No notes found'
+        <>
+          <div className="seller-font-size-regular noInternalNotes">
+            <img
+              src={SHARED_PNGS.NoInternalNotesImage}
+              alt="selected"
+              className="dropdown-check-icon"
+            />
+            <span className="primary-font-semibold seller-font-size-regular">
+              No internal notes added yet
+            </span>
+          </div>
+        </>
       )}
     </div>
   );

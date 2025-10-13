@@ -22,6 +22,17 @@
   justify-content: space-between;
   width: 100%;
 
+  .closeIcon {
+    padding: 6px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
+
   img {
     cursor: pointer;
   }
@@ -45,8 +56,8 @@
   width: 100%;
 
   input {
-    padding: 6px 0px !important;
-    font-size: 12px !important;
+    padding: 8px 0px !important;
+    font-size: 14px !important;
     line-height: 20px !important;
   }
 }
