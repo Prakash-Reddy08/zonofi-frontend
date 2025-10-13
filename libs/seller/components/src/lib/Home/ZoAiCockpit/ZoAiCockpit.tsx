@@ -112,7 +112,10 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             if (
               (item &&
                 item?.kpi_name?.toLowerCase()?.includes('order value')) ||
-              item?.kpi_name?.toLowerCase()?.includes(' sales per salesperson')
+              item?.kpi_name
+                ?.toLowerCase()
+                ?.includes(' sales per salesperson') ||
+              item?.kpi_name?.toLowerCase()?.includes('average invoice value')
             ) {
               isCurrency = true;
               kpi_value = kpi_value;
@@ -134,6 +137,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     <SummaryCurrencyValue
                       value={kpi_value}
                       popupLabel={item?.kpi_name}
+                      isRupees={
+                        !item?.kpi_name?.toLowerCase()?.includes('order value')
+                      }
                     />
                   ) : (
                     <div
@@ -144,9 +150,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     >
                       {Math.abs(
                         Math.round(
-                          (item?.kpi_value
-                            ? item?.kpi_value
-                            : 0 + Number.EPSILON) * 100
+                          item?.kpi_value ? item?.kpi_value : 0 + Number.EPSILON
                         )
                       )}
                     </div>
@@ -185,9 +189,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                         {' '}
                         {Math.abs(
                           Math.round(
-                            (item?.comparison_percent
+                            item?.comparison_percent
                               ? item?.comparison_percent
-                              : 0 + Number.EPSILON) * 100
+                              : 0 + Number.EPSILON
                           )
                         )}
                         {'% '}

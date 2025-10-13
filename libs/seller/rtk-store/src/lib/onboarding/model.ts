@@ -131,6 +131,8 @@ export interface CreateSellerRequest {
   industry: string;
   planCode?: string;
   gstValidityEndDate?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
 }
 
 export interface SellerDetails {
@@ -218,6 +220,7 @@ export interface GSTAddress {
   lg: string;
 }
 export interface BusinessPlanDetailsResponse {
+  CurrencyCode: string;
   code: number;
   message: string;
   plans: Plan[];
@@ -290,6 +293,7 @@ export interface Plan {
   updated_time_formatted: string;
   addons: Addon[];
   custom_fields: any[];
+  suggested?: boolean;
 }
 
 export interface PriceBracket {
@@ -411,4 +415,13 @@ export interface TopUpResponse {
 export interface SubscribePlanRequest {
   body: { plan: { plan_code: string }; workspaceId: string };
   params: { sellerWorkspaceId: string };
+}
+
+export interface CountryObject {
+  name: string;
+  code: string;
+  flag: string;
+  dial_code: string;
+  currency_code: string;
+  time_zones: string[];
 }

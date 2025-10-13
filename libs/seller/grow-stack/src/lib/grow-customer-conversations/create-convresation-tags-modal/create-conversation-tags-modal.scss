@@ -10,7 +10,7 @@
   padding: 12px;
   box-sizing: border-box;
   position: absolute;
-  top: 18px;
+  top: 22px;
   left: 0px;
   z-index: 999;
   width: 264px;
@@ -78,6 +78,7 @@
     border: 1px solid #32a7e8;
     flex: 1;
   }
+
   &-create {
     padding: 6px 12px !important;
     box-sizing: border-box !important;

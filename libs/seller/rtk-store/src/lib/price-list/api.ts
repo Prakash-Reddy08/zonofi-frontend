@@ -2,8 +2,11 @@ import { getQueryParams } from '@zonofi/common';
 import { Api } from '../api';
 import {
   ListInputItemOptions,
+  SiftScreenEnum,
   addListInputItems,
   mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+  updateSiftByScreen,
 } from '../filter';
 import { Products, ProductsRequestBody } from '../products';
 import {
@@ -138,72 +141,60 @@ export const priceListApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const cfaInputItems = mapDataToInputItems(
+          const criteriaList = response?.data?.criteria?.map((item) => ({
+            id: item,
+            name: item,
+          }));
+          const statusList = response?.data?.status?.map((item) => ({
+            id: item,
+            name: item,
+          }));
+
+          const customer = mapDataToInputItemsFromAppliedFilter(
+            response?.data?.customers ?? [],
+            'id',
+            'name',
+            ListInputItemOptions.customers
+          )?.filter((x: any) => x.value);
+
+          const cfa = mapDataToInputItemsFromAppliedFilter(
             response?.data?.cfa,
             'id',
-            'name'
+            'name',
+            ListInputItemOptions.cfa
           )?.filter((x: any) => x.value);
 
-          dispatch(
-            addListInputItems({
-              inputItems: cfaInputItems,
-              key: ListInputItemOptions.cfa,
-            })
-          );
-
-          const customerInputItems = mapDataToInputItems(
-            response?.data?.customers,
-            'id',
-            'name'
-          )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: customerInputItems,
-              key: ListInputItemOptions.customers,
-            })
-          );
-
-          const segmentInputItems = mapDataToInputItems(
+          const segments = mapDataToInputItemsFromAppliedFilter(
             response?.data?.segment,
             'channelId',
-            'channelName'
+            'channelName',
+            ListInputItemOptions.segment
           )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: segmentInputItems,
-              key: ListInputItemOptions.segment,
-            })
-          );
 
-          const criteria = response?.data?.criteria?.map((item) => ({
-            id: item,
-            name: item,
-          }));
-
-          const criteriaItems = mapDataToInputItems(
-            criteria,
+          const criteria = mapDataToInputItemsFromAppliedFilter(
+            criteriaList,
             'id',
-            'name'
+            'name',
+            ListInputItemOptions.criteria
           )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: criteriaItems,
-              key: ListInputItemOptions.criteria,
-            })
-          );
 
-          const status = response?.data?.status?.map((item) => ({
-            id: item,
-            name: item,
-          }));
+          const status = mapDataToInputItemsFromAppliedFilter(
+            statusList,
+            'id',
+            'name',
+            ListInputItemOptions.status
+          )?.filter((x: any) => x.value);
 
-          const statusItems = mapDataToInputItems(status, 'id', 'name')?.filter(
-            (x: any) => x.value
-          );
           dispatch(
-            addListInputItems({
-              inputItems: statusItems,
-              key: ListInputItemOptions.priceListStatus,
+            updateSiftByScreen({
+              screen: SiftScreenEnum.PRICE_LIST_SCREEN,
+              filters: {
+                customer,
+                cfa,
+                segments,
+                criteria,
+                status,
+              },
             })
           );
         });

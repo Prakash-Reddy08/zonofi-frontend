@@ -120,7 +120,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
         }
         let phoneNumber = item?.phone;
         if (phoneNumber) {
-          phoneNumber = '+91-' + phoneNumber.slice(3);
+          phoneNumber = '+' + phoneNumber;
         }
         return {
           firmName: (
@@ -160,7 +160,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
                       ? item?.companyName
                       : '',
                   customerName: item?.name || 'N/A',
-                  mobileNumber: phoneNumber || '+91 XXXXX XXXXX',
+                  mobileNumber: phoneNumber || '+XXXXX XXXXX',
                   address: item?.address || 'Address not available',
                   invitationNotSent: item?.status === 'N' || false,
                   invitationSent: item?.status === 'P' || false,

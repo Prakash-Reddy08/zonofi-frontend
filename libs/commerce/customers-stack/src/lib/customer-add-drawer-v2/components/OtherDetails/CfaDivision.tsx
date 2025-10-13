@@ -478,9 +478,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         }
                         secondary={
                           <Typography variant="body2" color="text.secondary">
-                            <span className="mobile">
-                              +91 {supplier?.mobile}
-                            </span>
+                            <span className="mobile">+{supplier?.mobile}</span>
                             <span className="pointer">•</span>
                             <span className="divisionnumber">
                               {divisionsAPIResponse?.data?.divisions?.length ??

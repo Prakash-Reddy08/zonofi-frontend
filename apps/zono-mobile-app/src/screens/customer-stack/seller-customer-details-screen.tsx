@@ -151,11 +151,11 @@ export const SellerCustomerDetailScreen: React.FC<
       : [];
 
   const openDailPaid = () => {
-    Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+    Linking.openURL(`tel:${getSellerCustomer?.telephone || ''}`);
   };
 
   const onPressMessage = () => {
-    Linking.openURL(`sms:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+    Linking.openURL(`sms:${getSellerCustomer?.telephone || ''}`);
   };
 
   return (

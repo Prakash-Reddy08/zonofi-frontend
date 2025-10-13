@@ -33,7 +33,7 @@ export const useGrowCustomerInfoTab = ({
         label: 'Phone No. 2',
         value:
           (customerData?.invite?.phone2 &&
-            `+91 ${customerData?.invite?.phone2?.slice(3)}`) ||
+            `+${customerData?.invite?.phone2}`) ||
           '-',
         name: 'phone2',
         disabled: true,

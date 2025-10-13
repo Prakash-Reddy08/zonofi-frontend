@@ -314,6 +314,9 @@ import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
 import { ReactComponent as DownArrowComp } from './svgs/down-arrow.svg';
+import { ReactComponent as UpArrowComp } from './svgs/arrow-up-new.svg';
+import { ReactComponent as SelectArrowDownComp } from './svgs/select_arrow_down.svg';
+import { ReactComponent as SelectArrowUpComp } from './svgs/select_arrow_up.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
 import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
@@ -809,6 +812,7 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import ArrowRightGreyNew from './svgs/arrow_right_grey_new.svg';
 import ArrowRightBlack from './svgs/arrow-right-black.svg';
 import WhatsappIcon from './svgs/whatsapp.svg';
 import ErrorInfoIcon from './svgs/error-info.svg';
@@ -841,6 +845,10 @@ import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
 import TeamMemberOwner from './svgs/team-member-owner.svg';
 import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
 import EmptySearchState from './svgs/empty-search-state.svg';
+import SendIcon from './svgs/send-icon.svg';
+import ColorPalette from './svgs/color-palette.svg';
+import WhiteTick from './svgs/white-tick.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1401,6 +1409,9 @@ export const SHARED_SVGS = {
   NoResults,
   DownArrow,
   DownArrowComp,
+  UpArrowComp,
+  SelectArrowDownComp,
+  SelectArrowUpComp,
   ArrowUpNew,
   RefreshIconCampaign,
   MiscTagForCustomer,
@@ -1648,6 +1659,7 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  ArrowRightGreyNew,
   ArrowRightBlack,
   WhatsappIcon,
   ErrorInfoIcon,
@@ -1677,6 +1689,9 @@ export const SHARED_SVGS = {
   TeamMemberOwner,
   CloseCrossIconRed,
   EmptySearchState,
+  SendIcon,
+  ColorPalette,
+  WhiteTick,
 };
 
 export * from './svgs/sidebar-icons';

@@ -682,7 +682,7 @@ const Customers: React.FC = () => {
   const trimMobileNum = (customerData) =>
     customerData?.map((customer) => ({
       ...customer,
-      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
+      phone: '+' + customer?.phone,
     }));
 
   useEffect(() => {

@@ -11,9 +11,7 @@ import {
   useLazyGetPaymentStatusQuery,
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
-  useLazyGetHierarchyListQuery,
   TrackEventType,
-  useLazyGetBillingAndPlanDetailsQuery,
   updateAccountBalance,
   finService,
 } from '@zonofi/seller-rtk-store';
@@ -71,6 +69,8 @@ export const MyAccount: React.FC = () => {
     setPageSize,
     dateSelectionRange,
     setDateSelectionRange,
+    currency: currencyCode,
+    minAmountValue,
   } = useMyAccount();
 
   useEffect(() => {
@@ -102,11 +102,7 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
-  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [getHierarchyList] = useLazyGetHierarchyListQuery();
-  const [selectedMessageAmount, setSelectedMessageAmount] = useState<
-    string | null
-  >(null);
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
 
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
@@ -183,7 +179,7 @@ export const MyAccount: React.FC = () => {
         pinCode: physicalAddress?.pinCode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
-      mobile: workspaceData?.businessDetails?.mobile?.substring(3) ?? '',
+      mobile: workspaceData?.businessDetails?.mobile ?? '',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
@@ -479,7 +475,6 @@ export const MyAccount: React.FC = () => {
                     setIsSaveActive={setIsSaveActive}
                   />
                 </div>
-
                 <CompanyDetails
                   companyName={workspaceData?.spaceName}
                   tradeName={workspaceData?.businessDetails?.legalName}
@@ -496,7 +491,7 @@ export const MyAccount: React.FC = () => {
                       ? `+${workspaceData?.businessDetails?.mobile?.slice(
                           1,
                           workspaceData?.businessDetails?.mobile?.length - 10
-                        )} ${workspaceData?.businessDetails?.mobile?.slice(3)}`
+                        )} ${workspaceData?.businessDetails?.mobile}`
                       : ''
                   }
                 />
@@ -507,7 +502,7 @@ export const MyAccount: React.FC = () => {
                   phoneNumber={`+${user?.mobile?.slice(
                     1,
                     user?.mobile?.length - 10
-                  )} ${user?.mobile?.slice(3)}`}
+                  )} ${user?.mobile}`}
                   email={user?.email}
                   isVerified={true}
                   onEdit={openContactEdit}
@@ -524,9 +519,7 @@ export const MyAccount: React.FC = () => {
             </div>
             <div className="myPlanCredit_sec">
               <MyPlanCreditsData
-                getCreditAndBillilngAPIResponse={
-                  getCreditAndBillilngAPIResponse
-                }
+                creditAndBillingData={getCreditAndBillilngAPIResponse.data}
                 openTopupModal={openTopupModal}
                 setSelectedTab={setSelectedTab}
               />
@@ -586,6 +579,8 @@ export const MyAccount: React.FC = () => {
               setSelectedOrderAmount={setSelectedOrderAmount}
               billingSummary={billingSummary?.data}
               setSelectedTab={setSelectedTab}
+              currencyCode={currencyCode}
+              minAmountValue={minAmountValue}
             />
           )}
           {paymentProcessing && <TopUpPaymentLoader />}
@@ -602,8 +597,6 @@ export const MyAccount: React.FC = () => {
                 getCreditAndBillilngAPICall();
               }}
               retryPayment={retryPayment}
-              selectedMessageAmount={selectedMessageAmount}
-              selectedOrderAmount={selectedOrderAmount}
             />
           )}
         </div>
@@ -639,6 +632,8 @@ export const MyAccount: React.FC = () => {
               primaryBtnText={'Pay'}
               billingSummary={billingSummary?.data}
               setSelectedTab={setSelectedTab}
+              currencyCode={currencyCode}
+              minAmountValue={minAmountValue}
             />
           )}
         </>
