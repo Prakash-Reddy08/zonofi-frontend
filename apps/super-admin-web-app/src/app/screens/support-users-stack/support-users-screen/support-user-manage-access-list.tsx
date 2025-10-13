@@ -203,14 +203,14 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     }
 
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-      (item) => item.workspace.id === customerWorkspace.id
+      (item) => item?.workspace?.id === customerWorkspace?.id
     );
 
     console.log('foundWorkSpaceRoleEntry ', foundWorkSpaceRoleEntry);
     setAccessDetails({
       actionType: ActionType.EDIT_ACCESS,
       customerName: customerWorkspace.spaceName,
-      role: foundWorkSpaceRoleEntry.workspaceRole?.slug,
+      role: foundWorkSpaceRoleEntry?.workspaceRole?.slug,
       userType:
         foundWorkSpaceRoleEntry?.workspaceRole.title === 'CFA'
           ? 'CFA'
@@ -277,7 +277,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
 
   const inputFieldForm = () => {
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-      (item) => item.workspace.id === selectedWorkspace?.id
+      (item) => item?.workspace?.id === selectedWorkspace?.id
     );
     return (
       <div
@@ -401,7 +401,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     customerWorkspace: CustomerWorkspace;
   }) => {
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-      (item) => item.workspace.id === customerWorkspace?.id
+      (item) => item?.workspace?.id === customerWorkspace?.id
     );
     return (
       <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
@@ -432,7 +432,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   const getRowCellDataMap = (accessList: CustomerWorkspace[]) => {
     return accessList.map((accessItem: CustomerWorkspace) => {
       const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-        (item) => item.workspace.id === accessItem.id
+        (item) => item?.workspace?.id === accessItem?.id
       );
       const isChecked = selectedIds.includes(accessItem?.id);
       return {
