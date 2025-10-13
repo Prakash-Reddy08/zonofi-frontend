@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { CustomSvg, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from './hooks/use-erp-data-sync-setup';
@@ -15,6 +15,11 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
   goToList,
 }) => {
   const { theme } = useContext(ThemeContext);
+
+  const [showDownloadPopup, setShowDownloadPopup] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+
+  const popupRef = useRef<HTMLDivElement>(null);
 
   const {
     erps,
@@ -44,6 +49,33 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
       setSelectedErp('other');
     }
   }, [selectedErp]);
+
+  const handleDownloadClick = (templateName: string) => {
+    setSelectedTemplate(templateName);
+    setShowDownloadPopup(true);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(event.target as Node)
+      ) {
+        setShowDownloadPopup(false);
+        setSelectedTemplate(null);
+      }
+    };
+
+    if (showDownloadPopup) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showDownloadPopup]);
 
   return (
     <div className="erp-data-sync-setup newDataSync">
@@ -346,25 +378,75 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 <span className="right primary-font-semibold">Action</span>
               </div>
               {[
-                { name: 'customer_master_template.csv' },
-                { name: 'product_master_template.csv' },
-                { name: 'price_list_master_template.xls' },
-                { name: 'cart_upload_regular_template.csv' },
-                { name: 'cart_upload_pivot_template.csv' },
-                { name: 'universal_order_upload_template.xlsx' },
+                { name: 'Customer Master' },
+                { name: 'Product Master' },
+                { name: 'Invoice Master' },
+                { name: 'Ledger Master' },
+                { name: 'Price List Master' },
+                { name: 'Cart Upload Regular' },
+                { name: 'Cart Upload Pivot' },
+                { name: 'Universal Order Upload' },
               ].map((item, index) => (
                 <div key={index} className="download-template-row">
                   <span className="template-file-name">{item.name}</span>
                   <span
                     className="template-download-link primary-font-semibold"
-                    onClick={() => {
-                      // 👉 Replace with actual file download URL if available
-                      const fileUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${item.name}`;
-                      window.open(fileUrl, '_blank');
-                    }}
+                    // onClick={() => {
+                    //   const fileUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${item.name}`;
+                    //   window.open(fileUrl, '_blank');
+                    // }}
+                    onClick={() => handleDownloadClick(item.name)}
                   >
                     Download
                   </span>
+                  {selectedTemplate === item.name && (
+                    <div
+                      className="download-popup-backdrop"
+                      onClick={() => setShowDownloadPopup(false)}
+                    >
+                      <div
+                        className="download-popup"
+                        ref={popupRef}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* <span className="popup-title primary-font-semibold">
+                          Choose file format for <br />“{selectedTemplate}”
+                        </span> */}
+                        <div className="popup-options">
+                          <button
+                            className="popup-btn"
+                            onClick={() => {
+                              const csvUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${selectedTemplate}.csv`;
+                              window.open(csvUrl, '_blank');
+                              setShowDownloadPopup(false);
+                            }}
+                          >
+                            Download CSV File
+                          </button>
+                          <button
+                            className="popup-btn"
+                            onClick={() => {
+                              const xlsUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${selectedTemplate}.xls`;
+                              window.open(xlsUrl, '_blank');
+                              setShowDownloadPopup(false);
+                            }}
+                          >
+                            Download XLS File
+                          </button>
+                        </div>
+                        {/* <span
+                          className="popup-close"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowDownloadPopup(false);
+                            setSelectedTemplate(null);
+                          }}
+                        >
+                          ✕
+                        </span> */}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -377,24 +459,68 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 <span className="right primary-font-semibold">Action</span>
               </div>
               {[
-                { name: 'CFA_master_template.csv' },
-                { name: 'division_master_template.csv' },
-                { name: 'customer_beat_plan_template.csv' },
-                { name: 'route_beat_plan_template.csv' },
-                { name: 'trial_balance_template.csv' },
+                { name: 'CFA Master' },
+                { name: 'Division Master' },
+                { name: 'Customer Beat Plan' },
+                { name: 'Route Beat Plan' },
+                { name: 'Trial Balance' },
               ].map((item, index) => (
                 <div key={index} className="download-template-row">
                   <span className="template-file-name">{item.name}</span>
                   <span
                     className="template-download-link primary-font-semibold"
-                    onClick={() => {
-                      // 👉 Replace with actual file download URL if available
-                      const fileUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${item.name}`;
-                      window.open(fileUrl, '_blank');
-                    }}
+                    onClick={() => handleDownloadClick(item.name)}
                   >
                     Download
                   </span>
+                  {selectedTemplate === item.name && (
+                    <div
+                      className="download-popup-backdrop"
+                      onClick={() => setShowDownloadPopup(false)}
+                    >
+                      <div
+                        className="download-popup"
+                        ref={popupRef}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* <span className="popup-title primary-font-semibold">
+                          Choose file format for <br />“{selectedTemplate}”
+                        </span> */}
+                        <div className="popup-options">
+                          <button
+                            className="popup-btn"
+                            onClick={() => {
+                              const csvUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${selectedTemplate}.csv`;
+                              window.open(csvUrl, '_blank');
+                              setShowDownloadPopup(false);
+                            }}
+                          >
+                            Download CSV File
+                          </button>
+                          <button
+                            className="popup-btn"
+                            onClick={() => {
+                              const xlsUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${selectedTemplate}.xls`;
+                              window.open(xlsUrl, '_blank');
+                              setShowDownloadPopup(false);
+                            }}
+                          >
+                            Download XLS File
+                          </button>
+                        </div>
+                        {/* <span
+                          className="popup-close"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowDownloadPopup(false);
+                            setSelectedTemplate(null);
+                          }}
+                        >
+                          ✕
+                        </span> */}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
