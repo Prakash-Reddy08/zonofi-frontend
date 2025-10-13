@@ -176,7 +176,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenter,
-            gap: 12,
+            gap: 16,
           }}
         >
           {!createGroupDrawerState?.isEdit && (
@@ -204,9 +204,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 color: '#33A7E8',
                 textTransform: 'none',
                 borderColor: '#33A7E8',
-                width: '129px',
+                width: '77px',
                 height: '36px',
-                marginRight: '16px',
                 fontSize: {
                   xs: 14,
                   sm: 14,
@@ -364,7 +363,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   fontSize="14px"
                 />
                 <GetString
-                  text={groupName}
+                  text={`${emoji} ${groupName}`}
                   fontColor="#262626"
                   fontSize="16px"
                 />
@@ -415,6 +414,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
               fontSize="16px"
               fontColor="#262626"
               fontStyle="semibold"
+              style={{ marginBottom: '2px' }}
             />
             <GetString
               text={`Defines how a group is assigned:`}
@@ -1112,8 +1112,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   <GetString
                     text={isAutomatic ? 'Automatic' : 'Change Manually'}
                     fontSize="16px"
-                    fontColor="#262626"
-                    fontStyle="semibold"
+                    fontColor="#000"
                   />
                   {isAutomatic ? (
                     <img src={SHARED_SVGS.Automatic} alt="" />
