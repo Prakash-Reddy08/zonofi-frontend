@@ -166,19 +166,22 @@ export const SearchSelectCustomersDrawer: React.FC<
           ),
         },
         customerCode:
-          item?.customerCode && item?.customerCode?.length > 32 ? (
-            <LightTooltip title={item?.customerCode ?? '-'} placement="bottom">
+          item?.distributorCode && item?.distributorCode?.length > 32 ? (
+            <LightTooltip
+              title={item?.distributorCode ?? '-'}
+              placement="bottom"
+            >
               <GetString
                 text={
-                  item?.customerCode?.length > 26
-                    ? `${item?.customerCode?.slice(0, 26)}...`
-                    : item?.customerCode ?? '-'
+                  item?.distributorCode?.length > 26
+                    ? `${item?.distributorCode?.slice(0, 26)}...`
+                    : item?.distributorCode ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            item?.customerCode ?? '-'
+            item?.distributorCode ?? '-'
           ),
         action: null,
       };
