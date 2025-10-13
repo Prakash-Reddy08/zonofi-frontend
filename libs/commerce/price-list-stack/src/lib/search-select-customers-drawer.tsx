@@ -105,9 +105,9 @@ export const SearchSelectCustomersDrawer: React.FC<
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: '',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
+                invitationNotSent: item?.status === 'N',
+                invitationSent: item?.status === 'P',
+                newEntry: item?.status === 'M',
                 isLocked: item?.isActive === 0,
               }}
               index={index}
