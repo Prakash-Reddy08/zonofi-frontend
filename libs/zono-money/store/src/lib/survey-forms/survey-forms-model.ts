@@ -41,7 +41,22 @@ export interface ContinueChatRequest {
   };
   body: {
     prefilledVariables: {
-      formAnswerId: string;
+      formAnswerId?: string;
+      Order?: {
+        id: number;
+        status: string;
+        refOrderNumber: string;
+        inviteId: string;
+        orderId: number;
+        divisionId: any;
+        headDivisionId: any;
+        fullFillmentLocationId: string;
+        orderPlacedAt: string;
+        orderValue: number;
+        orderValueWithTax: number;
+        importSource: string;
+      }[];
+      notifyAgentForOrderPlaced?: string;
     };
   };
 }
