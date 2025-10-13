@@ -20,30 +20,13 @@
 }
 
 .group-workflow-chip {
-  border-radius: 50px;
-  border: 1px solid #d9d9d9;
-  padding: 8px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  width: max-content;
-}
-
-
-.grow-dashboard-customer-conversation {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  box-sizing: border-box;
-  background-color: #fff;
-  flex: 1;
-  cursor: pointer;
-
-  &>img {
-    align-self: flex-start;
+    border-radius: 50px;
+    border: 1px solid #d9d9d9;
+    padding: '6px 8px';
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: max-content;
   }
 
   &-right {

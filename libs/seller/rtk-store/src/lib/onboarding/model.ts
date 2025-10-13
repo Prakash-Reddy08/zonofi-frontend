@@ -131,6 +131,8 @@ export interface CreateSellerRequest {
   industry: string;
   planCode?: string;
   gstValidityEndDate?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
 }
 
 export interface SellerDetails {

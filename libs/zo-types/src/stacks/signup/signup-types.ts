@@ -41,6 +41,7 @@ export interface SellerDetails {
   utmId: string;
   utmTerm: string;
   referenceLink: string;
+  selectedCountry?: CountryObject;
 }
 
 export type SellerDetailsBusinessCategory =
@@ -83,4 +84,13 @@ export enum OrderSplitBy {
   cfaDivision = 'cfa-division',
   cfa = 'cfa',
   cfaHeaderDivision = 'cfa-header-division',
+}
+
+export interface CountryObject {
+  name: string;
+  code: string;
+  flag: string;
+  dial_code: string;
+  currency_code: string;
+  time_zones: string[];
 }

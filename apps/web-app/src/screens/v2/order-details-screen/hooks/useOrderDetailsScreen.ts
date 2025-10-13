@@ -70,7 +70,7 @@ export const useOrderDetailsScreen = () => {
   ] = useLazyPoFileDetailsByIdQuery();
   const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [checkoutAPI, checkoutAPIResponse] = useCheckoutOrdersMutation();
-  const [continueChatAPI] = useContinueChatMutation();
+  const [continueChatAPI, continueChatAPIResponse] = useContinueChatMutation();
 
   const [error, setError] = useState({
     show: false,
@@ -140,8 +140,8 @@ export const useOrderDetailsScreen = () => {
   ]);
 
   const isSubmitting = useMemo(() => {
-    return checkoutAPIResponse?.isLoading;
-  }, [checkoutAPIResponse]);
+    return checkoutAPIResponse?.isLoading || continueChatAPIResponse?.isLoading;
+  }, [checkoutAPIResponse, continueChatAPIResponse]);
 
   const showOrderEdit = useMemo(() => {
     if (orderDetails?.status === OrderStatusEnum.ADDING_ITEMS) {

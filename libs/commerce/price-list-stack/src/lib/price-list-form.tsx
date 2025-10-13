@@ -273,7 +273,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             />
           ),
         },
-        mobileNo: item?.mobile ?? '-',
+        mobileNo: item?.mobile ? `+${item?.mobile}` : '-',
         cityAndState: item?.city,
         pincode: item?.pinCode ?? '-',
         action: (

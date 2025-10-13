@@ -147,7 +147,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`
     );
   };
 

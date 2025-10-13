@@ -848,6 +848,7 @@ import EmptySearchState from './svgs/empty-search-state.svg';
 import SendIcon from './svgs/send-icon.svg';
 import ColorPalette from './svgs/color-palette.svg';
 import WhiteTick from './svgs/white-tick.svg';
+import SearchIconBlack from './svgs/search-icon-black.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1692,6 +1693,7 @@ export const SHARED_SVGS = {
   SendIcon,
   ColorPalette,
   WhiteTick,
+  SearchIconBlack,
 };
 
 export * from './svgs/sidebar-icons';

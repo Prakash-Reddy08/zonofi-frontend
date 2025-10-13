@@ -476,8 +476,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                     customer={{
                                       id: item?.id,
                                       companyName: item?.name,
-                                      customerName: phoneNumber || 'N/A',
-                                      mobileNumber: item?.distributorCode || '',
+                                      customerName: item?.distributorCode || '',
+                                      mobileNumber: phoneNumber || 'N/A',
                                       address: '',
                                       invitationNotSent: false,
                                       invitationSent: false,

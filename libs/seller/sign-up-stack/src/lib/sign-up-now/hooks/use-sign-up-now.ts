@@ -38,10 +38,11 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
+import { CountryObject } from '@zonofi/i18n';
 
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
@@ -83,6 +84,16 @@ export const useSignUpNow = ({
     isError: false,
     errorMsg: '',
   });
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
+  const mobileInputRef = useRef(null);
 
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
@@ -151,7 +162,7 @@ export const useSignUpNow = ({
     } else {
       payload = {
         authChannel: 'mobile',
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
         doCreateUser: !isLoginScreen ? true : false,
       };
     }
@@ -167,7 +178,7 @@ export const useSignUpNow = ({
       // );
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
+  }, [loginVal, sellerDetails.isEmail, isLoginScreen, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
     if (sellerDetails.isEmail) {
@@ -180,7 +191,7 @@ export const useSignUpNow = ({
     } else {
       verifyOtpAPI({
         authChannel: 'mobile',
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
         otp: otpToLogin,
         mfaStatus: false,
       });
@@ -188,11 +199,22 @@ export const useSignUpNow = ({
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
-      ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
+      ? resendOtp({
+          authChannel: 'mobile',
+          mobile: `${selectedCountry?.dial_code}${loginVal}`,
+        })
       : resendOtp({ authChannel: 'email', email: loginVal });
     setOtpToLogin('');
     setErrorMessage('');
     setTimer(120);
+  };
+
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
   };
 
   useEffect(() => {
@@ -569,6 +591,27 @@ export const useSignUpNow = ({
       dispatch(logOut());
     }
   }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
   return {
     loginVal,
     setLoginVal,
@@ -590,5 +633,11 @@ export const useSignUpNow = ({
     inputErrors,
     validateInput,
     setInputErrors,
+    mobileInputRef,
+    countryDrawerOpen,
+    openCountriesDrawer,
+    closeCountriesDrawer,
+    setSelectedCountry,
+    selectedCountry,
   };
 };
