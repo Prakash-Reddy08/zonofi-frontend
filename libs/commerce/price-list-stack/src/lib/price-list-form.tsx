@@ -268,7 +268,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             />
           ),
         },
-        mobileNo: item?.mobile ?? '-',
+        mobileNo: item?.mobile ? `+${item?.mobile}` : '-',
         cityAndState: item?.city,
         pincode: item?.pinCode ?? '-',
         action: (
@@ -657,27 +657,25 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               button={renderAddButton()}
             />
           ) : (
-            <>
-              <AllInclusiveTable
-                columns={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? customerColumns
-                    : cfaColumns
-                }
-                data={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? getCustomerColumnData()
-                    : getCfaColumnData()
-                }
-                overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                  backgroundColor: '#fff',
-                }}
-                wrapperClassName={'fixActionColumn customer-data-table'}
-              />
-            </>
+            <AllInclusiveTable
+              columns={
+                priceListData?.selectedCriteria === 'customer'
+                  ? customerColumns
+                  : cfaColumns
+              }
+              data={
+                priceListData?.selectedCriteria === 'customer'
+                  ? getCustomerColumnData()
+                  : getCfaColumnData()
+              }
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                backgroundColor: '#fff',
+              }}
+              wrapperClassName={'fixActionColumn customer-data-table'}
+            />
           )}
         </div>
 

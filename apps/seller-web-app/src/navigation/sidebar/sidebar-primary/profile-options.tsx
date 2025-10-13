@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ALL_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  SUPPORT_USER_ROUTES,
+  formatPhoneNumber,
+} from '@zonofi/shared';
 import { PopoverItem } from '../popover-item';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -172,14 +176,22 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
           <div className="needhelp-body">
             <div className="needatalink">
-              <a target="_blank" href="mailto:support@zotok.ai">
-                <img src={Z_SVGS.EmailIcon} />
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="mailto:support@zotok.ai"
+              >
+                <img src={Z_SVGS.EmailIcon} alt="" />
                 support@zotok.ai
               </a>
             </div>
             <div className="needatalink">
-              <a target="_blank" href="https://wa.me/916301144640">
-                <img src={Z_SVGS.WhatsAppIcon} />
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="https://wa.me/916301144640"
+              >
+                <img src={Z_SVGS.WhatsAppIcon} alt="" />
                 +91 6301144640
               </a>
             </div>
@@ -202,7 +214,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
               }}
             >
               <a>
-                <img src={Z_SVGS.ZotokIcon} />
+                <img src={Z_SVGS.ZotokIcon} alt="" />
                 Chat with ZöAi
               </a>
             </div>
@@ -212,35 +224,43 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
           <div className="needhelp-footer">
             <div className="footer-link">
-              <a target="_blank" href="/admin/privacyPolicy">
+              <a target="_blank" rel="noreferrer" href="/admin/privacyPolicy">
                 <span className="left">
-                  <img src={Z_SVGS.DetailsIcon} />
+                  <img src={Z_SVGS.DetailsIcon} alt="" />
                   Privacy Policy
                 </span>
                 <span className="right">
-                  <img src={Z_SVGS.DownloadApp} />
+                  <img src={Z_SVGS.DownloadApp} alt="" />
                 </span>
               </a>
             </div>
             <div className="footer-link">
-              <a target="_blank" href="/admin/termsAndConditions">
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="/admin/termsAndConditions"
+              >
                 <span className="left">
-                  <img src={Z_SVGS.DetailsIcon} />
+                  <img src={Z_SVGS.DetailsIcon} alt="" />
                   Terms and Conditions
                 </span>
                 <span className="right">
-                  <img src={Z_SVGS.DownloadApp} />
+                  <img src={Z_SVGS.DownloadApp} alt="" />
                 </span>
               </a>
             </div>
             <div className="footer-link">
-              <a target="_blank" href="/admin/cancellationRefundPolicy">
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="/admin/cancellationRefundPolicy"
+              >
                 <span className="left">
-                  <img src={Z_SVGS.DetailsIcon} />
+                  <img src={Z_SVGS.DetailsIcon} alt="" />
                   Cancellation, Refund & Pricing Policy
                 </span>
                 <span className="right">
-                  <img src={Z_SVGS.DownloadApp} />
+                  <img src={Z_SVGS.DownloadApp} alt="" />
                 </span>
               </a>
             </div>
@@ -298,7 +318,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
                 {user?.firstName || workspace?.spaceName}
               </div>
               <div className="primary-font-regular sub-text">
-                {`+${user?.mobile}`}
+                {`${formatPhoneNumber(user?.mobile)}`}
               </div>
               <div className="role-tag">
                 <div className="primary-font-bold tag-text">
