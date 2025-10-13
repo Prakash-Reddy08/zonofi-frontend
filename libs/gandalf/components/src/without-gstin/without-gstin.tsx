@@ -5,10 +5,11 @@ import './without-gstin.scss';
 import { SVGS } from '../assets';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { CountryObject, JTBDEventType } from '@zonofi/seller-rtk-store';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
 import { useEventTracking, CustomSvg } from '@zonofi/gandalf-utilities';
 import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
 import { CountriesList } from '../countries-list/countries-list';
+import { CountryObject } from '@zonofi/i18n';
 
 interface WithoutGstinProps {
   goBack: () => void;

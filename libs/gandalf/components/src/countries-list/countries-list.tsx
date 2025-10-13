@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
-import { COUNTRIES_DATA } from '@zonofi/gandalf-utilities';
 import './countries-list.scss';
-import { CountryObject } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
+import { COUNTRIES_DATA, CountryObject } from '@zonofi/i18n';
 
 interface CountriesListProps {
   closeCountriesDrawer: () => void;

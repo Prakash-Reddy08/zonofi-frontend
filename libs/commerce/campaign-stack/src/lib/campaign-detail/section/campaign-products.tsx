@@ -4,17 +4,12 @@ import {
   CustomListInputItems,
   CustomTextInputItems,
   AppliedSmartFilterView,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
-import React, { useState } from 'react';
-import { useProductsList } from '../hooks/useProductsList';
+import React from 'react';
 import { CampaignProductList } from '../views/campaign-product-list';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
+import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ListInputItemOptions,
@@ -83,11 +78,10 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
         right={[
           'search',
           'other',
-          //@ts-ignore
-          ...(isUserPermittedToEditCampaign ? ['add'] : []),
-          //@ts-ignore
+          ...((isUserPermittedToEditCampaign
+            ? ['add']
+            : []) as HeaderFeatures[]),
           'break',
-          //@ts-ignore
           'pagination',
         ]}
         heading={{ text: 'Products', fontSize: 16 }}

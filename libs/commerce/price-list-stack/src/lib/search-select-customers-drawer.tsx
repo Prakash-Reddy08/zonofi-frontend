@@ -105,9 +105,9 @@ export const SearchSelectCustomersDrawer: React.FC<
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: '',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
+                invitationNotSent: item?.status === 'N',
+                invitationSent: item?.status === 'P',
+                newEntry: item?.status === 'M',
                 isLocked: item?.isActive === 0,
               }}
               index={index}
@@ -166,19 +166,22 @@ export const SearchSelectCustomersDrawer: React.FC<
           ),
         },
         customerCode:
-          item?.customerCode && item?.customerCode?.length > 32 ? (
-            <LightTooltip title={item?.customerCode ?? '-'} placement="bottom">
+          item?.distributorCode && item?.distributorCode?.length > 32 ? (
+            <LightTooltip
+              title={item?.distributorCode ?? '-'}
+              placement="bottom"
+            >
               <GetString
                 text={
-                  item?.customerCode?.length > 26
-                    ? `${item?.customerCode?.slice(0, 26)}...`
-                    : item?.customerCode ?? '-'
+                  item?.distributorCode?.length > 26
+                    ? `${item?.distributorCode?.slice(0, 26)}...`
+                    : item?.distributorCode ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            item?.customerCode ?? '-'
+            item?.distributorCode ?? '-'
           ),
         action: null,
       };

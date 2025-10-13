@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React from 'react';
@@ -125,9 +126,9 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         right={[
           'search',
           'other',
-          //@ts-ignore
-          ...(isUserPermittedToEditCampaign ? ['add'] : []),
-          //@ts-ignore
+          ...((isUserPermittedToEditCampaign
+            ? ['add']
+            : []) as HeaderFeatures[]),
           'action',
         ]}
         heading={{

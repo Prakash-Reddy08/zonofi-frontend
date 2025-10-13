@@ -9,6 +9,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   Strings,
+  TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
 import DatePickers from './date-picker';
@@ -46,12 +47,16 @@ interface PriceListFormProps {
   priceListData: PriceListState;
   onChange: (key: string, val: any) => any;
   createPriceList: () => void;
+  handleScroll: (e: React.UIEvent<HTMLDivElement, UIEvent>) => void;
+  isCriteriaListLoading: boolean;
 }
 
 export const PriceListForm: React.FC<PriceListFormProps> = ({
   priceListData,
   onChange,
   createPriceList,
+  handleScroll,
+  isCriteriaListLoading,
 }) => {
   const {
     criteriaData,
@@ -268,7 +273,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             />
           ),
         },
-        mobileNo: item?.mobile ?? '-',
+        mobileNo: item?.mobile ? `+${item?.mobile}` : '-',
         cityAndState: item?.city,
         pincode: item?.pinCode ?? '-',
         action: (
@@ -320,6 +325,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       </div>
     );
   };
+
+  const getUniqueByKey = <T, K extends keyof T>(arr: T[], key: K): T[] =>
+    Array.from(new Map(arr.map((item) => [item[key], item])).values());
 
   const startEdornment = (): React.JSX.Element => {
     const Icon = criteriaOptions?.find(
@@ -658,25 +666,30 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             />
           ) : (
             <>
-              <AllInclusiveTable
-                columns={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? customerColumns
-                    : cfaColumns
-                }
-                data={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? getCustomerColumnData()
-                    : getCfaColumnData()
-                }
-                overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                  backgroundColor: '#fff',
-                }}
-                wrapperClassName={'fixActionColumn customer-data-table'}
-              />
+              {isCriteriaListLoading ? (
+                <TableSkeleton columnCount={3} />
+              ) : (
+                <AllInclusiveTable
+                  columns={
+                    priceListData?.selectedCriteria === 'customer'
+                      ? customerColumns
+                      : cfaColumns
+                  }
+                  onScrollList={handleScroll}
+                  data={
+                    priceListData?.selectedCriteria === 'customer'
+                      ? getCustomerColumnData()
+                      : getCfaColumnData()
+                  }
+                  overrideCellWidth={true}
+                  customStyles={{
+                    borderTop: '1px solid #EEEFF2',
+                    borderBottom: '1px solid #EEEFF2',
+                    backgroundColor: '#fff',
+                  }}
+                  wrapperClassName={'fixActionColumn customer-data-table'}
+                />
+              )}
             </>
           )}
         </div>
@@ -736,7 +749,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                       );
                       if (priceListData?.selectedCriteria === 'segment') {
                         const filteredData = filterFoldersByGroupIds(
-                          criteriaData?.segmentData?.data,
+                          priceListData?.segmentsData,
                           remainIds
                         );
                         onChange('segmentsData', filteredData);
@@ -799,7 +812,12 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           onChange={onChange}
           searchAddCustomers={() => {
-            onChange('customersData', priceListData?.draftCustomerData);
+            const allData = [
+              ...priceListData?.customersData,
+              ...priceListData?.draftCustomerData,
+            ];
+            const uniqueCustomerData = getUniqueByKey(allData, 'id');
+            onChange('customersData', uniqueCustomerData);
             // createPriceList();
             setOpenAddCriteriaDrawer(false);
           }}
@@ -833,7 +851,12 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           onChange={onChange}
           searchAddCfa={() => {
-            onChange('cfaData', priceListData?.draftCfaData);
+            const allData = [
+              ...priceListData?.cfaData,
+              ...priceListData?.draftCfaData,
+            ];
+            const uniqueCfaData = getUniqueByKey(allData, 'cfaId');
+            onChange('cfaData', uniqueCfaData);
             // createPriceList();
             setOpenAddCriteriaDrawer(false);
           }}
@@ -858,6 +881,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               criteriaData?.segmentData?.data,
               priceListData?.segmentIds
             );
+
             onChange('segmentsData', filteredData);
             setOpenAddCriteriaDrawer(false);
           }}

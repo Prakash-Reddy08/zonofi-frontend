@@ -168,7 +168,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         headerBackground: color.hex,
       },
     }));
@@ -178,7 +178,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         homeScreenLogo: base64,
       },
     }));
@@ -188,7 +188,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launcher: {
-        ...prev.launcher,
+        ...prev?.launcher,
         bottomSpacing: spacing,
       },
     }));
@@ -198,7 +198,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         launcherLogo: base64,
       },
     }));
@@ -208,7 +208,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launcher: {
-        ...prev.launcher,
+        ...prev?.launcher,
         position: position,
       },
     }));
@@ -218,7 +218,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launcher: {
-        ...prev.launcher,
+        ...prev?.launcher,
         sideSpacing: spacing,
       },
     }));
@@ -228,7 +228,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launchMessage: {
-        ...prev.launchMessage,
+        ...prev?.launchMessage,
         content: content,
       },
     }));
@@ -238,8 +238,8 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launchMessage: {
-        ...prev.launchMessage,
-        enabled: !prev.launchMessage.enabled,
+        ...prev?.launchMessage,
+        enabled: !prev?.launchMessage?.enabled,
       },
     }));
   };
@@ -248,7 +248,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         primaryColor: color,
       },
     }));
@@ -258,7 +258,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         primaryColor: color.hex,
       },
     }));

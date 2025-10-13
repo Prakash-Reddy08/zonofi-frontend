@@ -513,6 +513,25 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       .filter((folder): folder is FolderItem => folder !== null);
   };
 
+  const getAllExistingChannelIds = (folders: FolderItem[]): string[] => {
+    const ids: string[] = [];
+
+    const traverse = (items: FolderItem[]) => {
+      for (const folder of items) {
+        folder.customerGroups.forEach((group) => {
+          if (group.isExistingChannel) ids.push(group.id);
+        });
+
+        if (folder.subFolders?.length) {
+          traverse(folder.subFolders);
+        }
+      }
+    };
+
+    traverse(folders);
+    return ids;
+  };
+
   useEffect(() => {
     if (
       !priceListDetailsResponse.isLoading &&
@@ -552,6 +571,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             (x) => x?.groupType === 'SEGMENT'
           )?.folders
         );
+
         lifecycles = filterExistingChannels(
           getPriceListAllDataAPIResponse?.data?.updatedChannelData?.find(
             (x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
@@ -561,18 +581,25 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       setPriceListData((prev) => {
         return {
           ...prev,
-          segmentIds: [],
-          cfaIds: [],
-          customerIds: [],
-          cfaData: cfas,
-          customersData: customers,
-          segmentsData: [...lifecycles, ...segments],
+          cfaIds: [...prev.cfaIds, ...(cfas?.map((x) => x?.cfaId) ?? [])],
+          customerIds: [
+            ...prev.customerIds,
+            ...(customers?.map((x) => x?.id) ?? []),
+          ],
+          cfaData: [...prev.cfaData, ...cfas],
+          customersData: [...prev.customersData, ...customers],
+          segmentsData: [...prev.segmentsData, ...lifecycles, ...segments],
           selectedCriteria:
             criteria === CriteriaEnum.CUSTOMER
               ? 'customer'
               : criteria === CriteriaEnum.CFA
               ? 'cfa'
               : 'segment',
+          segmentIds: getAllExistingChannelIds([
+            ...prev.segmentsData,
+            ...lifecycles,
+            ...segments,
+          ]),
           //  cfaIds:
           // cfaName: [],
           // customerName: [],
@@ -977,12 +1004,44 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
     }
   }, [priceListId, updatePriceList]);
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+    if (
+      scrollTop + clientHeight >= scrollHeight - 20 &&
+      !getPriceListAllDataAPIResponse?.isLoading &&
+      !getPriceListAllDataAPIResponse?.isFetching &&
+      getPriceListAllDataAPIResponse?.data?.hasMore &&
+      getPriceListAllDataAPIResponse?.data?.data.length > 0
+    ) {
+      // reached bottom → load next page
+      // onLoadMore?.(id);
+      const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
+      getPriceListAllDataAPI({
+        params: {
+          limit: 20,
+          page:
+            (getPriceListAllDataAPIResponse.originalArgs?.params?.page || 0) +
+            1,
+          type:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customers'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfas'
+              : 'channels',
+          sellerWorkspaceId: selectedPrincipal,
+        },
+        priceListId,
+        workspaceId: selectedPrincipal,
+      });
+    }
+  };
   useEffect(() => {
     if (priceListId && priceListDetailsResponse?.isSuccess) {
       const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
       getPriceListAllDataAPI({
         params: {
-          limit: 100,
+          limit: 20,
           page: 1,
           type:
             criteria === CriteriaEnum.CUSTOMER
@@ -1145,6 +1204,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setOpenConfirmationModal,
     theme,
     openSuccessModal,
+    isCriteriaListLoading: getPriceListAllDataAPIResponse?.isLoading,
     setOpenSuccessModal,
     isUpdated,
     navigate,
@@ -1204,5 +1264,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setIsSearchFocused,
     isSearchFocused,
     createPriceList,
+    handleScroll,
   };
 };
