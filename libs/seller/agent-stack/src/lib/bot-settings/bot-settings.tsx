@@ -15,26 +15,21 @@ import { ColorPicker } from './components/color-picker';
 export const BotSettings: React.FC = () => {
   const {
     chatWidgetSettings,
-    closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
     colors,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
     handleLauncherLogoUpload,
-    headerBackgroundPickerOpen,
-    headerBackgroundRef,
     homeScreenLogoRef,
     isSettingsChanged,
     isUpdatingSettings,
     launcherLogoRef,
-    onHeaderBackgroundPickerClick,
     onPrimaryColorPickerClick,
     positions,
     primaryColorPickerOpen,
     primaryColorRef,
     updateChatWidgetSettings,
-    updateHeaderBackground,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
@@ -402,7 +397,7 @@ export const BotSettings: React.FC = () => {
               <div
                 className="profile-bar"
                 style={{
-                  backgroundColor: chatWidgetSettings?.branding.primaryColor,
+                  backgroundColor: chatWidgetSettings?.branding?.primaryColor,
                 }}
               >
                 <img
