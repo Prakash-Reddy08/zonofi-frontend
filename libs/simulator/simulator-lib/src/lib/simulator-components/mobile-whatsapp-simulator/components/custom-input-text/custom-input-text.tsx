@@ -7,7 +7,6 @@ import {
 import React, {
   CSSProperties,
   InputHTMLAttributes,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -213,7 +212,12 @@ export const CustomInputText: React.FC<InputTextProps> = ({
   }, [value, inputType]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value;
+    const inputValue = e.target.value;
+
+    // Apply maxLength to all input types
+    if (!_.isUndefined(maxLength) && inputValue.length > maxLength) {
+      return;
+    }
 
     if (inputType === 'number') {
       if (inputValue === '') {
@@ -222,8 +226,6 @@ export const CustomInputText: React.FC<InputTextProps> = ({
       }
 
       if (!/^\d+$/.test(inputValue)) return;
-
-      if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
 
       const numericValue = Number(inputValue);
 
