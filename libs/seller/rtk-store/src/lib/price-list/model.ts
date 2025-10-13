@@ -1,5 +1,5 @@
 import { CustomerData } from '../customers';
-import { FolderItem } from '../groups';
+import { FolderItem, GetAllGroupsResponse } from '../groups';
 import { ProductVariant } from '../orders';
 import { ProductSegment, ProductVariants } from '../products/model';
 import { Location } from '../cfa';
@@ -261,6 +261,24 @@ export interface ModifiedList {
   segments?: ProductSegment[];
 }
 
+export interface CustomerCriteriaData {
+  customerName: string;
+  customerCode: string;
+  firmName: string;
+  phoneNumber: string;
+  id: string;
+}
+
+export interface CfaCriteriaData {
+  cfaId: string;
+  cfaName: string;
+  cfaCode: string;
+  city: string;
+  country: string;
+  mobile: string;
+  pinCode: string;
+}
+
 export interface PriceListState {
   id?: string;
   name: string;
@@ -272,11 +290,11 @@ export interface PriceListState {
   codeErr?: boolean;
   selectedCriteria: string;
   dateSelected: string;
-  cfaData: Location[];
-  customersData: CustomerData[];
+  cfaData: CfaCriteriaData[];
+  customersData: CustomerCriteriaData[];
   segmentsData: FolderItem[];
-  draftCustomerData: CustomerData[];
-  draftCfaData: Location[];
+  draftCustomerData: CustomerCriteriaData[];
+  draftCfaData: CfaCriteriaData[];
   draftSegmentData: FolderItem[];
   priceListId: string;
   segmentIds: string[];
@@ -302,6 +320,7 @@ export interface GetPriceListCriteriaListRequest {
   workspaceId: string;
   priceListId: string;
 }
+
 export interface GetPriceListCriteriaListResponse {
   data: Array<{
     channelName?: string;
@@ -309,6 +328,7 @@ export interface GetPriceListCriteriaListResponse {
     updatedAt?: string;
     deletedAt?: any;
     title?: any;
+    cfaCode: string;
     firstName?: string;
     firmName?: string;
     customerWorkspaceId?: any;
@@ -317,12 +337,17 @@ export interface GetPriceListCriteriaListResponse {
     customerCode?: string;
     lastName?: string;
     activePoFileId?: any;
+    city: string;
+    country: string;
+    mobile: string;
+    pinCode: string;
     inviteId?: string;
     id?: number;
     channelId?: string;
     cfaId?: string;
     cfaName?: string;
   }>;
+  updatedChannelData: GetAllGroupsResponse[];
   hasMore: boolean;
   currentPage: number;
   total: number;

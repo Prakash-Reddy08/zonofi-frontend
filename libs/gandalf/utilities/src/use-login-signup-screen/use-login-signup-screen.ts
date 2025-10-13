@@ -12,6 +12,7 @@ import {
   authenticate,
   dispatch,
   useLazyGetWorkspaceQuery,
+  CountryObject,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
@@ -52,6 +53,14 @@ export const useLoginSignupScreen = () => {
     utmId: '',
     utmTerm: '',
     referenceLink: '',
+    selectedCountry: {
+      name: 'India',
+      flag: '🇮🇳',
+      code: 'IN',
+      dial_code: '+91',
+      currency_code: 'INR',
+      time_zones: ['Asia/Kolkata'],
+    },
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -80,7 +89,10 @@ export const useLoginSignupScreen = () => {
   const { trackEvent } = useEventTracking();
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
-  const onUpdateValue = (key: string, value: string | boolean) => {
+  const onUpdateValue = (
+    key: string,
+    value: string | boolean | CountryObject
+  ) => {
     setSellerDetails((prev) => ({
       ...prev,
       [key]: value,
@@ -149,8 +161,10 @@ export const useLoginSignupScreen = () => {
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
-      mobile: `091${sellerDetails?.phoneNumber}`,
+      mobile: `${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
+      defaultCurrencyCode: sellerDetails?.selectedCountry?.currency_code,
+      timeZone: sellerDetails?.selectedCountry?.time_zones[0],
       // planCode: 'OND001',
     };
 

@@ -127,7 +127,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                   onChange(
                     'draftCfaData',
                     priceListData?.draftCfaData?.filter(
-                      (x) => x.id !== item?.id
+                      (x) => x.cfaId !== item?.id
                     )
                   );
                 } else {
@@ -139,7 +139,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                     ...(priceListData?.draftCfaData
                       ? priceListData?.draftCfaData
                       : []),
-                    item,
+                    {},
                   ]);
                 }
               }}

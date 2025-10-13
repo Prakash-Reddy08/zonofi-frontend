@@ -59,7 +59,7 @@ export const usePriceListForm = (props: {
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getWorkspaceId);
 
-  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.id);
+  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.cfaId);
   const segment = priceListData?.segmentsData?.map((segment) => segment.name);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -457,9 +457,9 @@ export const usePriceListForm = (props: {
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
-    priceListData?.cfaData?.map((x) => x?.id),
+    priceListData?.cfaData?.map((x) => x?.cfaId),
     priceListData?.draftCfaIds?.length > 0
-      ? priceListData?.cfaData?.map((x) => x?.id)
+      ? priceListData?.cfaData?.map((x) => x?.cfaId)
       : [],
     'draftCfaIds',
     onChange

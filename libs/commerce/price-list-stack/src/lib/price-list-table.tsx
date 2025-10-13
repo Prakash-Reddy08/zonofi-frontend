@@ -340,17 +340,14 @@ export const PriceListTable = (props: PriceListStackProps) => {
         criteria: item.criteria,
         options: editAction(item.isActive, item.priceListId.toString()),
         cfa:
-          item?.cfas?.length > 1 ? (
+          item?.cfas?.length > 0 ? (
             <div
               style={{
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenter,
               }}
             >
-              <GetString
-                text={item?.customers[0]?.customerName}
-                fontColor="#595959"
-              />
+              <GetString text={item?.cfas?.[0]?.cfaName} fontColor="#595959" />
               <LightTooltip
                 title={
                   <div className="price-list-criteria-hover-container">
@@ -389,7 +386,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
             '-'
           ),
         customer:
-          item?.customers?.length > 1 ? (
+          item?.customers?.length > 0 ? (
             <div
               style={{
                 ...globalStyles.displayFlex,
@@ -404,7 +401,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 title={
                   <div className="price-list-criteria-hover-container">
                     <GetString
-                      text={`${item?.customers?.length} Customers`}
+                      text={`${item?.totalCount - 1} Customers`}
                       fontColor="#8C8C8C"
                       fontSize="12px"
                       style={{
@@ -418,14 +415,14 @@ export const PriceListTable = (props: PriceListStackProps) => {
                         subTitle: '',
                       })) ?? [],
                       1,
-                      item?.customers?.length
+                      item?.totalCount - 1
                     )}
                   </div>
                 }
                 placement="bottom"
               >
                 <GetString
-                  text={` +${item?.customers?.length - 1}`}
+                  text={` +${item?.totalCount - 1}`}
                   fontColor="#32A7E8"
                   style={{
                     ...globalStyles.mL8,
@@ -453,7 +450,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 title={
                   <div className="price-list-criteria-hover-container">
                     <GetString
-                      text={`${item?.segments?.length} segments`}
+                      text={`${item?.totalCount - 1} segments`}
                       fontColor="#8C8C8C"
                       fontSize="12px"
                       style={{
@@ -467,14 +464,14 @@ export const PriceListTable = (props: PriceListStackProps) => {
                         subTitle: '',
                       })) ?? [],
                       1,
-                      item?.segments?.length
+                      item?.totalCount - 1
                     )}
                   </div>
                 }
                 placement="bottom"
               >
                 <GetString
-                  text={` +${item?.segments?.length - 1}`}
+                  text={` +${item?.totalCount - 1}`}
                   fontColor="#32A7E8"
                   style={{
                     ...globalStyles.mL8,

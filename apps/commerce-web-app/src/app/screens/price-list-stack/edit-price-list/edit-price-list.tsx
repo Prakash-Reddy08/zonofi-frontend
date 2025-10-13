@@ -122,7 +122,7 @@ export const EditPriceList = () => {
     }
   }, [searchKey, tableData]);
 
-  const priceListId = useLocation().state.id;
+  const priceListId = useLocation().state?.id;
   const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {

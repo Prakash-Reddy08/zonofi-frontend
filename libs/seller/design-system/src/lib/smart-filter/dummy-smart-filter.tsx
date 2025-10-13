@@ -1408,13 +1408,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   }
 
-  console.log(
-    'chech47',
-    accordionList(),
-    selectedFilterTab,
-    getListInputItem()
-  );
-
   return (
     <div>
       <Popup
