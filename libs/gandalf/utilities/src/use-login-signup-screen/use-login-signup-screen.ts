@@ -12,13 +12,13 @@ import {
   authenticate,
   dispatch,
   useLazyGetWorkspaceQuery,
-  CountryObject,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { AGENT_SETUP_ROUTE } from '../navigation';
+import { CountryObject } from '@zonofi/i18n';
 
 export const useLoginSignupScreen = () => {
   const navigate = useNavigate();

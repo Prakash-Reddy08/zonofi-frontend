@@ -32,7 +32,7 @@ import {
   onAuthSuccess,
   User,
 } from '@zonofi/seller-rtk-store';
-import type { AuthChannel, CountryObject } from '@zonofi/seller-rtk-store';
+import type { AuthChannel } from '@zonofi/seller-rtk-store';
 
 import { SellerDetails } from '@zonofi/zo-types';
 
@@ -49,6 +49,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import { AGENT_SETUP_ROUTE } from '../navigation';
+import { CountryObject } from '@zonofi/i18n';
 
 export const useSignUpNow = ({
   onOtpVerified,

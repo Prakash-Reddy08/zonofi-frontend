@@ -42,7 +42,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
-import { CountryObject } from '@zonofi/common';
+import { CountryObject } from '@zonofi/i18n';
 
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
