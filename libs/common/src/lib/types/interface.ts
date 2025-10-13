@@ -57,12 +57,3 @@ export interface FileParams {
   caption?: string;
   generateLinkParams?: GenerateLinkParams;
 }
-
-export interface CountryObject {
-  name: string;
-  code: string;
-  flag: string;
-  dial_code: string;
-  currency_code: string;
-  time_zones: string[];
-}
