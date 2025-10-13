@@ -194,7 +194,7 @@ export const useSignUpNow = ({
     } else {
       // For non-login screens, only allow mobile numbers
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length === 10;
+      const isValid = isNumeric && val?.length >= 10 && val?.length <= 15;
 
       setInputErrors({
         isError: !isValid,
