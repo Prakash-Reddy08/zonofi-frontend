@@ -33,7 +33,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
-  getCurrenySign,
+  getCurrencySign,
   getFormattedAmount,
   titleTruncate,
 } from '@zonofi/common';
@@ -504,7 +504,7 @@ const getSettlementFeed = (
         <View>
           {addInfo?.settlementAmount && (
             <Text style={[styles.amountText, { color: theme.text.primary }]}>
-              <Text style={styles.rupeeSymStyle}>{getCurrenySign()}</Text>
+              <Text style={styles.rupeeSymStyle}>{getCurrencySign()}</Text>
               {addInfo?.settlementAmount}
             </Text>
           )}

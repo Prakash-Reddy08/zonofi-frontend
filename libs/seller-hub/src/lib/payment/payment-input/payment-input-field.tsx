@@ -10,7 +10,7 @@ import { FieldState } from '@zonofi/zono-money-store';
 import { initialPaymentModeData } from '../constant';
 import { PaymentFieldKeys } from '../../constants';
 import {
-  getCurrenySign,
+  getCurrencySign,
   isValidCurrencyAmount,
 } from '@zonofi/common/functions/format-amount';
 
@@ -153,7 +153,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           value={
             field.key === PaymentFieldKeys.AMOUNT_PAID
               ? value
-                ? `${getCurrenySign()} ${Number(
+                ? `${getCurrencySign()} ${Number(
                     value.toString().replace(/,/g, '')
                   )}`
                 : ''

@@ -7,7 +7,7 @@ import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
-import { getCurrenySign, toMajorCurrency } from '@zonofi/common';
+import { getCurrencySign, toMajorCurrency } from '@zonofi/common';
 
 export interface IDiscountPopupProps {
   test?: any;
@@ -154,7 +154,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
                 fontWeight: 500,
               }}
             >
-              {getCurrenySign()}
+              {getCurrencySign()}
             </em>
           </MenuItem>
         </Select>
