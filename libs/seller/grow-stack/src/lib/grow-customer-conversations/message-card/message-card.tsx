@@ -80,7 +80,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
           </div>
           {isInternalNote && (
             <div className="msg-contents-header-internal-note">
-              <span className="primary-font-regular seller-font-size-mini">
+              <span className="primary-font-regular seller-font-size-small">
                 Internal Note
               </span>
             </div>
