@@ -196,7 +196,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         setLoginVal(value);
                       }
                     },
-                    maxLength: !isEmail ? 10 : undefined,
+                    maxLength: !isEmail ? 15 : undefined,
                   }}
                 />
               </div>
