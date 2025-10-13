@@ -120,12 +120,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       return false;
     }
 
-    if (options.maskValue) {
-      const regex = new RegExp(options.maskValue);
-      if (!regex.test(value)) {
-        return false;
-      }
-    }
+    // if (options.maskValue) {
+    //   const regex = new RegExp(options.maskValue);
+    //   if (!regex.test(value)) {
+    //     return false;
+    //   }
+    // }
 
     return true;
   };
@@ -173,29 +173,28 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     name={`input-${index}`}
                     value={inputValues[index] || ''}
                     onBlur={(val) => {
-                      const regex = input?.options?.maskValue
-                        ? new RegExp(input.options.maskValue)
-                        : null;
-
-                      if (regex && val !== '' && !regex.test(val)) {
-                        setInputErrors((prev) => {
-                          const newErrors = [...prev];
-                          newErrors[index] = {
-                            isError: true,
-                            errorMsg: 'Invalid input format',
-                          };
-                          return newErrors;
-                        });
-                      } else {
-                        setInputErrors((prev) => {
-                          const newErrors = [...prev];
-                          newErrors[index] = {
-                            isError: false,
-                            errorMsg: '',
-                          };
-                          return newErrors;
-                        });
-                      }
+                      // const regex = input?.options?.maskValue
+                      //   ? new RegExp(input.options.maskValue)
+                      //   : null;
+                      // if (regex && val !== '' && !regex.test(val)) {
+                      //   setInputErrors((prev) => {
+                      //     const newErrors = [...prev];
+                      //     newErrors[index] = {
+                      //       isError: true,
+                      //       errorMsg: 'Invalid input format',
+                      //     };
+                      //     return newErrors;
+                      //   });
+                      // } else {
+                      //   setInputErrors((prev) => {
+                      //     const newErrors = [...prev];
+                      //     newErrors[index] = {
+                      //       isError: false,
+                      //       errorMsg: '',
+                      //     };
+                      //     return newErrors;
+                      //   });
+                      // }
                     }}
                     inputFieldProps={{
                       onChange: (e) => {
@@ -217,35 +216,35 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       onKeyDown: (e) => {
                         if (e.key === 'Enter') {
                           const value = inputValues[index];
-                          const regex = input?.options?.maskValue
-                            ? new RegExp(input.options.maskValue)
-                            : null;
-                          const newErrors = inputErrors;
+                          // const regex = input?.options?.maskValue
+                          //   ? new RegExp(input.options.maskValue)
+                          //   : null;
+                          // const newErrors = inputErrors;
 
-                          // Validate and set errors
-                          if (regex && value !== '' && !regex.test(value)) {
-                            setInputErrors(() => {
-                              newErrors[index] = {
-                                isError: true,
-                                errorMsg: 'Invalid input format',
-                              };
-                              return newErrors;
-                            });
-                          } else {
-                            setInputErrors(() => {
-                              newErrors[index] = {
-                                isError: false,
-                                errorMsg: '',
-                              };
-                              return newErrors;
-                            });
-                          }
+                          // // Validate and set errors
+                          // if (regex && value !== '' && !regex.test(value)) {
+                          //   setInputErrors(() => {
+                          //     newErrors[index] = {
+                          //       isError: true,
+                          //       errorMsg: 'Invalid input format',
+                          //     };
+                          //     return newErrors;
+                          //   });
+                          // } else {
+                          //   setInputErrors(() => {
+                          //     newErrors[index] = {
+                          //       isError: false,
+                          //       errorMsg: '',
+                          //     };
+                          //     return newErrors;
+                          //   });
+                          // }
 
                           // Check if valid before sending
                           const isValid = validateInput(
                             value,
                             input?.options || {},
-                            newErrors[index]?.isError
+                            false
                           );
 
                           if (isValid) {
@@ -266,8 +265,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     placeholder={
                       input.options?.labels?.placeholder || 'Enter value'
                     }
-                    error={inputErrors[index]?.isError}
-                    helperText={inputErrors[index]?.errorMsg}
+                    // error={inputErrors[index]?.isError}
+                    // helperText={inputErrors[index]?.errorMsg}
                   />
                   <div
                     className="input-item-send"
@@ -275,7 +274,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       const isValid = validateInput(
                         inputValues[index],
                         input?.options || {},
-                        inputErrors[index]?.isError
+                        false
+                        // inputErrors[index]?.isError
                       );
 
                       if (isValid) {
