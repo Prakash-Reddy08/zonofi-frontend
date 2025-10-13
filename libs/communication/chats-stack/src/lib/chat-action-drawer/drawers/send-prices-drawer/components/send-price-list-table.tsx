@@ -12,7 +12,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
+import { getCurrencySign, getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../../assets';
 import { PriceListItemForPayload } from '../../../../data-hooks';
 import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
@@ -280,7 +280,7 @@ const InputField = ({
             padding: 8,
           }}
         >
-          {getCurrenySign()}
+          {getCurrencySign()}
           <input
             style={{
               border: 'none',

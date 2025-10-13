@@ -1,16 +1,12 @@
 import { InputAdornment } from '@mui/material';
 import { SHARED_SVGS, Theme, TostMsg, globalStyles } from '@zonofi/shared';
 import React from 'react';
-import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import BankSelection, {
   BankSelectionAccount,
   BankSelectionUPIAccount,
 } from './bank-selection';
-import { getCurrenySign } from '@zonofi/common';
-
-type ImageSelection = SignedUrlResponse & { id: string };
+import { getCurrencySign } from '@zonofi/common';
 
 interface SendPaymentRequestProps {
   setToastMsg?: React.Dispatch<React.SetStateAction<TostMsg>>;
@@ -100,7 +96,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                     <div>
                       <InputAdornment position="start">
                         <span style={{ fontSize: '13px' }}>
-                          {getCurrenySign()}
+                          {getCurrencySign()}
                         </span>
                       </InputAdornment>
                     </div>

@@ -20,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   amountValidate,
-  getCurrenySign,
+  getCurrencySign,
   getFormattedAmount,
 } from '@zonofi/common';
 import { Button } from '@mui/material';
@@ -264,7 +264,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           price: isEdit ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <InputField
-                prefix={getCurrenySign()}
+                prefix={getCurrencySign()}
                 theme={theme}
                 initialVal={item?.newPrice}
                 onChange={(index, val) => {

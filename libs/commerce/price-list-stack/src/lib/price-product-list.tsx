@@ -35,7 +35,7 @@ import {
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import {
-  getCurrenySign,
+  getCurrencySign,
   getFormattedAmount,
   isValidCurrencyAmount,
 } from '@zonofi/common';
@@ -336,7 +336,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             value={
               item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
             }
-            startAdornment={getCurrenySign()}
+            startAdornment={getCurrencySign()}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
@@ -380,7 +380,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 ? Number(item.ptr) ?? 0
                 : ''
             }
-            startAdornment={getCurrenySign()}
+            startAdornment={getCurrencySign()}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }

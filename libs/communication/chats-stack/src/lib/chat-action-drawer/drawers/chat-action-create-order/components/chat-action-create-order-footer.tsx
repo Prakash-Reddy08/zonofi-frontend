@@ -1,6 +1,6 @@
 import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
-import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
+import { getCurrencySign, getFormattedAmount } from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
@@ -279,7 +279,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           className="select-option primary-font-regular"
                           value="direct"
                         >
-                          {getCurrenySign()}
+                          {getCurrencySign()}
                         </option>
                       </select>
                       <input
