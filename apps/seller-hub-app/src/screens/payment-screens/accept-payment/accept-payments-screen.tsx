@@ -4,6 +4,7 @@ import {
   ChipFilters,
   DateRangeFilter,
   EmptyStateView,
+  EndListView,
   FilterButton,
   FilterModal,
   ListSkeleton,
@@ -31,11 +32,10 @@ export const AcceptPaymentsScreen: React.FC = () => {
     chips,
     paymentsData,
     onScroll,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     isLoading,
     onPaymentCardPress,
+    isEndOfList,
   } = usePaymentList();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -102,8 +102,9 @@ export const AcceptPaymentsScreen: React.FC = () => {
                 />
               ))}
             </View>
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+            <div ref={lastItemRef} />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
           </>
         )}
       </BaseLayout>

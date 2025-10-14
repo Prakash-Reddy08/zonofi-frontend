@@ -14,6 +14,7 @@ import {
   HeaderCard,
   CustomerSkeleton,
   Text,
+  EndListView,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -41,6 +42,7 @@ export const PricingScreen: React.FC = () => {
     onScroll,
     setShowSearch,
     debouncedSearchValue,
+    isEndOfList,
   } = usePricingData(pathname);
 
   return (
@@ -107,8 +109,9 @@ export const PricingScreen: React.FC = () => {
             ))}
           </View>
         )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
+        <div ref={lastItemRef} />
+        {!isEndOfList && <SpinnerLoader />}
+        {isEndOfList && <EndListView />}
       </View>
 
       {selectedItems && (

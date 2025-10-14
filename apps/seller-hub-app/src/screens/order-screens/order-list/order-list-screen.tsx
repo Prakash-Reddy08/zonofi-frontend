@@ -19,6 +19,7 @@ import {
   FilterButton,
   useCustomDateRange,
   getSearchResultString,
+  EndListView,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -32,9 +33,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 export const OrderListScreen: React.FC = () => {
   const {
     ordersData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     lastPath,
     onOrderItemPress,
     titleMap,
@@ -60,6 +59,7 @@ export const OrderListScreen: React.FC = () => {
     isLoading,
     filterPage,
     setFilterPage,
+    isEndOfList,
   } = useOrderList();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
@@ -196,9 +196,9 @@ export const OrderListScreen: React.FC = () => {
                     message={emptyStateMap[lastPath as string]?.message}
                   />
                 )}
-
-                <View ref={lastItemRef} />
-                {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
               </View>
             )}
           </>

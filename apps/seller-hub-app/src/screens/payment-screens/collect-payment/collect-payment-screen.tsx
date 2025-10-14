@@ -16,6 +16,7 @@ import {
   CustomerCard,
   CustomerSkeleton,
   EmptyStateView,
+  EndListView,
   HeaderCard,
   SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
@@ -41,6 +42,7 @@ export const CollectPaymentsScreen: React.FC = () => {
     onScroll,
     onWhatsAppPress,
     isloading,
+    isEndOfList,
   } = useCustomerListForPayment();
 
   const successDescription = useMemo(() => {
@@ -104,8 +106,9 @@ export const CollectPaymentsScreen: React.FC = () => {
             ))}
           </View>
         )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
+        <div ref={lastItemRef} />
+        {!isEndOfList && <SpinnerLoader />}
+        {isEndOfList && <EndListView />}
 
         {selectedItems && (
           <View className="collect-payment-button-view">

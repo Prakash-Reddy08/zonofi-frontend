@@ -80,7 +80,29 @@ export const usePaginatedList = <T>({
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
-  }, [pageNo, ...combinedDeps]);
+  }, [pageNo]);
+
+  const checkAndLoadMoreData = () => {
+    const node = lastItemRef.current;
+    if (
+      node &&
+      !isLoading &&
+      !isPageLoading &&
+      !paginationLock.current &&
+      hasMoreDataRef.current &&
+      !fetchedPagesRef.current.has(pageNo + 1)
+    ) {
+      const rect = node.getBoundingClientRect();
+      const isContentBelowViewport = rect.bottom > window.innerHeight;
+
+      // If content doesn't extend below viewport, load more data
+      if (!isContentBelowViewport) {
+        paginationLock.current = true;
+        setIsPageLoading(true);
+        setPageNo((prev) => prev + 1);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
@@ -95,6 +117,10 @@ export const usePaginatedList = <T>({
 
       setIsPageLoading(false);
       paginationLock.current = false;
+
+      setTimeout(() => {
+        checkAndLoadMoreData();
+      }, 100);
     } else if (isError) {
       setIsPageLoading(false);
       paginationLock.current = false;
@@ -109,6 +135,8 @@ export const usePaginatedList = <T>({
     paginationLock.current = false;
   };
 
+  const hasMoreData = hasMoreDataRef.current;
+
   return {
     data,
     pageNo,
@@ -116,5 +144,7 @@ export const usePaginatedList = <T>({
     onScroll,
     resetAll,
     isPageLoading,
+    hasMoreData,
+    isEndOfList: !hasMoreData,
   };
 };
