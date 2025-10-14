@@ -7,7 +7,7 @@ import {
 } from '@zonofi/zo-components';
 import { InputType, ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
-import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
+import { getCurrencySign, getFormattedAmount } from '@zonofi/common';
 import {
   PaymentModeEnum,
   PaymentModeMappingEnum,
@@ -286,7 +286,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 required={true}
                 placeholder="4000"
                 startAdornment={
-                  <span style={{ fontSize: '16px' }}>{getCurrenySign()}</span>
+                  <span style={{ fontSize: '16px' }}>{getCurrencySign()}</span>
                 }
               />
             </div>

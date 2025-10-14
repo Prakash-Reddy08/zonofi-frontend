@@ -44,12 +44,12 @@ export const getCalculatedAmount = (
 };
 
 /**
- * getCurrenySign(): string
+ * getCurrencySign(): string
  *
  * Returns currency symbol for current locale. Example: "₹", "$", "€"
  * Ideal for text input prefixes.
  */
-export const getCurrenySign = (): string => {
+export const getCurrencySign = (): string => {
   return i18nService.getCurrencySymbol();
 };
 

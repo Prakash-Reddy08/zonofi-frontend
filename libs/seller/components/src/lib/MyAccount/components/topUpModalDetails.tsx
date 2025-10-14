@@ -11,7 +11,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   getAmountByCurrencyCode,
-  getCurrenySign,
   getS3AssetUrl,
   isValidCurrencyAmount,
 } from '@zonofi/common';
@@ -243,13 +242,20 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                   placeholder="Enter Amount"
                   onBlur={(val) => {
                     Number(val) < minAmountValue
-                      ? setError({ minAmount: 'Minimum amount is ₹5000' })
+                      ? setError({
+                          minAmount: `Minimum amount is ${getAmountByCurrencyCode(
+                            minAmountValue,
+                            currencyCode
+                          )}`,
+                        })
                       : setError({ minAmount: '' });
                     setAmount(isNaN(Number(val)) ? '0' : val);
                   }}
                   error={!!error.minAmount}
                   helperText={error.minAmount}
-                  startAdornment={<div>{getCurrenySign()}</div>}
+                  startAdornment={
+                    <div>{currencyCode === 'INR' ? '₹' : '$'}</div>
+                  }
                   showIcon
                   containerStyles={{
                     background: 'white',
