@@ -29,12 +29,8 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   needRemoveTag = true,
   onRemoveTagPress,
 }) => {
-  const {
-    status = '',
-    summary = '',
-    metadata: { assignedTo = [], tags = [] },
-  } = conversation;
-
+  const { status = '', summary = '', metadata } = conversation;
+  const { assignedTo = [], tags = [] } = metadata || {};
   const [showAllTags, setShowAllTags] = useState(false);
 
   const statusClass = StatusClassMap[findStatusCategory(status)];

@@ -377,6 +377,9 @@ export const AddOrderDiscountModal = React.forwardRef(
           setError('');
         }
       } else {
+        console.log('discountValue-==-=-=-<>>>', discountValue);
+        console.log('maxDiscountValue-==-=-=-<>>>', maxDiscountValue);
+
         if (Number(discountValue) > maxDiscountValue) {
           setError(
             Strings.DISCOUNT_VALUE_MAX.replace(

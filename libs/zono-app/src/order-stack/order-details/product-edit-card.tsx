@@ -83,6 +83,7 @@ export const ProductEditCard: React.FC<Props> = ({
   const onHandleAddToOrderFocus = (isFocus: boolean) => {
     setIsAddOrderFocus(isFocus);
   };
+
   const onUpdatePrice = () => {
     onSave?.(
       {
@@ -100,7 +101,7 @@ export const ProductEditCard: React.FC<Props> = ({
   };
 
   React.useEffect(() => {
-    setPrice(String(data.newPrice));
+    setPrice(i18nService.convertToMajorCurrency(data.newPrice).toString());
   }, [data]);
 
   React.useEffect(() => {
@@ -308,9 +309,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     style={styles.priceTextInput}
                     value={`${
                       isEdit
-                        ? i18nService
-                            .convertToMajorCurrency(Number(price))
-                            .toString()
+                        ? price
                         : i18nService.convertToMajorCurrency(data.newPrice)
                     }`}
                     onChangeText={(text) => {

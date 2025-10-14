@@ -19,6 +19,7 @@ import {
 import { isNull, isUndefined } from 'lodash';
 import { OrderDiscountLevel, OrderEditActionType } from '../../types';
 import { Strings } from '../../locales';
+import { i18nService } from '@zonofi/i18n';
 
 interface OrderDetailsActionsParams {
   sellerWorkspaceId: string;
@@ -79,7 +80,9 @@ export const useOrderDetailsActions = ({
             ? {
                 quantity: updatedLine?.newQty,
                 productVariantId: updatedLine?.productVariantId,
-                unitPrice: updatedLine?.newPrice,
+                unitPrice: i18nService.convertToMinorCurrency(
+                  updatedLine?.newPrice
+                ),
               }
             : {
                 quantity: updatedLine?.newQty,
