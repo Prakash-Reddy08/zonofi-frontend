@@ -2,11 +2,17 @@ require_relative '../node_modules/react-native/scripts/react_native_pods'
 require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
 
 platform :ios, '16.4'
+# use_modular_headers!
 
 prepare_react_native_project!
 
 target 'ZoTok' do
   use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
+
+  # pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient', :modular_headers => true
+  pod 'TOCropViewController', '~> 2.6.1'
+
   config = use_native_modules!
   flags = get_default_flags()
 
@@ -16,9 +22,6 @@ target 'ZoTok' do
     fabric_enabled: flags[:fabric_enabled],
     app_path: "#{Pod::Config.instance.installation_root}/.."
   )
-
-  # Force image crop library to use stable version
-  pod 'TOCropViewController', '~> 2.6.1'
 
   post_install do |installer|
     installer.pods_project.targets.each do |target|
