@@ -14,6 +14,9 @@ import React, {
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
+import { getCurrencySign } from '@zonofi/common';
+
+type InputVariants = 'default' | 'currency' | 'phone';
 
 export interface InputTextProps {
   /**
@@ -150,6 +153,8 @@ export interface InputTextProps {
   maxLength?: number;
   containerStyles?: CSSProperties;
   inputStyles?: CSSProperties;
+
+  inputVariant?: InputVariants;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -190,6 +195,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   maxLength,
   containerStyles,
   inputStyles,
+  inputVariant = 'default',
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -252,6 +258,18 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     zIndex: 99,
     borderRadius: 6,
     ...(inputFieldProps?.style || {}),
+  };
+
+  const getPrefix = () => {
+    if (inputVariant === 'currency') {
+      return (
+        <span className="custom-adornment-class">{getCurrencySign()}</span>
+      );
+    }
+    if (startAdornment) {
+      <span className="custom-adornment-class">{startAdornment}</span>;
+    }
+    return undefined;
   };
 
   return (
@@ -340,9 +358,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
             fontFamily: 'Segoe-UI-VF',
             ...(inputStyles || {}),
           },
-          startAdornment: startAdornment && (
-            <span className="custom-adornment-class">{startAdornment}</span>
-          ),
+          startAdornment: getPrefix(),
           endAdornment: endAdornment && endAdornment,
         }}
         inputProps={{
