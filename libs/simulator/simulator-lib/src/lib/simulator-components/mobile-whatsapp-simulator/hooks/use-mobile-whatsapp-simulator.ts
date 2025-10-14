@@ -19,6 +19,8 @@ import {
   getChatWidgetTheme,
   updateTheme,
   RegisteredCustomer,
+  getTypebotCustomerId,
+  getTypebotId,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -92,6 +94,8 @@ export const useMobileWhatsappSimulator = () => {
   const [workspaceDetails, setWorkspaceDetails] = useState<any>(null);
   const [hideInput, setHideInput] = useState<boolean>(false);
   const chatId = useAppSelector(getChatId);
+  const typebotCustomerId = useAppSelector(getTypebotCustomerId);
+  const typebotId = useAppSelector(getTypebotId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
@@ -225,9 +229,93 @@ export const useMobileWhatsappSimulator = () => {
     });
   };
 
+  const previewApiCall = (message: string) => {
+    const params = new URLSearchParams();
+    if (chatId) {
+      params.set('chatId', chatId);
+    }
+    if (typebotCustomerId) {
+      params.set('customerId', typebotCustomerId);
+    }
+    if (typebotId) {
+      params.set('typebotId', typebotId);
+    }
+    if (workspaceId) {
+      params.set('sellerWorkspaceId', workspaceId);
+    }
+    setHideInput(false);
+    updateReduxStateForMessage(message);
+    const queryParams = params.toString() ? `?${params.toString()}` : '';
+    const baseUrl = localhostPort
+      ? `http://localhost:${localhostPort}`
+      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
+    const url = `${baseUrl}/bot/api/v1/chat/preview/${workspaceId}${queryParams}`;
+    axios
+      .post(url, { message: message })
+      .then((response) => {
+        if (response?.data) {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
+          if (response?.data?.chatId) {
+            dispatch(updateChatId(response.data.chatId));
+          }
+          if (response?.data?.messages) {
+            const channel = chatId ?? response?.data?.chatId ?? '';
+            const messages = response?.data?.messages ?? [];
+            if (!isEmpty(response?.data?.inputs)) {
+              setHideInput(true);
+            } else {
+              setHideInput(false);
+            }
+            messages?.map((message, index) => {
+              const incomingMessage: WidgetMessageEnvelope = {
+                channel: channel,
+                timetoken: Date.now() + '0000',
+                message: {
+                  sId: workspaceId ?? '',
+                  _id: message?.id ?? uuidv4(),
+                  type: message.type ?? MessageType.TEXT,
+                  text: message.text?.body ?? '',
+                  template: message.interactive ?? {},
+                  user: {
+                    fName: 'ZoAI • AI Agent',
+                  },
+                },
+                ...(messages.length <= 1 || index !== messages.length - 1
+                  ? { inputs: response?.data?.inputs ?? [] }
+                  : {}),
+              };
+              dispatch(upsertMessage(incomingMessage));
+            });
+          }
+          if (response?.data?.customer) {
+            const customer: RegisteredCustomer = response.data.customer;
+
+            if (
+              customer.id &&
+              customer.channelId &&
+              customer.token &&
+              customer.refreshToken
+            ) {
+              dispatch(updateGotCustomerDetails(true));
+              dispatch(updateCustomer(customer));
+            }
+          }
+        }
+      })
+      .catch((err) => {
+        typingTimeoutRef.current = setTimeout(() => {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
+        }, 15000);
+      });
+  };
+
   const publishChatMessage = (message: string, contextId?: string) => {
     dispatch(updateShowTypingIndicator(true));
-    gotCustomerDetails
+    typebotCustomerId
+      ? previewApiCall(message)
+      : gotCustomerDetails
       ? chatApiCall(message, contextId)
       : initChatApiCall(message);
   };
@@ -478,8 +566,6 @@ export const useMobileWhatsappSimulator = () => {
       ) {
         const { config: receivedConfig } = event.data.params;
 
-        console.log('Received config:', receivedConfig);
-
         dispatch(updateTheme({ branding: receivedConfig.branding }));
         setWorkspaceDetails(receivedConfig?.workspaceDetails ?? null);
       }
@@ -500,7 +586,7 @@ export const useMobileWhatsappSimulator = () => {
     clickOnReplyMessage,
     closeReplyToMessage,
     containerRef,
-    firmName: workspaceDetails?.spaceName || 'Your Company',
+    firmName: workspaceDetails?.spaceName || 'Zotok',
     groupedMessages,
     handleKeyDown,
     hideInput,
