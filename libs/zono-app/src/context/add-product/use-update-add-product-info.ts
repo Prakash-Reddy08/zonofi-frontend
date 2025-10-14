@@ -165,10 +165,15 @@ export const useUpdateAddProductInfo = () => {
         setProduct({
           title: productVariant.name || productVariant.shortName || '',
           description: productVariant.shortDescription || '',
-          price:
-            i18nService
-              .convertToMajorCurrency(productVariant?.price)
-              ?.toString() || '',
+          price: (() => {
+            const val = i18nService.convertToMajorCurrency(
+              productVariant?.price
+            );
+            if (val == null) return '';
+            return Number.isInteger(val)
+              ? val.toString()
+              : val.toFixed(2).replace(/\.?0+$/, '');
+          })(),
           category: modifiedCategoryPayload(rootCategoryPayload),
           sku: productVariant.sku,
           packSize: productVariant.packSize?.toString() || '',
