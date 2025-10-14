@@ -416,164 +416,166 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             )}
         </div>
       </div>
-      <div className="erp-data-sync-body" style={{ flex: 1 }}>
-        <div className="erp-data-sync-body-top-sec">
-          <div className="erp-data-sync-body-head-sec">
-            <span className="primary-font-semibold">
-              Download Sample Templates
-            </span>
-            <span className="erp-setup-sub-heading primary-font-regular">
-              Download sample templates with predefined columns and sample data
-              to format and upload your business data correctly.
-            </span>
-          </div>
-          <div className="downloadSampleTemplate primary-font-regular">
-            <div className="download-template-list">
-              <div className="download-template-header">
-                <span className="left primary-font-semibold">
-                  Template file name
-                </span>
-                <span className="devideLine">|</span>
-                <span className="right primary-font-semibold">Action</span>
-              </div>
-
-              {downloadTemplates.map((item, index) => (
-                <div key={index} className="download-template-row">
-                  <span className="template-file-name">{item.name}</span>
-                  <div className="template-download-container">
-                    <span
-                      className={`template-download-link primary-font-semibold ${
-                        selectedTemplate === item.name && showDownloadPopup
-                          ? 'active-download'
-                          : ''
-                      }`}
-                      onClick={() => handleDownloadClick(item.name)}
-                    >
-                      Download
-                    </span>
-
-                    {selectedTemplate === item.name && (
-                      <div
-                        className="download-popup-backdrop"
-                        onClick={() => setShowDownloadPopup(false)}
-                      >
-                        <div
-                          className="download-popup"
-                          ref={popupRef}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="popup-options">
-                            <button
-                              className="popup-btn"
-                              onClick={() => {
-                                const link = document.createElement('a');
-                                link.href = item.csv;
-                                link.download = `${item.name}.csv`;
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                                setShowDownloadPopup(false);
-                              }}
-                            >
-                              Download CSV File
-                            </button>
-                            <button
-                              className="popup-btn"
-                              onClick={() => {
-                                const link = document.createElement('a');
-                                link.href = item.xlsx;
-                                link.download = `${item.name}.xlsx`;
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                                setShowDownloadPopup(false);
-                              }}
-                            >
-                              Download XLSX File
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+      {selectedErp === 'other' && (
+        <div className="erp-data-sync-body sampleTemplate" style={{ flex: 1 }}>
+          <div className="erp-data-sync-body-top-sec">
+            <div className="erp-data-sync-body-head-sec">
+              <span className="primary-font-semibold">
+                Download Sample Templates
+              </span>
+              <span className="erp-setup-sub-heading primary-font-regular">
+                Download sample templates with predefined columns and sample
+                data to format and upload your business data correctly.
+              </span>
             </div>
+            <div className="downloadSampleTemplate primary-font-regular">
+              <div className="download-template-list">
+                <div className="download-template-header">
+                  <span className="left primary-font-semibold">
+                    Template file name
+                  </span>
+                  <span className="devideLine">|</span>
+                  <span className="right primary-font-semibold">Action</span>
+                </div>
 
-            <div className="download-template-list">
-              <div className="download-template-header">
-                <span className="left primary-font-semibold">
-                  Template file name
-                </span>
-                <span className="devideLine">|</span>
-                <span className="right primary-font-semibold">Action</span>
-              </div>
-
-              {downloadTemplatesRight.map((item, index) => (
-                <div key={index} className="download-template-row">
-                  <span className="template-file-name">{item.name}</span>
-                  <div className="template-download-container">
-                    <span
-                      className={`template-download-link primary-font-semibold ${
-                        selectedTemplate === item.name && showDownloadPopup
-                          ? 'active-download'
-                          : ''
-                      }`}
-                      onClick={() => handleDownloadClick(item.name)}
-                    >
-                      Download
-                    </span>
-
-                    {selectedTemplate === item.name && (
-                      <div
-                        className="download-popup-backdrop"
-                        onClick={() => setShowDownloadPopup(false)}
+                {downloadTemplates.map((item, index) => (
+                  <div key={index} className="download-template-row">
+                    <span className="template-file-name">{item.name}</span>
+                    <div className="template-download-container">
+                      <span
+                        className={`template-download-link primary-font-semibold ${
+                          selectedTemplate === item.name && showDownloadPopup
+                            ? 'active-download'
+                            : ''
+                        }`}
+                        onClick={() => handleDownloadClick(item.name)}
                       >
+                        Download
+                      </span>
+
+                      {selectedTemplate === item.name && (
                         <div
-                          className="download-popup"
-                          ref={popupRef}
-                          onClick={(e) => e.stopPropagation()}
+                          className="download-popup-backdrop"
+                          onClick={() => setShowDownloadPopup(false)}
                         >
-                          <div className="popup-options">
-                            <button
-                              className="popup-btn"
-                              onClick={() => {
-                                const link = document.createElement('a');
-                                link.href = item.csv;
-                                link.download = `${item.name}.csv`;
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                                setShowDownloadPopup(false);
-                              }}
-                            >
-                              Download CSV File
-                            </button>
-                            <button
-                              className="popup-btn"
-                              onClick={() => {
-                                const link = document.createElement('a');
-                                link.href = item.xlsx;
-                                link.download = `${item.name}.xlsx`;
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                                setShowDownloadPopup(false);
-                              }}
-                            >
-                              Download XLSX File
-                            </button>
+                          <div
+                            className="download-popup"
+                            ref={popupRef}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="popup-options">
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.csv;
+                                  link.download = `${item.name}.csv`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download CSV File
+                              </button>
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.xlsx;
+                                  link.download = `${item.name}.xlsx`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download XLSX File
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
+                ))}
+              </div>
+
+              <div className="download-template-list">
+                <div className="download-template-header">
+                  <span className="left primary-font-semibold">
+                    Template file name
+                  </span>
+                  <span className="devideLine">|</span>
+                  <span className="right primary-font-semibold">Action</span>
                 </div>
-              ))}
+
+                {downloadTemplatesRight.map((item, index) => (
+                  <div key={index} className="download-template-row">
+                    <span className="template-file-name">{item.name}</span>
+                    <div className="template-download-container">
+                      <span
+                        className={`template-download-link primary-font-semibold ${
+                          selectedTemplate === item.name && showDownloadPopup
+                            ? 'active-download'
+                            : ''
+                        }`}
+                        onClick={() => handleDownloadClick(item.name)}
+                      >
+                        Download
+                      </span>
+
+                      {selectedTemplate === item.name && (
+                        <div
+                          className="download-popup-backdrop"
+                          onClick={() => setShowDownloadPopup(false)}
+                        >
+                          <div
+                            className="download-popup"
+                            ref={popupRef}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="popup-options">
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.csv;
+                                  link.download = `${item.name}.csv`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download CSV File
+                              </button>
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.xlsx;
+                                  link.download = `${item.name}.xlsx`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download XLSX File
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
