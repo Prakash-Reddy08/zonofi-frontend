@@ -33,6 +33,8 @@ export interface ConversationMessageProps {
   timetoken: string;
   stats?: MsgStats;
   isInternalNote?: boolean;
+  isWidgetChat?: boolean;
+  chatId?: string;
   noteMessage?: {
     text: string;
   };

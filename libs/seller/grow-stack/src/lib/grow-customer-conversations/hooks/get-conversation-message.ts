@@ -38,6 +38,8 @@ export interface ConversationMessageProps {
     actionBy?: { email: string; firstName: string };
   };
   summary?: string;
+  isWidgetChat?: boolean;
+  chatId?: string;
 }
 
 export const useGetConversationMessage = ({
