@@ -1,4 +1,4 @@
-import React, { ReactNode, UIEventHandler } from 'react';
+import React, { useRef, UIEventHandler } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
 import { Toast, View } from '@zonofi/seller-hub';
@@ -27,6 +27,8 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   tabs,
   onRefresh,
 }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   const handleRefresh = async () => {
     if (onRefresh) {
       await onRefresh();
@@ -47,14 +49,17 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         refreshingContent={<div className="refresh-loader"></div>}
         resistance={1.2}
         pullDownThreshold={60}
+        pullDownContent={<div></div>}
       >
         <View
+          ref={scrollRef}
           onScroll={onScroll}
           className={`screen-children ${childrenClassName}`}
         >
           {children}
         </View>
       </PullToRefresh>
+
       <Toast />
     </View>
   );
