@@ -2,6 +2,12 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
 import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 
+interface PaginationMeta {
+  startRecord: number;
+  endRecord: number;
+  totalCount: number;
+}
+
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
   apiResponseData: T[];
@@ -10,6 +16,7 @@ interface UsePaginatedListProps<T> {
   uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
+  paginationMeta?: PaginationMeta;
 }
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -22,6 +29,7 @@ export const usePaginatedList = <T>({
   uniqueKey,
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
+  paginationMeta,
 }: UsePaginatedListProps<T>) => {
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -95,7 +103,6 @@ export const usePaginatedList = <T>({
       const rect = node.getBoundingClientRect();
       const isContentBelowViewport = rect.bottom > window.innerHeight;
 
-      // If content doesn't extend below viewport, load more data
       if (!isContentBelowViewport) {
         paginationLock.current = true;
         setIsPageLoading(true);
@@ -113,7 +120,13 @@ export const usePaginatedList = <T>({
       });
 
       fetchedPagesRef.current.add(pageNo);
-      hasMoreDataRef.current = apiResponseData.length >= pageSize;
+
+      if (paginationMeta) {
+        const { endRecord, totalCount } = paginationMeta;
+        hasMoreDataRef.current = endRecord < totalCount;
+      } else {
+        hasMoreDataRef.current = apiResponseData.length >= pageSize;
+      }
 
       setIsPageLoading(false);
       paginationLock.current = false;
@@ -126,7 +139,7 @@ export const usePaginatedList = <T>({
       paginationLock.current = false;
       hasMoreDataRef.current = false;
     }
-  }, [apiResponseData, isLoading, isError, pageNo]);
+  }, [apiResponseData, isLoading, isError, pageNo, paginationMeta]);
 
   const resetAll = () => {
     setPageNo(1);
