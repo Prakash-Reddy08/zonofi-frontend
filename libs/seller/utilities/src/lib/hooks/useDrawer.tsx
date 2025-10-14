@@ -22,7 +22,7 @@ import {
   SelectChangeEvent,
   TextField,
 } from '@mui/material';
-import { isNaN } from 'lodash';
+import { isNaN, isString } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -37,6 +37,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 import { emailValidate, getCurrencySign } from '@zonofi/common';
+import { CountryCodeSelector } from '@zonofi/zo-components';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -226,16 +227,20 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix: string = '';
+      let prefix: string | JSX.Element = '';
       if (drawerInput?.prefixType === 'mobile') {
-        prefix = '+91';
+        prefix = <CountryCodeSelector />;
       }
       if (drawerInput?.prefixType === 'currency') {
         prefix = getCurrencySign();
       }
       const startAdornment = prefix ? (
         <InputAdornment position="start">
-          <span style={{ fontSize: '13px' }}>{prefix}</span>
+          {isString(prefix) ? (
+            <span style={{ fontSize: '13px' }}>{prefix}</span>
+          ) : (
+            prefix
+          )}
         </InputAdornment>
       ) : null;
 

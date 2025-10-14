@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Check } from 'lucide-react';
-
 import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
-  Customer,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -25,7 +23,6 @@ import {
   CompleteCustomerFormData,
   CustomerAttribute,
 } from '../../types';
-import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
   CustomSvg,
@@ -35,6 +32,7 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { mobileNumberValidate, splitPhoneNumber } from '@zonofi/common';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -145,10 +143,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       error: val.length === 0,
       message: 'Company Name Required',
     }),
-    mobile: (val) => ({
-      error: val.length < 10,
-      message: 'Invalid Phone Number',
-    }),
+    mobile: (val) => {
+      const validate = mobileNumberValidate(val);
+      return {
+        error: !validate.success,
+        message: validate.error ?? 'Invalid Phone Number',
+      };
+    },
     email: (val) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       return {
@@ -403,9 +404,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               <div className="create-customer-mobile-number">
                 <ZoInputText
                   title="Mobile Number 1"
-                  startAdornment={
-                    <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
-                  }
+                  inputVariant="phone"
                   placeholder="Mobile Number"
                   disabled={isEdit}
                   showIcon={customerDetailsValidation['mobile'].error}
@@ -425,17 +424,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                     value: formData.mobile,
                     onChange: (e: { target: { value: string } }) => {
                       const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                      if (value.length <= 10) {
+                      if (value.length <= 15) {
                         // Allow only up to 10 digits
                         handleInputChange('mobile', value);
                       }
                     },
-                    maxLength: 10, // Ensure no more than 10 digits
+                    maxLength: 15, // Ensure no more than 10 digits
                   }}
                   required={true}
                   endAdornment={
                     <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                      {formData.mobile?.length || 0}/10
+                      {splitPhoneNumber(formData.mobile).phone.length || 0}
+                      /15
                     </span>
                   }
                   onFocus={() => setIsFocused(true)}
@@ -446,9 +446,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
               <ZoInputText
                 title="Mobile Number 2"
-                startAdornment={
-                  <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
-                }
+                inputVariant="phone"
                 placeholder="Mobile Number"
                 disabled={isEdit}
                 inputFieldProps={{
@@ -456,17 +454,17 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   value: formData.mobile2,
                   onChange: (e: { target: { value: string } }) => {
                     const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                    if (value.length <= 10) {
+                    if (value.length <= 15) {
                       // Allow only up to 10 digits
                       handleInputChange('mobile2', value);
                     }
                   },
-                  maxLength: 10,
+                  maxLength: 15,
                 }}
                 required={false}
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                    {formData.mobile2?.length || 0}/10
+                    {splitPhoneNumber(formData.mobile2).phone.length || 0}/15
                   </span>
                 }
                 onFocus={() => setIsFocused(true)}
