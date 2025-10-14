@@ -1,4 +1,4 @@
-import React, { useRef, UIEventHandler } from 'react';
+import React, { useRef, UIEventHandler, ReactNode } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
 import { Toast, View } from '@zonofi/seller-hub';
@@ -38,19 +38,17 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   };
 
   return (
-    <View className={`screen-container ${containerClassName}`}>
-      {headerProps && <Header {...headerProps} />}
-      {selectCheckbox && selectCheckbox}
-      {chipFilters && chipFilters}
-      {tabs && tabs}
-
-      <PullToRefresh
-        onRefresh={handleRefresh}
-        refreshingContent={<div className="refresh-loader"></div>}
-        resistance={1.2}
-        pullDownThreshold={60}
-        pullDownContent={<div></div>}
-      >
+    <PullToRefresh
+      onRefresh={handleRefresh}
+      refreshingContent={<div className="refresh-loader" />}
+      resistance={1.2}
+      pullDownThreshold={60}
+    >
+      <View className={`screen-container ${containerClassName}`}>
+        {headerProps && <Header {...headerProps} />}
+        {selectCheckbox && selectCheckbox}
+        {chipFilters && chipFilters}
+        {tabs && tabs}
         <View
           ref={scrollRef}
           onScroll={onScroll}
@@ -58,9 +56,8 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         >
           {children}
         </View>
-      </PullToRefresh>
-
-      <Toast />
-    </View>
+        <Toast />
+      </View>
+    </PullToRefresh>
   );
 };
