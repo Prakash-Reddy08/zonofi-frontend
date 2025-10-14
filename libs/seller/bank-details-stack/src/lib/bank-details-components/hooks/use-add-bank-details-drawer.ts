@@ -389,7 +389,8 @@ export const useAddBankDetailsDrawer = ({
     if (value !== getOneAccountRes?.data?.[field]) {
       setChangedUpiIdDetails((prev) => ({
         ...prev,
-        [field]: field === 'mobileNo' ? appendCountryCode(value) : value,
+        [field]:
+          field === 'mobileNo' ? appendCountryCode(String(value)) : value,
       }));
     }
   };
