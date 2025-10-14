@@ -296,7 +296,7 @@ export const useSignUpNow = ({
       onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
     } else {
       // For non-login screens, always set isEmail to false
-      onUpdateValue('isEmail', false);
+      onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
     }
   }, [loginVal, isLoginScreen]);
 
