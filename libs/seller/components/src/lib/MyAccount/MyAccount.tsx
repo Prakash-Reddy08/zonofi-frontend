@@ -488,10 +488,7 @@ export const MyAccount: React.FC = () => {
                   onEdit={openCompanyEdit}
                   mobile={
                     workspaceData?.businessDetails?.mobile
-                      ? `+${workspaceData?.businessDetails?.mobile?.slice(
-                          1,
-                          workspaceData?.businessDetails?.mobile?.length - 10
-                        )} ${workspaceData?.businessDetails?.mobile}`
+                      ? `+${workspaceData?.businessDetails?.mobile}`
                       : ''
                   }
                 />
