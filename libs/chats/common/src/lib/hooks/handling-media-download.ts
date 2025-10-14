@@ -5,7 +5,7 @@ import {
   useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
 import { isDocumentRequest, isRedingtonMedia, isS3Media } from '../functions';
-import { GenerateLinkParams } from '@zonofi/common';
+import { GenerateLinkParams, PresignedUrlPayload } from '@zonofi/common';
 import { useGetPresignedUrl } from './get-presigned-url';
 
 type FileAction = 'open' | 'download';
@@ -13,9 +13,11 @@ type FileAction = 'open' | 'download';
 export const useHandleMediaDownload = ({
   onSuccess,
   onError,
+  filename,
 }: {
   onSuccess: (url: string, action: FileAction) => void;
   onError: (error?: any) => void;
+  filename?: string;
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchDoc, docResponse] = useLazyGetDocumentsQuery();
@@ -36,10 +38,14 @@ export const useHandleMediaDownload = ({
         })
         .catch((error) => onError(error));
     else if (isS3Media(generateLinkParams)) {
-      const presignedUrl = await getPresignedUrl({
+      const presignedUrlParams: PresignedUrlPayload = {
         method: 'get',
         ...generateLinkParams,
-      });
+      };
+      if (presignedUrlParams.name === undefined && filename) {
+        presignedUrlParams.name = filename;
+      }
+      const presignedUrl = await getPresignedUrl(presignedUrlParams);
       if (presignedUrl) {
         onSuccess(presignedUrl, action);
       }
