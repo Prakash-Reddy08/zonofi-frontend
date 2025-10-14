@@ -73,6 +73,7 @@ export interface ConversationData {
   workspaceId: string;
   customerId: string;
   summary?: string;
+  chatId?: string;
 }
 
 export interface ConversationMetadata {

@@ -47,6 +47,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         refreshingContent={<div className="refresh-loader"></div>}
         resistance={1.2}
         pullDownThreshold={60}
+        className="pull-to-refresh-container"
       >
         <View
           onScroll={onScroll}

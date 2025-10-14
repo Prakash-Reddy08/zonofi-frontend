@@ -22,7 +22,7 @@ export interface ConversationListResponse {
 export interface ConversationData {
   customerPhone?: string;
   customerName?: string;
-  metadata: ConversationMetadata;
+  metadata?: ConversationMetadata;
   lastMessageAt: string;
   status: string;
   isAssigned: boolean;
@@ -35,8 +35,8 @@ export interface ConversationData {
 }
 
 interface ConversationMetadata {
-  assignedTo: ConversationAssignee[];
-  tags: string[];
+  assignedTo?: ConversationAssignee[];
+  tags?: string[];
   customerType?: 'new' | 'new_lead';
 }
 

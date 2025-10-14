@@ -153,7 +153,8 @@ export const GrowDashboardConversationView: React.FC<
                   }}
                   index={index}
                   onClick={() => {
-                    goToDetails(item?.customerId);
+                    item?.customerId !== item?.chatId &&
+                      goToDetails(item?.customerId);
                   }}
                 />
               ),

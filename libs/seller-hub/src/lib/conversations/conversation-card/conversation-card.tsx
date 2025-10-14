@@ -38,16 +38,22 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   findTagType,
   ...item
 }) => {
+  console.log('item : ', item);
   const {
     customerName = '',
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [], customerType },
+    metadata = {},
     conversationId,
     summary,
     customerId,
   } = item;
+
+  const assignedTo = metadata?.assignedTo || [];
+  const tags = metadata?.tags || [];
+  const customerType = metadata?.customerType || '';
+
   const navigate = useNavigate();
 
   const workspaceId = useAppSelector(getSellerWorkspaceId);
@@ -118,7 +124,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               <div className="assignee-details">
                 <UserFilled color="#249F6C" />
                 {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
-                  assignedTo.length - 1 > 0 ? ` + ${assignedTo.length - 1}` : ''
+                  assignedTo?.length - 1 > 0
+                    ? ` + ${assignedTo?.length - 1}`
+                    : ''
                 }`}
               </div>
             )}
@@ -140,7 +148,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
             {summary ?? lastMessage}
           </div>
         </div>
-        {(tags.length > 0 || customerType) && (
+        {(tags?.length > 0 || customerType) && (
           <div className="conversation-tags">
             {customerType && (
               <div

@@ -28,3 +28,8 @@
     transform: rotate(360deg);
   }
 }
+
+.ptr__children {
+  display: flex;
+  flex-direction: column;
+}
