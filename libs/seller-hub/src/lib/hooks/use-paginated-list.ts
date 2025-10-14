@@ -124,6 +124,7 @@ export const usePaginatedList = <T>({
     } else if (isError) {
       setIsPageLoading(false);
       paginationLock.current = false;
+      hasMoreDataRef.current = false;
     }
   }, [apiResponseData, isLoading, isError, pageNo]);
 
