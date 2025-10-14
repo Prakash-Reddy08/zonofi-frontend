@@ -1,4 +1,11 @@
-import { CountryObject } from './types';
+export interface CountryObject {
+  name: string;
+  code: string;
+  flag: string;
+  dial_code: string;
+  currency_code: string;
+  time_zones: string[];
+}
 
 export const COUNTRIES_DATA: CountryObject[] = [
   {
@@ -2045,3 +2052,5 @@ export const COUNTRIES_DATA: CountryObject[] = [
     time_zones: ['Africa/Harare'],
   },
 ];
+
+export type CountryCode = typeof COUNTRIES_DATA[number]['code'];
