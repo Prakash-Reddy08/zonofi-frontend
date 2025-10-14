@@ -2,15 +2,17 @@
   height: 100dvh;
   overflow: hidden;
   background-color: var(--gray-100);
+  display: flex;
+  flex-direction: column;
 }
 
 .screen-children {
   flex: 1;
   position: relative;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch; 
-  scroll-behavior: smooth; 
-  padding-bottom: 16px; 
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding-bottom: 16px;
 }
 
 .refresh-loader {
@@ -28,6 +30,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -42,4 +45,3 @@
 .react-simple-pull-to-refresh__pull-down {
   transition: none !important;
 }
-

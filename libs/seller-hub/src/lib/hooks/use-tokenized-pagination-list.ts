@@ -182,5 +182,6 @@ export const useTokenizedPaginatedList = <T>({
     resetAll,
     isPageLoading,
     hasMoreData,
+    isEndOfList: !hasMoreData,
   };
 };

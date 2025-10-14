@@ -10,7 +10,12 @@ import {
 import React, { useEffect } from 'react';
 import { ConversationCard } from '../conversation-card/conversation-card';
 import './conversation-list.scss';
-import { EmptyStateView, ListSkeleton, SpinnerLoader } from '../../components';
+import {
+  EmptyStateView,
+  EndListView,
+  ListSkeleton,
+  SpinnerLoader,
+} from '../../components';
 import { ConvervationModalVariant } from '../../types';
 import { isEmpty } from 'lodash';
 import { TagsKey } from '../contstants';
@@ -27,6 +32,7 @@ interface ConversationListProps {
   isLoading: boolean;
   findStatusCategory: (status: string) => ConversationStatusGroup;
   findTagType: (tag: string) => TagsKey;
+  isEndOfList?: boolean;
 }
 
 export const ConversationList: React.FC<ConversationListProps> = ({
@@ -38,6 +44,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   isPageLoading,
   findStatusCategory,
   findTagType,
+  isEndOfList,
 }) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
@@ -76,6 +83,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
       )}
       <div ref={lastItemRef} />
       {isPageLoading && <SpinnerLoader />}
+      {isEndOfList && <EndListView />}
     </div>
   );
 };
