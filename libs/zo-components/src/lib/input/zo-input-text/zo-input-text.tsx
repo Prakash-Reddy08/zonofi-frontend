@@ -14,7 +14,8 @@ import React, {
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
-import { getCurrencySign } from '@zonofi/common';
+import { getCurrencySign, splitPhoneNumber } from '@zonofi/common';
+import { CountryCodeSelector } from './country-code-selector';
 
 type InputVariants = 'default' | 'currency' | 'phone';
 
@@ -202,7 +203,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }
 
   const [val, setVal] = useState<string | number | null>(
-    inputType === 'number' && value ? Number(value) : value || ''
+    value ?? inputFieldProps?.value ?? ''
   );
   const [isFocused, setIsFocused] = useState(false);
 
@@ -218,8 +219,16 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     setVal(inputType === 'number' && value ? Number(value) : value || '');
   }, [value, inputType]);
 
+  useEffect(() => {
+    if (inputVariant === 'phone') {
+      const initialValue = (value ?? inputFieldProps?.value ?? '') as string;
+      const phoneData = splitPhoneNumber(initialValue);
+      setVal(phoneData.phone);
+    }
+  }, [inputFieldProps?.value, inputVariant, value]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value;
+    const inputValue = e.target.value;
 
     if (inputType === 'number') {
       if (inputValue === '') {
@@ -264,6 +273,15 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     if (inputVariant === 'currency') {
       return (
         <span className="custom-adornment-class">{getCurrencySign()}</span>
+      );
+    }
+    if (inputVariant === 'phone') {
+      const initialValue = (value ?? inputFieldProps?.value ?? '') as string;
+      const phoneData = splitPhoneNumber(initialValue);
+      return (
+        <span className="custom-adornment-class">
+          <CountryCodeSelector initial={phoneData.countryCode} />
+        </span>
       );
     }
     if (startAdornment) {
@@ -367,6 +385,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           dir: textDirection,
           ...inputFieldProps,
           style: mergedStyles,
+          value: val,
         }}
       >
         {children}
