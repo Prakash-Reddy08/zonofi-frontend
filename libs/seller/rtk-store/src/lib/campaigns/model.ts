@@ -1092,7 +1092,7 @@ export interface CampaignDataProps {
     headerText: string;
     dataUrl: any;
   };
-  audienceType?: 'static' | 'dynamic' | 'ctwa';
+  audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
   footerText?: string;
   isfooterIncludes?: boolean;
   teamMemberEnable?: boolean;

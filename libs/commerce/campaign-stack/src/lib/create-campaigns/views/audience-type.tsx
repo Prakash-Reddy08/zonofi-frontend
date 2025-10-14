@@ -44,13 +44,24 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
     },
     {
       icon: SHARED_SVGS.OnClickIcon,
-      heading: 'Click to WhatsApp Ads (CTWA)',
+      heading: 'CTWA, Meta Lead gen & India Mart',
       value: 'ctwa',
       content:
         'Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly.',
       checked: campaignData.audienceType === 'ctwa',
       onclick: () => {
         onChange('audienceType', 'ctwa');
+      },
+    },
+    {
+      icon: SHARED_SVGS.EventsIcon,
+      heading: 'Events',
+      value: 'events',
+      content:
+        'Target customers whenever there is a new product launch/new pricelist',
+      checked: campaignData.audienceType === 'events',
+      onclick: () => {
+        onChange('audienceType', 'events');
       },
     },
   ];

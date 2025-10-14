@@ -783,6 +783,7 @@ import GrowSetupLoaderLottie from './lotties/grow-setup-loader.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
 import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
+import EventsIcon from './svgs/events-icon.svg';
 
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
@@ -1317,6 +1318,7 @@ export const SHARED_SVGS = {
   ReInviteIcon,
   InviteSentIcon,
   ClockBlackIcon,
+  EventsIcon,
   WhatsAppDisableIcon,
   WhatsAppIconComponent,
   ArrowRight,
