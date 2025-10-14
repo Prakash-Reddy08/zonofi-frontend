@@ -277,6 +277,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           ref={inputRef}
           label={Strings.MOBILE_NUM_EMAILID}
           onChangeText={(text) => {
+            setError(errorInitialState);
             if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
               setInputIsMobileNumber(_.isFinite(Number(text[0])));
             }
