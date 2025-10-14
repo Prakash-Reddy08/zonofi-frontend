@@ -287,6 +287,17 @@ export const useMobileWhatsappSimulator = () => {
               };
               dispatch(upsertMessage(incomingMessage));
             });
+            window.parent.postMessage(
+              {
+                source: 'iframe',
+                type: 'DATA_TO_TYPEBOT',
+                payload: {
+                  blockId: response?.data?.blockId ?? '',
+                  groupId: response?.data?.groupId ?? '',
+                },
+              },
+              '*'
+            );
           }
           if (response?.data?.customer) {
             const customer: RegisteredCustomer = response.data.customer;

@@ -86,7 +86,6 @@ const Simulator = () => {
     const handleMessage = (event: MessageEvent<LauncherMessage>) => {
       if (event.data.type === 'RESET_SESSION_DATA') {
         if (event?.data?.payload?.clearSessionData) {
-          console.log('test: status');
           dispatch(clearAllMessageData());
           dispatch(clearSimulatorData());
         }
