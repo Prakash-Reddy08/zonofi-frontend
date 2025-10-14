@@ -95,6 +95,7 @@ export const usePricingData = (pathname: string) => {
     isPageLoading,
     onScroll,
     resetAll,
+    isEndOfList,
   } = usePaginatedList<CustomerData | CfaData>({
     fetchDataApiCall: fetchCustomersOrCfas,
     apiResponseData:
@@ -151,5 +152,6 @@ export const usePricingData = (pathname: string) => {
     onCustomerSelect,
     onScroll,
     setShowSearch,
+    isEndOfList,
   };
 };

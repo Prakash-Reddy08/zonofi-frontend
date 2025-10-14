@@ -12,6 +12,7 @@ import {
   SVGS,
   View,
   usePaginatedList,
+  EndListView,
 } from '@zonofi/seller-hub';
 import {
   dispatch,
@@ -99,6 +100,7 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -163,10 +165,11 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
                 showSelection
               />
             ))}
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
           </View>
         )}
+        <div ref={lastItemRef} />
+        {!isEndOfList && <SpinnerLoader />}
+        {isEndOfList && <EndListView />}
 
         {selctedInvoiceItems.length > 0 && (
           <View className="invoice-list-button-view">

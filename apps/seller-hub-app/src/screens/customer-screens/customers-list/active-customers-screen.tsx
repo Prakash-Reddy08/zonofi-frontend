@@ -14,6 +14,7 @@ import {
   useExcludeCustomers,
   useUrlDateRange,
   CustomerSkeleton,
+  EndListView,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -44,6 +45,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     fetchActiveCustomers,
     setDateRangeSelection,
     isLoading,
+    isEndOfList,
   } = useActiveCustomersList();
 
   const {
@@ -121,8 +123,9 @@ export const ActiveCustomersScreen: React.FC = () => {
             ))}
           </View>
         )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
+        <div ref={lastItemRef} />
+        {!isEndOfList && <SpinnerLoader />}
+        {isEndOfList && <EndListView />}
 
         {excludedCustomerIds?.length > 0 && (
           <View className="active-customers-button-view">

@@ -49,6 +49,7 @@ export const useActiveCustomersList = () => {
     pageNo,
     onScroll,
     isPageLoading,
+    isEndOfList,
   } = usePaginatedList<ActiveCustomer>({
     fetchDataApiCall: fetchActiveCustomers,
     apiResponseData: memoizedActiveCustomers,
@@ -95,5 +96,6 @@ export const useActiveCustomersList = () => {
       pageNo === 1 &&
       (activeCustomersApiResponse.isUninitialized ||
         activeCustomersApiResponse.isLoading),
+    isEndOfList,
   };
 };

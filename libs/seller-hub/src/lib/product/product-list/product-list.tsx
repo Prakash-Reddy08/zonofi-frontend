@@ -15,6 +15,7 @@ import { ProductCard, ProductCardProps } from '../product-card/product-card';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
+  EndListView,
   FilterModal,
   ListSkeleton,
   SpinnerLoader,
@@ -29,8 +30,6 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
   onScroll: () => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
-  pageNo: number;
-  isPageLoading: boolean;
   total: number;
   searchKey: string;
   isLoading: boolean;
@@ -38,14 +37,13 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   showFilter: boolean;
   filterIndex?: number;
   setFilterIndex?: (val: number) => void;
+  isEndOfList?: boolean;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
   data,
   onScroll,
   lastItemRef,
-  pageNo,
-  isPageLoading,
   total,
   searchKey,
   variant,
@@ -53,6 +51,7 @@ export const ProductList: React.FC<ProductListProps> = ({
   setShowFilter,
   showFilter,
   selectedProducts,
+  isEndOfList,
   ...props
 }) => {
   const navigate = useNavigate();
@@ -102,9 +101,11 @@ export const ProductList: React.FC<ProductListProps> = ({
                   />
                 );
               })}
-              <View ref={lastItemRef} />
-              {isPageLoading && <SpinnerLoader />}
+              <div ref={lastItemRef} />
+              {!isEndOfList && <SpinnerLoader />}
+              {isEndOfList && <EndListView />}
             </View>
+
             {selectedProducts && selectedProducts?.size > 0 && (
               <View
                 className="view-selected-items"

@@ -30,9 +30,7 @@ export const PricingProductScreen: React.FC = () => {
 
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     categoryTree,
     total,
     onSearchCancel,
@@ -52,6 +50,7 @@ export const PricingProductScreen: React.FC = () => {
     priceLoading,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   } = useProductByCustomerList();
 
   return (
@@ -94,9 +93,7 @@ export const PricingProductScreen: React.FC = () => {
       <ProductList
         data={productsData}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
         onScroll={onScroll}
-        isPageLoading={isPageLoading}
         variant={ProductCardVariant.EDIT_PRICE}
         total={total}
         searchKey={searchKey as string}
@@ -105,6 +102,7 @@ export const PricingProductScreen: React.FC = () => {
         showFilter={showFilter}
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
+        isEndOfList={isEndOfList}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <View className="save-product-prices-button">

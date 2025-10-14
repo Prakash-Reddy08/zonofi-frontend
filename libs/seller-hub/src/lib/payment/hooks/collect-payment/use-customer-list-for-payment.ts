@@ -55,6 +55,7 @@ export const useCustomerListForPayment = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<CustomerData>({
     fetchDataApiCall: fetchCustomers,
     apiResponseData: memoizedCustomerData,
@@ -81,5 +82,6 @@ export const useCustomerListForPayment = () => {
       pageNo === 1 &&
       (customerListApiResponse?.isUninitialized ||
         customerListApiResponse?.isLoading),
+    isEndOfList,
   };
 };

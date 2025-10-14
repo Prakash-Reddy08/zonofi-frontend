@@ -177,6 +177,7 @@ export const useInvoiceList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -224,5 +225,6 @@ export const useInvoiceList = () => {
     sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
     searchKey,
     onSearchCancel,
+    isEndOfList,
   };
 };
