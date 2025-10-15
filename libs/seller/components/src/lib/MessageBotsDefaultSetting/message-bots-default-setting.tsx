@@ -300,7 +300,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             {isValidIntent && (
               <MessageBotSettingContainer
                 title="Agent Settings"
-                description="Business-to-Business (B2B) Integration Process"
+                description=""
                 showSwitchButton={false}
                 switchButtonCurrentState={agentSettings}
                 onToggleSwitchButton={(val) => setAgentSettings(val)}
@@ -310,7 +310,12 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   className="agent-settings-container"
                   style={{ display: 'flex', justifyContent: 'space-between' }}
                 >
-                  <span className="primary-font-regular">B2C Order agent</span>
+                  <span
+                    className="primary-font-regular"
+                    style={{ fontSize: '14px' }}
+                  >
+                    Enable B2C Order agent
+                  </span>
                   <IOSSwitch
                     checked={agentSettings}
                     onChange={(e) => setAgentSettings?.(e.target.checked)}
