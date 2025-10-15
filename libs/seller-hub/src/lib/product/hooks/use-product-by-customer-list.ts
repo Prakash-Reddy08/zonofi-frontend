@@ -276,7 +276,7 @@ export const useProductByCustomerList = () => {
     if (
       editRemoveOrderResponse.isSuccess &&
       editRemoveOrderResponse.data &&
-      editRemoveOrderResponse.data.orderLines.length > 0
+      editRemoveOrderResponse.data?.orderLines?.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
         (line) => ({
