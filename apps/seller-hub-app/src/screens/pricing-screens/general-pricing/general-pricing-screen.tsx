@@ -26,9 +26,7 @@ import { useNavigate } from 'react-router-dom';
 export const GeneralPricingScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -55,6 +53,7 @@ export const GeneralPricingScreen: React.FC = () => {
     setFilterIndex,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   } = useProductList();
 
   const navigate = useNavigate();
@@ -122,8 +121,6 @@ export const GeneralPricingScreen: React.FC = () => {
         data={productsData}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
         variant={
           sharing
             ? ProductCardVariant.SHARE_PRODUCT
@@ -140,6 +137,7 @@ export const GeneralPricingScreen: React.FC = () => {
         showFilter={showFilter}
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
+        isEndOfList={isEndOfList}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <View className="save-general-prices-button">

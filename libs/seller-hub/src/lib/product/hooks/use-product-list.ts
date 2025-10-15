@@ -183,6 +183,7 @@ export const useProductList = () => {
     onScroll,
     resetAll,
     isPageLoading,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -365,5 +366,6 @@ export const useProductList = () => {
     setSharing,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   };
 };

@@ -14,6 +14,7 @@ import {
   HeaderCard,
   CustomerSkeleton,
   Text,
+  EndListView,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -41,6 +42,7 @@ export const PricingScreen: React.FC = () => {
     onScroll,
     setShowSearch,
     debouncedSearchValue,
+    isEndOfList,
   } = usePricingData(pathname);
 
   return (
@@ -75,40 +77,47 @@ export const PricingScreen: React.FC = () => {
               selectedItems ? 'with-padding-bottom' : ''
             }`}
           >
-            {isEmpty(customerOrCfaData) && (
+            {isEmpty(customerOrCfaData) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoCustomer}
                 message={texts.emptyStateMessage}
               />
+            ) : (
+              <>
+                {showSearch &&
+                  typeof debouncedSearchValue === 'string' &&
+                  debouncedSearchValue?.length > 0 && (
+                    <Text className="customer-list-container--search-results font-regular">
+                      {customerOrCfaData?.length} result
+                      {customerOrCfaData?.length > 1 ? 's' : ''} found for "
+                      <Text className="font-semibold">
+                        {debouncedSearchValue}
+                      </Text>
+                      "
+                    </Text>
+                  )}
+                {customerOrCfaData.map((item, index) => (
+                  <CustomerCard
+                    key={item.id}
+                    customer={item}
+                    onCheckboxToggle={onCustomerSelect}
+                    onCustomerSelect={onCustomerSelect}
+                    isFirst={index === 0}
+                    isLast={index === customerOrCfaData.length - 1}
+                    selectionMode="single"
+                    selectedItem={selectedItems?.id === item.id}
+                    titleKey="companyName"
+                    fallbackKeys={['supplierName']}
+                    showCountryCode={pricingType === PricingType.CFA}
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {showSearch &&
-              typeof debouncedSearchValue === 'string' &&
-              debouncedSearchValue?.length > 0 && (
-                <Text className="customer-list-container--search-results font-regular">
-                  {customerOrCfaData?.length} result
-                  {customerOrCfaData?.length > 1 ? 's' : ''} found for "
-                  <Text className="font-semibold">{debouncedSearchValue}</Text>"
-                </Text>
-              )}
-            {customerOrCfaData.map((item, index) => (
-              <CustomerCard
-                key={item.id}
-                customer={item}
-                onCheckboxToggle={onCustomerSelect}
-                onCustomerSelect={onCustomerSelect}
-                isFirst={index === 0}
-                isLast={index === customerOrCfaData.length - 1}
-                selectionMode="single"
-                selectedItem={selectedItems?.id === item.id}
-                titleKey="companyName"
-                fallbackKeys={['supplierName']}
-                showCountryCode={pricingType === PricingType.CFA}
-              />
-            ))}
           </View>
         )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
       </View>
 
       {selectedItems && (

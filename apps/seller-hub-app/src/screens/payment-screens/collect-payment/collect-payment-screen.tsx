@@ -16,6 +16,7 @@ import {
   CustomerCard,
   CustomerSkeleton,
   EmptyStateView,
+  EndListView,
   HeaderCard,
   SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
@@ -41,6 +42,7 @@ export const CollectPaymentsScreen: React.FC = () => {
     onScroll,
     onWhatsAppPress,
     isloading,
+    isEndOfList,
   } = useCustomerListForPayment();
 
   const successDescription = useMemo(() => {
@@ -85,27 +87,31 @@ export const CollectPaymentsScreen: React.FC = () => {
           <CustomerSkeleton className="collect-skeleton-view" />
         ) : (
           <View className="collect-payment-customer-container">
-            {isEmpty(customerData) && (
+            {isEmpty(customerData) ? (
               <EmptyStateView imageSrc={SVGS.NoCustomer} message={''} />
+            ) : (
+              <>
+                {customerData.map((item, index) => (
+                  <CustomerCard
+                    key={item.id}
+                    customer={item}
+                    onCheckboxToggle={() => setSelectedItems(item)}
+                    onCustomerSelect={() => setSelectedItems(item)}
+                    isFirst={index === 0}
+                    isLast={index === customerData.length - 1}
+                    selectionMode="single"
+                    selectedItem={selectedItems?.id === item.id}
+                    titleKey="companyName"
+                    fallbackKeys={['supplierName']}
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {customerData.map((item, index) => (
-              <CustomerCard
-                key={item.id}
-                customer={item}
-                onCheckboxToggle={() => setSelectedItems(item)}
-                onCustomerSelect={() => setSelectedItems(item)}
-                isFirst={index === 0}
-                isLast={index === customerData.length - 1}
-                selectionMode="single"
-                selectedItem={selectedItems?.id === item.id}
-                titleKey="companyName"
-                fallbackKeys={['supplierName']}
-              />
-            ))}
           </View>
         )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
 
         {selectedItems && (
           <View className="collect-payment-button-view">
