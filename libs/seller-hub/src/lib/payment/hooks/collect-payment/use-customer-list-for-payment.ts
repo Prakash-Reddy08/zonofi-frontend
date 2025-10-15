@@ -63,11 +63,6 @@ export const useCustomerListForPayment = () => {
     uniqueKey: 'id',
     dependencies: [debouncedSearchValue],
     isError: customerListApiResponse.isError,
-    paginationMeta: {
-      startRecord: customerListApiResponse?.data?.startRecord || 0,
-      endRecord: customerListApiResponse?.data?.endRecord || 0,
-      totalCount: customerListApiResponse?.data?.totalCount || 0,
-    },
   });
 
   const onWhatsAppPress = () => {
