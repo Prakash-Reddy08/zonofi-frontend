@@ -54,56 +54,58 @@ export const PricingProductScreen: React.FC = () => {
   } = useProductByCustomerList();
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Customer Pricing',
-        subtitle: customerName,
-        leftIcon: {
-          icon: <BackArrow color="#ffffff" />,
-          onPress: () => navigate(-1),
-        },
-        search: {
-          enabled: showSearch,
-          placeholderText: 'Search for Products',
-          onSearchAction: () => {
-            setShowSearch(false);
-            onSearchCancel();
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Customer Pricing',
+          subtitle: customerName,
+          leftIcon: {
+            icon: <BackArrow color="#ffffff" />,
+            onPress: () => navigate(-1),
           },
-        },
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Products',
+            onSearchAction: () => {
+              setShowSearch(false);
+              onSearchCancel();
+            },
           },
-          {
-            icon: <FilterButton route={FilterRoute.Product} />,
-            onPress: () => setShowFilter(true),
-          },
-        ],
-      }}
-      chipFilters={
-        <ProductFilters
-          segments={segmentFilters}
-          categories={categoryTree as CategoryTreeItem}
-          updateSelectedCategories={setSelectedCategories}
-          updateSelectedSegments={setSelectedSegment}
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+            {
+              icon: <FilterButton route={FilterRoute.Product} />,
+              onPress: () => setShowFilter(true),
+            },
+          ],
+        }}
+        chipFilters={
+          <ProductFilters
+            segments={segmentFilters}
+            categories={categoryTree as CategoryTreeItem}
+            updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
+          />
+        }
+      >
+        <ProductList
+          data={productsData}
+          lastItemRef={lastItemRef}
+          onScroll={onScroll}
+          variant={ProductCardVariant.EDIT_PRICE}
+          total={total}
+          searchKey={searchKey as string}
+          isLoading={isLoading}
+          setShowFilter={setShowFilter}
+          showFilter={showFilter}
+          updatedProducts={updatedProducts}
+          onUpdatePrice={onUpdatePrice}
+          isEndOfList={isEndOfList}
         />
-      }
-    >
-      <ProductList
-        data={productsData}
-        lastItemRef={lastItemRef}
-        onScroll={onScroll}
-        variant={ProductCardVariant.EDIT_PRICE}
-        total={total}
-        searchKey={searchKey as string}
-        isLoading={isLoading}
-        setShowFilter={setShowFilter}
-        showFilter={showFilter}
-        updatedProducts={updatedProducts}
-        onUpdatePrice={onUpdatePrice}
-        isEndOfList={isEndOfList}
-      />
+      </ScreenWrapper>
       {Object.keys(updatedProducts).length > 0 && (
         <View className="save-product-prices-button">
           <CommonButton
@@ -125,6 +127,6 @@ export const PricingProductScreen: React.FC = () => {
           navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS)
         }
       />
-    </ScreenWrapper>
+    </>
   );
 };
