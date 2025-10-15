@@ -400,8 +400,6 @@ export const useMobileWhatsappSimulator = () => {
         ? separator + params.toString()
         : '';
       const baseUrl = `${url}${queryParams}`;
-      console.log('test: url: ', url);
-      console.log('test: baseUrl: ', baseUrl);
       setZonoMoneyUrl(baseUrl);
     } else {
       setZonoMoneyUrl(url);
