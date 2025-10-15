@@ -217,7 +217,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     mobile,
   } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
@@ -255,8 +255,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const variant = isInternalNote
     ? 'sender'
     : isIssue
-      ? 'receiver'
-      : getMessageVariant(sId || uuid || publisher, channel);
+    ? 'receiver'
+    : getMessageVariant(sId || uuid || publisher, channel);
 
   let label = '';
 
@@ -310,8 +310,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     const varName = val?.toLowerCase()?.includes('ledger')
       ? 'Legder balance'
       : val?.toLowerCase()?.includes('invoice')
-        ? 'Invoice records'
-        : 'Outstanding records';
+      ? 'Invoice records'
+      : 'Outstanding records';
 
     console.log('varName : ', varName);
 

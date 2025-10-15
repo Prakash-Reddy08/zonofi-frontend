@@ -658,6 +658,9 @@ export interface AdditionalSetting {
 
 export interface Settings {
   type: string;
+  agentSettings?: {
+    enableB2COrderAgent?: boolean;
+  };
   menuOptions: MenuOption[];
   welcomeMessage: WelcomeMessage;
   salesParentMenuOptions?: MenuOption[];
@@ -723,6 +726,9 @@ export interface UpdateMessageBotSettingRequest {
           en?: string;
           hi?: string;
         };
+        agentSettings?: {
+          enableB2COrderAgent: boolean;
+        };
         menuOptions?: {
           title: {
             en?: string;
@@ -761,6 +767,7 @@ export interface UpdateMessageBotSettingRequest {
         salesCheckInFormId?: string;
       };
     }[];
+
     scheduleOptions?: {
       occurrence: 'one-off' | 'recurring';
       recurringType?: 'rate' | 'cron';

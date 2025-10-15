@@ -17,6 +17,7 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { AGENT_SETUP_ROUTE } from '../navigation';
+import { CountryObject } from '@zonofi/i18n';
 
 export const useLoginSignupScreen = () => {
   const navigate = useNavigate();
@@ -51,6 +52,14 @@ export const useLoginSignupScreen = () => {
     utmId: '',
     utmTerm: '',
     referenceLink: '',
+    selectedCountry: {
+      name: 'India',
+      flag: '🇮🇳',
+      code: 'IN',
+      dial_code: '+91',
+      currency_code: 'INR',
+      time_zones: ['Asia/Kolkata'],
+    },
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -79,7 +88,10 @@ export const useLoginSignupScreen = () => {
   const { trackEvent } = useEventTracking();
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
-  const onUpdateValue = (key: string, value: string | boolean) => {
+  const onUpdateValue = (
+    key: string,
+    value: string | boolean | CountryObject
+  ) => {
     setSellerDetails((prev) => ({
       ...prev,
       [key]: value,
@@ -148,8 +160,10 @@ export const useLoginSignupScreen = () => {
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
-      mobile: `091${sellerDetails?.phoneNumber}`,
+      mobile: `${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
+      defaultCurrencyCode: sellerDetails?.selectedCountry?.currency_code,
+      timeZone: sellerDetails?.selectedCountry?.time_zones[0],
       // planCode: 'OND001',
     };
 

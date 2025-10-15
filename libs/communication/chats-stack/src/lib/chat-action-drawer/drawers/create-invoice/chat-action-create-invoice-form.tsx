@@ -34,7 +34,7 @@ import {
   getFormattedAmount,
   FileUploadOutput,
   ChatActionType,
-  getCurrenySign,
+  getCurrencySign,
 } from '@zonofi/common';
 import GetString from '../create-dispatch-note/components/getString';
 import { borderColor } from '@mui/system';
@@ -773,7 +773,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                     startAdornment: (
                       <InputAdornment position="start">
                         <span style={{ fontSize: '13px' }}>
-                          {getCurrenySign()}
+                          {getCurrencySign()}
                         </span>
                       </InputAdornment>
                     ),

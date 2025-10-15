@@ -115,13 +115,13 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
         phone: isValidValue(data?.companyPhone1)
-          ? '091' + String(data.companyPhone1)
+          ? String(data.companyPhone1)
           : String(getCustomer?.invite?.phone),
         ...(isValidValue(data?.companyPhone2)
-          ? { phone2: '091' + data.companyPhone2 }
+          ? { phone2: data.companyPhone2 }
           : isValidValue(getCustomer?.invite?.phone2)
-            ? { phone2: getCustomer?.invite?.phone2 }
-            : {}),
+          ? { phone2: getCustomer?.invite?.phone2 }
+          : {}),
         inviteId: String(getCustomer?.inviteId) || String(customerId),
         customerDetails: {
           ...(isValidValue(data?.spaceName) && { name: data.spaceName }),
@@ -129,7 +129,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
             companyName: data.companyName,
           }),
           ...(isValidValue(data?.companyPhone1) && {
-            telephone: '091' + data.companyPhone1,
+            telephone: data.companyPhone1,
           }),
           ...(isValidValue(data?.companyEmail) && { email: data.companyEmail }),
           ...(isValidValue(data?.cstnumber) && { CSTNumber: data.cstnumber }),

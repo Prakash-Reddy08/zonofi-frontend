@@ -42,6 +42,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const isSimulation = searchParams.get('isSimulation');
+  const hideTour = searchParams.get('hideTour');
   const waSessionId = searchParams.get('sessionId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
@@ -110,8 +111,12 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('2nd consle log');
     if (isSimulation === 'true') {
       dispatch(updateisSimulation(true));
-      dispatch(updateIsTourActive(true));
-      dispatch(updateCurrentTooltipIndex(0));
+      if (hideTour && hideTour === 'true') {
+        dispatch(updateIsTourActive(false));
+      } else {
+        dispatch(updateIsTourActive(true));
+        dispatch(updateCurrentTooltipIndex(0));
+      }
     }
     if (redirectUrl) {
       getRedirectUrl();
@@ -168,16 +173,11 @@ export const InviteLoadingScreen: React.FC = () => {
             };
           }
           if (responseData.workspace) {
-            const config = {
+            storeData.workspaceConfig = {
               currency: responseData.workspace
                 .defaultCurrencyCode as SupportedCurrency,
               timezone: responseData.workspace.timezone,
             };
-            if (i18nService.isInitialized()) {
-              i18nService.updateConfig(config);
-            } else {
-              i18nService.initialize({});
-            }
           }
           dispatch(onSuccess(storeData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);

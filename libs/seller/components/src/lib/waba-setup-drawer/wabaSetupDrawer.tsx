@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
+import { DrawerWrapperNew, ZoButton } from '@zonofi/zo-components';
 import './wabaSetupDrawer.scss';
 import {
   dispatch,
@@ -20,7 +20,7 @@ import {
   finService,
   updateTourProgress,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { formatPhoneNumber, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import EmbeddedLinkCard from './components/embedded-signup-link';
 
 interface WabaSetupDrawerProps {
@@ -85,25 +85,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         <img src={SHARED_SVGS.ZotokAppsLogo} alt="zotok-apps-logo" />
       </div>
     );
-  };
-
-  const formatPhoneNumber = (number: string) => {
-    // Convert to string to work with digits
-    let numStr = number.toString();
-
-    // Check if it's a 13-digit number
-    if (numStr.length === 13) {
-      // Remove first digit
-      numStr = numStr.substring(1);
-
-      // Add + at beginning
-      numStr = '+' + numStr;
-
-      // Add spacing after first two digits
-      numStr = numStr.substring(0, 3) + ' ' + numStr.substring(3);
-    }
-
-    return numStr;
   };
 
   const renderFirmDetails = () => {

@@ -172,11 +172,7 @@ export const PrincipalInviteScreen: React.FC = () => {
             )}
           </View>
           <View style={styles.detailsRow3}>
-            {renderItem(
-              'Mobile Number',
-              '+91 ' + customerDetails?.phone?.slice(3),
-              '48%'
-            )}
+            {renderItem('Mobile Number', '+' + customerDetails?.phone, '48%')}
             {renderItem(
               'Email Id',
               customerDetails?.customerDetails?.email,

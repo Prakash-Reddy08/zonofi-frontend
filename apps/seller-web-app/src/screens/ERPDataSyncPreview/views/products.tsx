@@ -9,6 +9,7 @@ import {
   AllInclusiveTable,
   Modal,
   ModalType,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -20,7 +21,9 @@ import { useErpProductView } from '../hooks/use-erp-product-view';
 import {
   BulkImportStatus,
   ListInputItemOptions,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
+import { camelCase, startCase } from 'lodash';
 
 interface ProductsProps {
   onContinue: () => any;
@@ -60,9 +63,19 @@ export const Products: React.FC<ProductsProps> = ({
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
+    getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -78,7 +91,7 @@ export const Products: React.FC<ProductsProps> = ({
       <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
         <CustomHeader
           customHeight={50}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -102,6 +115,20 @@ export const Products: React.FC<ProductsProps> = ({
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
             textColor: '#44546F',
           }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -122,9 +149,32 @@ export const Products: React.FC<ProductsProps> = ({
                 wrapperClassName={'fixActionColumn'}
                 showFixedColumnShadow={true}
               />
+            ) : searchKey?.length > 0 ? (
+              <div className="erp-empty-search-screen">
+                <img
+                  className="erp-empty-search-screen-img"
+                  src={SHARED_SVGS.EmptySearchState}
+                  alt=""
+                />
+                <div className="erp-empty-search-screen-title primary-font-regular seller-font-size-medium">
+                  No results found with{' '}
+                  <span className="primary-font-semibold">“{searchKey}”</span>
+                </div>
+              </div>
             ) : (
-              <div className="erp-error-screen">
-                <span style={theme.fontConfig.regular}>No records found</span>
+              <div className="erp-empty-search-screen">
+                <img
+                  className="erp-empty-search-screen-img"
+                  src={SHARED_SVGS.EmptyState}
+                  alt=""
+                />
+                <div className="primary-font-regular seller-font-size-medium">
+                  No Data
+                </div>
+                <div className="primary-font-semibold seller-font-size-medium">
+                  Mapping pending. Records will be visible here after mapping is
+                  done, click on “Done” to start mapping.
+                </div>
               </div>
             )}
             <Footer

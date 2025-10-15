@@ -677,32 +677,22 @@ const Customers: React.FC = () => {
     );
   };
 
-  const trimMobileNum = (customerData) =>
-    customerData?.map((customer) => ({
-      ...customer,
-      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
-    }));
-
   useEffect(() => {
     if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
       setListData(
-        trimMobileNum(
-          customerSearchEnterListRes?.data?.customers?.map((x) => ({
-            ...x,
-            inviteId: x?.id,
-            city: x?.cityName,
-          }))
-        )
+        customerSearchEnterListRes?.data?.customers?.map((x) => ({
+          ...x,
+          inviteId: x?.id,
+          city: x?.cityName,
+        }))
       );
     } else if (response.isSuccess) {
       setListData(
-        trimMobileNum(
-          response?.data?.customers?.map((x) => ({
-            ...x,
-            inviteId: x?.id,
-            city: x?.cityName,
-          }))
-        )
+        response?.data?.customers?.map((x) => ({
+          ...x,
+          inviteId: x?.id,
+          city: x?.cityName,
+        }))
       );
     }
   }, [response, customerSearchEnterListRes, isSearchShow]);
@@ -1143,10 +1133,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-                ? 'cfaCustomers'
-                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-                  ? 'cfaSelectCustomer'
-                  : 'customers',
+              ? 'cfaCustomers'
+              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+              ? 'cfaSelectCustomer'
+              : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1243,10 +1233,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                    ? 'Find Customer & add to cart'
-                    : isLedgerFlow
-                      ? 'Select Customer & Go to Ledger'
-                      : ''),
+                  ? 'Find Customer & add to cart'
+                  : isLedgerFlow
+                  ? 'Select Customer & Go to Ledger'
+                  : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1349,8 +1339,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                  ? []
-                  : []
+                ? []
+                : []
             }
           />
           <AppliedSmartFilterView

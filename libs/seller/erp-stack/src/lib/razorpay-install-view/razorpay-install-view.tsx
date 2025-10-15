@@ -7,7 +7,9 @@ import {
   useLazyGetRazorPayCredentialsQuery,
   useUpdateRazorPayCredentialsMutation,
 } from '@zonofi/seller-rtk-store';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
+import { TypeOptions } from 'react-toastify';
+import { triggerToast } from '@zonofi/seller-design-system';
 export const RazorPayInstallView: React.FC = () => {
   const [keyId, setKeyId] = React.useState('');
   const [keySecret, setKeySecret] = React.useState('');
@@ -17,6 +19,44 @@ export const RazorPayInstallView: React.FC = () => {
   const [getCredentialsAPI, getCredentialsAPIResponse] =
     useLazyGetRazorPayCredentialsQuery();
   const [isMaskedView, setIsMaskedView] = React.useState(false);
+  const triggerToastMessage = ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => {
+    triggerToast({
+      title: message,
+      options: {
+        type,
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        position: 'top-center',
+        theme: 'dark',
+        closeButton: false,
+        className: 'primary-font-regular seller-font-size-regular',
+        style: {
+          width: 'fit-content',
+          minWidth: 'unset',
+          maxWidth: '100%',
+          height: 'fit-content',
+          minHeight: 'unset',
+          maxHeight: '100%',
+        },
+        icon(props) {
+          return props.type === 'success' ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.ErrorIconRed />
+          );
+        },
+      },
+      showDefault: true,
+    });
+  };
   useEffect(() => {
     getCredentialsAPI({
       params: {
@@ -36,15 +76,18 @@ export const RazorPayInstallView: React.FC = () => {
       }
     }
   }, [getCredentialsAPIResponse]);
-  useEffect(() => {
-    if (updateRazorPayCredentialsResponse.isSuccess) {
-      getCredentialsAPI({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
-    }
-  }, [updateRazorPayCredentialsResponse]);
+
+  const onSuccess = () => {
+    triggerToastMessage({
+      message: 'Credentials saved successfully',
+      type: 'success',
+    });
+    getCredentialsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   return getCredentialsAPIResponse.isFetching ? (
     <div className="razorpay-app-loading-spinner">
       <LoadingSpinner size={'large'} />
@@ -133,7 +176,21 @@ export const RazorPayInstallView: React.FC = () => {
                     key_id: keyId,
                     key_secret: keySecret,
                   },
-                });
+                })
+                  .unwrap()
+                  .then(() => {
+                    onSuccess();
+                  })
+                  .catch((e) => {
+                    if (e.originalStatus === 201) {
+                      onSuccess();
+                    } else {
+                      triggerToastMessage({
+                        message: 'Something went wrong',
+                        type: 'error',
+                      });
+                    }
+                  });
               }}
               isLoading={updateRazorPayCredentialsResponse.isLoading}
               label={isMaskedView ? 'Edit' : 'Save'}

@@ -7,6 +7,12 @@ export interface CustomerInviteResponse {
   waConfig?: WAConfig;
   isMember?: boolean;
   teamMemberId?: string;
+  workspaceConfig?: WorkspaceDefaults;
+}
+
+export interface WorkspaceDefaults {
+  currency: string;
+  timezone: string;
 }
 
 export interface Seller {

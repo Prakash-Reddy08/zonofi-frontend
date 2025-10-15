@@ -84,8 +84,8 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
         getCustomerListAPIResponse?.data?.customers?.length
           ? SHARED_SVGS.CheckBoxBlueSVG
           : selectedData?.length > 0
-            ? SHARED_SVGS.Neutral
-            : SHARED_SVGS.CheckBoxDefault,
+          ? SHARED_SVGS.Neutral
+          : SHARED_SVGS.CheckBoxDefault,
       handleCheckboxClick: () => {
         if (selectedData?.length > 0) {
           setSelectedData([]);
@@ -118,10 +118,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
             console.log(error);
           }
         }
-        let phoneNumber = item?.phone;
-        if (phoneNumber) {
-          phoneNumber = '+91-' + phoneNumber.slice(3);
-        }
+
         return {
           firmName: (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -160,7 +157,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
                       ? item?.companyName
                       : '',
                   customerName: item?.name || 'N/A',
-                  mobileNumber: phoneNumber || '+91 XXXXX XXXXX',
+                  mobileNumber: item?.phone || '+XXXXX XXXXX',
                   address: item?.address || 'Address not available',
                   invitationNotSent: item?.status === 'N' || false,
                   invitationSent: item?.status === 'P' || false,

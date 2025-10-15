@@ -321,26 +321,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                         )}
                         fontColor="#595959"
                       />
-                      {/* <Tooltip
-                        title={`Routes: ${hoveredEvents?.[0]?.resource?.route
-                          ?.slice(0, 3)
-                          ?.map((x) => x?.name)
-                          ?.join(',')} ${
-                          hoveredEvents?.[0]?.resource?.route?.length > 3
-                            ? `+ ${
-                                hoveredEvents?.[0]?.resource?.route?.length - 3
-                              }`
-                            : ''
-                        }`}
-                      >
-                        <GetString
-                          text={`${hoveredEvents?.[0]?.resource?.route
-                            ?.map((x) => x?.name)
-                            ?.join(',')}`}
-                          fontColor="#595959"
-                          fontSize="12px"
-                        />
-                      </Tooltip> */}
                     </div>
                   </div>
                   <img
@@ -461,8 +441,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                       >
                                         <GetString
                                           text={
-                                            customer?.customerPhone ??
-                                            '+91 XXXXX XXXXX'
+                                            customer?.customerPhone
+                                              ? `+${customer?.customerPhone}`
+                                              : '+XXXXX XXXXX'
                                           }
                                           fontColor="#8C8C8C"
                                           fontSize="12px"

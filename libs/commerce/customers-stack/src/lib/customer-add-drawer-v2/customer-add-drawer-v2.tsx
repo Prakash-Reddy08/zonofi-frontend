@@ -32,6 +32,8 @@ import {
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
+import { i18nService } from '@zonofi/i18n';
+import { appendCountryCode } from '@zonofi/common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -341,20 +343,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
 
-      return Object.entries(obj).reduce(
-        (acc, [key, value]) => {
-          if (_.isPlainObject(value)) {
-            const cleanedValue = cleanObject(value);
-            if (!_.isEmpty(cleanedValue)) {
-              acc[key] = cleanedValue;
-            }
-          } else if (!_.isNil(value) && value !== '') {
-            acc[key] = value;
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
           }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
     }
 
     try {
@@ -363,50 +362,49 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
         : [];
-      const customAttributes = customFields?.reduce(
-        (acc, item) => {
-          const id = item?.id || '';
-          const value = item?.value;
+      const customAttributes = customFields?.reduce((acc, item) => {
+        const id = item?.id || '';
+        const value = item?.value;
 
-          const hasValue =
-            value !== null &&
-            value !== undefined &&
-            (typeof value === 'string' ? value.trim() !== '' : true);
+        const hasValue =
+          value !== null &&
+          value !== undefined &&
+          (typeof value === 'string' ? value.trim() !== '' : true);
 
-          if (!item?.isRequired && !hasValue) {
-            return acc;
-          }
-
-          if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
-            const selectedOptions = (value as AttributeOptionValue[])
-              ?.filter((option) => option?.isSelected)
-              .map((option) => option?.textOptionValue);
-
-            if (item?.isRequired || selectedOptions.length > 0) {
-              acc[id] = selectedOptions;
-            }
-          } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
-            const numericValue = Number(value);
-            if (item?.isRequired || !isNaN(numericValue)) {
-              acc[id] = isNaN(numericValue) ? 0 : numericValue;
-            }
-          } else {
-            acc[id] = (value as string) || '';
-          }
-
+        if (!item?.isRequired && !hasValue) {
           return acc;
-        },
-        {} as Record<string, string | string[] | number>
-      );
+        }
+
+        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+          const selectedOptions = (value as AttributeOptionValue[])
+            ?.filter((option) => option?.isSelected)
+            .map((option) => option?.textOptionValue);
+
+          if (item?.isRequired || selectedOptions.length > 0) {
+            acc[id] = selectedOptions;
+          }
+        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+          const numericValue = Number(value);
+          if (item?.isRequired || !isNaN(numericValue)) {
+            acc[id] = isNaN(numericValue) ? 0 : numericValue;
+          }
+        } else {
+          acc[id] = (value as string) || '';
+        }
+
+        return acc;
+      }, {} as Record<string, string | string[] | number>);
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
-        phone: '091' + formData?.mobile,
-        phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
+        phone: appendCountryCode(formData?.mobile),
+        phone2: formData?.mobile2
+          ? appendCountryCode(formData?.mobile2)
+          : undefined,
         customerDetails: {
           name: formData?.name,
           companyName: formData?.firmName,
-          telephone: '091' + formData?.mobile,
+          telephone: appendCountryCode(formData?.mobile),
           email: formData?.email,
           CSTNumber: formData?.cst,
           gstin: formData?.gst,
@@ -642,8 +640,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: details?.id,
         name: details?.name || '',
         code: details?.distributorCode || '',
-        mobile: details?.invite?.phone?.substring(3) || '',
-        mobile2: details?.invite?.phone2?.substring(3) || '',
+        mobile: details?.invite?.phone || '',
+        mobile2: details?.invite?.phone2 || '',
         email: details?.email || '',
         pin: details?.postalCode || '',
         city: details?.cityName || '',

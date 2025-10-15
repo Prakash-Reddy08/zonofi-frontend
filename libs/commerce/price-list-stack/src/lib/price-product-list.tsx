@@ -34,11 +34,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
-import {
-  getCurrenySign,
-  getFormattedAmount,
-  isValidCurrencyAmount,
-} from '@zonofi/common';
+import { getFormattedAmount, isValidCurrencyAmount } from '@zonofi/common';
 import { ZoInputText } from '@zonofi/zo-components';
 
 interface ColumnData {
@@ -334,9 +330,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               }
             }}
             value={
-              item?.isModified && item?.price ? (Number(item.price) ?? 0) : ''
+              item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
             }
-            startAdornment={getCurrenySign()}
+            inputVariant="currency"
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
@@ -377,10 +373,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             value={
               item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
-                ? (Number(item.ptr) ?? 0)
+                ? Number(item.ptr) ?? 0
                 : ''
             }
-            startAdornment={getCurrenySign()}
+            inputVariant="currency"
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }

@@ -120,8 +120,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               /> */}
               <img
                 src={SHARED_SVGS.AddCircleBlueOutlined}
-                width={18}
-                height={18}
+                width={16}
+                height={16}
               />
             </div>
             {showAddTagsModal && (

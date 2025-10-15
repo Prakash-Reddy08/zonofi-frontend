@@ -22,7 +22,7 @@ import {
   SelectChangeEvent,
   TextField,
 } from '@mui/material';
-import { isNaN } from 'lodash';
+import { isNaN, isString } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -36,7 +36,8 @@ import {
   DrawerInput,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { emailValidate, getCurrenySign } from '@zonofi/common';
+import { emailValidate, getCurrencySign } from '@zonofi/common';
+import { CountryCodeSelector } from '@zonofi/zo-components';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -226,16 +227,20 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix: string = '';
+      let prefix: string | JSX.Element = '';
       if (drawerInput?.prefixType === 'mobile') {
-        prefix = '+91';
+        prefix = <CountryCodeSelector />;
       }
       if (drawerInput?.prefixType === 'currency') {
-        prefix = getCurrenySign();
+        prefix = getCurrencySign();
       }
       const startAdornment = prefix ? (
         <InputAdornment position="start">
-          <span style={{ fontSize: '13px' }}>{prefix}</span>
+          {isString(prefix) ? (
+            <span style={{ fontSize: '13px' }}>{prefix}</span>
+          ) : (
+            prefix
+          )}
         </InputAdornment>
       ) : null;
 
@@ -246,7 +251,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: drawerInput?.prefixType === 'mobile' ? 10 : 100,
+                maxLength: drawerInput?.prefixType === 'mobile' ? 15 : 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -1058,9 +1063,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                    inputType === 'checkboxDropdownInput'
-                  ? formDetails[inputName]?.value
-                  : 'valid';
+                  inputType === 'checkboxDropdownInput'
+                ? formDetails[inputName]?.value
+                : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&

@@ -158,15 +158,15 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
           </span>
         </div>
       ),
-      mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
+      mobile: item?.user?.mobile ? `+${item?.user?.mobile}` : '-',
       email: item?.user?.email ?? '-',
       gst: item?.gstIn ?? '-',
       accountStatus:
         item?.accountStatus === 'IMP'
           ? 'Implementation'
           : item?.accountStatus === 'LIV'
-            ? 'Live'
-            : 'Hold',
+          ? 'Live'
+          : 'Hold',
       action: (
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <KebabMenu

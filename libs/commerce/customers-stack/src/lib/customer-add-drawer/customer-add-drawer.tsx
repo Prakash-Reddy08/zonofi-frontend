@@ -476,20 +476,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
 
-      return Object.entries(obj).reduce(
-        (acc, [key, value]) => {
-          if (_.isPlainObject(value)) {
-            const cleanedValue = cleanObject(value);
-            if (!_.isEmpty(cleanedValue)) {
-              acc[key] = cleanedValue;
-            }
-          } else if (!_.isNil(value) && value !== '') {
-            acc[key] = value;
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
           }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
     }
 
     let newCustomer: CreateCustomerRequest = {
@@ -669,8 +666,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         inviteId: details?.inviteId,
         name: details?.name,
         code: details?.distributorCode,
-        mobile: details?.invite?.phone?.substring(3),
-        mobile2: details?.invite?.phone2?.substring(3),
+        mobile: details?.invite?.phone,
+        mobile2: details?.invite?.phone2,
         email: details?.email || '',
         pin: details?.postalCode || '',
         state: {

@@ -139,14 +139,12 @@ export const parseDate = (dateString: string) => {
   return moment(dateString);
 };
 
-export const formatPhoneNumber = (phoneNumber: string) => {
+export const formatPhoneNumber = (phoneNumber?: string) => {
+  if (!phoneNumber) return '-';
   phoneNumber = phoneNumber.toString();
   phoneNumber = phoneNumber.replace(/^0+/, '');
 
-  const countryCode = phoneNumber.slice(0, 2);
-  const restOfNumber = phoneNumber.slice(2);
-
-  return `+${countryCode} ${restOfNumber}`;
+  return `+${phoneNumber}`;
 };
 
 export const formatDate = (inputDate: string | Date) => {

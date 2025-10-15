@@ -1,22 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import {
-  useLazyGetAllStatesQuery,
-  useEventTracking,
-} from '@zonofi/seller-rtk-store';
-import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking, JTBDEventType } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/gandalf-utilities';
+import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
+import { CountriesList } from '../countries-list/countries-list';
+import { CountryObject } from '@zonofi/i18n';
 
 interface WithoutGstinProps {
   goBack: () => void;
   setShowContactDetails: () => void;
   sellerDetails: SellerDetails;
-  onUpdateValue: (key: string, value: string) => void;
+  onUpdateValue: (key: string, value: string | CountryObject) => void;
   navigateToBusinessCategory: () => void;
   validateGST: () => void;
 }
@@ -29,10 +28,11 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   navigateToBusinessCategory,
   validateGST,
 }) => {
-  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const countryRef = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
+  const [isInternational, setIsInternational] = useState<boolean>(false);
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
   const { trackEvent } = useEventTracking();
-  const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
   const [errors, setErrors] = useState<{
     companyName?: string;
     pinCode?: string;
@@ -60,9 +60,26 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
 
     return Object.keys(newErrors).length === 0;
   }, [sellerDetails]);
-  useEffect(() => {
-    getStatesReq();
-  }, []);
+
+  const clickOnInternationalCustomer = () => {
+    setIsInternational(true);
+    onUpdateValue('selectedCountry', {
+      name: 'India',
+      flag: '🇮🇳',
+      code: 'IN',
+      dial_code: '+91',
+      currency_code: 'INR',
+      time_zones: ['Asia/Kolkata'],
+    });
+  };
+
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -99,25 +116,27 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (getStatesRes?.isSuccess) {
-      const list: {
-        value: string;
-        label: string;
-      }[] = [];
-      getStatesRes?.data?.forEach((state) => {
-        if (state?.name && state?.stateCode) {
-          list.push({
-            label: state?.name,
-            value: state?.name,
-          });
-        }
-      });
-      setStates(list);
-    }
-  }, [getStatesRes]);
-
   const horizontalLayout = viewportWidth > 600;
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = countryRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
 
   console.log('sellerDetails', sellerDetails);
   return (
@@ -279,7 +298,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div className="contactInfo">
                   <label>Mobile Number</label>
                   <p className="primary-font-regular">
-                    +91 {sellerDetails?.phoneNumber}{' '}
+                    {sellerDetails?.phoneNumber}{' '}
                     <span
                       className="icon"
                       style={{ marginLeft: '2px', lineHeight: '28px' }}
@@ -294,6 +313,63 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                     </span>
                   </p>
                 </div>
+              </div>
+            )}
+
+            {isInternational && (
+              <div className="detailsTrade_sec_wrapper">
+                <span className="PhoneIcon">
+                  <SVGS.GlobeIconComponent
+                    width={20}
+                    height={20}
+                    className="GstinIcon"
+                  />
+                </span>
+                <div className="countryInfo">
+                  <label>Country</label>
+                  <div
+                    className="country-container"
+                    ref={countryRef}
+                    onClick={openCountriesDrawer}
+                  >
+                    <span className="country-flag">
+                      {sellerDetails?.selectedCountry?.flag}
+                    </span>
+                    <span className="country-name primary-font-regular">
+                      {sellerDetails?.selectedCountry?.name}
+                    </span>
+                  </div>
+                  <span className="prices-info primary-font-regular">
+                    Prices will be shown in the selected country’s currency.
+                  </span>
+                </div>
+                <SwipeableDrawer
+                  open={countryDrawerOpen}
+                  anchorRef={countryRef}
+                  openDrawer={openCountriesDrawer}
+                  closeDrawer={closeCountriesDrawer}
+                >
+                  <CountriesList
+                    closeCountriesDrawer={closeCountriesDrawer}
+                    selectedCountry={sellerDetails?.selectedCountry}
+                    setSelectedCountry={(selectedCountry) => {
+                      onUpdateValue('selectedCountry', selectedCountry);
+                    }}
+                  />
+                </SwipeableDrawer>
+              </div>
+            )}
+
+            {!isInternational && (
+              <div className="international-info primary-font-regular">
+                If you’re an international customer, please{' '}
+                <span
+                  className="international-info-btn"
+                  onClick={clickOnInternationalCustomer}
+                >
+                  click here to onboard
+                </span>
+                .
               </div>
             )}
 

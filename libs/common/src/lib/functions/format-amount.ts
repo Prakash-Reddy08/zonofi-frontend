@@ -44,12 +44,12 @@ export const getCalculatedAmount = (
 };
 
 /**
- * getCurrenySign(): string
+ * getCurrencySign(): string
  *
  * Returns currency symbol for current locale. Example: "₹", "$", "€"
  * Ideal for text input prefixes.
  */
-export const getCurrenySign = (): string => {
+export const getCurrencySign = (): string => {
   return i18nService.getCurrencySymbol();
 };
 
@@ -86,4 +86,22 @@ export const toMajorCurrency = (amt?: number | null): number => {
  */
 export const isValidCurrencyAmount = (amt: string): boolean => {
   return i18nService.isValidDecimalCurrency(amt);
+};
+
+/**
+ * getAmountByCurrencyCode(amt: number, currencyCode: string): string
+ *
+ * Formats amount with currency symbol by currency code.
+ * Maps INR to 'en-IN', others to 'en-US' locale.
+ */
+export const getAmountByCurrencyCode = (
+  amt: number,
+  currencyCode: string
+): string => {
+  const locale = currencyCode === 'INR' ? 'en-IN' : 'en-US';
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currencyCode,
+  });
+  return formatter.format(amt);
 };

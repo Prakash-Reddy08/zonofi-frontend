@@ -430,7 +430,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         {renderContent('Login URL', appUrl, true)}
         {renderContent(
           'Mobile Number (Login Id)',
-          userCreatedResponse?.data?.user?.mobile?.slice(3),
+          userCreatedResponse?.data?.user?.mobile,
           true
         )}
         {renderContent(

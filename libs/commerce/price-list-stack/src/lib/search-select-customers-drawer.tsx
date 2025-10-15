@@ -73,11 +73,7 @@ export const SearchSelectCustomersDrawer: React.FC<
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item, index) => {
-      const address = item?.physicalAddress
-        ? JSON.parse(item?.physicalAddress)?.address1 ||
-          JSON.parse(item?.physicalAddress)?.address2 ||
-          '-'
-        : '-';
+      const isLocked = item?.isActive === 0;
       return {
         firmName: {
           title: (
@@ -94,20 +90,20 @@ export const SearchSelectCustomersDrawer: React.FC<
                         text={
                           item?.companyName?.length > 26
                             ? `${item?.companyName?.slice(0, 26)}...`
-                            : (item?.companyName ?? '-')
+                            : item?.companyName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    (item?.companyName ?? '-')
+                    item?.companyName ?? '-'
                   ),
                 customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: '',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
+                invitationNotSent: item?.status === 'N',
+                invitationSent: item?.status === 'P',
+                newEntry: item?.status === 'M',
                 isLocked: item?.isActive === 0,
               }}
               index={index}
@@ -117,7 +113,9 @@ export const SearchSelectCustomersDrawer: React.FC<
           image: (
             <img
               src={
-                priceListData?.customerIds?.some((id) => item.id === id)
+                isLocked
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : priceListData?.customerIds?.some((id) => item.id === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -126,52 +124,66 @@ export const SearchSelectCustomersDrawer: React.FC<
               style={{
                 paddingLeft: '4px',
                 paddingRight: '12px',
-                cursor: 'pointer',
+                cursor: isLocked ? 'default' : 'pointer',
               }}
               onClick={() => {
-                if (priceListData?.customerIds?.some((id) => item.id === id)) {
-                  onChange(
-                    'customerIds',
-                    priceListData?.customerIds?.filter((x) => x !== item?.id)
-                  );
-                  onChange(
-                    'draftCustomerData',
-                    priceListData?.draftCustomerData?.filter(
-                      (x) => x.id !== item?.id
-                    )
-                  );
-                } else {
-                  onChange('customerIds', [
-                    ...(priceListData?.customerIds
-                      ? priceListData?.customerIds
-                      : []),
-                    item.id,
-                  ]);
-                  onChange('draftCustomerData', [
-                    ...(priceListData?.draftCustomerData
-                      ? priceListData?.draftCustomerData
-                      : []),
-                    item,
-                  ]);
+                if (!isLocked) {
+                  if (
+                    priceListData?.customerIds?.some((id) => item.id === id)
+                  ) {
+                    onChange(
+                      'customerIds',
+                      priceListData?.customerIds?.filter((x) => x !== item?.id)
+                    );
+                    onChange(
+                      'draftCustomerData',
+                      priceListData?.draftCustomerData?.filter(
+                        (x) => x.id !== item?.id
+                      )
+                    );
+                  } else {
+                    onChange('customerIds', [
+                      ...(priceListData?.customerIds
+                        ? priceListData?.customerIds
+                        : []),
+                      item.id,
+                    ]);
+                    onChange('draftCustomerData', [
+                      ...(priceListData?.draftCustomerData
+                        ? priceListData?.draftCustomerData
+                        : []),
+                      {
+                        id: item?.id,
+                        customerName: item?.name ?? '',
+                        customerCode: item?.customerCode ?? '',
+                        firmName: item?.companyName ?? '',
+                        phoneNumber: item?.phone ?? '',
+                      },
+                    ]);
+                  }
                 }
               }}
+              alt=""
             />
           ),
         },
-        address:
-          address && address?.length > 26 ? (
-            <LightTooltip title={address ?? '-'} placement="bottom">
+        customerCode:
+          item?.distributorCode && item?.distributorCode?.length > 32 ? (
+            <LightTooltip
+              title={item?.distributorCode ?? '-'}
+              placement="bottom"
+            >
               <GetString
                 text={
-                  address?.length > 26
-                    ? `${address?.slice(0, 26)}...`
-                    : (address ?? '-')
+                  item?.distributorCode?.length > 26
+                    ? `${item?.distributorCode?.slice(0, 26)}...`
+                    : item?.distributorCode ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            (address ?? '-')
+            item?.distributorCode ?? '-'
           ),
         action: null,
       };

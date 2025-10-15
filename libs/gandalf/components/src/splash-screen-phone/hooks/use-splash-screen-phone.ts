@@ -56,8 +56,8 @@ export const useSplashScreenPhone = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-            ? 'Invalid Mobile Number'
-            : '',
+          ? 'Invalid Mobile Number'
+          : '',
       });
 
       return isValid;
@@ -107,7 +107,7 @@ export const useSplashScreenPhone = ({
     const payload = {
       authChannel: 'mobile' as AuthChannel,
       mobile: `091${loginVal}`,
-      isSelfOnboarding: true,
+      doCreateUser: true,
     };
 
     onUpdateValue?.('phoneNumber', `091${loginVal}`);

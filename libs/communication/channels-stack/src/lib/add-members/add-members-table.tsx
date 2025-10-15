@@ -131,8 +131,8 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
                 uri: memberList?.includes(item?.id)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : selectedIds.some((id) => id === item.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.CheckBoxDefault,
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault,
               }}
               style={{
                 height: 15,
@@ -202,7 +202,7 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
         return {
           teamMemberName: renderCheckBoxNavigate(item),
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-          mobile: item?.mobile ? `+91-${item?.mobile?.slice(3)}` : '',
+          mobile: item?.mobile ? `+${item?.mobile}` : '',
           status: item?.isActive ? 'Active' : 'Inactive',
           role: (
             <Select

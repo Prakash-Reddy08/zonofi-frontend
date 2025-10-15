@@ -78,8 +78,8 @@ export const useGetConversationList = () => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-            ? { assignedToMe: true }
-            : { category: appliedStatus }),
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
       });
     },
     [appliedDateRange, appliedStatus, startKey]
@@ -99,6 +99,7 @@ export const useGetConversationList = () => {
     isPageLoading,
     nextToken,
     onScroll,
+    isEndOfList,
   } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
@@ -159,5 +160,6 @@ export const useGetConversationList = () => {
     setFilterPage,
     showFilter,
     setShowFilter,
+    isEndOfList,
   };
 };

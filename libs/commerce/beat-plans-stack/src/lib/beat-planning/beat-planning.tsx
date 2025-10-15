@@ -110,7 +110,9 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           <span className="primary-font-semibold">
             {isUpdate
               ? 'Edit Beat Plan'
-              : `Create Beat Plan By ${beatPlanType === 'route' ? 'Route' : 'Customers'}`}
+              : `Create Beat Plan By ${
+                  beatPlanType === 'route' ? 'Route' : 'Customers'
+                }`}
           </span>
         </div>
 
@@ -195,7 +197,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             options={teamMembersList?.map((x) => ({
               label: x?.label ?? '',
               value: x?.value ?? '',
-              subValue: x?.mobile ?? '',
+              subValue: x?.mobile ? `+${x?.mobile}` : '',
             }))}
             required={true}
             showAvatar={true}

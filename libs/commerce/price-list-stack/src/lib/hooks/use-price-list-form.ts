@@ -59,7 +59,7 @@ export const usePriceListForm = (props: {
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getWorkspaceId);
 
-  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.id);
+  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.cfaId);
   const segment = priceListData?.segmentsData?.map((segment) => segment.name);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -420,8 +420,23 @@ export const usePriceListForm = (props: {
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? customerRes?.data?.customers ?? []
-            : cfaResponse?.data?.cfas ?? [];
+            ? customerRes?.data?.customers
+                ?.filter((x) => x?.isActive === 1)
+                ?.map((item) => ({
+                  id: item?.id,
+                  customerName: item?.name ?? '',
+                  customerCode: item?.customerCode ?? '',
+                  firmName: item?.companyName ?? '',
+                  phoneNumber: item?.phone ?? '',
+                })) ?? []
+            : cfaResponse?.data?.cfas?.map((item) => ({
+                cfaId: item?.id,
+                cfaName: item?.supplierName,
+                cfaCode: item?.fulfillmentLocationCode,
+                city: `${item?.cityName}, ${item?.stateName}`,
+                mobile: item?.phone,
+                pinCode: item?.postalCode,
+              })) ?? [];
         const data =
           draftField === 'draftCustomerData'
             ? priceListData?.draftCustomerData ?? []
@@ -457,9 +472,9 @@ export const usePriceListForm = (props: {
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
-    priceListData?.cfaData?.map((x) => x?.id),
+    priceListData?.cfaData?.map((x) => x?.cfaId),
     priceListData?.draftCfaIds?.length > 0
-      ? priceListData?.cfaData?.map((x) => x?.id)
+      ? priceListData?.cfaData?.map((x) => x?.cfaId)
       : [],
     'draftCfaIds',
     onChange

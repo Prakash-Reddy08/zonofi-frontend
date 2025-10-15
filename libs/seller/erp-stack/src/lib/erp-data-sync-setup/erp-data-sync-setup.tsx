@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { CustomSvg, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from './hooks/use-erp-data-sync-setup';
@@ -15,6 +15,11 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
   goToList,
 }) => {
   const { theme } = useContext(ThemeContext);
+
+  const [showDownloadPopup, setShowDownloadPopup] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+
+  const popupRef = useRef<HTMLDivElement>(null);
 
   const {
     erps,
@@ -45,6 +50,99 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     }
   }, [selectedErp]);
 
+  const handleDownloadClick = (templateName: string) => {
+    setSelectedTemplate(templateName);
+    setShowDownloadPopup(true);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(event.target as Node)
+      ) {
+        setShowDownloadPopup(false);
+        setSelectedTemplate(null);
+      }
+    };
+
+    if (showDownloadPopup) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showDownloadPopup]);
+
+  const downloadTemplates = [
+    {
+      name: 'Customer Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Customer_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Customer_Master.xlsx',
+    },
+    {
+      name: 'Product Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Product_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Product_Master.xlsx',
+    },
+    {
+      name: 'Invoice Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Invoice_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Invoice_Master.xlsx',
+    },
+    {
+      name: 'Ledger Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Ledger_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Ledger_Master.xlsx',
+    },
+    {
+      name: 'Price List Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/PriceList_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/PriceList_Master.xlsx',
+    },
+    {
+      name: 'Cart Upload Regular',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Order_Master_RegularCart.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Order_Master_RegularCart.xlsx',
+    },
+    {
+      name: 'Universal Order Upload',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Order_Inbound_Master_Universal_Format.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Order_Inbound_Master_Universal_Format.xlsx',
+    },
+  ];
+
+  const downloadTemplatesRight = [
+    {
+      name: 'CFA Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/CFA_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/CFA_Master.xlsx',
+    },
+    {
+      name: 'Division Master',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Division_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Division_Master.xlsx',
+    },
+    {
+      name: 'Customer Beat Plan',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Customer_Beat_Plan_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Customer_Beat_Plan_Master.xlsx',
+    },
+    {
+      name: 'Route Beat Plan',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Routes_Beat%20Plan_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Routes_Beat%20Plan_Master.xlsx',
+    },
+    {
+      name: 'Trial Balance',
+      csv: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Trial%20balance_Master.csv',
+      xlsx: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Trial%20balance_Master.xlsx',
+    },
+  ];
+
   return (
     <div className="erp-data-sync-setup newDataSync">
       <div className="erp-data-sync-setup-title-section">
@@ -57,13 +155,6 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
         />
         <div className="erp-data-sync-setup-title-section-span">
           <span className="primary-font-semibold">New Data Sync</span>
-          {/* <span
-            className="erp-setup-sub-heading"
-            style={{ ...theme.fontConfig.regular }}
-          >
-            Select the ERP software you use and choose the sync type. This helps
-            you keep your data synced with your ERP and the platform.
-          </span> */}
         </div>
       </div>
       <div className="erp-data-sync-body" style={{ flex: 0 }}>
@@ -325,82 +416,166 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             )}
         </div>
       </div>
-      <div className="erp-data-sync-body" style={{ flex: 1 }}>
-        <div className="erp-data-sync-body-top-sec">
-          <div className="erp-data-sync-body-head-sec">
-            <span className="primary-font-semibold">
-              Download Sample Templates
-            </span>
-            <span className="erp-setup-sub-heading primary-font-regular">
-              Download sample templates with predefined columns and sample data
-              to format and upload your business data correctly.
-            </span>
-          </div>
-          <div className="downloadSampleTemplate primary-font-regular">
-            <div className="download-template-list">
-              <div className="download-template-header">
-                <span className="left primary-font-semibold">
-                  Template file name
-                </span>
-                <span className="devideLine">|</span>
-                <span className="right primary-font-semibold">Action</span>
-              </div>
-              {[
-                { name: 'customer_master_template.csv' },
-                { name: 'product_master_template.csv' },
-                { name: 'price_list_master_template.xls' },
-                { name: 'cart_upload_regular_template.csv' },
-                { name: 'cart_upload_pivot_template.csv' },
-                { name: 'universal_order_upload_template.xlsx' },
-              ].map((item, index) => (
-                <div key={index} className="download-template-row">
-                  <span className="template-file-name">{item.name}</span>
-                  <span
-                    className="template-download-link primary-font-semibold"
-                    onClick={() => {
-                      // 👉 Replace with actual file download URL if available
-                      const fileUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${item.name}`;
-                      window.open(fileUrl, '_blank');
-                    }}
-                  >
-                    Download
-                  </span>
-                </div>
-              ))}
+      {selectedErp === 'other' && (
+        <div className="erp-data-sync-body sampleTemplate" style={{ flex: 1 }}>
+          <div className="erp-data-sync-body-top-sec">
+            <div className="erp-data-sync-body-head-sec">
+              <span className="primary-font-semibold">
+                Download Sample Templates
+              </span>
+              <span className="erp-setup-sub-heading primary-font-regular">
+                Download sample templates with predefined columns and sample
+                data to format and upload your business data correctly.
+              </span>
             </div>
-            <div className="download-template-list">
-              <div className="download-template-header">
-                <span className="left primary-font-semibold">
-                  Template file name
-                </span>
-                <span className="devideLine">|</span>
-                <span className="right primary-font-semibold">Action</span>
-              </div>
-              {[
-                { name: 'CFA_master_template.csv' },
-                { name: 'division_master_template.csv' },
-                { name: 'customer_beat_plan_template.csv' },
-                { name: 'route_beat_plan_template.csv' },
-                { name: 'trial_balance_template.csv' },
-              ].map((item, index) => (
-                <div key={index} className="download-template-row">
-                  <span className="template-file-name">{item.name}</span>
-                  <span
-                    className="template-download-link primary-font-semibold"
-                    onClick={() => {
-                      // 👉 Replace with actual file download URL if available
-                      const fileUrl = `https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/templates/${item.name}`;
-                      window.open(fileUrl, '_blank');
-                    }}
-                  >
-                    Download
+            <div className="downloadSampleTemplate primary-font-regular">
+              <div className="download-template-list">
+                <div className="download-template-header">
+                  <span className="left primary-font-semibold">
+                    Template file name
                   </span>
+                  <span className="devideLine">|</span>
+                  <span className="right primary-font-semibold">Action</span>
                 </div>
-              ))}
+
+                {downloadTemplates.map((item, index) => (
+                  <div key={index} className="download-template-row">
+                    <span className="template-file-name">{item.name}</span>
+                    <div className="template-download-container">
+                      <span
+                        className={`template-download-link primary-font-semibold ${
+                          selectedTemplate === item.name && showDownloadPopup
+                            ? 'active-download'
+                            : ''
+                        }`}
+                        onClick={() => handleDownloadClick(item.name)}
+                      >
+                        Download
+                      </span>
+
+                      {selectedTemplate === item.name && (
+                        <div
+                          className="download-popup-backdrop"
+                          onClick={() => setShowDownloadPopup(false)}
+                        >
+                          <div
+                            className="download-popup"
+                            ref={popupRef}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="popup-options">
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.csv;
+                                  link.download = `${item.name}.csv`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download CSV File
+                              </button>
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.xlsx;
+                                  link.download = `${item.name}.xlsx`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download XLSX File
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="download-template-list">
+                <div className="download-template-header">
+                  <span className="left primary-font-semibold">
+                    Template file name
+                  </span>
+                  <span className="devideLine">|</span>
+                  <span className="right primary-font-semibold">Action</span>
+                </div>
+
+                {downloadTemplatesRight.map((item, index) => (
+                  <div key={index} className="download-template-row">
+                    <span className="template-file-name">{item.name}</span>
+                    <div className="template-download-container">
+                      <span
+                        className={`template-download-link primary-font-semibold ${
+                          selectedTemplate === item.name && showDownloadPopup
+                            ? 'active-download'
+                            : ''
+                        }`}
+                        onClick={() => handleDownloadClick(item.name)}
+                      >
+                        Download
+                      </span>
+
+                      {selectedTemplate === item.name && (
+                        <div
+                          className="download-popup-backdrop"
+                          onClick={() => setShowDownloadPopup(false)}
+                        >
+                          <div
+                            className="download-popup"
+                            ref={popupRef}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="popup-options">
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.csv;
+                                  link.download = `${item.name}.csv`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download CSV File
+                              </button>
+                              <button
+                                className="popup-btn"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = item.xlsx;
+                                  link.download = `${item.name}.xlsx`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  setShowDownloadPopup(false);
+                                }}
+                              >
+                                Download XLSX File
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

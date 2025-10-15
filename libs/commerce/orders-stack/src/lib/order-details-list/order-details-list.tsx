@@ -29,7 +29,7 @@ import { TexWithTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  getCurrenySign,
+  getCurrencySign,
   getFormattedAmount,
   toMajorCurrency,
 } from '@zonofi/common';
@@ -361,7 +361,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ...getFilteredObj(item),
         newQty:
           isActiveEditLine?.id === item?.id && isActiveEditLine?.active
-            ? (item?.updatedQty ?? item?.quantity)
+            ? item?.updatedQty ?? item?.quantity
             : item?.quantity,
       };
 
@@ -373,8 +373,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             item?.sequence === 0
               ? item?.sequence + 1
               : item?.sequence
-                ? item?.sequence + 1
-                : index + 1,
+              ? item?.sequence + 1
+              : index + 1,
           image: renderImage(item),
           isHyperLink: false,
           alignment: 'flex-end',
@@ -446,7 +446,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <InputField
-                prefix={getCurrenySign()}
+                prefix={getCurrencySign()}
                 theme={theme}
                 initialVal={toMajorCurrency(
                   Number(item?.discountedUnitPrice) || 0
