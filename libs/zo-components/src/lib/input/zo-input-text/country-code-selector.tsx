@@ -12,10 +12,12 @@ import List from '@mui/material/List';
 
 interface CountryCodeSelectorProps {
   initial?: string;
+  disabled?: boolean;
 }
 
 export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
   initial,
+  disabled = false,
 }) => {
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -30,7 +32,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
   useEffect(() => {
     const defaultCountryCode = i18nService.getDefaultCountryCode();
     const defaultCountry = COUNTRIES_DATA.find((x) =>
-      initial ? x.code === initial : x.code === defaultCountryCode
+      initial ? x.dial_code === initial : x.code === defaultCountryCode
     );
     setSelectedCountry(defaultCountry);
   }, [initial]);
@@ -62,15 +64,17 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
         <div
           ref={anchorRef}
           onClick={() => {
-            setOpen((prev) => !prev);
-            setTimeout(() => {
-              inputRef.current?.focus();
-            }, 0);
+            if (!disabled) {
+              setOpen((prev) => !prev);
+              setTimeout(() => {
+                inputRef.current?.focus();
+              }, 0);
+            }
           }}
           className="zo-input-country-code-selector-anchor"
         >
           {selectedCountry?.dial_code}
-          <KeyboardArrowDown />
+          {!disabled && <KeyboardArrowDown />}
         </div>
 
         <Popper

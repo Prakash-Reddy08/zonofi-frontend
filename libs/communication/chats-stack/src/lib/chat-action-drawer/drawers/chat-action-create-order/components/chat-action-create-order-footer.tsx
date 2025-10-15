@@ -1,6 +1,10 @@
 import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
-import { getCurrencySign, getFormattedAmount } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
@@ -316,7 +320,11 @@ export const ChatActionCreateOrderFooter: React.FC<
                       <ZoButton
                         onClick={() => {
                           if (discountInputValue) {
-                            applyDiscount(discountInputValue, discountType);
+                            const finalDiscount =
+                              discountType === 'percent'
+                                ? Number(discountInputValue) // Percent as-is
+                                : toMinorCurrency(Number(discountInputValue)); // Convert to minor currency
+                            applyDiscount(finalDiscount, discountType);
                             setIsPopupOpen(false);
                           }
                         }}

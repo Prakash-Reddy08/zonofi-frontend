@@ -564,7 +564,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {`${item?.mobile ? `+${item?.mobile}${item?.mobile} ` : ''}`}
+                  {`${item?.mobile ? `+${item?.mobile} ` : ''}`}
                 </Text>
               </View>
             </View>
