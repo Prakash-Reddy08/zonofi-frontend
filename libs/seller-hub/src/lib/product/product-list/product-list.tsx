@@ -1,14 +1,8 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   FilterRoute,
-  dispatch,
   ProductCardVariant,
   ProductVariant,
-  updateSelectedProducts,
-  useAppSelector,
-  getCatalogConfig,
-  CatalogueView,
-  clearExtraDetails,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from '../product-card/product-card';
@@ -22,9 +16,6 @@ import {
 } from '../../components';
 import { SVGS } from '../../assets';
 import './product-list.scss';
-import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
-import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
@@ -54,14 +45,6 @@ export const ProductList: React.FC<ProductListProps> = ({
   isEndOfList,
   ...props
 }) => {
-  const navigate = useNavigate();
-  const catalogueConfig = useAppSelector(getCatalogConfig);
-
-  const showImage = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
-
   return (
     <>
       <View className="product-list">
@@ -108,58 +91,6 @@ export const ProductList: React.FC<ProductListProps> = ({
                 </>
               )}
             </View>
-
-            {selectedProducts && selectedProducts?.size > 0 && (
-              <View
-                className="view-selected-items"
-                onPress={() => {
-                  dispatch(
-                    updateSelectedProducts(
-                      data?.filter((i) => selectedProducts?.has(i?.id)) || []
-                    )
-                  );
-                  dispatch(clearExtraDetails());
-                  navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);
-                }}
-              >
-                {showImage && (
-                  <View className="view-selected-items-icons">
-                    {data
-                      ?.filter((i) => selectedProducts?.has(i?.id))
-                      ?.slice(0, 3)
-                      ?.map((i, idx) => (
-                        <View
-                          className="view-selected-items-icons-icon"
-                          key={i?.productVariantId}
-                          style={{
-                            marginLeft: idx === 0 ? 0 : '-16px',
-                            zIndex: idx,
-                          }}
-                        >
-                          <img
-                            src={i?.assets?.[0]?.redirectUrl}
-                            alt="selected-icon"
-                          />
-                        </View>
-                      ))}
-                  </View>
-                )}
-                <View className="view-selected-items-container">
-                  <Text className="view-selected-items-container-text font-semibold">
-                    Share Selected
-                  </Text>
-                  <Text className="view-selected-items-container-sub-text font-semibold">{`${
-                    selectedProducts?.size
-                  } item${selectedProducts?.size > 1 ? 's' : ''}`}</Text>
-                </View>
-                <View className="view-selected-items-arrow">
-                  <RightArrow
-                    color="#ffffff"
-                    className="view-selected-items-arrow-icon"
-                  />
-                </View>
-              </View>
-            )}
           </>
         )}
       </View>
