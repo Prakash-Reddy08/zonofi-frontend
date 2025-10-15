@@ -68,6 +68,8 @@ export const MessageList: React.FC<MessageListProps> = ({
           timetoken,
           stats,
           isInternalNote,
+          isWidgetChat,
+          chatId,
         }) => (
           <MessageCard
             key={timetoken}
@@ -76,6 +78,8 @@ export const MessageList: React.FC<MessageListProps> = ({
             timetoken={timetoken}
             stats={stats}
             isInternalNote={isInternalNote}
+            chatId={chatId}
+            isWidgetChat={isWidgetChat}
           />
         )
       )}

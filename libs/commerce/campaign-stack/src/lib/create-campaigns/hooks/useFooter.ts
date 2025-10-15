@@ -4,6 +4,7 @@ import {
   CampaignActionType,
   isOpenDrawerProps,
   CampaignDataProps,
+  AdSource,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
@@ -63,6 +64,8 @@ export const useFooter = (props: FooterProps) => {
             : campaignData?.selectedTab === 1
             ? !_.isEmpty(campaignData?.customerSegmentIds)
             : !_.isEmpty(campaignData?.routeIds)
+          : campaignData?.adSource === AdSource.INDIAMART
+          ? true
           : !_.isEmpty(campaignData?.AddId);
       case 'Settings':
         return (
@@ -96,7 +99,8 @@ export const useFooter = (props: FooterProps) => {
             _.isEmpty(campaignData?.campaignFrequency?.repeatType) ||
             _.isEmpty(campaignData?.campaignFrequency?.endDate))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
-        (campaignData?.whatsAddEnabled
+        (campaignData?.whatsAddEnabled &&
+        campaignData?.adSource !== AdSource.INDIAMART
           ? _.isEmpty(campaignData?.AddId)
           : false) ||
         (_.isEmpty(fileData?.uri) &&

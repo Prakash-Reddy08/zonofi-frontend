@@ -97,6 +97,7 @@ import SendInvoice from './send-invoice.svg';
 import SendPayment from './send-payment.svg';
 import Synchronize from './synchronize.svg';
 import ArrowDown from './arrow-down.svg';
+import ArrowDownBlack from './arrow-down-black.svg';
 import ArrowUp from './arrow-up.svg';
 import MessageInputRight from './message-input-right-icon.svg';
 import ErrorInfo from './error-info.svg';
@@ -107,6 +108,7 @@ import ConversationNotification from './conversation-notification.svg';
 
 export const SVGS = {
   ArrowDown,
+  ArrowDownBlack,
   ArrowUp,
   Synchronize,
   SendPayment,

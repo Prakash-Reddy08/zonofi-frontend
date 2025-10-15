@@ -274,7 +274,6 @@ export interface CfaCriteriaData {
   cfaName: string;
   cfaCode: string;
   city: string;
-  country: string;
   mobile: string;
   pinCode: string;
 }

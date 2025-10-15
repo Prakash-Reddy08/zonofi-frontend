@@ -175,6 +175,7 @@ export const useProductByCustomerList = () => {
     resetAll,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -187,6 +188,11 @@ export const useProductByCustomerList = () => {
       selectedSegment,
     ],
     isError: getProductsListApiResponse.isError,
+    paginationMeta: {
+      startRecord: getProductsListApiResponse?.data?.startRecord || 0,
+      endRecord: getProductsListApiResponse?.data?.endRecord || 0,
+      totalCount: getProductsListApiResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
@@ -482,5 +488,6 @@ export const useProductByCustomerList = () => {
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   };
 };

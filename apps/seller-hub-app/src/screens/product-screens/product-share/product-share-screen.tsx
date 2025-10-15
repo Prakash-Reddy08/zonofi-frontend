@@ -16,9 +16,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 export const ProductShareScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -36,6 +34,7 @@ export const ProductShareScreen: React.FC = () => {
     filterIndex,
     setFilterIndex,
     segmentFilters,
+    isEndOfList,
     setSelectedSegment,
   } = useProductList();
 
@@ -81,8 +80,6 @@ export const ProductShareScreen: React.FC = () => {
         data={productsData}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
         variant={ProductCardVariant.SHARE_PRODUCT}
         total={total}
         searchKey={searchKey as string}
@@ -94,6 +91,7 @@ export const ProductShareScreen: React.FC = () => {
         showFilter={showFilter}
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
+        isEndOfList={isEndOfList}
       />
     </BaseLayout>
   );

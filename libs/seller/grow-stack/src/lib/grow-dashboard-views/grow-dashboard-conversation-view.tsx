@@ -149,11 +149,12 @@ export const GrowDashboardConversationView: React.FC<
                     invitationNotSent: false,
                     invitationSent: false,
                     newEntry: false,
-                    isLocked: false,
+                    isLocked: item?.customerId === item?.chatId,
                   }}
                   index={index}
                   onClick={() => {
-                    goToDetails(item?.customerId);
+                    !(item?.customerId === item?.chatId) &&
+                      goToDetails(item?.customerId);
                   }}
                 />
               ),
