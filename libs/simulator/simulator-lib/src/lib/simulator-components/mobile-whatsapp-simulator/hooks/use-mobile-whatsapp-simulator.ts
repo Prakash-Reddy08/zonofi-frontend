@@ -27,7 +27,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/simulator-chats-common/components/message-list';
 import { usePubnubListener } from '@zonofi/simulator-chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
-import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
+import {
+  CountryObject,
+  ReplyData,
+  SimulatorScreenEnum,
+} from '../../../common/interface';
 import { getConfigValue } from '@zonofi/simulator-common/functions/get-config-value/get-config-value';
 import { axiosWithAuth } from '../../../common/axios-config';
 import axios from 'axios';
@@ -92,6 +96,15 @@ export const useMobileWhatsappSimulator = () => {
   );
   const [workspaceDetails, setWorkspaceDetails] = useState<any>(null);
   const [hideInput, setHideInput] = useState<boolean>(false);
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
   const chatId = useAppSelector(getChatId);
   const typebotCustomerId = useAppSelector(getTypebotCustomerId);
   const typebotId = useAppSelector(getTypebotId);
@@ -400,8 +413,6 @@ export const useMobileWhatsappSimulator = () => {
         ? separator + params.toString()
         : '';
       const baseUrl = `${url}${queryParams}`;
-      console.log('test: url: ', url);
-      console.log('test: baseUrl: ', baseUrl);
       setZonoMoneyUrl(baseUrl);
     } else {
       setZonoMoneyUrl(url);
@@ -467,6 +478,14 @@ export const useMobileWhatsappSimulator = () => {
     }
   };
 
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
+  };
+
   useEffect(() => {
     if (workspaceId && !chatId) publishChatMessage('Hi');
   }, [chatId, workspaceId]);
@@ -519,7 +538,9 @@ export const useMobileWhatsappSimulator = () => {
   return {
     changeToZonoMoneySimulator,
     chatContainerRef,
+    closeCountriesDrawer,
     containerRef,
+    countryDrawerOpen,
     firmName: workspaceDetails?.spaceName || 'Zotok',
     groupedMessages,
     handleKeyDown,
@@ -532,12 +553,15 @@ export const useMobileWhatsappSimulator = () => {
     onMenuItemClick,
     onOpenMenu,
     onSendMenuClick,
+    openCountriesDrawer,
     openMenu,
     publishChatMessage,
     publishQuickReply,
     replyData,
+    selectedCountry,
     sendWhatsappMessage,
     setMsgText,
+    setSelectedCountry,
     setSimulatorScreen,
     simulatorScreen,
     quickReply,

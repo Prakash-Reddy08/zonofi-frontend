@@ -9,24 +9,33 @@ import {
   getShowTypingIndicator,
   useAppSelector,
 } from '@zonofi/simulator-store';
+import { CountryObject } from '../../../../common';
 // import { MenuItem } from '../../common/interface';
 
 interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
+  closeCountriesDrawer: () => void;
+  countryDrawerOpen: boolean;
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
+  openCountriesDrawer: () => void;
   publishInputMessage?: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
+  selectedCountry: CountryObject;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   changeToZonoMoneySimulator,
   chatContainerRef,
+  closeCountriesDrawer,
+  countryDrawerOpen,
   groupedMessages,
   onMenuClick,
+  openCountriesDrawer,
   publishInputMessage,
   publishQuickReply,
+  selectedCountry,
 }) => {
   const isTyping = useAppSelector(getShowTypingIndicator);
 
@@ -69,11 +78,15 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           return (
             <WhatsappChatItem
               changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+              closeCountriesDrawer={closeCountriesDrawer}
+              countryDrawerOpen={countryDrawerOpen}
               envelope={item}
               key={item.timetoken as string}
               onMenuClick={onMenuClick}
+              openCountriesDrawer={openCountriesDrawer}
               publishInputMessage={publishInputMessage}
               publishQuickReply={publishQuickReply}
+              selectedCountry={selectedCountry}
             />
           );
         }
