@@ -102,31 +102,33 @@ export const ActiveCustomersScreen: React.FC = () => {
             className={`active-customers-content 
             ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
           >
-            {isEmpty(activeCustomer) && (
+            {isEmpty(activeCustomer) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoCustomer}
                 message="No Active Customers Found"
               />
+            ) : (
+              <>
+                {activeCustomer.map((customer, index) => (
+                  <CustomerCard
+                    key={customer.inviteId}
+                    customer={customer}
+                    onCheckboxToggle={onCustomerCheckBox}
+                    onCustomerSelect={onCustomerItemPress}
+                    isFirst={index === 0}
+                    isLast={index === activeCustomer.length - 1}
+                    selectionMode="multiple"
+                    titleKey="customerName"
+                    fallbackKeys={['companyName']}
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {activeCustomer.map((customer, index) => (
-              <CustomerCard
-                key={customer.inviteId}
-                customer={customer}
-                onCheckboxToggle={onCustomerCheckBox}
-                onCustomerSelect={onCustomerItemPress}
-                isFirst={index === 0}
-                isLast={index === activeCustomer.length - 1}
-                selectionMode="multiple"
-                titleKey="customerName"
-                fallbackKeys={['companyName']}
-              />
-            ))}
           </View>
         )}
-        <div ref={lastItemRef} />
-        {!isEndOfList && <SpinnerLoader />}
-        {isEndOfList && <EndListView />}
-
         {excludedCustomerIds?.length > 0 && (
           <View className="active-customers-button-view">
             <CommonButton

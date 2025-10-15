@@ -87,24 +87,27 @@ export const AcceptPaymentsScreen: React.FC = () => {
         ) : (
           <>
             <ChipFilters sections={chips} />
-            {isEmpty(paymentsData) && (
+            {isEmpty(paymentsData) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoPaymentIcon}
                 message={'No Payments Found'}
               />
+            ) : (
+              <>
+                <View className="payment-view-content">
+                  {paymentsData?.map((payment) => (
+                    <PaymentCard
+                      key={payment.id}
+                      item={payment}
+                      onCardPress={onPaymentCardPress}
+                    />
+                  ))}
+                </View>
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            <View className="payment-view-content">
-              {paymentsData?.map((payment) => (
-                <PaymentCard
-                  key={payment.id}
-                  item={payment}
-                  onCardPress={onPaymentCardPress}
-                />
-              ))}
-            </View>
-            <div ref={lastItemRef} />
-            {!isEndOfList && <SpinnerLoader />}
-            {isEndOfList && <EndListView />}
           </>
         )}
       </BaseLayout>

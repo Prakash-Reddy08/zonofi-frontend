@@ -66,24 +66,26 @@ export const ConversationList: React.FC<ConversationListProps> = ({
       ) : isEmpty(data) ? (
         <EmptyStateView message={'No conversations found'} />
       ) : (
-        data.map((item) => (
-          <ConversationCard
-            key={item.conversationId}
-            {...item}
-            onAssignTeamMember={() =>
-              onActionPress({ action: 'assign', conversation: item })
-            }
-            onMoreAction={() =>
-              onActionPress({ action: 'more', conversation: item })
-            }
-            findStatusCategory={findStatusCategory}
-            findTagType={findTagType}
-          />
-        ))
+        <>
+          {data.map((item) => (
+            <ConversationCard
+              key={item.conversationId}
+              {...item}
+              onAssignTeamMember={() =>
+                onActionPress({ action: 'assign', conversation: item })
+              }
+              onMoreAction={() =>
+                onActionPress({ action: 'more', conversation: item })
+              }
+              findStatusCategory={findStatusCategory}
+              findTagType={findTagType}
+            />
+          ))}
+          <div ref={lastItemRef} />
+          {isPageLoading && <SpinnerLoader />}
+          {isEndOfList && <EndListView />}
+        </>
       )}
-      <div ref={lastItemRef} />
-      {isPageLoading && <SpinnerLoader />}
-      {isEndOfList && <EndListView />}
     </div>
   );
 };

@@ -87,28 +87,31 @@ export const CollectPaymentsScreen: React.FC = () => {
           <CustomerSkeleton className="collect-skeleton-view" />
         ) : (
           <View className="collect-payment-customer-container">
-            {isEmpty(customerData) && (
+            {isEmpty(customerData) ? (
               <EmptyStateView imageSrc={SVGS.NoCustomer} message={''} />
+            ) : (
+              <>
+                {customerData.map((item, index) => (
+                  <CustomerCard
+                    key={item.id}
+                    customer={item}
+                    onCheckboxToggle={() => setSelectedItems(item)}
+                    onCustomerSelect={() => setSelectedItems(item)}
+                    isFirst={index === 0}
+                    isLast={index === customerData.length - 1}
+                    selectionMode="single"
+                    selectedItem={selectedItems?.id === item.id}
+                    titleKey="companyName"
+                    fallbackKeys={['supplierName']}
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {customerData.map((item, index) => (
-              <CustomerCard
-                key={item.id}
-                customer={item}
-                onCheckboxToggle={() => setSelectedItems(item)}
-                onCustomerSelect={() => setSelectedItems(item)}
-                isFirst={index === 0}
-                isLast={index === customerData.length - 1}
-                selectionMode="single"
-                selectedItem={selectedItems?.id === item.id}
-                titleKey="companyName"
-                fallbackKeys={['supplierName']}
-              />
-            ))}
           </View>
         )}
-        <div ref={lastItemRef} />
-        {!isEndOfList && <SpinnerLoader />}
-        {isEndOfList && <EndListView />}
 
         {selectedItems && (
           <View className="collect-payment-button-view">
