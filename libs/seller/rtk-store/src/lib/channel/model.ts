@@ -659,7 +659,7 @@ export interface AdditionalSetting {
 export interface Settings {
   type: string;
   agentSettings?: {
-    enableB2COrderAgent: boolean;
+    enableB2COrderAgent?: boolean;
   };
   menuOptions: MenuOption[];
   welcomeMessage: WelcomeMessage;
