@@ -280,6 +280,11 @@ export const useOrderList = () => {
       appliedFilters,
     ],
     isError: ordersApiResponse.isError,
+    paginationMeta: {
+      startRecord: ordersApiResponse?.data?.startRecord || 0,
+      endRecord: ordersApiResponse?.data?.endRecord || 0,
+      totalCount: ordersApiResponse?.data?.totalRecords || 0,
+    },
   });
 
   const titleMap: Record<string, string> = {

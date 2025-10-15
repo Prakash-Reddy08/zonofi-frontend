@@ -98,7 +98,6 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     data: invoiceData,
     pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     isEndOfList,
   } = usePaginatedList<Invoice>({
@@ -108,6 +107,11 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     uniqueKey: 'id',
     dependencies: [debouncedSearchValue],
     isError: invoicesApiResponse.isError,
+    paginationMeta: {
+      startRecord: invoicesApiResponse?.data?.startRecord || 0,
+      endRecord: invoicesApiResponse?.data?.endRecord || 0,
+      totalCount: invoicesApiResponse?.data?.totalInvoices || 0,
+    },
   });
 
   const onInvoiceItemPress = (item: Invoice) => {
