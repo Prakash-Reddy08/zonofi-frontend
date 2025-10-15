@@ -14,27 +14,19 @@ import {
 interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
-  clickOnReplyMessage: (val: {
-    key: string;
-    msgId: string;
-    replyForMessage: WidgetMessageEnvelope;
-  }) => void;
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
   publishInputMessage?: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  scrollToItem: (key: string) => void;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   changeToZonoMoneySimulator,
   chatContainerRef,
-  clickOnReplyMessage,
   groupedMessages,
   onMenuClick,
   publishInputMessage,
   publishQuickReply,
-  scrollToItem,
 }) => {
   const isTyping = useAppSelector(getShowTypingIndicator);
 
@@ -77,13 +69,11 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           return (
             <WhatsappChatItem
               changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-              clickOnReplyMessage={clickOnReplyMessage}
               envelope={item}
               key={item.timetoken as string}
               onMenuClick={onMenuClick}
               publishInputMessage={publishInputMessage}
               publishQuickReply={publishQuickReply}
-              scrollToItem={scrollToItem}
             />
           );
         }
