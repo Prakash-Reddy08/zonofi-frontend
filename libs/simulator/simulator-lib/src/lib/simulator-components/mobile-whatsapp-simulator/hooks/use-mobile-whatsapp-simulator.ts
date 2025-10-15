@@ -392,7 +392,20 @@ export const useMobileWhatsappSimulator = () => {
 
   const changeToZonoMoneySimulator = (url: string) => {
     const separator = url.includes('?') ? '&' : '?';
-    setZonoMoneyUrl(`${url}${separator}isSimulation=true&hideTour=true`);
+    if (url.includes('short')) {
+      const params = new URLSearchParams();
+      params.set('isSimulation', 'true');
+      params.set('hideTour', 'true');
+      const queryParams = params.toString()
+        ? separator + params.toString()
+        : '';
+      const baseUrl = `${url}${queryParams}`;
+      console.log('test: url: ', url);
+      console.log('test: baseUrl: ', baseUrl);
+      setZonoMoneyUrl(baseUrl);
+    } else {
+      setZonoMoneyUrl(url);
+    }
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 
