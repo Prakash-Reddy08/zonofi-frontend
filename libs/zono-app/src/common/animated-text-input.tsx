@@ -33,6 +33,10 @@ import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
 import { TextInput } from './text-input';
+import { TouchableEvent } from './touchable-event';
+import { CountryObject } from '@zonofi/i18n';
+import { CountryListModal } from './country-list-modal';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -71,6 +75,7 @@ interface AnimatedTextInputProps {
   placeholderTextColor?: ColorValue;
   needErrorIcon?: boolean;
   validateInput?: ValidationRule;
+  needCountryCode?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -106,10 +111,19 @@ export const AnimatedTextInput = forwardRef(
       placeholderTextColor,
       needErrorIcon,
       validateInput,
+      needCountryCode = false,
     } = props;
 
     const animatedShared = useSharedValue(0);
     const [isFocused, setIsFocused] = useState(false);
+    const [countryItem, setCountryItem] = useState<CountryObject>({
+      name: '',
+      code: '',
+      flag: '',
+      dial_code: '+',
+      currency_code: '',
+      time_zones: [],
+    });
     const [heights, setHeights] = useState({
       containerHeight: 0,
       labelHeight: 0,
@@ -120,6 +134,8 @@ export const AnimatedTextInput = forwardRef(
     const [inputHeight, setInputHeight] = useState<number | undefined>(
       typeof textInputheight === 'number' ? textInputheight : undefined
     );
+
+    const countryListModalRef = useRef<BottomSheetModal>(null);
 
     const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
@@ -239,6 +255,45 @@ export const AnimatedTextInput = forwardRef(
                 {prefix}
               </Text>
             )}
+            {needCountryCode && (
+              <TouchableEvent
+                style={[globalStyles.flexRowAlCenter]}
+                onPress={() => countryListModalRef.current?.present()}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular16,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {countryItem?.dial_code}
+                  {countryItem?.currency_code
+                    ? ` (${countryItem?.currency_code})`
+                    : ''}
+                </Text>
+
+                <Icon
+                  type={'entypo'}
+                  name={'chevron-thin-down'}
+                  size={15}
+                  style={[
+                    globalStyles.mL6,
+                    { marginTop: 1, color: colors['lightTheme'].black },
+                  ]}
+                />
+                <View
+                  style={[
+                    globalStyles.mH8,
+                    {
+                      width: 1.2,
+                      height: 20,
+                      backgroundColor: colors['lightTheme'].mistGray,
+                    },
+                  ]}
+                />
+              </TouchableEvent>
+            )}
+
             <TextInput
               ref={textRef}
               inputAccessoryViewID={
@@ -380,6 +435,16 @@ export const AnimatedTextInput = forwardRef(
               </View>
             </InputAccessoryView>
           )}
+
+        <CountryListModal
+          ref={countryListModalRef}
+          handleClose={() => countryListModalRef?.current?.dismiss()}
+          onCountrySelect={(item: CountryObject) => {
+            setCountryItem(item);
+            countryListModalRef?.current?.dismiss();
+          }}
+          currentCountry={countryItem}
+        />
       </>
     );
   }

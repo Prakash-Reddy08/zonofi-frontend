@@ -288,7 +288,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           }}
           validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
-          prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
+          needCountryCode={inputIsMobileNumber}
           containerStyle={[globalStyles.width100, globalStyles.height50]}
           setInputText={setInputText}
           keyboardType={InputKeyboardType.EMAIL}
