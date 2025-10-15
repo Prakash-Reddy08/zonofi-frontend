@@ -28,6 +28,8 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
   const [openModal, setOpenModal] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [expandInstructions, setExpandInstructions] = useState(false);
+  const [expandWebHook, setExpandWebHook] = useState(false);
   const link = `https://www.sampledomain.com/id=${workspaceId}`;
   const tabs = [
     {
@@ -256,85 +258,112 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
               ...globalStyles.mT16,
             }}
           >
-            <GetString
-              text="Instructions"
-              fontSize="16px"
-              fontStyle="semibold"
-              fontColor="#262626"
-            />
-            <div className="campaign-ctwa-video-content">
-              <div
-                style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
-                }}
-              >
-                <VideoThumbnail
-                  src={
-                    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-videos/ctwa+video+edit+final.mp4'
-                  }
-                  height={72}
-                  width={95}
-                />
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexColumn,
-                    ...globalStyles.mL16,
-                  }}
-                >
-                  <GetString
-                    text="What is CTWA Ads & How does it help?"
-                    fontSize="16px"
-                    fontStyle="semibold"
-                  />
-                  <GetString
-                    text="Watch this short video to quickly find your Ad ID for campaign setup."
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
-                  <GetString text="00:56" fontSize="12px" fontColor="#8C8C8C" />
-                </div>
-              </div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              }}
+            >
               <GetString
-                text="Watch Video →"
-                fontSize="14px"
-                fontColor="#32A7E8"
-                style={{
-                  cursor: 'pointer',
-                  margin: '6px, 12px',
-                  minWidth: '102px',
-                }}
+                text="Instructions"
+                fontSize="16px"
+                fontStyle="semibold"
+                fontColor="#262626"
+              />
+              <img
+                src={
+                  expandInstructions
+                    ? SHARED_SVGS.ArrowDown
+                    : SHARED_SVGS.ArrowUp
+                }
+                style={{ cursor: 'pointer' }}
                 onClick={() => {
-                  setOpenModal(true);
+                  setExpandInstructions(!expandInstructions);
                 }}
               />
             </div>
 
-            <div className="campaign-adSource-quick-tips">
-              <div className="campaign-adSource-quick-tips-header">
-                <img src={SHARED_SVGS.BulbIcon} width={18} height={18} />
-                <GetString
-                  text="Quick Tips"
-                  fontStyle="semibold"
-                  fontSize="16px"
-                  fontColor="#222"
-                />
-              </div>
-
-              <div className="campaign-adSource-quick-tips-list">
-                {tips.map((tip, index) => (
+            {expandInstructions && (
+              <>
+                <div className="campaign-ctwa-video-content">
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <VideoThumbnail
+                      src={
+                        'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-videos/ctwa+video+edit+final.mp4'
+                      }
+                      height={72}
+                      width={95}
+                    />
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
+                        ...globalStyles.mL16,
+                      }}
+                    >
+                      <GetString
+                        text="What is CTWA Ads & How does it help?"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Watch this short video to quickly find your Ad ID for campaign setup."
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                      <GetString
+                        text="00:56"
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                    </div>
+                  </div>
                   <GetString
-                    key={index}
-                    text={tip}
+                    text="Watch Video →"
                     fontSize="14px"
-                    fontColor="#8C8C8C"
-                    Icon={'•'}
-                    size={16}
+                    fontColor="#32A7E8"
+                    style={{
+                      cursor: 'pointer',
+                      margin: '6px, 12px',
+                      minWidth: '102px',
+                    }}
+                    onClick={() => {
+                      setOpenModal(true);
+                    }}
                   />
-                ))}
-              </div>
-            </div>
+                </div>
+
+                <div className="campaign-adSource-quick-tips">
+                  <div className="campaign-adSource-quick-tips-header">
+                    <img src={SHARED_SVGS.BulbIcon} width={18} height={18} />
+                    <GetString
+                      text="Quick Tips"
+                      fontStyle="semibold"
+                      fontSize="16px"
+                      fontColor="#222"
+                    />
+                  </div>
+
+                  <div className="campaign-adSource-quick-tips-list">
+                    {tips.map((tip, index) => (
+                      <GetString
+                        key={index}
+                        text={tip}
+                        fontSize="14px"
+                        fontColor="#8C8C8C"
+                        Icon={'•'}
+                        size={16}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </>
       ) : (
@@ -417,43 +446,73 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
           >
             <div className="campaign-adSource">
               <div className="campaign-adSource__instructions">
-                <GetString
-                  text="Instructions to Configure IndiaMART Webhook"
-                  fontStyle="semibold"
-                  fontSize="16px"
-                  fontColor="#222"
-                />
-                <ol>
-                  {steps.map((step, index) => (
-                    <li key={index}>
-                      <GetString text={step} fontSize="14px" fontColor="#444" />
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <div className="campaign-adSource__why">
-                <GetString
-                  text="Why Integrate IndiaMART with Zotok?"
-                  fontStyle="semibold"
-                  fontSize="15px"
-                  fontColor="#222"
-                />
-                <div className="campaign-adSource__cards">
-                  {benefits.map(({ Icon, title, desc }, index) => (
-                    <div key={index} className="campaign-adSource__card">
-                      <img src={Icon} width={24} height={24} alt="" />
-                      <GetString
-                        text={title}
-                        fontStyle="semibold"
-                        fontSize="14px"
-                        fontColor="#222"
-                      />
-                      <GetString text={desc} fontSize="13px" fontColor="#555" />
-                    </div>
-                  ))}
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                  }}
+                >
+                  <GetString
+                    text="Instructions to Configure IndiaMART Webhook"
+                    fontStyle="semibold"
+                    fontSize="16px"
+                    fontColor="#222"
+                  />
+                  <img
+                    src={
+                      expandWebHook
+                        ? SHARED_SVGS.ArrowDown
+                        : SHARED_SVGS.ArrowUp
+                    }
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setExpandWebHook(!expandWebHook);
+                    }}
+                  />
                 </div>
+
+                {expandWebHook && (
+                  <ol>
+                    {steps.map((step, index) => (
+                      <li key={index}>
+                        <GetString
+                          text={step}
+                          fontSize="14px"
+                          fontColor="#444"
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </div>
+              {expandWebHook && (
+                <div className="campaign-adSource__why">
+                  <GetString
+                    text="Why Integrate IndiaMART with Zotok?"
+                    fontStyle="semibold"
+                    fontSize="15px"
+                    fontColor="#222"
+                  />
+                  <div className="campaign-adSource__cards">
+                    {benefits.map(({ Icon, title, desc }, index) => (
+                      <div key={index} className="campaign-adSource__card">
+                        <img src={Icon} width={24} height={24} alt="" />
+                        <GetString
+                          text={title}
+                          fontStyle="semibold"
+                          fontSize="14px"
+                          fontColor="#222"
+                        />
+                        <GetString
+                          text={desc}
+                          fontSize="13px"
+                          fontColor="#555"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </>
