@@ -152,7 +152,7 @@ export const useMessageBotsList = ({
   };
 
   const getData = (data: ListMessageBotsResponse) => {
-    const specialIntents = ['welcome', 'campaign', 'unknown', 'sales-welcome'];
+    const specialIntents = ['welcome', 'campaign', 'unknown'];
     const settingsIntents = ['welcome', 'campaign', 'unknown'];
     return data?.data?.map((item, index) => {
       const isSpecialIntent = settingsIntents.includes(item?.intent || '');

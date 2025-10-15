@@ -352,6 +352,11 @@ export const useMessageBotWelcomeSetting = () => {
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
 
+      setAgentSettings(
+        fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+          ?.settings?.agentSettings?.enableB2COrderAgent ?? false
+      );
+
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
         message: {
