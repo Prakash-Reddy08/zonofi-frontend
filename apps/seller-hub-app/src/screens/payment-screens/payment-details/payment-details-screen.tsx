@@ -73,76 +73,90 @@ export const PaymentDetailsScreen: React.FC = () => {
   ];
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Payment Details',
-        ...(isPermittedToAcceptReject && {
-          rightIcons: [
-            {
-              icon: (
-                <Popup
-                  trigger={
-                    <div className="popup-trigger">
-                      <ThreeDot color="#ffffff" />
-                    </div>
-                  }
-                  position="bottom right"
-                  closeOnDocumentClick
-                  nested
-                  arrow={false}
-                >
-                  <View className="tool-tip-view">
-                    {toolTipAction.map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        className="tool-tip-view--content"
-                        onPress={item.onPress}
-                      >
-                        <img src={item.icon} alt="" />
-                        <Text className="tool-tip-view--text font-semiBold">
-                          {item.text}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </Popup>
-              ),
-            },
-          ],
-        }),
-      }}
-    >
-      <View className="payment-details-scrollable">
-        {isLoading ? (
-          <PaymentDetailsSkeleton />
-        ) : (
-          <View className="payment-details-container">
-            {!isEmpty(paymentCustInfo) && (
-              <PaymentCustomerInfo paymentCustInfo={paymentCustInfo} />
-            )}
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Payment Details',
+          ...(isPermittedToAcceptReject && {
+            rightIcons: [
+              {
+                icon: (
+                  <Popup
+                    trigger={
+                      <div className="popup-trigger">
+                        <ThreeDot color="#ffffff" />
+                      </div>
+                    }
+                    position="bottom right"
+                    closeOnDocumentClick
+                    nested
+                    arrow={false}
+                  >
+                    <View className="tool-tip-view">
+                      {toolTipAction.map((item, index) => (
+                        <TouchableOpacity
+                          key={index}
+                          className="tool-tip-view--content"
+                          onPress={item.onPress}
+                        >
+                          <img src={item.icon} alt="" />
+                          <Text className="tool-tip-view--text font-semiBold">
+                            {item.text}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </Popup>
+                ),
+              },
+            ],
+          }),
+        }}
+      >
+        <View className="payment-details-scrollable">
+          {isLoading ? (
+            <PaymentDetailsSkeleton />
+          ) : (
+            <View className="payment-details-container">
+              {!isEmpty(paymentCustInfo) && (
+                <PaymentCustomerInfo paymentCustInfo={paymentCustInfo} />
+              )}
 
-            {!isEmpty(mappedPaymentDetails.paymentMedia) && (
-              <PaymentMediaCard
-                mediaFile={mappedPaymentDetails.paymentMedia}
-                onThreeDotPress={onThreeDotPress}
-              />
-            )}
+              {!isEmpty(mappedPaymentDetails.paymentMedia) && (
+                <PaymentMediaCard
+                  mediaFile={mappedPaymentDetails.paymentMedia}
+                  onThreeDotPress={onThreeDotPress}
+                />
+              )}
 
-            {!isEmpty(mappedPaymentDetails.paymentDetails) && (
-              <PaymentDetailsCard
-                paymentDetails={mappedPaymentDetails.paymentDetails}
-              />
-            )}
+              {!isEmpty(mappedPaymentDetails.paymentDetails) && (
+                <PaymentDetailsCard
+                  paymentDetails={mappedPaymentDetails.paymentDetails}
+                />
+              )}
 
-            {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
-              <PaymentInvoiceCard
-                paymentInvoice={mappedPaymentDetails.paymentInvoice}
-              />
-            )}
-          </View>
-        )}
-      </View>
+              {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
+                <PaymentInvoiceCard
+                  paymentInvoice={mappedPaymentDetails.paymentInvoice}
+                />
+              )}
+            </View>
+          )}
+        </View>
 
+        <PaymentDetailsModalGroup
+          successState={successState}
+          threeDotState={showThreeDotModal}
+          selectedMedia={selectedMedia as FileUploadOutput}
+          modalState={modalState}
+          onWhatsAppPress={onWhatsAppPress}
+          onCloseMediaModal={() => setShowThreeDotModal(false)}
+          onCloseSuccessModal={() => setSuccessState(false)}
+          onViewImagePress={() =>
+            setModalState({ showOption: false, showImage: true })
+          }
+        />
+      </ScreenWrapper>
       {!isLoading && isPermittedToAcceptReject && (
         <View className="payment-details-buttons-view">
           <CommonButton
@@ -167,19 +181,6 @@ export const PaymentDetailsScreen: React.FC = () => {
           />
         </View>
       )}
-
-      <PaymentDetailsModalGroup
-        successState={successState}
-        threeDotState={showThreeDotModal}
-        selectedMedia={selectedMedia as FileUploadOutput}
-        modalState={modalState}
-        onWhatsAppPress={onWhatsAppPress}
-        onCloseMediaModal={() => setShowThreeDotModal(false)}
-        onCloseSuccessModal={() => setSuccessState(false)}
-        onViewImagePress={() =>
-          setModalState({ showOption: false, showImage: true })
-        }
-      />
-    </ScreenWrapper>
+    </>
   );
 };
