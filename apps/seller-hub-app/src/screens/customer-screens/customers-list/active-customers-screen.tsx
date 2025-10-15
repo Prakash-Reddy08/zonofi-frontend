@@ -122,7 +122,7 @@ export const ActiveCustomersScreen: React.FC = () => {
                     fallbackKeys={['companyName']}
                   />
                 ))}
-                <div ref={lastItemRef} />
+                <div ref={lastItemRef} className="customer-last-item" />
                 {!isEndOfList && <SpinnerLoader />}
                 {isEndOfList && <EndListView />}
               </>

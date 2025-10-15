@@ -92,7 +92,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 selectionModeEnabled={selectionModeEnabled}
               />
             ))}
-            <div ref={lastItemRef} />
+            <div ref={lastItemRef} className="invoice-last-item" />
             {!isEndOfList && <SpinnerLoader />}
             {isEndOfList && <EndListView />}
           </>
