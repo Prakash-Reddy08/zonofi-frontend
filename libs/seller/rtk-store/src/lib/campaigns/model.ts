@@ -919,21 +919,6 @@ export interface CampaignTemplate {
   laguage?: string;
 }
 
-const njn = {
-  success: true,
-  campaign: {
-    id: '211507cf-a429-4154-9275-184a9865a10b',
-    name: 'ferwgreg',
-    isNew: true,
-  },
-  stats: {
-    totalRecords: 8,
-    processedRecords: 8,
-    matchedCustomers: 0,
-    addedToCampaign: 0,
-  },
-};
-
 export interface CampaignCustomerUploadResponse {
   totalRecords: number;
   previewData: any[];
@@ -1047,6 +1032,12 @@ export interface CampaignReportRequest {
   groupBy: 'dateRange' | 'overall';
 }
 
+export enum AdSource {
+  CTWA = 'CTWA',
+  META = 'METALEADGEN',
+  INDIAMART = 'INDIAMART',
+}
+
 export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
@@ -1087,6 +1078,7 @@ export interface CampaignDataProps {
   totalProducts?: number;
   buttons?: string[];
   productsData?: Product[];
+  adSource?: AdSource;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
