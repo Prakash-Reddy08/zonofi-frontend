@@ -60,6 +60,12 @@ export const useActiveCustomersList = () => {
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
     ],
+    paginationMeta: {
+      startRecord:
+        activeCustomersApiResponse?.data?.pagination?.startRecord || 0,
+      endRecord: activeCustomersApiResponse?.data?.pagination?.endRecord || 0,
+      totalCount: activeCustomersApiResponse?.data?.pagination?.totalCount || 0,
+    },
   });
 
   const handleSelect = (ranges: any) => {
