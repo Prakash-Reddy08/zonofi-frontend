@@ -237,9 +237,6 @@ export const useMobileWhatsappSimulator = () => {
     if (typebotCustomerId) {
       params.set('customerId', typebotCustomerId);
     }
-    if (typebotId) {
-      params.set('typebotId', typebotId);
-    }
     if (workspaceId) {
       params.set('sellerWorkspaceId', workspaceId);
     }
@@ -249,7 +246,7 @@ export const useMobileWhatsappSimulator = () => {
     const baseUrl = localhostPort
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
-    const url = `${baseUrl}/bot/api/v1/chat/preview/${workspaceId}${queryParams}`;
+    const url = `${baseUrl}/bot/api/v1/chat/${typebotId}/preview${queryParams}`;
     axios
       .post(url, { message: message })
       .then((response) => {
