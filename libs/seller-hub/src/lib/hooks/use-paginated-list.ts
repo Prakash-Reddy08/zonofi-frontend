@@ -139,7 +139,7 @@ export const usePaginatedList = <T>({
       paginationLock.current = false;
       hasMoreDataRef.current = false;
     }
-  }, [apiResponseData, isLoading, isError, pageNo, paginationMeta]);
+  }, [apiResponseData, isLoading, isError, pageNo]);
 
   const resetAll = () => {
     setPageNo(1);
