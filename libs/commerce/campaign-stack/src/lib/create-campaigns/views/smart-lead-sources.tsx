@@ -275,7 +275,6 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
                   }
                   height={72}
                   width={95}
-                  isHover
                 />
                 <div
                   style={{

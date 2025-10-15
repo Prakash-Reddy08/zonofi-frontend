@@ -97,7 +97,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               : campaignData?.selectedTab === 1
               ? 'Choose your audiences by customer segments'
               : 'Choose your audiences by routes'
-            : 'Click to WhatsApp Ads (CTWA) audience'
+            : 'Smart Lead Sources'
           : currentStep === 'Settings'
           ? 'Preview and publish campaign'
           : ''}
