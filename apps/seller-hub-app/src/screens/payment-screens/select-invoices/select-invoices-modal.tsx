@@ -12,6 +12,7 @@ import {
   SVGS,
   View,
   usePaginatedList,
+  EndListView,
 } from '@zonofi/seller-hub';
 import {
   dispatch,
@@ -97,8 +98,8 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     data: invoiceData,
     pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -149,22 +150,26 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
           <ListSkeleton />
         ) : (
           <View className="invoice-list-container">
-            {isEmpty(invoiceData) && (
+            {isEmpty(invoiceData) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoInvoicesFound}
                 message={'No Invoice Found'}
               />
+            ) : (
+              <>
+                {invoiceData?.map((invoiceItem: Invoice) => (
+                  <InvoiceCard
+                    key={invoiceItem.id}
+                    invoiceItem={invoiceItem}
+                    onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
+                    showSelection
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {invoiceData?.map((invoiceItem: Invoice) => (
-              <InvoiceCard
-                key={invoiceItem.id}
-                invoiceItem={invoiceItem}
-                onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
-                showSelection
-              />
-            ))}
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
           </View>
         )}
 
