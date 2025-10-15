@@ -85,7 +85,6 @@ export const useMobileWhatsappSimulator = () => {
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
-  const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
   const [replyData, setReplyData] = useState<ReplyData | null>(null);
   const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
@@ -370,14 +369,6 @@ export const useMobileWhatsappSimulator = () => {
     setOpenMenu(false);
   };
 
-  const onOpenWelcomeMenu = () => {
-    setOpenWelcomeMenu(true);
-  };
-
-  const onCloseWelcomeMenu = () => {
-    setOpenWelcomeMenu(false);
-  };
-
   const onMenuClick = (menuItems: any[], msgId: string) => {
     setMenuItems(menuItems);
     onOpenMenu();
@@ -393,12 +384,6 @@ export const useMobileWhatsappSimulator = () => {
     setMsgId('');
     setQuickReply('');
     onCloseMenu();
-  };
-
-  const onSendWelcomeMenuOption = () => {
-    publishChatMessage(quickReply);
-    setQuickReply('');
-    onCloseWelcomeMenu();
   };
 
   const publishQuickReply = (contextId: string, text: string) => {
@@ -469,69 +454,6 @@ export const useMobileWhatsappSimulator = () => {
     }
   };
 
-  const scrollToItem = useCallback(
-    (key: string) => {
-      if (
-        !groupedMessages.some(
-          (msg) => typeof msg === 'object' && msg?.message?._id === key
-        )
-      ) {
-        console.warn('Message not found in allMessages, skipping scroll');
-        return;
-      }
-
-      const ref = chatContainerRef;
-      const item = ref?.current?.querySelector(
-        `[data-key="${key}"]`
-      ) as HTMLElement | null;
-
-      if (item && ref?.current) {
-        const parent = ref.current;
-
-        const parentHeight = parent.clientHeight;
-        const itemTop = item.offsetTop;
-        const itemHeight = item.clientHeight;
-
-        const scrollPosition = itemTop - parentHeight / 2 + itemHeight / 2;
-        parent.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        });
-        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        console.warn('Message element not found in DOM, skipping scroll');
-      }
-    },
-    [groupedMessages]
-  );
-
-  const sendSampleQuestion = (val: string) => {
-    setMsgText(val);
-    inputRef?.current?.focus();
-  };
-
-  const clickOnReplyMessage = ({
-    key,
-    msgId,
-    replyForMessage,
-  }: {
-    I;
-    key: string;
-    msgId: string;
-    replyForMessage: WidgetMessageEnvelope;
-  }) => {
-    inputRef?.current?.focus();
-    setReplyData({
-      key: key,
-      msgId: msgId,
-      replyForMessage: replyForMessage,
-    });
-  };
-
-  const closeReplyToMessage = () => {
-    setReplyData(null);
-  };
-
   useEffect(() => {
     if (workspaceId && !chatId) publishChatMessage('Hi');
   }, [chatId, workspaceId]);
@@ -563,11 +485,6 @@ export const useMobileWhatsappSimulator = () => {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<LauncherMessage>) => {
-      // In production, verify the origin for security
-      // if (event.origin !== 'https://your-parent-domain.com') return;
-
-      console.log('Received message in React app:', event.data, event);
-
       if (
         event.data.type === 'INIT_PARAMS' &&
         event.data.source === 'launcher-script'
@@ -579,10 +496,8 @@ export const useMobileWhatsappSimulator = () => {
       }
     };
 
-    // Add event listener
     window.addEventListener('message', handleMessage);
 
-    // Cleanup
     return () => {
       window.removeEventListener('message', handleMessage);
     };
@@ -591,8 +506,6 @@ export const useMobileWhatsappSimulator = () => {
   return {
     changeToZonoMoneySimulator,
     chatContainerRef,
-    clickOnReplyMessage,
-    closeReplyToMessage,
     containerRef,
     firmName: workspaceDetails?.spaceName || 'Zotok',
     groupedMessages,
@@ -602,20 +515,14 @@ export const useMobileWhatsappSimulator = () => {
     menuItems,
     msgText,
     onCloseMenu,
-    onCloseWelcomeMenu,
     onMenuClick,
     onMenuItemClick,
     onOpenMenu,
-    onOpenWelcomeMenu,
     onSendMenuClick,
-    onSendWelcomeMenuOption,
     openMenu,
-    openWelcomeMenu,
     publishChatMessage,
     publishQuickReply,
     replyData,
-    scrollToItem,
-    sendSampleQuestion,
     sendWhatsappMessage,
     setMsgText,
     setSimulatorScreen,

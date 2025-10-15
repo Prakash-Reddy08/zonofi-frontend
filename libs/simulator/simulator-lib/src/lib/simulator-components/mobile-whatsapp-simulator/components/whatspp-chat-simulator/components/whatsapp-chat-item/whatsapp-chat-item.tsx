@@ -20,28 +20,20 @@ import { isColorDark } from '../../../../../../common';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
-  clickOnReplyMessage: (val: {
-    key: string;
-    msgId: string;
-    replyForMessage: WidgetMessageEnvelope;
-  }) => void;
   envelope: WidgetMessageEnvelope;
   key: string;
   onMenuClick: (val: any[], msgId: string) => void;
   publishInputMessage: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  scrollToItem: (key: string) => void;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   changeToZonoMoneySimulator,
-  clickOnReplyMessage,
   envelope,
   key,
   onMenuClick,
   publishInputMessage,
   publishQuickReply,
-  scrollToItem,
 }) => {
   const {
     variant,

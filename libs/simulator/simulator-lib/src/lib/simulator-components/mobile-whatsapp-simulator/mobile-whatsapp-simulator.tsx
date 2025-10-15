@@ -4,12 +4,10 @@ import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulato
 import {
   CustomInputTextArea,
   CustomSwipeableDrawer,
-  WelcomeMenu,
   WhatsappChatMenu,
 } from './components';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
-import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
 
@@ -17,8 +15,6 @@ export const MobileWhatsappSimulator: React.FC = () => {
   const {
     changeToZonoMoneySimulator,
     chatContainerRef,
-    clickOnReplyMessage,
-    closeReplyToMessage,
     containerRef,
     firmName,
     groupedMessages,
@@ -28,18 +24,12 @@ export const MobileWhatsappSimulator: React.FC = () => {
     menuItems,
     msgText,
     onCloseMenu,
-    onCloseWelcomeMenu,
     onMenuClick,
     onMenuItemClick,
-    // onOpenWelcomeMenu,
     onSendMenuClick,
-    onSendWelcomeMenuOption,
     openMenu,
-    openWelcomeMenu,
     publishChatMessage,
     publishQuickReply,
-    replyData,
-    scrollToItem,
     sendWhatsappMessage,
     setMsgText,
     setSimulatorScreen,
@@ -76,32 +66,13 @@ export const MobileWhatsappSimulator: React.FC = () => {
         <WhatsappChatSimulator
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
-          clickOnReplyMessage={clickOnReplyMessage}
           groupedMessages={groupedMessages}
           onMenuClick={onMenuClick}
           publishInputMessage={publishChatMessage}
           publishQuickReply={publishQuickReply}
-          scrollToItem={scrollToItem}
         />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
-        {replyData && (
-          <div className="reply-view-container">
-            <ReplyView
-              envelope={replyData?.replyForMessage}
-              replyData={replyData?.replyForMessage}
-              key={replyData?.key}
-              scrollToItem={scrollToItem}
-              msgId={replyData?.msgId}
-            />
-            <img
-              src={JTBD_SVGS.CloseBlackIcon}
-              alt=""
-              className="reply-view-container-close"
-              onClick={closeReplyToMessage}
-            />
-          </div>
-        )}
         <div
           className="chat-bar"
           style={{
@@ -170,22 +141,6 @@ export const MobileWhatsappSimulator: React.FC = () => {
             items={menuItems}
             onMenuItemClick={onMenuItemClick}
             onSendClick={onSendMenuClick}
-            quickReply={quickReply}
-          />
-        </CustomSwipeableDrawer>
-      )}
-      {openWelcomeMenu && (
-        <CustomSwipeableDrawer
-          open={openWelcomeMenu}
-          onClose={onCloseWelcomeMenu}
-          height="70%"
-          maxHeight="70%"
-          showHandle={false}
-        >
-          <WelcomeMenu
-            onClose={onCloseWelcomeMenu}
-            onMenuItemClick={onMenuItemClick}
-            onSendClick={onSendWelcomeMenuOption}
             quickReply={quickReply}
           />
         </CustomSwipeableDrawer>
