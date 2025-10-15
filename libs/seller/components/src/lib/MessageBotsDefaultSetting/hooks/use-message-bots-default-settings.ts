@@ -63,6 +63,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
   const [enableAudience, setEnableAudience] = useState(false);
+  const [agentSettings, setAgentSettings] = useState(false);
   const [enableSurveyFormInWelcomeMenu, setEnableSurveyFormInWelcomeMenu] =
     useState(false);
   const [enableSurveyFormInSupportMenu, setEnableSurveyFormInSupportMenu] =
@@ -271,6 +272,9 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     }
     return true;
   };
+  const isValidIntent = ['welcome', 'campaign', 'unknown'].includes(
+    selectedIntent
+  );
 
   console.log('scheduleData: ', scheduleData);
   console.log('recurringData: ', recurringData);
@@ -469,6 +473,19 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
                   }))
                 : []),
             ],
+          },
+        },
+      ];
+    }
+
+    if (isValidIntent) {
+      body['additionalSettings'] = [
+        {
+          type: selectedIntent,
+          settings: {
+            agentSettings: {
+              enableB2COrderAgent: agentSettings,
+            },
           },
         },
       ];
@@ -676,9 +693,15 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.[0]
             ?.settings;
         if (settings) {
+          setAgentSettings(
+            settings?.agentSettings?.enableB2COrderAgent || false
+          );
+          // setAgentSettings(true);
+          // Survey form settings
           const surveyFormWelcome = settings?.salesParentMenuOptions?.filter(
             (item) => item.id === 'survey_form'
           );
+
           if (surveyFormWelcome) {
             setSelectedSurveyFormsInWelcomeMenu(
               surveyFormWelcome.map((item) => {
@@ -757,6 +780,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     validateScheduleData,
     validateRecurringData,
     enableAudience,
+    agentSettings,
+    setAgentSettings,
     setEnableAudience,
     openModal,
     setOpenModal,
@@ -789,5 +814,6 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     setSelectIntent,
     selectedIntent,
     intentOptions,
+    isValidIntent,
   };
 };
