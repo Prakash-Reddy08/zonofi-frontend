@@ -110,7 +110,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                     item?.firmName ?? '-'
                   ),
                 customerName: item?.customerName || 'N/A',
-                mobileNumber: item?.phoneNumber || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phoneNumber || '+XXXXX XXXXX',
                 address: '',
                 invitationNotSent: false,
                 invitationSent: false,
