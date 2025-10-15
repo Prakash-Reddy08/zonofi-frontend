@@ -17,6 +17,8 @@ import {
   SHARED_SVGS,
   useOuterClick,
 } from '@zonofi/shared';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-settings';
@@ -64,6 +66,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const botId = params.get('id');
+
   const isPlatFormBot = params.get('isPlatFormBot') === 'true';
   const {
     settingsOptions,
@@ -121,8 +124,50 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setSelectIntent,
     selectedIntent,
     intentOptions,
+    agentSettings,
+    setAgentSettings,
+    isValidIntent,
   } = useMessageBotsDefaultSettings({ isPlatFormBot });
-
+  const IOSSwitch = styled(Switch)(({ theme }) => ({
+    width: 42,
+    height: 26,
+    padding: 0,
+    display: 'flex',
+    '&:active': {
+      '& .MuiSwitch-thumb': {
+        width: 22,
+      },
+      '& .MuiSwitch-switchBase.Mui-checked': {
+        transform: 'translateX(20px)',
+      },
+    },
+    '& .MuiSwitch-switchBase': {
+      padding: 2,
+      '&.Mui-checked': {
+        transform: 'translateX(16px)',
+        color: '#fff',
+        '& + .MuiSwitch-track': {
+          opacity: 1,
+          backgroundColor: '#2ABB7F', // Checked color
+        },
+      },
+    },
+    '& .MuiSwitch-thumb': {
+      boxShadow: '0 2px 4px 0 rgb(0 35 11 / 20%)',
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      transition: theme.transitions.create(['width'], {
+        duration: 200,
+      }),
+    },
+    '& .MuiSwitch-track': {
+      borderRadius: 13,
+      opacity: 1,
+      backgroundColor: theme.palette.mode === 'dark' ? '#39393D' : '#E9E9EA',
+      boxSizing: 'border-box',
+    },
+  }));
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -130,6 +175,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     })
   );
   const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+
   const messageDropDownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
     setMessageIsOpen(false);
@@ -194,7 +240,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     Bot Intent
                   </div>
                   <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
-                    Choose a message intent type.
+                    Choose a message intent type
                   </div>
                 </div>
                 <div className="message-bots-welcome-setting-body-menu-item-inputs">
@@ -251,6 +297,27 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 </div>
               </div>
             </MessageBotSettingContainer>
+            {isValidIntent && (
+              <MessageBotSettingContainer
+                title="Agent Settings"
+                description="Business-to-Business (B2B) Integration Process"
+                showSwitchButton={false}
+                switchButtonCurrentState={agentSettings}
+                onToggleSwitchButton={(val) => setAgentSettings(val)}
+                showLogicalConditionDropdown={false}
+              >
+                <div
+                  className="agent-settings-container"
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className="primary-font-regular">B2C Order agent</span>
+                  <IOSSwitch
+                    checked={agentSettings}
+                    onChange={(e) => setAgentSettings?.(e.target.checked)}
+                  />
+                </div>
+              </MessageBotSettingContainer>
+            )}
             {isPlatFormBot && botId !== 'sales-welcome' ? null : botId !==
               'sales-welcome' ? (
               <>
@@ -305,6 +372,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     />
                   </div>
                 </MessageBotSettingContainer>
+
                 <MessageBotSettingContainer
                   title="Audience"
                   description="Target selected audience"

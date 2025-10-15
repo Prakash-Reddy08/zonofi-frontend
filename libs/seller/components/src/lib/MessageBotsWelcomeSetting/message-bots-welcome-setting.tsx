@@ -5,6 +5,8 @@ import { ALL_ROUTES, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { TailSpin } from 'react-loader-spinner';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
@@ -182,6 +184,46 @@ const DraggableMenuItem = ({
 export const MessageBotsWelcomeSetting: React.FC = () => {
   const navigate = useNavigate();
   const ref = useRef<PopupActions>(null);
+  const IOSSwitch = styled(Switch)(({ theme }) => ({
+    width: 42,
+    height: 26,
+    padding: 0,
+    display: 'flex',
+    '&:active': {
+      '& .MuiSwitch-thumb': {
+        width: 22,
+      },
+      '& .MuiSwitch-switchBase.Mui-checked': {
+        transform: 'translateX(20px)',
+      },
+    },
+    '& .MuiSwitch-switchBase': {
+      padding: 2,
+      '&.Mui-checked': {
+        transform: 'translateX(16px)',
+        color: '#fff',
+        '& + .MuiSwitch-track': {
+          opacity: 1,
+          backgroundColor: '#2ABB7F', // Checked color
+        },
+      },
+    },
+    '& .MuiSwitch-thumb': {
+      boxShadow: '0 2px 4px 0 rgb(0 35 11 / 20%)',
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      transition: theme.transitions.create(['width'], {
+        duration: 200,
+      }),
+    },
+    '& .MuiSwitch-track': {
+      borderRadius: 13,
+      opacity: 1,
+      backgroundColor: theme.palette.mode === 'dark' ? '#39393D' : '#E9E9EA',
+      boxSizing: 'border-box',
+    },
+  }));
 
   const {
     botDetails,
@@ -215,6 +257,8 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     handleUpdateValue,
     handleUpdateComparisonOperator,
     handleRemoveCondition,
+    setAgentSettings,
+    agentSettings,
   } = useMessageBotWelcomeSetting();
   const [messageIsOpen, setMessageIsOpen] = React.useState(false);
   const messageDropDownRef = useOuterClick((event) => {
@@ -395,6 +439,29 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     )}
                   </div>
                 </MessageBotSettingContainer>
+
+                <MessageBotSettingContainer
+                  title="Agent Settings"
+                  description="Business-to-Business (B2B) Integration Process"
+                  showSwitchButton={false}
+                  switchButtonCurrentState={agentSettings}
+                  onToggleSwitchButton={(val) => setAgentSettings(val)}
+                  showLogicalConditionDropdown={false}
+                >
+                  <div
+                    className="agent-settings-container"
+                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <span className="primary-font-regular">
+                      B2C Order agent
+                    </span>
+                    <IOSSwitch
+                      checked={agentSettings}
+                      onChange={(e) => setAgentSettings?.(e.target.checked)}
+                    />
+                  </div>
+                </MessageBotSettingContainer>
+
                 <MessageBotSettingContainer
                   title="Start Bot Condition"
                   description="Enter the text for your message in the language that you’ve selected."
