@@ -406,6 +406,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   title="Mobile Number 1"
                   inputVariant="phone"
                   placeholder="Mobile Number"
+                  value={formData.mobile}
                   disabled={isEdit}
                   showIcon={customerDetailsValidation['mobile'].error}
                   error={customerDetailsValidation['mobile'].error}
@@ -421,7 +422,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   }}
                   inputFieldProps={{
                     name: 'mobile',
-                    value: formData.mobile,
                     onChange: (e: { target: { value: string } }) => {
                       const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                       if (value.length <= 15) {
@@ -448,10 +448,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 title="Mobile Number 2"
                 inputVariant="phone"
                 placeholder="Mobile Number"
+                value={formData.mobile2}
                 disabled={isEdit}
                 inputFieldProps={{
                   name: 'mobile2',
-                  value: formData.mobile2,
                   onChange: (e: { target: { value: string } }) => {
                     const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                     if (value.length <= 15) {
