@@ -395,6 +395,15 @@
       flex-direction: row;
       gap: 8px;
 
+      .input-dial-code {
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+
       &-send {
         width: 40px;
         height: 40px;

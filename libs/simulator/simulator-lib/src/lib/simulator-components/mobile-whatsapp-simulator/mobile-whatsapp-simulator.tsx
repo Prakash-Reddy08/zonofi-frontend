@@ -2,6 +2,7 @@ import React from 'react';
 import './mobile-whatsapp-simulator.scss';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
 import {
+  CountriesList,
   CustomInputTextArea,
   CustomSwipeableDrawer,
   WhatsappChatMenu,
@@ -15,7 +16,9 @@ export const MobileWhatsappSimulator: React.FC = () => {
   const {
     changeToZonoMoneySimulator,
     chatContainerRef,
+    closeCountriesDrawer,
     containerRef,
+    countryDrawerOpen,
     firmName,
     groupedMessages,
     handleKeyDown,
@@ -27,11 +30,14 @@ export const MobileWhatsappSimulator: React.FC = () => {
     onMenuClick,
     onMenuItemClick,
     onSendMenuClick,
+    openCountriesDrawer,
     openMenu,
     publishChatMessage,
     publishQuickReply,
+    selectedCountry,
     sendWhatsappMessage,
     setMsgText,
+    setSelectedCountry,
     setSimulatorScreen,
     simulatorScreen,
     quickReply,
@@ -66,10 +72,14 @@ export const MobileWhatsappSimulator: React.FC = () => {
         <WhatsappChatSimulator
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
+          closeCountriesDrawer={closeCountriesDrawer}
+          countryDrawerOpen={countryDrawerOpen}
           groupedMessages={groupedMessages}
           onMenuClick={onMenuClick}
+          openCountriesDrawer={openCountriesDrawer}
           publishInputMessage={publishChatMessage}
           publishQuickReply={publishQuickReply}
+          selectedCountry={selectedCountry}
         />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
@@ -130,6 +140,21 @@ export const MobileWhatsappSimulator: React.FC = () => {
           )}
         </div>
       </div>
+      {
+        <CustomSwipeableDrawer
+          open={countryDrawerOpen}
+          onClose={closeCountriesDrawer}
+          height="60%"
+          maxHeight="60%"
+        >
+          <CountriesList
+            closeCountriesDrawer={closeCountriesDrawer}
+            selectedCountry={selectedCountry}
+            setSelectedCountry={setSelectedCountry}
+            showCountryCode={true}
+          />
+        </CustomSwipeableDrawer>
+      }
       {openMenu && (
         <CustomSwipeableDrawer
           open={openMenu}

@@ -9,6 +9,7 @@ import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 import AddBlackIcon from './svgs/add-black-icon.svg?url';
 import AddBlueIcon from './svgs/add-blue-icon.svg?url';
 import AddGreenIcon from './svgs/add-green-icon.svg?url';
+import ArrowDownBlack from './svgs/arrow-down-black.svg?url';
 import BackBlackIcon from './svgs/back-black-icon.svg?url';
 import BackBlueIcon from './svgs/back-blue-icon.svg?url';
 import CheckGreenIcon from './svgs/check-green-icon.svg?url';
@@ -20,6 +21,7 @@ import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
 import RadioSelected from './svgs/radio-selected.svg?url';
 import RadioUnSelected from './svgs/radio-unselected.svg?url';
 import ReplyIcon from './svgs/reply-icon.svg?url';
+import SearchIcon from './svgs/search-icon.svg';
 import SendBlueIcon from './svgs/send-blue-icon.svg?url';
 import SendGreenIcon from './svgs/send-green-icon.svg?url';
 import SendIcon from './svgs/send-icon.svg?url';
@@ -45,6 +47,7 @@ export const JTBD_SVGS = {
   AddBlackIcon,
   AddBlueIcon,
   AddGreenIcon,
+  ArrowDownBlack,
   BackBlackIcon,
   BackBlueIcon,
   CheckGreenIcon,
@@ -56,6 +59,7 @@ export const JTBD_SVGS = {
   RadioSelected,
   RadioUnSelected,
   ReplyIcon,
+  SearchIcon,
   SendBlueIcon,
   SendGreenIcon,
   SendIcon,
