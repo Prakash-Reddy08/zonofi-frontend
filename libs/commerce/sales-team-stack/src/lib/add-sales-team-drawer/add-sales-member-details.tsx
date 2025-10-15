@@ -53,7 +53,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         inputFieldProps={{
           name: 'Full Name',
-          value: addSalesTeamDetails?.name,
           onChange: (e) => updateSalesTeamDetails('name', e.target.value),
           type: 'text',
           style: { padding: '8px 0px' },

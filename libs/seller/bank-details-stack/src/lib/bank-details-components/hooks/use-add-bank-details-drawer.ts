@@ -23,7 +23,11 @@ import {
 } from '../common/interface';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
-import { appendCountryCode, UploadToS3 } from '@zonofi/common';
+import {
+  appendCountryCode,
+  mobileNumberValidate,
+  UploadToS3,
+} from '@zonofi/common';
 
 const addBankDetailsDataInitialState: BankDetails = {
   accountHolderName: '',
@@ -332,11 +336,13 @@ export const useAddBankDetailsDrawer = ({
       error: 'UPI Account Holder Name Required',
       success: val.length > 0,
     }),
-    mobileNo: (val) => ({
-      error:
-        val.length === 0 ? 'Phone Number Required' : 'Invalid Phone Number',
-      success: val.length === 10,
-    }),
+    mobileNo: (val) => {
+      const validate = mobileNumberValidate(val);
+      return {
+        success: validate.success,
+        error: validate.error ?? 'Invalid Phone Number',
+      };
+    },
     qrCodeImage: (_, state) => ({
       error: 'QR Code Image Required',
       success: Boolean(state.addUpiIdsData.qrCodeImage),
@@ -386,7 +392,11 @@ export const useAddBankDetailsDrawer = ({
         [field]: validationResult,
       },
     }));
-    if (value !== getOneAccountRes?.data?.[field]) {
+    if (
+      field === 'mobileNo'
+        ? value !== appendCountryCode(String(value))
+        : value !== getOneAccountRes?.data?.[field]
+    ) {
       setChangedUpiIdDetails((prev) => ({
         ...prev,
         [field]:

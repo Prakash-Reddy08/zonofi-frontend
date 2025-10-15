@@ -251,7 +251,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: drawerInput?.prefixType === 'mobile' ? 10 : 100,
+                maxLength: drawerInput?.prefixType === 'mobile' ? 15 : 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{

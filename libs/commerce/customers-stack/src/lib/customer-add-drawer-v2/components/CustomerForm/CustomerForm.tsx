@@ -32,7 +32,11 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
-import { mobileNumberValidate, splitPhoneNumber } from '@zonofi/common';
+import {
+  emailValidate,
+  mobileNumberValidate,
+  splitPhoneNumber,
+} from '@zonofi/common';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -151,10 +155,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       };
     },
     email: (val) => {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const validate = emailValidate(val);
       return {
-        error: val.length > 0 && !emailRegex.test(val),
-        message: 'Invalid Email',
+        error: !validate.success,
+        message: validate.error ?? 'Invalid Email',
       };
     },
     code: (val) => ({
