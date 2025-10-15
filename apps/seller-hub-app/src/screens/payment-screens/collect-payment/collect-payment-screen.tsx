@@ -100,7 +100,7 @@ export const CollectPaymentsScreen: React.FC = () => {
                     fallbackKeys={['supplierName']}
                   />
                 ))}
-                <div ref={lastItemRef} />
+                <div ref={lastItemRef} className="payment-last-item" />
                 {!isEndOfList && <SpinnerLoader />}
                 {isEndOfList && <EndListView />}
               </>
