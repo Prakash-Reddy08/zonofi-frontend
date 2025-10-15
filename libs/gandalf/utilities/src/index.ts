@@ -13,4 +13,3 @@ export * from './use-signup-onboarding-screen/use-signup-onboarding-screen';
 export * from './use-retrain-agent-screen/use-retrain-agent-screen';
 export * from './custom-svg/custom-svg';
 export * from './use-signup-home-screen/use-signup-home-screen';
-export * from './common';

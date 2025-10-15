@@ -129,9 +129,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           <ZoInputText
             name="phoneNumber"
             onBlur={(val) => handleUpiIdsChange('mobileNo', val)}
-            startAdornment={
-              <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
-            }
+            inputVariant="phone"
             placeholder="Enter Phone Number"
             error={!addUpiIdsErrors.mobileNo?.success}
             showIcon={!addUpiIdsErrors.mobileNo?.success}

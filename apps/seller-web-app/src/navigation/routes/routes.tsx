@@ -35,6 +35,7 @@ import {
   WabaSetupDrawerNew,
 } from '@zonofi/seller-components';
 import {
+  CountryCode,
   i18nService,
   SupportedCurrency,
   SupportedLanguage,
@@ -61,6 +62,7 @@ function Routes() {
         currency: workspacesDetails.defaultCurrencyCode as SupportedCurrency,
         language: workspacesDetails.isoLanguageCode as SupportedLanguage,
         timezone: workspacesDetails.timeZone,
+        countryCode: workspacesDetails.isoCountryCode as CountryCode,
       });
     }
   }, [workspacesDetails]);

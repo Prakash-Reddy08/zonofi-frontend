@@ -37,6 +37,7 @@ import { ManageAccount } from '../ManageAccount/manage-account';
 import { Credits } from './Credits/Credits';
 import { ManagePlans } from './components/manage-plans';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
+import { appendCountryCode } from '@zonofi/common';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -355,7 +356,7 @@ export const MyAccount: React.FC = () => {
         // routeHierarchy: hierarchy.routeHierarchy,
         ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
-        mobile: firmDetails.mobile ? `091${firmDetails.mobile}` : '',
+        mobile: firmDetails.mobile ? appendCountryCode(firmDetails.mobile) : '',
         // ...(firmDetails?.language
         //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
         //   : {}),
@@ -488,10 +489,7 @@ export const MyAccount: React.FC = () => {
                   onEdit={openCompanyEdit}
                   mobile={
                     workspaceData?.businessDetails?.mobile
-                      ? `+${workspaceData?.businessDetails?.mobile?.slice(
-                          1,
-                          workspaceData?.businessDetails?.mobile?.length - 10
-                        )} ${workspaceData?.businessDetails?.mobile}`
+                      ? `+${workspaceData?.businessDetails?.mobile}`
                       : ''
                   }
                 />
@@ -499,10 +497,7 @@ export const MyAccount: React.FC = () => {
               <div className="contactDetails_sec">
                 <ContactDetails
                   name={user?.firstName || '-'}
-                  phoneNumber={`+${user?.mobile?.slice(
-                    1,
-                    user?.mobile?.length - 10
-                  )} ${user?.mobile}`}
+                  phoneNumber={`+${user?.mobile}`}
                   email={user?.email}
                   isVerified={true}
                   onEdit={openContactEdit}
