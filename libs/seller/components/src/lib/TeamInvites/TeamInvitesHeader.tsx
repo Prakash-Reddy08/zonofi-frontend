@@ -11,7 +11,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   Image,
   Alert,
@@ -22,9 +21,8 @@ import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import Popup from 'reactjs-popup';
-import FloatingTextInput from '../FloatingTextInput';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
-import _ from 'lodash';
+import { isEmpty, isString, isUndefined } from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
 import {
@@ -37,7 +35,7 @@ import {
   getWorkspace,
   CreateTeamMemberDropDown,
 } from '@zonofi/seller-rtk-store';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   TextField,
@@ -51,10 +49,10 @@ import {
   ListItemText,
   Popover,
   Button as MuiButton,
-  Typography,
   ListItemIcon,
 } from '@mui/material';
-import { Mode } from 'jsqr/dist/decoder/decodeData';
+import { CountryCodeSelector } from '@zonofi/zo-components';
+import { appendCountryCode } from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -359,8 +357,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       teamDetails.mobileNumber?.length === 10 &&
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
-      !_.isEmpty(teamDetails?.roles) &&
-      !_.isEmpty(teamDetails?.type) &&
+      !isEmpty(teamDetails?.roles) &&
+      !isEmpty(teamDetails?.type) &&
       validateCFA() &&
       validateDivision()
     ) {
@@ -391,7 +389,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: `091${teamDetails?.mobileNumber}`,
+        phone: appendCountryCode(teamDetails?.mobileNumber),
         userType:
           teamDetails?.type === 'Member (Default)'
             ? 'M'
@@ -796,13 +794,17 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   const renderInput = (item, inputType) => {
-    let prefix = null;
-    if (item?.inputType === 'mobile') {
-      prefix = '+91';
+    let prefix: string | JSX.Element = '';
+    if (item?.prefixType === 'mobile') {
+      prefix = <CountryCodeSelector />;
     }
     const startAdornment = prefix ? (
       <InputAdornment position="start">
-        <span style={{ fontSize: '13px' }}>{prefix}</span>
+        {isString(prefix) ? (
+          <span style={{ fontSize: '13px' }}>{prefix}</span>
+        ) : (
+          prefix
+        )}
       </InputAdornment>
     ) : null;
 
@@ -834,14 +836,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             onChange={(e) => item.onChange(e?.target?.value)}
             value={inputItem[item?.name]?.value}
             onBlur={() => {
-              const isEmpty = _.isEmpty(inputItem[item?.name]?.value);
+              const empty = isEmpty(inputItem[item?.name]?.value);
               const isInvalid = inputItem[item?.name]?.value?.length < 2;
-              const error = isEmpty || isInvalid;
-              const errorType = isEmpty
-                ? 'required'
-                : isInvalid
-                ? 'invalid'
-                : '';
+              const error = empty || isInvalid;
+              const errorType = empty ? 'required' : isInvalid ? 'invalid' : '';
               inputMethods[item?.name]({
                 error,
                 type: errorType,
@@ -870,7 +868,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 ? 'Required field'
                 : inputItem[item?.name]?.errorType === 'invalid'
                 ? 'Invalid'
-                : !_.isEmpty(inputItem[item?.name]?.errorType)
+                : !isEmpty(inputItem[item?.name]?.errorType)
                 ? inputItem[item?.name]?.errorType
                 : null
             }
@@ -960,10 +958,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onFocus={() => setDropDownFocus(true)}
               onBlur={() => {
                 // setDropDownFocus(false);
-                const isEmpty = _.isEmpty(inputItem[item?.name]?.value);
+                const empty = isEmpty(inputItem[item?.name]?.value);
 
-                const error = isEmpty;
-                const errorType = isEmpty ? 'required' : '';
+                const error = empty;
+                const errorType = empty ? 'required' : '';
                 inputMethods[item?.name]({
                   error,
                   type: errorType,
@@ -972,7 +970,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onChange={(e) => {
                 if (
                   item?.inputType === 'multiDropdown' &&
-                  !_.isUndefined(inputItem[item?.name]?.value)
+                  !isUndefined(inputItem[item?.name]?.value)
                 ) {
                   const val = inputItem[item?.name]?.value;
                   if (e?.target?.value === 'Admin') {
@@ -1106,7 +1104,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               <FormHelperText>Required field</FormHelperText>
             ) : inputItem[item?.name]?.errorType === 'invalid' ? (
               <FormHelperText>Invalid</FormHelperText>
-            ) : !_.isEmpty(inputItem[item?.name]?.errorType) ? (
+            ) : !isEmpty(inputItem[item?.name]?.errorType) ? (
               <FormHelperText>
                 {inputItem[item?.name]?.errorType}
               </FormHelperText>

@@ -86,8 +86,8 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
   };
 
   const currencyCode = useMemo(
-    () => billingSummary.CurrencyCode ?? 'INR',
-    [billingSummary.CurrencyCode]
+    () => billingSummary?.CurrencyCode ?? 'INR',
+    [billingSummary?.CurrencyCode]
   );
 
   const renderTableHeader = () => {

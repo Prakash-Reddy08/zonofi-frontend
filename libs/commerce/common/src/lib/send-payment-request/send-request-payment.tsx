@@ -1,4 +1,3 @@
-import { InputAdornment } from '@mui/material';
 import { SHARED_SVGS, Theme, TostMsg, globalStyles } from '@zonofi/shared';
 import React from 'react';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
@@ -6,7 +5,6 @@ import BankSelection, {
   BankSelectionAccount,
   BankSelectionUPIAccount,
 } from './bank-selection';
-import { getCurrencySign } from '@zonofi/common';
 
 interface SendPaymentRequestProps {
   setToastMsg?: React.Dispatch<React.SetStateAction<TostMsg>>;
@@ -92,15 +90,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   onBlur={(val) => {}}
                   customZoInputContainerStyle={{ width: 220 }}
                   focusInput={true}
-                  startAdornment={
-                    <div>
-                      <InputAdornment position="start">
-                        <span style={{ fontSize: '13px' }}>
-                          {getCurrencySign()}
-                        </span>
-                      </InputAdornment>
-                    </div>
-                  }
+                  inputVariant="currency"
                 />
                 <ZoInputText
                   name="Notes"

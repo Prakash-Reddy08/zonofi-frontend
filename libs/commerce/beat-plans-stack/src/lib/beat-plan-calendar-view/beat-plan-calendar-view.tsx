@@ -441,8 +441,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                       >
                                         <GetString
                                           text={
-                                            customer?.customerPhone ??
-                                            '+XXXXX XXXXX'
+                                            customer?.customerPhone
+                                              ? `+${customer?.customerPhone}`
+                                              : '+XXXXX XXXXX'
                                           }
                                           fontColor="#8C8C8C"
                                           fontSize="12px"
