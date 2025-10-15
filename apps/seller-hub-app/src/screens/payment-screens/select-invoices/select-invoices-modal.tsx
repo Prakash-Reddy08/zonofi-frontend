@@ -177,19 +177,18 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
             )}
           </View>
         )}
-
-        {selctedInvoiceItems.length > 0 && (
-          <View className="invoice-list-button-view">
-            <CommonButton
-              text="Continue"
-              onPress={navigateBack}
-              spinnerStyle="invoice-list-button-view-spinner"
-              loading={false}
-              spinnerColor={'white'}
-            />
-          </View>
-        )}
       </ScreenWrapper>
+      {selctedInvoiceItems.length > 0 && (
+        <View className="invoice-list-button-view">
+          <CommonButton
+            text="Continue"
+            onPress={navigateBack}
+            spinnerStyle="invoice-list-button-view-spinner"
+            loading={false}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
     </Dialog>
   );
 };
