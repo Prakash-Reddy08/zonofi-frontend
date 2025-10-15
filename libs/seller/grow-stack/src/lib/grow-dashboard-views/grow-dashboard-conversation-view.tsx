@@ -149,11 +149,11 @@ export const GrowDashboardConversationView: React.FC<
                     invitationNotSent: false,
                     invitationSent: false,
                     newEntry: false,
-                    isLocked: false,
+                    isLocked: item?.customerId === item?.chatId,
                   }}
                   index={index}
                   onClick={() => {
-                    item?.customerId !== item?.chatId &&
+                    !(item?.customerId === item?.chatId) &&
                       goToDetails(item?.customerId);
                   }}
                 />
@@ -359,7 +359,7 @@ export const GrowDashboardConversationView: React.FC<
       {/* {
         isListView ? (
           <div className="campaign-screen-container-view">
-            <AgGridTable 
+            <AgGridTable
               columnConfig={conversationsConfig}
               data={getColumnData()}
               groupRows={false}
