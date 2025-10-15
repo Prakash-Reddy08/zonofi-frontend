@@ -18,13 +18,13 @@ import { SVGS } from '../assets';
 
 interface CountryListModalProps {
   handleClose?: () => void;
-  onCountrySelect?: (item: CountryObject) => void;
+  onCountrySelectPress?: (item: CountryObject) => void;
   currentCountry?: CountryObject;
 }
 
 export const CountryListModal = forwardRef(
   (props: CountryListModalProps, ref: Ref<BottomSheetModal>) => {
-    const { handleClose, onCountrySelect, currentCountry } = props;
+    const { handleClose, onCountrySelectPress, currentCountry } = props;
     const flatListRef = useRef<BottomSheetFlatListMethods>(null);
 
     const searchKey = useAppSelector(getSearchKey);
@@ -98,7 +98,7 @@ export const CountryListModal = forwardRef(
             keyExtractor={(_, index) => index.toString()}
             renderItem={({ item, index }) => (
               <TouchableEvent
-                onPress={() => onCountrySelect?.(item)}
+                onPress={() => onCountrySelectPress?.(item)}
                 key={index}
                 style={[
                   globalStyles.flexRowAlCenterJcSpaceBetn,

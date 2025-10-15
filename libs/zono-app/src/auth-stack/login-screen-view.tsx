@@ -28,6 +28,7 @@ import {
   emailOrMobileValidate,
   ERROR_MESSAGES,
   onlyDigits,
+  appendCountryCode,
 } from '@zonofi/common';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
@@ -187,7 +188,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       inputIsMobileNumber
         ? post({
             authChannel: 'mobile',
-            mobile: `091${inputRef?.current?.getTextValue().toString()}`,
+            mobile: appendCountryCode(
+              inputRef?.current?.getTextValue().toString()
+            ),
             doCreateUser: false,
           })
         : post({

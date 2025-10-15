@@ -34,7 +34,7 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
 import { TextInput } from './text-input';
 import { TouchableEvent } from './touchable-event';
-import { CountryObject } from '@zonofi/i18n';
+import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
 import { CountryListModal } from './country-list-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -116,14 +116,6 @@ export const AnimatedTextInput = forwardRef(
 
     const animatedShared = useSharedValue(0);
     const [isFocused, setIsFocused] = useState(false);
-    const [countryItem, setCountryItem] = useState<CountryObject>({
-      name: '',
-      code: '',
-      flag: '',
-      dial_code: '+',
-      currency_code: '',
-      time_zones: [],
-    });
     const [heights, setHeights] = useState({
       containerHeight: 0,
       labelHeight: 0,
@@ -134,6 +126,9 @@ export const AnimatedTextInput = forwardRef(
     const [inputHeight, setInputHeight] = useState<number | undefined>(
       typeof textInputheight === 'number' ? textInputheight : undefined
     );
+    const [selectedCountry, setSelectedCountry] = useState<
+      CountryObject | undefined
+    >();
 
     const countryListModalRef = useRef<BottomSheetModal>(null);
 
@@ -147,6 +142,14 @@ export const AnimatedTextInput = forwardRef(
         onValidate(isValid, value);
       }
     };
+
+    useEffect(() => {
+      const defaultCountryCode = i18nService.getDefaultCountryCode();
+      const defaultCountry = COUNTRIES_DATA.find(
+        (x) => x.code === defaultCountryCode
+      );
+      setSelectedCountry(defaultCountry);
+    }, []);
 
     useEffect(() => {
       if (autofocus) onFocus();
@@ -266,10 +269,7 @@ export const AnimatedTextInput = forwardRef(
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {countryItem?.dial_code}
-                  {countryItem?.currency_code
-                    ? ` (${countryItem?.currency_code})`
-                    : ''}
+                  {`${selectedCountry?.dial_code}  ${selectedCountry?.code}`}
                 </Text>
 
                 <Icon
@@ -439,11 +439,12 @@ export const AnimatedTextInput = forwardRef(
         <CountryListModal
           ref={countryListModalRef}
           handleClose={() => countryListModalRef?.current?.dismiss()}
-          onCountrySelect={(item: CountryObject) => {
-            setCountryItem(item);
+          onCountrySelectPress={(item: CountryObject) => {
+            setSelectedCountry(item);
+            i18nService.setCurrentCountryCode(item.code);
             countryListModalRef?.current?.dismiss();
           }}
-          currentCountry={countryItem}
+          currentCountry={selectedCountry}
         />
       </>
     );
