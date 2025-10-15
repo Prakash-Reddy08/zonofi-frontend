@@ -190,6 +190,11 @@ export const useInvoiceList = () => {
       debouncedSearchValue,
     ],
     isError: invoicesApiResponse.isError,
+    paginationMeta: {
+      startRecord: invoicesApiResponse?.data?.startRecord || 0,
+      endRecord: invoicesApiResponse?.data?.endRecord || 0,
+      totalCount: invoicesApiResponse?.data?.totalInvoices || 0,
+    },
   });
 
   const onSearchCancel = () => {

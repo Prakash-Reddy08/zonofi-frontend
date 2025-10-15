@@ -196,6 +196,11 @@ export const useProductList = () => {
       selectedSegment,
     ],
     isError: productsResponse.isError,
+    paginationMeta: {
+      startRecord: productsResponse?.data?.startRecord || 0,
+      endRecord: productsResponse?.data?.endRecord || 0,
+      totalCount: productsResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
