@@ -229,15 +229,15 @@ export const InvoiceListScreen: React.FC = () => {
           onSearchCancel={onSearchCancel}
           isEndOfList={isEndOfList}
         />
-        {selectedInvoiceIds?.length > 0 && (
-          <View className="continue-bottom-button">
-            <CommonButton
-              text="View Selected Invoices"
-              onPress={onContinuePress}
-            />
-          </View>
-        )}
       </BaseLayout>
+      {selectedInvoiceIds?.length > 0 && (
+        <View className="continue-bottom-button">
+          <CommonButton
+            text="View Selected Invoices"
+            onPress={onContinuePress}
+          />
+        </View>
+      )}
       <FilterModal
         route={FilterRoute.Invoice}
         onClose={() => setShowFilter(false)}
