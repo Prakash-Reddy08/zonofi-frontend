@@ -477,7 +477,6 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         },
       ];
     }
-    console.log(body?.additionalSettings, 'return the addationalsetting');
 
     if (isValidIntent) {
       body['additionalSettings'] = [
