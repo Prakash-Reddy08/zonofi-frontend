@@ -19,7 +19,7 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { Button, useTheme } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import { isEmpty, isString, isUndefined } from 'lodash';
@@ -36,7 +36,6 @@ import {
   CreateTeamMemberDropDown,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   TextField,
   InputAdornment,
@@ -52,7 +51,7 @@ import {
   ListItemIcon,
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
-import { appendCountryCode } from '@zonofi/common';
+import { appendCountryCode, mobileNumberValidate } from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -79,15 +78,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
-  const userRole = workspace?.role;
-  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
-    'team_member_write',
-  ]);
+
   const [modal, setModal] = useState({
     id: '',
     open: false,
@@ -285,12 +280,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        const phone = val.match(/\d+/g) || [];
-        let number = phone[0] || '';
-        if (number.length >= 10) {
-          number = number.substring(0, 10);
-        }
-        setTeamDetails({ ...teamDetails, mobileNumber: number });
+        const validate = mobileNumberValidate(val);
+        if (validate.success)
+          setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
     },
     email: {

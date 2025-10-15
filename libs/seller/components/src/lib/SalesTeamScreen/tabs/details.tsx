@@ -122,10 +122,10 @@ export const Details = (props: DetailsProps) => {
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
-                  {userMobile}
+                  +{salesManData.mobile}
                 </span>
                 <button
-                  onClick={() => handleCopy(userMobile)}
+                  onClick={() => handleCopy(salesManData.mobile)}
                   style={{
                     height: 16,
                     width: 20,

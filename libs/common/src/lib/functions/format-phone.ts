@@ -7,33 +7,24 @@ export const appendCountryCode = (mobile: string) => {
   return `${countryCode}${mobile}`;
 };
 
-export const splitPhoneNumber = (
-  mobile: string
-): {
+interface PhoneNumberMetadata {
   phone: string;
-  dialCode: string;
-  countryCode: string;
-} => {
-  if (!mobile || mobile.length === 0)
-    return {
-      phone: '',
-      dialCode: '',
-      countryCode: '',
-    };
+  dialCode?: string;
+  countryCode?: string;
+}
+
+export const splitPhoneNumber = (mobile: string): PhoneNumberMetadata => {
+  if (!mobile || mobile.trim().length === 0) return { phone: '' };
   const cleaned = mobile.trim().replace(/^0+/, '');
   const phone = cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
   const phoneNumber = parsePhoneNumberFromString(phone);
 
-  if (phoneNumber && phoneNumber.country) {
+  if (phoneNumber) {
     return {
       countryCode: phoneNumber.country,
       dialCode: `+${phoneNumber.countryCallingCode}`,
       phone: phoneNumber.nationalNumber,
     };
   }
-  return {
-    phone: '',
-    dialCode: '',
-    countryCode: '',
-  };
+  return { phone: phone.slice(1) };
 };

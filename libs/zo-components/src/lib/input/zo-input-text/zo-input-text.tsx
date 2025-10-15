@@ -293,7 +293,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       const phoneData = splitPhoneNumber(initialValue);
       return (
         <span className="custom-adornment-class">
-          <CountryCodeSelector initial={phoneData.countryCode} />
+          <CountryCodeSelector
+            initial={phoneData.dialCode}
+            disabled={disabled}
+          />
         </span>
       );
     }
