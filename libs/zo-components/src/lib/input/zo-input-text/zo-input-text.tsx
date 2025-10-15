@@ -203,9 +203,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }
 
   const [val, setVal] = useState<string | number | null>(
-    value ?? inputFieldProps?.value ?? ''
+    inputType === 'number' && value ? Number(value) : value || ''
   );
   const [isFocused, setIsFocused] = useState(false);
+  const isInternalChange = useRef(false);
 
   useEffect(() => {
     if (focusInput) {
@@ -221,14 +222,26 @@ export const ZoInputText: React.FC<InputTextProps> = ({
 
   useEffect(() => {
     if (inputVariant === 'phone') {
-      const initialValue = (value ?? inputFieldProps?.value ?? '') as string;
+      if (isInternalChange.current) {
+        isInternalChange.current = false;
+        return;
+      }
+      const initialValue = (value ?? '') as string;
       const phoneData = splitPhoneNumber(initialValue);
-      setVal(phoneData.phone);
+      const newPhone =
+        initialValue.length < 10 || phoneData.phone === ''
+          ? initialValue
+          : phoneData.phone;
+
+      if (val !== newPhone) {
+        setVal(newPhone);
+      }
     }
-  }, [inputFieldProps?.value, inputVariant, value]);
+  }, [inputVariant, value]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
+    isInternalChange.current = true;
 
     if (inputType === 'number') {
       if (inputValue === '') {
@@ -276,7 +289,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       );
     }
     if (inputVariant === 'phone') {
-      const initialValue = (value ?? inputFieldProps?.value ?? '') as string;
+      const initialValue = (value ?? '') as string;
       const phoneData = splitPhoneNumber(initialValue);
       return (
         <span className="custom-adornment-class">
@@ -385,7 +398,6 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           dir: textDirection,
           ...inputFieldProps,
           style: mergedStyles,
-          value: val,
         }}
       >
         {children}
