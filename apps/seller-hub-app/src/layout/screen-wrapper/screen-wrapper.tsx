@@ -60,7 +60,6 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
 
   return (
     <div className={`screen-container ${containerClassName}`}>
-      {/* HEADER/TABS/FILTERS: static, never moves */}
       <div className="screen-header">
         {headerProps && <Header {...headerProps} />}
         {selectCheckbox}
@@ -68,17 +67,15 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         {tabs}
       </div>
 
-      {/* Loader: fixed in viewport, moves slightly with pullDistance */}
       <div
         className={`refresh-loader-wrapper ${
           pullDistance > 0 || isRefreshing ? 'visible' : ''
         }`}
-        style={{ top: 60 + pullDistance }} // moves slightly down with pull
+        style={{ top: 60 + pullDistance }}
       >
         <div className="refresh-loader" />
       </div>
 
-      {/* Scrollable children: moves down only */}
       <div
         className={`screen-children ${childrenClassName}`}
         ref={scrollRef}
