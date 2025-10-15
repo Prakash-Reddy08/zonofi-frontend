@@ -128,6 +128,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="phoneNumber"
+            value={addUpiIdsData.mobileNo}
             onBlur={(val) => handleUpiIdsChange('mobileNo', val)}
             inputVariant="phone"
             placeholder="Enter Phone Number"
@@ -145,14 +146,13 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             }}
             inputFieldProps={{
               name: 'mobileNo',
-              value: addUpiIdsData.mobileNo,
               onChange: (e: { target: { value: string } }) => {
                 const value = e.target.value
                   .replace(/[^0-9\s]/g, '')
                   .toUpperCase();
-                value.length <= 10 && handleUpiIdsChange('mobileNo', value);
+                handleUpiIdsChange('mobileNo', value);
               },
-              maxLength: 10,
+              maxLength: 15,
             }}
           />
         </div>

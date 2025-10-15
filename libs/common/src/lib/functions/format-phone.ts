@@ -20,7 +20,8 @@ export const splitPhoneNumber = (
       dialCode: '',
       countryCode: '',
     };
-  const phone = `+${mobile}`;
+  const cleaned = mobile.trim().replace(/^0+/, '');
+  const phone = cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
   const phoneNumber = parsePhoneNumberFromString(phone);
 
   if (phoneNumber && phoneNumber.country) {

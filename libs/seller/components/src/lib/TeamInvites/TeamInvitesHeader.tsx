@@ -795,7 +795,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const renderInput = (item, inputType) => {
     let prefix: string | JSX.Element = '';
-    if (item?.prefixType === 'mobile') {
+    if (inputType === 'mobile') {
       prefix = <CountryCodeSelector />;
     }
     const startAdornment = prefix ? (
@@ -820,7 +820,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             variant="outlined"
             inputProps={{
               style: { fontSize: 13 },
-              maxLength: item?.inputType === 'mobile' ? 10 : 100,
+              maxLength: item?.inputType === 'mobile' ? 15 : 100,
             }}
             InputLabelProps={{ style: { fontSize: 13 } }}
             InputProps={{
@@ -859,7 +859,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   : 'auto',
               minWidth: item?.size === 0.5 ? 198 : '88%',
               maxWidth: item?.size === 0.5 ? 198 : '100%',
-
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             error={inputItem[item?.name]?.error}
