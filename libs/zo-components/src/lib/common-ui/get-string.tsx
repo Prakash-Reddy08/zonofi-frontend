@@ -71,6 +71,7 @@ export const GetString: React.FC<getStringProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               {Icon}
