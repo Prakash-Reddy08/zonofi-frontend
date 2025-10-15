@@ -497,10 +497,7 @@ export const MyAccount: React.FC = () => {
               <div className="contactDetails_sec">
                 <ContactDetails
                   name={user?.firstName || '-'}
-                  phoneNumber={`+${user?.mobile?.slice(
-                    1,
-                    user?.mobile?.length - 10
-                  )} ${user?.mobile}`}
+                  phoneNumber={`+${user?.mobile}`}
                   email={user?.email}
                   isVerified={true}
                   onEdit={openContactEdit}
