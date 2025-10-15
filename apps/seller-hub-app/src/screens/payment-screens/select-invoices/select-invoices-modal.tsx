@@ -155,25 +155,28 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
           <ListSkeleton />
         ) : (
           <View className="invoice-list-container">
-            {isEmpty(invoiceData) && (
+            {isEmpty(invoiceData) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoInvoicesFound}
                 message={'No Invoice Found'}
               />
+            ) : (
+              <>
+                {invoiceData?.map((invoiceItem: Invoice) => (
+                  <InvoiceCard
+                    key={invoiceItem.id}
+                    invoiceItem={invoiceItem}
+                    onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
+                    showSelection
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {invoiceData?.map((invoiceItem: Invoice) => (
-              <InvoiceCard
-                key={invoiceItem.id}
-                invoiceItem={invoiceItem}
-                onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
-                showSelection
-              />
-            ))}
           </View>
         )}
-        <div ref={lastItemRef} />
-        {!isEndOfList && <SpinnerLoader />}
-        {isEndOfList && <EndListView />}
 
         {selctedInvoiceItems.length > 0 && (
           <View className="invoice-list-button-view">

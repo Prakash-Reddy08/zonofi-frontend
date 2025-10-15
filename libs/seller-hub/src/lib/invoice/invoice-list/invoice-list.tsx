@@ -81,20 +81,22 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             message={'No Invoices Found'}
           />
         ) : (
-          invoiceData?.map((invoiceItem) => (
-            <InvoiceCard
-              key={invoiceItem.id}
-              invoiceItem={invoiceItem}
-              onInvoiceItemPress={onInvoiceItemPress}
-              showSelection={showSelection}
-              setSelectInvoice={setSelectInvoice}
-              selectionModeEnabled={selectionModeEnabled}
-            />
-          ))
+          <>
+            {invoiceData?.map((invoiceItem) => (
+              <InvoiceCard
+                key={invoiceItem.id}
+                invoiceItem={invoiceItem}
+                onInvoiceItemPress={onInvoiceItemPress}
+                showSelection={showSelection}
+                setSelectInvoice={setSelectInvoice}
+                selectionModeEnabled={selectionModeEnabled}
+              />
+            ))}
+            <div ref={lastItemRef} />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
+          </>
         )}
-        <div ref={lastItemRef} />
-        {!isEndOfList && <SpinnerLoader />}
-        {isEndOfList && <EndListView />}
       </View>
     </>
   );

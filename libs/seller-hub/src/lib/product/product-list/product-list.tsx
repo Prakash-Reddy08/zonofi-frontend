@@ -73,37 +73,40 @@ export const ProductList: React.FC<ProductListProps> = ({
               <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
             )}
             <View className="product-card-container" onScroll={onScroll}>
-              {isEmpty(data) && (
+              {isEmpty(data) ? (
                 <EmptyStateView
                   imageSrc={SVGS.NoProductIcon}
                   message="No Products found"
                 />
-              )}
-              {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
-                <View className="product-card-container-header">
-                  <Text className="product-card-container-header-text-v1 font-semibold">
-                    {'Products'}
-                  </Text>
-                  <Text className="product-card-container-header-text-v1 price-text-gap font-semibold">
-                    {'Price'}
-                  </Text>
-                </View>
-              )}
+              ) : (
+                <>
+                  {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
+                    <View className="product-card-container-header">
+                      <Text className="product-card-container-header-text-v1 font-semibold">
+                        {'Products'}
+                      </Text>
+                      <Text className="product-card-container-header-text-v1 price-text-gap font-semibold">
+                        {'Price'}
+                      </Text>
+                    </View>
+                  )}
 
-              {data?.map((product) => {
-                return (
-                  <ProductCard
-                    key={product.id}
-                    variant={variant}
-                    product={product}
-                    selectedProducts={selectedProducts}
-                    {...props}
-                  />
-                );
-              })}
-              <div ref={lastItemRef} />
-              {!isEndOfList && <SpinnerLoader />}
-              {isEndOfList && <EndListView />}
+                  {data?.map((product) => {
+                    return (
+                      <ProductCard
+                        key={product.id}
+                        variant={variant}
+                        product={product}
+                        selectedProducts={selectedProducts}
+                        {...props}
+                      />
+                    );
+                  })}
+                  <div ref={lastItemRef} />
+                  {!isEndOfList && <SpinnerLoader />}
+                  {isEndOfList && <EndListView />}
+                </>
+              )}
             </View>
 
             {selectedProducts && selectedProducts?.size > 0 && (
