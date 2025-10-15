@@ -152,37 +152,40 @@ export const useMessageBotsList = ({
   };
 
   const getData = (data: ListMessageBotsResponse) => {
+    const specialIntents = ['welcome', 'campaign', 'unknown', 'sales-welcome'];
+    const settingsIntents = ['welcome', 'campaign', 'unknown'];
     return data?.data?.map((item, index) => {
-      const condition = selectedTab === 1 || item?.intent === 'welcome';
-      const kebabOptions = [
-        ...((item?.intent === 'welcome' || item?.intent === 'sales-welcome') &&
-        item?.isPlatForm
-          ? [
-              {
-                icon: SHARED_SVGS.CloneIcon,
-                text: 'Clone',
-                onClick: () => onClickClone(item),
-              },
-            ]
-          : []),
-        ...(condition
-          ? [
-              {
-                icon: SHARED_SVGS.SettingsBlack,
-                text: 'Settings',
-                onClick: () => onClickSettings(item),
-              },
-            ]
-          : []),
+      const isSpecialIntent = settingsIntents.includes(item?.intent || '');
+      const isIncludesSpecialIntent = specialIntents.includes(
+        item?.intent || ''
+      );
+      const condition = selectedTab === 1 || isSpecialIntent;
+      const kebabOptions = [];
 
-        {
-          icon: SHARED_SVGS.DeleteIcon,
-          text: 'Delete',
-          onClick: () => {
-            deleteMessageBot(item?.id);
-          },
-        },
-      ];
+      // Clone option (only when specific conditions are met)
+      if (item?.isPlatForm && item?.intent === 'welcome') {
+        kebabOptions.push({
+          icon: SHARED_SVGS.CloneIcon,
+          text: 'Clone',
+          onClick: () => onClickClone(item),
+        });
+      }
+
+      // Settings option
+      if (condition) {
+        kebabOptions.push({
+          icon: SHARED_SVGS.SettingsBlack,
+          text: 'Settings',
+          onClick: () => onClickSettings(item),
+        });
+      }
+
+      // Delete option (always present)
+      kebabOptions.push({
+        icon: SHARED_SVGS.DeleteIcon,
+        text: 'Delete',
+        onClick: () => deleteMessageBot(item?.id),
+      });
 
       const onViewResults = () => {
         navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
@@ -225,7 +228,7 @@ export const useMessageBotsList = ({
               justifyContent: 'center',
             }}
           >
-            {selectedTab === 1 || item?.intent === 'welcome' ? (
+            {selectedTab === 1 || isIncludesSpecialIntent ? (
               <KebabMenu options={kebabOptions} />
             ) : (
               '-'

@@ -22,6 +22,7 @@ export const useMessageBotWelcomeSetting = () => {
   const isPlatForm = params.get('isPlatFormBot');
   const intent = params.get('intent');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [agentSettings, setAgentSettings] = useState(false);
   const variableOptions = useMemo(
     () => [
       {
@@ -286,6 +287,9 @@ export const useMessageBotWelcomeSetting = () => {
                 hi: botDetails?.message?.hi,
               },
               menuOptions: [...selectedOptions],
+              agentSettings: {
+                enableB2COrderAgent: agentSettings,
+              },
             },
           },
         ],
@@ -344,6 +348,7 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
+
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
         message: {
@@ -491,5 +496,7 @@ export const useMessageBotWelcomeSetting = () => {
     handleUpdateValue,
     handleUpdateComparisonOperator,
     handleRemoveCondition,
+    setAgentSettings,
+    agentSettings,
   };
 };
