@@ -1,10 +1,6 @@
-import { forwardRef, Ref, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import {
-  BottomSheetFlatList,
-  BottomSheetFlatListMethods,
-  BottomSheetModal,
-} from '@gorhom/bottom-sheet';
+import { forwardRef, Ref, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, View } from 'react-native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
@@ -25,7 +21,9 @@ interface CountryListModalProps {
 export const CountryListModal = forwardRef(
   (props: CountryListModalProps, ref: Ref<BottomSheetModal>) => {
     const { handleClose, onCountrySelectPress, currentCountry } = props;
-    const flatListRef = useRef<BottomSheetFlatListMethods>(null);
+    const snapPoints = useMemo(() => ['94%'], []);
+
+    const flatListRef = useRef<FlatList>(null);
 
     const searchKey = useAppSelector(getSearchKey);
     const [countryData, setCountryData] =
@@ -54,12 +52,12 @@ export const CountryListModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={['90%']}
+        snapPoints={snapPoints}
         enablePanDownToClose={false}
-        enableDynamicSizing={false}
         onBackdropPress={handleClose}
         handleComponent={null}
         onDismiss={handleClose}
+        activeOffsetY={[-300, 300]}
       >
         <View
           style={[
@@ -69,70 +67,78 @@ export const CountryListModal = forwardRef(
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
-          <AnimatedSearchBar
-            placeholder={Strings.SEARCH}
-            showSearchIcon
-            iconColor={colors['lightTheme'].jetBlack}
-            placeholderTextColor={colors['lightTheme'].dimGray}
-            placeHolderStyle={[globalStyles.ttHovesRegular16]}
-            ICON_SIZE={18}
-            autoFocus={false}
-            searchParentViewStyle={{
-              ...globalStyles.pH0,
-              ...globalStyles.pB16,
-            }}
-            searchContainerStyle={{
-              ...globalStyles.borderWidth1,
-              ...globalStyles.mH16,
-              borderColor: colors['lightTheme'].mistGray,
-              backgroundColor: colors['lightTheme'].white,
-            }}
-            hideVerticalSpace
-            hideCancel
-          />
-          <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
+          <View style={[globalStyles.flex1]}>
+            <AnimatedSearchBar
+              placeholder={Strings.SEARCH}
+              showSearchIcon
+              iconColor={colors['lightTheme'].jetBlack}
+              placeholderTextColor={colors['lightTheme'].dimGray}
+              placeHolderStyle={[globalStyles.ttHovesRegular16]}
+              ICON_SIZE={18}
+              autoFocus={false}
+              searchParentViewStyle={{
+                ...globalStyles.pH0,
+                ...globalStyles.pB16,
+              }}
+              searchContainerStyle={{
+                ...globalStyles.borderWidth1,
+                ...globalStyles.mH16,
+                borderColor: colors['lightTheme'].mistGray,
+                backgroundColor: colors['lightTheme'].white,
+              }}
+              hideVerticalSpace
+              hideCancel
+            />
+            <Divider
+              style={{ backgroundColor: colors['lightTheme'].mistGray }}
+            />
 
-          <BottomSheetFlatList
-            ref={flatListRef}
-            data={countryData}
-            keyExtractor={(_, index) => index.toString()}
-            renderItem={({ item, index }) => (
-              <TouchableEvent
-                onPress={() => onCountrySelectPress?.(item)}
-                key={index}
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mB6,
-                  globalStyles.pV8,
-                  globalStyles.pH16,
-                  {
-                    backgroundColor:
-                      currentCountry?.code === item?.code
-                        ? colors['lightTheme'].lightIceBlue
-                        : colors['lightTheme'].white,
-                  },
-                ]}
-              >
-                <View
-                  style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
-                >
-                  <Text style={{ color: colors['lightTheme'].black }}>
-                    {item.flag}
-                  </Text>
-                  <Text
+            <View style={[globalStyles.flex1]}>
+              <FlatList
+                ref={flatListRef}
+                data={countryData}
+                keyExtractor={(_, index) => index.toString()}
+                renderItem={({ item, index }) => (
+                  <TouchableEvent
+                    onPress={() => onCountrySelectPress?.(item)}
+                    key={index}
                     style={[
-                      globalStyles.ttHovesRegular14,
-                      { color: colors['lightTheme'].black },
+                      globalStyles.flexRowAlCenterJcSpaceBetn,
+                      globalStyles.mB6,
+                      globalStyles.pV8,
+                      globalStyles.pH16,
+                      {
+                        backgroundColor:
+                          currentCountry?.code === item?.code
+                            ? colors['lightTheme'].lightIceBlue
+                            : colors['lightTheme'].white,
+                      },
                     ]}
-                  >{`${item.name} (${item.dial_code})`}</Text>
-                </View>
+                  >
+                    <View
+                      style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
+                    >
+                      <Text style={{ color: colors['lightTheme'].black }}>
+                        {item.flag}
+                      </Text>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesRegular14,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >{`${item.name} (${item.dial_code})`}</Text>
+                    </View>
 
-                {currentCountry?.code === item?.code && <SVGS.SelectedCheck />}
-              </TouchableEvent>
-            )}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          />
+                    {currentCountry?.code === item?.code && (
+                      <SVGS.SelectedCheck />
+                    )}
+                  </TouchableEvent>
+                )}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              />
+            </View>
+          </View>
         </View>
       </BottomSheetModalWrapper>
     );
