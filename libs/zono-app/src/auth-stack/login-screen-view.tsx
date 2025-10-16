@@ -84,7 +84,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       const mfaStatus = response?.data?.mfaStatus;
 
       navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-        inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
+        inputValue,
         isMobile,
         mfaStatus,
         notAvailableChannel,
@@ -209,7 +209,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       response.isSuccess &&
       inputText &&
       ((!_.isEmpty(mobileResponseText) &&
-        mobileResponseText !== `091${inputText}`) ||
+        mobileResponseText !== appendCountryCode(inputText)) ||
         (!_.isEmpty(emailResponseText) && emailResponseText !== inputText))
     ) {
       setError(errorInitialState);
