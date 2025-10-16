@@ -105,3 +105,7 @@ export const getAmountByCurrencyCode = (
   });
   return formatter.format(amt);
 };
+
+export const getMaxDecimalPlaces = (): number => {
+  return i18nService.getMaxDecimalPlaces();
+};
