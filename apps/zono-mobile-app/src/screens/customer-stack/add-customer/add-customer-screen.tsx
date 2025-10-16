@@ -60,7 +60,7 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
         validationRules: [valueRequired, mobileNumberValidate],
-        maxLength: 10,
+        maxLength: 15,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
         validateInput: onlyDigits,
       },
@@ -176,7 +176,7 @@ export const AddCustomerScreen: React.FC<
                 needCountryCode={item.key === 'mobile'}
                 placeholder={item?.placeholder}
                 placeholderTextColor={colors['lightTheme'].ashGray}
-                textInputheight={isIos() ? 28 : 50}
+                textInputheight={isIos() ? 28 : 47}
                 maxLength={item?.maxLength}
                 containerStyle={[
                   globalStyles.width100,
