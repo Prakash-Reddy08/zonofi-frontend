@@ -52,7 +52,7 @@ export const GrowCustomerInfoTab: React.FC<{
                 className="grow-customer-details-info-column-container"
                 key={i?.name}
               >
-                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black font-14-regular-tertiary grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
                 <Input
@@ -76,7 +76,7 @@ export const GrowCustomerInfoTab: React.FC<{
                   className="grow-customer-details-info-column-container"
                   key={i?.name}
                 >
-                  <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
+                  <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span font-14-regular-tertiary">
                     {i?.label}
                   </span>
                   <Switch
@@ -88,7 +88,7 @@ export const GrowCustomerInfoTab: React.FC<{
             }
             return (
               <div key={i?.name}>
-                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black font-14-regular-tertiary grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
                 <Input
@@ -128,13 +128,13 @@ export const GrowCustomerInfoTab: React.FC<{
             });
           }}
         />
-        <span className="grow-customer-details-info-row-span">
+        <span className="grow-customer-details-info-row-span font-14-regular-tertiary">
           Shipping address is same as physical address
         </span>
       </span>
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
-          <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
+          <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black font-14-regular-tertiary grow-customer-details-info-column-span">
             Physical Address
           </span>
           {physicalAddress?.map((i) => {
@@ -143,7 +143,7 @@ export const GrowCustomerInfoTab: React.FC<{
                 className="grow-customer-details-info-column-container"
                 key={i?.name}
               >
-                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black font-14-regular-tertiary grow-customer-details-info-column-span">
                   {i.label}
                 </span>
                 {i?.name === 'stateCode' && i?.value !== undefined ? (
@@ -182,7 +182,7 @@ export const GrowCustomerInfoTab: React.FC<{
         </div>
         {showShippingAddress && (
           <div className="grow-customer-details-info-column">
-            <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
+            <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black font-14-regular-tertiary grow-customer-details-info-column-span">
               Shipping Address
             </span>
             {shippingAddress?.map((i) => {
@@ -191,7 +191,7 @@ export const GrowCustomerInfoTab: React.FC<{
                   className="grow-customer-details-info-column-container"
                   key={i.name}
                 >
-                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black font-14-regular-tertiary grow-customer-details-info-column-span">
                     {i.label}
                   </span>
                   {i?.name === 'state' ? (
@@ -305,7 +305,7 @@ const Select = ({
       className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input"
       value={selectedState?.value || ''}
       onChange={(e) => handleChange(e)}
-      style={{ minWidth }}
+      // style={{ minWidth }}
     >
       <option
         value=""
@@ -376,7 +376,7 @@ const Input = ({
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
       className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"
-      style={{ minWidth }}
+      // style={{ minWidth }}
     />
   );
 };
