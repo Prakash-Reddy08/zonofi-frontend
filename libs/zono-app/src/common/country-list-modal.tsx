@@ -1,5 +1,5 @@
 import { forwardRef, Ref, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, InteractionManager, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { colors, globalStyles } from '../styles';
@@ -17,6 +17,8 @@ interface CountryListModalProps {
   onCountrySelectPress?: (item: CountryObject) => void;
   currentCountry?: CountryObject;
 }
+
+const ITEM_HEIGHT = 41.5;
 
 export const CountryListModal = forwardRef(
   (props: CountryListModalProps, ref: Ref<BottomSheetModal>) => {
@@ -48,6 +50,43 @@ export const CountryListModal = forwardRef(
       setCountryData(filtered);
     }, [searchKey]);
 
+    const renderItem = ({
+      item,
+      index,
+    }: {
+      item: CountryObject;
+      index: number;
+    }) => (
+      <TouchableEvent
+        onPress={() => onCountrySelectPress?.(item)}
+        key={index}
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.mB6,
+          globalStyles.pV8,
+          globalStyles.pH16,
+          {
+            backgroundColor:
+              currentCountry?.code === item?.code
+                ? colors['lightTheme'].lightIceBlue
+                : colors['lightTheme'].white,
+          },
+        ]}
+      >
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          <Text style={{ color: colors['lightTheme'].black }}>{item.flag}</Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >{`${item.name} (${item.dial_code})`}</Text>
+        </View>
+
+        {currentCountry?.code === item?.code && <SVGS.SelectedCheck />}
+      </TouchableEvent>
+    );
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -58,6 +97,22 @@ export const CountryListModal = forwardRef(
         handleComponent={null}
         onDismiss={handleClose}
         activeOffsetY={[-300, 300]}
+        onChange={(index) => {
+          if (index === 0 && currentCountry && flatListRef.current) {
+            const itemIndex = countryData.findIndex(
+              (item) => item.code === currentCountry.code
+            );
+            if (itemIndex >= 0) {
+              InteractionManager.runAfterInteractions(() => {
+                flatListRef.current?.scrollToIndex({
+                  index: itemIndex,
+                  animated: true,
+                  viewPosition: 0.5,
+                });
+              });
+            }
+          }
+        }}
       >
         <View
           style={[
@@ -98,42 +153,12 @@ export const CountryListModal = forwardRef(
                 ref={flatListRef}
                 data={countryData}
                 keyExtractor={(_, index) => index.toString()}
-                renderItem={({ item, index }) => (
-                  <TouchableEvent
-                    onPress={() => onCountrySelectPress?.(item)}
-                    key={index}
-                    style={[
-                      globalStyles.flexRowAlCenterJcSpaceBetn,
-                      globalStyles.mB6,
-                      globalStyles.pV8,
-                      globalStyles.pH16,
-                      {
-                        backgroundColor:
-                          currentCountry?.code === item?.code
-                            ? colors['lightTheme'].lightIceBlue
-                            : colors['lightTheme'].white,
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
-                    >
-                      <Text style={{ color: colors['lightTheme'].black }}>
-                        {item.flag}
-                      </Text>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesRegular14,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >{`${item.name} (${item.dial_code})`}</Text>
-                    </View>
-
-                    {currentCountry?.code === item?.code && (
-                      <SVGS.SelectedCheck />
-                    )}
-                  </TouchableEvent>
-                )}
+                getItemLayout={(_, index) => ({
+                  length: ITEM_HEIGHT,
+                  offset: ITEM_HEIGHT * index,
+                  index,
+                })}
+                renderItem={renderItem}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               />
