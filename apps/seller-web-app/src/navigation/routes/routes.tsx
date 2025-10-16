@@ -101,6 +101,12 @@ function Routes() {
   }, []);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      i18nService.reset();
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
     if (isAuthenticated) {
       finService.trackNavigation({ location });
     }
