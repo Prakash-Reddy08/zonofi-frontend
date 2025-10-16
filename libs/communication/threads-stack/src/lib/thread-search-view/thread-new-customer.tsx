@@ -1,4 +1,4 @@
-import { appendCountryCode } from '@zonofi/common';
+import { updatePhoneNumberWithCountryCode } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import {
   NotificationTypeEnum,
@@ -87,7 +87,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
 
     createCustomerThreadApi({
       senderWorkspaceId: workSpaceId,
-      phone: appendCountryCode(newMemberDetails.mobile),
+      phone: updatePhoneNumberWithCountryCode(newMemberDetails.mobile),
       customerDetails: {
         name: newMemberDetails.customerName,
         companyName: newMemberDetails.firmName,

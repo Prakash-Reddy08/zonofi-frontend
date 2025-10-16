@@ -51,7 +51,10 @@ import {
   ListItemIcon,
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
-import { appendCountryCode, mobileNumberValidate } from '@zonofi/common';
+import {
+  mobileNumberValidate,
+  updatePhoneNumberWithCountryCode,
+} from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -381,7 +384,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: appendCountryCode(teamDetails?.mobileNumber),
+        phone: updatePhoneNumberWithCountryCode(teamDetails?.mobileNumber),
         userType:
           teamDetails?.type === 'Member (Default)'
             ? 'M'

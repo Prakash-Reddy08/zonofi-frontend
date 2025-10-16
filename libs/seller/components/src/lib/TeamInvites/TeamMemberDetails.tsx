@@ -35,7 +35,10 @@ import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { appendCountryCode, mobileNumberValidate } from '@zonofi/common';
+import {
+  mobileNumberValidate,
+  updatePhoneNumberWithCountryCode,
+} from '@zonofi/common';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -321,7 +324,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: appendCountryCode(teamDetails?.mobileNumber),
+        newMobile: updatePhoneNumberWithCountryCode(teamDetails?.mobileNumber),
       });
     } else {
       setPhoneStatus({

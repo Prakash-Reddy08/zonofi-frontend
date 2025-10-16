@@ -1,7 +1,7 @@
 import { digitCounts, i18nService } from '@zonofi/i18n';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/mobile';
 
-export const appendCountryCode = (mobile: string) => {
+export const appendCountryCode = (mobile: string): string => {
   if (mobile.length === 0) return '';
   const countryCode = i18nService.getCurrentDialCode();
   return `${countryCode}${mobile}`;
@@ -42,4 +42,9 @@ export const isPhoneNumberValid = (
   }
 
   return digits.length === requiredDigits;
+};
+
+export const updatePhoneNumberWithCountryCode = (mobile: string): string => {
+  const phoneNumber = splitPhoneNumber(mobile);
+  return appendCountryCode(phoneNumber.phone);
 };
