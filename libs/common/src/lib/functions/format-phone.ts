@@ -1,8 +1,8 @@
 import { i18nService } from '@zonofi/i18n';
 import {
   parsePhoneNumberFromString,
-  isValidPhoneNumber,
   CountryCode,
+  validatePhoneNumberLength,
 } from 'libphonenumber-js/mobile';
 
 export const appendCountryCode = (mobile: string) => {
@@ -34,5 +34,6 @@ export const splitPhoneNumber = (mobile: string): PhoneNumberMetadata => {
 };
 
 export const isPhoneNumberValid = (mobile: string, code: string) => {
-  return isValidPhoneNumber(mobile, code as CountryCode);
+  const validation = validatePhoneNumberLength(mobile, code as CountryCode);
+  return validation === undefined;
 };
