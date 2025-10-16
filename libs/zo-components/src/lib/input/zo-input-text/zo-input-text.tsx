@@ -291,11 +291,17 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     if (inputVariant === 'phone') {
       const initialValue = (value ?? '') as string;
       const phoneData = splitPhoneNumber(initialValue);
+      const handleCountryCodeChange = (code: string) => {
+        onBlur(`${code}${String(val)}`);
+        isInternalChange.current = true;
+      };
+
       return (
         <span className="custom-adornment-class">
           <CountryCodeSelector
             initial={phoneData.dialCode}
             disabled={disabled}
+            onChange={handleCountryCodeChange}
           />
         </span>
       );
