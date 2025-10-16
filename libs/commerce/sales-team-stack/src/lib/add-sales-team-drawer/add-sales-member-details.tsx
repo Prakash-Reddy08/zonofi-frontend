@@ -82,13 +82,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         inputFieldProps={{
           name: 'mobile',
           style: { padding: '8px 0px' },
-          onChange: (e: { target: { value: string } }) => {
-            const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-            if (value.length <= 15) {
-              // Allow only up to 10 digits
-              updateSalesTeamDetails('mobile', value);
-            }
-          },
           maxLength: 15,
         }}
         endAdornment={
@@ -97,7 +90,13 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
           </span>
         }
         name="mobile2"
-        onBlur={() => {}}
+        onBlur={(text) => {
+          const value = text.replace(/\D/g, ''); // Remove non-numeric characters
+          if (value.length <= 15) {
+            // Allow only up to 10 digits
+            updateSalesTeamDetails('mobile', value);
+          }
+        }}
       />
 
       <ZoInputText

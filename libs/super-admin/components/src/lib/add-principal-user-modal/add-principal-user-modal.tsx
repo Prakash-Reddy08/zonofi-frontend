@@ -336,15 +336,14 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             inputVariant="phone"
             placeholder="Enter Mobile Number"
             value={formData.mobileNumber}
-            onBlur={() => {}}
+            onBlur={(val) => {
+              handleInputChange('mobileNumber', val);
+            }}
             required={true}
             inputFieldProps={{
               required: true,
               name: 'mobileNumber',
               type: 'number',
-              onChange: (e: { target: { value: string } }) => {
-                handleInputChange('mobileNumber', e.target.value);
-              },
             }}
             endAdornment={
               <span className="phone-number primary-font-regular">

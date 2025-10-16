@@ -1,7 +1,4 @@
-import {
-  mobileNumberValidate,
-  updatePhoneNumberWithCountryCode,
-} from '@zonofi/common';
+import { mobileNumberValidate } from '@zonofi/common';
 import {
   AddPrincipalUserRequest,
   dispatch,
@@ -310,7 +307,7 @@ export const useAddPrincipalUser = ({
         accountStatus:
           accountStatusOption?.find((i) => i.title === formData?.accountStatus)
             ?.id || formData?.accountStatus,
-        mobile: updatePhoneNumberWithCountryCode(formData.mobileNumber),
+        mobile: formData.mobileNumber,
         address: {
           address1: formData.addressLine1,
           city: formData.city,
