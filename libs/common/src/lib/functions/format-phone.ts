@@ -5,7 +5,7 @@ import {
   validatePhoneNumberLength,
 } from 'libphonenumber-js/mobile';
 
-export const appendCountryCode = (mobile: string) => {
+export const appendCountryCode = (mobile: string): string => {
   if (mobile.length === 0) return '';
   const countryCode = i18nService.getCurrentDialCode();
   return `${countryCode}${mobile}`;
@@ -31,6 +31,11 @@ export const splitPhoneNumber = (mobile: string): PhoneNumberMetadata => {
     };
   }
   return { phone: phone.slice(1) };
+};
+
+export const updatePhoneNumberWithCountryCode = (mobile: string): string => {
+  const phoneNumber = splitPhoneNumber(mobile);
+  return appendCountryCode(phoneNumber.phone);
 };
 
 export const isPhoneNumberValid = (mobile: string, code: string) => {

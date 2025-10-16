@@ -13,8 +13,10 @@ import { useEffect, useState } from 'react';
 import { SalesManData } from './useSalesManagementTabs';
 import { useSearchParams } from 'react-router-dom';
 import { ToastType, TostMsg } from '@zonofi/shared';
-import { appendCountryCode, splitPhoneNumber } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  splitPhoneNumber,
+  updatePhoneNumberWithCountryCode,
+} from '@zonofi/common';
 
 interface UseDetailsProps {
   salesManData?: SalesManData;
@@ -32,6 +34,7 @@ export const useDetails = (props: UseDetailsProps) => {
   const [userName, setUserName] = useState(salesManData.name);
   const [userEmail, setUserEmail] = useState(salesManData.email);
   const [userMobile, setUserMobile] = useState(salesManData.mobile);
+  const [userCountryCode, setUserCountryCode] = useState(salesManData.mobile);
   const [editDetails, setEditDetails] = useState(false);
   const [editPhnEmail, setEditPhnEmail] = useState(false);
   const [userType, setUserType] = useState<string>('');
@@ -79,7 +82,7 @@ export const useDetails = (props: UseDetailsProps) => {
     }
     if (salesManData.mobile !== userMobile) {
       updateMobile({
-        newMobile: appendCountryCode(userMobile),
+        newMobile: updatePhoneNumberWithCountryCode(userMobile),
         inviteId: params?.get('id'),
         workspaceId: workspace.id,
       });
@@ -149,7 +152,7 @@ export const useDetails = (props: UseDetailsProps) => {
     if (salesManData.mobile) {
       const phoneData = splitPhoneNumber(salesManData.mobile);
       setUserMobile(phoneData.phone);
-      i18nService.setCurrentCountryCode(phoneData.countryCode);
+      setUserCountryCode(phoneData.dialCode);
     }
 
     if (salesManData.cfas) {
@@ -265,6 +268,7 @@ export const useDetails = (props: UseDetailsProps) => {
     setToastMsg,
     setSelectedCfa,
     setUserMobile,
+    userCountryCode,
     setUserEmail,
     setEditDivision,
     setSelectedDivision,
