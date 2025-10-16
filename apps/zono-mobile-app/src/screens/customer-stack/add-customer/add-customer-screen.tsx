@@ -59,7 +59,6 @@ export const AddCustomerScreen: React.FC<
         key: 'mobile',
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
-        prefix: '+91',
         validationRules: [valueRequired, mobileNumberValidate],
         maxLength: 10,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
@@ -174,6 +173,7 @@ export const AddCustomerScreen: React.FC<
                     onValidateError(isValid, item.key);
                   }
                 }}
+                needCountryCode={item.key === 'mobile'}
                 placeholder={item?.placeholder}
                 placeholderTextColor={colors['lightTheme'].ashGray}
                 textInputheight={isIos() ? 28 : 50}
@@ -187,7 +187,6 @@ export const AddCustomerScreen: React.FC<
                 ]}
                 keyboardType={item.keyboardType}
                 displayError={true}
-                prefix={item?.prefix || ''}
                 prefixTextStyle={[
                   globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].textPrimary },

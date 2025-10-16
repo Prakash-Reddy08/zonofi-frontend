@@ -75,7 +75,7 @@ export const FirmDetailsScreen: React.FC<
     return false;
   };
 
-  const isValidate = (details) => {
+  const isValidate = (details: any) => {
     if (isEmpty(details?.companyName)) {
       return setErrorMessage(
         FirmDetailsErrorKeys.COMPANY_NAME,
@@ -136,10 +136,12 @@ export const FirmDetailsScreen: React.FC<
 
   useEffect(() => {
     const firmData = {
-      companyName: workSpaceDetails?.businessDetails?.legalName ?? 'N.A',
-      spaceName: workSpaceDetails?.spaceName ?? 'N.A',
-      companyEmail: workSpaceDetails?.businessDetails?.companyEmail ?? 'N.A',
-      companyPhone1: `+${workSpaceDetails?.user?.mobile}` ?? 'N.A',
+      companyName: workSpaceDetails?.businessDetails?.legalName || 'N.A',
+      spaceName: workSpaceDetails?.spaceName || 'N.A',
+      companyEmail: workSpaceDetails?.businessDetails?.companyEmail || 'N.A',
+      companyPhone1: workSpaceDetails?.user?.mobile
+        ? `+${workSpaceDetails?.user?.mobile}`
+        : 'N.A',
     };
     setFirmdetails(firmData);
 
@@ -149,15 +151,15 @@ export const FirmDetailsScreen: React.FC<
         String(firm?.formatted),
         String(firm?.suburb),
       ]),
-      postcode: firm?.postcode,
-      city: firm?.city,
-      state: firm?.state,
+      postcode: firm?.postcode || 'N.A',
+      city: firm?.city || 'N.A',
+      state: firm?.state || 'N.A',
       country: 'India',
     };
     setFirmAddress(firmAddress as FirmAddress);
 
     const firmOtherDetails = {
-      gstin: workSpaceDetails?.businessDetails?.gstin,
+      gstin: workSpaceDetails?.businessDetails?.gstin || 'N.A',
     };
     setFirmOther(firmOtherDetails as FirmOther);
   }, [workSpaceDetails]);

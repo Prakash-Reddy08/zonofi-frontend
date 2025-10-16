@@ -58,7 +58,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
           data={conversationsData}
           estimatedItemSize={180}
           showsVerticalScrollIndicator={false}
-          keyExtractor={(item) => item?.conversationId}
+          keyExtractor={(item, index) => `${item?.conversationId}-${index}`}
           renderItem={({ item }: { item: ConversationData }) => (
             <ConversationCard
               key={item?.conversationId}
