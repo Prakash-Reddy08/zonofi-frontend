@@ -432,7 +432,9 @@ const Customers: React.FC = () => {
 
   const payloadFn = (sortBy?: SortBy, isDownload?: boolean) => {
     let payloadObj: any = isDownload
-      ? {}
+      ? {
+          sellerWorkspaceId: workspaceId,
+        }
       : {
           workspaceId: workspaceId,
           includeCustomerGroupAssignments: 1,

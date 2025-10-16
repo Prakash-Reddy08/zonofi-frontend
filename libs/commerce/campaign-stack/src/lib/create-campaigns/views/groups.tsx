@@ -53,10 +53,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
         flex: 1,
       }}
     >
-      <div
-        className="campaign-groups-module-screen"
-        style={{ ...(fromCreate ? { ...globalStyles.mR0 } : {}) }}
-      >
+      <div className="campaign-groups-module-screen" style={{ height: '100%' }}>
         <div
           style={{
             ...globalStyles.pR12,
