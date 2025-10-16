@@ -35,7 +35,7 @@ import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../locales';
 
-const MAX_LEN = 10;
+const MAX_LEN = 15;
 
 const errorInitialState = {
   errorMessage: '',

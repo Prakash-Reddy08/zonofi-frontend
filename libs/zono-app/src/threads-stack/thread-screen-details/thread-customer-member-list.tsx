@@ -488,7 +488,6 @@ export const ThreadCustomerMemberList: React.FC = () => {
     }
   };
 
-  console.log('membersList-=---=<>>>', membersList);
   return (
     <>
       {!isEmpty(AllCustomerMemberList) && (

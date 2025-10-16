@@ -251,7 +251,10 @@ export const AnimatedTextInput = forwardRef(
                   prefixTextStyle || [
                     globalStyles.ttHovesRegular16,
                     globalStyles.mR6,
-                    { color: colors['lightTheme'].textPrimary },
+                    {
+                      color: colors['lightTheme'].textPrimary,
+                      opacity: editable ? 1 : 0.5,
+                    },
                   ]
                 }
               >
@@ -260,8 +263,12 @@ export const AnimatedTextInput = forwardRef(
             )}
             {needCountryCode && (
               <TouchableEvent
-                style={[globalStyles.flexRowAlCenter]}
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  { opacity: editable ? 1 : 0.5 },
+                ]}
                 onPress={() => countryListModalRef.current?.present()}
+                disabled={editable}
               >
                 <Text
                   style={[
@@ -314,7 +321,7 @@ export const AnimatedTextInput = forwardRef(
                 globalStyles.flex1,
                 textFontStyle || globalStyles.ttHovesRegular16,
                 {
-                  opacity: !editable ? 0.5 : 1,
+                  opacity: editable ? 1 : 0.5,
                   color: colors['lightTheme'].textPrimary,
                   minHeight: textInputheight,
                   height: multiline ? inputHeight : textInputheight,
