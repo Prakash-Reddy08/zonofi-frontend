@@ -460,6 +460,7 @@ export interface CampaignDetails {
     memberId: string;
     memberName: any;
   }[];
+  adSource?: AdSource;
   source: string;
   audienceType: 'static' | 'dynamic';
   schedule: {
