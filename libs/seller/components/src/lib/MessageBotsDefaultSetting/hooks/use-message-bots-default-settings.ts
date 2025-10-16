@@ -168,7 +168,6 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
   };
-  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
   const intentOptions = useMemo(
     () => [
       {
@@ -191,8 +190,15 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         label: 'unknown',
         value: 'unknown',
       },
+      {
+        label: 'no intent',
+        value: 'no intent',
+      },
     ],
     []
+  );
+  const [selectedIntent, setSelectIntent] = useState<string>(
+    intent || 'no intent'
   );
 
   const handleEnableSettings = (val: boolean) => {
@@ -317,7 +323,9 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       selectedCustomers.length > 0;
     const body: UpdateMessageBotSettingRequest['body'] = {
       name: botName,
-      ...(selectedIntent ? { intent: selectedIntent } : {}),
+      ...(selectedIntent
+        ? { intent: selectedIntent !== 'no intent' ? selectedIntent : null }
+        : {}),
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
