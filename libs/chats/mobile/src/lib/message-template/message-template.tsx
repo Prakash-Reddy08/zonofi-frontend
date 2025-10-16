@@ -74,6 +74,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     channelId,
     generateFileUrlPayload,
     isInternalNote,
+    msgType,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -93,6 +94,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     template,
     bannerData,
     TemplateComponents(variant, onLongPress),
+    msgType,
     generateFileUrlPayload
   );
 
