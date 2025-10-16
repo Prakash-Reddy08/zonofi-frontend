@@ -147,7 +147,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         setOtp(resendOtpResponse?.data?.otp?.toString());
         setError({
           ...error,
-          errorMessage: resendOtpResponse?.data?.message,
+          errorMessage:
+            resendOtpResponse?.data?.message || Strings.SOMETHING_WENT_WRONG,
           disabled: false,
           resendCode: false,
         });
@@ -216,7 +217,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             ]}
           >
             {channel === 'mobile'
-              ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue}`
+              ? `${Strings.MOBILE_NUM_PREFIX}${displayTexts?.inputValue}`
               : displayTexts.inputValue}
           </Text>
 
