@@ -229,7 +229,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 userData?.mobile.length - 10
               )}
               // onChangeCountryCode={v => v}
-              value={userData?.mobile.slice(3)}
+              value={userData?.mobile}
               disabled={true}
               editable={false}
               onChangeText={(v) => v}
@@ -250,7 +250,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               <ZoInputText
                 name="mobileNumber"
                 title="Mobile Number"
-                value={userData?.mobile.slice(3)}
+                value={userData?.mobile}
                 placeholder="Mobile Number"
                 startAdornment={
                   <span className="m_country_code">

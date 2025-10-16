@@ -272,9 +272,9 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             value={firmDetails?.mobile}
             disabled={isDisabled}
             onBlur={() => {}}
-            startAdornment={<div className="primary-font-regular">+91</div>}
+            inputVariant="phone"
             inputFieldProps={{
-              maxLength: 10,
+              maxLength: 15,
               onChange: (e) => {
                 const newValue = e.target.value;
                 setFirmDetails({

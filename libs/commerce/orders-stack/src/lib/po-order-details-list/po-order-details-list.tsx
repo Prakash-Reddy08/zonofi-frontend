@@ -29,9 +29,12 @@ import {
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import { ReplaceProduct } from '../replace-product/replace-product';
-import { getFormattedAmount } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  toMajorCurrency,
+} from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
-import { i18nService } from '@zonofi/i18n';
 
 export interface PoOrderDetailsListProps {
   data: POLines[];
@@ -427,9 +430,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               <InputField
-                prefix={i18nService.getCurrencySymbol()}
+                prefix={getCurrencySign()}
                 theme={theme}
-                initialVal={i18nService.convertToMajorCurrency(
+                initialVal={toMajorCurrency(
                   Number(item?.discountedUnitPrice) || 0
                 )}
                 onChange={(index, val) => {

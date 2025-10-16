@@ -55,7 +55,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 />
                 <GetString
                   text={`${item?.name} | ${
-                    item?.phone ? item?.phone.slice(3) : ''
+                    item?.phone ? `+${item?.phone}` : ''
                   }`}
                   fontColor="#595959"
                   fontSize="12px"

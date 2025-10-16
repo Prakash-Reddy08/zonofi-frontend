@@ -34,8 +34,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
-import { getFormattedAmount } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount, isValidCurrencyAmount } from '@zonofi/common';
 import { ZoInputText } from '@zonofi/zo-components';
 
 interface ColumnData {
@@ -325,7 +324,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               if (
                 value &&
                 item?.price !== value &&
-                i18nService.isValidDecimalCurrency(value)
+                isValidCurrencyAmount(value)
               ) {
                 handleInputChange(item?.id.toString(), 'price', value, item);
               }
@@ -333,7 +332,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             value={
               item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
             }
-            startAdornment={i18nService.getCurrencySymbol()}
+            inputVariant="currency"
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
@@ -351,7 +350,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               autoComplete: 'off',
               onChange: (e: { target: { value: string } }) => {
                 const raw = e.target.value;
-                if (i18nService.isValidDecimalCurrency(raw)) {
+                if (isValidCurrencyAmount(raw)) {
                   handleInputChange(item?.id.toString(), 'price', raw, item);
                 }
               },
@@ -367,7 +366,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               if (
                 value &&
                 item?.ptr !== value &&
-                i18nService.isValidDecimalCurrency(value)
+                isValidCurrencyAmount(value)
               ) {
                 handleInputChange(item?.id.toString(), 'ptr', value, item);
               }
@@ -377,7 +376,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 ? Number(item.ptr) ?? 0
                 : ''
             }
-            startAdornment={i18nService.getCurrencySymbol()}
+            inputVariant="currency"
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }
@@ -395,7 +394,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               autoComplete: 'off',
               onChange: (e: { target: { value: string } }) => {
                 const raw = e.target.value;
-                if (i18nService.isValidDecimalCurrency(raw)) {
+                if (isValidCurrencyAmount(raw)) {
                   handleInputChange(item?.id.toString(), 'ptr', raw, item);
                 }
               },

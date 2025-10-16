@@ -1,7 +1,7 @@
-import React, { ReactNode, UIEventHandler } from 'react';
+import React, { useRef, ReactNode, useState } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
-import { Toast, View } from '@zonofi/seller-hub';
+import { Toast } from '@zonofi/seller-hub';
 
 export interface ScreenWrapperProps {
   containerClassName?: string;
@@ -10,8 +10,9 @@ export interface ScreenWrapperProps {
   headerProps?: HeaderProps;
   selectCheckbox?: ReactNode;
   chipFilters?: ReactNode;
-  onScroll?: UIEventHandler<HTMLDivElement>;
+  onScroll?: React.UIEventHandler<HTMLDivElement>;
   tabs?: ReactNode;
+  onRefresh?: () => Promise<void> | void;
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -23,20 +24,71 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   selectCheckbox,
   onScroll,
   tabs,
+  onRefresh,
 }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const startY = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (scrollRef.current?.scrollTop === 0) {
+      startY.current = e.touches[0].clientY;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (startY.current !== null && scrollRef.current?.scrollTop === 0) {
+      const distance = e.touches[0].clientY - startY.current;
+      if (distance > 0) {
+        e.preventDefault();
+        setPullDistance(distance > 120 ? 120 : distance);
+      }
+    }
+  };
+
+  const handleTouchEnd = async () => {
+    if (pullDistance > 60 && !isRefreshing) {
+      setIsRefreshing(true);
+      if (onRefresh) await onRefresh();
+      else window.location.reload();
+    }
+    setPullDistance(0);
+    setIsRefreshing(false);
+    startY.current = null;
+  };
+
   return (
-    <View className={`screen-container ${containerClassName}`}>
-      {headerProps && <Header {...headerProps} />}
-      {selectCheckbox && selectCheckbox}
-      {chipFilters && chipFilters}
-      {tabs && tabs}
-      <View
-        onScroll={onScroll}
+    <div className={`screen-container ${containerClassName}`}>
+      <div className="screen-header">
+        {headerProps && <Header {...headerProps} />}
+        {selectCheckbox}
+        {chipFilters}
+        {tabs}
+      </div>
+
+      <div
+        className={`refresh-loader-wrapper ${
+          pullDistance > 0 || isRefreshing ? 'visible' : ''
+        }`}
+        style={{ top: 60 + pullDistance }}
+      >
+        <div className="refresh-loader" />
+      </div>
+
+      <div
         className={`screen-children ${childrenClassName}`}
+        ref={scrollRef}
+        onScroll={onScroll}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={{ transform: `translateY(${pullDistance}px)` }}
       >
         {children}
-      </View>
+      </div>
+
       <Toast />
-    </View>
+    </div>
   );
 };

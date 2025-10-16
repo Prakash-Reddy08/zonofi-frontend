@@ -679,32 +679,22 @@ const Customers: React.FC = () => {
     );
   };
 
-  const trimMobileNum = (customerData) =>
-    customerData?.map((customer) => ({
-      ...customer,
-      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
-    }));
-
   useEffect(() => {
     if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
       setListData(
-        trimMobileNum(
-          customerSearchEnterListRes?.data?.customers?.map((x) => ({
-            ...x,
-            inviteId: x?.id,
-            city: x?.cityName,
-          }))
-        )
+        customerSearchEnterListRes?.data?.customers?.map((x) => ({
+          ...x,
+          inviteId: x?.id,
+          city: x?.cityName,
+        }))
       );
     } else if (response.isSuccess) {
       setListData(
-        trimMobileNum(
-          response?.data?.customers?.map((x) => ({
-            ...x,
-            inviteId: x?.id,
-            city: x?.cityName,
-          }))
-        )
+        response?.data?.customers?.map((x) => ({
+          ...x,
+          inviteId: x?.id,
+          city: x?.cityName,
+        }))
       );
     }
   }, [response, customerSearchEnterListRes, isSearchShow]);

@@ -43,11 +43,14 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [], customerType },
+    metadata,
     conversationId,
     summary,
     customerId,
   } = item;
+
+  const { assignedTo = [], tags = [], customerType } = metadata ?? {};
+
   const navigate = useNavigate();
 
   const workspaceId = useAppSelector(getWorkspaceId);

@@ -113,7 +113,7 @@ export const Audience: React.FC = () => {
                 id,
                 companyName,
                 customerName: name || 'N/A',
-                mobileNumber: phone || '+91 XXXXX XXXXX',
+                mobileNumber: phone || '+XXXXX XXXXX',
                 isLocked: isActive === 0,
               }}
               index={index}

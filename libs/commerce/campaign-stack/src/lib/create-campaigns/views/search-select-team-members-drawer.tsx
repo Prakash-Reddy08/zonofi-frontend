@@ -106,10 +106,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
                 </span>
                 <div className="sales-team-container-list-right-below">
                   <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                    {`+91 ${item?.mobile
-                      .replace(/^0/, '')
-                      .slice(2)
-                      .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
+                    {`+${item?.mobile}`}
                   </span>
                   <span className="sales-team-container-list-right-below-code primary-font-regular">
                     • Code:{item?.employeeCode}

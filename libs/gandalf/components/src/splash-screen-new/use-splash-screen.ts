@@ -123,7 +123,7 @@ export const useSplashScreen = ({
     const payload = {
       authChannel: 'mobile' as AuthChannel,
       mobile: `091${loginVal}`,
-      isSelfOnboarding: true,
+      doCreateUser: true,
     };
 
     onUpdateValue?.('phoneNumber', `091${loginVal}`);

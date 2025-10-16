@@ -349,9 +349,7 @@ export const useErpCustomersUploadBatchDetails = () => {
         firmName: item?.customerDetails_companyName,
         customerId:
           item?.distributorCode || item.customerDetails_distributorCode,
-        phone: item?.phone
-          ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
-          : 'N/A',
+        phone: item?.phone ? '+' + item?.phone : 'N/A',
         name: item?.customerDetails_name || 'N/A',
         gst: item?.customerDetails_gstin || 'N/A',
         priceList: item?.priceListCode || '-',

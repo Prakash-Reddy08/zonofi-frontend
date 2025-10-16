@@ -2,7 +2,11 @@ import React, { useContext } from 'react';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 
-export const reportSummaryCurrencyValue = (value: any, popupLabel: string) => {
+export const reportSummaryCurrencyValue = (
+  value: any,
+  popupLabel: string,
+  isMajorCurrency = false
+) => {
   const { theme } = useContext(ThemeContext);
   return (
     <div
@@ -14,11 +18,11 @@ export const reportSummaryCurrencyValue = (value: any, popupLabel: string) => {
           ...globalStyles.font20,
         }}
       >
-        {getCalculatedAmount(value ? value?.toString() : '0')}
+        {getCalculatedAmount(value ? value?.toString() : '0', isMajorCurrency)}
       </div>
       <TogglePopUp
         heading={popupLabel}
-        value={getFormattedAmount(value) ?? '0'}
+        value={getFormattedAmount(value, isMajorCurrency) ?? '0'}
       />
     </div>
   );

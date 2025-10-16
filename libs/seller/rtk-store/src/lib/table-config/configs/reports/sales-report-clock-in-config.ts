@@ -20,6 +20,12 @@ export const salesLeaderboardClockInReportConfig: Record<
   clockOuts: {
     name: 'Clock Out',
   },
+  clockInLocation: {
+    name: 'Clock In Location',
+  },
+  clockOutLocation: {
+    name: 'Clock Out Location',
+  },
   customers: {
     name: 'Customers',
     sortField: 'customers',

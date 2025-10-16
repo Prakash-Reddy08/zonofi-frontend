@@ -38,6 +38,7 @@ export interface CustomerGroupListItem {
   parentId: null;
   emojiId: string;
   isActive: boolean;
+  isExistingChannel?: boolean;
   isAutomatic: boolean;
   isDefaultLifeCycle: boolean;
   customerCount: number;

@@ -137,6 +137,8 @@ export interface ConversationMessage {
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;
+  chatId?: string;
+  isWidgetChat?: boolean;
   message?: { text: string };
 }
 

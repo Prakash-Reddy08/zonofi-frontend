@@ -292,7 +292,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
       { header: 'Login URL', text: appUrl },
       {
         header: 'Mobile Number (Login Id)',
-        text: createPrincipalRes?.data?.mobile?.slice(3) ?? '',
+        text: createPrincipalRes?.data?.mobile ?? '',
       },
       {
         header: 'Email Address (Login Id)',

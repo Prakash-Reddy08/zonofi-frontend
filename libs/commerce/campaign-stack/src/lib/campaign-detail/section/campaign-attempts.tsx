@@ -131,8 +131,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+91${
-                (item?.mobileNo?.slice(3) || item?.phoneNumber?.slice(3)) ?? '-'
+              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+${
+                (item?.mobileNo || item?.phoneNumber) ?? '-'
               }`,
               profilePic: '',
               status: '',
@@ -294,16 +294,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
           left={['other']}
-          right={[
-            'search',
-            'filter',
-            //@ts-ignore
-            'action',
-            //@ts-ignore
-            'break',
-            //@ts-ignore
-            'pagination',
-          ]}
+          right={['search', 'filter', 'action', 'break', 'pagination']}
           customHeight={60}
           pagination={{
             startRecord: startRecord,

@@ -305,7 +305,7 @@ export const BeatPlanScreen: React.FC = () => {
                   fontSize="12px"
                 />
                 <GetString
-                  text={`• ${item?.customerPhone ?? ''}`}
+                  text={`• +${item?.customerPhone ?? ''}`}
                   fontSize="12px"
                   style={{ ...globalStyles.mL4 }}
                   fontColor="#8C8C8C"

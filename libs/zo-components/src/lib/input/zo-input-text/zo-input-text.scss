@@ -126,3 +126,29 @@
   align-items: center;
   gap: 4px;
 }
+
+.zo-input-country-code-selector {
+  &-anchor {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &-dropdown {
+    background: white;
+    padding: 12px 0px;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow: scroll;
+  }
+
+  &-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+
+    &:hover {
+      background: var(--primary-cyan-prim-c2);
+    }
+  }
+}

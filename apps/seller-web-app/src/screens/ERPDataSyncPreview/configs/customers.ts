@@ -1,11 +1,8 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const ERPDataSyncCustomersConfig: Record<any, ColumnConfig> = {
-  sNo: {
-    name: 'S.No.',
-  },
   updateData: {
-    name: 'Update Data',
+    name: '',
   },
   firmName: {
     name: 'Firm Name',
