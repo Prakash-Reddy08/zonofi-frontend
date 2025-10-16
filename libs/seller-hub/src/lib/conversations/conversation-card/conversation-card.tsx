@@ -43,13 +43,14 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [], customerType },
+    metadata,
     conversationId,
     summary,
     customerId,
-  } = item;
+  } = item || {};
   const navigate = useNavigate();
 
+  const { assignedTo = [], tags = [], customerType = '' } = metadata || {};
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
