@@ -49,7 +49,8 @@ import moment from 'moment';
 import _ from 'lodash';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import { AGENT_SETUP_ROUTE } from '../navigation';
-import { CountryObject } from '@zonofi/i18n';
+import { CountryObject, digitCounts } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -195,7 +196,8 @@ export const useSignUpNow = ({
     } else {
       // For non-login screens, only allow mobile numbers
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length >= 10 && val?.length <= 15;
+      const isValid =
+        isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
       setInputErrors({
         isError: !isValid,
