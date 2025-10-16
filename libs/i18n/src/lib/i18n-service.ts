@@ -12,6 +12,7 @@ import {
   formatCompactCurrency,
   formatCurrency,
   getCurrencySymbol,
+  getMaxDecimalPlaces,
   isValidDecimalCurrency,
 } from './formatters/currency';
 import {
@@ -320,6 +321,9 @@ class I18nService {
     return locale ?? 'en-US';
   }
 
+  getMaxDecimalPlaces(): number {
+    return getMaxDecimalPlaces(this.getCurrency());
+  }
   // ==================== Country Code Methods ====================
 
   /**

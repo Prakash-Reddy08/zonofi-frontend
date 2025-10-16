@@ -19,6 +19,7 @@ import {
   useToggleWhatsappCatalogueMutation,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
+import { appendCountryCode } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { wahaConfig } from '../config/waha-config';
@@ -138,7 +139,7 @@ export const useWhatsappManager = () => {
       createLinkUserApi({
         body: {
           workspaceId: workspaceId,
-          phoneNumber: phoneNumber,
+          phoneNumber: appendCountryCode(phoneNumber),
           provider: 'WAHA',
           disableMessageEventWebhooks: false,
         },

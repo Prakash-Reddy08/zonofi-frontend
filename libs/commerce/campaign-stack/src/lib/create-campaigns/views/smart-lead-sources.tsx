@@ -130,6 +130,8 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
               setSelectedTab={(val) => {
                 if (val === 0) {
                   onChange('adSource', 'CTWA');
+                } else {
+                  onChange('adSource', 'INDIAMART');
                 }
                 setSelectedTab(val);
               }}

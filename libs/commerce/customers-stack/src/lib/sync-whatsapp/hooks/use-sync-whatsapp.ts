@@ -15,6 +15,7 @@ import {
   useCreateBulkWAHACustomersMutation,
   WahaGroups,
 } from '@zonofi/seller-rtk-store';
+import { appendCountryCode } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import { useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
@@ -148,7 +149,7 @@ export const useSyncWhatsapp = () => {
       createLinkUserApi({
         body: {
           workspaceId: workspaceId,
-          phoneNumber: phoneNumber,
+          phoneNumber: appendCountryCode(phoneNumber),
           provider: 'WAHA',
           disableMessageEventWebhooks: true,
         },

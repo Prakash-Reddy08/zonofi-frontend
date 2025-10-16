@@ -63,6 +63,10 @@ export const useMessageBotWelcomeSetting = () => {
         label: 'unknown',
         value: 'unknown',
       },
+      {
+        label: 'no intent',
+        value: 'no intent',
+      },
     ],
     []
   );
@@ -91,7 +95,9 @@ export const useMessageBotWelcomeSetting = () => {
     },
   });
 
-  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
+  const [selectedIntent, setSelectIntent] = useState<string>(
+    intent || 'no intent'
+  );
 
   const [selectedOptions, setSelectedOptions] = useState<
     BotSettingsOptionInfo[]
@@ -272,7 +278,10 @@ export const useMessageBotWelcomeSetting = () => {
             },
           },
         },
-        ...(selectedIntent ? { intent: selectedIntent } : {}),
+        intent:
+          selectedIntent && selectedIntent !== 'no intent'
+            ? selectedIntent
+            : null,
         additionalSettings: [
           {
             ...fetchBotDetailsAPIResponse?.data?.data?.[0]

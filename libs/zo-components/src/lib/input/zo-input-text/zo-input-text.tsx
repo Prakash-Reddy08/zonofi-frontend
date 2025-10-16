@@ -307,7 +307,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       );
     }
     if (startAdornment) {
-      <span className="custom-adornment-class">{startAdornment}</span>;
+      return <span className="custom-adornment-class">{startAdornment}</span>;
     }
     return undefined;
   };

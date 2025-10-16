@@ -457,6 +457,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 inputFieldProps={{
                   name: 'mobile2',
                   onChange: (e: { target: { value: string } }) => {
+                    console.log('e.target.value', e.target.value.length);
                     const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                     if (value.length <= 15) {
                       // Allow only up to 10 digits

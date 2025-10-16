@@ -402,7 +402,7 @@ const MobilePreview = ({
               {
                 messages: [
                   titleTruncate(product?.name, 28),
-                  Number(product?.price)?.toString(),
+                  (Number(product?.price) / 100)?.toString(),
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
