@@ -26,6 +26,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { isEmpty } from 'lodash';
 import { CountryObject } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 export const useSignUpNow = ({
   onUpdateValue,
@@ -153,7 +154,8 @@ export const useSignUpNow = ({
     } else {
       // For non-login screens, only allow mobile numbers
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length >= 10 && val?.length <= 15;
+      const isValid =
+        isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
       setInputErrors({
         isError: !isValid,
