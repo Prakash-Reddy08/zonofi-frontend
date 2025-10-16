@@ -276,7 +276,7 @@ export const AnimatedTextInput = forwardRef(
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {`${selectedCountry?.dial_code}  ${selectedCountry?.code}`}
+                  {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
                 </Text>
 
                 <Icon
