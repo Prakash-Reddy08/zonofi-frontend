@@ -6,6 +6,7 @@ import {
   ErrorVariants,
   FilterRoute,
   getAppliedFilters,
+  getCatalogConfig,
   getSearchKey,
   getWorkspaceId,
   ProductVariant,
@@ -18,7 +19,11 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty, isNil } from 'lodash';
-import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
+import {
+  CatalogueView,
+  SELLER_WEBAPP_SHARE_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import {
   ChipDataItem,
@@ -34,6 +39,8 @@ export const useProductList = () => {
   const path = location.pathname;
 
   const searchKey = useAppSelector(getSearchKey);
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
     useCreateUpdateProductMutation();
@@ -336,6 +343,11 @@ export const useProductList = () => {
     setSegmentFilters(filterData);
   }, [productsResponse.data?.segmentsSummary, selectedSegment]);
 
+  const showImage = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -372,5 +384,6 @@ export const useProductList = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    showImage,
   };
 };

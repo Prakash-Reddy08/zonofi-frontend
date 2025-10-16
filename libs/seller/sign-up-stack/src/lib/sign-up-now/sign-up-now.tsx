@@ -11,6 +11,7 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
 import { CountriesList } from '../countries-list/countries-list';
+import { digitCounts } from '@zonofi/i18n';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -137,7 +138,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         setLoginVal(value);
                       }
                     },
-                    maxLength: !isEmail ? 15 : undefined,
+                    maxLength: !isEmail
+                      ? digitCounts[selectedCountry?.code]
+                      : undefined,
                   }}
                 />
               </div>
@@ -164,7 +167,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </span>
               <div className="sign-up-now-inputs-change-number">
                 <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
-                  !isEmail ? '+' : ''
+                  !isEmail ? selectedCountry?.dial_code : ''
                 }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"

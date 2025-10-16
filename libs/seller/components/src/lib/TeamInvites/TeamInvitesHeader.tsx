@@ -19,7 +19,7 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { Button, useTheme } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import { isEmpty, isString, isUndefined } from 'lodash';
@@ -36,7 +36,6 @@ import {
   CreateTeamMemberDropDown,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   TextField,
   InputAdornment,
@@ -52,7 +51,10 @@ import {
   ListItemIcon,
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
-import { appendCountryCode } from '@zonofi/common';
+import {
+  mobileNumberValidate,
+  updatePhoneNumberWithCountryCode,
+} from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -79,15 +81,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
-  const userRole = workspace?.role;
-  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
-    'team_member_write',
-  ]);
+
   const [modal, setModal] = useState({
     id: '',
     open: false,
@@ -285,12 +283,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        const phone = val.match(/\d+/g) || [];
-        let number = phone[0] || '';
-        if (number.length >= 10) {
-          number = number.substring(0, 10);
-        }
-        setTeamDetails({ ...teamDetails, mobileNumber: number });
+        const validate = mobileNumberValidate(val);
+        if (validate.success)
+          setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
     },
     email: {
@@ -389,7 +384,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: appendCountryCode(teamDetails?.mobileNumber),
+        phone: updatePhoneNumberWithCountryCode(teamDetails?.mobileNumber),
         userType:
           teamDetails?.type === 'Member (Default)'
             ? 'M'
@@ -795,7 +790,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const renderInput = (item, inputType) => {
     let prefix: string | JSX.Element = '';
-    if (item?.prefixType === 'mobile') {
+    if (inputType === 'mobile') {
       prefix = <CountryCodeSelector />;
     }
     const startAdornment = prefix ? (
@@ -820,7 +815,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             variant="outlined"
             inputProps={{
               style: { fontSize: 13 },
-              maxLength: item?.inputType === 'mobile' ? 10 : 100,
+              maxLength: item?.inputType === 'mobile' ? 15 : 100,
             }}
             InputLabelProps={{ style: { fontSize: 13 } }}
             InputProps={{
@@ -859,7 +854,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   : 'auto',
               minWidth: item?.size === 0.5 ? 198 : '88%',
               maxWidth: item?.size === 0.5 ? 198 : '100%',
-
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             error={inputItem[item?.name]?.error}

@@ -1,10 +1,11 @@
-import React from 'react';
 import './select-template-screen.scss';
 import {
   BottomModal,
   GeneratePDFContent,
   SelectedTemplate,
   useSelectTemplate,
+  View,
+  Text,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import { ScreenWrapper } from '../../../layout';
@@ -38,10 +39,18 @@ export const SelectTemplateScreen = () => {
         <SelectedTemplate
           selectedTemplate={selectedTemplate}
           onSelectTemplate={handleSelectTemplate}
-          onGeneratePDF={onGeneratePDF}
-          generatePdfResponse={generatePDFResponse}
         />
       </ScreenWrapper>
+      <View className="select-template-screen-footer">
+        <View
+          className="select-template-screen-footer-btn"
+          onPress={onGeneratePDF}
+        >
+          <Text className="select-template-screen-footer-btn-text font-semibold">
+            Generate PDF
+          </Text>
+        </View>
+      </View>
       <BottomModal
         isVisible={showPDFDrawer}
         showHeader={false}

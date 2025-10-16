@@ -22,6 +22,7 @@ export const useMessageBotWelcomeSetting = () => {
   const isPlatForm = params.get('isPlatFormBot');
   const intent = params.get('intent');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [agentSettings, setAgentSettings] = useState(false);
   const variableOptions = useMemo(
     () => [
       {
@@ -62,6 +63,10 @@ export const useMessageBotWelcomeSetting = () => {
         label: 'unknown',
         value: 'unknown',
       },
+      {
+        label: 'no intent',
+        value: 'no intent',
+      },
     ],
     []
   );
@@ -90,7 +95,9 @@ export const useMessageBotWelcomeSetting = () => {
     },
   });
 
-  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
+  const [selectedIntent, setSelectIntent] = useState<string>(
+    intent || 'no intent'
+  );
 
   const [selectedOptions, setSelectedOptions] = useState<
     BotSettingsOptionInfo[]
@@ -271,7 +278,10 @@ export const useMessageBotWelcomeSetting = () => {
             },
           },
         },
-        ...(selectedIntent ? { intent: selectedIntent } : {}),
+        intent:
+          selectedIntent && selectedIntent !== 'no intent'
+            ? selectedIntent
+            : null,
         additionalSettings: [
           {
             ...fetchBotDetailsAPIResponse?.data?.data?.[0]
@@ -286,6 +296,9 @@ export const useMessageBotWelcomeSetting = () => {
                 hi: botDetails?.message?.hi,
               },
               menuOptions: [...selectedOptions],
+              agentSettings: {
+                enableB2COrderAgent: agentSettings,
+              },
             },
           },
         ],
@@ -347,6 +360,12 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
+
+      setAgentSettings(
+        fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+          ?.settings?.agentSettings?.enableB2COrderAgent ?? false
+      );
+
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
         message: {
@@ -494,5 +513,7 @@ export const useMessageBotWelcomeSetting = () => {
     handleUpdateValue,
     handleUpdateComparisonOperator,
     handleRemoveCondition,
+    setAgentSettings,
+    agentSettings,
   };
 };

@@ -124,15 +124,15 @@ export const ChatActionsLedgersDrawer: React.FC<
             : 'Payment Transaction',
         credited: (
           <span style={{ color: '#EA0500' }}>
-            {getFormattedAmount(ledger?.creditAmount)}
+            {getFormattedAmount(ledger?.creditAmount, true)}
           </span>
         ),
         debit: (
           <span style={{ color: '#6BBE4E' }}>
-            {getFormattedAmount(ledger?.debitAmount)}
+            {getFormattedAmount(ledger?.debitAmount, true)}
           </span>
         ),
-        balance: getFormattedAmount(ledger?.balance),
+        balance: getFormattedAmount(ledger?.balance, true),
         referenceNo: ledger?.paymentId ?? '-',
       };
     });

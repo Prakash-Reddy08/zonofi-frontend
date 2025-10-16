@@ -12,10 +12,14 @@ import List from '@mui/material/List';
 
 interface CountryCodeSelectorProps {
   initial?: string;
+  disabled?: boolean;
+  onChange?: (val: string) => void;
 }
 
 export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
   initial,
+  disabled = false,
+  onChange,
 }) => {
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -27,21 +31,46 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
   const [filteredCountries, setFilteredCountries] =
     useState<CountryObject[]>(COUNTRIES_DATA);
 
+  // Initialize or update when initial prop changes
   useEffect(() => {
-    const defaultCountryCode = i18nService.getDefaultCountryCode();
-    const defaultCountry = COUNTRIES_DATA.find((x) =>
-      initial ? x.code === initial : x.code === defaultCountryCode
-    );
-    setSelectedCountry(defaultCountry);
-  }, [initial]);
+    const findAndSetCountry = () => {
+      let foundCountry: CountryObject | undefined;
+
+      if (initial) {
+        // If initial is provided (dial code), find by dial code
+        foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === initial);
+      } else {
+        // Otherwise use default from service
+        const defaultCountryCode = i18nService.getDefaultCountryCode();
+        foundCountry = COUNTRIES_DATA.find(
+          (x) => x.code === defaultCountryCode
+        );
+      }
+
+      if (foundCountry) {
+        setSelectedCountry(foundCountry);
+      }
+    };
+
+    findAndSetCountry();
+  }, [initial]); // Re-run whenever initial changes
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const filtered = COUNTRIES_DATA.filter(
-        (country) =>
-          country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          country.code.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      const lowerSearch = searchTerm.toLowerCase().replace(/^\+/, '');
+
+      const filtered = COUNTRIES_DATA.filter((country) => {
+        const name = country.name.toLowerCase();
+        const code = country.code.toLowerCase();
+        const dialCode = country.dial_code.toLowerCase().replace(/^\+/, '');
+
+        return (
+          name.includes(lowerSearch) ||
+          code.includes(lowerSearch) ||
+          dialCode.includes(lowerSearch)
+        );
+      });
+
       setFilteredCountries(filtered);
     }, 300);
 
@@ -53,7 +82,10 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
     setOpen(false);
     setSearchTerm('');
     setFilteredCountries(COUNTRIES_DATA);
-    i18nService.setCurrentCountryCode(country.code);
+
+    if (onChange) {
+      onChange(country.dial_code.slice(1));
+    }
   };
 
   return (
@@ -62,15 +94,17 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
         <div
           ref={anchorRef}
           onClick={() => {
-            setOpen((prev) => !prev);
-            setTimeout(() => {
-              inputRef.current?.focus();
-            }, 0);
+            if (!disabled) {
+              setOpen((prev) => !prev);
+              setTimeout(() => {
+                inputRef.current?.focus();
+              }, 0);
+            }
           }}
           className="zo-input-country-code-selector-anchor"
         >
           {selectedCountry?.dial_code}
-          <KeyboardArrowDown />
+          {!disabled && <KeyboardArrowDown />}
         </div>
 
         <Popper
@@ -101,6 +135,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
             <List dense>
               {filteredCountries.map((country) => (
                 <div
+                  key={country.code}
                   className="zo-input-country-code-selector-item"
                   onClick={() => handleSelect(country)}
                 >

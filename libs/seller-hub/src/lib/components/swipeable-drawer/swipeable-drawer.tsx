@@ -31,14 +31,14 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
   });
   const drawerRef = useRef(null);
 
-  const handleTouchStart = (e) => {
+  const handleTouchStart = (e: React.TouchEvent) => {
     if (!isMobile) return;
     setIsDragging(true);
     setStartY(e.touches[0].clientY);
     setCurrentY(e.touches[0].clientY);
   };
 
-  const handleTouchMove = (e) => {
+  const handleTouchMove = (e: React.TouchEvent) => {
     if (!isMobile || !isDragging) return;
     setCurrentY(e.touches[0].clientY);
   };

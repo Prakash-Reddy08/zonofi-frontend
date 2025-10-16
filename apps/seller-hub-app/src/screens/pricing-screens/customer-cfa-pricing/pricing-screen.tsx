@@ -35,7 +35,6 @@ export const PricingScreen: React.FC = () => {
     texts,
     showSearch,
     isLoading,
-    isPageLoading,
     lastItemRef,
     pricingType,
     onCustomerSelect,
@@ -46,80 +45,81 @@ export const PricingScreen: React.FC = () => {
   } = usePricingData(pathname);
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: texts.title,
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#fff" />,
-            onPress: () => setShowSearch((prev) => !prev),
+    <>
+      <BaseLayout
+        headerProps={{
+          title: texts.title,
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#fff" />,
+              onPress: () => setShowSearch((prev) => !prev),
+            },
+          ],
+          search: {
+            enabled: showSearch,
+            onSearchAction: () => setShowSearch((prev) => !prev),
+            placeholderText: texts.searchPlaceholder,
           },
-        ],
-        search: {
-          enabled: showSearch,
-          onSearchAction: () => setShowSearch((prev) => !prev),
-          placeholderText: texts.searchPlaceholder,
-        },
-      }}
-      screenProps={{ onScroll }}
-    >
-      <View className="customer-pricing-container">
-        <HeaderCard
-          title={texts.selectHeading}
-          subtitle={texts.selectSubHeading}
-        />
+        }}
+        screenProps={{ onScroll }}
+      >
+        <View className="customer-pricing-container">
+          <HeaderCard
+            title={texts.selectHeading}
+            subtitle={texts.selectSubHeading}
+          />
 
-        {isLoading ? (
-          <CustomerSkeleton className="pricing-skeleton-view" />
-        ) : (
-          <View
-            className={`customer-list-container ${
-              selectedItems ? 'with-padding-bottom' : ''
-            }`}
-          >
-            {isEmpty(customerOrCfaData) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoCustomer}
-                message={texts.emptyStateMessage}
-              />
-            ) : (
-              <>
-                {showSearch &&
-                  typeof debouncedSearchValue === 'string' &&
-                  debouncedSearchValue?.length > 0 && (
-                    <Text className="customer-list-container--search-results font-regular">
-                      {customerOrCfaData?.length} result
-                      {customerOrCfaData?.length > 1 ? 's' : ''} found for "
-                      <Text className="font-semibold">
-                        {debouncedSearchValue}
+          {isLoading ? (
+            <CustomerSkeleton className="pricing-skeleton-view" />
+          ) : (
+            <View
+              className={`customer-list-container ${
+                selectedItems ? 'with-padding-bottom' : ''
+              }`}
+            >
+              {isEmpty(customerOrCfaData) ? (
+                <EmptyStateView
+                  imageSrc={SVGS.NoCustomer}
+                  message={texts.emptyStateMessage}
+                />
+              ) : (
+                <>
+                  {showSearch &&
+                    typeof debouncedSearchValue === 'string' &&
+                    debouncedSearchValue?.length > 0 && (
+                      <Text className="customer-list-container--search-results font-regular">
+                        {customerOrCfaData?.length} result
+                        {customerOrCfaData?.length > 1 ? 's' : ''} found for "
+                        <Text className="font-semibold">
+                          {debouncedSearchValue}
+                        </Text>
+                        "
                       </Text>
-                      "
-                    </Text>
-                  )}
-                {customerOrCfaData.map((item, index) => (
-                  <CustomerCard
-                    key={item.id}
-                    customer={item}
-                    onCheckboxToggle={onCustomerSelect}
-                    onCustomerSelect={onCustomerSelect}
-                    isFirst={index === 0}
-                    isLast={index === customerOrCfaData.length - 1}
-                    selectionMode="single"
-                    selectedItem={selectedItems?.id === item.id}
-                    titleKey="companyName"
-                    fallbackKeys={['supplierName']}
-                    showCountryCode={pricingType === PricingType.CFA}
-                  />
-                ))}
-                <div ref={lastItemRef} />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
-            )}
-          </View>
-        )}
-      </View>
-
+                    )}
+                  {customerOrCfaData.map((item, index) => (
+                    <CustomerCard
+                      key={item.id}
+                      customer={item}
+                      onCheckboxToggle={onCustomerSelect}
+                      onCustomerSelect={onCustomerSelect}
+                      isFirst={index === 0}
+                      isLast={index === customerOrCfaData.length - 1}
+                      selectionMode="single"
+                      selectedItem={selectedItems?.id === item.id}
+                      titleKey="companyName"
+                      fallbackKeys={['supplierName']}
+                      showCountryCode={pricingType === PricingType.CFA}
+                    />
+                  ))}
+                  <div ref={lastItemRef} className="pricing-last-item" />
+                  {!isEndOfList && <SpinnerLoader />}
+                  {isEndOfList && <EndListView />}
+                </>
+              )}
+            </View>
+          )}
+        </View>
+      </BaseLayout>
       {selectedItems && (
         <View className="customer-pricing-button-view">
           <CommonButton
@@ -142,6 +142,6 @@ export const PricingScreen: React.FC = () => {
           />
         </View>
       )}
-    </BaseLayout>
+    </>
   );
 };

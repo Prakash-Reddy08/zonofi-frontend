@@ -21,6 +21,7 @@ interface DocumentViewParams extends FileParams {
 
 export const DocumentView: React.FC<DocumentViewParams> = ({
   filename = '',
+  link,
   onLongPress = () => {},
   generateLinkParams,
 }) => {
@@ -51,6 +52,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
     onSuccess,
     onError,
     filename,
+    link,
   });
 
   const getDocLink = async (action: 'open' | 'download') => {

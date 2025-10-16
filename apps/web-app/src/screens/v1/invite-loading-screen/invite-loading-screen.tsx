@@ -173,16 +173,11 @@ export const InviteLoadingScreen: React.FC = () => {
             };
           }
           if (responseData.workspace) {
-            const config = {
+            storeData.workspaceConfig = {
               currency: responseData.workspace
                 .defaultCurrencyCode as SupportedCurrency,
               timezone: responseData.workspace.timezone,
             };
-            if (i18nService.isInitialized()) {
-              i18nService.updateConfig(config);
-            } else {
-              i18nService.initialize(config);
-            }
           }
           dispatch(onSuccess(storeData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);

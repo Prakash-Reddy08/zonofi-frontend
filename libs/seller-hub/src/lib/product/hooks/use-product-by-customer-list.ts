@@ -36,7 +36,7 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { customerId } = useParams();
+  const { orderId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -213,7 +213,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId: customerId,
+        orderId: orderId,
         lines: [
           {
             ...(operator && { operator }),
@@ -265,7 +265,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId: customerId,
+        orderId: orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -276,7 +276,7 @@ export const useProductByCustomerList = () => {
     if (
       editRemoveOrderResponse.isSuccess &&
       editRemoveOrderResponse.data &&
-      editRemoveOrderResponse.data.orderLines.length > 0
+      editRemoveOrderResponse.data?.orderLines?.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
         (line) => ({
@@ -303,6 +303,14 @@ export const useProductByCustomerList = () => {
       }
 
       if (lastActionRef.current === 'replaceProduct') {
+        dispatch(
+          showToast({
+            message: 'Product replaced successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
         navigate(-1);
       }
 

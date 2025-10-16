@@ -43,6 +43,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
 import { CountryObject } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
@@ -136,7 +137,8 @@ export const useSignUpNow = ({
     } else {
       // For non-login screens, only allow mobile numbers
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length === 10;
+      const isValid =
+        isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
       setInputErrors({
         isError: !isValid,

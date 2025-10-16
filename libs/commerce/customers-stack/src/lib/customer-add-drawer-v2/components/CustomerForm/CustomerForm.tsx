@@ -32,7 +32,11 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
-import { mobileNumberValidate, splitPhoneNumber } from '@zonofi/common';
+import {
+  emailValidate,
+  mobileNumberValidate,
+  splitPhoneNumber,
+} from '@zonofi/common';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -151,10 +155,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       };
     },
     email: (val) => {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const validate = emailValidate(val);
       return {
-        error: val.length > 0 && !emailRegex.test(val),
-        message: 'Invalid Email',
+        error: !validate.success,
+        message: validate.error ?? 'Invalid Email',
       };
     },
     code: (val) => ({
@@ -453,6 +457,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 inputFieldProps={{
                   name: 'mobile2',
                   onChange: (e: { target: { value: string } }) => {
+                    console.log('e.target.value', e.target.value.length);
                     const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                     if (value.length <= 15) {
                       // Allow only up to 10 digits

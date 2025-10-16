@@ -400,10 +400,11 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ filename, generateLinkParams }, index) => (
+      {file?.map(({ filename, generateLinkParams, link }, index) => (
         <DocumentView
           key={index}
           filename={filename || templateName}
+          link={link}
           onLongPress={onLongPress}
           generateLinkParams={generateLinkParams}
         />

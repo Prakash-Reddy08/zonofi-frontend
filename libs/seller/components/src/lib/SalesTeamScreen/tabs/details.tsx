@@ -41,6 +41,7 @@ export const Details = (props: DetailsProps) => {
     setToastMsg,
     setSelectedCfa,
     setUserMobile,
+    userCountryCode,
     setEditDivision,
     setUserEmail,
     setSelectedDivision,
@@ -122,10 +123,10 @@ export const Details = (props: DetailsProps) => {
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
-                  {userMobile}
+                  +{salesManData.mobile}
                 </span>
                 <button
-                  onClick={() => handleCopy(userMobile)}
+                  onClick={() => handleCopy(salesManData.mobile)}
                   style={{
                     height: 16,
                     width: 20,
@@ -162,7 +163,9 @@ export const Details = (props: DetailsProps) => {
                   }}
                   onBlur={() => {}}
                   textFeildStyleProps={{ minWidth: '400px' }}
-                  startAdornment={<CountryCodeSelector />}
+                  startAdornment={
+                    <CountryCodeSelector initial={userCountryCode} />
+                  }
                 />
               </div>
             )}

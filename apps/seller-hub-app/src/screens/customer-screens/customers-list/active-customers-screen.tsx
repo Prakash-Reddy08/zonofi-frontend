@@ -129,18 +129,18 @@ export const ActiveCustomersScreen: React.FC = () => {
             )}
           </View>
         )}
-        {excludedCustomerIds?.length > 0 && (
-          <View className="active-customers-button-view">
-            <CommonButton
-              text="Exclude Customer"
-              onPress={onExcludedCustomerPress}
-              spinnerStyle="active-customers-button-view-spinner"
-              loading={isExcludeLoading}
-              spinnerColor={'white'}
-            />
-          </View>
-        )}
       </BaseLayout>
+      {excludedCustomerIds?.length > 0 && (
+        <View className="active-customers-button-view">
+          <CommonButton
+            text="Exclude Customer"
+            onPress={onExcludedCustomerPress}
+            spinnerStyle="active-customers-button-view-spinner"
+            loading={isExcludeLoading}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
 
       <BottomModal
         isVisible={showCalender}

@@ -53,7 +53,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         inputFieldProps={{
           name: 'Full Name',
-          value: addSalesTeamDetails?.name,
           onChange: (e) => updateSalesTeamDetails('name', e.target.value),
           type: 'text',
           style: { padding: '8px 0px' },
@@ -90,7 +89,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
               updateSalesTeamDetails('mobile', value);
             }
           },
-          maxLength: 10,
+          maxLength: 15,
         }}
         endAdornment={
           <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
