@@ -140,14 +140,14 @@ export const useSignUpNow = ({
       const isValid =
         isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
-      setInputErrors({
-        isError: !isValid,
-        errorMsg: !isNumeric
-          ? 'Only numbers allowed'
-          : !isValid
-          ? 'Invalid Mobile Number'
-          : '',
-      });
+      // setInputErrors({
+      //   isError: !isValid,
+      //   errorMsg: !isNumeric
+      //     ? 'Only numbers allowed'
+      //     : !isValid
+      //     ? 'Invalid Mobile Number'
+      //     : '',
+      // });
       return isValid;
     }
   };
