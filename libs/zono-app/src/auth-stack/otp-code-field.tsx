@@ -62,7 +62,6 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     }
   }, [mfaStatus, channel]);
 
-  console.log('displayTexts=-=-=-=-<>>>', displayTexts);
   const [timerKey, setTimerKey] = useState(0);
 
   const [error, setError] = useState<AuthErrorState>({
