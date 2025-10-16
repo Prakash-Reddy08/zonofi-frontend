@@ -170,7 +170,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                     <AnimatedTextInput
                       ref={inputRef}
                       editable={isFieldEditable}
-                      prefix={option?.prefix || undefined}
+                      // prefix={option?.prefix || undefined}
                       value={
                         ['N.A.', 'N.A', 'N/A'].includes(option?.value)
                           ? ''

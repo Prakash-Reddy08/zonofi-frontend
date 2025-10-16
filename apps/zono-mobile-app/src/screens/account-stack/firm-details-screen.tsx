@@ -8,6 +8,7 @@ import {
   TopHeader,
   colors,
   ScreenWrapper,
+  sanitizePayload,
 } from '@zonofi/zono-app';
 import { ScrollView } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
@@ -22,6 +23,7 @@ import {
   updateSpaceName,
   updateWorkspaceBusinessDetails,
   useAppSelector,
+  getFieldError,
   useUpdateWorkspaceDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
@@ -66,6 +68,7 @@ export const FirmDetailsScreen: React.FC<
 
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
     useUpdateWorkspaceDetailsMutation();
+  const fieldErrors = useAppSelector(getFieldError);
 
   const isValidPostcode = (str: string) => str.match(/^[1-9]{1}[0-9]{5}$/);
   const isValidName = (str: string | any[]) => str.length > 3;
@@ -74,6 +77,24 @@ export const FirmDetailsScreen: React.FC<
     dispatch(updateErrorMessage({ key, msg }));
     return false;
   };
+
+  useEffect(() => {
+    if (!fieldErrors) return;
+    const firstError = Object.values(fieldErrors).find(
+      (error: any) => error?.isShow && error?.msg
+    );
+
+    if (firstError) {
+      dispatch(
+        showToast({
+          message: firstError.msg,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [fieldErrors]);
 
   const isValidate = (details: any) => {
     if (isEmpty(details?.companyName)) {
@@ -147,11 +168,11 @@ export const FirmDetailsScreen: React.FC<
 
     const firmAddress = {
       address: getAddress([
-        String(firm.neighborhood),
-        String(firm?.formatted),
-        String(firm?.suburb),
+        String(firm?.address1),
+        String(firm?.address2),
+        String(firm?.city),
       ]),
-      postcode: firm?.postcode || 'N.A',
+      postcode: firm?.pinCode || 'N.A',
       city: firm?.city || 'N.A',
       state: firm?.state || 'N.A',
       country: 'India',
@@ -237,7 +258,6 @@ export const FirmDetailsScreen: React.FC<
       label: Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
       field: FirmDetailsErrorKeys.COMPANY_PHONE,
-      validateInput: onlyDigits,
     },
   ];
 
@@ -345,7 +365,7 @@ export const FirmDetailsScreen: React.FC<
         gstin: gstin,
       };
 
-      updateWorkspaceDetails(detailsData);
+      updateWorkspaceDetails(sanitizePayload(detailsData));
     }
   };
 
