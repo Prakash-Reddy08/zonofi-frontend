@@ -11,13 +11,18 @@ import { useCallback } from 'react';
 
 type FileAction = 'open' | 'download';
 
-function extractMessageIdFromS3Url(url: string): string | undefined {
+function extractMessageIdFromS3Url(
+  url: string
+): { channelId: string; messageId: string } | undefined {
   const parts = url.split('/');
   const channelsIndex = parts.indexOf('channels');
 
   // channels is at index, messageId is at index + 2
   if (channelsIndex !== -1 && parts.length > channelsIndex + 2) {
-    return parts[channelsIndex + 2];
+    return {
+      channelId: parts[channelsIndex + 1],
+      messageId: parts[channelsIndex + 2],
+    };
   }
 
   return undefined;
@@ -60,9 +65,10 @@ export const useHandleMediaDownload = ({
           };
 
           if (link) {
-            const messageId = extractMessageIdFromS3Url(link);
-            if (messageId) {
-              presignedUrlParams.messageId = messageId;
+            const foundIds = extractMessageIdFromS3Url(link);
+            if (foundIds) {
+              presignedUrlParams.channelId = foundIds.channelId;
+              presignedUrlParams.messageId = foundIds.messageId;
             }
           }
 
