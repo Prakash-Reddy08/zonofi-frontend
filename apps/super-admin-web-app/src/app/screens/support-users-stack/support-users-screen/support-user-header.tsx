@@ -47,7 +47,10 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { Popper } from '@mui/material';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getConfigValue } from '@zonofi/common';
+import {
+  getConfigValue,
+  updatePhoneNumberWithCountryCode,
+} from '@zonofi/common';
 import { ZoSelect } from '@zonofi/zo-components';
 
 interface TeamInvitesHeaderProps {
@@ -287,27 +290,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     CFADropDownShown,
   ]);
 
-  const saveChanges = () => {
-    // if (saveActive) {
-    //   updateTeamMember({
-    //     workspaceId,
-    //     email: userDetails?.emailAdress,
-    //     phone: `091${userDetails?.mobileNumber}`,
-    //     userType:
-    //       userDetails?.type === 'Member (Default)'
-    //         ? 'Member'
-    //         : userDetails?.type,
-    //     roleIds: roles,
-    //     divisionIds: userDetails?.type === 'Sales' ? selectedDivisions : [],
-    //     CFAIds: userDetails?.type === 'CFA' ? selectedCFAS : [],
-    //     teamMemberDetails: {
-    //       employeeName: userDetails?.fullName,
-    //       employeeCode: userDetails?.employeeCode,
-    //     },
-    //   });
-    // }
-  };
-
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
@@ -325,7 +307,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     const body = {
       firstName: userDetails?.fullName ? userDetails?.fullName : '',
       mobile: userDetails?.mobileNumber
-        ? `091${userDetails?.mobileNumber}`
+        ? `${updatePhoneNumberWithCountryCode(userDetails?.mobileNumber)}`
         : '',
       role: 'support',
       email: userDetails?.emailAdress ? userDetails?.emailAdress : '',
@@ -544,7 +526,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             mask={{
               mask: MASK_PATTERN,
             }}
-            // prefix="091"
             maxLength={10}
             inputHeight={50}
             onChangeText={(item) => {
