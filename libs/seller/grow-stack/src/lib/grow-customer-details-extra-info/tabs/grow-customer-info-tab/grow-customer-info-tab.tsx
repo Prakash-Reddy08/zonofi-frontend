@@ -37,7 +37,10 @@ export const GrowCustomerInfoTab: React.FC<{
 
   return (
     <div className="grow-customer-details-info-tab">
-      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+      <span
+        className="primary-font-bold seller-font-size-regular grow-customer-details-grey-color"
+        style={{ textTransform: 'uppercase' }}
+      >
         Other Details
       </span>
       <div className="grow-customer-details-divider" />
@@ -101,11 +104,17 @@ export const GrowCustomerInfoTab: React.FC<{
           })}
         </div>
       </div>
-      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+      <span
+        className="primary-font-bold seller-font-size-regular grow-customer-details-grey-color"
+        style={{ textTransform: 'uppercase' }}
+      >
         Address
       </span>
       <div className="grow-customer-details-divider" />
-      <span className="primary-font-semibold seller-font-size-small grow-customer-details-info-row">
+      <span
+        className="primary-font-semibold seller-font-size-small grow-customer-details-info-row"
+        style={{ padding: '8px 0' }}
+      >
         <ZoSwitch
           checked={!showShippingAddress}
           color="#32A7E8"
