@@ -88,11 +88,11 @@ export const useMessageBotsList = ({
     );
   };
 
-  const DefaultTag = () => {
+  const DefaultTag = ({ intent }: { intent: string }) => {
     return (
       <div>
         <span className="message-bots-list-default-tag seller-font-size-mini">
-          Default
+          {intent}
         </span>
       </div>
     );
@@ -204,7 +204,7 @@ export const useMessageBotsList = ({
             >
               {item?.name}
             </span>{' '}
-            {item?.isPlatForm && <DefaultTag />}
+            {item?.intent && <DefaultTag intent={item?.intent} />}
           </div>
         ),
         trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
