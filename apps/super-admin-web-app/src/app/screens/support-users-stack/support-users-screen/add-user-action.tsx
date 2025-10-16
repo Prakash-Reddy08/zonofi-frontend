@@ -136,7 +136,7 @@ export const AddUserAction: React.FC<Props> = ({
   const onCreateUser = () => {
     const body = {
       firstName: userDetails?.fullName,
-      mobile: `091${userDetails?.mobileNumber}`,
+      mobile: `${userDetails?.mobileNumber}`,
       email: userDetails?.emailAdress,
       role: 'support',
       ...(openAddSupportUserModal?.text === 'Edit' && { id: supportUserId }),
@@ -263,13 +263,16 @@ export const AddUserAction: React.FC<Props> = ({
         {inputList.map((inputProps) => (
           <ZoInputText
             title={inputProps?.label}
+            value={userDetails?.[inputProps?.key]}
+            inputVariant={
+              inputProps?.key === 'mobileNumber' ? 'phone' : 'default'
+            }
             inputFieldProps={{
               name: 'Name',
-              value: userDetails?.[inputProps?.key],
               onChange: (e) => {
                 if (
                   inputProps?.key === 'mobileNumber' &&
-                  e?.target?.value.length > 10
+                  e?.target?.value.length > 15
                 ) {
                   return;
                 }
