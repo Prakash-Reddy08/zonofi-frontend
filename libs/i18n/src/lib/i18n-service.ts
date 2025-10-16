@@ -12,6 +12,7 @@ import {
   formatCompactCurrency,
   formatCurrency,
   getCurrencySymbol,
+  getMaxDecimalPlaces,
   isValidDecimalCurrency,
 } from './formatters/currency';
 import {
@@ -289,6 +290,10 @@ class I18nService {
     });
     const locale = formatter.resolvedOptions().locale;
     return locale ?? 'en-US';
+  }
+
+  getMaxDecimalPlaces(): number {
+    return getMaxDecimalPlaces(this.getCurrency());
   }
 }
 
