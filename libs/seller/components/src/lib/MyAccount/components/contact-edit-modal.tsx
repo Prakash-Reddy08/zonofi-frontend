@@ -88,10 +88,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
           <ZoInputText
             name="mobileNumber"
             title="Mobile Number"
-            value={`+${userDetails?.phone?.slice(
-              1,
-              userDetails?.phone?.length - 10
-            )}${userDetails?.phone}`}
+            value={`+${userDetails?.phone}`}
             placeholder="Mobile Number"
             startAdornment={
               <SHARED_SVGS.PhoneIcon color="#262626" width={20} height={20} />

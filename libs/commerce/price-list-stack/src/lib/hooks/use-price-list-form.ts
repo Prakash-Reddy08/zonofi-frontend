@@ -420,8 +420,23 @@ export const usePriceListForm = (props: {
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? customerRes?.data?.customers ?? []
-            : cfaResponse?.data?.cfas ?? [];
+            ? customerRes?.data?.customers
+                ?.filter((x) => x?.isActive === 1)
+                ?.map((item) => ({
+                  id: item?.id,
+                  customerName: item?.name ?? '',
+                  customerCode: item?.customerCode ?? '',
+                  firmName: item?.companyName ?? '',
+                  phoneNumber: item?.phone ?? '',
+                })) ?? []
+            : cfaResponse?.data?.cfas?.map((item) => ({
+                cfaId: item?.id,
+                cfaName: item?.supplierName,
+                cfaCode: item?.fulfillmentLocationCode,
+                city: `${item?.cityName}, ${item?.stateName}`,
+                mobile: item?.phone,
+                pinCode: item?.postalCode,
+              })) ?? [];
         const data =
           draftField === 'draftCustomerData'
             ? priceListData?.draftCustomerData ?? []

@@ -23,6 +23,7 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
+import { appendCountryCode } from '@zonofi/common';
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
@@ -240,7 +241,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       country: 'IN',
       workspaceId: workspaceId ?? '',
       cityName: cfaDetails?.city ?? '',
-      phone: cfaDetails?.phone ?? '',
+      phone: appendCountryCode(cfaDetails?.phone) ?? '',
       email: cfaDetails?.email ?? '',
       physicalAddress: {
         address1:

@@ -3,6 +3,7 @@ import { View } from '../../common';
 import {
   ChipFilters,
   EmptyStateView,
+  EndListView,
   ListSkeleton,
   SpinnerLoader,
 } from '../../components';
@@ -28,8 +29,6 @@ interface InvoiceScreenProps {
   lastPath: string | undefined;
   onInvoiceItemPress: (invoice: Invoice) => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
-  pageNo: number;
-  isPageLoading: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
   showSelection?: boolean;
@@ -37,6 +36,7 @@ interface InvoiceScreenProps {
   searchKey: string;
   showSearch: boolean;
   onSearchCancel: () => void;
+  isEndOfList?: boolean;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -44,14 +44,13 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   invoiceData,
   onInvoiceItemPress,
   lastItemRef,
-  pageNo,
-  isPageLoading,
   setSelectInvoice,
   showSelection,
   selectionModeEnabled = false,
   searchKey,
   showSearch,
   onSearchCancel,
+  isEndOfList,
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
@@ -82,20 +81,22 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             message={'No Invoices Found'}
           />
         ) : (
-          invoiceData?.map((invoiceItem) => (
-            <InvoiceCard
-              key={invoiceItem.id}
-              invoiceItem={invoiceItem}
-              onInvoiceItemPress={onInvoiceItemPress}
-              showSelection={showSelection}
-              setSelectInvoice={setSelectInvoice}
-              selectionModeEnabled={selectionModeEnabled}
-            />
-          ))
+          <>
+            {invoiceData?.map((invoiceItem) => (
+              <InvoiceCard
+                key={invoiceItem.id}
+                invoiceItem={invoiceItem}
+                onInvoiceItemPress={onInvoiceItemPress}
+                showSelection={showSelection}
+                setSelectInvoice={setSelectInvoice}
+                selectionModeEnabled={selectionModeEnabled}
+              />
+            ))}
+            <div ref={lastItemRef} className="invoice-last-item" />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
+          </>
         )}
-
-        <View ref={lastItemRef} />
-        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
       </View>
     </>
   );

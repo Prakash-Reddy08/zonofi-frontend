@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import './countries-list.scss';
 import { SVGS } from '../assets';
@@ -18,6 +18,16 @@ export const CountriesList: React.FC<CountriesListProps> = ({
   showCountryCode = false,
 }) => {
   const [searchValue, setSearchValue] = useState<string>('');
+  const selectedCountryRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (selectedCountryRef.current) {
+      selectedCountryRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [selectedCountry]);
 
   return (
     <div className="countries-list">
@@ -44,13 +54,14 @@ export const CountriesList: React.FC<CountriesListProps> = ({
             country.name.toLowerCase().includes(searchValue.toLowerCase()) ||
             country.code.toLowerCase().includes(searchValue.toLowerCase())
         ).map((country: CountryObject, index) => {
+          const isSelected =
+            selectedCountry && selectedCountry?.code === country.code;
           return (
             <div
               className={`countries-list-body-item ${
-                selectedCountry && selectedCountry?.code === country.code
-                  ? 'selected'
-                  : ''
+                isSelected ? 'selected' : ''
               }`}
+              ref={isSelected ? selectedCountryRef : null}
               onClick={() => {
                 setSelectedCountry(country);
                 closeCountriesDrawer();

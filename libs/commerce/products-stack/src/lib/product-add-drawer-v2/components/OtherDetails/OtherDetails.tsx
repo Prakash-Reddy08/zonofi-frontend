@@ -24,7 +24,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getCurrencySign, isValidCurrencyAmount } from '@zonofi/common';
+import { isValidCurrencyAmount } from '@zonofi/common';
 
 const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
   <div
@@ -778,7 +778,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={getCurrencySign()}
+                inputVariant="currency"
                 name={''}
               />
             </div>

@@ -139,7 +139,14 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                     ...(priceListData?.draftCfaData
                       ? priceListData?.draftCfaData
                       : []),
-                    {},
+                    {
+                      cfaId: item?.id,
+                      cfaName: item?.supplierName,
+                      cfaCode: item?.fulfillmentLocationCode,
+                      city: `${item?.cityName}, ${item?.stateName}`,
+                      mobile: item?.phone,
+                      pinCode: item?.postalCode,
+                    },
                   ]);
                 }
               }}
@@ -148,7 +155,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
           ),
         },
         mobileNo: item?.phone ?? '-',
-        cityAndState: item?.city,
+        cityAndState: `${item?.cityName}, ${item?.stateName}`,
         pincode: item?.postalCode ?? '-',
         action: null,
       };

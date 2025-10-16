@@ -87,6 +87,15 @@
         }
       }
     }
+
+    .input-dial-code {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
   }
 
   &-btn {

@@ -13,11 +13,12 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
-import { isWeb, textInputValidate } from '@zonofi/common';
+import { isWeb, splitPhoneNumber, textInputValidate } from '@zonofi/common';
 import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { CountryCodeSelector } from '@zonofi/zo-components';
 
 const isWebPlatform = isWeb();
 
@@ -237,28 +238,10 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                 alignItems: 'baseline',
               }}
             >
-              <Text
-                style={[
-                  Styles.textInputlabel,
-                  textInputStyles,
-                  {
-                    width: 'auto',
-                    textAlignVertical: 'center',
-                    textAlign: 'center',
-                    paddingTop: isWeb() ? 0 : 3,
-                    marginTop: -6,
-                    paddingLeft: 0,
-                    marginLeft: 15,
-                  },
-                  countryCodeStyles,
-                ]}
-              >
-                {`${
-                  countryCode?.startsWith('0')
-                    ? `+${countryCode.slice(1)}`
-                    : countryCode
-                }`}
-              </Text>
+              <CountryCodeSelector
+                initial={splitPhoneNumber(value).countryCode}
+                disabled={disabled}
+              />
               {disabled ? (
                 <Text
                   style={[
@@ -270,12 +253,12 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                     },
                   ]}
                 >
-                  {value}
+                  {splitPhoneNumber(value).phone}
                 </Text>
               ) : (
                 <TextInput
                   disabled={disabled}
-                  value={value}
+                  value={splitPhoneNumber(value).phone}
                   style={[
                     Styles.textInput,
                     textInputStyles,

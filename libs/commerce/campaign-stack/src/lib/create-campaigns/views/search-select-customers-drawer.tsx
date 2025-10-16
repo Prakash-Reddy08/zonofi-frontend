@@ -77,7 +77,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             >
               <GetString text={item.companyName || 'NA'} fontColor="#000" />
               <GetString
-                text={`${item.name} | ${item.phone ? item.phone : ''}`}
+                text={`${item.name} | ${item.phone ? `+${item.phone}` : ''}`}
                 fontColor="#8C8C8C"
                 fontSize="12px"
               />

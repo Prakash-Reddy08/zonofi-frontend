@@ -34,6 +34,8 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
+import { i18nService } from '@zonofi/i18n';
+import { appendCountryCode } from '@zonofi/common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -397,12 +399,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
-        phone: '091' + formData?.mobile,
-        phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
+        phone: appendCountryCode(formData?.mobile),
+        phone2: formData?.mobile2
+          ? appendCountryCode(formData?.mobile2)
+          : undefined,
         customerDetails: {
           name: formData?.name,
           companyName: formData?.firmName,
-          telephone: '091' + formData?.mobile,
+          telephone: appendCountryCode(formData?.mobile),
           email: formData?.email,
           CSTNumber: formData?.cst,
           gstin: formData?.gst,

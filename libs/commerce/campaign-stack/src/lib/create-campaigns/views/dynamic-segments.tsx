@@ -190,7 +190,11 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   return (
     <div
       className="campaign-dynamic-segments-screen"
-      style={{ ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}) }}
+      style={{
+        flex: 1,
+        overflow: 'hidden',
+        ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}),
+      }}
     >
       <div
         style={{

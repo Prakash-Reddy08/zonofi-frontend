@@ -3,7 +3,7 @@ export const REGEX = {
   ALPHA_NUMERIC: /^[a-zA-Z][a-zA-Z0-9 ]*$/,
   TEXT_INPUT: /^[\w .,/&@()'-]*$/,
   MOBILE: /^[0-9]{10,15}$/,
-  EMAIL: /^\w[\w.]*@\w[\w.]+[.][\w]+$/,
+  EMAIL: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
   NAME: /^[a-zA-Z. ]+$/,
   AMOUNT: /^\d+\.?\d{0,2}$/,
   DATE: /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/(19\d{2}|2\d{3})$/,

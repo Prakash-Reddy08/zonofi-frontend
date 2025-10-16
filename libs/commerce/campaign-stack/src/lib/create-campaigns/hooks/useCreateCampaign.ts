@@ -20,6 +20,7 @@ import {
   updateSearchKey,
   Product,
   campaignInitialState,
+  AdSource,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -653,8 +654,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
-      formData.append('adId', campaignData?.AddId?.trim() || '');
-      formData.append('postId', campaignData?.postId?.trim() || '');
+      formData.append('adSource', campaignData?.adSource ?? '');
+      if (campaignData?.adSource !== AdSource.INDIAMART) {
+        formData.append('adId', campaignData?.AddId?.trim() || '');
+        formData.append('postId', campaignData?.postId?.trim() || '');
+      }
     } else {
       //@ts-ignore
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);

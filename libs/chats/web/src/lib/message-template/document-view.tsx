@@ -44,6 +44,7 @@ export const DocumentView: React.FC<FileParams> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
   });
 
   const getDocLink = async (action: 'open' | 'download') => {

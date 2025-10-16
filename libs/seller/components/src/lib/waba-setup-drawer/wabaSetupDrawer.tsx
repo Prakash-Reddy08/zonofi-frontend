@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
+import { DrawerWrapperNew, ZoButton } from '@zonofi/zo-components';
 import './wabaSetupDrawer.scss';
 import {
   dispatch,
@@ -18,7 +18,7 @@ import {
   useLazyGenerateEmbeddedSignupLinkQuery,
   updateIsWabaSetupDrawerOpen,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { formatPhoneNumber, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
 import EmbeddedLinkCard from './components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
@@ -85,10 +85,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         <img src={SHARED_SVGS.ZotokAppsLogo} alt="zotok-apps-logo" />
       </div>
     );
-  };
-
-  const formatPhoneNumber = (number: string) => {
-    return number.toString();
   };
 
   const renderFirmDetails = () => {
