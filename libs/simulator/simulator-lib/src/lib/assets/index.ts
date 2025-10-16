@@ -21,13 +21,14 @@ import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
 import RadioSelected from './svgs/radio-selected.svg?url';
 import RadioUnSelected from './svgs/radio-unselected.svg?url';
 import ReplyIcon from './svgs/reply-icon.svg?url';
-import SearchIcon from './svgs/search-icon.svg';
+import SearchIcon from './svgs/search-icon.svg?url';
 import SendBlueIcon from './svgs/send-blue-icon.svg?url';
 import SendGreenIcon from './svgs/send-green-icon.svg?url';
 import SendIcon from './svgs/send-icon.svg?url';
 import SendOutlinedIcon from './svgs/send-outlined-icon.svg?url';
 import StickersBlackIcon from './svgs/stickers-black-icon.svg?url';
 import StickersBlueIcon from './svgs/stickers-blue-icon.svg?url';
+import TickDoneBlue from './svgs/tick-done-blue.svg?url';
 import UploadColorIcon from './svgs/upload-color-icon.svg?url';
 import QuestionBlueIcon from './svgs/question-blue-icon.svg?url';
 import WhatsappWhiteIcon from './svgs/whatsapp-white-icon.svg?url';
@@ -67,6 +68,7 @@ export const JTBD_SVGS = {
   SendOutlinedIcon,
   StickersBlackIcon,
   StickersBlueIcon,
+  TickDoneBlue,
   UploadColorIcon,
   QuestionBlueIcon,
   WhatsappWhiteIcon,

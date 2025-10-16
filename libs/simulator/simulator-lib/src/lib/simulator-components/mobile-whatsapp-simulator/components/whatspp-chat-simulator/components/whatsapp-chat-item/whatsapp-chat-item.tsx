@@ -94,6 +94,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   const sendInputMessage = (
     envelope: WidgetMessageEnvelope,
     index: number,
+    isPhoneNumber?: boolean,
     dial_code?: string
   ) => {
     const updatedInputs = envelope.inputs.map((inp) => ({
@@ -101,7 +102,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       hideInput: true,
     }));
     dispatch(upsertMessage({ ...envelope, inputs: updatedInputs }));
-    publishInputMessage((dial_code ?? '') + inputValues[index] || '');
+    publishInputMessage(
+      (isPhoneNumber && dial_code ? dial_code : '') + inputValues[index] || ''
+    );
   };
 
   const validateInput = (
@@ -274,6 +277,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                             sendInputMessage(
                               envelope,
                               index,
+                              isPhoneNumber,
                               selectedCountry?.dial_code
                             );
                           }
@@ -313,6 +317,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         sendInputMessage(
                           envelope,
                           index,
+                          isPhoneNumber,
                           selectedCountry?.dial_code
                         );
                       }

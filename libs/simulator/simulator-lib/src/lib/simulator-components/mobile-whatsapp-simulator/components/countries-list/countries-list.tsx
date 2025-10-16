@@ -68,17 +68,20 @@ export const CountriesList: React.FC<CountriesListProps> = ({
               }}
               key={index}
             >
-              <span className="countries-list-body-item-flag">
-                {country?.flag}
-              </span>
-              <span className="countries-list-body-item-name primary-font-regular">
-                {country?.name}
-              </span>
-              {showCountryCode && (
-                <span className="countries-list-body-item-code primary-font-regular">
-                  ({country?.dial_code})
+              <div className="countries-list-body-item-content">
+                <span className="countries-list-body-item-flag">
+                  {country?.flag}
                 </span>
-              )}
+                <span className="countries-list-body-item-name primary-font-regular">
+                  {country?.name}
+                </span>
+                {showCountryCode && (
+                  <span className="countries-list-body-item-code primary-font-regular">
+                    ({country?.dial_code})
+                  </span>
+                )}
+              </div>
+              {isSelected && <img src={JTBD_SVGS.TickDoneBlue} alt="" />}
             </div>
           );
         })}
