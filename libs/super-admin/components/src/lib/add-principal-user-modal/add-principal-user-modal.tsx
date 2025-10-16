@@ -333,16 +333,15 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           <ZoInputText
             name="mobileNumber"
             title="Mobile Number"
+            inputVariant="phone"
             placeholder="Enter Mobile Number"
             value={formData.mobileNumber}
             onBlur={() => {}}
             required={true}
-            startAdornment={'+91'}
             inputFieldProps={{
               required: true,
               name: 'mobileNumber',
               type: 'number',
-              value: formData.mobileNumber,
               onChange: (e: { target: { value: string } }) => {
                 handleInputChange('mobileNumber', e.target.value);
               },
