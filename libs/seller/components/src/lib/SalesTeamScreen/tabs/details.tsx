@@ -41,6 +41,7 @@ export const Details = (props: DetailsProps) => {
     setToastMsg,
     setSelectedCfa,
     setUserMobile,
+    userCountryCode,
     setEditDivision,
     setUserEmail,
     setSelectedDivision,
@@ -162,7 +163,9 @@ export const Details = (props: DetailsProps) => {
                   }}
                   onBlur={() => {}}
                   textFeildStyleProps={{ minWidth: '400px' }}
-                  startAdornment={<CountryCodeSelector />}
+                  startAdornment={
+                    <CountryCodeSelector initial={userCountryCode} />
+                  }
                 />
               </div>
             )}

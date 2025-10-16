@@ -36,7 +36,11 @@ import {
   DrawerInput,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { emailValidate, getCurrencySign } from '@zonofi/common';
+import {
+  emailValidate,
+  getCurrencySign,
+  splitPhoneNumber,
+} from '@zonofi/common';
 import { CountryCodeSelector } from '@zonofi/zo-components';
 
 enum ErrorTypes {
@@ -229,7 +233,10 @@ export const useDrawer = ({
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       let prefix: string | JSX.Element = '';
       if (drawerInput?.prefixType === 'mobile') {
-        prefix = <CountryCodeSelector />;
+        const dialcode = splitPhoneNumber(
+          formDetails[drawerInput?.name]
+        ).dialCode;
+        prefix = <CountryCodeSelector initial={dialcode} />;
       }
       if (drawerInput?.prefixType === 'currency') {
         prefix = getCurrencySign();
@@ -265,7 +272,11 @@ export const useDrawer = ({
               placeholder={drawerInput?.placeholder || ''}
               required={drawerInput?.required}
               onChange={(e) => onChange(e, drawerInput?.name)}
-              value={formDetails[drawerInput?.name]}
+              value={
+                drawerInput?.prefixType === 'mobile'
+                  ? splitPhoneNumber(formDetails[drawerInput?.name]).phone
+                  : formDetails[drawerInput?.name]
+              }
               disabled={
                 (disabledInputs && disabledInputs[drawerInput?.name]) ||
                 (drawerInput?.label === 'Customer Code' && formDetails?.id)
