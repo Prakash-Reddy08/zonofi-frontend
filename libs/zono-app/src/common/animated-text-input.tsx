@@ -268,7 +268,7 @@ export const AnimatedTextInput = forwardRef(
                   { opacity: editable ? 1 : 0.5 },
                 ]}
                 onPress={() => countryListModalRef.current?.present()}
-                disabled={editable}
+                disabled={!editable}
               >
                 <Text
                   style={[
