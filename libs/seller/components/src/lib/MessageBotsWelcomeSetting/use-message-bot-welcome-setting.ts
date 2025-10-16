@@ -278,9 +278,10 @@ export const useMessageBotWelcomeSetting = () => {
             },
           },
         },
-        ...(selectedIntent
-          ? { intent: selectedIntent !== 'no intent' ? selectedIntent : null }
-          : {}),
+        intent:
+          selectedIntent && selectedIntent !== 'no intent'
+            ? selectedIntent
+            : null,
         additionalSettings: [
           {
             ...fetchBotDetailsAPIResponse?.data?.data?.[0]
