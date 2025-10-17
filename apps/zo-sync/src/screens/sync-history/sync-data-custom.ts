@@ -344,6 +344,7 @@ export const useSyncNowCustom = () => {
       console.log('Starting order synchronization...');
       const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
       const salesOrderDate = configDataOrder?.settings?.salesOrderDate;
+      const sellerWorkspaceIdUserData = configDataOrder?.userData?.workspaceId;
       const epochTime = latestAuditLogDate || salesOrderDate;
 
       const response: any = await salesOrderApi({
