@@ -151,9 +151,15 @@ export const GrowCustomerInvoices: React.FC = () => {
         <GrowCustomerDetailsNoInfo
           title="No Invoices Found"
           image={SHARED_PNGS.NoInvoicesImage}
+          imageWidth={90}
+          imageHeight={90}
         />
       ) : (
-        <AllInclusiveTable columns={columns} data={getRowCellDataMap() || []} />
+        <AllInclusiveTable
+          wrapperClassName="fixActionColumn order-data-table"
+          columns={columns}
+          data={getRowCellDataMap() || []}
+        />
       )}
     </div>
   );

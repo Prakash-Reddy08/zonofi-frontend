@@ -83,6 +83,11 @@ export const GrowCustomerInfoTab: React.FC<{
                     checked={i?.value}
                     onChange={() => onBlur('isActive', i?.value)}
                   />
+                  {/* <ZoSwitch
+                      checked={i?.value}
+                      color="#32A7E8"
+                      onClick={() => onBlur('isActive', !i?.value)}
+                    /> */}
                 </div>
               );
             }
