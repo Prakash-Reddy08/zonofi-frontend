@@ -1,9 +1,11 @@
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import { SellerDetails } from '@zonofi/zo-types';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import type { AuthChannel } from '@zonofi/seller-rtk-store';
+import { CountryObject } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 interface useSplashScreenPhoneProps {
   goBack: () => void;
@@ -21,6 +23,7 @@ export const useSplashScreenPhone = ({
   sellerDetails,
 }: useSplashScreenPhoneProps) => {
   const navigate = useNavigate();
+  const mobileInputRef = useRef<HTMLDivElement | null>(null);
   const [inputErrors, setInputErrors] = useState<{
     isError: boolean;
     errorMsg: string;
@@ -29,6 +32,8 @@ export const useSplashScreenPhone = ({
     errorMsg: '',
   });
   const [loginVal, setLoginVal] = useState<string>('');
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>(null);
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
   const [sendOtpReq, sendOtpRes] = useSendOTPMutation();
 
   const imageHandlers = useSwipeable({
@@ -49,7 +54,8 @@ export const useSplashScreenPhone = ({
     (val: string): boolean => {
       // Ensure input is numeric and exactly 10 digits
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length === 10;
+      const isValid =
+        isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
       setInputErrors({
         isError: !isValid,
@@ -62,7 +68,7 @@ export const useSplashScreenPhone = ({
 
       return isValid;
     },
-    [setInputErrors]
+    [selectedCountry, setInputErrors]
   );
 
   const navigateToLogin = () => {
@@ -89,13 +95,11 @@ export const useSplashScreenPhone = ({
     const value = inputValue.replace(/\D/g, '');
 
     // Update parent component
-    onUpdateValue?.('phoneNumber', `091${value}`);
+    onUpdateValue?.('phoneNumber', `${value}`);
 
     // Clear or validate error message
     if (value.length === 0) {
       setInputErrors({ isError: false, errorMsg: '' });
-    } else if (inputErrors?.isError) {
-      validateInput(value);
     }
 
     setLoginVal(value);
@@ -106,16 +110,29 @@ export const useSplashScreenPhone = ({
 
     const payload = {
       authChannel: 'mobile' as AuthChannel,
-      mobile: `091${loginVal}`,
+      mobile: `${selectedCountry?.dial_code}${loginVal}`,
       doCreateUser: true,
     };
 
-    onUpdateValue?.('phoneNumber', `091${loginVal}`);
+    onUpdateValue?.('phoneNumber', `${loginVal}`);
 
     if (isValid) {
       sendOtpReq({ ...payload });
     }
   }, [loginVal, validateInput, onUpdateValue, sendOtpReq]);
+
+  const countryObjectToLocal = (country: CountryObject) => {
+    const countryString = JSON.stringify(country);
+    localStorage.setItem('selectedCountry', countryString);
+  };
+
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
+  };
 
   useEffect(() => {
     if (sendOtpRes.isSuccess) {
@@ -178,15 +195,59 @@ export const useSplashScreenPhone = ({
     };
   }, [screenNumber, goBack, goToNextScreen, onGenerateOtp]);
 
+  useEffect(() => {
+    const country = localStorage.getItem('selectedCountry');
+    if (country) {
+      const countryObject = JSON.parse(country);
+      setSelectedCountry(countryObject);
+    } else {
+      setSelectedCountry({
+        name: 'India',
+        flag: '🇮🇳',
+        code: 'IN',
+        dial_code: '+91',
+        currency_code: 'INR',
+        time_zones: ['Asia/Kolkata'],
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list');
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
   return {
+    closeCountriesDrawer,
+    countryDrawerOpen,
+    countryObjectToLocal,
     inputErrors,
     imageHandlers,
     isSendingOtp: sendOtpRes?.isLoading,
     loginVal,
+    mobileInputRef,
     navigateToLogin,
     onChange,
     onGenerateOtp,
     onKeyDown,
+    openCountriesDrawer,
+    selectedCountry,
+    setSelectedCountry,
     textHandlers,
   };
 };

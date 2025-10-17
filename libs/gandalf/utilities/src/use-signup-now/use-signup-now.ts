@@ -298,7 +298,7 @@ export const useSignUpNow = ({
       onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
     } else {
       // For non-login screens, always set isEmail to false
-      onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+      onUpdateValue('isEmail', false);
     }
   }, [loginVal, isLoginScreen]);
 
@@ -372,10 +372,8 @@ export const useSignUpNow = ({
           onUpdateValue('emailId', loginVal || '');
         } else {
           // For non-login screens, always use mobile
-          onUpdateValue(
-            'phoneNumber',
-            `${selectedCountry?.dial_code}${loginVal}` || ''
-          );
+          onUpdateValue('dial_code', selectedCountry?.dial_code);
+          onUpdateValue('phoneNumber', `${loginVal}` || '');
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.removeItem('encodedData');
@@ -612,6 +610,14 @@ export const useSignUpNow = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [countryDrawerOpen]);
+
+  useEffect(() => {
+    const country = localStorage.getItem('selectedCountry');
+    if (country) {
+      const countryObject = JSON.parse(country);
+      setSelectedCountry(countryObject);
+    }
+  }, []);
 
   return {
     loginVal,
