@@ -94,9 +94,11 @@ export const useSyncData = () => {
 
     try {
       try {
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
         const erpSyncSettingsResponse = await updateErpSyncAdvancedSettings({
           params: {
-            sellerWorkspaceId: sellerWorkspaceId || '',
+            sellerWorkspaceId: pref?.userData?.workspaceId || '',
           },
         });
 
