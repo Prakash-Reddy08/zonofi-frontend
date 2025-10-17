@@ -37,10 +37,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     loading,
   } = useConversationsList();
 
-  const handleSwipeOpen = (id: string) => {};
-
-  const handleSwipeClose = (id: string) => {};
-
   return (
     <View style={[globalStyles.flex1]}>
       {isUndefined(nextToken) && loading ? (
@@ -79,9 +75,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
               onAssignMemberPress={(id, name) =>
                 onAssignMemberPress({ id, name })
               }
-              isOpen={false}
-              onSwipeOpen={() => handleSwipeOpen(item.conversationId)}
-              onSwipeClose={() => handleSwipeClose(item.conversationId)}
             />
           )}
           onEndReachedThreshold={0.1}
