@@ -73,6 +73,8 @@ export const ChatActionCreateOrderFooter: React.FC<
     onPopupClose,
     popupRef,
     orderStatus,
+    isDraftOrder,
+    handleNotifyToBuyer,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
 
   return (
@@ -175,10 +177,10 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">SKUs</span>
             <span className="count">{orderSummary?.totalSKUCount}</span>
           </div>
-          <div className="items">
+          {/* <div className="items">
             <span className="title">Items</span>
             <span className="count">{orderSummary?.totalItemsCount}</span>
-          </div>
+          </div> */}
           <div className="hline">|</div>
           <div className="totalOrderValue">
             <span className="title">Total Order Value</span>
@@ -401,6 +403,19 @@ export const ChatActionCreateOrderFooter: React.FC<
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
               }
             }}
+          />
+        )}
+        {isDraftOrder && (
+          <ZoButton
+            onClick={() => {
+              handleNotifyToBuyer();
+            }}
+            label={'Draft'}
+            variant="secondary"
+            style={{
+              width: 'max-content',
+            }}
+            endIcon={<img src={SHARED_SVGS.PublishSendIconBlue} alt="" />}
           />
         )}
         <ZoButton
