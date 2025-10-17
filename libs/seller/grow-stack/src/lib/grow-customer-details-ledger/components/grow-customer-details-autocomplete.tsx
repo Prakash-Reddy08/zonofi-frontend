@@ -100,7 +100,7 @@ export const AutoCompleteInput: React.FC<{
             key={key}
             className="primary-font-regular"
             style={{
-              margin: '0px 8px',
+              margin: '0px 0px',
               padding: '8px 4px',
               display: 'flex',
               alignItems: 'center',
@@ -108,7 +108,7 @@ export const AutoCompleteInput: React.FC<{
               // backgroundColor: isHovered ? '#e6f0ff' : '#fff',
               borderBottom: '1px solid #eee',
               cursor: 'pointer',
-              borderRadius: 4,
+              borderRadius: 0,
               gap: 3,
             }}
             onMouseEnter={(e) =>
@@ -125,6 +125,7 @@ export const AutoCompleteInput: React.FC<{
             />
             <div className="grow-customer-details-autocomplete-option">
               {/* {option?.icon ? <img src={option?.icon} /> : <></>} */}
+
               {option?.avatar ? (
                 option.avatar
               ) : option?.icon ? (
@@ -136,6 +137,7 @@ export const AutoCompleteInput: React.FC<{
               ) : (
                 <ZoAvatar title={option?.label} />
               )}
+
               <div className="grow-customer-details-autocomplete-option-label">
                 <span className="seller-font-size-regular primary-font-semibold">
                   {option?.label}
