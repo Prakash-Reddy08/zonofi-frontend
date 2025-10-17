@@ -909,6 +909,8 @@ const Customers: React.FC = () => {
   }
 
   const onClickFilteredDownload = () => {
+    const downloadPayload = payloadFn(undefined, true);
+
     let payload: DownloadCustomerListRequest = {
       workspaceId: workspaceId,
       body: {},
@@ -958,7 +960,10 @@ const Customers: React.FC = () => {
       },
     };
 
-    downloadCustomerListAPI(payload);
+    downloadCustomerListAPI({
+      workspaceId: workspaceId,
+      body: downloadPayload,
+    });
   };
 
   const filterDownloadProduct = () => {
