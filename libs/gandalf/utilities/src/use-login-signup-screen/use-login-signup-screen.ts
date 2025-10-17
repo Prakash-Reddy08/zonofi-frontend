@@ -53,6 +53,7 @@ export const useLoginSignupScreen = () => {
     utmId: '',
     utmTerm: '',
     referenceLink: '',
+    dial_code: '+91',
     selectedCountry: {
       name: 'India',
       flag: '🇮🇳',

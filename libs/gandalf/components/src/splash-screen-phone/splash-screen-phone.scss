@@ -63,8 +63,6 @@
       top: 230px;
 
       &-icon {
-        width: 16px;
-        height: 16px;
         transform: rotate(180deg);
       }
     }
@@ -81,11 +79,6 @@
       position: absolute;
       right: 30px;
       top: 240px;
-
-      &-icon {
-        width: 16px;
-        height: 16px;
-      }
     }
 
     &-image {
@@ -165,6 +158,16 @@
 
       .input-container {
         @include flexGap(row, 8px);
+        position: relative;
+
+        .input-dial-code {
+          cursor: pointer;
+          user-select: none;
+          white-space: nowrap;
+          display: flex;
+          gap: 4px;
+          align-items: center;
+        }
       }
 
       .input-button {
