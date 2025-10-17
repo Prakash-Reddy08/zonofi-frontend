@@ -41,6 +41,7 @@ export interface SellerDetails {
   utmId: string;
   utmTerm: string;
   referenceLink: string;
+  dial_code?: string;
   selectedCountry?: CountryObject;
 }
 

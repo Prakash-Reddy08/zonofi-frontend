@@ -219,7 +219,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 <CountriesList
                   closeCountriesDrawer={closeCountriesDrawer}
                   selectedCountry={selectedCountry}
-                  setSelectedCountry={setSelectedCountry}
+                  setSelectedCountry={(country) => {
+                    onUpdateValue('dial_code', country?.dial_code);
+                    setSelectedCountry(country);
+                  }}
                   showCountryCode={true}
                 />
               </SwipeableDrawer>
