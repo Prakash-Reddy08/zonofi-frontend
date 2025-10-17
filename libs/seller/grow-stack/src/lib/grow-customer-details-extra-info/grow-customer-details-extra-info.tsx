@@ -44,6 +44,9 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
             padding: 0,
             '& .MuiTab-root': {
               // fontWeight: 400,
+              '&:hover': {
+                backgroundColor: '#ebf6fd',
+              },
             },
             '& .MuiTab-root.Mui-selected': {
               color: '#32a7e8',

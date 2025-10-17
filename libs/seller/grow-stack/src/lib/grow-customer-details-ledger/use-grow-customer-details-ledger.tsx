@@ -246,7 +246,7 @@ export const useGrowCustomerDetailsLedger = ({
             label: i?.name,
             val: i?.id,
             info: i?.mobile ? `+${i?.mobile}` : undefined,
-            avatar: <ZoAvatar title={i?.name} />,
+            zoavatar: i?.name,
           };
         }),
         options:
@@ -255,7 +255,7 @@ export const useGrowCustomerDetailsLedger = ({
               label: i?.name,
               val: i?.id,
               info: i?.mobile ? `+${i?.mobile}` : undefined,
-              avatar: <ZoAvatar title={i?.name} />,
+              zoavatar: i?.name,
             };
           }) || [],
         isLoadingOptions:
