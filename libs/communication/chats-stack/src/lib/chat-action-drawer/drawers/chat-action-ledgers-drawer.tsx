@@ -84,8 +84,8 @@ export const ChatActionsLedgersDrawer: React.FC<
     return date_.setDate(date_.getDate() + 1);
   };
   const defaultInitialDates = {
-    startDate: new Date(moment().subtract(30, 'days').format()),
-    endDate: new Date(addDays(currentDate)),
+    startDate: moment().subtract(30, 'days').startOf('day').toDate(), // 30 days ago, 00:00:00
+    endDate: moment().endOf('day').toDate(), // today, 23:59:59
   };
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
