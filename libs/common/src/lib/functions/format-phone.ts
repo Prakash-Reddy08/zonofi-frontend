@@ -43,8 +43,3 @@ export const isPhoneNumberValid = (
 
   return digits.length === requiredDigits;
 };
-
-export const updatePhoneNumberWithCountryCode = (mobile: string): string => {
-  const phoneNumber = splitPhoneNumber(mobile);
-  return appendCountryCode(phoneNumber.phone);
-};

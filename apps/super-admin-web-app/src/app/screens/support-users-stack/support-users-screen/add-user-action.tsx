@@ -136,7 +136,7 @@ export const AddUserAction: React.FC<Props> = ({
   const onCreateUser = () => {
     const body = {
       firstName: userDetails?.fullName,
-      mobile: `${userDetails?.mobileNumber}`,
+      mobile: userDetails?.mobileNumber,
       email: userDetails?.emailAdress,
       role: 'support',
       ...(openAddSupportUserModal?.text === 'Edit' && { id: supportUserId }),
@@ -196,7 +196,6 @@ export const AddUserAction: React.FC<Props> = ({
       label: 'Mobile Number',
       key: 'mobileNumber',
       validationRules: [valueRequired, mobileNumberValidate],
-      prefix: Strings.MOBILE_PREFIX,
       prefixStyles: {
         paddingTop: 10,
       },
@@ -269,18 +268,6 @@ export const AddUserAction: React.FC<Props> = ({
             }
             inputFieldProps={{
               name: 'Name',
-              onChange: (e) => {
-                if (
-                  inputProps?.key === 'mobileNumber' &&
-                  e?.target?.value.length > 15
-                ) {
-                  return;
-                }
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  [inputProps.key]: e?.target?.value,
-                }));
-              },
               style: {
                 width: '100%',
               },
@@ -291,7 +278,15 @@ export const AddUserAction: React.FC<Props> = ({
             placeholder={`Place Enter ${inputProps?.label}`}
             required={true}
             name={''}
-            onBlur={() => {}}
+            onBlur={(value) => {
+              if (inputProps?.key === 'mobileNumber' && value.length > 15) {
+                return;
+              }
+              setUserDetails((prevState) => ({
+                ...prevState,
+                [inputProps.key]: value,
+              }));
+            }}
           />
         ))}
         <Button
