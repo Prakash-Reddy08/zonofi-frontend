@@ -13,10 +13,7 @@ import { useEffect, useState } from 'react';
 import { SalesManData } from './useSalesManagementTabs';
 import { useSearchParams } from 'react-router-dom';
 import { ToastType, TostMsg } from '@zonofi/shared';
-import {
-  splitPhoneNumber,
-  updatePhoneNumberWithCountryCode,
-} from '@zonofi/common';
+import { appendCountryCode, splitPhoneNumber } from '@zonofi/common';
 
 interface UseDetailsProps {
   salesManData?: SalesManData;
@@ -82,7 +79,7 @@ export const useDetails = (props: UseDetailsProps) => {
     }
     if (salesManData.mobile !== userMobile) {
       updateMobile({
-        newMobile: updatePhoneNumberWithCountryCode(userMobile),
+        newMobile: appendCountryCode(userMobile),
         inviteId: params?.get('id'),
         workspaceId: workspace.id,
       });

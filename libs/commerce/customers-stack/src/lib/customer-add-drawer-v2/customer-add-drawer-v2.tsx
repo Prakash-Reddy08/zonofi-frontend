@@ -34,7 +34,7 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
-import { updatePhoneNumberWithCountryCode } from '@zonofi/common';
+import { appendCountryCode } from '@zonofi/common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -399,14 +399,22 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
-        phone: updatePhoneNumberWithCountryCode(formData?.mobile),
+        phone:
+          isOpenDrawer.type === 'new'
+            ? appendCountryCode(formData?.mobile)
+            : formData.mobile,
         phone2: formData?.mobile2
-          ? updatePhoneNumberWithCountryCode(formData?.mobile2)
+          ? isOpenDrawer.type === 'new'
+            ? appendCountryCode(formData?.mobile2)
+            : formData.mobile2
           : undefined,
         customerDetails: {
           name: formData?.name,
           companyName: formData?.firmName,
-          telephone: updatePhoneNumberWithCountryCode(formData?.mobile),
+          telephone:
+            isOpenDrawer.type === 'new'
+              ? appendCountryCode(formData?.mobile)
+              : formData.mobile,
           email: formData?.email,
           CSTNumber: formData?.cst,
           gstin: formData?.gst,

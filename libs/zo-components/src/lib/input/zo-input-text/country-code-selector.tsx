@@ -1,7 +1,7 @@
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 import Box from '@mui/system/Box';
 import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import SearchIcon from '@mui/icons-material/Search';
 import Popper from '@mui/material/Popper';
@@ -31,16 +31,17 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
   const [filteredCountries, setFilteredCountries] =
     useState<CountryObject[]>(COUNTRIES_DATA);
 
-  // Initialize or update when initial prop changes
+  // Track if country was manually selected to prevent re-initialization
+  const isManuallySelectedRef = useRef(false);
+
+  // Initialize on mount only
   useEffect(() => {
     const findAndSetCountry = () => {
       let foundCountry: CountryObject | undefined;
 
       if (initial) {
-        // If initial is provided (dial code), find by dial code
         foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === initial);
       } else {
-        // Otherwise use default from service
         const defaultCountryCode = i18nService.getDefaultCountryCode();
         foundCountry = COUNTRIES_DATA.find(
           (x) => x.code === defaultCountryCode
@@ -53,7 +54,21 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
     };
 
     findAndSetCountry();
-  }, [initial]); // Re-run whenever initial changes
+  }, []); // Only run on mount
+
+  // Only update selected country if initial changes AND it's a valid dial code
+  // This prevents partial phone numbers from changing the country
+  useEffect(() => {
+    if (initial && !isManuallySelectedRef.current) {
+      const foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === initial);
+
+      // Only update if we found an exact match (valid dial code)
+      // Skip partial matches that might be from typing
+      if (foundCountry && foundCountry.dial_code === initial) {
+        setSelectedCountry(foundCountry);
+      }
+    }
+  }, [initial]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -77,30 +92,37 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  const handleSelect = (country: CountryObject) => {
-    setSelectedCountry(country);
-    setOpen(false);
-    setSearchTerm('');
-    setFilteredCountries(COUNTRIES_DATA);
+  const handleSelect = useCallback(
+    (country: CountryObject) => {
+      setSelectedCountry(country);
+      isManuallySelectedRef.current = true;
+      setOpen(false);
+      setSearchTerm('');
+      setFilteredCountries(COUNTRIES_DATA);
+      i18nService.setCurrentCountryCode(country.code);
 
-    if (onChange) {
-      onChange(country.dial_code.slice(1));
+      if (onChange) {
+        onChange(country.dial_code.slice(1));
+      }
+    },
+    [onChange]
+  );
+
+  const handleToggle = useCallback(() => {
+    if (!disabled) {
+      setOpen((prev) => !prev);
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 0);
     }
-  };
+  }, [disabled]);
 
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
       <Box sx={{ position: 'relative', width: '100%' }}>
         <div
           ref={anchorRef}
-          onClick={() => {
-            if (!disabled) {
-              setOpen((prev) => !prev);
-              setTimeout(() => {
-                inputRef.current?.focus();
-              }, 0);
-            }
-          }}
+          onClick={handleToggle}
           className="zo-input-country-code-selector-anchor"
         >
           {selectedCountry?.dial_code}

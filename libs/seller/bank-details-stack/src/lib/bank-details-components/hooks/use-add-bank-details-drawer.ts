@@ -23,11 +23,7 @@ import {
 } from '../common/interface';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
-import {
-  mobileNumberValidate,
-  updatePhoneNumberWithCountryCode,
-  UploadToS3,
-} from '@zonofi/common';
+import { mobileNumberValidate, UploadToS3 } from '@zonofi/common';
 
 const addBankDetailsDataInitialState: BankDetails = {
   accountHolderName: '',
@@ -392,11 +388,7 @@ export const useAddBankDetailsDrawer = ({
         [field]: validationResult,
       },
     }));
-    const currentValue =
-      field === 'mobileNo'
-        ? updatePhoneNumberWithCountryCode(String(value))
-        : value;
-    if (value !== currentValue) {
+    if (value !== getOneAccountRes?.data?.[field]) {
       setChangedUpiIdDetails((prev) => ({
         ...prev,
         [field]: value,
@@ -469,9 +461,7 @@ export const useAddBankDetailsDrawer = ({
               cfaCode: changedUpiIdDetails?.cfa?.name,
               ...(changedUpiIdDetails.mobileNo
                 ? {
-                    mobileNo: updatePhoneNumberWithCountryCode(
-                      changedUpiIdDetails.mobileNo
-                    ),
+                    mobileNo: changedUpiIdDetails.mobileNo,
                   }
                 : {}),
             },

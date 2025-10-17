@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useContext,
+  useCallback,
+} from 'react';
 import {
   View,
   Animated,
@@ -89,9 +95,14 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
     new Animated.Value(value || isMobileNumber ? 1 : 0)
   ).current;
   const [isFieldActive, setIsFieldActive] = useState<boolean>(isMobileNumber);
+  const [val, setVal] = useState<string | undefined>(value);
   const [isShowPassword, setIsShowPassword] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [currentCountryCode, setCurrentCountryCode] = useState<
+    string | undefined
+  >();
+  const isInternalChange = useRef(false);
 
   useEffect(() => {
     if (type === 'select') {
@@ -104,6 +115,29 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
       handleFocus();
     }
   }, [value]);
+
+  useEffect(() => {
+    if (isMobileNumber) {
+      if (isInternalChange.current) {
+        isInternalChange.current = false;
+        return;
+      }
+      const initialValue = (value ?? '') as string;
+      const phoneData = splitPhoneNumber(initialValue);
+
+      // Store country code separately
+      const dialCode = phoneData.dialCode || '';
+      if (dialCode !== currentCountryCode) {
+        setCurrentCountryCode(dialCode);
+      }
+
+      // Store only phone number in val
+      const newPhone = phoneData.phone || '';
+      if (val !== newPhone) {
+        setVal(newPhone);
+      }
+    }
+  }, [value, currentCountryCode, isMobileNumber]);
 
   const validateEmail = (email) => {
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
@@ -145,8 +179,21 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
 
   const _onChangeText = (updatedValue: string) => {
     if (textInputValidate(updatedValue).success && onChangeText) {
-      onChangeText(updatedValue);
+      if (isMobileNumber) {
+        const codeWithoutPlus = currentCountryCode?.replace(/^\+/, '');
+        onChangeText(`${codeWithoutPlus}${updatedValue}`);
+      } else {
+        onChangeText(updatedValue);
+      }
+      setVal(updatedValue);
+      isInternalChange.current = true;
     }
+  };
+
+  const handleCountryCodeChange = (code: string) => {
+    setCurrentCountryCode(code);
+    onChangeText(`${code}${String(val)}`);
+    isInternalChange.current = false;
   };
 
   const _onChangeSelectText = (updatedValue: string) => {
@@ -239,8 +286,9 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
               }}
             >
               <CountryCodeSelector
-                initial={splitPhoneNumber(value).countryCode}
+                initial={currentCountryCode}
                 disabled={disabled}
+                onChange={handleCountryCodeChange}
               />
               {disabled ? (
                 <Text
@@ -253,12 +301,12 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                     },
                   ]}
                 >
-                  {splitPhoneNumber(value).phone}
+                  {val}
                 </Text>
               ) : (
                 <TextInput
                   disabled={disabled}
-                  value={splitPhoneNumber(value).phone}
+                  value={val}
                   style={[
                     Styles.textInput,
                     textInputStyles,
