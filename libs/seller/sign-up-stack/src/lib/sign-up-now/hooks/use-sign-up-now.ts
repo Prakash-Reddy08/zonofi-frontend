@@ -220,7 +220,25 @@ export const useSignUpNow = ({
   };
 
   useEffect(() => {
-    onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+    // Determine if input is email based on content
+    if (!loginVal) {
+      onUpdateValue('isEmail', false); // Default to mobile when empty
+      return;
+    }
+
+    // More responsive logic for switching between input types
+    const hasAtSymbol = loginVal.includes('@');
+    const startsWithLetter = /^[a-zA-Z]/.test(loginVal);
+    const isPurelyNumeric = /^\d+$/.test(loginVal);
+    const hasNonNumericChars = /[^0-9]/.test(loginVal);
+
+    // If it has @ symbol or starts with a letter, treat as email
+    // If it's purely numeric, treat as mobile
+    // If it has mixed characters but no @, default to mobile
+    const isEmailInput =
+      hasAtSymbol || (startsWithLetter && hasNonNumericChars);
+
+    onUpdateValue('isEmail', Boolean(isEmailInput));
   }, [loginVal]);
 
   useEffect(() => {
