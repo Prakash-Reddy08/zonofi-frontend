@@ -43,7 +43,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [], customerType },
+    metadata: { assignedTo = [], tags = [], customerType } = {},
     conversationId,
     summary,
     customerId,
