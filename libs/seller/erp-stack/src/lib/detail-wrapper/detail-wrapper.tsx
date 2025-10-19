@@ -1,7 +1,11 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useRef } from 'react';
 import './detail-wrapper.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoSelect } from '@zonofi/zo-components';
+import { ErpSystemsAppEnum } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
+import { capitalize } from 'lodash';
 
 interface DetailWrapperProps {
   title: string;
@@ -18,7 +22,7 @@ interface DetailWrapperProps {
   onSecondaryButtonClick?: () => void;
   isSecondaryButtonLoading?: boolean;
   showGenerateButton?: boolean;
-  onGenerateButtonClick?: () => void;
+  onGenerateButtonClick?: (app: string) => void;
   isGenerateLoading?: boolean;
   primaryButtonIcon?: string;
   generateButtonIcon?: string;
@@ -44,6 +48,7 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   primaryButtonIcon,
   generateButtonIcon,
 }) => {
+  const ref = useRef<PopupActions>(null);
   return (
     <div className="integration-detail-wrapper">
       {!isInstallView && (
@@ -93,17 +98,48 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                 />
               )}
               {showGenerateButton && (
-                <ZoButton
-                  className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
-                  onClick={() => onGenerateButtonClick?.()}
-                  label={'Generate Key'}
-                  startIcon={
-                    generateButtonIcon ? (
-                      <img src={generateButtonIcon} alt="" />
-                    ) : undefined
+                // <ZoButton
+                //   className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                //   onClick={() => onGenerateButtonClick?.()}
+                //   label={'Generate Key'}
+                //   startIcon={
+                //     generateButtonIcon ? (
+                //       <img src={generateButtonIcon} alt="" />
+                //     ) : undefined
+                //   }
+                //   isLoading={isGenerateLoading}
+                // />
+                <Popup
+                  on="click"
+                  position={'bottom left'}
+                  arrow={false}
+                  ref={ref}
+                  trigger={
+                    <div
+                      className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                      onClick={() => {}}
+                    >
+                      <img src={generateButtonIcon} alt="" /> Generate Key{' '}
+                      <img
+                        src={SHARED_SVGS.ArrowDownWhite}
+                        width={20}
+                        height={20}
+                        alt=""
+                      />
+                    </div>
                   }
-                  isLoading={isGenerateLoading}
-                />
+                >
+                  <div className="system-apps-dropdown-container">
+                    {Object.values(ErpSystemsAppEnum).map((app) => (
+                      <div
+                        className="system-apps-dropdown-container__item primary-font-regular seller-font-size-medium"
+                        onClick={() => onGenerateButtonClick?.(app)}
+                      >
+                        {capitalize(app)}
+                      </div>
+                    ))}
+                  </div>
+                </Popup>
               )}
             </div>
           </div>
