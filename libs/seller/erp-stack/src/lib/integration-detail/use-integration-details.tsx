@@ -368,10 +368,11 @@ export const useIntegrationDetail = ({
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
-  const onGenerateCredentials = () => {
+  const onGenerateCredentials = (label: string) => {
     generateCredentials({
       body: {
         workspaceId: workspaceId,
+        label,
       },
     });
   };
@@ -380,6 +381,7 @@ export const useIntegrationDetail = ({
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
+          name: item?.label || '-',
           apiKey: item?.clientId,
           apiSecrect: item?.clientSecret,
           status: (
