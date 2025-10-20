@@ -102,7 +102,6 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
             filter={{
               listInputItemOptions: [],
             }}
-            marginLeft={'0px'}
             search={{
               handleKeyEnter: onKeyEnter,
               onCancelSearch: onClearSearch,
@@ -134,6 +133,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               paddingTop: 8,
               paddingBottom: 8,
             }}
+            marginLeft={'0px'}
             left={
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <GetString
