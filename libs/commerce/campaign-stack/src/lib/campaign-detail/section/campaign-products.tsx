@@ -74,7 +74,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   return (
     <div className="customer-products-list">
       <CustomHeader
-        left={[]}
+        left={['heading']}
         right={[
           'search',
           'other',
