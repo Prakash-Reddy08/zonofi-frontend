@@ -397,39 +397,41 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 text={item?.customers[0]?.customerName}
                 fontColor="#595959"
               />
-              <LightTooltip
-                title={
-                  <div className="price-list-criteria-hover-container">
-                    <GetString
-                      text={`${item?.totalCount - 1} Customers`}
-                      fontColor="#8C8C8C"
-                      fontSize="12px"
-                      style={{
-                        padding: '10px 16px',
-                        borderBottom: '1px solid  #F0F0F0',
-                      }}
-                    />
-                    {getListItems(
-                      item?.customers?.map((x) => ({
-                        title: x?.customerName,
-                        subTitle: '',
-                      })) ?? [],
-                      1,
-                      item?.totalCount - 1
-                    )}
-                  </div>
-                }
-                placement="bottom"
-              >
-                <GetString
-                  text={` +${item?.totalCount - 1}`}
-                  fontColor="#32A7E8"
-                  style={{
-                    ...globalStyles.mL8,
-                    cursor: 'pointer',
-                  }}
-                />
-              </LightTooltip>
+              {item?.customers?.length > 1 && (
+                <LightTooltip
+                  title={
+                    <div className="price-list-criteria-hover-container">
+                      <GetString
+                        text={`${item?.customers?.length - 1} Customers`}
+                        fontColor="#8C8C8C"
+                        fontSize="12px"
+                        style={{
+                          padding: '10px 16px',
+                          borderBottom: '1px solid  #F0F0F0',
+                        }}
+                      />
+                      {getListItems(
+                        item?.customers?.map((x) => ({
+                          title: x?.customerName,
+                          subTitle: '',
+                        })) ?? [],
+                        1,
+                        item?.customers?.length
+                      )}
+                    </div>
+                  }
+                  placement="bottom"
+                >
+                  <GetString
+                    text={` +${item?.customers?.length - 1}`}
+                    fontColor="#32A7E8"
+                    style={{
+                      ...globalStyles.mL8,
+                      cursor: 'pointer',
+                    }}
+                  />
+                </LightTooltip>
+              )}
             </div>
           ) : (
             '-'
@@ -450,7 +452,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 title={
                   <div className="price-list-criteria-hover-container">
                     <GetString
-                      text={`${item?.totalCount - 1} segments`}
+                      text={`${item?.segments?.length - 1} segments`}
                       fontColor="#8C8C8C"
                       fontSize="12px"
                       style={{
@@ -464,14 +466,14 @@ export const PriceListTable = (props: PriceListStackProps) => {
                         subTitle: '',
                       })) ?? [],
                       1,
-                      item?.totalCount - 1
+                      item?.segments?.length
                     )}
                   </div>
                 }
                 placement="bottom"
               >
                 <GetString
-                  text={` +${item?.totalCount - 1}`}
+                  text={` +${item?.segments?.length - 1}`}
                   fontColor="#32A7E8"
                   style={{
                     ...globalStyles.mL8,
