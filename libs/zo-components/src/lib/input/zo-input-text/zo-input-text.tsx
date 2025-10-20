@@ -376,7 +376,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       startAdornment: getPrefix(),
       endAdornment: endAdornment || undefined,
     }),
-    [inputVariant, value, disabled, val, endAdornment, inputStyles]
+    [endAdornment, inputStyles, getPrefix]
   );
 
   // Helper: Get prefix based on variant
