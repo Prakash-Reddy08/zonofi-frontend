@@ -89,25 +89,100 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
               color: `${colors.raisinBlack.secondary}`,
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
             {getUpdatePriceListValue()
               ? priceListData.name
               : 'Create Price List'}
+            <GetString
+              fontSize="10px"
+              fontColor="#595959"
+              style={{
+                textDecoration: 'underline',
+                textDecorationColor: '#595959',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                onClikBackButton();
+              }}
+              text={'Price List'}
+            />
           </div>
-          <GetString
-            fontSize="10px"
-            fontColor="#595959"
-            style={{
-              textDecoration: 'underline',
-              textDecorationColor: '#595959',
-              cursor: 'pointer',
-            }}
-            onClick={() => {
-              onClikBackButton();
-            }}
-            text={'Price List'}
-          />
+        </div>
+        <div
+          className="center"
+          style={{
+            marginTop: '16px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <div className="criteria">
+            <Icon
+              type={'material-community'}
+              name={'numeric-1-circle'}
+              size={20}
+              color={page > 1 ? '#2ABB7F' : '#091E42'}
+              style={{ marginTop: 2 }}
+            />
+            <div
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: `${page > 1 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
+              }}
+            >
+              Criterias
+            </div>
+          </div>
+          <div className="header-divider" />
+          <div className="criteria">
+            <Icon
+              type={'material-community'}
+              name={'numeric-2-circle'}
+              size={20}
+              color={page > 2 ? '#2ABB7F' : '#091E42'}
+              style={{ marginTop: 2 }}
+            />
+            <div
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: `${
+                  page > 2
+                    ? '#2ABB7F'
+                    : page === 2
+                    ? colors.raisinBlack.secondary
+                    : '#758195'
+                }`,
+              }}
+            >
+              Select Products
+            </div>
+          </div>
+          <div className="header-divider" />
+          <div className="criteria">
+            <Icon
+              type={'material-community'}
+              name={'numeric-3-circle'}
+              size={20}
+              style={{ marginTop: 2 }}
+            />
+            <div
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: `${
+                  page === 3 ? colors.raisinBlack.secondary : '#758195'
+                }`,
+              }}
+            >
+              Review
+            </div>
+          </div>
         </div>
         <div style={{ width: '164px' }}>
           <Button
@@ -136,77 +211,6 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
               color: '#FFFFFF',
             }}
           />
-        </div>
-      </div>
-      <div
-        className="center"
-        style={{
-          marginTop: '16px',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <div className="criteria">
-          <Icon
-            type={'material-community'}
-            name={'numeric-1-circle'}
-            size={20}
-            color={page > 1 ? '#2ABB7F' : '#091E42'}
-            style={{ marginTop: 2 }}
-          />
-          <div
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: `${page > 1 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
-            }}
-          >
-            Criterias
-          </div>
-        </div>
-        <div className="header-divider" />
-        <div className="criteria">
-          <Icon
-            type={'material-community'}
-            name={'numeric-2-circle'}
-            size={20}
-            color={page > 2 ? '#2ABB7F' : '#091E42'}
-            style={{ marginTop: 2 }}
-          />
-          <div
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: `${
-                page > 2
-                  ? '#2ABB7F'
-                  : page === 2
-                  ? colors.raisinBlack.secondary
-                  : '#758195'
-              }`,
-            }}
-          >
-            Select Products
-          </div>
-        </div>
-        <div className="header-divider" />
-        <div className="criteria">
-          <Icon
-            type={'material-community'}
-            name={'numeric-3-circle'}
-            size={20}
-            style={{ marginTop: 2 }}
-          />
-          <div
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: `${page === 3 ? colors.raisinBlack.secondary : '#758195'}`,
-            }}
-          >
-            Review
-          </div>
         </div>
       </div>
     </div>
