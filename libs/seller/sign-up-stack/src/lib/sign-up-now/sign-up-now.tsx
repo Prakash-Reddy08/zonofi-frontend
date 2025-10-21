@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
 import { CountriesList } from '../countries-list/countries-list';
 import { digitCounts } from '@zonofi/i18n';
+import { SVGS } from '../assets';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -96,7 +97,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         }
                         className="input-dial-code"
                       >
-                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                        <img src={SVGS.ArrowDownBlack} alt="arrow down" />
                       </span>
                     ) : null
                   }
