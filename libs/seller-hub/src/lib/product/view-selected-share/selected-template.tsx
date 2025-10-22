@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from '../../common';
+import { View } from '../../common';
 import { templates } from '../../constants';
 import { CustomRadio } from '../../components';
 import { SelectedTemplateType } from '@zonofi/zono-money-store';
@@ -7,14 +7,10 @@ import { SelectedTemplateType } from '@zonofi/zono-money-store';
 interface SelectedTemplateProps {
   selectedTemplate: SelectedTemplateType;
   onSelectTemplate: (template: SelectedTemplateType) => void;
-  onGeneratePDF: () => void;
-  generatePdfResponse: any;
 }
 export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
   selectedTemplate,
   onSelectTemplate,
-  onGeneratePDF,
-  generatePdfResponse,
 }) => {
   return (
     <View className="select-template-screen">
@@ -61,16 +57,6 @@ export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
             </View>
           </View>
         ))}
-      </View>
-      <View className="select-template-screen-footer">
-        <View
-          className="select-template-screen-footer-btn"
-          onPress={onGeneratePDF}
-        >
-          <Text className="select-template-screen-footer-btn-text font-semibold">
-            Generate PDF
-          </Text>
-        </View>
       </View>
     </View>
   );

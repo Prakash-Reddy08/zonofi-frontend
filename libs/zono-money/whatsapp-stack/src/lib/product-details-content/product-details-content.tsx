@@ -9,6 +9,7 @@ import {
 import './product-details-content.scss';
 import { SVGS, SegmentTag } from '@zonofi/zono-money-design-system';
 import { ProductDetailsFacets } from '../product-details-facets/product-details-facets';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductDetailsContentProps {
   productDetails: ProductDetails;
@@ -46,18 +47,22 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   return (
     <div className={'product-details-content'}>
       <div
-        className={`product-details-content-info ${hideImages ? 'append-margin' : ''}`}
+        className={`product-details-content-info ${
+          hideImages ? 'append-margin' : ''
+        }`}
       >
         <div className="product-title-description">
           <div className="product-header">
             <div className="product-title font-primary-semibold">
               {productDetails?.title}
             </div>
-            <div style={{ display: 'flex' }}>
+            <div className="product-details-categories-container">
               <div className="product-details-categories">
                 {productDetails?.segments
                   ?.filter(
-                    (x) => x?.segmentName === ProductSegmentMetric.FAST_MOVING
+                    (x) =>
+                      x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
+                      x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
                   )
                   ?.map((item, index) =>
                     item ? (
@@ -85,7 +90,11 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 </div>
               )}
             <div className="product-price font-primary-bold">
-              {hidePrice ? '-' : `₹${productDetails?.price.toFixed(2)}`}
+              {hidePrice
+                ? '-'
+                : productDetails?.price
+                  ? getFormattedAmount(productDetails?.price)
+                  : '-'}
             </div>
           </div>
 
@@ -124,13 +133,15 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 <div className="font-primary price-container">
                   <span className="font-primary price-category">PTR</span>
                   <span className="value font-primary-semibold">
-                    ₹ {productDetails?.details?.ptr}
+                    {getFormattedAmount(Number(productDetails?.details?.ptr))}
                   </span>
                 </div>
                 <div className="price-container">
                   <span className="font-primary price-category">Margin</span>
                   <span className="value font-primary-semibold">
-                    ₹ {productDetails?.details?.margin}
+                    {getFormattedAmount(
+                      Number(productDetails?.details?.margin)
+                    )}
                   </span>
                 </div>
               </div>

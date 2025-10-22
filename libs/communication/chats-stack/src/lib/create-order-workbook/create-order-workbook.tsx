@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import { TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
@@ -10,7 +10,6 @@ import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import {
   ActionIntention,
-  cartSummary,
   DiscountType,
   POLineData,
   SelectedLine,
@@ -301,7 +300,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       isUserAllowedToEditPrice &&
                       row?.discountedPrice !== undefined ? (
                         <PriceInputField
-                          initialVal={row?.discountedPrice || 0}
+                          initialVal={toMajorCurrency(
+                            row?.discountedPrice || 0
+                          )}
                           rowIndex={rowIndex}
                           inputActive={
                             activeCell === 2 && activeRow === rowIndex

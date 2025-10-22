@@ -189,11 +189,7 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
-        const channelType = request?.body?.filter?.channelType;
-        const filterScreen =
-          channelType === ChannelTypeEnum.ISSUETHREAD
-            ? MobileSiftScreen.ISSUE_THREADS
-            : MobileSiftScreen.CUSTOMER_THREADS;
+        const filterScreen = MobileSiftScreen.CUSTOMER_THREADS;
         queryFulfilled
           .then((response) => {
             const { data } = response;
@@ -308,6 +304,7 @@ export const threadApi = Api.injectEndpoints({
       },
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {

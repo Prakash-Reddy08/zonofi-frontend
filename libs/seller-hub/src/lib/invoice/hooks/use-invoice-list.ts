@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   getSearchKey,
   useLazyGetInvoiceListQuery,
@@ -29,7 +29,7 @@ export const useInvoiceList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
@@ -177,6 +177,7 @@ export const useInvoiceList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -189,6 +190,11 @@ export const useInvoiceList = () => {
       debouncedSearchValue,
     ],
     isError: invoicesApiResponse.isError,
+    paginationMeta: {
+      startRecord: invoicesApiResponse?.data?.startRecord || 0,
+      endRecord: invoicesApiResponse?.data?.endRecord || 0,
+      totalCount: invoicesApiResponse?.data?.totalInvoices || 0,
+    },
   });
 
   const onSearchCancel = () => {
@@ -224,5 +230,6 @@ export const useInvoiceList = () => {
     sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
     searchKey,
     onSearchCancel,
+    isEndOfList,
   };
 };

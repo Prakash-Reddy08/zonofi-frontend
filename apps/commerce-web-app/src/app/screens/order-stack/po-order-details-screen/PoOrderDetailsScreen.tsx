@@ -86,7 +86,11 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import {
+  getConfigValue,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -777,7 +781,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (updatedLineData?.price) {
       lines = {
         ...lines,
-        ...{ unitPrice: updatedLineData?.price },
+        ...{
+          unitPrice: toMinorCurrency(updatedLineData?.price),
+        },
       };
     }
     if (oldLineData) {
@@ -828,13 +834,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onAddNewProduct = (selectedProduct: EditLineData) => {
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: [
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: selectedProduct?.unitPrice * 100,
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -851,12 +857,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });
 
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
       orderId: orderId,
@@ -1271,21 +1277,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
                         roundedAmount: '',
                         discountedLinePriceWithTax: obj?.orderLine
                           ?.discountedLinePriceWithTax
-                          ? (
-                              obj?.orderLine?.discountedLinePriceWithTax / 100
-                            )?.toString()
+                          ? obj?.orderLine?.discountedLinePriceWithTax?.toString()
                           : '',
                         unitPrice: obj?.pts,
                         linePriceWithTax: obj?.orderLine?.linePriceWithTax
-                          ? (obj?.orderLine?.linePriceWithTax / 100)?.toString()
+                          ? obj?.orderLine?.linePriceWithTax?.toString()
                           : '',
                         linePrice: obj?.orderLine?.linePrice
-                          ? (obj?.orderLine?.linePrice / 100)?.toString()
+                          ? obj?.orderLine?.linePrice?.toString()
                           : '',
                         discountedLinePrice: obj?.orderLine?.discountedLinePrice
-                          ? (
-                              obj?.orderLine?.discountedLinePrice / 100
-                            )?.toString()
+                          ? obj?.orderLine?.discountedLinePrice?.toString()
                           : '',
                         divisionName: obj?.divisionName,
                         cfa: '',

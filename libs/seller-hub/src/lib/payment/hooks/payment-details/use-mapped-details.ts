@@ -75,7 +75,7 @@ export const useMappedDetails = () => {
             break;
 
           case PaymentFieldKeys.AMOUNT_PAID:
-            value = value ? getFormattedAmount(value) : '';
+            value = value ? getFormattedAmount(value, true) : '';
             break;
 
           case PaymentFieldKeys.PAYMENT_DATE:

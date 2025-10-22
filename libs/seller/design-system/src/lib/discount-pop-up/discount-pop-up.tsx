@@ -2,12 +2,12 @@ import { Button, Divider, MenuItem, Popover, Select } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Image } from 'react-native';
-import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
+import { getCurrencySign, toMajorCurrency } from '@zonofi/common';
 
 export interface IDiscountPopupProps {
   test?: any;
@@ -42,7 +42,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       } else {
         setDiscountType('direct');
         setDiscountInputVaue(
-          Number(props.discountDetails?.lineDiscount?.discount) / 100
+          Number(props.discountDetails?.lineDiscount?.discount)
         );
       }
     }
@@ -107,31 +107,6 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         Please enter the discount value below
       </div>
       <div style={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
-        {/* <span
-            style={{
-              height: 28,
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              background: 'white',
-              borderTopLeftRadius: 4,
-              borderBottomLeftRadius: 4,
-              color: '#091E42',
-              justifyContent: 'center',
-              ...theme.fontConfig.bold,
-              fontSize: 14,
-              cursor: 'pointer',
-            }}
-            onClick={() => {
-              if (discountType === 'percent') {
-                setDiscountType('direct');
-              } else {
-                setDiscountType('percent');
-              }
-            }}
-          >
-            {discountType === 'percent' ? '%' : '₹'}
-          </span> */}
         <Select
           labelId="demo-simple-select-helper-label"
           id="demo-simple-select-helper"
@@ -141,7 +116,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           onChange={(e) => setDiscountType(e.target.value)}
           sx={{
             backgroundColor: 'white',
-            height: 32,
+            height: 20,
             paddingTop: '8px',
             paddingBottom: '8px',
             border: 'none',
@@ -179,7 +154,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
                 fontWeight: 500,
               }}
             >
-              ₹
+              {getCurrencySign()}
             </em>
           </MenuItem>
         </Select>
@@ -200,6 +175,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             fontWeight: 500,
             fontSize: 14,
             paddingLeft: '10px',
+            width: 150,
           }}
           ref={(input) => input && input.focus()}
           type="number"
@@ -234,16 +210,16 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
   const discountedPricePerQuantity =
     (discountInputValue || 0) / props.discountDetails.quantity;
   const inlineTotal = () => {
-    return discountType === 'percent'
-      ? (props.discountDetails?.oldPrice -
-          (discountInputValue || 0) * 0.01 * props.discountDetails?.oldPrice) *
+    const value =
+      discountType === 'percent'
+        ? (props.discountDetails?.oldPrice -
+            (discountInputValue || 0) *
+              0.01 *
+              props.discountDetails?.oldPrice) *
           props.discountDetails?.quantity
-      : parseFloat(
-          (
-            parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
-            parseFloat(discountedPricePerQuantity.toFixed(2))
-          )?.toFixed(2)
-        ) * props.discountDetails?.quantity;
+        : (props.discountDetails?.oldPrice - discountedPricePerQuantity) *
+          props.discountDetails?.quantity;
+    return toMajorCurrency(value);
   };
   const renderBody = () => (
     <div
@@ -278,7 +254,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Old Price</div> <div>{props.discountDetails?.oldPrice}</div>{' '}
+        <div>Old Price</div>{' '}
+        <div>{toMajorCurrency(props.discountDetails?.oldPrice)}</div>{' '}
       </div>
       <div
         style={{
@@ -296,7 +273,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>
           {discountType === 'percent'
             ? `${discountInputValue || 0} %`
-            : `₹ ${discountedPricePerQuantity.toFixed(2) || 0}`}{' '}
+            : toMajorCurrency(discountedPricePerQuantity)}
         </div>{' '}
       </div>
       <Divider
@@ -326,12 +303,16 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>New Price</div>{' '}
         <div>
           {discountType === 'percent'
-            ? props.discountDetails?.oldPrice -
-              (discountInputValue || 0) * 0.01 * props.discountDetails?.oldPrice
-            : (
+            ? toMajorCurrency(
+                props.discountDetails?.oldPrice -
+                  (discountInputValue || 0) *
+                    0.01 *
+                    props.discountDetails?.oldPrice
+              )
+            : toMajorCurrency(
                 parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
-                parseFloat(discountedPricePerQuantity.toFixed(2))
-              )?.toFixed(2)}
+                  parseFloat(discountedPricePerQuantity.toFixed(2))
+              )}
         </div>{' '}
       </div>
       <div

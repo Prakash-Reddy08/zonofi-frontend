@@ -20,11 +20,13 @@ import {
   updateSearchKey,
   dispatch,
   CampaignDataProps,
+  TreeInput,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { useSearchParams } from 'react-router-dom';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
@@ -233,36 +235,35 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       (x) => x.selected
     );
 
-  const selectRoutes: any =
-    appliedFilters?.treeInputItem &&
-    appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
-      (route) => {
-        const topLevelSelection = route.selected ? [route] : [];
+  const selectRoutes =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+      )) ||
+    [];
+  const selectDynamicSegments =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[
+          TreeInputItemOptions.threadDynamicSegments
+        ] || []
+      )) ||
+    [];
 
-        const treeDataSelection = route?.TreeData
-          ? flattenSelectedTreeData(route.TreeData, route.id)
-          : [];
-
-        return [...topLevelSelection, ...treeDataSelection];
-      }
-    );
-
-  const selectedSegement: any =
-    appliedFilters?.treeInputItem &&
-    appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].flatMap(
-      (segment) => {
-        // Check if the segment itself is selected at the top level
-        const topLevelSelection = segment.selected ? [segment] : [];
-
-        // Check if TreeData exists and flatten selected items recursively
-        const treeDataSelection = segment.TreeData
-          ? flattenSelectedTreeData(segment.TreeData, segment.id)
-          : [];
-
-        // Combine top-level selections and flattened TreeData selections
-        return [...topLevelSelection, ...treeDataSelection];
-      }
-    );
+  const selectedSegment =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] || []
+      )) ||
+    [];
+  const customerLifecycle =
+    (appliedFilters?.treeInputItem &&
+      getSelectedPaths(
+        appliedFilters?.treeInputItem[
+          TreeInputItemOptions.threadCustomerLifeCycleGroups
+        ] || []
+      )) ||
+    [];
 
   if (statusArray?.length > 0) {
     const regexPattern = new RegExp('true');
@@ -324,14 +325,28 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
         inviteIds: selectedCustomers.map((x) => x.id),
       };
     }
-    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
-      const routesIds = selectRoutes?.map((x) => x.id);
-      const segmentIds = selectedSegement?.map((x) => x.id);
-
+    if (customerLifecycle?.length > 0) {
       payloadObj = {
         ...payloadObj,
-        routes: routesIds,
-        customer_segment: segmentIds,
+        customerLifeCycleGroups: customerLifecycle,
+      };
+    }
+    if (selectRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        routes: selectRoutes,
+      };
+    }
+    if (selectDynamicSegments?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        dynamicSegments: selectDynamicSegments,
+      };
+    }
+    if (selectedSegment?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customer_segment: selectedSegment,
       };
     }
     if (selectedDivisions?.length > 0) {

@@ -3,63 +3,74 @@ import { GrowDashboardTabs, triggerToastMessage } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
+  useDeleteFunnelMutation,
   useInitialzeFunnelMutation,
   useLazyGetCustomerFunnelsQuery,
   useUpdateCustomerFunnelGroupMutation,
+  useUpdateFunnelMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const useGrowDashboard = () => {
   const [activeTabId, setActiveTabId] = useState<string>('');
   const [activeTabName, setActiveTabName] = useState<string>('');
   const [tabs, setTabs] = useState<GrowDashboardTabs[]>([]);
+  const params = useParams();
+  const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
   const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
     useInitialzeFunnelMutation();
+  const [updateFunnelAPI, updateFunnelResponse] = useUpdateFunnelMutation();
+  const [editFunnelAPI, editFunnelAPIResponse] =
+    useUpdateCustomerFunnelGroupMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
-  const [toastState, setToastState] = useState<{
-    isOpen: boolean;
-    message: string;
-    type: 'success' | 'failure';
-  }>({
-    isOpen: false,
-    message: '',
-    type: 'success',
-  });
-  const { salesId, marketingId, conversationId } = useMemo(() => {
-    const data = {
-      salesId: '',
-      marketingId: '',
-      conversationId: '',
-    };
-
+  const [deleteFunnelAPI, deleteFunnelAPIResponse] = useDeleteFunnelMutation();
+  const conversationId = useMemo(() => {
+    let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
-      if (i.type === 'marketing') {
-        data['marketingId'] = i.id;
-      }
-      if (i.type === 'sales') {
-        data['salesId'] = i.id;
-      }
       if (i.type === 'conversation') {
-        data['conversationId'] = i.id;
+        conversationId = i.id;
       }
     });
-    setTabs(
-      [...(getCustomerFunnelAPIResponse?.data?.data?.funnels || [])].sort(
-        (a, b) => a.sequence - b.sequence
-      )
-    );
-    setActiveTabId(
-      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.id || ''
-    );
-    setActiveTabName(
-      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.name || ''
-    );
-    return data;
+    return conversationId;
   }, [getCustomerFunnelAPIResponse]);
+  const updateFunnelName = (newFunnelName: string) => {
+    if (params.funnelName !== newFunnelName) {
+      navigate(`/admin/grow-dashboard/${newFunnelName}`);
+    }
+  };
+  const onChangeActiveTab = (tabId: string) => {
+    const funnel = getCustomerFunnelAPIResponse?.data?.data?.funnels?.find(
+      (i) => i.id === tabId
+    );
+    if (funnel) {
+      updateFunnelName(funnel.name);
+    }
+  };
+  useEffect(() => {
+    if (!getCustomerFunnelAPIResponse.isSuccess) return;
+
+    const funnels = getCustomerFunnelAPIResponse.data?.data?.funnels || [];
+    if (!funnels.length) return;
+
+    setTabs([...funnels].sort((a, b) => a.sequence - b.sequence));
+
+    const foundFunnel = funnels.find((f) => f.name === params.funnelName);
+
+    if (foundFunnel) {
+      setActiveTabId(foundFunnel.id);
+      setActiveTabName(foundFunnel.name);
+    } else {
+      const firstFunnel = funnels[0];
+      setActiveTabId(firstFunnel.id);
+      setActiveTabName(firstFunnel.name);
+      navigate(`/admin/grow-dashboard/${firstFunnel.name}`, { replace: true });
+    }
+  }, [getCustomerFunnelAPIResponse, params.funnelName, navigate]);
   useEffect(() => {
     getCustomerFunnelsAPI({
       sellerWorkspaceId: workspaceId,
@@ -82,28 +93,21 @@ export const useGrowDashboard = () => {
       return;
     }
     const tempTabs = Array.from(tabs);
-    const newTabs = tabs
-      .map((x, i) => {
-        if (result.source.index === i) {
-          return {
-            ...x,
-            sequence: tabs[result.destination.index].sequence,
-          };
-        } else if (result.destination.index === i) {
-          return {
-            ...x,
-            sequence: tabs[result.source.index].sequence,
-          };
-        }
-        return x;
-      })
-      .sort((a, b) => a.sequence - b.sequence);
+    let newItems = Array.from(tabs);
+    const [reorderedItem] = newItems.splice(result.source.index, 1);
+    newItems.splice(result.destination.index, 0, reorderedItem);
+    newItems = newItems.map((item, i) => {
+      return {
+        ...item,
+        sequence: i + 1,
+      };
+    });
     try {
-      setTabs(newTabs);
+      setTabs(newItems);
       await updateFunnelSequenceAPI({
         body: {
           action: 'update_sequence',
-          data: newTabs.map((x) => ({
+          data: newItems.map((x) => ({
             funnelId: x.id,
             sequence: x.sequence,
           })),
@@ -116,6 +120,7 @@ export const useGrowDashboard = () => {
         message: 'Funnel sequence updated successfully',
         type: 'success',
       });
+      fetchFunnelsData();
     } catch (error) {
       setTabs(tempTabs);
       triggerToastMessage({
@@ -130,13 +135,97 @@ export const useGrowDashboard = () => {
       sellerWorkspaceId: workspaceId,
     });
   };
+
+  const createNewFunnel = (name: string) => {
+    updateFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        name,
+        type: 'user_created',
+        description: '',
+        sequence: tabs.at(-1)?.sequence + 1 || 1,
+      },
+    });
+  };
+  const updateFunnel = (id: string, name: string) => {
+    editFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        action: 'rename_funnel',
+        data: {
+          name,
+          funnelId: id,
+        },
+      },
+    });
+  };
+  const deleteFunnel = (funnelId: string) => {
+    deleteFunnelAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      funnelId,
+    });
+  };
+  useEffect(() => {
+    if (updateFunnelResponse.isSuccess) {
+      triggerToastMessage({
+        message: updateFunnelResponse.originalArgs?.body?.id
+          ? `Funnel renamed to ${updateFunnelResponse.originalArgs?.body?.name} successfully`
+          : `Funnel ${updateFunnelResponse.originalArgs?.body?.name} created successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (updateFunnelResponse.isError) {
+      triggerToastMessage({
+        message:
+          (updateFunnelResponse?.error as any)?.data?.message ||
+          `Funnel creation failed`,
+        type: 'error',
+      });
+    }
+  }, [updateFunnelResponse]);
+
+  useEffect(() => {
+    if (editFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Funnel renamed successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (editFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: `Funnel renaming failed`,
+        type: 'error',
+      });
+    }
+  }, [editFunnelAPIResponse]);
+  useEffect(() => {
+    if (deleteFunnelAPIResponse.isSuccess) {
+      triggerToastMessage({
+        message: `Funnel deleted successfully`,
+        type: 'success',
+      });
+      fetchFunnelsData();
+    }
+    if (deleteFunnelAPIResponse.isError) {
+      triggerToastMessage({
+        message: `Funnel deletion failed`,
+        type: 'error',
+      });
+    }
+  }, [deleteFunnelAPIResponse]);
   return {
     activeTabId,
     setActiveTabId,
     activeTabName,
     setActiveTabName,
-    salesId,
-    marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
@@ -147,5 +236,11 @@ export const useGrowDashboard = () => {
     fetchFunnelsData,
     isListView,
     setIsListView,
+    onChangeActiveTab,
+    createNewFunnel,
+    updateFunnelResponse,
+    editFunnelAPIResponse,
+    updateFunnel,
+    deleteFunnel,
   };
 };

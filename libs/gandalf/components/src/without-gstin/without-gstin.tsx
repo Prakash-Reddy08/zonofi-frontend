@@ -1,21 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
-import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
-import { isEmpty } from 'lodash';
-import { JTBDEventType, useEventTracking } from '@zonofi/seller-rtk-store';
+import { useEventTracking, JTBDEventType } from '@zonofi/seller-rtk-store';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
+import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
+import { CountriesList } from '../countries-list/countries-list';
+import { CountryObject } from '@zonofi/i18n';
 
 interface WithoutGstinProps {
   goBack: () => void;
   setShowContactDetails: () => void;
   sellerDetails: SellerDetails;
-  onUpdateValue: (key: string, value: string) => void;
+  onUpdateValue: (key: string, value: string | CountryObject) => void;
   navigateToBusinessCategory: () => void;
   validateGST: () => void;
 }
@@ -28,10 +28,11 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   navigateToBusinessCategory,
   validateGST,
 }) => {
-  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const countryRef = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
+  const [isInternational, setIsInternational] = useState<boolean>(false);
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
   const { trackEvent } = useEventTracking();
-  const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
   const [errors, setErrors] = useState<{
     companyName?: string;
     pinCode?: string;
@@ -59,9 +60,26 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
 
     return Object.keys(newErrors).length === 0;
   }, [sellerDetails]);
-  useEffect(() => {
-    getStatesReq();
-  }, []);
+
+  const clickOnInternationalCustomer = () => {
+    setIsInternational(true);
+    onUpdateValue('selectedCountry', {
+      name: 'India',
+      flag: '🇮🇳',
+      code: 'IN',
+      dial_code: '+91',
+      currency_code: 'INR',
+      time_zones: ['Asia/Kolkata'],
+    });
+  };
+
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -98,25 +116,27 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (getStatesRes?.isSuccess) {
-      const list: {
-        value: string;
-        label: string;
-      }[] = [];
-      getStatesRes?.data?.forEach((state) => {
-        if (state?.name && state?.stateCode) {
-          list.push({
-            label: state?.name,
-            value: state?.name,
-          });
-        }
-      });
-      setStates(list);
-    }
-  }, [getStatesRes]);
-
   const horizontalLayout = viewportWidth > 600;
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = countryRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
 
   console.log('sellerDetails', sellerDetails);
   return (
@@ -126,15 +146,15 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
           <h2 className="primary-font-semibold seller-font-size-heading">
             Company Details
           </h2>
-          <span className="primary-font-regular seller-font-size-medium sub-heading sub-heading">
-            Provide your registered company information.
+          <span className="primary-font-regular seller-font-size-sub-heading sub-heading sub-heading">
+            Your registered company information as per GST records.
           </span>
         </div>
         <div
           style={{
             display: 'flex',
             flexDirection: horizontalLayout ? 'row' : 'column',
-            gap: 16,
+            gap: 32,
           }}
         >
           <div
@@ -252,10 +272,11 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                     {sellerDetails?.emailId}{' '}
                     <span className="icon" style={{ marginLeft: '2px' }}>
                       <img
-                        src={SVGS.SuccessTick}
+                        src={SVGS.SuccessTickDark}
                         width={20}
                         height={20}
                         className="SuccessTick"
+                        alt=""
                       />
                     </span>
                   </p>
@@ -277,13 +298,17 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div className="contactInfo">
                   <label>Mobile Number</label>
                   <p className="primary-font-regular">
-                    +91 {sellerDetails?.phoneNumber}{' '}
-                    <span className="icon" style={{ marginLeft: '2px' }}>
+                    {sellerDetails?.phoneNumber}{' '}
+                    <span
+                      className="icon"
+                      style={{ marginLeft: '2px', lineHeight: '28px' }}
+                    >
                       <img
-                        src={SVGS.SuccessTick}
-                        width={20}
-                        height={20}
+                        src={SVGS.SuccessTickDark}
+                        width={16}
+                        height={16}
                         className="SuccessTick"
+                        alt=""
                       />
                     </span>
                   </p>
@@ -291,19 +316,75 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               </div>
             )}
 
-            {!horizontalLayout && <img src={SVGS.VerticalDivider} />}
+            {isInternational && (
+              <div className="detailsTrade_sec_wrapper">
+                <span className="PhoneIcon">
+                  <SVGS.GlobeIconComponent
+                    width={20}
+                    height={20}
+                    className="GstinIcon"
+                  />
+                </span>
+                <div className="countryInfo">
+                  <label>Country</label>
+                  <div
+                    className="country-container"
+                    ref={countryRef}
+                    onClick={openCountriesDrawer}
+                  >
+                    <span className="country-flag">
+                      {sellerDetails?.selectedCountry?.flag}
+                    </span>
+                    <span className="country-name primary-font-regular">
+                      {sellerDetails?.selectedCountry?.name}
+                    </span>
+                  </div>
+                  <span className="prices-info primary-font-regular">
+                    Prices will be shown in the selected country’s currency.
+                  </span>
+                </div>
+                <SwipeableDrawer
+                  open={countryDrawerOpen}
+                  anchorRef={countryRef}
+                  openDrawer={openCountriesDrawer}
+                  closeDrawer={closeCountriesDrawer}
+                >
+                  <CountriesList
+                    closeCountriesDrawer={closeCountriesDrawer}
+                    selectedCountry={sellerDetails?.selectedCountry}
+                    setSelectedCountry={(selectedCountry) => {
+                      onUpdateValue('selectedCountry', selectedCountry);
+                    }}
+                  />
+                </SwipeableDrawer>
+              </div>
+            )}
+
+            {!isInternational && (
+              <div className="international-info primary-font-regular">
+                If you’re an international customer, please{' '}
+                <span
+                  className="international-info-btn"
+                  onClick={clickOnInternationalCustomer}
+                >
+                  click here to onboard
+                </span>
+                .
+              </div>
+            )}
+
+            {!horizontalLayout && <img src={SVGS.VerticalDivider} alt="" />}
 
             {!horizontalLayout && (
               <div
                 style={{
                   borderRadius: '8px',
-                  background:
-                    'linear-gradient(213deg, #CEEAF9 12.4%, #FFF 61.95%)',
+                  background: '#CEEAF9',
                   display: 'flex',
                   padding: '16px',
                   marginTop: 16,
                   flexDirection: 'column',
-                  alignItems: 'center',
+                  alignItems: 'flex-start',
                   gap: '8px',
                   alignSelf: 'stretch',
                 }}
@@ -322,7 +403,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div
                   style={{
                     color: '#595959',
-                    textAlign: 'center',
+                    textAlign: 'left',
                     fontWeight: 400,
                     fontSize: '14px',
                     lineHeight: '20px',
@@ -509,13 +590,12 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             <div
               style={{
                 borderRadius: '8px',
-                background:
-                  'linear-gradient(213deg, #CEEAF9 12.4%, #FFF 61.95%)',
+                background: '#CEEAF9',
                 display: 'flex',
                 padding: '16px',
                 marginTop: 16,
                 flexDirection: 'column',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 gap: '8px',
                 alignSelf: 'stretch',
                 flex: horizontalLayout ? 1 : 'auto',
@@ -535,7 +615,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               <div
                 style={{
                   color: '#595959',
-                  textAlign: 'center',
+                  textAlign: 'left',
                   fontWeight: 400,
                   fontSize: '14px',
                   lineHeight: '20px',
@@ -617,36 +697,18 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
           )}
         </div>
         <div className="details_bottomSec">
-          <Button className="backbutton" variant="text" onClick={goBack}>
-            <span>
-              <img
-                src={SVGS.ArrowLeft}
-                width={20}
-                height={20}
-                className="ArrowLeft"
-              />
-            </span>{' '}
-            Back
-          </Button>
           <ZoButton
             label="Continue"
+            style={{
+              color: '#ffffff',
+            }}
             endIcon={
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 <SVGS.RightArrowComponent
                   // height={20}
                   // width={20}
-                  fill={
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF'
-                  }
-                  stroke={
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF'
-                  }
+                  fill={'#FFFFFF'}
+                  stroke={'#FFFFFF'}
                   // colors={{
                   //   stroke:
                   //     isEmpty(sellerDetails?.companyName) ||
@@ -682,10 +744,6 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   className="ArrowRight"
                 /> */}
               </span>
-            }
-            disabled={
-              isEmpty(sellerDetails?.companyName) ||
-              isEmpty(sellerDetails?.contactName)
             }
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {

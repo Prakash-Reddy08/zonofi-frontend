@@ -14,6 +14,7 @@ import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { tourSlice } from '../tour/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
+import { signupJTBDSlice } from '../signup-jtbd';
 import { commonDataSlice } from '../common';
 import { isWeb } from '@zonofi/common';
 
@@ -32,6 +33,7 @@ const persistConfig = {
     tripSlice.name,
     tourSlice.name,
     jtbdTourSlice.name,
+    signupJTBDSlice.name,
     commonDataSlice.name,
   ],
   blacklist: [Api.reducerPath],

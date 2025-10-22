@@ -1,10 +1,8 @@
-import React, { useCallback, useEffect } from 'react';
-import { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import './nested-categories.scss';
-import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import { RenderCategories } from '../render-categories';
-// import { RenderCategories } from '../render-categories';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
@@ -22,47 +20,44 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     null
   );
 
+  // Handle selecting a category
   const handleCategoryClick = useCallback(
     (category: CategoryTreeItem) => {
-      if (category?.children && category?.children?.length > 0) {
+      if (category.children?.length) {
         setSelectedCategories([]);
         setActiveParent(category);
         updateSelectedCategories([category]);
       } else {
         setSelectedCategories((prev) => {
-          const newCategories = prev?.some((c) => c?.id === category?.id)
-            ? prev?.filter((c) => c?.id !== category?.id)
+          const newCategories = prev.some((c) => c.id === category.id)
+            ? prev.filter((c) => c.id !== category.id)
             : [...prev, category];
-          if (newCategories?.length === 0) {
-            if (activeParent) {
-              updateSelectedCategories([activeParent]);
-            } else {
-              updateSelectedCategories([]);
-            }
+
+          if (newCategories.length === 0) {
+            updateSelectedCategories(activeParent ? [activeParent] : []);
           }
+
           return newCategories;
         });
       }
     },
-    [activeParent]
+    [activeParent, updateSelectedCategories]
   );
 
-  const findParentCategory = (
-    category: CategoryTreeItem,
-    parentId: string
-  ): CategoryTreeItem | null => {
-    if (category?.children) {
+  // Find a parent recursively
+  const findParentCategory = useCallback(
+    (category: CategoryTreeItem, parentId: string): CategoryTreeItem | null => {
       if (category.id === parentId) return category;
-      for (const child of category.children) {
+      for (const child of category.children || []) {
         const result = findParentCategory(child, parentId);
         if (result) return result;
       }
       return null;
-    } else {
-      return null;
-    }
-  };
-  const onClickBack = () => {
+    },
+    []
+  );
+
+  const onClickBack = useCallback(() => {
     if (activeParent?.parentId) {
       const parentCategory = findParentCategory(
         categories,
@@ -76,20 +71,46 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
         setSelectedCategories([]);
         updateSelectedCategories([parentCategory]);
       } else {
+        setActiveParent(null);
         setSelectedCategories([]);
         updateSelectedCategories([]);
-        setActiveParent(null);
       }
     } else {
       setActiveParent(null);
     }
-  };
+  }, [activeParent, categories, findParentCategory, updateSelectedCategories]);
+
+  // Update external state when selection changes
   useEffect(() => {
-    if (selectedCategories.length === 0) {
-      return;
+    if (selectedCategories.length) {
+      updateSelectedCategories(selectedCategories);
     }
-    updateSelectedCategories(selectedCategories);
-  }, [selectedCategories]);
+  }, [selectedCategories, updateSelectedCategories]);
+
+  // Build parent and child display items like ChipFilter
+  const displayItems = useMemo(() => {
+    const parentItems: CategoryTreeItem[] = [];
+    const childItems: CategoryTreeItem[] = [];
+
+    const traverse = (items: CategoryTreeItem[]) => {
+      for (const item of items) {
+        if (
+          item.children?.length &&
+          selectedCategories.some((c) => c.id === item.id)
+        ) {
+          parentItems.push(item);
+          traverse(item.children);
+        } else {
+          childItems.push(item);
+        }
+      }
+    };
+
+    traverse(activeParent?.children || categories.children || []);
+    return { parentItems, childItems };
+  }, [categories?.children, activeParent, selectedCategories]);
+
+  if (!categories) return null;
 
   return (
     <div className="category-container">
@@ -98,7 +119,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
           <>
             <button
               className={`category-button font-medium ${
-                selectedCategories?.length === 0 ? 'selected' : ''
+                selectedCategories.length === 0 ? 'selected' : ''
               }`}
               onClick={() => {
                 setSelectedCategories([]);
@@ -108,7 +129,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               All
             </button>
             <RenderCategories
-              categories={categories.children as CategoryTreeItem[]}
+              categories={displayItems.childItems}
               handleCategoryClick={handleCategoryClick}
               selectedCategories={selectedCategories}
             />
@@ -117,11 +138,9 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
           <div className="active-category">
             <button
               className="parent-category font-medium"
-              onClick={() => {
-                onClickBack();
-              }}
+              onClick={onClickBack}
             >
-              {activeParent?.name}
+              {activeParent.name}
               <CancelIcon fontSize="small" sx={{ color: '#ffffff' }} />
             </button>
             <div className="child-categories">
@@ -137,7 +156,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
                 All
               </button>
               <RenderCategories
-                categories={activeParent?.children as CategoryTreeItem[]}
+                categories={displayItems.childItems}
                 handleCategoryClick={handleCategoryClick}
                 selectedCategories={selectedCategories}
               />

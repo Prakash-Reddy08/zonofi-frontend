@@ -22,6 +22,7 @@ import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
 import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
+import { ModeSelector } from './mode-selector';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
@@ -52,6 +53,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     file,
     handleFileChange,
     handleRemoveFile,
+    messageMode,
+    handleModeSelector,
   } = useMessageInputCore({ channelId });
 
   const autoSize = () => {
@@ -59,7 +62,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     if (!input) return;
 
     setTimeout(() => {
-      const toKebabCase = (str) => str.replace(/([A-Z])/g, '-$1').toLowerCase();
+      const toKebabCase = (str: string) =>
+        str.replace(/([A-Z])/g, '-$1').toLowerCase();
 
       const fontStyles = Object.entries(chatStyles.fontRegular14Primary)
         .map(([key, value]) => `${toKebabCase(key)}: ${value};`)
@@ -95,9 +99,9 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
 
       if (textarea) {
         if (textarea.scrollHeight > textarea.clientHeight) {
-          setIsMultiline(true); // Content has flowed to a second line
+          setIsMultiline(true);
         } else {
-          setIsMultiline(false); // Content fits on a single line
+          setIsMultiline(false);
         }
       }
       event.target.style.height = 'auto';
@@ -184,11 +188,19 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                 className="msg-input__textarea-container"
                 style={{ backgroundColor: theme.chat.input.background }}
               >
+                <ModeSelector
+                  disabled={disabled}
+                  currentMode={messageMode}
+                  handleModeSelector={handleModeSelector}
+                />
                 <textarea
+                  id="message-input"
                   placeholder={
                     disabled
                       ? 'You can send only template messages'
-                      : 'Type message...'
+                      : messageMode === 'customer'
+                        ? 'Type message...'
+                        : 'Type internal note...'
                   }
                   className="msg-input__textarea comms-font-size-regular"
                   data-testid="message-input"
@@ -199,27 +211,22 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                   value={text}
                   style={{
                     ...chatStyles.fontRegular14Primary,
-                    background: theme.chat.input.background,
+                    background:
+                      messageMode === 'internal'
+                        ? theme.chat.input.internalNote
+                        : theme.chat.input.background,
                     backgroundColor: theme.chat.input.background,
                     paddingRight: text ? '85px' : '40px',
                   }}
                   disabled={disabled}
-                >
-                  {/* {getConnectedWabaAccountsResponse?.data?.length &&
-              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
-                </textarea>
+                />
                 <span
                   style={{
                     display: 'flex',
                     position: 'absolute',
                     top: '7px',
                     right: '8px',
-                    // position: 'absolute',
-                    // right: '55px',
-                    // top: '50%',
-                    // transform: 'translateY(-50%)',
                     color: theme.text.secondary,
-                    background: theme.chat.input.background,
                     cursor: 'pointer',
                     flex: 1,
                   }}
@@ -229,7 +236,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               </div>
               <MediaPreview files={file} handleRemoveFile={onRemoveFile} />
             </div>
-            {/* )} */}
           </div>
           <div className="input__emoji-msgSend-container">
             <div className="input__emoji-toggle">
@@ -276,7 +282,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               {loader ? <CircularProgress size={20} /> : <ChatSVGS.Airplane />}
             </button>
           </div>
-          {/* <MediaPreview files={file} handleRemoveFile={onRemoveFile} /> */}
         </div>
       </div>
     </div>

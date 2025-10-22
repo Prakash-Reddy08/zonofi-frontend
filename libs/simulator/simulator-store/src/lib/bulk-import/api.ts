@@ -1,0 +1,486 @@
+import { Api } from '../api';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
+import {
+  BulkImportDataRequest,
+  BulkImportDataResponse,
+  BulkImportListRequest,
+  BulkImportListResponse,
+  BulkRecordMappingStatusTextEnum,
+  BulkUploadRequest,
+  DownloadErpFileRequest,
+  DownloadErpFileResponse,
+  ERPUploadBatchUpdateRequest,
+  ERPUploadBatchUpdateResponse,
+  ErpFileUploadRequest,
+  ErpFileUploadResponse,
+  ErpUploadBatchDetailsRequest,
+  ErpUploadBatchDetailsResponse,
+  GetErpColumnMappingRequest,
+  GetErpColumnMappingResponse,
+  ListErpUploadsRequest,
+  ListErpUploadsResponse,
+  UpdateColumnMappingRequest,
+  UpdateErpSyncSettingsResponse,
+  UpdateErpSyncSettingsRequest,
+  GetErpSyncSettingResponse,
+  GetAppsListResponse,
+  UninstallAppResponse,
+  InstallAppResponse,
+  GetCredentialsResponse,
+  GenerateCredentialResponse,
+  ChangeApiKeyStatusResponse,
+  DeleteApiKeyResponse,
+  UploadInvoicePdfTemplateRequest,
+  GetInvoicePdfTemplateResponse,
+  GetInvoicePdfTemplateRequest,
+  GetPdfCoordinatesRequest,
+  GetPdfCoordinatesResponse,
+  UpdateInvoicePdfTemplateMappingRequest,
+} from './model';
+
+export const bulkImportApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    bulkUpload: builder.mutation<any, BulkUploadRequest>({
+      query(args) {
+        return {
+          url: `mdm-integration/uploadbatch`,
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
+    getBulkImportsList: builder.query<
+      BulkImportListResponse,
+      BulkImportListRequest
+    >({
+      query(arg) {
+        const { body, ...rest } = arg;
+        return {
+          url: `mdm-integration/uploadbatch/history`,
+          method: 'POST',
+          params: rest,
+          body,
+        };
+      },
+    }),
+    getBulkImportData: builder.query<
+      BulkImportDataResponse,
+      BulkImportDataRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
+          method: 'POST',
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const customerFirmName = response?.data?.customerFirmName?.map(
+            (item) => ({
+              id: item,
+              name: item,
+            })
+          );
+
+          const erpCustomerName = mapDataToInputItems(
+            customerFirmName,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: erpCustomerName,
+              key: ListInputItemOptions.erpCustomerName,
+            })
+          );
+
+          const mappingStatus = response?.data?.mapping_status?.map((item) => ({
+            id: item,
+            name: BulkRecordMappingStatusTextEnum[item],
+          }));
+
+          const erpMappingStatus = mapDataToInputItems(
+            mappingStatus,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: erpMappingStatus,
+              key: ListInputItemOptions.erpMappingStatus,
+            })
+          );
+
+          const transactionType = response?.data?.transactionType?.map(
+            (item) => ({
+              id: item,
+              name: item,
+            })
+          );
+
+          const erpTransactionType = mapDataToInputItems(
+            transactionType,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: erpTransactionType,
+              key: ListInputItemOptions.erpTransactionType,
+            })
+          );
+
+          const uploadStatus = response?.data?.upload_status?.map((item) => ({
+            id: item,
+            name: item,
+          }));
+
+          const taskStatus = mapDataToInputItems(
+            uploadStatus,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: taskStatus,
+              key: ListInputItemOptions.erpTaskStatus,
+            })
+          );
+        });
+      },
+    }),
+    erpFileUpload: builder.mutation<
+      ErpFileUploadResponse,
+      ErpFileUploadRequest
+    >({
+      query(args) {
+        return {
+          url: `mdm-integration/erp-sync/file-upload/${args?.workspaceId}`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.body,
+        };
+      },
+    }),
+    listErpUploads: builder.mutation<
+      ListErpUploadsResponse,
+      ListErpUploadsRequest
+    >({
+      query(args) {
+        return {
+          url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.body,
+        };
+      },
+    }),
+    downloadErpUploadedFile: builder.mutation<any, DownloadErpFileRequest>({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/details/download/${arg?.id}`,
+          params: arg?.params,
+          method: 'POST',
+          // responseHandler: (response) => response.,
+        };
+      },
+    }),
+    erpUploadBatchDetails: builder.mutation<
+      ErpUploadBatchDetailsResponse,
+      ErpUploadBatchDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `mdm-integration/erp-sync/details/${args?.erpBatchId}`,
+          method: 'POST',
+          params: args?.params,
+        };
+      },
+    }),
+    erpUploadBatchUpdate: builder.mutation<
+      ERPUploadBatchUpdateResponse,
+      ERPUploadBatchUpdateRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/update/${arg?.uploadBatchId}`,
+          method: 'POST',
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+    }),
+    updateColumnMapping: builder.mutation<any, UpdateColumnMappingRequest>({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/column-mapping`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
+    getErpColumnMapping: builder.mutation<
+      GetErpColumnMappingResponse,
+      GetErpColumnMappingRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/column-mapping`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    updateErpSyncSettings: builder.mutation<
+      UpdateErpSyncSettingsResponse,
+      UpdateErpSyncSettingsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-sync/settings`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
+
+    getErpSyncSettings: builder.query<
+      GetErpSyncSettingResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/erp-sync/settings',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    getAppsList: builder.query<
+      GetAppsListResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/erp-systems',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    installApp: builder.mutation<
+      InstallAppResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          appId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/install`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    uninstallApp: builder.mutation<
+      UninstallAppResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          appId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/uninstall`,
+          method: 'DELETE',
+          body: arg?.body,
+        };
+      },
+    }),
+    getCredentials: builder.query<
+      GetCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    generateCredentials: builder.mutation<
+      GenerateCredentialResponse,
+      {
+        body: {
+          workspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    changeApiKeyStatus: builder.mutation<
+      ChangeApiKeyStatusResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          clientId: string;
+          isActive: boolean;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials/status',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    deleteApiKey: builder.mutation<
+      DeleteApiKeyResponse,
+      {
+        clientId: string;
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/credentials/${arg?.clientId}`,
+          method: 'DELETE',
+          params: arg?.params,
+        };
+      },
+    }),
+    updateProcessingStatus: builder.mutation<
+      any,
+      {
+        uploadBatchId: string;
+        params: {
+          entity: string;
+          selectAll: boolean;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/uploadbatch/processing-status/${arg?.uploadBatchId}`,
+          method: 'PUT',
+          params: arg?.params,
+        };
+      },
+    }),
+    uploadInvoicePdfTemplate: builder.mutation<
+      any,
+      UploadInvoicePdfTemplateRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
+    getInvoicePdfTemplate: builder.query<
+      GetInvoicePdfTemplateResponse,
+      GetInvoicePdfTemplateRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getPdfCoordinates: builder.mutation<
+      GetPdfCoordinatesResponse,
+      GetPdfCoordinatesRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg?.sellerWorkspaceId}/regex/coordinates`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    updateInvoicePdfTemplateMapping: builder.mutation<
+      any,
+      UpdateInvoicePdfTemplateMappingRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/api/pdf-templates/${arg?.workspaceId}/mappings`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+  }),
+});
+
+export const {
+  useBulkUploadMutation,
+  useLazyGetBulkImportsListQuery,
+  useLazyGetBulkImportDataQuery,
+  useErpFileUploadMutation,
+  useListErpUploadsMutation,
+  useErpUploadBatchDetailsMutation,
+  useErpUploadBatchUpdateMutation,
+  useDownloadErpUploadedFileMutation,
+  useUpdateColumnMappingMutation,
+  useGetErpColumnMappingMutation,
+  useUpdateErpSyncSettingsMutation,
+  useLazyGetErpSyncSettingsQuery,
+  useLazyGetAppsListQuery,
+  useInstallAppMutation,
+  useUninstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useGenerateCredentialsMutation,
+  useChangeApiKeyStatusMutation,
+  useDeleteApiKeyMutation,
+  useUpdateProcessingStatusMutation,
+  useUploadInvoicePdfTemplateMutation,
+  useLazyGetInvoicePdfTemplateQuery,
+  useGetPdfCoordinatesMutation,
+  useUpdateInvoicePdfTemplateMappingMutation,
+} = bulkImportApi;

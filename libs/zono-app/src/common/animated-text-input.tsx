@@ -9,15 +9,13 @@ import React, {
 import {
   Pressable,
   StyleProp,
-  TextInput as RNTextInput,
   View,
   ViewStyle,
   ColorValue,
   TextStyle,
   DimensionValue,
-  TextInput,
   InputAccessoryView,
-  Platform,
+  TextInput as RNTextInput,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -34,6 +32,7 @@ import { Text } from './text';
 import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
+import { TextInput } from './text-input';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -71,6 +70,7 @@ interface AnimatedTextInputProps {
   placeholder?: string;
   placeholderTextColor?: ColorValue;
   needErrorIcon?: boolean;
+  validateInput?: ValidationRule;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -105,6 +105,7 @@ export const AnimatedTextInput = forwardRef(
       placeholder = '',
       placeholderTextColor,
       needErrorIcon,
+      validateInput,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -288,6 +289,7 @@ export const AnimatedTextInput = forwardRef(
               placeholder={isFocused ? ` ${placeholder}` : ''}
               placeholderTextColor={placeholderTextColor}
               allowFontScaling={false}
+              validateInput={validateInput}
             />
             {requireCount && (
               <Text

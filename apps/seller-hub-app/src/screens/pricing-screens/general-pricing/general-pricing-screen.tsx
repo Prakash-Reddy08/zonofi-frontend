@@ -3,6 +3,7 @@ import './general-pricing-screen.scss';
 import {
   CommonButton,
   FilterButton,
+  ProductFilters,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
@@ -11,6 +12,7 @@ import {
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import {
+  CategoryTreeItem,
   dispatch,
   FilterRoute,
   ProductCardVariant,
@@ -19,15 +21,12 @@ import {
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
-import ArrowBack from '@zonofi/svg-icons/arrow_left.svg';
 import { useNavigate } from 'react-router-dom';
 
 export const GeneralPricingScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -52,78 +51,96 @@ export const GeneralPricingScreen: React.FC = () => {
     onSelectProduct,
     filterIndex,
     setFilterIndex,
+    segmentFilters,
+    setSelectedSegment,
+    isEndOfList,
   } = useProductList();
 
   const navigate = useNavigate();
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Global Product Prices',
-        usingBaseLayout: !sharing,
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Global Product Prices',
+          layout: {
+            usingBaseLayout: !sharing,
           },
-          {
-            icon: <FilterButton route={FilterRoute.Product} />,
-            onPress: () => {
-              setFilterIndex(0);
-              setShowFilter(true);
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+            {
+              icon: <FilterButton route={FilterRoute.Product} />,
+              onPress: () => {
+                setFilterIndex(0);
+                setShowFilter(true);
+              },
+            },
+            ...(!sharing
+              ? [
+                  {
+                    icon: <ShareIcon color="#ffffff" />,
+                    onPress: () => setSharing(true),
+                  },
+                ]
+              : []),
+          ],
+          ...(sharing && {
+            leftIcon: {
+              icon: <BackArrow color="#ffffff" />,
+              onPress: () => {
+                setSharing(false);
+                setSelectedProducts(new Set());
+                dispatch(updateSelectedProducts([]));
+              },
+            },
+          }),
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Product',
+            onSearchAction: () => {
+              setShowSearch(false);
+              onSearchCancel();
             },
           },
-          ...(!sharing
-            ? [
-                {
-                  icon: <ShareIcon color="#ffffff" />,
-                  onPress: () => setSharing(true),
-                },
-              ]
-            : []),
-        ],
-        ...(sharing && {
-          leftIcon: <BackArrow color="#ffffff" />,
-          onLeftPress: () => {
-            setSharing(false);
-            setSelectedProducts(new Set());
-            dispatch(updateSelectedProducts([]));
-          },
-        }),
-        showSearch,
-        placeholderText: 'Search for Product',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
-        },
-      }}
-      screenProps={{ onScroll }}
-    >
-      <ProductList
-        data={productsData}
-        onScroll={onScroll}
-        lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
-        variant={
-          sharing
-            ? ProductCardVariant.SHARE_PRODUCT
-            : ProductCardVariant.EDIT_PRICE
-        }
-        total={total}
-        searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
-        updatedProducts={updatedProducts}
-        onUpdatePrice={onUpdatePrice}
-        isLoading={isLoading}
-        filterIndex={filterIndex}
-        setFilterIndex={setFilterIndex}
-        setShowFilter={setShowFilter}
-        showFilter={showFilter}
-        selectedProducts={selectedProducts}
-        onSelectProduct={onSelectProduct}
-      />
+        }}
+        screenProps={{ onScroll }}
+        filterProps={{
+          chipFilters: (
+            <ProductFilters
+              segments={segmentFilters}
+              categories={categoryTree as CategoryTreeItem}
+              updateSelectedCategories={setSelectedCategories}
+              updateSelectedSegments={setSelectedSegment}
+            />
+          ),
+        }}
+      >
+        <ProductList
+          data={productsData}
+          onScroll={onScroll}
+          lastItemRef={lastItemRef}
+          variant={
+            sharing
+              ? ProductCardVariant.SHARE_PRODUCT
+              : ProductCardVariant.EDIT_PRICE
+          }
+          total={total}
+          searchKey={searchKey as string}
+          updatedProducts={updatedProducts}
+          onUpdatePrice={onUpdatePrice}
+          isLoading={isLoading}
+          filterIndex={filterIndex}
+          setFilterIndex={setFilterIndex}
+          setShowFilter={setShowFilter}
+          showFilter={showFilter}
+          selectedProducts={selectedProducts}
+          onSelectProduct={onSelectProduct}
+          isEndOfList={isEndOfList}
+        />
+      </BaseLayout>
       {Object.keys(updatedProducts).length > 0 && (
         <View className="save-general-prices-button">
           <CommonButton
@@ -143,6 +160,6 @@ export const GeneralPricingScreen: React.FC = () => {
         message={'Pricing Updated Successfully!'}
         description={'Pricing for your products had been updated successfully'}
       />
-    </BaseLayout>
+    </>
   );
 };

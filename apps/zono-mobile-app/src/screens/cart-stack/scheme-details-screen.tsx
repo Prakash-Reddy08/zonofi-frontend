@@ -122,6 +122,9 @@ export const SchemeDetailsScreen: React.FC<
     schemeDetails?.endsAt
   );
 
+  console.log('productDetails-==-=-=-<>>>', productDetails);
+  console.log('schemeDetails-==-=-=-<>>>', schemeDetails);
+
   return (
     <ScreenWrapper
       containerStyle={[
@@ -218,18 +221,22 @@ export const SchemeDetailsScreen: React.FC<
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}
           >
             <HeaderWithInfo
-              amount={Number(schemeDetails?.pts) / 100}
+              amount={Number(schemeDetails?.pts)}
               firstSub={Strings.PRICE}
-              secondSub={'18% GST is applicable'}
+              secondSub={
+                productDetails?.taxCategory?.name
+                  ? `${productDetails?.taxCategory?.name} is applicable`
+                  : ''
+              }
             />
             <HeaderWithInfo
               amount={10}
               firstSub={Strings.YOUR_MARGIN}
-              secondSub={Strings.X_PERCENT.replace('X', '12')}
+              secondSub={''}
               amountColor={colors['lightTheme'].magentaViolet}
             />
             <HeaderWithInfo
-              amount={productDetails?.stock}
+              amount={Number(productDetails?.stock)}
               firstSub={Strings.CRR_STOCK}
               secondSub={Strings.PACK_SIZE_X.replace(
                 'X',
@@ -352,13 +359,13 @@ export const SchemeDetailsScreen: React.FC<
           >
             <HeaderWithSub
               header={Strings.PTR}
-              sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.PTR || 0)}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />
             <HeaderWithSub
               header={Strings.MRP}
-              sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.MRP || 0)}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />

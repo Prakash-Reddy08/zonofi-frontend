@@ -1,13 +1,28 @@
 import {
   BannerTypeKeys,
   GenerateLinkParams,
+  getMediaTemplateFromObject,
+  getUnknownTemplate,
+  InvoiceMessage,
   Media,
   MessageAction,
   MessageType,
+  OrderMessage,
+  PaymentMessage,
   TemplateKeys,
+  TemplateParams,
 } from '@zonofi/common';
 import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 import i18next from 'i18next';
+import {
+  getCampaignParams,
+  getInvoiceTemplateParams,
+  getListTemplateParams,
+  getOrderTemplateParams,
+  getPaymentTemplateParams,
+} from './generate-tempate';
+import { isEmpty } from 'lodash';
+import { TemplateComponentsMap } from '../constants';
 
 const extractSubtype = (url: any): string => {
   if (typeof url === 'object') url = url?.[0]?.url;
@@ -135,4 +150,73 @@ export const getMessageTagColor = (tag: string): string => {
   if (isOrderTag) return '#DD360C';
   if (isPaymentTag) return '#2ABB7F';
   return '#8C8C8C';
+};
+
+export const createTemplateParamsMap = (
+  data: any,
+  sellerName: string,
+  channelName: string,
+  media: any[]
+): Record<TemplateKeys, TemplateParams> => {
+  const orderTemplates = getOrderTemplateParams(
+    data as OrderMessage,
+    sellerName
+  );
+  const invoiceTemplate = getInvoiceTemplateParams(
+    data as InvoiceMessage,
+    sellerName
+  );
+  const paymentTemplate = getPaymentTemplateParams(
+    data as PaymentMessage,
+    sellerName,
+    channelName || '',
+    media?.[0]?.cUrl
+  );
+  const listTemplate = getListTemplateParams(data);
+  const campaignTemplate = getCampaignParams(data);
+
+  return {
+    ...orderTemplates,
+    ...invoiceTemplate,
+    ...paymentTemplate,
+    ...listTemplate,
+    ...campaignTemplate,
+    media: [],
+    unknown: [],
+  } as Record<TemplateKeys, TemplateParams>;
+};
+
+export const handleDataBasedTemplates = (
+  data: any,
+  templateName: TemplateKeys | undefined,
+  sellerName: string,
+  channelName: string,
+  media: any[],
+  text: string,
+  fileUrl: string | undefined
+) => {
+  if (templateName === 'media') {
+    return { template: getMediaTemplateFromObject(media, text, fileUrl) };
+  }
+
+  if (templateName === 'unknown' && !isEmpty(text)) {
+    return { template: getUnknownTemplate(text) };
+  }
+
+  if (templateName) {
+    const TemplateParamsMap = createTemplateParamsMap(
+      data,
+      sellerName,
+      channelName,
+      media
+    );
+    const params = TemplateParamsMap[templateName];
+    const components = TemplateComponentsMap[templateName];
+
+    return {
+      template: { [templateName]: { params, components } },
+    };
+  }
+
+  return null;
 };

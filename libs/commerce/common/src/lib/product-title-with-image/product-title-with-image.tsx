@@ -208,7 +208,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ) : null}
         </div>
         <span
-          className={`primary-font-bold ${
+          className={`primary-font-semibold ${
             noAction ? 'product-title-text' : 'product-title-with-image-name'
           }`}
         >

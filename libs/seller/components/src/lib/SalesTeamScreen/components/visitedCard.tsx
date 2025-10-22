@@ -146,7 +146,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   color: '#758195',
                 }}
               >
-                {`+91 ${visits?.customerDetails?.phone?.slice(3)}`}
+                {`+${visits?.customerDetails?.phone}`}
               </span>
             )}
             <GetString
@@ -182,7 +182,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(order.orderPlacedAt).format('h:mm A')} Order Placed`}
+                  {`${moment(order.orderPlacedAt).format(
+                    'h:mm A'
+                  )} Order Placed`}
                 </span>
                 <span>
                   <span
@@ -231,7 +233,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).format('h:mm A')} Payment Collected`}
+                  {`${moment(payment.paymentDate).format(
+                    'h:mm A'
+                  )} Payment Collected`}
                 </span>
                 <span>
                   <span
@@ -275,7 +279,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
           />
           <div className="visited-card-location-detail">
             <GetString
-              text={`${moment(visits?.visitedDateTime).format('h:mm A')} Check In`}
+              text={`${moment(visits?.visitedDateTime).format(
+                'h:mm A'
+              )} Check In`}
               fontSize="12px"
               fontColor="#151515"
               fontStyle="semibold"
@@ -445,7 +451,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
               />
               <div className="visited-card-location-detail">
                 <GetString
-                  text={`${moment(visits?.checkoutTime).format('h:mm A')} Check Out`}
+                  text={`${moment(visits?.checkoutTime).format(
+                    'h:mm A'
+                  )} Check Out`}
                   fontSize="12px"
                   fontColor="#151515"
                   fontStyle="semibold"

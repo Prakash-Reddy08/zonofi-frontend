@@ -17,7 +17,6 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import React, { useContext, useEffect } from 'react';
-import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -151,9 +150,10 @@ export const useSalesTeamCheckinReport = () => {
         salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
           ? Number(
               salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
-            ) / 100
+            )
           : 0,
-        'Total Payment collected value'
+        'Total Payment collected value',
+        true
       ),
     },
   ];
@@ -249,8 +249,9 @@ export const useSalesTeamCheckinReport = () => {
               ? Number(
                   salesTeamCheckinReportResponse?.data
                     ?.totalPaymentCollectedValue
-                ) / 100
-              : 0
+                )
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -271,9 +272,10 @@ export const useSalesTeamCheckinReport = () => {
         title: 'Total Payment collected by UPI',
         value:
           getFormattedAmount(
-            (Number(
+            Number(
               salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
-            ) ?? 0) / 100
+            ) ?? 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -285,9 +287,10 @@ export const useSalesTeamCheckinReport = () => {
         title: 'Total Payment collected by Cash',
         value:
           getFormattedAmount(
-            (Number(
+            Number(
               salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
-            ) ?? 0) / 100
+            ) ?? 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -299,10 +302,11 @@ export const useSalesTeamCheckinReport = () => {
         title: 'Total Payment collected by Cheque',
         value:
           getFormattedAmount(
-            (Number(
+            Number(
               salesTeamCheckinReportResponse?.data
                 ?.totalPaymentCollectedByCheque
-            ) ?? 0) / 100
+            ) ?? 0,
+            true
           ) ?? 0,
       },
       theme,

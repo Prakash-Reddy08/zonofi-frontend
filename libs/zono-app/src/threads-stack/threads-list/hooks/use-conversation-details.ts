@@ -47,7 +47,7 @@ export const useConversationDetails = (
   const { customerId = '' } = currentConversation ?? {};
 
   const waConfig = useAppSelector(getWaConfig);
-  const waConfigId = waConfig?.[0]?.id;
+  const waConfigId = waConfig?.id;
 
   /** fetch conversation if from notification */
   useEffect(() => {
@@ -178,13 +178,13 @@ export const useConversationDetails = (
 
       try {
         setListLoader(false);
-        await publishMessage(
+        await publishMessage({
           channelId,
           message,
-          [],
+          inviteIds: [],
+          isInternalNote: selectedType === 'note',
           conversationId,
-          selectedType === 'note'
-        );
+        });
         handleSendMsg();
       } finally {
         setMessageInput('');

@@ -45,11 +45,11 @@ export const InvoiceListScreen: React.FC = () => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
 
+  console.log({ sendInvoicesType });
+
   const {
     invoiceData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     lastPath,
     onInvoiceItemPress,
     onScroll,
@@ -61,16 +61,16 @@ export const InvoiceListScreen: React.FC = () => {
     isLoading,
     filterPage,
     setFilterPage,
-    selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
     setAppliedStatus,
     handleSelectAll,
     searchKey,
     onSearchCancel,
+    isEndOfList,
   } = useInvoiceList();
 
-  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const chips = useMemo(
@@ -157,16 +157,21 @@ export const InvoiceListScreen: React.FC = () => {
       <BaseLayout
         headerProps={{
           title: getTitle(),
-          leftIcon: <ArrowLeft color="#ffffff" />,
-          ...(sendInvoicesType?.length !== 0 && {
-            onLeftPress: () => {
-              setSelectInvoice(false);
-              dispatch(updateSendInvoiceType(''));
-              dispatch(clearSelectedItemIds());
-              dispatch(clearSelectedItemsMap());
-            },
-          }),
-          usingBaseLayout: sendInvoicesType?.length === 0,
+          leftIcon: {
+            icon: <ArrowLeft color="#ffffff" />,
+            onPress:
+              sendInvoicesType?.length !== 0
+                ? () => {
+                    setSelectInvoice(false);
+                    dispatch(updateSendInvoiceType(''));
+                    dispatch(clearSelectedItemIds());
+                    dispatch(clearSelectedItemsMap());
+                  }
+                : undefined,
+          },
+          layout: {
+            usingBaseLayout: sendInvoicesType?.length === 0,
+          },
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
@@ -196,8 +201,10 @@ export const InvoiceListScreen: React.FC = () => {
               ),
             },
           ],
-          showSearch,
-          onSearchLeft: () => setShowSearch(false),
+          search: {
+            enabled: showSearch,
+            onSearchAction: () => setShowSearch(false),
+          },
         }}
         screenProps={{ onScroll }}
         filterProps={{
@@ -213,8 +220,6 @@ export const InvoiceListScreen: React.FC = () => {
           lastPath={lastPath}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}
-          pageNo={pageNo}
-          isPageLoading={isPageLoading}
           setSelectInvoice={setSelectInvoice}
           handleSendBulkInvoice={handleSendBulkInvoice}
           showSelection={sendInvoicesType?.length !== 0}
@@ -222,16 +227,17 @@ export const InvoiceListScreen: React.FC = () => {
           searchKey={searchKey}
           showSearch={showSearch}
           onSearchCancel={onSearchCancel}
+          isEndOfList={isEndOfList}
         />
-        {selectedInvoiceIds?.length > 0 && (
-          <View className="continue-bottom-button">
-            <CommonButton
-              text="View Selected Invoices"
-              onPress={onContinuePress}
-            />
-          </View>
-        )}
       </BaseLayout>
+      {selectedInvoiceIds?.length > 0 && (
+        <View className="continue-bottom-button">
+          <CommonButton
+            text="View Selected Invoices"
+            onPress={onContinuePress}
+          />
+        </View>
+      )}
       <FilterModal
         route={FilterRoute.Invoice}
         onClose={() => setShowFilter(false)}

@@ -25,6 +25,7 @@ export const ConversationListScreen: React.FC = () => {
     setFilterPage,
     showFilter,
     setShowFilter,
+    isEndOfList,
   } = useGetConversationList();
 
   const {
@@ -71,12 +72,14 @@ export const ConversationListScreen: React.FC = () => {
         isLoading={isLoading}
         findStatusCategory={findStatusCategory}
         findTagType={findTagType}
+        isEndOfList={isEndOfList}
       />
       <ConversationsModalGroup
         modalState={modalState}
         onCloseModal={onCloseModal}
         updateConversations={updateConversations}
         onActionPress={onActionPress}
+        findTagType={findTagType}
         filterState={{
           open: showFilter,
           page: filterPage ?? '',

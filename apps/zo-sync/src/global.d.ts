@@ -7,6 +7,7 @@ declare global {
         xmlReqData,
         workspaceId,
       }) => Promise<any>;
+      getStockGroups: ({ hostname, xmlReqData }) => Promise<any>;
       getTallyVoucherCustomers: ({
         hostname,
         xmlReqData,

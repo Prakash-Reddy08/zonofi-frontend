@@ -1,4 +1,5 @@
 import { getConfigValue } from '@zonofi/common';
+import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -41,6 +42,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const isSimulation = searchParams.get('isSimulation');
+  const hideTour = searchParams.get('hideTour');
   const waSessionId = searchParams.get('sessionId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
@@ -109,8 +111,12 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('2nd consle log');
     if (isSimulation === 'true') {
       dispatch(updateisSimulation(true));
-      dispatch(updateIsTourActive(true));
-      dispatch(updateCurrentTooltipIndex(0));
+      if (hideTour && hideTour === 'true') {
+        dispatch(updateIsTourActive(false));
+      } else {
+        dispatch(updateIsTourActive(true));
+        dispatch(updateCurrentTooltipIndex(0));
+      }
     }
     if (redirectUrl) {
       getRedirectUrl();
@@ -166,6 +172,13 @@ export const InviteLoadingScreen: React.FC = () => {
               whatsappPhoneNo: responseData?.waConfig?.whatsappPhoneNo,
             };
           }
+          if (responseData.workspace) {
+            storeData.workspaceConfig = {
+              currency: responseData.workspace
+                .defaultCurrencyCode as SupportedCurrency,
+              timezone: responseData.workspace.timezone,
+            };
+          }
           dispatch(onSuccess(storeData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
           else if (target === 'reorder')
@@ -187,7 +200,9 @@ export const InviteLoadingScreen: React.FC = () => {
               workspaceId: sellerWorkspaceId,
             });
             navigate(
-              `${WEBROUTES.CAMPAIGN}/${campaignId}${pvIds ? `?pvIds=${pvIds}` : ``}`
+              `${WEBROUTES.CAMPAIGN}/${campaignId}${
+                pvIds ? `?pvIds=${pvIds}` : ``
+              }`
             );
           } else if (target === 'es') {
             navigate(
@@ -282,7 +297,9 @@ export const InviteLoadingScreen: React.FC = () => {
     }
 
     // Construct the final URL
-    const newUrl = `${redirectBaseUrl}${allParams.toString() ? `?${allParams.toString()}` : ''}`;
+    const newUrl = `${redirectBaseUrl}${
+      allParams.toString() ? `?${allParams.toString()}` : ''
+    }`;
 
     console.log('Redirecting to:', newUrl);
     window.location.assign(newUrl);

@@ -4,6 +4,7 @@ import {
   ChipFilters,
   DateRangeFilter,
   EmptyStateView,
+  EndListView,
   FilterButton,
   FilterModal,
   ListSkeleton,
@@ -31,11 +32,10 @@ export const AcceptPaymentsScreen: React.FC = () => {
     chips,
     paymentsData,
     onScroll,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     isLoading,
     onPaymentCardPress,
+    isEndOfList,
   } = usePaymentList();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -72,10 +72,12 @@ export const AcceptPaymentsScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          showSearch,
-          placeholderText: 'Search for Payments',
-          onSearchLeft: () => {
-            setShowSearch(false);
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Payments',
+            onSearchAction: () => {
+              setShowSearch(false);
+            },
           },
         }}
         screenProps={{ onScroll }}
@@ -85,23 +87,27 @@ export const AcceptPaymentsScreen: React.FC = () => {
         ) : (
           <>
             <ChipFilters sections={chips} />
-            {isEmpty(paymentsData) && (
+            {isEmpty(paymentsData) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoPaymentIcon}
                 message={'No Payments Found'}
               />
+            ) : (
+              <>
+                <View className="payment-view-content">
+                  {paymentsData?.map((payment) => (
+                    <PaymentCard
+                      key={payment.id}
+                      item={payment}
+                      onCardPress={onPaymentCardPress}
+                    />
+                  ))}
+                </View>
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            <View className="payment-view-content">
-              {paymentsData?.map((payment) => (
-                <PaymentCard
-                  key={payment.id}
-                  item={payment}
-                  onCardPress={onPaymentCardPress}
-                />
-              ))}
-            </View>
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
           </>
         )}
       </BaseLayout>

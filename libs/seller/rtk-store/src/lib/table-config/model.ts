@@ -48,7 +48,8 @@ export type PriceListColumnKey =
   | 'filterby'
   | 'numProducts'
   | 'cfa'
-  | 'customer';
+  | 'customer'
+  | 'segment';
 
 export type PriceProductListColumnKey =
   // | 'sNo'
@@ -1022,10 +1023,7 @@ export type PaymentReportsColumnKey =
 
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
-  | 'orderDate'
   | 'salespersonName'
-  | 'clockIns'
-  | 'clockOuts'
   | 'customers'
   | 'checkIns'
   | 'noOfOrders'
@@ -1039,7 +1037,10 @@ export type SalesLeaderboardReportColumnKey =
 
 export type SalesTeamClockInReportColumnKey =
   | 'sNo'
+  | 'salesLeaderBoardDate'
   | 'salespersonName'
+  | 'clockIns'
+  | 'clockOuts'
   | 'customers'
   | 'checkIns'
   | 'noOfOrders'
@@ -1049,7 +1050,9 @@ export type SalesTeamClockInReportColumnKey =
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'paymentsCollectedByCheque'
+  | 'clockInLocation'
+  | 'clockOutLocation';
 
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
@@ -1329,8 +1332,6 @@ export type TableKey =
   | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
-  | 'chatActionSendPrices'
-  | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
   | 'chatActionViewProducts'

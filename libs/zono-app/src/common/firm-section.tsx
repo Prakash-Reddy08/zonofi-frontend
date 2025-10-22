@@ -218,6 +218,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                         },
                       ]}
                       autofocus={true}
+                      validateInput={option.validateInput}
                     />
                   )}
                 </View>

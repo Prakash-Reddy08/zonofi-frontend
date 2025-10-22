@@ -1,0 +1,55 @@
+.empty-conversation_container {
+  flex: 1;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.pn-msg-list {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+  position: relative;
+  bottom: 0;
+
+  &-scroller {
+    display: flex;
+    flex-direction: column-reverse;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transform: 0;
+    transition: transform 0.2s ease-out;
+    height: 100%;
+    padding: 8px;
+  }
+
+  &-placeholder {
+    flex-grow: 1;
+  }
+
+  &__unread {
+    border-radius: 20px;
+    cursor: pointer;
+    align-self: center;
+    padding: 8px 16px;
+    position: absolute;
+    z-index: 5;
+
+    svg {
+      vertical-align: bottom;
+    }
+  }
+
+  .dateSeparator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    padding: 4px 12px;
+    background-color: #ffffff;
+    border: 1px solid;
+    border-radius: 64px;
+    box-shadow: 0px 1px 0.5px #0b141a21;
+  }
+}

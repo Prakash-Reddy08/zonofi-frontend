@@ -13,6 +13,7 @@ import { invoiceListItemSchema } from './list-message-schema';
 import { campaignSchema } from './campaign-schema';
 import { interactiveSchema } from './interactive-template-schema';
 import { priceListMessageSchema } from './price-list-message-schema';
+import { contactTemplateSchema } from './contact-message-schema';
 
 export const actionSchema = z.object({
   uuid: z.string(),
@@ -147,6 +148,11 @@ const messagePayloadSchema = (
         name: z.string(),
       })
       .optional(),
+    reply: z
+      .object({
+        text: z.string(),
+      })
+      .optional(),
     formAnswerId: z.string().optional(),
     formId: z.string().optional(),
     actionBy: userSchema.optional(),
@@ -201,6 +207,10 @@ export const messagePayload = z.union([
     type: z.literal(MessageType.INTERACTIVE),
     intent: messageTypeSchema.optional(),
   }),
+  messagePayloadSchema(z.undefined(), contactTemplateSchema).extend({
+    type: z.literal(MessageType.CONTACTS),
+    intent: messageTypeSchema.optional(),
+  }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,
     intent: messageTypeSchema.optional(),
@@ -217,4 +227,5 @@ export const messageEnvelopeSchema = z.object({
   publisher: z.string().optional(),
   uuid: z.string().optional(),
   actions: messageActionSchema,
+  isInternalNote: z.boolean().optional(),
 });

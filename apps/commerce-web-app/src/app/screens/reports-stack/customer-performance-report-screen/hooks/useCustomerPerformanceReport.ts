@@ -1,8 +1,6 @@
 import {
   CustomerByOrderValuee,
   EpochScreenType,
-  ListInputItemOptions,
-  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   getAppliedFilters,
   getAppliedFiltersByScreen,
@@ -121,19 +119,22 @@ export const useCustomerPerformanceReport = () => {
     const searchCardContentText = `Total Orders: ${
       data?.totalOrders
     } | Order Value: ${getFormattedAmount(
-      data?.totalValue ? Number(data?.totalValue) / 100 : 0
-    )} | No of Invoices: ${data?.totalInvoices} | Invoices Value : ${getFormattedAmount(
-      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) / 100 : 0
+      data?.totalValue ? Number(data?.totalValue) : 0
+    )} | No of Invoices: ${
+      data?.totalInvoices
+    } | Invoices Value : ${getFormattedAmount(
+      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) : 0,
+      true
     )} | Total Pending Invoices: ${
       data?.totalPendingInvoices
     } | Total Pending Invoices Value: ${getFormattedAmount(
       data?.totalPendingInvoicesValue
-        ? Number(data?.totalPendingInvoicesValue) / 100
-        : 0
+        ? Number(data?.totalPendingInvoicesValue)
+        : 0,
+      true
     )} | Total Outstanding: ${getFormattedAmount(
-      data?.totalOutstandingAmount
-        ? Number(data?.totalOutstandingAmount) / 100
-        : 0
+      data?.totalOutstandingAmount ? Number(data?.totalOutstandingAmount) : 0,
+      true
     )}`;
     return {
       searchCardHeaderText,
@@ -207,9 +208,7 @@ export const useCustomerPerformanceReport = () => {
       title: 'Total Order Value',
       value: reportSummaryCurrencyValue(
         customerPerformanceReportAPIResponse?.data?.totalOrderValue
-          ? Number(
-              customerPerformanceReportAPIResponse?.data?.totalOrderValue
-            ) / 100
+          ? Number(customerPerformanceReportAPIResponse?.data?.totalOrderValue)
           : 0,
         'Total Order Amount'
       ),
@@ -229,9 +228,10 @@ export const useCustomerPerformanceReport = () => {
         customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
           ? Number(
               customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
-            ) / 100
+            )
           : 0,
-        'Total Invoices Value'
+        'Total Invoices Value',
+        true
       ),
       percentage: 0,
     },
@@ -239,11 +239,10 @@ export const useCustomerPerformanceReport = () => {
       title: 'Total Outstanding',
       value: reportSummaryCurrencyValue(
         customerPerformanceReportAPIResponse?.data?.totalOutStanding
-          ? Number(
-              customerPerformanceReportAPIResponse?.data?.totalOutStanding
-            ) / 100
+          ? Number(customerPerformanceReportAPIResponse?.data?.totalOutStanding)
           : 0,
-        'Total Outstanding'
+        'Total Outstanding',
+        true
       ),
       percentage: 0,
     },
@@ -286,7 +285,7 @@ export const useCustomerPerformanceReport = () => {
           customerPerformanceReportAPIResponse?.data?.totalOrderValue
             ? Number(
                 customerPerformanceReportAPIResponse?.data?.totalOrderValue
-              ) / 100
+              )
             : 0
         ),
       },
@@ -323,8 +322,9 @@ export const useCustomerPerformanceReport = () => {
           customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
             ? Number(
                 customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
-              ) / 100
-            : 0
+              )
+            : 0,
+          true
         ),
       },
       theme,
@@ -350,8 +350,9 @@ export const useCustomerPerformanceReport = () => {
             ? Number(
                 customerPerformanceReportAPIResponse?.data
                   ?.totalPendingInvoicesValue
-              ) / 100
-            : 0
+              )
+            : 0,
+          true
         ),
       },
       theme,
@@ -365,8 +366,9 @@ export const useCustomerPerformanceReport = () => {
           customerPerformanceReportAPIResponse?.data?.totalOutStanding
             ? Number(
                 customerPerformanceReportAPIResponse?.data?.totalOutStanding
-              ) / 100
-            : 0
+              )
+            : 0,
+          true
         ),
       },
       theme,

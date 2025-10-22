@@ -11,6 +11,7 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -24,6 +25,9 @@ import {
 } from '@zonofi/seller-erp-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
+import { useJsonToCsv } from 'react-json-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 
 interface tableListType {
   id: string;
@@ -34,7 +38,7 @@ interface tableListType {
   productTitle: string;
   productPts: string;
   productPtr: string;
-  priceListItems: string;
+  priceListItems: any[];
   toBeProcessed: boolean;
   sNo: string;
   customers: {
@@ -74,7 +78,12 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
-
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  const { saveAsCsv } = useJsonToCsv();
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -175,58 +184,71 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   const getColumnData = () => {
     let tableList: tableListType[] = [];
 
-    getPriceListsPreviewAPIResponse?.data?.records?.forEach((item, index) => {
-      let isEdited = editedRecords?.[item?.id];
+    // Group by price list code
+    const grouped = getPriceListsPreviewAPIResponse?.data?.records?.reduce(
+      (acc, item) => {
+        const key = `${item.code}-${item.name}`;
+        if (!acc[key]) {
+          acc[key] = { parent: item, children: [] };
+        }
+        acc[key].children.push(item);
+        return acc;
+      },
+      {} as Record<string, { parent: any; children: any[] }>
+    );
 
-      if (isEdited) {
-        item = editedRecords[item?.id];
-      }
+    // Flatten into parent + child rows
+    Object.values(grouped).forEach(({ parent, children }, index) => {
+      const isEdited = editedRecords?.[parent?.id];
+      const parentData = isEdited ? editedRecords[parent?.id] : parent;
 
-      tableList?.push({
-        id: item?.id,
+      // Parent row
+      tableList.push({
+        id: parentData?.id,
         rowType: 'parent',
-        code: item?.code,
-        name: item?.name,
+        code: parentData?.code,
+        name: parentData?.name,
         productSku: '-',
         productTitle: '-',
         productPts: '-',
         productPtr: '-',
-        priceListItems: item?.priceListItems,
-        toBeProcessed: item?.toBeProcessed,
-        sNo: (index + 1)?.toString(),
-        customers: item?.customers,
-        mapping_status: item?.mapping_status,
-        upload_status: item?.upload_status,
-        mdmerror: item?.mdmerror,
+        priceListItems: children, // keep raw children if needed
+        toBeProcessed: parentData?.toBeProcessed,
+        sNo: (index + 1).toString(),
+        customers: parentData?.customers,
+        mapping_status: parentData?.mapping_status,
+        upload_status: parentData?.upload_status,
+        mdmerror: parentData?.mdmerror,
       });
-      try {
-        JSON.parse(item?.priceListItems || '[]')?.forEach((product) => {
-          tableList?.push({
-            id: '',
-            rowType: 'child',
-            code: '',
-            name: '',
-            productSku: product?.skuCode || '-',
-            productTitle: product?.productName || '-',
-            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
-            priceListItems: '',
-            toBeProcessed: false,
-            sNo: '',
-            customers: item?.customers,
-            mapping_status: null,
-            upload_status: item?.upload_status,
-            mdmerror: item?.mdmerror,
-          });
+
+      // Child rows (products)
+      children.forEach((product) => {
+        tableList.push({
+          id: product?.id,
+          rowType: 'child',
+          code: '',
+          name: '',
+          productSku: product?.skuCode || '-',
+          productTitle: product?.productName || '-',
+          productPts:
+            getFormattedAmount(Number(product?.pts) || 0, true) || '-',
+          productPtr:
+            getFormattedAmount(Number(product?.ptr) || 0, true) || '-',
+          priceListItems: [],
+          toBeProcessed: false,
+          sNo: '',
+          customers: product?.customers,
+          mapping_status: null,
+          upload_status: product?.upload_status,
+          mdmerror: product?.mdmerror,
         });
-      } catch (error) {
-        console.log(error);
-      }
+      });
     });
 
     console.log('tableList: ', tableList);
 
-    return tableList?.map((item, index) => {
+    // Format for table UI
+    return tableList.map((item) => {
       return {
         sNo: item?.rowType === 'parent' ? item?.sNo : '',
         updateData: item?.rowType === 'parent' ? renderCheckbox(item) : '',
@@ -262,14 +284,19 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
                   : item?.mapping_status
               }
               entity="PRICE LIST"
-              subText={''} // getMappingBasedOnText(item?.mapping_criteria?.criteria)
+              subText={''}
             />
           ) : (
             <></>
           ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>
@@ -452,8 +479,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getPriceListsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -461,7 +488,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -477,7 +504,17 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    selectedTab,
   ]);
+
+  useEffect(() => {
+    if (getPriceListsPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getPriceListsPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getPriceListsPreviewAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -493,6 +530,79 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
       );
     }
   }, [updateRecordAPIResponse]);
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
+      }
+    }
+  }, [fileDataResponse]);
 
   console.log('editedRecords: ', editedRecords);
 
@@ -517,5 +627,10 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     onClickFirstButton,
     customersListDrawer,
     setCustomersListDrawer,
+    searchKey,
+    getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

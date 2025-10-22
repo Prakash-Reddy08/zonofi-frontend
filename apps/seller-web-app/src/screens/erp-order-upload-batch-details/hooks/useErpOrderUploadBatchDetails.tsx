@@ -193,7 +193,7 @@ export const useErpOrderUploadBatchDetails = () => {
         },
         skuCount: skuCount,
         netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue / 100)
+          ? getFormattedAmount(item?.totalOrderValue)
           : '-',
         tags: item?.tag
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'

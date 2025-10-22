@@ -25,7 +25,7 @@ export const useProducts = () => {
         name: item?.name || '-',
         sellerprice:
           item?.productVariants_listPrice != null
-            ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
+            ? `₹${item.productVariants_listPrice.toFixed(2)}`
             : '-',
         status: item?.upload_status || '-',
       })) || []

@@ -23,7 +23,7 @@ import {
   processText,
 } from '../../create-campaigns/mobile-preview';
 import '../chat-action-view-campaign-drawer.scss';
-import { getFileNameFromUrl } from '@zonofi/common';
+import { getFileNameFromUrl, toMajorCurrency } from '@zonofi/common';
 
 interface AnalyticsProps {
   data: {
@@ -454,7 +454,7 @@ const MobilePreview = ({
               {
                 messages: [
                   product?.name,
-                  (Number(product?.price) / 100)?.toString(),
+                  toMajorCurrency(product?.price)?.toString(),
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },

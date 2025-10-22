@@ -16,6 +16,7 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateProcessingStatusMutation,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -28,6 +29,9 @@ import {
 } from '@zonofi/seller-erp-stack';
 import { getTaskTag } from './getTaskStatus';
 import { ERPDataSyncDivisionConfig } from '../configs/division';
+import { useJsonToCsv } from 'react-json-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 
 export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);
@@ -58,6 +62,13 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  const { saveAsCsv } = useJsonToCsv();
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -246,7 +257,12 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
         ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>
@@ -421,8 +437,8 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getDivisionPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -430,7 +446,7 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -447,7 +463,17 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
+
+  useEffect(() => {
+    if (getDivisionsPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getDivisionsPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getDivisionsPreviewAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -463,6 +489,79 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
       );
     }
   }, [updateRecordAPIResponse]);
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
+      }
+    }
+  }, [fileDataResponse]);
 
   console.log('editedRecords: ', editedRecords);
 
@@ -487,5 +586,10 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
     onClickFirstButton,
     customersListDrawer,
     setCustomersListDrawer,
+    searchKey,
+    getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

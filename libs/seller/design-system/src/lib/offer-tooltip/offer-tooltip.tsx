@@ -23,6 +23,8 @@ import moment from 'moment';
 import './offer-tooltip.scss';
 import { getToolTip } from '../tool-tip/tool-tip';
 import { BorderDotStyle } from '../border-dot-styles';
+import { borderRadius } from '@mui/system';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -150,7 +152,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     {
       label: 'Buying Price',
       value: schemeData?.ptr
-        ? `₹ ${(Number(schemeData?.ptr) / 100).toFixed(2)}`
+        ? getFormattedAmount(Number(schemeData?.ptr))
         : '-',
     },
   ];
@@ -351,6 +353,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             : '#B57900'
           : theme.primary
       }
+      contentStyles={{ borderRadius: 12 }}
+      containerStyles={{ borderRadius: 12 }}
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}
       content={

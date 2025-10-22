@@ -11,11 +11,11 @@ const SettingsLayout = lazy(() =>
     default: m.SettingsLayout,
   }))
 );
-// const ImportSettingsLayout = lazy(() =>
-//   import('../../../screens/ImportSettingsLayout/import-settings').then((m) => ({
-//     default: m.ImportSettingsLayout,
-//   }))
-// );
+const ImportSettingsLayout = lazy(() =>
+  import('../../../screens/ImportSettingsLayout/import-settings').then((m) => ({
+    default: m.ImportSettingsLayout,
+  }))
+);
 const WhatsAppOnboardingScreen = lazy(() =>
   import(
     '../../../screens/onboarding-stack/whatsapp-onboarding-screen/WhatsAppOnboardingScreen'
@@ -112,6 +112,21 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.FIRM_DETAILS.permissions,
   },
   {
+    value: ALL_ROUTES.PRIVACYPOLICY_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.PRIVACYPOLICY_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.TERMSANDCONDITIONS_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.TERMSANDCONDITIONS_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.CANCELLATION_REFUND_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.CANCELLATION_REFUND_DETAILS.permissions,
+  },
+  {
     value: ALL_ROUTES.CREDENTIALS.path,
     element: SettingsLayout,
     permissions: ALL_ROUTES.CREDENTIALS.permissions,
@@ -131,11 +146,11 @@ const settingsRoutes = [
     element: SalesTeamScreen,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
-  // {
-  //   value: ALL_ROUTES.BULK_IMPORTS.path,
-  //   element: ImportSettingsLayout,
-  //   permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
-  // },
+  {
+    value: ALL_ROUTES.BULK_IMPORTS.path,
+    element: ImportSettingsLayout,
+    permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
+  },
   {
     value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     element: WhatsAppOnboardingScreen,

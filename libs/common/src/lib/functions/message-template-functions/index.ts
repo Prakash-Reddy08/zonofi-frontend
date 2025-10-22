@@ -4,3 +4,4 @@ export * from './get-unknown-template';
 export * from './get-valid-template';
 export * from './get-no-intent-template';
 export * from './get-media-template';
+export * from './get-contact-template';

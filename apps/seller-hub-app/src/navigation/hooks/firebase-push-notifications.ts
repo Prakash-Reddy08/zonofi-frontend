@@ -4,7 +4,7 @@ import { Messaging } from 'firebase/messaging';
 import { usePushNotificationService } from '@zonofi/common/hooks/web-push-notification-service';
 import {
   getIsAuthenticated,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   getUserAuthId,
   useAppSelector,
   useUpdateFCMTokenMutation,
@@ -20,7 +20,7 @@ export const useFirebasePushNotifications = () => {
   const navigate = useNavigate();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspace = useAppSelector(getSellerWorkspaceId);
+  const workspace = useAppSelector(getWorkspaceId);
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const userId = useAppSelector(getUserAuthId);
   const [isFirebaseReady, setIsFirebaseReady] = useState(false);

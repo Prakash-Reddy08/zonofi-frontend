@@ -1,7 +1,12 @@
 import { CustomerFunnelGroupsResponse } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import './grow-filters.scss';
-import { SHARED_SVGS, globalStyles, useOuterClick } from '@zonofi/shared';
+import {
+  CalendarComponent,
+  SHARED_SVGS,
+  globalStyles,
+  useOuterClick,
+} from '@zonofi/shared';
 import {
   GetString,
   ZoAvatar,
@@ -14,6 +19,7 @@ import { findTagType } from '../helpers';
 import { TagsIcon } from '../grow-customer-conversations';
 import { toast } from 'react-toastify';
 import { Radio } from '@mui/material';
+import _ from 'lodash';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
@@ -25,6 +31,14 @@ interface GrowFiltersProps {
   setAppliedFilters?: React.Dispatch<
     React.SetStateAction<AppliedCustomerFilters>
   >;
+  calendar?: {
+    open: boolean;
+    setOpen: (state: boolean) => void;
+    dateSelectionRange: { startDate: Date; endDate: Date };
+    setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  };
+  searchKey?: string;
+  setSearchKey?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 interface OptionsDropdownWithSearchProps {
@@ -32,12 +46,14 @@ interface OptionsDropdownWithSearchProps {
   selectedOptions: string[];
   onApply: (selectedOptions: string[]) => void;
   type: string;
+  isMultiSelection: boolean;
 }
 const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
   options,
   selectedOptions,
   onApply,
   type,
+  isMultiSelection,
 }) => {
   const [searchValue, setSearchValue] = useState('');
   const filteredOptions = useMemo(
@@ -59,6 +75,9 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           name="search"
           inputFieldProps={{
+            style: {
+              padding: '8px 4px',
+            },
             placeholder: 'Search',
             onChange: (e) => {
               setSearchValue(e.target.value);
@@ -78,23 +97,45 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
               <div
                 className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
                 onClick={() => {
-                  if (selected?.includes(option?.value)) {
-                    setSelected(
-                      selected?.filter((item) => item !== option?.value)
-                    );
+                  if (isMultiSelection) {
+                    if (selected?.includes(option?.value)) {
+                      setSelected(
+                        selected?.filter((item) => item !== option?.value)
+                      );
+                    } else {
+                      setSelected([...selected, option?.value]);
+                    }
                   } else {
-                    setSelected([...selected, option?.value]);
+                    setSelected([option?.value]);
                   }
                 }}
               >
-                <img
-                  src={
-                    selected?.includes(option?.value)
-                      ? SHARED_SVGS.CheckBoxZonoBlue
-                      : SHARED_SVGS.CheckBoxDefault
-                  }
-                  alt=""
-                />
+                {isMultiSelection ? (
+                  <img
+                    src={
+                      selected?.includes(option?.value)
+                        ? SHARED_SVGS.CheckBoxZonoBlue
+                        : SHARED_SVGS.CheckBoxDefault
+                    }
+                    alt=""
+                  />
+                ) : (
+                  <Radio
+                    checked={selected?.includes(option?.value)}
+                    size="small"
+                    value={option?.value}
+                    onChange={() => {}}
+                    style={{
+                      padding: '0px',
+                      color: `${
+                        selected?.includes(option?.value)
+                          ? '#32A7E8'
+                          : '#758195'
+                      }`,
+                    }}
+                  />
+                )}
+
                 {type === 'tags' ? (
                   <div className="">{TagsIcon[tagKey]}</div>
                 ) : (
@@ -139,6 +180,9 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   appliedFilters,
   setAppliedFilters,
   fromConversation,
+  calendar,
+  searchKey,
+  setSearchKey,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
@@ -189,180 +233,217 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
     <div className="grow-dashboard-filters">
       <div className="grow-dashboard-filters-left">
         <div className="grow-dashboard-status-filters">
+          <div
+            className={`grow-dashboard-status-filters chip seller-font-size-regular primary-font-regular ${
+              appliedFilters?.status === 'all' ? 'selected' : ''
+            }`}
+            onClick={() => {
+              if (appliedFilters?.status === 'all') {
+                return;
+              } else {
+                setAppliedFilters?.((prev) => ({
+                  ...prev,
+                  status: 'all',
+                }));
+              }
+            }}
+          >
+            All
+          </div>
           {statuses?.map((status) => (
             <div
               className={`grow-dashboard-status-filters chip seller-font-size-regular primary-font-regular ${
-                appliedFilters?.status === status.value ? 'selected' : ''
+                appliedFilters?.status === status.status ? 'selected' : ''
               }`}
-              key={status.value}
+              key={status.status}
               onClick={() => {
-                if (appliedFilters?.status === status.value) {
+                if (appliedFilters?.status === status.status) {
                   return;
                 } else {
                   setAppliedFilters?.((prev) => ({
                     ...prev,
-                    status: status.value || 'all',
+                    status: status.status || 'all',
                   }));
                 }
               }}
             >
-              {startCase(camelCase(status?.value))}
+              {startCase(camelCase(status?.status))}
             </div>
           ))}
         </div>
-        <div className="groups-filter-vertical-line"></div>
-        <div className="grow-dashboard-teams-filters">
-          <div
-            ref={teamMembersRef}
-            className="chip primary-font-regular seller-font-size-regular"
-            onClick={() => {
-              setIsTeamFilterOpen(!isTeamFilterOpen);
-              setIsTagsFilterOpen(false);
-            }}
-          >
-            <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
-            Assign To
-            {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
-              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
-                {appliedFilters?.teamMemberIds?.length}
-              </div>
-            ) : (
-              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
-            )}
-          </div>
-          {isTeamFilterOpen && (
-            <OptionsDropdownWithSearch
-              options={teamMembers?.map((member) => {
-                return {
-                  label: member.name,
-                  value: member.id,
-                };
-              })}
-              selectedOptions={appliedFilters?.teamMemberIds || []}
-              onApply={(selectedOptions) => {
-                setAppliedFilters?.((prev) => ({
-                  ...prev,
-                  teamMemberIds: selectedOptions,
-                }));
-                setIsTeamFilterOpen(false);
-              }}
-              type="team-members"
-            />
-          )}
-        </div>
-        <div className="grow-dashboard-tags-filters">
-          <div
-            className="chip primary-font-regular seller-font-size-regular"
-            ref={tagsRef}
-            onClick={() => {
-              setIsTagsFilterOpen(!isTagsFilterOpen);
-              setIsTeamFilterOpen(false);
-            }}
-          >
-            <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
-            Tags
-            {(appliedFilters?.tagIds?.length || 0) > 0 ? (
-              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
-                {appliedFilters?.tagIds?.length}
-              </div>
-            ) : (
-              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
-            )}
-          </div>
-          {isTagsFilterOpen && (
-            <OptionsDropdownWithSearch
-              options={tags?.map((tag) => {
-                return {
-                  label: tag.name,
-                  value: tag.name,
-                };
-              })}
-              selectedOptions={appliedFilters?.tagIds || []}
-              onApply={(selectedOptions) => {
-                setAppliedFilters?.((prev) => ({
-                  ...prev,
-                  tagIds: selectedOptions,
-                }));
-                setIsTagsFilterOpen(false);
-              }}
-              type="tags"
-            />
-          )}
-        </div>
 
-        {fromConversation && (
-          <div className="grow-dashboard-group-by-filters">
+        <>
+          <div className="groups-filter-vertical-line"></div>
+          <div className="grow-dashboard-teams-filters">
             <div
-              className="chip primary-font-regular seller-font-size-regular"
-              ref={groupByRef}
+              ref={teamMembersRef}
+              className={`chip primary-font-regular seller-font-size-regular ${
+                isTeamFilterOpen ? 'dropdown-selected' : ''
+              }`}
               onClick={() => {
-                setIsGroupByFiltersOpen(!isGroupByFiltersOpen);
-                setIsTeamFilterOpen(false);
+                setIsTeamFilterOpen(!isTeamFilterOpen);
                 setIsTagsFilterOpen(false);
               }}
             >
-              <img src={SHARED_SVGS.GroupByIcon} alt="" />
-              Group By
-              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
-            </div>
-            {isGroupByFiltersOpen && (
-              <div
-                className="grow-dashboard-options-dropdown"
-                style={{ minWidth: 200 }}
-              >
-                <div
-                  className="grow-dashboard-options-dropdown-content"
-                  style={{ maxHeight: '-webkit-fill-available' }}
-                >
-                  {groupByTypes?.map((item) => (
-                    <div
-                      className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
-                      onClick={() => {
-                        if (appliedFilters?.groupById === item.id) {
-                          return;
-                        } else {
-                          setAppliedFilters?.((prev) => ({
-                            ...prev,
-                            groupById: item.id,
-                          }));
-                        }
-                        setIsGroupByFiltersOpen(false);
-                      }}
-                      style={{
-                        gap: 16,
-                      }}
-                    >
-                      <Radio
-                        checked={appliedFilters?.groupById === item?.id}
-                        size="small"
-                        value={item?.id}
-                        onChange={() => {}}
-                        style={{
-                          padding: '0px',
-                          color: `${
-                            appliedFilters?.groupById === item?.id
-                              ? '#32A7E8'
-                              : '#758195'
-                          }`,
-                        }}
-                      />
-                      <GetString text={item?.label} />
-                    </div>
-                  ))}
+              <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
+              Assign To
+              {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
+                <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                  {appliedFilters?.teamMemberIds?.length}
                 </div>
-                {/* <div className="grow-dashboard-options-dropdown-footer">
-                <ZoButton
-                  size="small"
-                  label={`Apply`}
-                  onClick={() => {
-                    onApply(selected);
-                  }}
-                />
-              </div> */}
-              </div>
+              ) : (
+                <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+              )}
+            </div>
+            {isTeamFilterOpen && (
+              <OptionsDropdownWithSearch
+                options={teamMembers?.map((member) => {
+                  return {
+                    label: member.name,
+                    value: member.id,
+                  };
+                })}
+                selectedOptions={appliedFilters?.teamMemberIds || []}
+                onApply={(selectedOptions) => {
+                  setAppliedFilters?.((prev) => ({
+                    ...prev,
+                    teamMemberIds: selectedOptions,
+                  }));
+                  setIsTeamFilterOpen(false);
+                }}
+                type="team-members"
+                isMultiSelection={fromConversation ? false : true}
+              />
             )}
           </div>
-        )}
+          <div className="grow-dashboard-tags-filters">
+            <div
+              className={`chip primary-font-regular seller-font-size-regular ${
+                isTagsFilterOpen ? 'dropdown-selected' : ''
+              }`}
+              ref={tagsRef}
+              onClick={() => {
+                setIsTagsFilterOpen(!isTagsFilterOpen);
+                setIsTeamFilterOpen(false);
+              }}
+            >
+              <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
+              Tags
+              {(appliedFilters?.tagIds?.length || 0) > 0 ? (
+                <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                  {appliedFilters?.tagIds?.length}
+                </div>
+              ) : (
+                <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+              )}
+            </div>
+            {isTagsFilterOpen && (
+              <OptionsDropdownWithSearch
+                options={tags?.map((tag) => {
+                  return {
+                    label: tag.name,
+                    value: tag.name,
+                  };
+                })}
+                selectedOptions={appliedFilters?.tagIds || []}
+                onApply={(selectedOptions) => {
+                  setAppliedFilters?.((prev) => ({
+                    ...prev,
+                    tagIds: selectedOptions,
+                  }));
+                  setIsTagsFilterOpen(false);
+                }}
+                type="tags"
+                isMultiSelection={fromConversation ? false : true}
+              />
+            )}
+          </div>
+        </>
+
+        {fromConversation &&
+          // <div className="grow-dashboard-group-by-filters">
+          //   <div
+          //     className="chip primary-font-regular seller-font-size-regular"
+          //     ref={groupByRef}
+          //     onClick={() => {
+          //       setIsGroupByFiltersOpen(!isGroupByFiltersOpen);
+          //       setIsTeamFilterOpen(false);
+          //       setIsTagsFilterOpen(false);
+          //     }}
+          //   >
+          //     <img src={SHARED_SVGS.GroupByIcon} alt="" />
+          //     Group By
+          //     {!_.isEmpty(appliedFilters?.groupById) &&
+          //     appliedFilters?.groupById !== 'default' ? (
+          //       <div className="gow-dashboard-filters-label primary-font-semibold">
+          //         {
+          //           groupByTypes?.find(
+          //             (x) => x?.id === appliedFilters?.groupById
+          //           )?.label
+          //         }
+          //       </div>
+          //     ) : (
+          //       <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+          //     )}
+          //   </div>
+          //   {isGroupByFiltersOpen && (
+          //     <div
+          //       className="grow-dashboard-options-dropdown"
+          //       style={{ minWidth: 200 }}
+          //     >
+          //       <div
+          //         className="grow-dashboard-options-dropdown-content"
+          //         style={{ maxHeight: '-webkit-fill-available' }}
+          //       >
+          //         {groupByTypes?.map((item) => (
+          //           <div
+          //             className={`grow-dashboard-options-dropdown-content-item primary-font-regular`}
+          //             onClick={() => {
+          //               if (appliedFilters?.groupById === item.id) {
+          //                 return;
+          //               } else {
+          //                 setAppliedFilters?.((prev) => ({
+          //                   ...prev,
+          //                   groupById: item.id,
+          //                 }));
+          //               }
+          //               setIsGroupByFiltersOpen(false);
+          //             }}
+          //             style={{
+          //               gap: 16,
+          //             }}
+          //           >
+          //             <Radio
+          //               checked={appliedFilters?.groupById === item?.id}
+          //               size="small"
+          //               value={item?.id}
+          //               onChange={() => {}}
+          //               style={{
+          //                 padding: '0px',
+          //                 color: `${
+          //                   appliedFilters?.groupById === item?.id
+          //                     ? '#32A7E8'
+          //                     : '#758195'
+          //                 }`,
+          //               }}
+          //             />
+          //             <GetString text={item?.label} />
+          //           </div>
+          //         ))}
+          //       </div>
+          //       {/* <div className="grow-dashboard-options-dropdown-footer">
+          //       <ZoButton
+          //         size="small"
+          //         label={`Apply`}
+          //         onClick={() => {
+          //           onApply(selected);
+          //         }}
+          //       />
+          //     </div> */}
+          //     </div>
+          //   )}
+          // </div>
+          null}
 
         {areAnyFiltersApplied && (
           <div
@@ -372,7 +453,6 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                 status: 'all',
                 teamMemberIds: [],
                 tagIds: [],
-                searchKey: '',
               })
             }
           >
@@ -381,79 +461,105 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        <ZoInputText
-          startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
-          placeholder="Search by customer name"
-          name="search"
-          onBlur={() => {}}
-          inputFieldProps={{
-            placeholder: 'Search by customer name',
-            onChange: (e) => {
-              setAppliedFilters?.((prev) => ({
-                ...prev,
-                search: e.target.value,
-              }));
-            },
-            value: appliedFilters?.searchKey || '',
-          }}
-          customZoInputContainerStyle={{
-            backgroundColor: '#fff',
-            height: '28px',
-          }}
-          inputStyles={{
-            height: '28px',
-          }}
-        />
-        <div className="groups-filter-vertical-line"></div>
-        <div
-          className="grow-dashboard-filters-right-actions-dropdown"
-          ref={actionsRef}
-        >
-          <div
-            className="grow-dashboard-filters-right-actions-dropdown-text primary-font-semibold seller-font-size-regular"
-            onClick={() => setIsActionsOpen((prev) => !prev)}
-          >
-            Actions{' '}
-            <img
-              src={SHARED_SVGS.DownArrowBlue}
-              alt=""
-              width={16}
-              className={`${isActionsOpen ? 'expanded' : ''}`}
+        {!fromConversation && (
+          <>
+            <ZoInputText
+              startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
+              placeholder="Search by customer name"
+              name="search"
+              onBlur={() => {}}
+              inputFieldProps={{
+                placeholder: 'Search by customer name',
+                onChange: (e) => {
+                  setSearchKey?.(e.target.value);
+                },
+                value: searchKey || '',
+              }}
+              customZoInputContainerStyle={{
+                backgroundColor: '#fff',
+                height: '28px',
+              }}
+              inputStyles={{
+                height: '28px',
+              }}
+              endAdornment={
+                (searchKey?.length || 0) > 0 ? (
+                  <img
+                    src={SHARED_SVGS.CloseCrossIconRed}
+                    alt=""
+                    onClick={() => {
+                      setSearchKey?.('');
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                ) : undefined
+              }
             />
-          </div>
-          {isActionsOpen && (
-            <>
-              <div className="grow-dashboard-filters-right-actions-dropdown-content">
-                <div
-                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                  onClick={() => {
-                    onAddGroup();
-                    setIsActionsOpen(false);
-                  }}
-                >
-                  <img src={SHARED_SVGS.AddCircleIcon} alt="" />
-                  Add Group
-                </div>
-                <div
-                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                  onClick={() => {
-                    onEditWorkflow();
-                    setIsActionsOpen(false);
-                  }}
-                >
-                  <img src={SHARED_SVGS.WorkFlow} alt="" />
-                  Edit Workflow
-                </div>
-              </div>
-              <div
-                className="grow-dashboard-filters-right-actions-dropdown-backdrop"
-                onClick={() => {
-                  setIsActionsOpen(false);
-                }}
+            <div className="groups-filter-vertical-line"></div>
+          </>
+        )}
+
+        {!fromConversation ? (
+          <div
+            className="grow-dashboard-filters-right-actions-dropdown"
+            ref={actionsRef}
+          >
+            <div
+              className="grow-dashboard-filters-right-actions-dropdown-text primary-font-semibold seller-font-size-regular"
+              onClick={() => setIsActionsOpen((prev) => !prev)}
+            >
+              Actions{' '}
+              <img
+                src={SHARED_SVGS.DownArrowBlue}
+                alt=""
+                width={16}
+                className={`${isActionsOpen ? 'expanded' : ''}`}
               />
-            </>
-          )}
-        </div>
+            </div>
+            {isActionsOpen && (
+              <>
+                <div className="grow-dashboard-filters-right-actions-dropdown-content">
+                  <div
+                    className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                    onClick={() => {
+                      onAddGroup();
+                      setIsActionsOpen(false);
+                    }}
+                  >
+                    <img src={SHARED_SVGS.AddCircleIcon} alt="" />
+                    Add Group
+                  </div>
+                  <div
+                    className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                    onClick={() => {
+                      onEditWorkflow();
+                      setIsActionsOpen(false);
+                    }}
+                  >
+                    <img src={SHARED_SVGS.WorkFlow} alt="" />
+                    Edit Workflow
+                  </div>
+                </div>
+                <div
+                  className="grow-dashboard-filters-right-actions-dropdown-backdrop"
+                  onClick={() => {
+                    setIsActionsOpen(false);
+                  }}
+                />
+              </>
+            )}
+          </div>
+        ) : (
+          calendar && (
+            <CalendarComponent
+              iconViewColor={'#8C8C8C'}
+              calendar={calendar}
+              iconSize={18}
+            />
+          )
+        )}
       </div>
     </div>
   );

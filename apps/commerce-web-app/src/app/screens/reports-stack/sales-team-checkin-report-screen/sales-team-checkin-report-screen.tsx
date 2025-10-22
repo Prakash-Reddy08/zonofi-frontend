@@ -5,14 +5,9 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
-  EpochScreenType,
   SiftScreenEnum,
-  clearAppliedFiltersByScreen,
   dispatch,
-  getAppliedFiltersByScreen,
-  getEpochRangeWithScreen,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   EmptyViewNew,
@@ -29,14 +24,10 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-  EmptyReportScreen,
 } from '@zonofi/commerce-reports-stack';
-import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
-import { isEmpty } from 'lodash';
-import { ZoButton } from '@zonofi/zo-components';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface SalesTeamCheckinReportScreenProps {}
@@ -44,13 +35,6 @@ interface SalesTeamCheckinReportScreenProps {}
 export const SalesTeamCheckinReportScreen: React.FC<
   SalesTeamCheckinReportScreenProps
 > = () => {
-  const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
-  );
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
-  );
-
   const {
     searchText,
     lastUpdatedAt,

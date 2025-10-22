@@ -23,12 +23,16 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateProcessingStatusMutation,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncTrialBalanceConfig } from '../configs/trial-balance';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
+import { useJsonToCsv } from 'react-json-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 import {
   confirmModalDataProduct,
   DropDown,
@@ -76,6 +80,13 @@ export const useErpTrialBalanceView = (
 
   const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
     useUpdateProcessingStatusMutation();
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  const { saveAsCsv } = useJsonToCsv();
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -476,8 +487,8 @@ export const useErpTrialBalanceView = (
           toDate: item?.toDate
             ? moment(item?.toDate).format('DD-MM-YYYY')
             : '-',
-          openingBalance: getFormattedAmount(item?.openingBalance || 0),
-          closingBalance: getFormattedAmount(item?.closingBalance || 0),
+          openingBalance: getFormattedAmount(item?.openingBalance || 0, true),
+          closingBalance: getFormattedAmount(item?.closingBalance || 0, true),
           reason: (
             <div
               style={{
@@ -698,8 +709,8 @@ export const useErpTrialBalanceView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getTrialBalancePreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -707,7 +718,7 @@ export const useErpTrialBalanceView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -723,6 +734,7 @@ export const useErpTrialBalanceView = (
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -742,6 +754,14 @@ export const useErpTrialBalanceView = (
       });
     }
   }, [getTrialBalancePreviewAPIResponse]);
+  useEffect(() => {
+    if (getTrialBalancePreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getTrialBalancePreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getTrialBalancePreviewAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -758,6 +778,79 @@ export const useErpTrialBalanceView = (
       );
     }
   }, [updateRecordAPIResponse]);
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
+      }
+    }
+  }, [fileDataResponse]);
 
   return {
     pageNo,
@@ -782,5 +875,10 @@ export const useErpTrialBalanceView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
+    getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

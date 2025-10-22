@@ -1,3 +1,4 @@
+import React from 'react';
 import { Image, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
@@ -6,15 +7,17 @@ import {
   colors,
   globalStyles,
   ListShimmerLoader,
+  Strings,
   Tag,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { OtherDetailPreviewSection } from './other-detail-preview-section';
 import { CfaPreviewSection } from './cfa-preview-section';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount } from '@zonofi/common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
@@ -173,7 +176,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
               },
             ]}
           >
-            {`Price: `}
+            {`${Strings.PRICE}: `}
           </Text>
           <ShimmerView
             visible={!isShowLoader}
@@ -193,7 +196,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
                 },
               ]}
             >
-              {`₹${product.price}`}
+              {getFormattedAmount(Number(product.price), true)}
             </Text>
           </ShimmerView>
         </View>
@@ -207,7 +210,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
               },
             ]}
           >
-            DESCRIPTION
+            {'DESCRIPTION'}
           </Text>
           <ShimmerView
             visible={!isShowLoader}

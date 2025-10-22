@@ -87,11 +87,21 @@
         }
       }
     }
+
+    .input-dial-code {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
   }
 
   &-btn {
     width: initial;
     flex: 1;
+    border: none;
   }
   .error-message {
     color: #dd360c;

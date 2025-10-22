@@ -25,7 +25,7 @@ import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
-import { ChatActionType } from '@zonofi/common';
+import { ChatActionType, toMinorCurrency } from '@zonofi/common';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -634,7 +634,7 @@ export const useCreateOrderWorkbook = ({
   const onPriceBlur = () => {
     const selectedRow = dataRows?.[activeRow];
     if (selectedRow?.discountedPrice === selectedRow?.newPrice) return;
-    const newPrice = selectedRow?.newPrice;
+    const newPrice = toMinorCurrency(selectedRow?.newPrice);
     const selectedLine: any = {
       quantity: null,
       productVariantId: selectedRow?.productVariantId,

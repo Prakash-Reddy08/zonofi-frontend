@@ -5,23 +5,24 @@ import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
-
-enum ConversationSendMessageDropdown {
-  SEND_TO_CUSTOMER = 'sendToCustomer',
-  INTERNAL_NOTES = 'internalNotes',
-}
+import { ConversationSendMessageDropdown } from '../constants';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface MessageInputProps {
   channelId: string;
   conversationId: string;
   handleSendMsg: () => void;
   isLoading?: boolean;
+  selectedOption: ConversationSendMessageDropdown;
+  setSelectedOption: (val: ConversationSendMessageDropdown) => void;
 }
 export const MessageInput: React.FC<MessageInputProps> = ({
   channelId,
   conversationId,
   handleSendMsg,
   isLoading,
+  selectedOption,
+  setSelectedOption,
 }) => {
   const {
     sendMessage,
@@ -36,10 +37,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const workspace = useAppSelector(getWorkspace);
 
   const [isMultiline, setIsMultiline] = useState<boolean>(false);
-  const [selectedOption, setSelectedOption] =
-    useState<ConversationSendMessageDropdown>(
-      ConversationSendMessageDropdown.SEND_TO_CUSTOMER
-    );
+
   const [expandedDropdownOptions, setExpandedDropdownOptions] =
     useState<boolean>(false);
 
@@ -103,33 +101,65 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           >
             {dropDownOptions[selectedOption]}
             {expandedDropdownOptions ? (
-              <ExpandLess width={16} height={16} />
+              // <ExpandLess width={16} height={16} />
+              <CustomSvg
+                svg={SHARED_SVGS.SelectArrowUpComp}
+                width={14}
+                height={14}
+                colors={{
+                  fill: '#595959',
+                }}
+              />
             ) : (
-              <ExpandMore width={16} height={16} />
+              // <ExpandMore width={16} height={16} />
+              <CustomSvg
+                svg={SHARED_SVGS.SelectArrowDownComp}
+                width={14}
+                height={14}
+                colors={{
+                  fill: '#595959',
+                }}
+              />
             )}
           </span>
           {expandedDropdownOptions && (
-            <div className="message-input-input-dropdown-container">
-              {Object.entries(dropDownOptions).map(([key, value]) => (
-                <span
-                  className={`message-input-input-dropdown-container-item ${
-                    selectedOption === key ? 'selected' : ''
-                  } primary-font-regular seller-font-size-regular`}
-                  key={key}
-                  onClick={() => {
-                    selectedOption !== key &&
-                      (() => {
-                        setSelectedOption(
-                          key as ConversationSendMessageDropdown
-                        );
-                        setExpandedDropdownOptions(false);
-                      })();
-                  }}
-                >
-                  {value}
-                </span>
-              ))}
-            </div>
+            <>
+              <div className="message-input-input-dropdown-container">
+                {Object.entries(dropDownOptions).map(([key, value]) => (
+                  <span
+                    className={`message-input-input-dropdown-container-item ${
+                      selectedOption === key ? 'selected' : ''
+                    } primary-font-regular seller-font-size-regular`}
+                    key={key}
+                    onClick={() => {
+                      selectedOption !== key &&
+                        (() => {
+                          setSelectedOption(
+                            key as ConversationSendMessageDropdown
+                          );
+                          setExpandedDropdownOptions(false);
+                        })();
+                    }}
+                  >
+                    {value}
+                    {selectedOption === key && (
+                      <img
+                        src={SHARED_SVGS.CheckIconBlue}
+                        width={18}
+                        alt="selected"
+                        className="dropdown-check-icon"
+                      />
+                    )}
+                  </span>
+                ))}
+              </div>
+              <div
+                className="message-input-input-dropdown-backdrop"
+                onClick={() => {
+                  setExpandedDropdownOptions(false);
+                }}
+              />
+            </>
           )}
         </div>
         <textarea
@@ -150,7 +180,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           <button
             aria-label="Send Message Button"
             className={`message-input-input-activity-send primary-font-semibold seller-font-size-medium`}
-            onClick={sendMessage}
+            onClick={() =>
+              selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
+                ? sendMessage(true)
+                : sendMessage()
+            }
             disabled={text?.length === 0}
           >
             {isLoading ? (

@@ -177,9 +177,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
 
     const profilePic = item.profilePic || '';
-    const mobile = item.mobile
-      ? `+91 ${item?.mobile?.slice(3)}`
-      : `+91 ${item?.phone?.slice(3)}`;
+    const mobile = item.mobile ? `+${item?.mobile}` : `+${item?.phone}`;
     const name = `${item.companyName || ''}`;
 
     return (
@@ -429,22 +427,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     return customersList.map((item: CustomerData, index: number) => {
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
-      // const segmentsChips: ChipsListItem[] =
-      //   item.customer_segment?.map((segment) => {
-      //     return {
-      //       backgroundColor: '#F5F5F5',
-      //       color: '#000',
-      //       text: segment.channelName,
-      //     };
-      //   }) || [];
-      // const routeChips: ChipsListItem[] =
-      //   item.routes?.map((segment) => {
-      //     return {
-      //       backgroundColor: '#F5F5F5',
-      //       color: '#000',
-      //       text: segment.channelName,
-      //     };
-      //   }) || [];
+
       const segmentsChips: ChipsListItem[] =
         item?.customer_segment && item?.customer_segment.length > 0
           ? item.customer_segment.map((segment) => ({
@@ -546,26 +529,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerSelection: {
           slNumber: item?.id,
           title: (
-            // <AvatarNameStatus
-            //   companyName={
-            //     !_.isUndefined(item?.companyName) &&
-            //     !_.isEmpty(item?.companyName) &&
-            //     !_.isNull(item?.companyName)
-            //       ? item?.companyName
-            //       : renderAddFirmName(item?.id)
-            //   }
-            //   profilePic={item.profilePic}
-            //   status={item.status}
-            //   showStatus={false}
-            //   name={item?.name}
-            //   onClick={() => {
-            //     setSelectedId && setSelectedId(item?.id);
-            //     setIsCustomerDetailsDrawerOpen &&
-            //       setIsCustomerDetailsDrawerOpen(true);
-            //   }}
-            //   textOverflowLimit={40}
-            // />
-
             <ZoCustomerDetails
               customer={{
                 id: item?.id,
@@ -576,7 +539,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? item?.companyName
                     : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: item?.address || 'Address not available',
                 invitationNotSent: item?.status === 'N',
                 invitationSent: item?.status === 'P',
@@ -598,73 +561,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 );
               }}
             />
-
-            // <ZoCustomerDetails />
           ),
-          // image: bulkInvite ? (
-          //   <TouchableOpacity
-          //     onPress={() => {
-          //       if (notInvited) {
-          //         if (isChecked) {
-          //           setSelectedRows(
-          //             selectedRows?.filter((x) => x?.id !== item?.id)
-          //           );
-          //         } else {
-          //           setSelectedRows([...selectedRows, item]);
-          //         }
-          //       }
-          //     }}
-          //     style={{
-          //       paddingRight: 20,
-          //       paddingLeft: 5,
-          //     }}
-          //     disabled={!notInvited}
-          //   >
-          //     <Image
-          //       source={{
-          //         uri: !notInvited
-          //           ? SVGS.CheckBoxGrey
-          //           : isChecked
-          //           ? SVGS.Checked
-          //           : SVGS.DefaultCheck,
-          //       }}
-          //       style={[
-          //         {
-          //           height: 15,
-          //           width: 15,
-          //         },
-          //       ]}
-          //     />
-          //   </TouchableOpacity>
-          // ) : assignSegments || removeSegments ? (
-          //   <div
-          //     onClick={() => {
-          //       if (isChecked) {
-          //         setSelectedRows(
-          //           selectedRows?.filter((x) => x?.id !== item?.id)
-          //         );
-          //       } else {
-          //         setSelectedRows((prev) => [...prev, item]);
-          //       }
-          //     }}
-          //     style={{
-          //       paddingRight: 20,
-          //       paddingLeft: 5,
-          //     }}
-          //   >
-          //     <Image
-          //       source={{
-          //         uri: isChecked ? SVGS.Checked : SVGS.DefaultCheck,
-          //       }}
-          //       style={[
-          //         {
-          //           height: 15,
-          //           width: 15,
-          //         },
-          //       ]}
-          //     />
-          //   </div>
-          // ) : null,
         },
         customerName: {
           companyName: item?.companyName ? item.companyName : item.name,
@@ -688,7 +585,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         status: {
           isActive: item.isActive,
         },
-        // customerCode: (<div style={{width:'100px',overflow:"hidden", textOverflow:'ellipsis'}}>{item?.distributorCode}</div>),
         customerCode: (
           <div
             className="customercode_data"
@@ -740,7 +636,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
-        // priceList: <div>-</div>,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,

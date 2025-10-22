@@ -119,7 +119,9 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const fetchInvoices = async (pageNo: number) => {
     setIsLoading(true);
     const params = {
-      endDate: `${moment(new Date(), 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`,
+      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
       pageNo,
       pageSize: PAGE_SIZE,
       sortBy: 'createdDate',
@@ -285,7 +287,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           textOverflowLimit: 25,
         },
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
-        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount, true),
         action: isPayentRequestSuccess ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <p

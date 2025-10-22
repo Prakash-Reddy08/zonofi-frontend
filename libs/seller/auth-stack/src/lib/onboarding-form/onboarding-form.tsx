@@ -59,7 +59,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
     } else {
       if (inviteData) {
         if (inviteData?.buyer.phone) {
-          setMobileNumber(inviteData?.buyer.phone.slice(3));
+          setMobileNumber(inviteData?.buyer.phone);
         }
         if (inviteData?.buyer.email) {
           setEmail(inviteData?.buyer.email);
@@ -253,7 +253,10 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             </View>
             <Text style={styles.regular24}>
               {isMobile
-                ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(0, 5)} ${mobileNumber.slice(5)}`
+                ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
+                    0,
+                    5
+                  )} ${mobileNumber.slice(5)}`
                 : email}
             </Text>
             <Text style={styles.regular12}>

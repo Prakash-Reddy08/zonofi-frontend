@@ -2,9 +2,14 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface UseTokenizedPaginatedListProps<T> {
-  fetchDataApiCall: (params: { nextToken?: string; pageSize: number }) => void;
+  fetchDataApiCall: (params: {
+    nextToken?: string;
+    startKey?: string;
+    pageSize: number;
+  }) => void;
   apiResponseData: T[];
   nextToken?: string;
+  startKey?: string;
   isLoading: boolean;
   isError?: boolean;
   uniqueKey: keyof T;
@@ -18,6 +23,7 @@ export const useTokenizedPaginatedList = <T>({
   fetchDataApiCall,
   apiResponseData = [],
   nextToken = undefined,
+  startKey = undefined,
   isLoading = false,
   isError = false,
   uniqueKey,
@@ -86,9 +92,9 @@ export const useTokenizedPaginatedList = <T>({
       !isError &&
       !isLoading
     ) {
-      fetchDataApiCall({ nextToken: currentToken, pageSize });
+      fetchDataApiCall({ nextToken: currentToken, startKey, pageSize });
     }
-  }, [currentToken, ...combinedDeps]);
+  }, [currentToken]);
 
   // Check if more data should be loaded automatically (when content doesn't fill viewport)
   const checkAndLoadMoreData = () => {

@@ -417,7 +417,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
-        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount, true),
         // amountPaid: getFormattedAmount(item?.paidAmount),
         // paymentId:
         //   item?.payments?.length > 0

@@ -176,7 +176,7 @@ const AppNavigator: React.FC = () => {
         state: { refUrl: location.pathname + location.search },
       });
     }
-  }, [isAuthenticated, location.pathname, location.search, navigate]);
+  }, [location.pathname, location.search, navigate]);
 
   useEffect(() => {
     if (encodedData) {
@@ -193,7 +193,7 @@ const AppNavigator: React.FC = () => {
     if (fetchWorkspacesRes.isSuccess && fetchWorkspacesRes.data) {
       if (!_.isEmpty(fetchWorkspacesRes.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }, [fetchWorkspacesRes.isSuccess, fetchWorkspacesRes.data, navigate]);
@@ -296,7 +296,7 @@ const AppNavigator: React.FC = () => {
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
-      {/* <OrdersCart /> */}
+      <OrdersCart />
       <PushNotificationPopUp />
     </>
   );
@@ -307,7 +307,9 @@ const permissionWrapper = (
   Children: React.FC,
   location: Location
 ) => {
+  console.log('hasPermission', hasPermission);
   if (!hasPermission) {
+    console.log('hasPermission permissionMissing', location);
     return (
       <Navigate
         to={ALL_ROUTES.HOME_PAGE.path}

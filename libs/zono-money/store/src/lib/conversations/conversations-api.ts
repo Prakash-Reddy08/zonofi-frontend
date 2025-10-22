@@ -11,6 +11,9 @@ import {
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
+  UpdateConversationTagsRequest,
+  UpdateConversationTagsResponse,
+  WaConfigData,
 } from './conversations-model';
 import { loadConversationStatusMap } from './conversations-slice';
 
@@ -25,6 +28,9 @@ export const conversationApi = zonoApi.injectEndpoints({
           url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
           method: 'GET',
           params: { sellerWorkspaceId, ...args },
+          headers: {
+            'Cache-control': 'no-cache',
+          },
         };
       },
     }),
@@ -115,11 +121,40 @@ export const conversationApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+    getWhatsappConfig: build.query<
+      WaConfigData[],
+      { sellerWorkspaceId: string }
+    >({
       query({ sellerWorkspaceId }) {
         return {
           url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
+        };
+      },
+    }),
+    removeAssignee: build.mutation<
+      UpdateConversationResponse,
+      UpdateConversationAssigneeRequest
+    >({
+      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+        return {
+          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: { teamMemberId },
+        };
+      },
+    }),
+    updateConversationTags: build.mutation<
+      UpdateConversationTagsResponse,
+      UpdateConversationTagsRequest
+    >({
+      query(args) {
+        const { conversationId, workspaceId, tags } = args;
+        return {
+          url: `hub/communication-v2/api/conversations/tags/${conversationId}`,
+          method: 'PUT',
+          body: { tags, workspaceId, sellerWorkspaceId: workspaceId },
         };
       },
     }),
@@ -135,4 +170,6 @@ export const {
   useGetMessageMediaUrlMutation,
   usePublishMessageMutation,
   useLazyGetWhatsappConfigQuery,
+  useRemoveAssigneeMutation,
+  useUpdateConversationTagsMutation,
 } = conversationApi;

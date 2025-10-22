@@ -1,5 +1,8 @@
+import { CustomerData } from '../customers';
+import { FolderItem, GetAllGroupsResponse } from '../groups';
 import { ProductVariant } from '../orders';
 import { ProductSegment, ProductVariants } from '../products/model';
+import { Location } from '../cfa';
 
 export type PriceListResponse = PriceListItem;
 export interface PriceListSearchResponse {
@@ -59,6 +62,7 @@ export interface Pricing {
   customers: Customer[];
   startDate: string;
   endDate: string;
+  totalCount: number;
 }
 export interface FilterBy {
   cfa: Cfa1[];
@@ -183,6 +187,7 @@ export interface CreatePriceListBody {
   sellerWorkspaceId?: string;
   priceListItems?: UpdatedVlaue[];
   priceConditions?: PriceConditions[];
+  doMerge?: boolean;
 }
 
 export interface UpdatedVlaue {
@@ -256,6 +261,23 @@ export interface ModifiedList {
   segments?: ProductSegment[];
 }
 
+export interface CustomerCriteriaData {
+  customerName: string;
+  customerCode: string;
+  firmName: string;
+  phoneNumber: string;
+  id: string;
+}
+
+export interface CfaCriteriaData {
+  cfaId: string;
+  cfaName: string;
+  cfaCode: string;
+  city: string;
+  mobile: string;
+  pinCode: string;
+}
+
 export interface PriceListState {
   id?: string;
   name: string;
@@ -265,18 +287,68 @@ export interface PriceListState {
   startDate: string;
   endDate: string;
   codeErr?: boolean;
-
+  selectedCriteria: string;
   dateSelected: string;
-
-  cfaValue: { name: string; id: string }[];
-  customerValue: { name: string; id: string }[];
-  segmentValue: { name: string; id: string }[];
+  cfaData: CfaCriteriaData[];
+  customersData: CustomerCriteriaData[];
+  segmentsData: FolderItem[];
+  draftCustomerData: CustomerCriteriaData[];
+  draftCfaData: CfaCriteriaData[];
+  draftSegmentData: FolderItem[];
+  priceListId: string;
   segmentIds: string[];
   cfaIds: string[];
   customerIds: string[];
+  draftCustomerIds: string[];
+  draftCfaIds: string[];
+  draftSegmentIds: string[];
   pincode?: string[];
   cfaName: string[];
   customerName: string[];
-
   modifiedList: ModifiedList[];
+  totalCount: number;
+}
+
+export interface GetPriceListCriteriaListRequest {
+  params: {
+    type: 'channels' | 'cfas' | 'customers';
+    page: number;
+    limit: number;
+    sellerWorkspaceId: string;
+  };
+  workspaceId: string;
+  priceListId: string;
+}
+
+export interface GetPriceListCriteriaListResponse {
+  data: Array<{
+    channelName?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    deletedAt?: any;
+    title?: any;
+    cfaCode: string;
+    firstName?: string;
+    firmName?: string;
+    customerWorkspaceId?: any;
+    phoneNumber?: string;
+    emailAddress?: string;
+    customerCode?: string;
+    lastName?: string;
+    activePoFileId?: any;
+    city: string;
+    country: string;
+    mobile: string;
+    pinCode: string;
+    inviteId?: string;
+    id?: number;
+    channelId?: string;
+    cfaId?: string;
+    cfaName?: string;
+  }>;
+  updatedChannelData: GetAllGroupsResponse[];
+  hasMore: boolean;
+  currentPage: number;
+  total: number;
+  pageSize: number;
 }

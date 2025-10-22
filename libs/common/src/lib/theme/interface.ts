@@ -38,6 +38,7 @@ interface ChatTheme {
       sender: string;
       receiver: string;
       failure: string;
+      internalNote: string;
     };
   };
   reply: {
@@ -51,6 +52,7 @@ interface ChatTheme {
   input: {
     container: string;
     background: string;
+    internalNote: string;
   };
   unreadCount: { background: string; text: string };
 }

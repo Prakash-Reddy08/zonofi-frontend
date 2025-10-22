@@ -133,8 +133,6 @@ export const useSellerHomeData = (
       const currentConversationData = await fetchConversationsApi({
         sellerWorkspaceId: workspaceId,
         limit: 1,
-        startDate: dateRange?.startDate,
-        endDate: dateRange?.endDate,
       }).unwrap();
 
       setData({
@@ -146,7 +144,7 @@ export const useSellerHomeData = (
         salesLeaderBoardData,
         customerByTopOrderValue,
         customerByBottomOrderValue,
-        currentConversation: currentConversationData?.data?.[0] || [],
+        currentConversation: currentConversationData?.data?.[0],
       });
     } catch (error) {
       console.error('Error in API calls:', error);

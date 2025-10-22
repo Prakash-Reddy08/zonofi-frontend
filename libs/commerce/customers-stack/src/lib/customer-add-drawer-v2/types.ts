@@ -1,4 +1,4 @@
-import { TimeFormatEnum } from '@zonofi/seller-rtk-store';
+import { CustomerSearchCFA, TimeFormatEnum } from '@zonofi/seller-rtk-store';
 
 interface CFA {
   id: string;
@@ -93,7 +93,7 @@ export interface CompleteCustomerFormData {
   // baseUom?: string;
 
   // CFA multiselect dropdown
-  cfas?: CFA[];
+  cfas?: CustomerSearchCFA[];
   allCfa?: any;
   cfaMap?: Record<string, string>;
 
@@ -122,7 +122,7 @@ export interface CustomerAttribute {
   fieldType?: string;
   attributeOptions?: AttributeOption[];
   isRequired?: boolean;
-  value: string | number | AttributeOptionValue[];
+  value: string | number | AttributeOptionValue[] | string[];
   timeFormat?: TimeFormatEnum;
 }
 
@@ -133,4 +133,25 @@ export interface AttributeOptionValue extends AttributeOption {
 export interface AttributeOption {
   optionId?: string;
   textOptionValue: string;
+}
+
+export interface selectedDivisionList {
+  code: string;
+  name: string;
+  id?: string;
+  isActive?: boolean;
+}
+
+export type SelectedDivisions = {
+  [key: string]: selectedDivisionList[];
+};
+
+export interface Supplier {
+  cfaCode: any;
+  id: string;
+  name: string;
+  mobile: string;
+  backgroundColor: string;
+  isLocked: boolean;
+  divisions: selectedDivisionList[];
 }

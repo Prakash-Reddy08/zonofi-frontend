@@ -1,4 +1,3 @@
-export * from './currency-formatter';
 export * from './format-amount';
 export * from './s3-upload';
 export * from './check-is-valid-file';
@@ -7,7 +6,7 @@ export * from './get-config-value';
 export * from './hash';
 export * from './title-truncate';
 export * from './datetime-operations';
-export * from './copy-text';
+// export * from './copy-text';
 export * from './get-name-initials';
 export * from './element-in-view-port';
 export * from './validation-rules';
@@ -19,3 +18,4 @@ export * from './get-query-param';
 export * from './message-template-functions';
 export * from './replace-placeholders';
 export * from './extract-links';
+export * from './format-phone';

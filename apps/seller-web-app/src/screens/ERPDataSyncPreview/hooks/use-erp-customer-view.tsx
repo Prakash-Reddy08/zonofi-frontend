@@ -18,6 +18,7 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateProcessingStatusMutation,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, {
@@ -36,6 +37,9 @@ import {
 } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getTaskTag } from './getTaskStatus';
+import { useJsonToCsv } from 'react-json-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 
 export const useErpCustomerView = (
   onContinue,
@@ -76,6 +80,12 @@ export const useErpCustomerView = (
     useErpUploadBatchUpdateMutation();
   const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
     useUpdateProcessingStatusMutation();
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  const { saveAsCsv } = useJsonToCsv();
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -181,8 +191,7 @@ export const useErpCustomerView = (
                 ?.map((option) => ({
                   id: option?.inviteId,
                   text1: option?.firmName,
-                  text2:
-                    '+91 ' + option?.phone?.slice(3, option?.phone?.length),
+                  text2: '+' + option?.phone,
                 }))) ||
             []
           }
@@ -414,16 +423,8 @@ export const useErpCustomerView = (
         ),
         phone: (
           <TextPair
-            firstText={
-              item?.phone
-                ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
-                : 'N/A'
-            }
-            secondText={
-              isMapped
-                ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
-                : 'N/A'
-            }
+            firstText={item?.phone ? '+' + item?.phone : 'N/A'}
+            secondText={isMapped ? '+' + mappedTo?.phone : 'N/A'}
           />
         ),
         name: (
@@ -452,7 +453,12 @@ export const useErpCustomerView = (
         ),
         reason: (
           <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+            style={{
+              maxWidth: 200,
+              fontSize: 12,
+              ...theme.fontConfig.regular,
+              overflowWrap: 'break-word',
+            }}
           >
             {item?.mdmerror?.message ?? '-'}
           </div>
@@ -694,8 +700,8 @@ export const useErpCustomerView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -703,7 +709,7 @@ export const useErpCustomerView = (
           pageNo,
           pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -720,6 +726,7 @@ export const useErpCustomerView = (
     appliedFilters?.listInputItem,
     appliedSiftFilters,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -747,6 +754,10 @@ export const useErpCustomerView = (
           criteria: item?.mapping_criteria?.criteria,
         };
       });
+      setTabs([
+        'All',
+        ...(getCustomersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
       setOriginalStatuses((prevState) => {
         return {
           ...prevState,
@@ -755,6 +766,79 @@ export const useErpCustomerView = (
       });
     }
   }, [getCustomersPreviewAPIResponse]);
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
+      }
+    }
+  }, [fileDataResponse]);
 
   console.log('editedRecords: ', editedRecords);
   console.log('originalStatuses: ', originalStatuses);
@@ -781,5 +865,10 @@ export const useErpCustomerView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
+    getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

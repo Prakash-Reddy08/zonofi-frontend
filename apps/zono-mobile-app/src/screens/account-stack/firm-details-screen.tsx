@@ -26,6 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
+import { onlyDigits } from '@zonofi/common';
 
 interface FirmDetails {
   companyName: string | null;
@@ -138,7 +139,7 @@ export const FirmDetailsScreen: React.FC<
       companyName: workSpaceDetails?.businessDetails?.legalName ?? 'N.A',
       spaceName: workSpaceDetails?.spaceName ?? 'N.A',
       companyEmail: workSpaceDetails?.businessDetails?.companyEmail ?? 'N.A',
-      companyPhone1: `+91 ${workSpaceDetails?.user?.mobile.slice(3)}` ?? 'N.A',
+      companyPhone1: `+${workSpaceDetails?.user?.mobile}` ?? 'N.A',
     };
     setFirmdetails(firmData);
 
@@ -234,6 +235,7 @@ export const FirmDetailsScreen: React.FC<
       label: Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
       field: FirmDetailsErrorKeys.COMPANY_PHONE,
+      validateInput: onlyDigits,
     },
   ];
 

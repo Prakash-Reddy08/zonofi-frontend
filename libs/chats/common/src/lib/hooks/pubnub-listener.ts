@@ -24,12 +24,14 @@ import {
   upsertMessage,
   useAppSelector,
   useGetLoggedInUserType,
+  updateShowTypingIndicator,
+  updateMessagesByChannelId,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData } from '../functions';
+import { formatChannelMetaData, isOwnMessage } from '../functions';
 import { ChannelMetaData } from '../types';
 import { useGetPresignedUrl } from './get-presigned-url';
 
@@ -160,7 +162,8 @@ export const usePubnubListener = () => {
         envelope.message = message;
 
         processMessage(envelope as MessageEnvelope);
-
+        // console.log('pubnub-listener Debug: message: ', message);
+        const isMyMessage = isOwnMessage(message?.sId);
         // Update unread count and channel details
         if (channel !== currentChannel) {
           dispatch(
@@ -170,6 +173,8 @@ export const usePubnubListener = () => {
               },
             })
           );
+        } else if (isMyMessage) {
+          dispatch(updateShowTypingIndicator(false));
         }
 
         const chnlDetails = allChannels?.[channel];

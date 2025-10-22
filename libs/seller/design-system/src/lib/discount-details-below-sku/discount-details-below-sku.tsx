@@ -1,16 +1,16 @@
-import { Button, SvgIcon } from '@mui/material';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Button } from '@mui/material';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import { Image } from 'react-native';
 import {
   useGetLoggedInUserType,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
@@ -65,10 +65,12 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
       return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
-      return `₹${Number(discountDetails?.lineDiscount?.discount) / 100}`;
+      return getFormattedAmount(
+        Number(discountDetails?.lineDiscount?.discount)
+      );
     }
   }, [discountDetails]);
-  console.log('discountRef: ', props?.discountRef);
+
   React.useEffect(() => {
     if (typeof showPopOver === 'boolean') {
       if (showPopOver) {
@@ -81,6 +83,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
       }
     }
   }, [props?.discountRef, showPopOver]);
+
   const discountRender = () => {
     let isDiscountApplied = false;
     if (Number(discountDetails?.lineDiscount?.discount) > 0) {
@@ -188,7 +191,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           isDiscountApplied={
             Number(discountDetails?.lineDiscount?.discount) > 0
           }
-        ></DiscountPopupNew>
+        />
       )}
       {isUserAllowedToEditDiscount && discountRender()}
     </>

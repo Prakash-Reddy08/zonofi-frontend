@@ -30,9 +30,6 @@ export const SendPaymentRequestScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Send Payment Request',
-          onLeftPress: () => {
-            navigate(-1);
-          },
         }}
       >
         <PaymentMethodsList

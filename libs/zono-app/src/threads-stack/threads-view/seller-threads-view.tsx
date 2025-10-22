@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  clearMobileAppliedFiltersByScreen,
+  dispatch,
   MobileSiftScreen,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -31,6 +33,7 @@ interface SellerThreadsViewProps {
   onAssignMemberPress: (val: { id: string; name: string }) => void;
   onFilterPress: () => void;
   openAppliedFilters: (filter: FilterSelectionItemOptions) => void;
+  filterScreen?: MobileSiftScreen;
 }
 
 const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
@@ -41,6 +44,7 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   onAssignMemberPress,
   onFilterPress,
   openAppliedFilters,
+  filterScreen,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -86,8 +90,17 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   );
 
   const handleTabPress = useCallback(
-    (tab: number) => onTabChange(tab, true),
-    [onTabChange]
+    (tab: number) => {
+      if (filterScreen) {
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: filterScreen,
+          })
+        );
+      }
+      onTabChange(tab, true);
+    },
+    [onTabChange, filterScreen]
   );
 
   const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {

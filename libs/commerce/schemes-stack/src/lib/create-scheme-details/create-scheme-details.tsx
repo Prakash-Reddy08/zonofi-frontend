@@ -73,8 +73,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         ),
         image: null,
       },
-      buyingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
-      sellingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
+      buyingPrice: getFormattedAmount(Number(item?.price || '0')),
+      sellingPrice: getFormattedAmount(Number(item?.PTR || '0')),
       packSize: item?.packSize ?? '1',
       status: (
         <Tag
@@ -272,10 +272,12 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       </div>
                                       <span className="scheme-drawer-search-card-name primary-font-regular">
                                         {`Buying Price: ${getFormattedAmount(
-                                          Number(option?.price || '0') / 100
+                                          Number(option?.price || '0')
                                         )} | Selling Price: ${getFormattedAmount(
-                                          Number(option?.PTR || '0') / 100
-                                        )} |  Pack Size: ${option?.packSize ?? '1'}`}
+                                          Number(option?.PTR || '0')
+                                        )} |  Pack Size: ${
+                                          option?.packSize ?? '1'
+                                        }`}
                                       </span>
                                       <Tooltip
                                         title={(option?.facets || [])
@@ -288,7 +290,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                         <div className="primary-font-regular product-title-with-image-facets">
                                           {(option?.facets || [])?.map(
                                             (item, i, arr) => {
-                                              return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                                              return `${item?.name}: ${
+                                                item?.values?.[0]?.facetValue
+                                              }${
                                                 i < arr.length - 1 ? ' • ' : ''
                                               }`;
                                             }
@@ -307,7 +311,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                         }}
                                         style={{
                                           padding: '0px',
-                                          color: `${!isSelected ? '#758195' : '#32A7E8'}`,
+                                          color: `${
+                                            !isSelected ? '#758195' : '#32A7E8'
+                                          }`,
                                         }}
                                       />
                                     </div>
@@ -495,7 +501,11 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                       <div className="create-scheme-form-radio-text">
                         <GetString text="Offer Discount" fontStyle="semibold" />
                         <GetString
-                          text="Example, a 20% discount on a ₹50 item reduces the price to ₹40."
+                          text={`Example, a 20% discount on a ${getFormattedAmount(
+                            50
+                          )} item reduces the price to ${getFormattedAmount(
+                            40
+                          )}.`}
                           fontSize="12px"
                         />
                       </div>

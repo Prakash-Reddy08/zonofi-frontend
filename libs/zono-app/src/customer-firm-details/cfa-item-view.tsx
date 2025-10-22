@@ -111,7 +111,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
               >
-                {`+91 ${item?.mobile?.slice(3)}`}
+                {`+${item?.mobile}`}
               </Text>
             )}
 
@@ -125,7 +125,9 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                 ? `${numberOfDivisions} ${Strings.DIVISIONS}`
                 : `${item?.userType}${
                     item?.userRole
-                      ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(camelCase(item?.userRole))}`
+                      ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(
+                          camelCase(item?.userRole)
+                        )}`
                       : ''
                   }`}
             </Text>

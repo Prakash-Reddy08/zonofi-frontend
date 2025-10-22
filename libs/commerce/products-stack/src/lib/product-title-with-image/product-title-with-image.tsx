@@ -156,7 +156,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             <div
               style={{
                 width: 2,
-                height: 20,
+                height: 14,
                 backgroundColor: '#D9D9D9',
                 marginLeft: 8,
                 marginRight: 8,

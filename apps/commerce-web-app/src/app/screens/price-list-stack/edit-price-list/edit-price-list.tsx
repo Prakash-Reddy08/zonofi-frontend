@@ -13,6 +13,7 @@ import {
 } from '@zonofi/shared';
 import {
   Criteria,
+  CriteriaDrawer,
   Details,
   TexitWithBgColor,
 } from '@zonofi/commerce-price-list-stack';
@@ -83,7 +84,7 @@ export const EditPriceList = () => {
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const pagination = useAppSelector(getPaginationKey);
-
+  const [isCriteriaDrawerOpen, setIsCriteriaDrawerOpen] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const columnConfig = useAppSelector(
@@ -112,7 +113,7 @@ export const EditPriceList = () => {
     }
   }, [searchKey, tableData]);
 
-  const priceListId = useLocation().state.id;
+  const priceListId = useLocation().state?.id;
   const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
@@ -145,12 +146,10 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(details?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD')
+          ? moment(new Date(details?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
       setCfaNames(allCfalNames);
@@ -161,11 +160,6 @@ export const EditPriceList = () => {
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
           .map((pvItems, index) => {
-            console.log(
-              pvItems,
-              columnConfig,
-              'pvItems =========================> Hi'
-            );
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,
@@ -177,8 +171,8 @@ export const EditPriceList = () => {
                 )[0] || '-',
               id: pvItems?.productVariantId,
 
-              sellingPrice: pvItems?.mPrice / 100,
-              marginPrice: pvItems?.mPTR / 100,
+              sellingPrice: pvItems?.mPrice,
+              marginPrice: pvItems?.mPTR,
             };
           }) ?? [];
 
@@ -424,6 +418,10 @@ export const EditPriceList = () => {
             cfaNames={cfaNames}
             segments={segments}
             customerNames={customerNames}
+            totalCount={
+              priceListDetailsResponse?.data?.priceList?.[0]?.totalCount
+            }
+            onShowMore={() => setIsCriteriaDrawerOpen(true)}
           />
         </div>
         <div className="edit-column-header">
@@ -471,6 +469,18 @@ export const EditPriceList = () => {
             closeDrawer={onCloseDrawer}
             selectedId={selectedId}
           />
+          {isCriteriaDrawerOpen && priceListDetailsResponse?.data && (
+            <CriteriaDrawer
+              onCloseDrawer={() => {
+                setIsCriteriaDrawerOpen(false);
+              }}
+              priceListId={priceListId}
+              criteria={priceListDetailsResponse?.data?.priceList[0]?.criteria}
+              totalCount={
+                priceListDetailsResponse?.data?.priceList[0]?.totalCount || 0
+              }
+            />
+          )}
         </div>
       </div>
     </div>

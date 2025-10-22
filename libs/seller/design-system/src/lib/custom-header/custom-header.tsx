@@ -307,7 +307,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           ]}
         >
           <div
-            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'}`}
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -461,6 +463,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 {![
                   SiftScreenEnum.CUSTOMER_SCREEN,
+
                   SiftScreenEnum.PRODUCTS_SCREEN,
                   SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
                   SiftScreenEnum.ORDER_DETAILS_REPORT,
@@ -469,6 +472,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.PAYMENTS_REPORT,
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+                  SiftScreenEnum.PRICE_LIST_SCREEN,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                   SiftScreenEnum.TYPEBOT_USER_RESPONSES,
                 ].includes(SiftScreenType!) ? (

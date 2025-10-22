@@ -22,16 +22,19 @@ export const ConversationMessageList: React.FC<
           width={ACTUAL_WIDTH * 0.94}
         />
       ) : (
-        messages.map(({ isInternalNote, pubnubMessage, timetoken, stats }) => (
-          <ConversationMessageCard
-            key={timetoken}
-            message={pubnubMessage}
-            timetoken={timetoken}
-            stats={stats}
-            channelId={channelId}
-            isInternalNote={isInternalNote}
-          />
-        ))
+        messages.map(
+          ({ isInternalNote, pubnubMessage, timetoken, stats, message }) => (
+            <ConversationMessageCard
+              key={timetoken}
+              pubnubMessage={pubnubMessage}
+              timetoken={timetoken}
+              stats={stats}
+              channelId={channelId}
+              isInternalNote={isInternalNote}
+              message={message}
+            />
+          )
+        )
       )}
     </View>
   );

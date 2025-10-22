@@ -6,8 +6,9 @@ import {
   ErrorVariants,
   FilterRoute,
   getAppliedFilters,
+  getCatalogConfig,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   ProductVariant,
   showToast,
   updateSearchKey,
@@ -18,9 +19,18 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty, isNil } from 'lodash';
-import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
+import {
+  CatalogueView,
+  SELLER_WEBAPP_SHARE_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList } from '../../hooks';
-import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import {
+  ChipDataItem,
+  ChipFilterSection,
+  PriceUpdatedProduct,
+  ProductPriceUpdateMap,
+} from '../../types';
 import { shallowEqual } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
@@ -29,12 +39,14 @@ export const useProductList = () => {
   const path = location.pathname;
 
   const searchKey = useAppSelector(getSearchKey);
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
     useCreateUpdateProductMutation();
   const [buldUpdateProduct, bulkUpdateProductResponse] =
     useBulkUpdateProductsMutation();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
@@ -48,6 +60,7 @@ export const useProductList = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
+  const [segmentFilters, setSegmentFilters] = useState<ChipFilterSection[]>([]);
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
@@ -61,6 +74,7 @@ export const useProductList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [selectedSegment, setSelectedSegment] = useState('');
 
   const debouncedFunction = useMemo(
     () =>
@@ -142,7 +156,9 @@ export const useProductList = () => {
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           statusFilter: 'ACTIVE',
-          // schemeType,
+          ...(selectedSegment.length > 0
+            ? { segmentIds: [selectedSegment] }
+            : {}),
         },
       });
 
@@ -150,7 +166,12 @@ export const useProductList = () => {
         initialLoadRef.current = false;
       }
     },
-    [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
+    [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters?.sortOptions,
+      selectedSegment,
+    ]
   );
 
   useEffect(() => {
@@ -169,13 +190,24 @@ export const useProductList = () => {
     onScroll,
     resetAll,
     isPageLoading,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
     isLoading: productsResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue, selectedCategories, appliedFilters],
+    dependencies: [
+      debouncedSearchValue,
+      selectedCategories,
+      appliedFilters,
+      selectedSegment,
+    ],
     isError: productsResponse.isError,
+    paginationMeta: {
+      startRecord: productsResponse?.data?.startRecord || 0,
+      endRecord: productsResponse?.data?.endRecord || 0,
+      totalCount: productsResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
@@ -191,7 +223,12 @@ export const useProductList = () => {
 
   useEffect(() => {
     initialLoadRef.current = true;
-  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+  }, [
+    debouncedSearchValue,
+    selectedCategories,
+    appliedFilters?.sortOptions,
+    selectedSegment,
+  ]);
 
   const toggleProductAvaiablity = async (product: ProductVariant) => {
     const { parentProductId, id, stock } = product;
@@ -279,6 +316,38 @@ export const useProductList = () => {
     dispatch(updateSelectedProducts([]));
   }, []);
 
+  useEffect(() => {
+    const data: ChipDataItem[] =
+      segmentFilters.length > 0 && segmentFilters[0].items.length > 1
+        ? segmentFilters[0].items
+        : [
+            { id: '', selected: selectedSegment === '', value: 'All' },
+            ...(productsResponse.data?.segmentsSummary || []).map(
+              ({ segmentId, segmentName }) => ({
+                id: segmentId,
+                selected: false,
+                value: segmentName,
+              })
+            ),
+          ];
+    const filters: ChipDataItem[] = data.map((x) => ({
+      ...x,
+      selected: selectedSegment === x.id,
+    }));
+    const filterData: ChipFilterSection[] = [
+      {
+        items: filters,
+        onItemPress: ({ id }) => setSelectedSegment(id),
+      },
+    ];
+    setSegmentFilters(filterData);
+  }, [productsResponse.data?.segmentsSummary, selectedSegment]);
+
+  const showImage = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -312,5 +381,9 @@ export const useProductList = () => {
     setFilterIndex,
     sharing,
     setSharing,
+    segmentFilters,
+    setSelectedSegment,
+    isEndOfList,
+    showImage,
   };
 };

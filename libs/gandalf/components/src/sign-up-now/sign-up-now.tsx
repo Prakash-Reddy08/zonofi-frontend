@@ -10,7 +10,9 @@ import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useNavigate } from 'react-router-dom';
-import { PNGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
+import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
+import { CountriesList } from '../countries-list/countries-list';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -49,11 +51,17 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     validateInput,
     isLoginScreen,
     setIsLoginScreen,
+    mobileInputRef,
+    countryDrawerOpen,
+    openCountriesDrawer,
+    closeCountriesDrawer,
+    selectedCountry,
+    setSelectedCountry,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const navigate = useNavigate();
   const signupContent = [
     {
-      text: 'Grow revenue from existing customers',
+      text: 'Grow basket size from existing customers',
       icon: PNGS.SignupIcon1,
       background: 'linear-gradient(112deg, #E6F0FF -36.69%, #FCFCFC 64.54%);',
       imageWidth: '34px',
@@ -61,7 +69,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       imageMargin: 0,
     },
     {
-      text: 'Activate GenAI bot on your existing number ',
+      text: 'Get Digital Leads from Facebook/ Insta',
       icon: PNGS.SignupIcon2,
       background: 'linear-gradient(112deg, #FFF7E6 -36.69%, #FCFCFC 64.54%)',
       imageWidth: '24px',
@@ -69,7 +77,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       imageMargin: 10,
     },
     {
-      text: 'Win back inactive customers digitally',
+      text: 'Reactivate dormant customers',
       icon: PNGS.SignupIcon3,
       background: 'linear-gradient(112deg, #F4ECFF -36.69%, #FCFCFC 64.54%)',
       imageWidth: '24px',
@@ -89,7 +97,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
+            {isLoginScreen ? 'Login to ZöTok!' : 'Activate GenAI on WhatsApp'}
           </span>
           {!isLoginScreen && (
             <span className="primary-font-regular seller-font-size-medium sub-heading-with-icons">
@@ -129,51 +137,90 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
-            // <></>
-            <ZoInputText
-              title={
-                isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
-              }
-              name={'email'}
-              required={true}
-              startAdornment={isEmail ? '' : '+91'}
-              value={loginVal}
-              onBlur={(val: string) => {}}
-              focusInput={!showOtpInput}
-              disabled={showOtpInput}
-              error={inputErrors?.isError}
-              helperText={inputErrors?.errorMsg}
-              helperTextProps={{
-                style: {
-                  color: '#DD360C',
-                },
-              }}
-              showIcon={inputErrors?.isError}
-              inputFieldProps={{
-                name: 'loginVal',
-                value: loginVal,
-                onChange: (e: { target: { value: string } }) => {
-                  let value;
-                  if (!isEmail) {
-                    value = e.target.value.replace(/\D/g, '');
-                  } else {
-                    value = e.target.value;
+            <>
+              <div ref={mobileInputRef}>
+                <ZoInputText
+                  title={
+                    isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
                   }
-                  console.log(errorMessage, value, '23 errorMessage');
-                  inputErrors?.isError && validateInput(value);
-                  if (!isLoginScreen && isNaN(Number(value))) {
-                    setErrorMessage('Please enter a valid mobile number');
-                  } else if (isLoginScreen) {
-                    setErrorMessage('');
-                    setLoginVal(value);
-                  } else if (!isLoginScreen && !isNaN(Number(value))) {
-                    setErrorMessage('');
-                    setLoginVal(value);
+                  name={'email'}
+                  required={true}
+                  startAdornment={
+                    !isEmail ? (
+                      <span
+                        onClick={() =>
+                          countryDrawerOpen
+                            ? closeCountriesDrawer()
+                            : openCountriesDrawer()
+                        }
+                        className="input-dial-code"
+                      >
+                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                        <img
+                          src={SVGS.SelectArrowDown}
+                          alt=""
+                          width={15}
+                          height={15}
+                        />
+                      </span>
+                    ) : null
                   }
-                },
-                maxLength: !isEmail ? 10 : undefined,
-              }}
-            />
+                  value={loginVal}
+                  onBlur={(val: string) => {}}
+                  focusInput={!showOtpInput}
+                  disabled={showOtpInput}
+                  error={inputErrors?.isError}
+                  helperText={inputErrors?.errorMsg}
+                  helperTextProps={{
+                    style: {
+                      color: '#DD360C',
+                    },
+                  }}
+                  showIcon={inputErrors?.isError}
+                  inputFieldProps={{
+                    name: 'loginVal',
+                    value: loginVal,
+                    style: {
+                      letterSpacing: '1px',
+                    },
+                    onChange: (e: { target: { value: string } }) => {
+                      let value;
+                      if (!isEmail) {
+                        value = e.target.value.replace(/\D/g, '');
+                      } else {
+                        value = e.target.value;
+                      }
+                      console.log(errorMessage, value, '23 errorMessage');
+                      inputErrors?.isError && validateInput(value);
+                      if (!isLoginScreen && isNaN(Number(value))) {
+                        setErrorMessage('Please enter a valid mobile number');
+                      } else if (isLoginScreen) {
+                        setErrorMessage('');
+                        setLoginVal(value);
+                      } else if (!isLoginScreen && !isNaN(Number(value))) {
+                        setErrorMessage('');
+                        setLoginVal(value);
+                      }
+                    },
+                    maxLength: !isEmail ? 15 : undefined,
+                  }}
+                />
+              </div>
+
+              <SwipeableDrawer
+                open={countryDrawerOpen}
+                anchorRef={mobileInputRef}
+                openDrawer={openCountriesDrawer}
+                closeDrawer={closeCountriesDrawer}
+              >
+                <CountriesList
+                  closeCountriesDrawer={closeCountriesDrawer}
+                  selectedCountry={selectedCountry}
+                  setSelectedCountry={setSelectedCountry}
+                  showCountryCode={true}
+                />
+              </SwipeableDrawer>
+            </>
           )}
           {showOtpInput && (
             <div className="sign-up-now-inputs-change">
@@ -182,7 +229,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </span>
               <div className="sign-up-now-inputs-change-number">
                 <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
-                  !isEmail ? '+91 ' : ''
+                  !isEmail ? selectedCountry?.dial_code : ''
                 }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"
@@ -343,7 +390,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               navigate('/login');
               setIsLoginScreen(true);
             }}
-            className="sign-up-container-terms seller-font-size-regular"
+            className="sign-up-container-terms seller-font-size-medium primary-font-semibold"
           >
             Already have an account?
             <a

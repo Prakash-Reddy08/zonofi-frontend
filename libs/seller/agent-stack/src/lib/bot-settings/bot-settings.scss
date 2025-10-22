@@ -1,0 +1,294 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.bot-settings {
+  @include flexGap(row, 12px);
+  overflow: hidden;
+
+  &-container {
+    @include flexGap(column, 8px);
+    overflow: auto;
+    width: 800px;
+  }
+
+  &-section {
+    @include flexGap(column, 16px);
+    padding: 16px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #d9d9d9;
+    box-shadow: 2px 2px 16px 0 rgba(230, 230, 230, 0.25);
+    width: 100%;
+    box-sizing: border-box;
+
+    &-header {
+      @include flexGap(row, 12px);
+      align-items: center;
+
+      &-text {
+        @include flexGap(column, 2px);
+        flex: 1;
+
+        &-title {
+          color: #262626;
+          font-size: 16px;
+          line-height: 22px;
+        }
+
+        &-description {
+          color: #1f1f1f;
+          font-size: 12px;
+          line-height: 16px;
+        }
+      }
+    }
+
+    &-body {
+      @include flexGap(column, 12px);
+
+      &-buttons {
+        @include flexGap(row, 8px);
+
+        .save-btn {
+          width: fit-content;
+        }
+
+        .cancel-btn {
+          width: fit-content;
+          background-color: transparent;
+          border: 1px solid #32a7e8;
+          color: #32a7e8;
+        }
+      }
+    }
+
+    &-options {
+      @include flexGap(row, 24px);
+
+      .option-item {
+        @include flexGap(column, 4px);
+        flex: 1;
+
+        &-text {
+          color: #1f1f1f;
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        &-body {
+          @include flexGap(row, 8px);
+          align-items: center;
+        }
+      }
+    }
+
+    &-item {
+      @include flexGap(column, 16px);
+
+      &-logo {
+        border-radius: 50px;
+
+        img {
+          border-radius: 50px;
+        }
+      }
+
+      &-color {
+        width: 120px;
+      }
+
+      &-colors {
+        @include flexGap(row, 6px);
+        align-items: center;
+
+        .color-palette {
+          width: 32px;
+          height: 32px;
+          background-color: #000000;
+          border-radius: 100%;
+          cursor: pointer;
+          @include flexGap(row, 0px);
+          align-items: center;
+          justify-content: center;
+        }
+
+        .color-picker {
+          width: 40px;
+          height: 40px;
+          cursor: pointer;
+          border-radius: 100%;
+          @include flexGap(row, 0px);
+          align-items: center;
+          justify-content: center;
+        }
+      }
+
+      &-text {
+        @include flexGap(column, 2px);
+
+        &-heading {
+          color: #000000;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        &-description {
+          color: #1f1f1f;
+          font-size: 12px;
+          line-height: 16px;
+        }
+      }
+
+      &-picker {
+        @include flexGap(row, 8px);
+        padding: 8px 12px;
+        align-items: center;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        width: fit-content;
+        cursor: pointer;
+
+        &-text {
+          color: #000000;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        &-color {
+          width: 24px;
+          height: 24px;
+          border: 1px solid #d9d9d9;
+          border-radius: 50px;
+        }
+      }
+    }
+
+    &-seperator {
+      width: 100%;
+      height: 1px;
+      background-color: #d9d9d9;
+    }
+  }
+
+  &-preview {
+    @include flexGap(column, 16px);
+    align-items: center;
+    height: fit-content;
+
+    &-button {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    &-container {
+      @include flexGap(column, 16px);
+      padding: 12px 0px;
+      align-items: center;
+      background-color: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #d9d9d9;
+      height: fit-content;
+    }
+
+    &-heading {
+      color: #262626;
+      font-size: 16px;
+      line-height: 22px;
+    }
+
+    &-body {
+      @include flexGap(column, 12px);
+      padding: 0px 48px;
+
+      &-mobile {
+        @include flexGap(column, 0px);
+        border-radius: 10px;
+        border: 0.765px solid #d9d9d9;
+        box-shadow: 0 3.061px 6.123px 2.296px rgba(0, 0, 0, 0.15),
+          0 0.765px 2.296px 0 rgba(0, 0, 0, 0.3);
+        width: 300px;
+        height: 519px;
+
+        .profile-bar {
+          @include flexGap(row, 22px);
+          padding: 10px;
+          background-color: #f5f1eb;
+          align-items: center;
+          border-radius: 8px 8px 0px 0px;
+
+          &-content {
+            @include flexGap(row, 6px);
+            align-items: center;
+
+            &-icon {
+              width: 30px;
+              height: 30px;
+              border-radius: 50px;
+            }
+          }
+        }
+
+        &-body {
+          flex: 1;
+        }
+
+        &-footer {
+          @include flexGap(row, 6px);
+          align-items: center;
+          border-radius: 0px 0px 8px 8px;
+          padding-top: 6px;
+          padding: 10px;
+          background-color: #f5f1eb;
+
+          .add-icon {
+            width: 14px;
+            height: 14px;
+          }
+
+          .chat-input {
+            @include flexGap(row, 0px);
+            height: 24px;
+            padding: 5px 10px;
+            flex: 1;
+            background-color: #ffffff;
+            border: 0.5px solid #d9d9d9;
+            border-radius: 50px;
+            align-items: center;
+
+            &-text {
+              color: #bfbfbf;
+              font-size: 11px;
+              line-height: 16px;
+            }
+          }
+
+          .send-btn {
+            width: 30.61px;
+            height: 30.61px;
+            border-radius: 50px;
+            position: relative;
+
+            &-icon {
+              position: absolute;
+              top: 8.42px;
+              left: 9.95px;
+              width: 12.25px;
+              height: 13.78px;
+            }
+          }
+        }
+      }
+
+      &-logo {
+        border-radius: 50px;
+
+        img {
+          border-radius: 50px;
+        }
+      }
+    }
+  }
+}

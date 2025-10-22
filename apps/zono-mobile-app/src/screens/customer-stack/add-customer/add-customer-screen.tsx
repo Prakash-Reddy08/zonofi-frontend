@@ -25,6 +25,7 @@ import {
   mobileNumberValidate,
   nameLenValidation,
   valueRequired,
+  onlyDigits,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -62,6 +63,7 @@ export const AddCustomerScreen: React.FC<
         validationRules: [valueRequired, mobileNumberValidate],
         maxLength: 10,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
+        validateInput: onlyDigits,
       },
       {
         key: 'customerCode',
@@ -204,6 +206,9 @@ export const AddCustomerScreen: React.FC<
                 needErrorIcon
                 requireCount={item.requireCount}
                 multiline={item.multiline}
+                validateInput={
+                  item.key === 'mobile' ? item.validateInput : undefined
+                }
               />
             ))}
             <TouchableEvent

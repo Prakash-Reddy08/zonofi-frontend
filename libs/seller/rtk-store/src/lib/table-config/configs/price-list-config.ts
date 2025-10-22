@@ -26,12 +26,16 @@ export const PriceListConfig: Record<PriceListColumnKey, ColumnConfig> = {
     isVisible: false,
     field: 'component',
   },
+  customer: {
+    name: 'Customers',
+    isVisible: true,
+  },
   cfa: {
-    name: 'CFA',
+    name: "CFA's",
     isVisible: false,
   },
-  customer: {
-    name: 'Customer',
+  segment: {
+    name: 'Segments',
     isVisible: false,
   },
   options: {

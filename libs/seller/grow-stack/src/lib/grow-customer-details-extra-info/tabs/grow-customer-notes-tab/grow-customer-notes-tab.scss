@@ -1,0 +1,29 @@
+.grow-customer-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: auto;
+
+  .noInternalNotes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 80vh;
+    color: #454545;
+  }
+}
+
+.load-more-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #32a7e7;
+  color: #ffffff;
+  padding: 4px 6px;
+}

@@ -13,7 +13,7 @@ import {
   useAppSelector,
   useEventTracking,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
 
 interface ContactDetailsScreenProps {
@@ -321,7 +321,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
               <div className="contactInfo">
                 <label>Mobile Number</label>
                 <p className="primary-font-regular">
-                  +91 {sellerDetails?.phoneNumber}{' '}
+                  +{sellerDetails?.phoneNumber}{' '}
                   <span className="icon" style={{ marginLeft: '2px' }}>
                     <img
                       src={SVGS.SuccessTick}

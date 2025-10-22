@@ -25,6 +25,8 @@ import { ActivityIndicator } from 'react-native-paper';
 import { ProductPromotionsAndDiscountsSection } from './product-promotions-discounts-section';
 import { ProductStatusBadge } from './product-status-badge';
 import { ProductQuantityInput } from './product-quantity-input';
+import { SegmentTagList } from '../segment-tag-list';
+import { ACTUAL_HEIGHT } from '../../constants';
 
 interface ProductCardProps {
   item: ProductVariants;
@@ -132,7 +134,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         },
         globalStyles.flexRow,
       ]}
-      onPress={() => onProductCardPress?.(item?.id)}
+      onPress={() => onProductCardPress?.(Number(item?.id))}
       disabled={isDisabled && isProductSelected}
     >
       {showCheckBox && (
@@ -203,11 +205,32 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           )}
         </View>
 
-        {!!item?.categories?.length && (
-          <View style={[globalStyles.mT4, globalStyles.alignSelfFlexStart]}>
-            <CategoryTagList items={item.categories} isExpandable />
-          </View>
-        )}
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.mT4,
+            globalStyles.flexShrink1,
+            globalStyles.flexWrap,
+            globalStyles.gap6,
+          ]}
+        >
+          {!!item?.segments?.length && <SegmentTagList items={item.segments} />}
+          {!!item?.segments?.length && !!item?.categories?.length && (
+            <View
+              style={[
+                globalStyles.width1,
+                {
+                  height: ACTUAL_HEIGHT * 0.016,
+                  backgroundColor: colors['lightTheme'].mistGray,
+                },
+              ]}
+            />
+          )}
+          {!!item?.categories?.length && (
+            <CategoryTagList items={item.categories} />
+          )}
+        </View>
+
         {!hidePriceView && <ProductPriceMarginView item={item} />}
 
         {isUnMappedProduct && (
@@ -231,7 +254,9 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           onRemoveDiscount={onRemoveDiscount}
         />
 
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT5]}
+        >
           {!hideActiveView && (
             <ProductStatusBadge enabled={Boolean(item?.enabled)} />
           )}

@@ -14,6 +14,7 @@ import {
   useExcludeCustomers,
   useUrlDateRange,
   CustomerSkeleton,
+  EndListView,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -44,6 +45,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     fetchActiveCustomers,
     setDateRangeSelection,
     isLoading,
+    isEndOfList,
   } = useActiveCustomersList();
 
   const {
@@ -72,12 +74,16 @@ export const ActiveCustomersScreen: React.FC = () => {
               ? `${excludedCustomerIds.length} Selected`
               : 'Active Customers',
           ...(selectedActiveCustomers?.length > 0 && {
-            leftIcon: <BackArrow color="#ffffff" />,
-            onLeftPress: () => {
-              dispatch(clearSelectedItemIds());
-              dispatch(clearSelectedItemsMap());
+            leftIcon: {
+              icon: <BackArrow color="#ffffff" />,
+              onPress: () => {
+                dispatch(clearSelectedItemIds());
+                dispatch(clearSelectedItemsMap());
+              },
             },
-            usingBaseLayout: selectedActiveCustomers?.length === 0,
+            layout: {
+              usingBaseLayout: selectedActiveCustomers?.length === 0,
+            },
           }),
           subtitle:
             excludedCustomerIds?.length > 0
@@ -96,42 +102,45 @@ export const ActiveCustomersScreen: React.FC = () => {
             className={`active-customers-content 
             ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
           >
-            {isEmpty(activeCustomer) && (
+            {isEmpty(activeCustomer) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoCustomer}
                 message="No Active Customers Found"
               />
+            ) : (
+              <>
+                {activeCustomer.map((customer, index) => (
+                  <CustomerCard
+                    key={customer.inviteId}
+                    customer={customer}
+                    onCheckboxToggle={onCustomerCheckBox}
+                    onCustomerSelect={onCustomerItemPress}
+                    isFirst={index === 0}
+                    isLast={index === activeCustomer.length - 1}
+                    selectionMode="multiple"
+                    titleKey="customerName"
+                    fallbackKeys={['companyName']}
+                  />
+                ))}
+                <div ref={lastItemRef} className="customer-last-item" />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {activeCustomer.map((customer, index) => (
-              <CustomerCard
-                key={customer.inviteId}
-                customer={customer}
-                onCheckboxToggle={onCustomerCheckBox}
-                onCustomerSelect={onCustomerItemPress}
-                isFirst={index === 0}
-                isLast={index === activeCustomer.length - 1}
-                selectionMode="multiple"
-                titleKey="customerName"
-                fallbackKeys={['companyName']}
-              />
-            ))}
-          </View>
-        )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
-
-        {excludedCustomerIds?.length > 0 && (
-          <View className="active-customers-button-view">
-            <CommonButton
-              text="Exclude Customer"
-              onPress={onExcludedCustomerPress}
-              spinnerStyle="active-customers-button-view-spinner"
-              loading={isExcludeLoading}
-              spinnerColor={'white'}
-            />
           </View>
         )}
       </BaseLayout>
+      {excludedCustomerIds?.length > 0 && (
+        <View className="active-customers-button-view">
+          <CommonButton
+            text="Exclude Customer"
+            onPress={onExcludedCustomerPress}
+            spinnerStyle="active-customers-button-view-spinner"
+            loading={isExcludeLoading}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
 
       <BottomModal
         isVisible={showCalender}

@@ -303,6 +303,13 @@
     color: #fff;
     align-items: center;
   }
+
+  .internal-note-label {
+    hr {
+      border-style: dashed;
+      border-color: #1d1d22;
+    }
+  }
 }
 
 .message-template.has-reply {

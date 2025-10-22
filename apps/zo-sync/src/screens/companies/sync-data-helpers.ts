@@ -86,10 +86,10 @@ export const updateAlterIdsForVouchers = async (
   await window.electron.setAlterId4(alterIdParams);
   // @ts-ignore
   await window.electron.setAlterId5(alterIdParams);
-  // @ts-ignore
-  await window.electron.setDate();
-  // @ts-ignore
-  await window.electron.setDateVoucherProduct();
+  // // @ts-ignore
+  // await window.electron.setDate();
+  // // @ts-ignore
+  // await window.electron.setDateVoucherProduct();
 };
 
 export const parseActiveCompanies = (
@@ -216,10 +216,10 @@ export const uploadErpFile = async (
   await erpFileUploadAPI({
     params: {
       syncType: getSyncType(SyncType.AUTOMATIC),
-      erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-      companyCode: companyCode || pref?.userData?.code,
+      erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+      companyCode: pref?.userData?.code || companyCode,
     },
-    workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
     body: formData,
   })
     ?.unwrap()
@@ -255,10 +255,10 @@ export const createVoucherUploadCallback = (
     await erpFileUploadAPI({
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
-        erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-        companyCode: companyCode || pref?.userData?.code,
+        erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+        companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -408,10 +408,10 @@ export const handleVouchersWithProductsCustomers = async (
     await erpFileUploadAPI({
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
-        erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-        companyCode: companyCode || pref?.userData?.code,
+        erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+        companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
       body: formData,
     })
       ?.unwrap()

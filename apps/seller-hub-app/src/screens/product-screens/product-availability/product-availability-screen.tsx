@@ -1,11 +1,17 @@
 import React from 'react';
-import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  ProductFilters,
+  ProductList,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import {
   dispatch,
   ProductCardVariant,
   FilterRoute,
   updateSelectedProducts,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
@@ -14,9 +20,7 @@ import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 export const ProductAvailablityScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -36,6 +40,9 @@ export const ProductAvailablityScreen: React.FC = () => {
     setFilterIndex,
     sharing,
     setSharing,
+    segmentFilters,
+    setSelectedSegment,
+    isEndOfList,
   } = useProductList();
 
   return (
@@ -64,35 +71,45 @@ export const ProductAvailablityScreen: React.FC = () => {
             : []),
         ],
         ...(sharing && {
-          leftIcon: <BackArrow color="#ffffff" />,
-          onLeftPress: () => {
-            setSharing(false);
-            setSelectedProducts(new Set());
-            dispatch(updateSelectedProducts([]));
+          leftIcon: {
+            icon: <BackArrow color="#ffffff" />,
+            onPress: () => {
+              setSharing(false);
+              setSelectedProducts(new Set());
+              dispatch(updateSelectedProducts([]));
+            },
           },
         }),
-        showSearch,
-        placeholderText: 'Search for Product',
-        onSearchLeft: () => {
-          setShowSearch(false);
-          onSearchCancel();
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Product',
+          onSearchAction: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
         },
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: (
+          <ProductFilters
+            segments={segmentFilters}
+            categories={categoryTree as CategoryTreeItem}
+            updateSelectedCategories={setSelectedCategories}
+            updateSelectedSegments={setSelectedSegment}
+          />
+        ),
+      }}
     >
       <ProductList
         data={productsData}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
         variant={
           sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
         }
         total={total}
         searchKey={searchKey as string}
-        categoryTree={categoryTree}
-        updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
         filterIndex={filterIndex}
         setFilterIndex={setFilterIndex}
@@ -101,6 +118,7 @@ export const ProductAvailablityScreen: React.FC = () => {
         showFilter={showFilter}
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
+        isEndOfList={isEndOfList}
       />
     </BaseLayout>
   );

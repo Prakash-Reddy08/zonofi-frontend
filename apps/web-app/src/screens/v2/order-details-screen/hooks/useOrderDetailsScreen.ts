@@ -20,6 +20,7 @@ import {
   getShippingAddress,
   getCheckoutNotes,
   ShippingAddress,
+  useContinueChatMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -53,7 +54,7 @@ export const useOrderDetailsScreen = () => {
   const isSimulation = useAppSelector(getIsSimulation);
   const shippingAddress = useAppSelector(getShippingAddress);
   const checkoutNotes = useAppSelector(getCheckoutNotes);
-  const { seller, inviteId, waConfig } = inviteDetails;
+  const { seller, inviteId, waConfig, buyer } = inviteDetails;
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
@@ -61,7 +62,6 @@ export const useOrderDetailsScreen = () => {
     useGetOrderDetailsMutation();
   const [fetchPoFileAfterEdit, fetchPoFileAfterEditResponse] =
     useGetTrackPODetailsMutation();
-
   const [getPoDetailsWithIdAPI, getPoDetailsWithIdAPIResponse] =
     useLazyPoFileDetailsByIdQuery();
   const [
@@ -69,7 +69,8 @@ export const useOrderDetailsScreen = () => {
     getPoDetailsWithIdAPIAfterEditResponse,
   ] = useLazyPoFileDetailsByIdQuery();
   const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
-  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [checkoutAPI, checkoutAPIResponse] = useCheckoutOrdersMutation();
+  const [continueChatAPI, continueChatAPIResponse] = useContinueChatMutation();
 
   const [error, setError] = useState({
     show: false,
@@ -139,8 +140,8 @@ export const useOrderDetailsScreen = () => {
   ]);
 
   const isSubmitting = useMemo(() => {
-    return checkoutResponse?.isLoading;
-  }, [checkoutResponse]);
+    return checkoutAPIResponse?.isLoading || continueChatAPIResponse?.isLoading;
+  }, [checkoutAPIResponse, continueChatAPIResponse]);
 
   const showOrderEdit = useMemo(() => {
     if (orderDetails?.status === OrderStatusEnum.ADDING_ITEMS) {
@@ -285,7 +286,7 @@ export const useOrderDetailsScreen = () => {
     if (isSimulation) {
       dispatch(updateCurrentTooltipIndex(3));
     }
-    checkout({
+    checkoutAPI({
       sellerWorkspaceId: seller?.workspaceId,
       customerId: inviteId,
       poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
@@ -300,11 +301,15 @@ export const useOrderDetailsScreen = () => {
   const onAddMore = () => {
     if (fromScreen === 'campaign') {
       navigate(
-        `${WEBROUTES.CATALOGUE}?source=cart&type=campaign${showPrice ? '' : '&hp=true'}`
+        `${WEBROUTES.CATALOGUE}?source=cart&type=campaign${
+          showPrice ? '' : '&hp=true'
+        }`
       );
     } else if (orderId) {
       navigate(
-        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${showPrice ? '' : '&hp=true'}`
+        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
+          showPrice ? '' : '&hp=true'
+        }`
       );
     } else {
       navigate(
@@ -530,13 +535,34 @@ export const useOrderDetailsScreen = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (checkoutResponse?.isSuccess) {
+    if (checkoutAPIResponse?.isSuccess) {
       let skuCount = orderDetails?.lines?.length;
-      navigate(
-        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
-      );
+      if (buyer?.waSessionId) {
+        continueChatAPI({
+          sessionId: buyer?.waSessionId,
+          params: {
+            sellerWorkspaceId: seller?.workspaceId,
+          },
+          body: {
+            prefilledVariables: {
+              notifyAgentForOrderPlaced: 'true',
+              Order: checkoutAPIResponse?.data?.orders || [],
+            },
+          },
+        })
+          .unwrap()
+          .finally(() =>
+            navigate(
+              `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
+            )
+          );
+      } else {
+        navigate(
+          `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
+        );
+      }
     }
-  }, [checkoutResponse]);
+  }, [checkoutAPIResponse]);
 
   // Function to clear errors every 2 seconds
   useEffect(() => {

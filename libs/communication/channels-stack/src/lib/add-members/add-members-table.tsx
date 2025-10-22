@@ -202,7 +202,7 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
         return {
           teamMemberName: renderCheckBoxNavigate(item),
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-          mobile: item?.mobile ? `+91-${item?.mobile?.slice(3)}` : '',
+          mobile: item?.mobile ? `+${item?.mobile}` : '',
           status: item?.isActive ? 'Active' : 'Inactive',
           role: (
             <Select

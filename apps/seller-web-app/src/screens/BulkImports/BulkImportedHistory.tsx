@@ -177,7 +177,9 @@ export const BulkImports: React.FC = () => {
             upcCode: i?.upcCode ?? '',
             hsnCode: i?.hsnCode ?? '',
             headDivisionCode: '',
-            divisionCode: `"${i?.divisionCFACodes?.map((i) => i?.divisionCode)?.join(',')}"`,
+            divisionCode: `"${i?.divisionCFACodes
+              ?.map((i) => i?.divisionCode)
+              ?.join(',')}"`,
             manufacturingDate: i?.manufacturingDate
               ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
               : '',
@@ -186,9 +188,9 @@ export const BulkImports: React.FC = () => {
               : '',
             expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
             expiryPeriod: i?.bestAfter ?? '',
-            buyerPrice: i?.listPrice / 100,
-            sellerPrice: i?.PTR / 100,
-            mrp: i?.MRP / 100,
+            buyerPrice: i?.listPrice ?? '',
+            sellerPrice: i?.PTR ?? '',
+            mrp: i?.MRP ?? '',
             taxCategory: i?.taxCategoryCode ?? '',
             minOrderQuantity: i?.minOrderQty ?? '',
             maxOrderQuantity: i?.maxOrderQty ?? '',
@@ -216,7 +218,7 @@ export const BulkImports: React.FC = () => {
             firmName: i?.companyName ?? '',
             customerName: i?.name ?? '',
             customerCode: i?.distributorCode ?? '',
-            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            mobileNumber: i?.phone ? i?.phone : '',
             email: i?.email ?? '',
             gstNumber: i?.gstin ?? '',
             cstNumber: i?.CSTNumber ?? '',
@@ -225,7 +227,9 @@ export const BulkImports: React.FC = () => {
             grossCreditLimit: i?.grossCreditLimit ?? '',
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
             cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
-            division: `"${i?.cfa?.[0]?.divisionCodes?.map((i) => i?.code).join(',')}"`,
+            division: `"${i?.cfa?.[0]?.divisionCodes
+              ?.map((i) => i?.code)
+              .join(',')}"`,
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
             pinCode: i?.postalCode ?? '',

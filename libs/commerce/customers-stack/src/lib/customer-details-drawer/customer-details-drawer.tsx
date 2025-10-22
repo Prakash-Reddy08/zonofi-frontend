@@ -150,6 +150,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         priceLists: data?.priceLists,
         segments: data?.segments,
         routes: data?.routes,
+        customerLifeCycleGroups: data?.customerLifeCycleGroups,
         teamMembers: data?.teamMembers,
         shippingAddress: data?.shippingAddress?.shippingAddress1,
         shippingCityName: data?.cityName,

@@ -119,7 +119,7 @@ export const PrincipalSelectionScreen: React.FC<
   const onViewDetailsPress = (item: any) => {
     const teamMember = {
       name: item?.inviteeUser?.firstName,
-      mobile: `+91 ${item?.inviteeUser?.mobile?.substring(3)}`,
+      mobile: `+${item?.inviteeUser?.mobile}`,
       profilePic: item?.inviteeUser?.profilePic,
     };
     if (bottomSheetIndex === -1) {
@@ -211,7 +211,9 @@ export const PrincipalSelectionScreen: React.FC<
         type: 'sellers',
       })) || [];
     data.push({
-      title: `${linkedWorkSpaces?.length || 0} ${Strings.CONNECTED_SELLERS_X.replace(
+      title: `${
+        linkedWorkSpaces?.length || 0
+      } ${Strings.CONNECTED_SELLERS_X.replace(
         'X',
         linkedWorkSpaces?.length > 1 ? 'S' : ''
       )}`,
@@ -224,7 +226,9 @@ export const PrincipalSelectionScreen: React.FC<
     <ScreenWrapper>
       <TopHeader
         headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${Strings.PRINCIPLE_ACCOUNT_X.replace(
+        subHeaderText={`${
+          linkedWorkSpaces?.length ?? 0
+        } ${Strings.PRINCIPLE_ACCOUNT_X.replace(
           'X',
           linkedWorkSpaces?.length > 1 ? 's' : ''
         )}`}

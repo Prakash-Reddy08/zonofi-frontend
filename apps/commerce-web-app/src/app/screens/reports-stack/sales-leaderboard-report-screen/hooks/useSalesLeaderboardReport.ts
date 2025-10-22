@@ -25,8 +25,11 @@ export const useSalesLeaderboardReport = () => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('salesTeamClockInReportConfig')
+    getConfigByTableKey('salesLeaderboardReport')
   );
+  // const reportClockInColumnConfig = useAppSelector(
+  //   getConfigByTableKey('salesTeamClockInReportConfig')
+  // );
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [inviteId, setInviteId] = useState('');
@@ -137,7 +140,7 @@ export const useSalesLeaderboardReport = () => {
       title: 'Total Order Value',
       value: reportSummaryCurrencyValue(
         salesLeaderboardResponse?.data?.totalOrderValue
-          ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+          ? Number(salesLeaderboardResponse?.data?.totalOrderValue)
           : 0,
         'Total Order Value'
       ),
@@ -147,8 +150,7 @@ export const useSalesLeaderboardReport = () => {
       value:
         reportSummaryCurrencyValue(
           salesLeaderboardResponse?.data?.totalPaymentCollected
-            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
-                100
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
           'Total Payments Collected'
         ) ?? 0,
@@ -210,7 +212,7 @@ export const useSalesLeaderboardReport = () => {
         title: 'Total Order Value',
         value: getFormattedAmount(
           salesLeaderboardResponse?.data?.totalOrderValue
-            ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+            ? Number(salesLeaderboardResponse?.data?.totalOrderValue)
             : 0
         ),
         color: colors.middleGreen.color,
@@ -246,7 +248,7 @@ export const useSalesLeaderboardReport = () => {
             salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
-                ) / 100
+                )
               : 0
           ) ?? 0,
       },
@@ -262,7 +264,7 @@ export const useSalesLeaderboardReport = () => {
             salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
-                ) / 100
+                )
               : 0
           ) ?? 0,
       },
@@ -278,7 +280,7 @@ export const useSalesLeaderboardReport = () => {
             salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
-                ) / 100
+                )
               : 0
           ) ?? 0,
       },
@@ -349,6 +351,7 @@ export const useSalesLeaderboardReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    // reportClockInColumnConfig,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,

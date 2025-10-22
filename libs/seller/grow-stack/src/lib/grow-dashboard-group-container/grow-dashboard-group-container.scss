@@ -13,7 +13,9 @@
   &-drag-icon {
     opacity: 0;
   }
-
+  &:hover .customer-group-kebab-trigger {
+    opacity: 1;
+  }
   &-grab {
     display: flex;
     align-items: center;
@@ -63,5 +65,6 @@
     flex-direction: column;
     gap: 5px;
     overflow-y: auto;
+    position: relative;
   }
 }

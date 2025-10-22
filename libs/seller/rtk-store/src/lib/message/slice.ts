@@ -94,25 +94,35 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
+    upsertMessage(
+      state,
+      action: PayloadAction<
+        Partial<MessageEnvelope & { insertAtTop?: boolean }>
+      >
+    ) {
       const message = action.payload;
       if (!message || !message.channel || !message.message) {
         return;
       }
-      const { channel, message: messagePayload, timetoken } = message;
+      const { channel, message: messagePayload } = message;
 
       if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
+        const start = performance.now();
         const existingChannel = JSON.parse(
           JSON.stringify(state.messages[channel] || [])
         ) as MessageEnvelope[];
+        const end = performance.now();
 
-        if (timetoken) {
+        if (messagePayload._id) {
           // Update existing message
+          const startFindingIdx = performance.now();
+
           const existingMessageIndex = existingChannel.findIndex(
-            ({ timetoken: msgTimetoken }) => {
-              return timetoken === msgTimetoken;
+            ({ message: msg }) => {
+              return msg._id === messagePayload._id;
             }
           );
+          const endFindingIdx = performance.now();
           if (existingMessageIndex !== -1) {
             const oldMessage = {
               ...existingChannel[existingMessageIndex],
@@ -149,10 +159,11 @@ export const msgSlice = createSlice({
         }
 
         // Sort messages based on timetoken
+        const startSorting = performance.now();
         existingChannel.sort(
           (a, b) => Number(a.timetoken) - Number(b.timetoken)
         );
-
+        const endSorting = performance.now();
         state.messages[channel] = existingChannel;
       }
     },
@@ -301,6 +312,11 @@ export const getChannelMessages = (channelId: string) =>
     getMsgSliceState,
     (state) => state.messages?.[channelId] || []
   );
+
+export const getAllMessages = createSelector(
+  getMsgSliceState,
+  (state) => state.messages || []
+);
 
 export const getCurrentChannelPagination = (channelId: string) =>
   createSelector(

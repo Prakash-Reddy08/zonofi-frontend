@@ -126,7 +126,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
       },
       scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
-      price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
+      price: getFormattedAmount(Number(item.productVariants[0]?.price)),
       packSize: item.productVariants[0]?.packSize ?? '1',
       action: (
         <div
@@ -150,7 +150,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             : ['search', 'pagination', 'break', 'other']
         }
         heading={{
-          text: `${campaignProductsResponse?.data?.data?.total ?? 0} Products Added`,
+          text: `${
+            campaignProductsResponse?.data?.data?.total ?? 0
+          } Products Added`,
           fontSize: 14,
         }}
         pagination={{

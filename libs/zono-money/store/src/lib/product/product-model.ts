@@ -39,6 +39,7 @@ export interface ProductsRequestBody {
   productVariantIds?: number[];
   groupByProduct?: boolean;
   schemeType?: string[];
+  segmentIds?: string[];
 }
 
 export interface CategoryFilterItem {
@@ -89,6 +90,7 @@ export interface ProductListResponse {
   status: string;
   statusCode: number;
   input: ProductInput;
+  segmentsSummary: ProductSegment[];
 }
 
 export interface ProductCfa {
@@ -229,7 +231,7 @@ export interface LineInOrder {
 
 export enum ProductSegmentMetric {
   NON_MOVING = 'Non Moving',
-  NEW_LAUNCH = 'New Lanuch',
+  NEW_LAUNCH = 'New Launch',
   SLOW_MOVING = 'Slow Moving',
   FAST_MOVING = 'Fast Moving',
   TOP_GROSSING = 'Top Grossing',

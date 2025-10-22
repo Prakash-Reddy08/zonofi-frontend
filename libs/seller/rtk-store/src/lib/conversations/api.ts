@@ -12,8 +12,13 @@ import {
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
+  GetConversationTagsRequest,
+  GetConversationTagsResponse,
   UpdateConversationTagsRequest,
   UpdateConversationTagsResponse,
+  InternalNotesApiResponse,
+  InternalNotesApiRequest,
+  WaConfigData,
 } from './model';
 import { loadConversationStatusMap } from './slice';
 
@@ -23,11 +28,23 @@ export const conversationApi = Api.injectEndpoints({
       ConversationListResponse,
       ConversationListRequest
     >({
-      query({ sellerWorkspaceId, customerId, ...args }) {
+      query({ tags, teamMemberIds, ...rest }) {
+        const searchParams = new URLSearchParams();
+
+        tags?.forEach((id) => searchParams.append('tags', id));
+        teamMemberIds?.forEach((id) => searchParams.append('assignedTo', id));
+        Object.entries(rest).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            searchParams.append(key, String(value));
+          }
+        });
+
         return {
-          url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/conversations/${
+            rest.sellerWorkspaceId
+          }?${searchParams.toString()}`,
           method: 'GET',
-          params: { sellerWorkspaceId, customerId, ...args },
+          cache: 'no-cache',
         };
       },
     }),
@@ -48,12 +65,16 @@ export const conversationApi = Api.injectEndpoints({
       UpdateConversationResponse,
       UpdateConversationAssigneeRequest
     >({
-      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+      query(args) {
         return {
-          url: `hub/communication-v2/api/conversations/${conversationId}/assign`,
+          url: `hub/communication-v2/api/conversations/${args.conversationId}/assign`,
           method: 'PUT',
-          params: { sellerWorkspaceId },
-          body: { teamMemberId },
+          params: { sellerWorkspaceId: args.workspaceId },
+          body: {
+            teamMemberId: args.teamMemberId,
+            type: args.type,
+            workspaceId: args.workspaceId,
+          },
         };
       },
     }),
@@ -61,12 +82,16 @@ export const conversationApi = Api.injectEndpoints({
       UpdateConversationResponse,
       UpdateConversationAssigneeRequest
     >({
-      query({ conversationId, sellerWorkspaceId, teamMemberId }) {
+      query(args) {
         return {
-          url: `hub/communication-v2/api/conversations/${conversationId}/unassign`,
+          url: `hub/communication-v2/api/conversations/${args.conversationId}/unassign`,
           method: 'PUT',
-          params: { sellerWorkspaceId },
-          body: { teamMemberId },
+          params: { sellerWorkspaceId: args.workspaceId },
+          body: {
+            teamMemberId: args.teamMemberId,
+            workspaceId: args.workspaceId,
+            type: args.type,
+          },
         };
       },
     }),
@@ -90,9 +115,9 @@ export const conversationApi = Api.injectEndpoints({
               string[]
             > = {
               [ConversationStatusGroup.OPEN]: [],
+              [ConversationStatusAssigned.ASSIGNED]: [],
               [ConversationStatusGroup.INPROGRESS]: [],
               [ConversationStatusGroup.CLOSED]: [],
-              [ConversationStatusAssigned.ASSIGNED]: [],
             };
             data.statuses.forEach(({ category, status }) => {
               if (
@@ -142,10 +167,24 @@ export const conversationApi = Api.injectEndpoints({
         };
       },
     }),
-    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+    getWhatsappConfig: build.query<
+      WaConfigData[],
+      { sellerWorkspaceId: string }
+    >({
       query({ sellerWorkspaceId }) {
         return {
           url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getConversationTags: build.query<
+      GetConversationTagsResponse,
+      GetConversationTagsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/conversations/tags/${args.conversationId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -156,9 +195,46 @@ export const conversationApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `hub/communication-v2/api/conversations-tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/communication-v2/api/conversations/tags/${args.conversationId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'PUT',
           body: { tags: args.tags, workspaceId: args.workspaceId },
+        };
+      },
+    }),
+    updateConversationTeamMemberRole: build.mutation<
+      any,
+      {
+        teamMemberId: string;
+        conversationId: string;
+        type: 'assign' | 'watcher';
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/conversations/${args.conversationId}/assign?sellerWorkspaceId=${args.workspaceId}`,
+          method: 'PUT',
+          body: {
+            teamMemberId: args.teamMemberId,
+            type: args.type,
+            workspaceId: args.workspaceId,
+          },
+        };
+      },
+    }),
+    getInternalNotes: build.query<
+      InternalNotesApiResponse,
+      InternalNotesApiRequest
+    >({
+      query({ customerId, limit, workspaceId, ...args }) {
+        return {
+          url: `hub/communication-v2/api/conversations/internal-notes/${customerId}`,
+          method: 'GET',
+          params: {
+            ...args,
+            ...(limit ? { limit } : {}),
+            sellerWorkspaceId: workspaceId,
+          },
         };
       },
     }),
@@ -175,5 +251,7 @@ export const {
   useGetMessageMediaUrlMutation,
   usePublishMessageZoGrowMutation,
   useLazyGetWhatsappConfigQuery,
+  useLazyGetConversationTagsQuery,
   useUpdateConversationTagsMutation,
+  useLazyGetInternalNotesQuery,
 } = conversationApi;

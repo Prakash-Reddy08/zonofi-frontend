@@ -85,7 +85,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     try {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
-        sendMessage();
+        sendMessage?.(selectedOption);
         inputRef.current?.setAttribute('rows', '1');
       }
     } catch (e) {
@@ -203,7 +203,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <button
           aria-label="Send Message Button"
           className="message-input-container-send"
-          onClick={sendMessage}
+          onClick={() => sendMessage?.(selectedOption)}
           disabled={inputDisabled}
           title="Send Message"
         >

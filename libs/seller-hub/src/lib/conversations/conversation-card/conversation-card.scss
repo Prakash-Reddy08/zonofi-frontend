@@ -60,8 +60,6 @@
       display: flex;
       flex: 1;
     }
-
-    @include tags-styles($tag-bg, $tag-colors);
   }
 
   &-customer {

@@ -11,11 +11,13 @@ import {
   authenticate,
   dispatch,
   useEventTracking,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { AGENT_SETUP_ROUTE } from '../navigation';
+import { CountryObject } from '@zonofi/i18n';
 
 export const useLoginSignupScreen = () => {
   const navigate = useNavigate();
@@ -50,6 +52,14 @@ export const useLoginSignupScreen = () => {
     utmId: '',
     utmTerm: '',
     referenceLink: '',
+    selectedCountry: {
+      name: 'India',
+      flag: '🇮🇳',
+      code: 'IN',
+      dial_code: '+91',
+      currency_code: 'INR',
+      time_zones: ['Asia/Kolkata'],
+    },
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -73,11 +83,15 @@ export const useLoginSignupScreen = () => {
     useCreateSellerMutation();
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
+  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
   const { trackEvent } = useEventTracking();
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
-  const onUpdateValue = (key: string, value: string | boolean) => {
+  const onUpdateValue = (
+    key: string,
+    value: string | boolean | CountryObject
+  ) => {
     setSellerDetails((prev) => ({
       ...prev,
       [key]: value,
@@ -146,8 +160,10 @@ export const useLoginSignupScreen = () => {
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
-      mobile: `091${sellerDetails?.phoneNumber}`,
+      mobile: `${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
+      defaultCurrencyCode: sellerDetails?.selectedCountry?.currency_code,
+      timeZone: sellerDetails?.selectedCountry?.time_zones[0],
       // planCode: 'OND001',
     };
 
@@ -163,9 +179,6 @@ export const useLoginSignupScreen = () => {
   const isRegistering = useMemo(() => {
     return registerSellerAPIResponse?.isLoading;
   }, [registerSellerAPIResponse]);
-
-  const token = useAppSelector(getToken);
-  const refreshToken = useAppSelector(getRefreshToken);
 
   const handleLaunchApp = () => {
     regenerateTokenAPI({ token, refreshToken });
@@ -299,7 +312,7 @@ export const useLoginSignupScreen = () => {
         // });
         trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
-        navigate('/launch');
+        handleLaunchApp();
         if (isProduction) regenerateTokenAPIFn();
       }
     } else if (registerSellerAPIResponse.isError) {
@@ -326,6 +339,19 @@ export const useLoginSignupScreen = () => {
     });
   };
 
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const encodedData = localStorage.getItem('encodedData');
+  let newEncodedData = '';
+  if (encodedData) {
+    const decodedData = atob(encodedData);
+    const decodedDataObj = JSON.parse(decodedData);
+    decodedDataObj.token = token;
+    decodedDataObj.refreshToken = refreshToken;
+    decodedDataObj.userRoles = ['adm'];
+    newEncodedData = btoa(JSON.stringify(decodedDataObj));
+  }
+
   const handleAppRedirection = () => {
     const encodedData = localStorage.getItem('encodedData');
 
@@ -336,7 +362,7 @@ export const useLoginSignupScreen = () => {
     }
 
     if (encodedData) {
-      window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+      window.location.href = `${baseUrl}/authenticate?data=${newEncodedData}`;
     } else {
       window.location.href = baseUrl;
     }
@@ -346,10 +372,16 @@ export const useLoginSignupScreen = () => {
   useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
       // handleAppRedirection();
+      fetchWorkspacesReq();
+    }
+  }, [regenerateTokenAPIResponse]);
+
+  useEffect(() => {
+    if (fetchWorkspacesRes?.isSuccess) {
       dispatch(authenticate());
       navigate(AGENT_SETUP_ROUTE.path);
     }
-  }, [regenerateTokenAPIResponse]);
+  }, [fetchWorkspacesRes]);
 
   useEffect(() => {
     if (validateGSTAPIResponse?.isSuccess) {

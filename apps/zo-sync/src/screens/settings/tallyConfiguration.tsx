@@ -3,6 +3,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
+import { ToolTip } from '../helper/toolTip';
 
 const AlterIdWarningTooltip: React.FC<{
   isVisible: boolean;
@@ -185,7 +186,9 @@ const TallyConfiguration: React.FC<Props> = ({
             <div className="radio-group">
               <label
                 style={{ width: '206px' }}
-                className={`custom-radio ${config?.syncType === 'Automatic Sync' ? 'select' : ''}`}
+                className={`custom-radio ${
+                  config?.syncType === 'Automatic Sync' ? 'select' : ''
+                }`}
               >
                 <input
                   type="radio"
@@ -199,7 +202,9 @@ const TallyConfiguration: React.FC<Props> = ({
               </label>
               <label
                 style={{ width: '206px' }}
-                className={`custom-radio ${config?.syncType === 'Manual Sync' ? 'select' : ''}`}
+                className={`custom-radio ${
+                  config?.syncType === 'Manual Sync' ? 'select' : ''
+                }`}
               >
                 <input
                   type="radio"
@@ -224,16 +229,16 @@ const TallyConfiguration: React.FC<Props> = ({
             >
               {process.env.NX_APP_ENV === 'PROD' ? (
                 <>
-                  <option value="30">Every 30 minutes</option>
-                  <option value="60">Every 1 hour</option>
-                  <option value="180">Every 3 hours</option>
-                  <option value="360">Every 6 hours</option>
+                  <option value="0.5">Every 30 minutes</option>
+                  <option value="1">Every 1 hour</option>
+                  <option value="3">Every 3 hours</option>
+                  <option value="6">Every 6 hours</option>
                 </>
               ) : (
                 <>
-                  <option value="5">Every 5 Minutes</option>
-                  <option value="10">Every 10 Minutes</option>
-                  <option value="15">Every 15 Minutes</option>
+                  <option value="0.0833">Every 5 Minutes</option>
+                  <option value="0.1667">Every 10 Minutes</option>
+                  <option value="0.25">Every 15 Minutes</option>
                 </>
               )}
             </select>
@@ -843,7 +848,9 @@ const TallyConfiguration: React.FC<Props> = ({
 
               <div className="masterAlter">
                 <label
-                  className={`alterIds ${!config.isSyncVoucher ? 'disabled-field' : ''}`}
+                  className={`alterIds ${
+                    !config.isSyncVoucher ? 'disabled-field' : ''
+                  }`}
                   htmlFor="voucherAlterId"
                 >
                   Alter ID:
@@ -868,7 +875,9 @@ const TallyConfiguration: React.FC<Props> = ({
               style={{ alignItems: 'center', marginLeft: 0 }}
             >
               <label
-                className={`checkBoxSettings ${!config?.isSyncVoucher ? 'disabled-field' : ''}`}
+                className={`checkBoxSettings ${
+                  !config?.isSyncVoucher ? 'disabled-field' : ''
+                }`}
               >
                 <input
                   className="checkBoxInput"

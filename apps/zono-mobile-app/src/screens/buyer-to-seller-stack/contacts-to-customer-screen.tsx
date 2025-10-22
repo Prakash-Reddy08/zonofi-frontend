@@ -66,16 +66,18 @@ export const ContactsToCustomerScreen: React.FC<
               givenName: string;
               emailAddresses: { email: string }[];
             }) => {
-              const formattedNumber = contact.phoneNumbers[0]?.number
-                .replace(/[^\d]/g, '')
-                .replace(/^91/, '');
+              const formattedNumber = contact.phoneNumbers[0]?.number.replace(
+                /[^\d]/g,
+                ''
+              );
+
               return {
                 id: contact.recordID,
-                phone: `091${formattedNumber}`,
+                phone: formattedNumber,
                 customerDetails: {
                   name: contact.displayName || contact.givenName,
                   companyName: contact.displayName || contact.givenName,
-                  telephone: `091${formattedNumber}`,
+                  telephone: formattedNumber,
                   email: contact.emailAddresses[0]?.email || '',
                   customerCode: `${upperCase(
                     workspace?.spaceName?.slice(0, 3)

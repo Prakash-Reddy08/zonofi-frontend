@@ -89,11 +89,30 @@ export const handleProductListFilters = (
 
     const listFilter = createListFiltersData(data, mappings);
     const treeFilter: Partial<TreeFilterInput> = {
-      [TreeFilterKeys.Categories]: {
+      [TreeFilterKeys.ProductStatus]: {
         applyParent: true,
-        value: convertToTreeInput(data.categoryTree, '__root_category__'),
+        value: [
+          {
+            id: 'segments',
+            value: 'Segments',
+            selected: false,
+            data:
+              data?.segmentsSummary?.map(({ segmentId, segmentName }) => ({
+                id: segmentId,
+                value: segmentName,
+                selected: false,
+              })) ?? [],
+          },
+          {
+            id: 'categories',
+            value: 'Categories',
+            selected: false,
+            data: convertToTreeInput(data.categoryTree, '__root_category__'),
+          },
+        ] as TreeInputData[],
       },
     };
+
     dispatch(
       updateMobileFiltersByScreen({
         screen: MobileSiftScreen.PRODUCTS,

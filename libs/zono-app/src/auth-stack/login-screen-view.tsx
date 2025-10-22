@@ -27,6 +27,7 @@ import {
   valueRequired,
   emailOrMobileValidate,
   ERROR_MESSAGES,
+  onlyDigits,
 } from '@zonofi/common';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
@@ -187,12 +188,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         ? post({
             authChannel: 'mobile',
             mobile: `091${inputRef?.current?.getTextValue().toString()}`,
-            isSelfOnboarding: false,
+            doCreateUser: false,
           })
         : post({
             authChannel: 'email',
             email: inputRef?.current?.getTextValue(),
-            isSelfOnboarding: false,
+            doCreateUser: false,
           });
     }
   };
@@ -298,6 +299,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             globalStyles.textAlignLeft,
             { color: colors['lightTheme'].danger },
           ]}
+          validateInput={inputIsMobileNumber ? onlyDigits : undefined}
         />
 
         <View style={[globalStyles.pV4]}>

@@ -103,8 +103,8 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
 
   const onAddMultipleProducts = () => {
     if (selectedRows?.length !== 0) {
-      let newLines: EditLineData[] = [];
-      selectedRows?.map((row: ProductVariants) => {
+      const newLines: EditLineData[] = [];
+      selectedRows?.forEach((row: ProductVariants) => {
         let disc = 0;
         if (row?.promotions) {
           disc = row?.promotions[0]?.discount
@@ -117,11 +117,11 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             text: row?.name,
             promotionId: row?.promotions ? Number(row?.promotions[0]) : 0,
           },
-          pts: row?.price / 100 - disc,
+          pts: row?.price - disc,
           uploadedQty: 0,
           orderedAmt:
-            (row?.price / 100 - disc) *
-            (row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC),
+            (row?.price - disc) *
+            (row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC ?? 1),
           id: '',
           productVariantId: row?.productVariantId,
           newQty: row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC,
@@ -167,7 +167,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={(item?.productVariants[0]?.price / 100)?.toFixed(2)}
+        pts={(item?.productVariants[0]?.price ?? 0)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={item?.productVariants[0]?.stock}
         collections={[

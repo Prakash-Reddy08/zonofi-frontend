@@ -36,7 +36,7 @@ export const processText = (
 
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
-    ?.slice(1, 3)
+
     .map((segment, index) => {
       const replacedSegment = segment
         .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
@@ -134,7 +134,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
             <div className="link-box">
               <div className="link-texts">
                 <div className="link-domain tertiary-font-regular">
-                  {user?.mobile ? `+91 ${user?.mobile.slice(-10)}` : '-'}
+                  {user?.mobile ? `+${user?.mobile}` : '-'}
                 </div>
                 <div className="link-headline tertiary-font-semibold">
                   {headline}

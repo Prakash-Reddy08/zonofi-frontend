@@ -13,6 +13,8 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type ValidationRule = (text: string) => ValidationResult;
+
 export type BannerTypeKeys =
   | 'impression'
   | 'engaged'

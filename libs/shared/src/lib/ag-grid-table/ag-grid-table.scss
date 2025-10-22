@@ -14,8 +14,10 @@
 }
 
 
+
 .ag-header.ag-header-allow-overflow .ag-header-row {
   height: 100%!important;
+  width: 100%!important;
 }
 
 .ag-theme-alpine .ag-pinned-left-header,
@@ -47,6 +49,7 @@
   border-bottom: 2px solid #dfe0e0;
   font-weight: 600;
   position: sticky;
+  width: 100%!important;
   top: 0;
   z-index: 2;
   min-height: 48px!important;
@@ -102,16 +105,23 @@
   line-height: 1.4;
   height: auto; 
   white-space: nowrap;
-  overflow: hidden;
-  // text-overflow: ellipsis;
-  font-size: 14px;
-}
-
-.ag-theme-alpine .ag-cell:hover {
   overflow: visible;
   white-space: normal;
   z-index: 999;
+  // text-overflow: ellipsis;
+  font-size: 14px;
+  width: -webkit-fill-available!important;
+  max-width: 280px!important;
 }
+.ag-center-cols-container {
+  width: 100%!important;
+}
+
+// .ag-theme-alpine .ag-cell:hover {
+//   overflow: visible;
+//   white-space: normal;
+//   z-index: 999;
+// }
 
 // .ag-theme-alpine .ag-cell::after {
 //   content: attr(title);
@@ -132,3 +142,7 @@
 // .ag-theme-alpine .ag-cell:hover::after {
 //   display: block;
 // }
+
+.ag-header-container {
+  width: 100%!important;
+}

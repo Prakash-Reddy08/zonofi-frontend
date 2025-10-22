@@ -3,7 +3,12 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  TableSkeleton,
+  ThemeContext,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React, { useContext, useMemo } from 'react';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
@@ -13,6 +18,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { LedgerListDrawer } from '@zonofi/commerce-ledger-stack';
+import { camelCase, startCase } from 'lodash';
 
 interface LedgerProps {
   onContinue: () => any;
@@ -46,9 +52,18 @@ export const Ledger: React.FC<LedgerProps> = ({
     setOpenConfirmationModal,
     setOpenPaymentListDrawer,
     onSelectLedger,
+    getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpLedgerView(onContinue, uploadBatchId);
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -70,7 +85,7 @@ export const Ledger: React.FC<LedgerProps> = ({
             textColor: '#44546F',
             fontSize: 16,
           }}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
@@ -88,6 +103,20 @@ export const Ledger: React.FC<LedgerProps> = ({
             listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

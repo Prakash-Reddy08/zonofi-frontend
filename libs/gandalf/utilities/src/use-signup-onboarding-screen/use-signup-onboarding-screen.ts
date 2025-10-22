@@ -1,31 +1,43 @@
 import {
   dispatch,
   embedFiles,
-  getShouldTrainAgent,
+  getShowOnboardingModalSignup,
   getWorkspace,
   logOut,
-  updateShouldTrainAgent,
+  TrackEventType,
+  updateShowOnboardingDialogSignup,
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
   useGetIndexingStatusMutation,
-  useLazyGetWorkspaceQuery,
   useLogoutMutation,
+  finService,
+  useListZoFilePrefixesMutation,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
 import { useNavigate } from 'react-router-dom';
+import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+import { SimulatorScreenEnum } from './enum';
+import { isEmpty } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 export const useSignupOnboardingScreen = () => {
+  usePubnubListener();
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
-  const shouldTrainAgent = useAppSelector(getShouldTrainAgent);
+  const showOnboardingDialog = useAppSelector(getShowOnboardingModalSignup);
+
+  const encodedData = localStorage.getItem('authData');
+  const baseUrl = getConfigValue('APP_ENDPOINT');
+
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isPollingRef = useRef<boolean>(false);
 
   const [files, setFiles] = useState<File[]>([]);
-  const [fileContent, setFileContent] = useState<string>('');
   const [viewFile, setViewFile] = useState<boolean>(false);
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [msgText, setMsgText] = useState<string>('');
@@ -33,14 +45,21 @@ export const useSignupOnboardingScreen = () => {
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
   const [showAgentReadyModal, setShowAgentReadyModal] =
     useState<boolean>(false);
+  const [showConfirmationModal, setShowConfirmationModal] =
+    useState<boolean>(false);
+  const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
+  const [showErrorStrip, setShowErrorStrip] = useState<boolean>(false);
+  const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
+    SimulatorScreenEnum.WHATSAPP
+  );
 
+  const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [getIndexingStatusReq, getIndexingStatusRes] =
     useGetIndexingStatusMutation();
 
   const [logoutApi] = useLogoutMutation();
-  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
   const fileUrl = useMemo(() => {
     const fileName = `${workspace?.industry}.txt`;
@@ -48,6 +67,23 @@ export const useSignupOnboardingScreen = () => {
 
     return fileUrl;
   }, [workspace?.industry]);
+
+  const changeToZonoMoneySimulator = (url: string) => {
+    const separator = url.includes('?') ? '&' : '?';
+    setZonoMoneyUrl(`${url}${separator}isSimulation=true`);
+    setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
+  };
+
+  const fetchFiles = () => {
+    fetchFilesReq({
+      params: {
+        sellerWorkspaceId: workspace?.id || '',
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+  };
 
   const cleanupPolling = useCallback(() => {
     if (intervalRef.current) {
@@ -62,8 +98,10 @@ export const useSignupOnboardingScreen = () => {
   }, []);
 
   const testAIAgent = () => {
+    finService.trackEvent(TrackEventType.SIGNUP_TEST_STARTED);
+    fetchFiles();
     setShowAgentReadyModal(false);
-    dispatch(updateShouldTrainAgent(false));
+    dispatch(updateShowOnboardingDialogSignup(false));
   };
 
   const extractS3Info = (presignedUrl: string) => {
@@ -89,17 +127,14 @@ export const useSignupOnboardingScreen = () => {
     }
   };
 
-  const handleViewClick = () => {
-    if (!files) {
-      alert('Please select a file first');
-      return;
-    }
-
+  const viewSampleFile = () => {
     const reader = new FileReader();
 
     reader.onload = (e) => {
       const content = e.target?.result as string;
-      setFileContent(content);
+      navigate(SIGNUP_ONBOARDING.VIEW_SAMPLE_FILE.path, {
+        state: { fileContent: content },
+      });
     };
 
     reader.onerror = () => {
@@ -117,6 +152,37 @@ export const useSignupOnboardingScreen = () => {
 
   const navigateToRetrainScreen = () => {
     navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path);
+  };
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+
+  const navigateToLaunchScreen = () => {
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth <= 768;
+    if (isMobile) {
+      navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
+    } else if (encodedData) {
+      const decodedData = atob(encodedData);
+      const decodedDataObj = JSON.parse(decodedData);
+      decodedDataObj.token = token;
+      decodedDataObj.refreshToken = refreshToken;
+      decodedDataObj.userRoles = ['adm'];
+      const newEncodedData = btoa(JSON.stringify(decodedDataObj));
+      window.location.href = `${baseUrl}/login?data=${newEncodedData}`;
+    }
+  };
+
+  const navigateToSignupHome = () => {
+    navigate(SIGNUP_ONBOARDING.SIGNUP_HOME.path);
+  };
+
+  const closeConfirmationModal = () => {
+    setShowConfirmationModal(false);
+  };
+
+  const openConfirmationModal = () => {
+    setShowConfirmationModal(true);
   };
 
   const sendWhatsappMessage = () => {
@@ -161,42 +227,45 @@ export const useSignupOnboardingScreen = () => {
     }
   }, [s3Keys, workspace?.id, getIndexingStatusReq, cleanupPolling]);
 
-  const trainWithSampleFile = () => {
+  const fetchSampleFile = async (): Promise<File> => {
     const fileName = `${workspace?.industry}.txt`;
-    console.log('test: workspace: ', workspace);
-    console.log('test: industry: ', workspace?.industry);
+    const response = await fetch(fileUrl);
+    if (!response.ok) throw new Error('Failed to fetch sample file');
+    const blob = await response.blob();
 
-    fetch(fileUrl)
-      .then((response) => {
-        if (!response.ok) throw new Error('Failed to fetch sample file');
-        return response.blob();
-      })
-      .then((blob) => {
-        const file = new File([blob], fileName, {
-          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        });
-        setFiles([file]);
-
-        const uploadReq = [
-          {
-            name: file.name,
-            suffix: file.name,
-            documentType: 'knowledge',
-            type: 'file',
-          },
-        ];
-
-        uploadFilesReq({
-          params: { sellerWorkspaceId: workspace?.id },
-          body: { uploadReq },
-        });
-      })
-      .catch((err) => console.error('Error loading sample file:', err));
+    return new File([blob], fileName, { type: 'text/plain' });
   };
 
-  const viewSampleFile = () => {
-    setViewFile(true);
-    handleViewClick();
+  const getSampleFile = async () => {
+    try {
+      const file = await fetchSampleFile();
+      setFiles([file]);
+    } catch (err) {
+      console.error('Error loading sample file:', err);
+    }
+  };
+
+  const trainWithSampleFile = async () => {
+    try {
+      const file = await fetchSampleFile();
+      setFiles([file]);
+
+      const uploadReq = [
+        {
+          name: file.name,
+          suffix: file.name,
+          documentType: 'knowledge',
+          type: 'file',
+        },
+      ];
+
+      uploadFilesReq({
+        params: { sellerWorkspaceId: workspace?.id },
+        body: { uploadReq },
+      });
+    } catch (err) {
+      console.error('Error loading sample file:', err);
+    }
   };
 
   useEffect(() => {
@@ -206,18 +275,36 @@ export const useSignupOnboardingScreen = () => {
   }, [cleanupPolling]);
 
   useEffect(() => {
-    fetchWorkspacesReq();
-  }, []);
-
-  useEffect(() => {
-    if (fetchWorkspacesRes?.isSuccess) {
-      if (workspace?.id) {
-        if (shouldTrainAgent) {
-          trainWithSampleFile();
-        }
+    if (workspace?.id) {
+      getSampleFile();
+      fetchFiles();
+      if (showOnboardingDialog) {
+        trainWithSampleFile();
       }
     }
-  }, [fetchWorkspacesRes, workspace?.id]);
+  }, [workspace?.id]);
+
+  useEffect(() => {
+    if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
+      const filteredFiles = fetchFilesRes?.data?.data?.files?.filter(
+        (item) => item?.name !== 'readMe.txt'
+      );
+      setShowErrorStrip(isEmpty(filteredFiles));
+    }
+  }, [fetchFilesRes]);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'BACK_TO_WHATSAPP_CLICKED') {
+        if (event.data?.payload?.goBackToWhatsapp) {
+          setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   useEffect(() => {
     if (uploadFilesRes?.isSuccess && uploadFilesRes?.data && files.length > 0) {
@@ -285,19 +372,29 @@ export const useSignupOnboardingScreen = () => {
   }, [getIndexingStatusRes, cleanupPolling]);
 
   return {
-    fileContent,
+    changeToZonoMoneySimulator,
+    closeConfirmationModal,
     handleKeyDown,
     logoutUser,
     msgText,
+    navigateToLaunchScreen,
     navigateToRetrainScreen,
+    navigateToSignupHome,
+    openConfirmationModal,
     sendWhatsappMessage,
     setMsgText,
+    setSimulatorScreen,
     setViewFile,
-    shouldTrainAgent,
+    setZonoMoneyUrl,
     showAgentReadyModal,
+    showConfirmationModal,
+    showErrorStrip,
+    showOnboardingDialog,
     showWelcomeModal,
+    simulatorScreen,
     testAIAgent,
     viewFile,
     viewSampleFile,
+    zonoMoneyUrl,
   };
 };

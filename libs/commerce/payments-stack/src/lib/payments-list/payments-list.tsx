@@ -68,7 +68,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
-        amount: getFormattedAmount(Number(item?.amountPaid)),
+        amount: getFormattedAmount(Number(item?.amountPaid), true),
         status: <PaymentStatusTags paymentStatus={item?.status} />,
         action: (
           <div

@@ -1,7 +1,6 @@
 import React from 'react';
 import './customer-details-screen.scss';
 import {
-  SVGS,
   View,
   Text,
   CustomerProfileCard,
@@ -10,11 +9,9 @@ import {
   useExcludeCustomers,
   useCustomerDetails,
 } from '@zonofi/seller-hub';
-import { useNavigate } from 'react-router-dom';
 import { ScreenWrapper } from '../../../layout';
 
 export const CustomerDetailsScreen: React.FC = () => {
-  const navigate = useNavigate();
   const {
     customerId,
     enabled,
@@ -35,7 +32,6 @@ export const CustomerDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
-        onLeftPress: () => navigate(-1),
       }}
     >
       <View className="customer-details-container">

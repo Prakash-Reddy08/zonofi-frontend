@@ -669,8 +669,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         inviteId: details?.inviteId,
         name: details?.name,
         code: details?.distributorCode,
-        mobile: details?.invite?.phone?.substring(3),
-        mobile2: details?.invite?.phone2?.substring(3),
+        mobile: details?.invite?.phone,
+        mobile2: details?.invite?.phone2,
         email: details?.email || '',
         pin: details?.postalCode || '',
         state: {

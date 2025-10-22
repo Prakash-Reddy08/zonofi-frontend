@@ -12,7 +12,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isNull, isUndefined } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
+import { ERPDataSyncColumnMappingConfig } from '../ERPDataSyncPreviewColumnMapping/hooks/use-erp-data-sync-preview-column-mapping';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,

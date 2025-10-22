@@ -1,18 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { Plan, SelectedScreen } from './hooks/use-payment-modal';
+import { SelectedScreen } from './hooks/use-payment-modal';
 import './purchase-plan.scss';
 import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
   getWorkspaceId,
+  Plan,
   useAppSelector,
   useLazyGetPaymentStatusQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
+
 type PaymentScreenProps = {
   setCurrentScreen: React.Dispatch<React.SetStateAction<SelectedScreen>>;
   setIsOpen: (open: boolean) => void;
   selectedPlan?: Plan | null;
-  formatPrice: (inr: number, usd: number) => string;
   paymentPageUrl: string;
   isLoading: boolean;
   hostedPageId: string;
@@ -22,7 +23,6 @@ export const PurchasePlan: React.FC<PaymentScreenProps> = ({
   setCurrentScreen,
   setIsOpen,
   selectedPlan,
-  formatPrice,
   paymentPageUrl,
   isLoading,
   hostedPageId,
