@@ -390,10 +390,10 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       totalOrderValue: item?.netordervalue
         ? typeof item?.netordervalue === 'string'
-          ? getFormattedAmount(Number(item?.netordervalue), true)
+          ? getFormattedAmount(Number(item?.netordervalue))
           : item?.netordervalue ?? '-'
         : typeof item?.totalOrderValue === 'string'
-        ? getFormattedAmount(Number(item?.totalOrderValue), true)
+        ? getFormattedAmount(Number(item?.totalOrderValue))
         : item?.totalOrderValue ?? '-',
       salespersonName:
         typeof item?.name === 'string' ? (
