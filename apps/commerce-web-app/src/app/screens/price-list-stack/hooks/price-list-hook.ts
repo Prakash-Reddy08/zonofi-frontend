@@ -31,6 +31,8 @@ import {
   ProductSegment,
   useLazyGetPriceListCriteriaListQuery,
   PriceConditions,
+  FolderItem,
+  CustomerGroupType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -42,7 +44,7 @@ import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { i18nService } from '@zonofi/i18n';
+import { toMajorCurrency, toMinorCurrency } from '@zonofi/common';
 
 interface ColumnData {
   sNo: number;
@@ -137,8 +139,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [params] = useSearchParams();
   const [isOpenDetailsDrawer, setIsOpenDetailsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const priceListId =
-    priceListIdFromProps || params?.get('id') || priceListData?.priceListId;
+  const priceListId = priceListIdFromProps || params?.get('id');
   const dispatch = useDispatch();
   const location = useLocation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -457,10 +458,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           const modData = filteredData.find((data) => data.id === item.id);
           return {
             productVariantId: Number(item.id),
-            pts: i18nService.convertToMinorCurrency(
+            pts: toMinorCurrency(
               Number(modData?.price ? modData?.price : item.price)
             ),
-            ptr: i18nService.convertToMinorCurrency(
+            ptr: toMinorCurrency(
               Number(modData?.ptr ? modData?.ptr : item.ptr)
             ),
           };
@@ -492,47 +493,118 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     }
   }, [createPriceListres]);
 
+  const filterExistingChannels = (folders: FolderItem[]): FolderItem[] => {
+    return folders
+      .map((folder) => {
+        const filteredGroups = folder.customerGroups.filter(
+          (group) => group.isExistingChannel === true
+        );
+        const filteredSubFolders = filterExistingChannels(folder.subFolders);
+        if (filteredGroups.length > 0 || filteredSubFolders.length > 0) {
+          return {
+            ...folder,
+            customerGroups: filteredGroups,
+            subFolders: filteredSubFolders,
+          };
+        }
+
+        return null;
+      })
+      .filter((folder): folder is FolderItem => folder !== null);
+  };
+
+  const getAllExistingChannelIds = (folders: FolderItem[]): string[] => {
+    const ids: string[] = [];
+
+    const traverse = (items: FolderItem[]) => {
+      for (const folder of items) {
+        folder.customerGroups.forEach((group) => {
+          if (group.isExistingChannel) ids.push(group.id);
+        });
+
+        if (folder.subFolders?.length) {
+          traverse(folder.subFolders);
+        }
+      }
+    };
+
+    traverse(folders);
+    return ids;
+  };
+
   useEffect(() => {
     if (
       !priceListDetailsResponse.isLoading &&
       priceListDetailsResponse.isSuccess &&
       getPriceListAllDataAPIResponse.isSuccess
     ) {
-      let cfaValue = [];
-      let customerValue = [];
-      let segmentValue = [];
-      const criteria = priceListDetailsResponse.data.priceList[0].criteria;
+      let customers = [];
+      let cfas = [];
+      let segments = [];
+      let lifecycles = [];
+      const criteria = priceListDetailsResponse?.data?.priceList[0]?.criteria;
       if (criteria === CriteriaEnum.CFA) {
-        cfaValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
-          id: item.cfaId,
-          name: item.cfaName,
+        cfas = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          cfaId: item?.cfaId,
+          cfaName: item?.cfaName,
+          cfaCode: item?.cfaCode,
+          city: item?.city,
+          country: item?.country,
+          mobile: item?.mobile,
+          pinCode: item?.pinCode,
         }));
+
+        getPriceListAllDataAPIResponse.data.data;
       }
       if (criteria === CriteriaEnum.CUSTOMER) {
-        customerValue = getPriceListAllDataAPIResponse.data.data.map(
-          (item) => ({
-            id: item.inviteId,
-            name: item.firstName,
-          })
-        );
+        customers = getPriceListAllDataAPIResponse.data.data.map((item) => ({
+          customerName: item?.firstName,
+          customerCode: item?.customerCode,
+          firmName: item?.firmName,
+          phoneNumber: item?.phoneNumber,
+          id: item?.inviteId,
+        }));
       }
       if (criteria === CriteriaEnum.SEGMENT) {
-        segmentValue = getPriceListAllDataAPIResponse.data.data.map((item) => ({
-          id: item.channelId,
-          name: item.channelName,
-        }));
+        segments = filterExistingChannels(
+          getPriceListAllDataAPIResponse?.data?.updatedChannelData?.find(
+            (x) => x?.groupType === 'SEGMENT'
+          )?.folders
+        );
+
+        lifecycles = filterExistingChannels(
+          getPriceListAllDataAPIResponse?.data?.updatedChannelData?.find(
+            (x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
+          )?.folders
+        );
       }
       setPriceListData((prev) => {
         return {
           ...prev,
-          segmentValue: segmentValue,
-          segmentIds: segmentValue?.map((item) => item.id),
-          cfaValue: cfaValue,
-          customerValue: customerValue,
-          cfaIds: cfaValue?.map((item) => item.id),
-          customerIds: customerValue?.map((item) => item.id),
-          cfaName: cfaValue?.map((item) => item.name),
-          customerName: customerValue?.map((item) => item.name),
+          cfaIds: [...prev.cfaIds, ...(cfas?.map((x) => x?.cfaId) ?? [])],
+          customerIds: [
+            ...prev.customerIds,
+            ...(customers?.map((x) => x?.id) ?? []),
+          ],
+          cfaData: [...prev.cfaData, ...cfas],
+          customersData: [...prev.customersData, ...customers],
+          segmentsData: [...prev.segmentsData, ...lifecycles, ...segments],
+          selectedCriteria:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customer'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfa'
+              : 'segment',
+          segmentIds: getAllExistingChannelIds([
+            ...prev.segmentsData,
+            ...lifecycles,
+            ...segments,
+          ]),
+          //  cfaIds:
+          // cfaName: [],
+          // customerName: [],
+          // draftCfaData: [],
+          // draftCustomerData: [],
         };
       });
     }
@@ -626,39 +698,36 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   useEffect(() => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
-
+      const criteria = priceListDetailsResponse?.data?.priceList[0]?.criteria;
       setPriceListDetailsRes({
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
 
       const newState = {
-        ...priceListData,
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
         startDate: responseData?.startDate
-          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: responseData?.endDate
-          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(responseData?.endDate)).format('YYYY-MM-DD')
           : '-',
         type: 'manual',
         criteria: responseData?.criteria,
         codeErr: false,
         dateSelected: 'activateEndStart',
+        selectedCriteria:
+          criteria === CriteriaEnum.CUSTOMER
+            ? 'customer'
+            : criteria === CriteriaEnum.CFA
+            ? 'cfa'
+            : 'segment',
         modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
@@ -673,21 +742,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 )[0] || '-',
               id: pvItems?.productVariantId,
               sellingPrice:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.price || 0)
-                  .toString() || '',
-              marginPrice:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.PTR || 0)
-                  ?.toString() || '',
-              price:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.mPrice || 0)
-                  ?.toString() || '',
-              ptr:
-                i18nService
-                  .convertToMajorCurrency(pvItems?.mPTR || 0)
-                  ?.toString() || '',
+                toMajorCurrency(pvItems?.price || 0).toString() || '',
+              marginPrice: toMajorCurrency(pvItems?.PTR || 0)?.toString() || '',
+              price: toMajorCurrency(pvItems?.mPrice || 0)?.toString() || '',
+              ptr: toMajorCurrency(pvItems?.mPTR || 0)?.toString() || '',
               isModified: false,
               segments: pvItems?.segments || [],
             };
@@ -703,9 +761,11 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         totalCount: responseData?.totalCount,
       };
 
-      setPriceListData(newState);
+      setPriceListData((prevState) => ({ ...prevState, ...newState }));
     }
   }, [priceListDetailsResponse]);
+
+  console.log('priceListData', priceListData);
 
   useEffect(() => {
     if (page === 1) {
@@ -762,22 +822,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 (category: { categoryName: any }) => category.categoryName
               )[0] || '-',
             id: pvItems.productVariantId,
-            sellingPrice:
-              i18nService
-                .convertToMajorCurrency(pvItems.price || 0)
-                .toString() || '',
-            marginPrice:
-              i18nService
-                .convertToMajorCurrency(pvItems.PTR || 0)
-                ?.toString() || '',
-            price:
-              i18nService
-                .convertToMajorCurrency(pvItems.mPrice || 0)
-                ?.toString() || '',
-            ptr:
-              i18nService
-                .convertToMajorCurrency(pvItems.mPTR || 0)
-                ?.toString() || '',
+            sellingPrice: toMajorCurrency(pvItems.price || 0).toString() || '',
+            marginPrice: toMajorCurrency(pvItems.PTR || 0)?.toString() || '',
+            price: toMajorCurrency(pvItems.mPrice || 0)?.toString() || '',
+            ptr: toMajorCurrency(pvItems.mPTR || 0)?.toString() || '',
             facets: pvItems.facets || [],
             segments: pvItems?.segments,
           };
@@ -798,19 +846,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               items.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: items.productVariantId,
-            sellingPrice:
-              i18nService.convertToMajorCurrency(items.price || 0).toString() ||
-              '',
-            marginPrice:
-              i18nService.convertToMajorCurrency(items.PTR || 0)?.toString() ||
-              '',
-            price:
-              i18nService
-                .convertToMajorCurrency(items.mPrice || 0)
-                ?.toString() || '',
-            ptr:
-              i18nService.convertToMajorCurrency(items.mPTR || 0)?.toString() ||
-              '',
+            sellingPrice: toMajorCurrency(items.price || 0).toString() || '',
+            marginPrice: toMajorCurrency(items.PTR || 0)?.toString() || '',
+            price: toMajorCurrency(items.mPrice || 0)?.toString() || '',
+            ptr: toMajorCurrency(items.mPTR || 0)?.toString() || '',
             isPreviouslyModified: true,
             facets: items.facets || [],
           }));
@@ -965,12 +1004,44 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       });
     }
   }, [priceListId, updatePriceList]);
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+    if (
+      scrollTop + clientHeight >= scrollHeight - 20 &&
+      !getPriceListAllDataAPIResponse?.isLoading &&
+      !getPriceListAllDataAPIResponse?.isFetching &&
+      getPriceListAllDataAPIResponse?.data?.hasMore &&
+      getPriceListAllDataAPIResponse?.data?.data.length > 0
+    ) {
+      // reached bottom → load next page
+      // onLoadMore?.(id);
+      const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
+      getPriceListAllDataAPI({
+        params: {
+          limit: 20,
+          page:
+            (getPriceListAllDataAPIResponse.originalArgs?.params?.page || 0) +
+            1,
+          type:
+            criteria === CriteriaEnum.CUSTOMER
+              ? 'customers'
+              : criteria === CriteriaEnum.CFA
+              ? 'cfas'
+              : 'channels',
+          sellerWorkspaceId: selectedPrincipal,
+        },
+        priceListId,
+        workspaceId: selectedPrincipal,
+      });
+    }
+  };
   useEffect(() => {
     if (priceListId && priceListDetailsResponse?.isSuccess) {
       const criteria = priceListDetailsResponse?.data?.priceList?.[0]?.criteria;
       getPriceListAllDataAPI({
         params: {
-          limit: 100,
+          limit: 20,
           page: 1,
           type:
             criteria === CriteriaEnum.CUSTOMER
@@ -1133,6 +1204,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setOpenConfirmationModal,
     theme,
     openSuccessModal,
+    isCriteriaListLoading: getPriceListAllDataAPIResponse?.isLoading,
     setOpenSuccessModal,
     isUpdated,
     navigate,
@@ -1192,5 +1264,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setIsSearchFocused,
     isSearchFocused,
     createPriceList,
+    handleScroll,
   };
 };

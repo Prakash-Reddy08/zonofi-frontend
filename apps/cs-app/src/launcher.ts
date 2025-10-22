@@ -27,6 +27,7 @@ interface ScriptParameters {
   workspaceId?: string;
   port?: string;
   env?: string;
+  customerId?: string;
   [key: string]: string | undefined;
 }
 

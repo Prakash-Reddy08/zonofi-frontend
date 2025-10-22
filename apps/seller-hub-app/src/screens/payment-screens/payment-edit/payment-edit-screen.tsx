@@ -88,7 +88,7 @@ export const PaymentEditScreen: React.FC = () => {
     uploadedMedia,
   });
 
-  const { onSavePrices } = useSavePayment({
+  const { onSavePayment } = useSavePayment({
     paymentDetails,
     paymentId,
     paymentType: paymentState.paymentType,
@@ -153,135 +153,136 @@ export const PaymentEditScreen: React.FC = () => {
   }, [paymentState.paymentMode, paymentDetails, handleFieldChange]);
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: paymentId ? 'Edit Payment Details' : 'Collect Payment',
-        subtitle: paymentCustomerInfo?.customerName,
-        leftIcon: {
-          onPress: handleBackState,
-        },
-      }}
-    >
-      <View className="edit-payment-container">
-        {/* upload media */}
-        <View>
-          <HeaderCard
-            title={'UPLOAD PAYMENT RECEIPT'}
-            subtitle={
-              'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
-            }
-          />
-
-          <View className="upload-payment-media">
-            <TouchableOpacity
-              className="upload-payment-media-pick"
-              onPress={() =>
-                setMediaModalVisibility((prev) => ({
-                  ...prev,
-                  isMediaUploadVisible: true,
-                }))
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: paymentId ? 'Edit Payment Details' : 'Collect Payment',
+          subtitle: paymentCustomerInfo?.customerName,
+          leftIcon: {
+            onPress: handleBackState,
+          },
+        }}
+      >
+        <View className="edit-payment-container">
+          {/* upload media */}
+          <View>
+            <HeaderCard
+              title={'UPLOAD PAYMENT RECEIPT'}
+              subtitle={
+                'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
               }
-            >
-              <img src={SVGS.UploadFile} alt="Upload icon" />
-              <Text className="upload-payment-media-pick--text font-regular">
-                {'Upload'}
-              </Text>
-            </TouchableOpacity>
+            />
 
-            {uploadedMedia?.map((media) => (
-              <MediaItemView
-                key={media.lastModified}
-                media={media}
-                onThreeDotPress={(item) => {
-                  setSelectedMedia(item);
+            <View className="upload-payment-media">
+              <TouchableOpacity
+                className="upload-payment-media-pick"
+                onPress={() =>
                   setMediaModalVisibility((prev) => ({
                     ...prev,
-                    isMediaActionsVisible: true,
-                  }));
-                  setActionModalState({
-                    isActionOptionsVisible: true,
-                    isImagePreviewVisible: false,
-                  });
-                  setImageParseState((prev) => ({
-                    ...prev,
-                    shouldParseImage: false,
-                  }));
-                }}
-                className={`upload-payment-media-pick--bg ${
-                  selectedMedia?.lastModified === media.lastModified
-                    ? 'upload-payment-media-pick--selected'
-                    : ''
-                }`}
-                leftIcon={
-                  imageParseState.imageIdToParse === media.lastModified
-                    ? SVGS.CheckGreen
-                    : SVGS.ImageFrame
+                    isMediaUploadVisible: true,
+                  }))
                 }
-                onMediaPress={onMediaPress}
-              />
-            ))}
-          </View>
-        </View>
+              >
+                <img src={SVGS.UploadFile} alt="Upload icon" />
+                <Text className="upload-payment-media-pick--text font-regular">
+                  {'Upload'}
+                </Text>
+              </TouchableOpacity>
 
-        {/* render payment fields */}
-        <View>
-          <HeaderCard
-            title={'PARSED PAYMENT DETAILS'}
-            subtitle={
-              'The information below is pre-populated from the uploaded image'
-            }
-          />
-
-          <View className="payment-details-content">
-            {imageParseState.shouldParseImage ? (
-              <ListSkeleton height={50} className="list-skeleton-view" />
-            ) : (
-              renderPaymentFields
-            )}
-          </View>
-        </View>
-
-        {/* select invoice */}
-        <View>
-          <HeaderCard
-            title={'SELECT INVOICES'}
-            subtitle={'Link payment to outstanding invoices'}
-          />
-          <TouchableOpacity
-            className="payment-invoice-content"
-            onPress={() => setShowInvoiceModal(true)}
-          >
-            <View className="payment-invoice-content--view">
-              <img src={SVGS.InvoiceBlack} />
-              <Text className="payment-invoice-content--text font-medium">
-                {'Select Invoices'}
-              </Text>
-            </View>
-            <RightArrow />
-          </TouchableOpacity>
-
-          {selectedInvoiceItems?.length > 0 && (
-            <View className="payment-invoice-list-content">
-              {selectedInvoiceItems.map((invoiceItem: Invoice) => (
-                <InvoiceCard
-                  key={invoiceItem.id}
-                  invoiceItem={invoiceItem}
-                  showDeletion
-                  onDeletePress={(item) =>
-                    dispatch(updateSelectedItemsMap(item))
+              {uploadedMedia?.map((media) => (
+                <MediaItemView
+                  key={media.lastModified}
+                  media={media}
+                  onThreeDotPress={(item) => {
+                    setSelectedMedia(item);
+                    setMediaModalVisibility((prev) => ({
+                      ...prev,
+                      isMediaActionsVisible: true,
+                    }));
+                    setActionModalState({
+                      isActionOptionsVisible: true,
+                      isImagePreviewVisible: false,
+                    });
+                    setImageParseState((prev) => ({
+                      ...prev,
+                      shouldParseImage: false,
+                    }));
+                  }}
+                  className={`upload-payment-media-pick--bg ${
+                    selectedMedia?.lastModified === media.lastModified
+                      ? 'upload-payment-media-pick--selected'
+                      : ''
+                  }`}
+                  leftIcon={
+                    imageParseState.imageIdToParse === media.lastModified
+                      ? SVGS.CheckGreen
+                      : SVGS.ImageFrame
                   }
-                  isDisable
+                  onMediaPress={onMediaPress}
                 />
               ))}
             </View>
-          )}
-        </View>
-      </View>
+          </View>
 
+          {/* render payment fields */}
+          <View>
+            <HeaderCard
+              title={'PARSED PAYMENT DETAILS'}
+              subtitle={
+                'The information below is pre-populated from the uploaded image'
+              }
+            />
+
+            <View className="payment-details-content">
+              {imageParseState.shouldParseImage ? (
+                <ListSkeleton height={50} className="list-skeleton-view" />
+              ) : (
+                renderPaymentFields
+              )}
+            </View>
+          </View>
+
+          {/* select invoice */}
+          <View>
+            <HeaderCard
+              title={'SELECT INVOICES'}
+              subtitle={'Link payment to outstanding invoices'}
+            />
+            <TouchableOpacity
+              className="payment-invoice-content"
+              onPress={() => setShowInvoiceModal(true)}
+            >
+              <View className="payment-invoice-content--view">
+                <img src={SVGS.InvoiceBlack} />
+                <Text className="payment-invoice-content--text font-medium">
+                  {'Select Invoices'}
+                </Text>
+              </View>
+              <RightArrow />
+            </TouchableOpacity>
+
+            {selectedInvoiceItems?.length > 0 && (
+              <View className="payment-invoice-list-content">
+                {selectedInvoiceItems.map((invoiceItem: Invoice) => (
+                  <InvoiceCard
+                    key={invoiceItem.id}
+                    invoiceItem={invoiceItem}
+                    showDeletion
+                    onDeletePress={(item) =>
+                      dispatch(updateSelectedItemsMap(item))
+                    }
+                    isDisable
+                  />
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
+      </ScreenWrapper>
       <View className="payment-save-button-view">
         <CommonButton
           text={paymentId ? 'Save' : 'Collect Payment'}
-          onPress={onSavePrices}
+          onPress={onSavePayment}
           loading={saveLoader}
           spinnerColor={'white'}
           disabled={isSaveButtonDisabled(
@@ -324,6 +325,6 @@ export const PaymentEditScreen: React.FC = () => {
         open={showInvoiceModal}
         onClose={() => setShowInvoiceModal(false)}
       />
-    </ScreenWrapper>
+    </>
   );
 };

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import {
-  PNGS,
   SVGS,
   SegmentTag,
   SegmentTagsPopup,
@@ -11,13 +10,12 @@ import {
   CatalogListData,
   CatalogueView,
   LineInOrder,
-  SchemeTypes,
   getCustomerInvite,
   ProductSegmentMetric,
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
-import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
 import { MoqErrorSnackBar } from '../moq-error-snackbar/moq-error-snackbar';
 import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
@@ -239,7 +237,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       <>
                         <span> • </span>
                         <span className="catalog-list-item-info-price-container-margin font-primary">
-                          {`Margin: ₹${margin.toFixed(2)}`}
+                          {`Margin: ${getFormattedAmount(margin)}`}
                         </span>
                       </>
                     )}

@@ -366,7 +366,7 @@ const maskText = (value: string, type: string) => {
     const maskedValue = value[0] + maskedPart + value.slice(index);
     return maskedValue;
   } else {
-    const tempVal = value.slice(3);
+    const tempVal = value;
     const maskedPart = 'x'.repeat(tempVal.length - 4);
     const maskedValue = tempVal.slice(0, 1) + maskedPart + tempVal.slice(-3);
     return maskedValue;

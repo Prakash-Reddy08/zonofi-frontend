@@ -6,6 +6,7 @@ import {
   MultiSelect,
   GetString,
   ZoSelect,
+  CountryCodeSelector,
 } from '@zonofi/zo-components';
 import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
@@ -59,7 +60,6 @@ export const Details = (props: DetailsProps) => {
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
-  const countryCode = '+91 ';
 
   return (
     <>
@@ -112,25 +112,6 @@ export const Details = (props: DetailsProps) => {
               fontStyle="semibold"
             />
 
-            {!editPhnEmail && (
-              <span
-                style={{
-                  width: 'auto',
-                  // textAlignVertical: 'center',
-                  textAlign: 'center',
-                  paddingTop: 0,
-                  marginTop: -6,
-                  paddingLeft: 0,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                {`${
-                  countryCode?.startsWith('0')
-                    ? `+${countryCode.slice(1)}`
-                    : countryCode
-                }`}
-              </span>
-            )}
             {!editPhnEmail ? (
               <span>
                 <span
@@ -141,10 +122,10 @@ export const Details = (props: DetailsProps) => {
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
-                  {userMobile}
+                  +{salesManData.mobile}
                 </span>
                 <button
-                  onClick={() => handleCopy(userMobile)}
+                  onClick={() => handleCopy(salesManData.mobile)}
                   style={{
                     height: 16,
                     width: 20,
@@ -181,6 +162,7 @@ export const Details = (props: DetailsProps) => {
                   }}
                   onBlur={() => {}}
                   textFeildStyleProps={{ minWidth: '400px' }}
+                  startAdornment={<CountryCodeSelector />}
                 />
               </div>
             )}

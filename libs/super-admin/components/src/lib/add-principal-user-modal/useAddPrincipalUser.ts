@@ -395,7 +395,7 @@ export const useAddPrincipalUser = ({
         state: workspceDetails?.businessDetails?.physicalAddress?.state,
         pinCode: workspceDetails?.businessDetails?.physicalAddress?.pincode,
         contactName: workspceDetails?.user?.firstName,
-        mobileNumber: workspceDetails?.user?.mobile.substring(3),
+        mobileNumber: workspceDetails?.user?.mobile,
         email: workspceDetails?.user?.email,
         accountStatus: workspceDetails?.businessDetails?.accountStatus
           ? statusMap[workspceDetails.businessDetails.accountStatus] || 'Hold'

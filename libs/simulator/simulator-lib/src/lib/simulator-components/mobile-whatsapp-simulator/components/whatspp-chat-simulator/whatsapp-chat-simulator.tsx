@@ -9,32 +9,33 @@ import {
   getShowTypingIndicator,
   useAppSelector,
 } from '@zonofi/simulator-store';
+import { CountryObject } from '../../../../common';
 // import { MenuItem } from '../../common/interface';
 
 interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
-  clickOnReplyMessage: (val: {
-    key: string;
-    msgId: string;
-    replyForMessage: WidgetMessageEnvelope;
-  }) => void;
+  closeCountriesDrawer: () => void;
+  countryDrawerOpen: boolean;
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
+  openCountriesDrawer: () => void;
   publishInputMessage?: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  scrollToItem: (key: string) => void;
+  selectedCountry: CountryObject;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   changeToZonoMoneySimulator,
   chatContainerRef,
-  clickOnReplyMessage,
+  closeCountriesDrawer,
+  countryDrawerOpen,
   groupedMessages,
   onMenuClick,
+  openCountriesDrawer,
   publishInputMessage,
   publishQuickReply,
-  scrollToItem,
+  selectedCountry,
 }) => {
   const isTyping = useAppSelector(getShowTypingIndicator);
 
@@ -77,13 +78,15 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           return (
             <WhatsappChatItem
               changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-              clickOnReplyMessage={clickOnReplyMessage}
+              closeCountriesDrawer={closeCountriesDrawer}
+              countryDrawerOpen={countryDrawerOpen}
               envelope={item}
               key={item.timetoken as string}
               onMenuClick={onMenuClick}
+              openCountriesDrawer={openCountriesDrawer}
               publishInputMessage={publishInputMessage}
               publishQuickReply={publishQuickReply}
-              scrollToItem={scrollToItem}
+              selectedCountry={selectedCountry}
             />
           );
         }

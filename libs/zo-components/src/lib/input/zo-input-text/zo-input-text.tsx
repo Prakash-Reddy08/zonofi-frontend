@@ -14,6 +14,10 @@ import React, {
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
+import { getCurrencySign, splitPhoneNumber } from '@zonofi/common';
+import { CountryCodeSelector } from './country-code-selector';
+
+type InputVariants = 'default' | 'currency' | 'phone';
 
 export interface InputTextProps {
   /**
@@ -150,6 +154,8 @@ export interface InputTextProps {
   maxLength?: number;
   containerStyles?: CSSProperties;
   inputStyles?: CSSProperties;
+
+  inputVariant?: InputVariants;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -190,6 +196,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   maxLength,
   containerStyles,
   inputStyles,
+  inputVariant = 'default',
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -199,6 +206,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     inputType === 'number' && value ? Number(value) : value || ''
   );
   const [isFocused, setIsFocused] = useState(false);
+  const isInternalChange = useRef(false);
 
   useEffect(() => {
     if (focusInput) {
@@ -212,8 +220,28 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     setVal(inputType === 'number' && value ? Number(value) : value || '');
   }, [value, inputType]);
 
+  useEffect(() => {
+    if (inputVariant === 'phone') {
+      if (isInternalChange.current) {
+        isInternalChange.current = false;
+        return;
+      }
+      const initialValue = (value ?? '') as string;
+      const phoneData = splitPhoneNumber(initialValue);
+      const newPhone =
+        initialValue.length < 10 || phoneData.phone === ''
+          ? initialValue
+          : phoneData.phone;
+
+      if (val !== newPhone) {
+        setVal(newPhone);
+      }
+    }
+  }, [inputVariant, value]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value;
+    const inputValue = e.target.value;
+    isInternalChange.current = true;
 
     if (inputType === 'number') {
       if (inputValue === '') {
@@ -252,6 +280,30 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     zIndex: 99,
     borderRadius: 6,
     ...(inputFieldProps?.style || {}),
+  };
+
+  const getPrefix = () => {
+    if (inputVariant === 'currency') {
+      return (
+        <span className="custom-adornment-class">{getCurrencySign()}</span>
+      );
+    }
+    if (inputVariant === 'phone') {
+      const initialValue = (value ?? '') as string;
+      const phoneData = splitPhoneNumber(initialValue);
+      return (
+        <span className="custom-adornment-class">
+          <CountryCodeSelector
+            initial={phoneData.dialCode}
+            disabled={disabled}
+          />
+        </span>
+      );
+    }
+    if (startAdornment) {
+      return <span className="custom-adornment-class">{startAdornment}</span>;
+    }
+    return undefined;
   };
 
   return (
@@ -340,9 +392,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
             fontFamily: 'Segoe-UI-VF',
             ...(inputStyles || {}),
           },
-          startAdornment: startAdornment && (
-            <span className="custom-adornment-class">{startAdornment}</span>
-          ),
+          startAdornment: getPrefix(),
           endAdornment: endAdornment && endAdornment,
         }}
         inputProps={{

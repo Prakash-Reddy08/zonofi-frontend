@@ -135,7 +135,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
                   </ListItemIcon>
                   <ListItemText
                     primary={cust.name}
-                    secondary={`${cust.companyName} • ${cust.mobile}`}
+                    secondary={`${cust.companyName} • +${cust.mobile}`}
                     className="primary-font-regular"
                   />
                 </ListItem>

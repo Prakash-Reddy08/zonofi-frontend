@@ -3,13 +3,18 @@ import React from 'react';
 import './payment-failed.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { Plan, AvailableCurrency } from './hooks/use-payment-modal';
-import { updateIsPaymentModalOpen, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  updateIsPaymentModalOpen,
+  dispatch,
+  Plan,
+} from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
+import { getAmountByCurrencyCode } from '@zonofi/common';
+
 interface PaymentFailedProps {
   plan: Plan;
-  currency: AvailableCurrency;
+  currency: string;
   setCurrentScreen: React.Dispatch<React.SetStateAction<string>>;
 }
 
@@ -19,10 +24,10 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
   setCurrentScreen,
 }) => {
   const navigate = useNavigate();
-  const formattedPrice =
-    currency === 'INR'
-      ? `₹${plan.priceINR.toLocaleString()}`
-      : `$${(plan.priceINR / 80).toLocaleString()}`;
+  const formattedPrice = getAmountByCurrencyCode(
+    plan.recurring_price,
+    currency
+  );
 
   return (
     <div className="payment-failed-modal">

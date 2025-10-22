@@ -19,13 +19,19 @@ import {
   getChatWidgetTheme,
   updateTheme,
   RegisteredCustomer,
+  getTypebotCustomerId,
+  getTypebotId,
 } from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/simulator-chats-common/components/message-list';
 import { usePubnubListener } from '@zonofi/simulator-chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
-import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
+import {
+  CountryObject,
+  ReplyData,
+  SimulatorScreenEnum,
+} from '../../../common/interface';
 import { getConfigValue } from '@zonofi/simulator-common/functions/get-config-value/get-config-value';
 import { axiosWithAuth } from '../../../common/axios-config';
 import axios from 'axios';
@@ -83,7 +89,6 @@ export const useMobileWhatsappSimulator = () => {
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
-  const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
   const [replyData, setReplyData] = useState<ReplyData | null>(null);
   const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
@@ -91,7 +96,18 @@ export const useMobileWhatsappSimulator = () => {
   );
   const [workspaceDetails, setWorkspaceDetails] = useState<any>(null);
   const [hideInput, setHideInput] = useState<boolean>(false);
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
   const chatId = useAppSelector(getChatId);
+  const typebotCustomerId = useAppSelector(getTypebotCustomerId);
+  const typebotId = useAppSelector(getTypebotId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
@@ -225,9 +241,101 @@ export const useMobileWhatsappSimulator = () => {
     });
   };
 
+  const previewApiCall = (message: string) => {
+    const params = new URLSearchParams();
+    if (chatId) {
+      params.set('chatId', chatId);
+    }
+    if (typebotCustomerId) {
+      params.set('customerId', typebotCustomerId);
+    }
+    if (workspaceId) {
+      params.set('sellerWorkspaceId', workspaceId);
+    }
+    setHideInput(false);
+    updateReduxStateForMessage(message);
+    const queryParams = params.toString() ? `?${params.toString()}` : '';
+    const baseUrl = localhostPort
+      ? `http://localhost:${localhostPort}`
+      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
+    const url = `${baseUrl}/bot/api/v1/chat/${typebotId}/preview${queryParams}`;
+    axios
+      .post(url, { message: message })
+      .then((response) => {
+        if (response?.data) {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
+          if (response?.data?.chatId) {
+            dispatch(updateChatId(response.data.chatId));
+          }
+          if (response?.data?.messages) {
+            const channel = chatId ?? response?.data?.chatId ?? '';
+            const messages = response?.data?.messages ?? [];
+            if (!isEmpty(response?.data?.inputs)) {
+              setHideInput(true);
+            } else {
+              setHideInput(false);
+            }
+            messages?.map((message, index) => {
+              const incomingMessage: WidgetMessageEnvelope = {
+                channel: channel,
+                timetoken: Date.now() + '0000',
+                message: {
+                  sId: workspaceId ?? '',
+                  _id: message?.id ?? uuidv4(),
+                  type: message.type ?? MessageType.TEXT,
+                  text: message.text?.body ?? '',
+                  template: message.interactive ?? {},
+                  user: {
+                    fName: 'ZoAI • AI Agent',
+                  },
+                },
+                ...(messages.length <= 1 || index !== messages.length - 1
+                  ? { inputs: response?.data?.inputs ?? [] }
+                  : {}),
+              };
+              dispatch(upsertMessage(incomingMessage));
+            });
+            window.parent.postMessage(
+              {
+                source: 'iframe',
+                type: 'DATA_TO_TYPEBOT',
+                payload: {
+                  blockId: response?.data?.blockId ?? '',
+                  groupId: response?.data?.groupId ?? '',
+                },
+              },
+              '*'
+            );
+          }
+          if (response?.data?.customer) {
+            const customer: RegisteredCustomer = response.data.customer;
+
+            if (
+              customer.id &&
+              customer.channelId &&
+              customer.token &&
+              customer.refreshToken
+            ) {
+              dispatch(updateGotCustomerDetails(true));
+              dispatch(updateCustomer(customer));
+            }
+          }
+        }
+      })
+      .catch((err) => {
+        typingTimeoutRef.current = setTimeout(() => {
+          dispatch(updateShowTypingIndicator(false));
+          typingTimeoutRef.current = null;
+        }, 15000);
+      });
+  };
+
   const publishChatMessage = (message: string, contextId?: string) => {
     dispatch(updateShowTypingIndicator(true));
-    gotCustomerDetails
+    typebotCustomerId
+      ? previewApiCall(message)
+      : gotCustomerDetails
       ? chatApiCall(message, contextId)
       : initChatApiCall(message);
   };
@@ -274,14 +382,6 @@ export const useMobileWhatsappSimulator = () => {
     setOpenMenu(false);
   };
 
-  const onOpenWelcomeMenu = () => {
-    setOpenWelcomeMenu(true);
-  };
-
-  const onCloseWelcomeMenu = () => {
-    setOpenWelcomeMenu(false);
-  };
-
   const onMenuClick = (menuItems: any[], msgId: string) => {
     setMenuItems(menuItems);
     onOpenMenu();
@@ -299,19 +399,24 @@ export const useMobileWhatsappSimulator = () => {
     onCloseMenu();
   };
 
-  const onSendWelcomeMenuOption = () => {
-    publishChatMessage(quickReply);
-    setQuickReply('');
-    onCloseWelcomeMenu();
-  };
-
   const publishQuickReply = (contextId: string, text: string) => {
     publishChatMessage(text);
   };
 
   const changeToZonoMoneySimulator = (url: string) => {
     const separator = url.includes('?') ? '&' : '?';
-    setZonoMoneyUrl(`${url}${separator}isSimulation=true&hideTour=true`);
+    if (url.includes('short')) {
+      const params = new URLSearchParams();
+      params.set('isSimulation', 'true');
+      params.set('hideTour', 'true');
+      const queryParams = params.toString()
+        ? separator + params.toString()
+        : '';
+      const baseUrl = `${url}${queryParams}`;
+      setZonoMoneyUrl(baseUrl);
+    } else {
+      setZonoMoneyUrl(url);
+    }
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 
@@ -373,67 +478,12 @@ export const useMobileWhatsappSimulator = () => {
     }
   };
 
-  const scrollToItem = useCallback(
-    (key: string) => {
-      if (
-        !groupedMessages.some(
-          (msg) => typeof msg === 'object' && msg?.message?._id === key
-        )
-      ) {
-        console.warn('Message not found in allMessages, skipping scroll');
-        return;
-      }
-
-      const ref = chatContainerRef;
-      const item = ref?.current?.querySelector(
-        `[data-key="${key}"]`
-      ) as HTMLElement | null;
-
-      if (item && ref?.current) {
-        const parent = ref.current;
-
-        const parentHeight = parent.clientHeight;
-        const itemTop = item.offsetTop;
-        const itemHeight = item.clientHeight;
-
-        const scrollPosition = itemTop - parentHeight / 2 + itemHeight / 2;
-        parent.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        });
-        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        console.warn('Message element not found in DOM, skipping scroll');
-      }
-    },
-    [groupedMessages]
-  );
-
-  const sendSampleQuestion = (val: string) => {
-    setMsgText(val);
-    inputRef?.current?.focus();
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
   };
 
-  const clickOnReplyMessage = ({
-    key,
-    msgId,
-    replyForMessage,
-  }: {
-    I;
-    key: string;
-    msgId: string;
-    replyForMessage: WidgetMessageEnvelope;
-  }) => {
-    inputRef?.current?.focus();
-    setReplyData({
-      key: key,
-      msgId: msgId,
-      replyForMessage: replyForMessage,
-    });
-  };
-
-  const closeReplyToMessage = () => {
-    setReplyData(null);
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
   };
 
   useEffect(() => {
@@ -467,28 +517,19 @@ export const useMobileWhatsappSimulator = () => {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<LauncherMessage>) => {
-      // In production, verify the origin for security
-      // if (event.origin !== 'https://your-parent-domain.com') return;
-
-      console.log('Received message in React app:', event.data, event);
-
       if (
         event.data.type === 'INIT_PARAMS' &&
         event.data.source === 'launcher-script'
       ) {
         const { config: receivedConfig } = event.data.params;
 
-        console.log('Received config:', receivedConfig);
-
         dispatch(updateTheme({ branding: receivedConfig.branding }));
         setWorkspaceDetails(receivedConfig?.workspaceDetails ?? null);
       }
     };
 
-    // Add event listener
     window.addEventListener('message', handleMessage);
 
-    // Cleanup
     return () => {
       window.removeEventListener('message', handleMessage);
     };
@@ -497,10 +538,10 @@ export const useMobileWhatsappSimulator = () => {
   return {
     changeToZonoMoneySimulator,
     chatContainerRef,
-    clickOnReplyMessage,
-    closeReplyToMessage,
+    closeCountriesDrawer,
     containerRef,
-    firmName: workspaceDetails?.spaceName || 'Your Company',
+    countryDrawerOpen,
+    firmName: workspaceDetails?.spaceName || 'Zotok',
     groupedMessages,
     handleKeyDown,
     hideInput,
@@ -508,22 +549,19 @@ export const useMobileWhatsappSimulator = () => {
     menuItems,
     msgText,
     onCloseMenu,
-    onCloseWelcomeMenu,
     onMenuClick,
     onMenuItemClick,
     onOpenMenu,
-    onOpenWelcomeMenu,
     onSendMenuClick,
-    onSendWelcomeMenuOption,
+    openCountriesDrawer,
     openMenu,
-    openWelcomeMenu,
     publishChatMessage,
     publishQuickReply,
     replyData,
-    scrollToItem,
-    sendSampleQuestion,
+    selectedCountry,
     sendWhatsappMessage,
     setMsgText,
+    setSelectedCountry,
     setSimulatorScreen,
     simulatorScreen,
     quickReply,

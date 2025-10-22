@@ -17,7 +17,6 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import React, { useContext, useEffect } from 'react';
-import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -153,7 +152,8 @@ export const useSalesTeamCheckinReport = () => {
               salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
             )
           : 0,
-        'Total Payment collected value'
+        'Total Payment collected value',
+        true
       ),
     },
   ];
@@ -250,7 +250,8 @@ export const useSalesTeamCheckinReport = () => {
                   salesTeamCheckinReportResponse?.data
                     ?.totalPaymentCollectedValue
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -273,7 +274,8 @@ export const useSalesTeamCheckinReport = () => {
           getFormattedAmount(
             Number(
               salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
-            ) ?? 0
+            ) ?? 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -287,7 +289,8 @@ export const useSalesTeamCheckinReport = () => {
           getFormattedAmount(
             Number(
               salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
-            ) ?? 0
+            ) ?? 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -302,7 +305,8 @@ export const useSalesTeamCheckinReport = () => {
             Number(
               salesTeamCheckinReportResponse?.data
                 ?.totalPaymentCollectedByCheque
-            ) ?? 0
+            ) ?? 0,
+            true
           ) ?? 0,
       },
       theme,

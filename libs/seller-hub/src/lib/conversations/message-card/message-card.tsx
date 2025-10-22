@@ -13,8 +13,11 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   stats,
   isInternalNote,
   noteMessage,
+  isWidgetChat,
+  chatId,
   ...props
 }) => {
+  console.log('isWidgetChat : ', isWidgetChat);
   const { userId, userName, msgTime, isWhatsapp, template } =
     useGetConversationMessage(props);
   const renderedComponents = useRenderTemplateUi(
@@ -49,7 +52,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
               {msgTime}
             </span>
           </div>
-          {isInternalNote ? (
+          {isInternalNote || isWidgetChat ? (
             <div className="msg-contents-node-body font-regular">
               {noteMessage?.text}
             </div>

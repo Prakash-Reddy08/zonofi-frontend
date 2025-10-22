@@ -14,6 +14,8 @@ import {
   ThemeContext,
   colors,
   Tooltip,
+  LightTooltip,
+  globalStyles,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
@@ -27,16 +29,17 @@ import { useNavigate } from 'react-router-dom';
 import { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/system';
 import { TooltipProps } from '@mui/material';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
+import './list.scss';
 export interface PriceListStackProps {
   priceListApiCall: () => void;
-  configName?: string;
   priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
 }
 
-export function PriceListTable(props: PriceListStackProps) {
+export const PriceListTable = (props: PriceListStackProps) => {
   const navigate = useNavigate();
-  const { columnConFig, priceListData, configName, priceListApiCall } = props;
+  const { columnConFig, priceListData, priceListApiCall } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
@@ -268,6 +271,37 @@ export function PriceListTable(props: PriceListStackProps) {
     return '';
   };
   const getRowData = () => {
+    const getListItems = (
+      data: { title: string; subTitle: string }[],
+      offset: number,
+      count: number
+    ) => {
+      return data?.slice(offset, count)?.map((x, idx) => {
+        return (
+          <div
+            style={{
+              gap: 8,
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              borderBottom: '1px solid #F0F0F0',
+              padding: '10px 16px',
+            }}
+          >
+            <ZoAvatar variant={AvatarSizeVariants.MEDIUM} title={x?.title} />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <GetString text={x?.title} fontColor="#262626" />
+              <GetString text={x?.subTitle} fontColor="#8C8C8C" />
+            </div>
+          </div>
+        );
+      });
+    };
+
     return priceListData?.map((item) => {
       return {
         name: {
@@ -305,15 +339,150 @@ export function PriceListTable(props: PriceListStackProps) {
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
         options: editAction(item.isActive, item.priceListId.toString()),
-        cfa: `${item?.cfas[0]?.cfaName || '-'} ${
-          item?.cfas?.length > 1 ? `+${item?.totalCount - 1}` : ''
-        }`,
-        customer: `${item?.customers[0]?.customerName || '-'} ${
-          item?.customers?.length > 1 ? `+${item?.totalCount - 1}` : ''
-        }`,
-        segment: `${item?.segments[0]?.channelName || '-'} ${
-          item?.segments?.length > 1 ? `+${item?.totalCount - 1}` : ''
-        }`,
+        cfa:
+          item?.cfas?.length > 0 ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString text={item?.cfas?.[0]?.cfaName} fontColor="#595959" />
+              <LightTooltip
+                title={
+                  <div className="price-list-criteria-hover-container">
+                    <GetString
+                      text={`${item?.cfas?.length} Cfa's`}
+                      fontColor="#8C8C8C"
+                      fontSize="12px"
+                      style={{
+                        padding: '10px 16px',
+                        borderBottom: '1px solid  #F0F0F0',
+                      }}
+                    />
+                    {getListItems(
+                      item?.cfas?.map((x) => ({
+                        title: x?.cfaName,
+                        subTitle: '',
+                      })) ?? [],
+                      1,
+                      item?.cfas?.length
+                    )}
+                  </div>
+                }
+                placement="bottom"
+              >
+                <GetString
+                  text={` +${item?.cfas?.length - 1}`}
+                  fontColor="#32A7E8"
+                  style={{
+                    ...globalStyles.mL8,
+                    cursor: 'pointer',
+                  }}
+                />
+              </LightTooltip>
+            </div>
+          ) : (
+            '-'
+          ),
+        customer:
+          item?.customers?.length > 0 ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text={item?.customers[0]?.customerName}
+                fontColor="#595959"
+              />
+              <LightTooltip
+                title={
+                  <div className="price-list-criteria-hover-container">
+                    <GetString
+                      text={`${item?.totalCount - 1} Customers`}
+                      fontColor="#8C8C8C"
+                      fontSize="12px"
+                      style={{
+                        padding: '10px 16px',
+                        borderBottom: '1px solid  #F0F0F0',
+                      }}
+                    />
+                    {getListItems(
+                      item?.customers?.map((x) => ({
+                        title: x?.customerName,
+                        subTitle: '',
+                      })) ?? [],
+                      1,
+                      item?.totalCount - 1
+                    )}
+                  </div>
+                }
+                placement="bottom"
+              >
+                <GetString
+                  text={` +${item?.totalCount - 1}`}
+                  fontColor="#32A7E8"
+                  style={{
+                    ...globalStyles.mL8,
+                    cursor: 'pointer',
+                  }}
+                />
+              </LightTooltip>
+            </div>
+          ) : (
+            '-'
+          ),
+        segment:
+          item?.segments?.length > 0 ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text={item?.segments[0]?.channelName}
+                fontColor="#595959"
+              />
+              <LightTooltip
+                title={
+                  <div className="price-list-criteria-hover-container">
+                    <GetString
+                      text={`${item?.totalCount - 1} segments`}
+                      fontColor="#8C8C8C"
+                      fontSize="12px"
+                      style={{
+                        padding: '10px 16px',
+                        borderBottom: '1px solid #F0F0F0',
+                      }}
+                    />
+                    {getListItems(
+                      item?.segments?.map((x) => ({
+                        title: x?.channelName,
+                        subTitle: '',
+                      })) ?? [],
+                      1,
+                      item?.totalCount - 1
+                    )}
+                  </div>
+                }
+                placement="bottom"
+              >
+                <GetString
+                  text={` +${item?.totalCount - 1}`}
+                  fontColor="#32A7E8"
+                  style={{
+                    ...globalStyles.mL8,
+                    cursor: 'pointer',
+                  }}
+                />
+              </LightTooltip>
+            </div>
+          ) : (
+            ''
+          ),
       };
     });
   };
@@ -327,6 +496,6 @@ export function PriceListTable(props: PriceListStackProps) {
       wrapperClassName={'fixActionColumn'}
     />
   );
-}
+};
 
 export default PriceListTable;

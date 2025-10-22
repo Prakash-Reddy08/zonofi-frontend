@@ -28,6 +28,7 @@ import {
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
+import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -116,7 +117,7 @@ export const useOrderDetailsApi = ({
             : {
                 quantity: Number(item?.quantity),
                 productVariantId: item?.productVariantId,
-                unitPrice: item?.newPrice,
+                unitPrice: toMinorCurrency(item?.newPrice ?? 0),
               },
         ],
         orderId: currentOrderId,

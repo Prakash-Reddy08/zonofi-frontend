@@ -72,12 +72,12 @@ export const GrowCustomerDetailsConversation: React.FC<
         }}
       >
         <img
-          src={SHARED_SVGS.BackArrowLT}
+          src={SHARED_SVGS.LeftArrowBlack}
           alt="back arrow"
           width={20}
           height={20}
         />
-        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-sub-heading">
+        <span className="grow-customer-details-conversation-header-title primary-font-semibold seller-font-size-sub-heading">
           Conversation Details
         </span>
       </div>

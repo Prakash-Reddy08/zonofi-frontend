@@ -5,6 +5,8 @@ import {
   getCustomer,
   persistor,
   store,
+  updateTypebotCustomerId,
+  updateTypebotId,
   updateWorkspaceId,
 } from '@zonofi/simulator-store';
 
@@ -31,39 +33,20 @@ export default function App() {
   );
 }
 
+interface LauncherMessage {
+  type: string;
+  payload: Record<string, string | number | boolean>;
+}
+
 const Simulator = () => {
   // Use the custom hook to get iframe parameters
   const customerDetails = getCustomer(store.getState());
-  const {
-    urlParams,
-    hashParams,
-    parentParams,
-    isInIframe,
-    getParam,
-    getAllParams,
-  } = useIframeParams();
-
-  // Log all available parameters
-  useEffect(() => {
-    console.log('Is in iframe:', isInIframe);
-    console.log('URL Search Params:', urlParams);
-    console.log('URL Hash Params:', hashParams);
-    console.log('Parent Params:', parentParams);
-    console.log('All Params:', getAllParams());
-    console.log('Current URL:', window.location.href);
-
-    // Example: Get specific parameters
-    const customerId = getParam('customerId');
-    const workspaceId = getParam('workspaceId');
-    const theme = getParam('theme');
-
-    console.log('Customer ID:', customerId);
-    console.log('Workspace ID:', workspaceId);
-    console.log('Theme:', theme);
-  }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
+  const { urlParams } = useIframeParams();
 
   // const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
   const workspaceId = urlParams?.workspaceId;
+  const typebotCustomerId = urlParams?.customerId;
+  const typebotId = urlParams?.typebotId;
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -78,7 +61,13 @@ const Simulator = () => {
     if (workspaceId) {
       dispatch(updateWorkspaceId(workspaceId || ''));
     }
-  }, [workspaceId]);
+    if (typebotId) {
+      dispatch(updateTypebotId(typebotId || ''));
+    }
+    if (typebotCustomerId) {
+      dispatch(updateTypebotCustomerId(typebotCustomerId || ''));
+    }
+  }, [typebotCustomerId, typebotId, workspaceId]);
 
   useEffect(() => {
     if (
@@ -91,6 +80,25 @@ const Simulator = () => {
       dispatch(clearAllMessageData());
       dispatch(clearSimulatorData());
     }
+  }, []);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent<LauncherMessage>) => {
+      if (event.data.type === 'RESET_SESSION_DATA') {
+        if (event?.data?.payload?.clearSessionData) {
+          dispatch(clearAllMessageData());
+          dispatch(clearSimulatorData());
+        }
+      }
+    };
+
+    // Add event listener
+    window.addEventListener('message', handleMessage);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
   }, []);
 
   return (

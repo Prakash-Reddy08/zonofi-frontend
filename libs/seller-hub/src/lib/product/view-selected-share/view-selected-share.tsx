@@ -8,14 +8,11 @@ import {
 } from '@zonofi/zono-money-store';
 import { ProductCard } from '../product-card/product-card';
 import { SVGS } from '../../assets';
-import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
 
 interface ViewShareSelectedProps {}
 
 export const ViewSelectedShare: React.FC<ViewShareSelectedProps> = () => {
   const selectedProducts = useAppSelector(getSelectedProducts);
-  const navigate = useNavigate();
   return (
     <View className="view-selected-share">
       <View className="view-selected-share-header">
@@ -37,20 +34,6 @@ export const ViewSelectedShare: React.FC<ViewShareSelectedProps> = () => {
           })}
         </View>
       </View>
-      {selectedProducts.length > 0 && (
-        <View className="view-selected-share-footer">
-          <View
-            className="view-selected-share-footer-btn"
-            onPress={() => {
-              navigate(SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE);
-            }}
-          >
-            <Text className="view-selected-share-footer-btn-text font-semibold">
-              Select Template
-            </Text>
-          </View>
-        </View>
-      )}
     </View>
   );
 };

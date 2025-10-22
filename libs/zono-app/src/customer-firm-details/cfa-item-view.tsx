@@ -111,7 +111,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
               >
-                {`+91 ${item?.mobile?.slice(3)}`}
+                {`+${item?.mobile}`}
               </Text>
             )}
 

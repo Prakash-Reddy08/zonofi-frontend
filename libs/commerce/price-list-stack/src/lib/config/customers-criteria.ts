@@ -6,8 +6,8 @@ export const customersCriteria: Record<any, ColumnConfig> = {
     isCheckboxField: true,
     field: 'checkboxNavigate',
   },
-  address: {
-    name: 'Address',
+  customerCode: {
+    name: 'Customer Code',
   },
   action: {
     name: '',

@@ -6,6 +6,16 @@
   box-sizing: border-box;
   width: 100%;
   overflow: auto;
+
+  .noInternalNotes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 80vh;
+    color: #454545;
+  }
 }
 
 .load-more-button {

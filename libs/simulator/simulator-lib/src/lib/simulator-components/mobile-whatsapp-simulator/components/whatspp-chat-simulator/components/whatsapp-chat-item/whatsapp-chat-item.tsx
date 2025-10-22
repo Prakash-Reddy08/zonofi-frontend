@@ -16,32 +16,32 @@ import { dispatch, upsertMessage } from '@zonofi/simulator-store';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
-import { isColorDark } from '../../../../../../common';
+import { CountryObject, isColorDark } from '../../../../../../common';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
-  clickOnReplyMessage: (val: {
-    key: string;
-    msgId: string;
-    replyForMessage: WidgetMessageEnvelope;
-  }) => void;
+  closeCountriesDrawer: () => void;
+  countryDrawerOpen: boolean;
   envelope: WidgetMessageEnvelope;
   key: string;
   onMenuClick: (val: any[], msgId: string) => void;
+  openCountriesDrawer: () => void;
   publishInputMessage: (message: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  scrollToItem: (key: string) => void;
+  selectedCountry: CountryObject;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   changeToZonoMoneySimulator,
-  clickOnReplyMessage,
+  closeCountriesDrawer,
+  countryDrawerOpen,
   envelope,
   key,
   onMenuClick,
+  openCountriesDrawer,
   publishInputMessage,
   publishQuickReply,
-  scrollToItem,
+  selectedCountry,
 }) => {
   const {
     variant,
@@ -91,13 +91,20 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
-  const sendInputMessage = (envelope: WidgetMessageEnvelope, index: number) => {
+  const sendInputMessage = (
+    envelope: WidgetMessageEnvelope,
+    index: number,
+    isPhoneNumber?: boolean,
+    dial_code?: string
+  ) => {
     const updatedInputs = envelope.inputs.map((inp) => ({
       ...inp,
       hideInput: true,
     }));
     dispatch(upsertMessage({ ...envelope, inputs: updatedInputs }));
-    publishInputMessage(inputValues[index] || '');
+    publishInputMessage(
+      (isPhoneNumber && dial_code ? dial_code : '') + inputValues[index] || ''
+    );
   };
 
   const validateInput = (
@@ -167,11 +174,30 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           <div className="inputs-container">
             {inputs.map((input, index) => {
               if (input.hideInput) return null;
+              const isPhoneNumber = input?.type === 'phone number input';
               return (
                 <div key={index} className="input-item tertiary-font-regular">
                   <CustomInputText
                     name={`input-${index}`}
                     value={inputValues[index] || ''}
+                    {...(isPhoneNumber
+                      ? {
+                          startAdornment: (
+                            <span
+                              onClick={() =>
+                                countryDrawerOpen
+                                  ? closeCountriesDrawer()
+                                  : openCountriesDrawer()
+                              }
+                              className="input-dial-code"
+                            >
+                              {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                              <img src={JTBD_SVGS.ArrowDownBlack} alt="" />{' '}
+                            </span>
+                          ),
+                          inputType: 'number',
+                        }
+                      : {})}
                     onBlur={(val) => {
                       // const regex = input?.options?.maskValue
                       //   ? new RegExp(input.options.maskValue)
@@ -248,13 +274,22 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                           );
 
                           if (isValid) {
-                            sendInputMessage(envelope, index);
+                            sendInputMessage(
+                              envelope,
+                              index,
+                              isPhoneNumber,
+                              selectedCountry?.dial_code
+                            );
                           }
                         }
                       },
                     }}
-                    {...(input?.options?.characterLimit
-                      ? { maxLength: input?.options?.characterLimit }
+                    {...(input?.options?.characterLimit || isPhoneNumber
+                      ? {
+                          maxLength: isPhoneNumber
+                            ? 15
+                            : input?.options?.characterLimit,
+                        }
                       : {})}
                     ref={(el) => {
                       inputRefs.current[index] = el;
@@ -279,7 +314,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       );
 
                       if (isValid) {
-                        sendInputMessage(envelope, index);
+                        sendInputMessage(
+                          envelope,
+                          index,
+                          isPhoneNumber,
+                          selectedCountry?.dial_code
+                        );
                       }
                     }}
                     style={{
