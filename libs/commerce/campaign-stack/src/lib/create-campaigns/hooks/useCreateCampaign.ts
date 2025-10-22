@@ -418,9 +418,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? data_?.schedule?.repeatFrequency?.toString()
             : '1',
           isTriggerOnDay: true,
-          repeatType:
-            (data_?.schedule?.repeatType as RepeatTypeEnum) ??
-            RepeatTypeEnum.DAY,
+          repeatType: data_?.schedule?.repeatType
+            ? RepeatTypeEnum[
+                data_?.schedule?.repeatType as keyof typeof RepeatTypeEnum
+              ]
+            : RepeatTypeEnum.DAY,
           weekDays: data_?.schedule?.weekDays ?? '',
           triggerOnDay: data_?.schedule?.triggerOnDay ?? '',
           triggerOnWeekDay: data_?.schedule?.triggerOnDay ?? '',
