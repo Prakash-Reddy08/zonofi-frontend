@@ -26,7 +26,11 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
+import {
+  checkIsValidFile,
+  convertUTCToIST,
+  uploadVideoToS3,
+} from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
@@ -350,8 +354,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
 
       let dateError = '';
-      const start = !_.isEmpty(data_?.startDate) ? dayjs(data_.startDate) : '';
-      const end = !_.isEmpty(data_.endDate) ? dayjs(data_.endDate) : '';
+      const start = !_.isEmpty(data_?.startDate)
+        ? dayjs(convertUTCToIST(data_.startDate))
+        : '';
+      const end = !_.isEmpty(data_.endDate)
+        ? dayjs(convertUTCToIST(data_.endDate))
+        : '';
       const now = dayjs(); // Current date and time
       if (
         (typeof start !== 'string' && start.isBefore(now)) ||
