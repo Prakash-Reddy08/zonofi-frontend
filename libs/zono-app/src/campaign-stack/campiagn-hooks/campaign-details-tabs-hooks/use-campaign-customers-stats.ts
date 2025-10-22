@@ -127,8 +127,8 @@ export const useCampaignCustomersStats = (campaignId: string) => {
         return {
           id: cust.id,
           customerInfo: {
-            name: cust?.firstName,
-            firmName: cust?.firmName,
+            name: cust?.firstName || '-',
+            firmName: cust?.firmName || '-',
             code: cust?.customerCode,
           },
           stats,

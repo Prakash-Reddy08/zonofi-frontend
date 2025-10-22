@@ -51,7 +51,7 @@ export const CampaignCustomersStatsItem: React.FC<
             ]}
             numberOfLines={1}
           >
-            {customer.customerInfo.name}
+            {customer.customerInfo?.name}
           </Text>
 
           <View
@@ -65,7 +65,7 @@ export const CampaignCustomersStatsItem: React.FC<
               ]}
               numberOfLines={1}
             >
-              {customer.customerInfo.firmName}
+              {customer.customerInfo?.firmName}
             </Text>
           </View>
         </View>
