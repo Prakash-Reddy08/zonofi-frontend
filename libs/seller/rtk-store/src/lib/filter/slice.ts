@@ -142,6 +142,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.BEAT_PLANS_SCREEN]: undefined,
     [SiftScreenEnum.CAMPAIGN_ATTEMPTS]: undefined,
+    [SiftScreenEnum.PRICE_LIST_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.SALES_CLOCKIN_REPORT]: undefined,

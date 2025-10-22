@@ -16,6 +16,7 @@ export interface ConversationMessageCardProps {
   stats?: MsgStats;
   channelId?: string;
   isInternalNote?: boolean;
+  isWidgetChat?: boolean;
   message?: {
     text: string;
   };
@@ -29,6 +30,7 @@ export const ConversationMessageCard: React.FC<
   stats,
   channelId,
   isInternalNote,
+  isWidgetChat,
   message,
 }) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
@@ -134,7 +136,7 @@ export const ConversationMessageCard: React.FC<
               {msgTime}
             </Text>
           </View>
-          {isInternalNote ? (
+          {isInternalNote || isWidgetChat ? (
             <View>
               <Text
                 style={[

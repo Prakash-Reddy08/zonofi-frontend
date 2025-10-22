@@ -232,10 +232,10 @@ export const SearchSelectProductsDrawer: React.FC<
                   assignedProductIds?.includes(product?.id?.toString())
                     ? SHARED_SVGS.ChechBoxGreySVG
                     : !product?.enabled
-                    ? SHARED_SVGS.NeutralGrey
-                    : productIds?.includes(product.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
+                      ? SHARED_SVGS.NeutralGrey
+                      : productIds?.includes(product.id)
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.UncheckedBox
                 }
                 width={'15px'}
                 height={'15px'}

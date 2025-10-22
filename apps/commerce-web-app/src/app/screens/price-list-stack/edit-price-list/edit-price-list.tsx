@@ -113,7 +113,7 @@ export const EditPriceList = () => {
     }
   }, [searchKey, tableData]);
 
-  const priceListId = useLocation().state.id;
+  const priceListId = useLocation().state?.id;
   const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
@@ -146,12 +146,10 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(details?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD')
+          ? moment(new Date(details?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
       setCfaNames(allCfalNames);

@@ -29,16 +29,12 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   needRemoveTag = true,
   onRemoveTagPress,
 }) => {
-  const {
-    status = '',
-    summary = '',
-    metadata: { assignedTo = [], tags = [] },
-  } = conversation;
-
+  const { status = '', summary = '', metadata } = conversation || {};
+  const { tags = [], assignedTo = [] } = metadata || {};
   const [showAllTags, setShowAllTags] = useState(false);
 
   const statusClass = StatusClassMap[findStatusCategory(status)];
-  const visibleTags = showAllTags ? tags : tags.slice(0, 2);
+  const visibleTags = showAllTags ? tags : tags?.slice(0, 2);
 
   return (
     <View
@@ -90,7 +86,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
           globalStyles.flexWrap,
         ]}
       >
-        {tags.length > 0 && (
+        {tags?.length > 0 && (
           <View
             style={[
               globalStyles.gap6,
@@ -135,7 +131,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
           </View>
         )}
 
-        {tags.length > 2 && !showAllTags && (
+        {tags?.length > 2 && !showAllTags && (
           <TouchableEvent
             style={[
               globalStyles.pH6,
@@ -151,7 +147,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
                 { color: colors['lightTheme'].white },
               ]}
             >
-              +{tags.length - 2}
+              +{tags?.length - 2}
             </Text>
           </TouchableEvent>
         )}
@@ -236,7 +232,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
               { color: colors['lightTheme'].jetBlack },
             ]}
           >
-            {assignedTo.map(({ teamMemberName }) => teamMemberName).join(', ')}
+            {assignedTo?.map(({ teamMemberName }) => teamMemberName).join(', ')}
           </Text>
           <TouchableOpacity
             hitSlop={globalStyles.hitSlopStyle}

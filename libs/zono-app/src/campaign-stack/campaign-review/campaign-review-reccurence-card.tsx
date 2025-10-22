@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, TextInput } from 'react-native';
+import { View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH } from '../../constants';
-import { Text } from '../../common';
+import { Text, TextInput } from '../../common';
+import { InputKeyboardType } from '../../types';
+import { onlyDigits } from '@zonofi/common';
 
 interface CampaignReviewReccurenceCardProps {
   title: string;
@@ -57,7 +59,8 @@ export const CampaignReviewReccurenceCard: React.FC<
           placeholderTextColor={'#00000066'}
           value={repeatCount}
           onChangeText={onChangeCount}
-          keyboardType="numeric"
+          keyboardType={InputKeyboardType.NUMBER}
+          validateInput={onlyDigits}
         />
 
         {/* Dropdown */}

@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './simulator-layout.scss';
 import {
   dispatch,
+  Plan,
   updateChosenPlanInMyAccount,
   updateIsPaymentModalOpen,
   updateOverlay,
 } from '@zonofi/seller-rtk-store';
-import { CustomRadio, plans } from '@zonofi/seller-components';
+import { CustomRadio } from '@zonofi/seller-components';
 import { ZoButton } from '@zonofi/zo-components';
+import { getAmountByCurrencyCode } from '@zonofi/common';
+import { useGetPlansData } from '@zonofi/seller-utilities';
 
 interface BodyItem {
   title: string;
@@ -34,7 +37,25 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
   rightHeading,
   rightBody,
 }) => {
-  const [chosenPlan, setChosenPlan] = useState(plans[0]);
+  const {
+    fetchPlans,
+    currency,
+    plans,
+    getPlansIcon,
+    isEnterprisePlan,
+    isEntrepreneurPlan,
+  } = useGetPlansData();
+  const [chosenPlan, setChosenPlan] = useState<Plan | null>(null);
+
+  useEffect(() => {
+    fetchPlans();
+  }, []);
+
+  useEffect(() => {
+    if (plans.length > 0) {
+      setChosenPlan(plans[0] ?? null);
+    }
+  }, [plans]);
 
   return (
     <div className="simulator-layout primary-font-regular">
@@ -85,19 +106,21 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                 return (
                   <div
                     className={`simulator-layout-left-body-plans-plan ${
-                      chosenPlan?.id === plan?.id ? 'selected' : ''
+                      chosenPlan?.plan_code === plan?.plan_code
+                        ? 'selected'
+                        : ''
                     }`}
-                    key={plan?.id}
+                    key={plan?.plan_code}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       setChosenPlan(plan);
                     }}
                   >
-                    {plan?.id === chosenPlan?.id && (
+                    {plan?.plan_code === chosenPlan?.plan_code && (
                       <div className="simulator-layout-left-body-plans-plan-border" />
                     )}
-                    {plan?.id === 'entrepreneur' && (
+                    {isEntrepreneurPlan(plan.plan_code) && (
                       <span className="simulator-layout-left-body-plans-plan-suggested">
                         Suggested
                       </span>
@@ -105,8 +128,8 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                     <div className="simulator-layout-left-body-plans-plan-content">
                       <div className="simulator-layout-left-body-plans-plan-content-data">
                         <img
-                          src={plan.icon}
-                          alt={`plan-${plan?.id}-icon`}
+                          src={getPlansIcon(plan.plan_code)}
+                          alt={`plan-${plan?.plan_code}-icon`}
                           width={43}
                           height={38}
                         />
@@ -119,17 +142,20 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                           </span>
                           <span className="simulator-layout-left-body-plans-plan-content-data-text-pricing primary-font-regular">
                             <span className="primary-font-semibold simulator-layout-left-body-plans-plan-content-data-text-pricing-value">
-                              {plan?.id === 'corporate'
+                              {isEnterprisePlan(plan.plan_code)
                                 ? 'Set Up + Monthly Fee'
-                                : `₹${plan?.priceINR}`}
+                                : `${getAmountByCurrencyCode(
+                                    plan.recurring_price,
+                                    currency
+                                  )}`}
                             </span>
-                            {plan?.id !== 'corporate' && '/month'}
+                            {!isEnterprisePlan(plan.plan_code) && '/month'}
                           </span>
                         </div>
                       </div>
                       <CustomRadio
-                        key={plan?.id}
-                        checked={plan?.id === chosenPlan?.id}
+                        key={plan?.plan_code}
+                        checked={plan?.plan_code === chosenPlan?.plan_code}
                         onSelect={() => {
                           setChosenPlan(plan);
                         }}
@@ -156,7 +182,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                         }}
                       />
                     </div>
-                    {plan?.id === 'entrepreneur' && (
+                    {isEntrepreneurPlan(plan.plan_code) && (
                       <>
                         <div className="simulator-layout-left-body-plans-plan-divider" />
                         <span className="simulator-layout-left-body-plans-plan-entrepreneur-description primary-font-regular">

@@ -84,7 +84,7 @@ export const useHeader = (props: HeaderProps) => {
           finService.trackEvent('campaign-publish', {
             user_id: userData?.id,
             email: userData?.email,
-            name: userData?.firstName + ' ' + userData?.lastName,
+            name: userData?.firstName + '' + userData?.lastName,
             sellerWorkspaceId: workspaceId,
           });
           onPublish();

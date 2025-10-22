@@ -39,6 +39,9 @@ import {
   UpdateInvoicePdfTemplateMappingRequest,
   GetSFTPCredentialsResponse,
   GetColumnMappingStatusResponse,
+  UpdateRazorPayCredentialsRequest,
+  GetRazorPayCredentialsResponse,
+  GetRazorPayCredentialsRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -342,6 +345,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         body: {
           workspaceId: string;
+          label: string;
         };
       }
     >({
@@ -502,6 +506,31 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateRazorPayCredentials: builder.mutation<
+      any,
+      UpdateRazorPayCredentialsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/activateRazorPay`,
+          method: 'POST',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+          body: arg,
+        };
+      },
+    }),
+    getRazorPayCredentials: builder.query<
+      GetRazorPayCredentialsResponse,
+      GetRazorPayCredentialsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/razorPayDetails`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -533,4 +562,6 @@ export const {
   useGenerateSFTPPasswordMutation,
   useLazyGetSFTPCredentialsQuery,
   useLazyGetColumnMappingStatusQuery,
+  useUpdateRazorPayCredentialsMutation,
+  useLazyGetRazorPayCredentialsQuery,
 } = bulkImportApi;

@@ -70,3 +70,11 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.erp-empty-search-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}

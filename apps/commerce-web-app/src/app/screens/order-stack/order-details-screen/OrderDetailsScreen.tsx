@@ -92,8 +92,7 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { getFormattedAmount } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount, toMinorCurrency } from '@zonofi/common';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -234,7 +233,7 @@ export const OrderDetailsScreen: React.FC = () => {
       lines = {
         ...lines,
         ...{
-          unitPrice: i18nService.convertToMinorCurrency(updatedLineData?.price),
+          unitPrice: toMinorCurrency(updatedLineData?.price),
         },
       };
     }
@@ -291,7 +290,7 @@ export const OrderDetailsScreen: React.FC = () => {
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: Number((selectedProduct?.unitPrice * 100)?.toFixed(2)),
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -308,7 +307,7 @@ export const OrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });

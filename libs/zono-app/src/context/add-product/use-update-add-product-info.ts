@@ -15,11 +15,11 @@ import {
 } from './add-product-context';
 import React from 'react';
 import { RouteProp, useRoute } from '@react-navigation/native';
-import { formatToIndianCurrency } from '../../helpers';
 import { modifiedCategoryPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { cloneDeep } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
+import { i18nService } from '@zonofi/i18n';
 /**
  * Custom hook to handle adding or updating product information.
  *
@@ -165,10 +165,12 @@ export const useUpdateAddProductInfo = () => {
         setProduct({
           title: productVariant.name || productVariant.shortName || '',
           description: productVariant.shortDescription || '',
-          price: formatToIndianCurrency(
-            (productVariant?.price).toString() || ''
-          ),
+          price:
+            i18nService
+              .convertToMajorCurrency(productVariant?.price)
+              ?.toString() || '',
           category: modifiedCategoryPayload(rootCategoryPayload),
+          segments: productVariant.segments || [],
           sku: productVariant.sku,
           packSize: productVariant.packSize?.toString() || '',
           minOrderQty: productVariant.minOrderQty?.toString() || '',
@@ -178,7 +180,7 @@ export const useUpdateAddProductInfo = () => {
           currentStock: '',
           ptr: productVariant?.PTR?.toString() || '',
           id: product?.id?.toString(),
-          pvId: productVariant?.id?.toString(),
+          pvId: productVariant?.id?.toString() ?? '',
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);

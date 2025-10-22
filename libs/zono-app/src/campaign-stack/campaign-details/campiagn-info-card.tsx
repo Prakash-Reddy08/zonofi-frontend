@@ -142,19 +142,6 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
               {campaignData?.campaignName}
             </Text>
 
-            {/* <ExpandedCampaignDescription
-              description={campaignData?.description || ''}
-              textStyle={{
-                ...globalStyles.ttHovesRegular14,
-                color: colors['lightTheme'].textSecondary,
-                lineHeight: 20,
-              }}
-              readTextStyle={{
-                ...globalStyles.ttHovesMedium14,
-                color: colors['lightTheme'].brandiesBlue,
-              }}
-            /> */}
-
             <Text
               style={[
                 globalStyles.ttHovesRegular14,

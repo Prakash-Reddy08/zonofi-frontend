@@ -177,7 +177,7 @@ export const CfaList: React.FC<CfaListProps> = ({
       status: {
         isActive: data?.isActive,
       },
-      mobile: data.phone ? data?.phone?.slice(data?.phone?.length - 10) : '-',
+      mobile: data.phone ? `+${data?.phone}` : '-',
       cfaCode: data?.fulfillmentLocationCode ?? '-',
       city: data?.cityName ?? '-',
       state: data.stateName,

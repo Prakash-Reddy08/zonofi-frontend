@@ -45,7 +45,7 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
   }[] = [
     {
       id: 'other',
-      icon: Z_PNGS.ERP6,
+      icon: Z_PNGS.ERPCustom,
       disable: false,
     },
     {
@@ -297,7 +297,9 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
         console.log('masters: ', masters);
 
         navigate(
-          `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}?${params?.toString()}`
+          `${
+            ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+          }?${params?.toString()}`
         );
       } else {
         goToList();

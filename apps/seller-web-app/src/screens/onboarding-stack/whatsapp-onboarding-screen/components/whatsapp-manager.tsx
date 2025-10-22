@@ -372,7 +372,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           </div>
         ),
         displayName: item?.displayName ?? '-',
-        whatsAppNumber: item?.whatsappPhoneNo ?? '-',
+        whatsAppNumber: item?.whatsappPhoneNo
+          ? `+${item?.whatsappPhoneNo}`
+          : '-',
         messageLimit: item?.messageLimit ?? '-',
         qualityRating: item?.qualityRating
           ? item.qualityRating.charAt(0).toUpperCase() +
@@ -395,7 +397,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     return (
       data?.map((item) => ({
         accountName: item?.displayName,
-        mobileNumber: item?.whatsappPhoneNo,
+        mobileNumber: item?.whatsappPhoneNo ? `+${item?.whatsappPhoneNo}` : '-',
         status: getStatusTag(item?.status),
         action: (
           <div className="whatsapp-manager-kebab-menu">
@@ -807,45 +809,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       >
         WhatsApp Account Manager
       </Typography>
-
-      {/* <section className="whatsapp-manager__usage font-primary">
-        <span className="primary-font-semibold">Usage</span>
-        <div className="whatsapp-manager__usage-grid">
-          <UsageCard
-            title="Marketing Central Balance"
-            amount={usageData.marketingCentralBalance}
-          />
-          <UsageCard
-            title="Marketing Template Credit Usage"
-            amount={usageData.marketingTemplateCredit}
-          />
-          <UsageCard
-            title="Utility Central Balance Usage"
-            amount={usageData.utilityCentralBalance}
-          />
-          <UsageCard
-            title="Utility Template Credit Usage"
-            amount={usageData.utilityTemplateCredit}
-          />
-          <UsageCard
-            title="Auth Central Balance Usage"
-            amount={usageData.authCentralBalance}
-          />
-          <UsageCard
-            title="Auth Template Credit Usage"
-            amount={usageData.authTemplateCredit}
-          />
-          <UsageCard
-            title="Service Central Balance Usage"
-            amount={usageData.serviceCentralBalance}
-          />
-          <UsageCard
-            title="Service Template Credit Usage"
-            amount={usageData.serviceTemplateCredit}
-          />
-        </div>
-      </section> */}
-
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
@@ -861,20 +824,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               <CustomBeacon style={{ top: '25%', left: '70%' }} />
             )}
           </div>
-          {/* <div
-            className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
-            onClick={() => {
-              setIsWabaOpen(true);
-            }}
-          >
-            <img src={SHARED_SVGS.RefreshIconCampaign} alt="add" height={20} width={20} />
-            <GetString
-              text={'Add WABA'}
-              fontSize="16px"
-              fontColor="#32A7E8"
-              fontStyle="semibold"
-            />
-          </div> */}
           {isWabaSetupDrawerOpen && (
             <WabaSetupDrawer
               isOpen={isWabaSetupDrawerOpen}

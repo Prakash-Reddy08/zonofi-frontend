@@ -428,17 +428,20 @@ const Customers: React.FC = () => {
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
 
-  const buildData = async (sortBy?: SortBy) => {
-    setIsLoading(true);
-    let payloadObj: any = {
-      workspaceId: workspaceId,
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      includeTeamCustomersMapping: true,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      includeTeamCustomerCount: true,
-    };
+  const payloadFn = (sortBy?: SortBy, isDownload?: boolean) => {
+    let payloadObj: any = isDownload
+      ? {
+          sellerWorkspaceId: workspaceId,
+        }
+      : {
+          workspaceId: workspaceId,
+          includeCustomerGroupAssignments: 1,
+          includeWorkspaceMembers: 1,
+          includeTeamCustomersMapping: true,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          includeTeamCustomerCount: true,
+        };
 
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
@@ -574,7 +577,14 @@ const Customers: React.FC = () => {
         includeOrderCount: 1,
       };
     }
-    const response = await getCustomerList(payloadObj);
+
+    return payloadObj;
+  };
+
+  const buildData = async (sortBy?: SortBy) => {
+    setIsLoading(true);
+    const getCustomerPayloadObj = payloadFn(sortBy);
+    const response = await getCustomerList(getCustomerPayloadObj);
 
     if (response) {
       // setSearchText('');
@@ -582,19 +592,6 @@ const Customers: React.FC = () => {
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
       setTotalCount(response.data?.totalCount);
-    }
-    if (
-      (selectedCustomers?.length > 0 ||
-        selectedRoutes?.length > 0 ||
-        selectedDivisions?.length > 0 ||
-        selectedCFAList?.length > 0 ||
-        statusCode?.length > 0 ||
-        onboardingStatus?.length > 0 ||
-        customerCode?.length > 0 ||
-        mobileNumber?.length > 0) &&
-      response.data.customers.length === 0
-    ) {
-      setIsEmptyView(true);
     }
   };
 
@@ -677,32 +674,22 @@ const Customers: React.FC = () => {
     );
   };
 
-  const trimMobileNum = (customerData) =>
-    customerData?.map((customer) => ({
-      ...customer,
-      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
-    }));
-
   useEffect(() => {
     if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
       setListData(
-        trimMobileNum(
-          customerSearchEnterListRes?.data?.customers?.map((x) => ({
-            ...x,
-            inviteId: x?.id,
-            city: x?.cityName,
-          }))
-        )
+        customerSearchEnterListRes?.data?.customers?.map((x) => ({
+          ...x,
+          inviteId: x?.id,
+          city: x?.cityName,
+        }))
       );
     } else if (response.isSuccess) {
       setListData(
-        trimMobileNum(
-          response?.data?.customers?.map((x) => ({
-            ...x,
-            inviteId: x?.id,
-            city: x?.cityName,
-          }))
-        )
+        response?.data?.customers?.map((x) => ({
+          ...x,
+          inviteId: x?.id,
+          city: x?.cityName,
+        }))
       );
     }
   }, [response, customerSearchEnterListRes, isSearchShow]);
@@ -769,9 +756,10 @@ const Customers: React.FC = () => {
   };
 
   const downloadCustomerList = () => {
+    const downloadPayload = payloadFn(undefined, true);
     downloadCustomerListAPI({
       workspaceId: workspaceId,
-      body: {},
+      body: downloadPayload,
     });
     setPopup(false);
   };
@@ -919,6 +907,8 @@ const Customers: React.FC = () => {
   }
 
   const onClickFilteredDownload = () => {
+    const downloadPayload = payloadFn(undefined, true);
+
     let payload: DownloadCustomerListRequest = {
       workspaceId: workspaceId,
       body: {},
@@ -968,7 +958,10 @@ const Customers: React.FC = () => {
       },
     };
 
-    downloadCustomerListAPI(payload);
+    downloadCustomerListAPI({
+      workspaceId: workspaceId,
+      body: downloadPayload,
+    });
   };
 
   const filterDownloadProduct = () => {

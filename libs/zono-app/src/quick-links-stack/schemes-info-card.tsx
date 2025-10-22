@@ -12,6 +12,8 @@ import { AddToCart, Divider, Text } from '../common';
 import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
 import _ from 'lodash';
+import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
@@ -42,8 +44,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
     productVariantId: Number(
       JSON.parse(
         isBuyXGetY
-          ? schemeItem.variantIdsX ?? '[0]'
-          : schemeItem.productVariantIds ?? '[0]'
+          ? (schemeItem.variantIdsX ?? '[0]')
+          : (schemeItem.productVariantIds ?? '[0]')
       )[0]
     ),
     baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
@@ -80,8 +82,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 {isBuyXGetY
                   ? schemeItem?.skusX?.toString()
                   : isProductDiscount
-                  ? schemeItem?.sku?.toString()
-                  : '-'}
+                    ? schemeItem?.sku?.toString()
+                    : '-'}
               </Text>
             </View>
             {Status.ACTIVE === statusText ? (
@@ -215,7 +217,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 ]}
               >
                 {schemeItem?.pts
-                  ? `₹${(Number(schemeItem.pts) || 0).toFixed(2)}`
+                  ? getFormattedAmount(Number(schemeItem.pts) || 0)
                   : '-'}
               </Text>
             </View>

@@ -9,9 +9,9 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   Strings,
+  TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import { MultiInputDropDown } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
@@ -47,12 +47,16 @@ interface PriceListFormProps {
   priceListData: PriceListState;
   onChange: (key: string, val: any) => any;
   createPriceList: () => void;
+  handleScroll: (e: React.UIEvent<HTMLDivElement, UIEvent>) => void;
+  isCriteriaListLoading: boolean;
 }
 
 export const PriceListForm: React.FC<PriceListFormProps> = ({
   priceListData,
   onChange,
   createPriceList,
+  handleScroll,
+  isCriteriaListLoading,
 }) => {
   const {
     criteriaData,
@@ -72,6 +76,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     draftCustomerColumns,
     draftCfaColumns,
     filterFoldersByGroupIds,
+    onSearchSelectEnter,
+    handleCancelSearch,
   } = usePriceListForm({
     priceListData,
     onChange,
@@ -79,11 +85,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const getCustomerColumnData = () => {
     return priceListData?.customersData?.map((item, index) => {
-      const address = item?.physicalAddress
-        ? JSON.parse(item?.physicalAddress)?.address1 ||
-          JSON.parse(item?.physicalAddress)?.address2 ||
-          '-'
-        : '-';
       return {
         firmName: {
           title: (
@@ -91,30 +92,30 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               customer={{
                 id: item?.id,
                 companyName:
-                  item?.companyName && item?.companyName?.length > 26 ? (
+                  item?.firmName && item?.firmName?.length > 26 ? (
                     <LightTooltip
-                      title={item?.companyName ?? '-'}
+                      title={item?.firmName ?? '-'}
                       placement="bottom"
                     >
                       <GetString
                         text={
-                          item?.companyName?.length > 26
-                            ? `${item?.companyName?.slice(0, 26)}...`
-                            : item?.companyName ?? '-'
+                          item?.firmName?.length > 26
+                            ? `${item?.firmName?.slice(0, 26)}...`
+                            : item?.firmName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.companyName ?? '-'
+                    item?.firmName ?? '-'
                   ),
-                customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                customerName: item?.customerName || 'N/A',
+                mobileNumber: item?.phoneNumber || '+XXXXX XXXXX',
                 address: '',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
-                isLocked: item?.isActive === 0,
+                invitationNotSent: false,
+                invitationSent: false,
+                newEntry: false,
+                isLocked: false,
               }}
               index={index}
               onClick={() => {}}
@@ -153,23 +154,24 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                   ]);
                 }
               }}
+              alt=""
             />
           ),
         },
-        address:
-          address && address?.length > 26 ? (
-            <LightTooltip title={address ?? '-'} placement="bottom">
+        customerCode:
+          item?.customerCode && item?.customerCode?.length > 32 ? (
+            <LightTooltip title={item?.customerCode ?? '-'} placement="bottom">
               <GetString
                 text={
-                  address?.length > 26
-                    ? `${address?.slice(0, 26)}...`
-                    : address ?? '-'
+                  item?.customerCode?.length > 26
+                    ? `${item?.customerCode?.slice(0, 26)}...`
+                    : item?.customerCode ?? '-'
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            address ?? '-'
+            item?.customerCode ?? '-'
           ),
         action: (
           <img
@@ -177,8 +179,23 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             alt=""
             style={{
               cursor: 'pointer',
+              height: 16,
+              width: 16,
             }}
-            onClick={() => {}}
+            onClick={() => {
+              const newData = priceListData?.customersData?.filter(
+                (x) => x?.id !== item?.id
+              );
+              const newCustomerIds = priceListData?.customerIds?.filter(
+                (y) => y !== item?.id
+              );
+              const newDraftCustomerIds =
+                priceListData?.draftCustomerIds?.filter((y) => y !== item?.id);
+              onChange('customersData', newData);
+              onChange('draftCustomerData', newData);
+              onChange('customerIds', newCustomerIds);
+              onChange('draftCustomerIds', newDraftCustomerIds);
+            }}
           />
         ),
       };
@@ -192,26 +209,26 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           title: (
             <ZoCustomerDetails
               customer={{
-                id: item?.id,
+                id: item?.cfaId,
                 companyName:
-                  item?.supplierName && item?.supplierName.length > 26 ? (
+                  item?.cfaName && item?.cfaName.length > 26 ? (
                     <LightTooltip
-                      title={item?.supplierName ?? '-'}
+                      title={item?.cfaName ?? '-'}
                       placement="bottom"
                     >
                       <GetString
                         text={
-                          item?.supplierName?.length > 26
-                            ? `${item?.supplierName?.slice(0, 26)}...`
-                            : item?.supplierName ?? '-'
+                          item?.cfaName?.length > 26
+                            ? `${item?.cfaName?.slice(0, 26)}...`
+                            : item?.cfaName ?? '-'
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.supplierName ?? '-'
+                    item?.cfaName ?? '-'
                   ),
-                customerName: item?.fulfillmentLocationCode || 'N/A',
+                customerName: item?.cfaCode || 'N/A',
                 mobileNumber: '',
                 address: '',
                 invitationNotSent: false,
@@ -226,7 +243,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           image: (
             <img
               src={
-                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                priceListData?.draftCfaIds?.some((id) => item.cfaId === id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -238,32 +255,51 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                priceListData?.draftCfaIds?.some((id) => item.id === id)
+                priceListData?.draftCfaIds?.some((id) => item.cfaId === id)
                   ? onChange(
                       'draftCfaIds',
-                      priceListData?.draftCfaIds?.filter((x) => x !== item?.id)
+                      priceListData?.draftCfaIds?.filter(
+                        (x) => x !== item?.cfaId
+                      )
                     )
                   : onChange('draftCfaIds', [
                       ...(priceListData?.draftCfaIds
                         ? priceListData?.draftCfaIds
                         : []),
-                      item?.id,
+                      item?.cfaId,
                     ]);
               }}
+              alt=""
             />
           ),
         },
-        mobileNo: item?.phone ?? '-',
+        mobileNo: item?.mobile ? `+${item?.mobile}` : '-',
         cityAndState: item?.city,
-        pincode: item?.postalCode ?? '-',
+        pincode: item?.pinCode ?? '-',
         action: (
           <img
             src={SHARED_SVGS.TrashIcon}
             alt=""
             style={{
               cursor: 'pointer',
+              height: 16,
+              width: 16,
             }}
-            onClick={() => {}}
+            onClick={() => {
+              const newData = priceListData?.cfaData?.filter(
+                (x) => x?.cfaId !== item?.cfaId
+              );
+              const newCfaIds = priceListData?.cfaIds?.filter(
+                (y) => y !== item?.cfaId
+              );
+              const newDraftCfaIds = priceListData?.draftCfaIds?.filter(
+                (y) => y !== item?.cfaId
+              );
+              onChange('cfaData', newData);
+              onChange('draftCfaData', newData);
+              onChange('cfaIds', newCfaIds);
+              onChange('draftCfaIds', newDraftCfaIds);
+            }}
           />
         ),
       };
@@ -289,6 +325,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       </div>
     );
   };
+
+  const getUniqueByKey = <T, K extends keyof T>(arr: T[], key: K): T[] =>
+    Array.from(new Map(arr.map((item) => [item[key], item])).values());
 
   const startEdornment = (): React.JSX.Element => {
     const Icon = criteriaOptions?.find(
@@ -340,12 +379,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       : priceListData?.selectedCriteria === 'cfa'
       ? 'cfaIds'
       : 'segmentIds';
-  const activeDataKey =
-    priceListData?.selectedCriteria === 'customer'
-      ? 'customersData'
-      : priceListData?.selectedCriteria === 'cfa'
-      ? 'cfaData'
-      : 'segmentsData';
 
   return (
     <div
@@ -493,7 +526,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             style={{
               ...globalStyles.pL8,
               ...globalStyles.pR8,
-              marginBottom: '1px solid #D9D9D9',
+              borderBottom: '1px solid #D9D9D9',
             }}
           >
             <CustomHeader
@@ -571,25 +604,27 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           {priceListData?.selectedCriteria === 'segment' ? (
             priceListData?.segmentsData &&
             priceListData?.segmentsData?.length > 0 ? (
-              <SegmentGroup
-                folders={priceListData?.segmentsData}
-                selectedChannelIds={priceListData?.segmentIds}
-                toggleChecked={(id, select) => {
-                  if (priceListData?.draftSegmentIds?.includes(id)) {
-                    onChange(
-                      'draftSegmentIds',
-                      priceListData?.draftSegmentIds?.filter((x) => x !== id)
-                    );
-                  } else {
-                    onChange('draftSegmentIds', [
-                      ...(priceListData?.draftSegmentIds
-                        ? priceListData?.draftSegmentIds
-                        : []),
-                      id,
-                    ]);
-                  }
-                }}
-              />
+              <div style={{ margin: 16 }}>
+                <SegmentGroup
+                  folders={priceListData?.segmentsData ?? []}
+                  selectedChannelIds={priceListData?.draftSegmentIds ?? []}
+                  toggleChecked={(id, select) => {
+                    if (priceListData?.draftSegmentIds?.includes(id)) {
+                      onChange(
+                        'draftSegmentIds',
+                        priceListData?.draftSegmentIds?.filter((x) => x !== id)
+                      );
+                    } else {
+                      onChange('draftSegmentIds', [
+                        ...(priceListData?.draftSegmentIds
+                          ? priceListData?.draftSegmentIds
+                          : []),
+                        id,
+                      ]);
+                    }
+                  }}
+                />
+              </div>
             ) : (
               <EmptyViewNew
                 imageUrl={SHARED_PNGS.NoSegmentChart}
@@ -598,6 +633,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 textContainerStyles={{
                   width: '380px',
                 }}
+                headerStyles={{ fontSize: 16 }}
+                contentStyles={{ fontSize: 12 }}
                 button={renderAddButton()}
               />
             )
@@ -610,6 +647,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : priceListData?.selectedCriteria === 'cfa' &&
@@ -621,131 +660,138 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               textContainerStyles={{
                 width: '380px',
               }}
+              headerStyles={{ fontSize: 16 }}
+              contentStyles={{ fontSize: 12 }}
               button={renderAddButton()}
             />
           ) : (
             <>
-              <AllInclusiveTable
-                columns={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? customerColumns
-                    : cfaColumns
-                }
-                data={
-                  priceListData?.selectedCriteria === 'customer'
-                    ? getCustomerColumnData()
-                    : getCfaColumnData()
-                }
-                overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                  backgroundColor: '#fff',
-                }}
-                wrapperClassName={'fixActionColumn customer-data-table'}
-              />
-              {priceListData?.[draftKey]?.length > 0 && (
-                <CustomFooter
-                  customInnerStyles={{
-                    paddingLeft: 16,
-                    paddingRight: 16,
-                    paddingTop: 8,
-                    paddingBottom: 8,
+              {isCriteriaListLoading ? (
+                <TableSkeleton columnCount={3} />
+              ) : (
+                <AllInclusiveTable
+                  columns={
+                    priceListData?.selectedCriteria === 'customer'
+                      ? customerColumns
+                      : cfaColumns
+                  }
+                  onScrollList={handleScroll}
+                  data={
+                    priceListData?.selectedCriteria === 'customer'
+                      ? getCustomerColumnData()
+                      : getCfaColumnData()
+                  }
+                  overrideCellWidth={true}
+                  customStyles={{
+                    borderTop: '1px solid #EEEFF2',
+                    borderBottom: '1px solid #EEEFF2',
+                    backgroundColor: '#fff',
                   }}
-                  marginLeft="0px"
-                  customStyles={{ position: 'absolute', bottom: 0, left: 0 }}
-                  // position=''
-                  left={
-                    <div
-                      style={{ display: 'flex', alignItems: 'center', gap: 4 }}
-                    >
-                      <GetString
-                        text={`${priceListData?.[draftKey]?.length} ${priceListData?.selectedCriteria}s Selected`}
-                        fontColor="#FFFFFF"
-                        fontSize="14px"
-                        fontStyle="regular"
-                        style={{ marginRight: 6 }}
-                      />
-                      <div
-                        onClick={() => {
-                          onChange(draftKey, []);
-                        }}
-                        style={{ cursor: 'ponter' }}
-                      >
-                        <GetString
-                          text={'Clear Selection'}
-                          fontColor="#DD360C"
-                          fontSize="14px"
-                          fontStyle="regular"
-                          style={{
-                            cursor: 'pointer',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  }
-                  right={
-                    <div className="custom-footer-container">
-                      <DualButton
-                        primary={{
-                          text: `${
-                            priceListData?.[draftKey]?.length ===
-                            priceListData?.[activeKey]?.length
-                              ? ' Remove All'
-                              : ' Remove'
-                          }`,
-                          styles: { fontWeight: '600' },
-                          onClick: () => {
-                            const remainIds = priceListData?.[
-                              activeKey
-                            ]?.filter(
-                              (x) => !priceListData?.[draftKey]?.includes(x)
-                            );
-                            if (
-                              priceListData?.selectedCriteria === 'segement'
-                            ) {
-                              const filteredData = filterFoldersByGroupIds(
-                                criteriaData?.segmentData?.data,
-                                remainIds
-                              );
-                              onChange('segmentsData', filteredData);
-                            } else {
-                              const newData = priceListData?.[
-                                activeDataKey
-                              ]?.filter(
-                                (x) =>
-                                  !priceListData?.[draftKey]?.includes(x?.id)
-                              );
-                              onChange(activeDataKey, newData);
-                            }
-
-                            onChange(draftKey, []);
-                            onChange(activeKey, remainIds);
-                          },
-                          disabled: false,
-                          backgroundColor: '#DD360C',
-                          width: '122px',
-                          fontColor: 'white',
-                          border: '1px solid #DD360C',
-                          borderRadius: '4px',
-                          height: '44px',
-
-                          icon: (
-                            <SHARED_SVGS.MinusComponent
-                              color={'white'}
-                              height={20}
-                              width={20}
-                            />
-                          ),
-                        }}
-                      />
-                    </div>
-                  }
+                  wrapperClassName={'fixActionColumn customer-data-table'}
                 />
               )}
             </>
           )}
         </div>
+
+        {priceListData?.[draftKey]?.length > 0 && (
+          <CustomFooter
+            customInnerStyles={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+            marginLeft="0px"
+            customStyles={{ position: 'absolute', bottom: 0, left: 0 }}
+            // position=''
+            left={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <GetString
+                  text={`${priceListData?.[draftKey]?.length} ${priceListData?.selectedCriteria}s Selected`}
+                  fontColor="#FFFFFF"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{ marginRight: 6 }}
+                />
+                <div
+                  onClick={() => {
+                    onChange(draftKey, []);
+                  }}
+                  style={{ cursor: 'ponter' }}
+                >
+                  <GetString
+                    text={'Clear Selection'}
+                    fontColor="#DD360C"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                </div>
+              </div>
+            }
+            right={
+              <div className="custom-footer-container">
+                <DualButton
+                  primary={{
+                    text: `${
+                      priceListData?.[draftKey]?.length ===
+                      priceListData?.[activeKey]?.length
+                        ? ' Remove All'
+                        : ' Remove'
+                    }`,
+                    styles: { fontWeight: '600', ...globalStyles.mR42 },
+                    onClick: () => {
+                      const remainIds = priceListData?.[activeKey]?.filter(
+                        (x) => !priceListData?.[draftKey]?.includes(x)
+                      );
+                      if (priceListData?.selectedCriteria === 'segment') {
+                        const filteredData = filterFoldersByGroupIds(
+                          priceListData?.segmentsData,
+                          remainIds
+                        );
+                        onChange('segmentsData', filteredData);
+                      } else if (
+                        priceListData?.selectedCriteria === 'customer'
+                      ) {
+                        const newData = priceListData?.customersData?.filter(
+                          (x) =>
+                            !priceListData?.draftCustomerIds?.includes(x?.id)
+                        );
+                        onChange('customersData', newData);
+                        onChange('draftCustomerData', newData);
+                      } else {
+                        const newData = priceListData?.cfaData?.filter(
+                          (x) => !priceListData?.draftCfaIds?.includes(x?.cfaId)
+                        );
+                        onChange('cfaData', newData);
+                        onChange('draftCfaData', newData);
+                      }
+                      onChange(draftKey, []);
+                      onChange(activeKey, remainIds);
+                    },
+                    disabled: false,
+                    backgroundColor: '#DD360C',
+                    width: '122px',
+                    fontColor: 'white',
+                    border: '1px solid #DD360C',
+                    borderRadius: '4px',
+                    height: '44px',
+                    icon: (
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
+                        height={20}
+                        width={20}
+                      />
+                    ),
+                  }}
+                />
+              </div>
+            }
+          />
+        )}
       </div>
 
       {openAddCriteriaDrawer && priceListData?.selectedCriteria === 'customer' && (
@@ -766,13 +812,18 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           onChange={onChange}
           searchAddCustomers={() => {
-            onChange('customersData', priceListData?.draftCustomerData);
+            const allData = [
+              ...priceListData?.customersData,
+              ...priceListData?.draftCustomerData,
+            ];
+            const uniqueCustomerData = getUniqueByKey(allData, 'id');
+            onChange('customersData', uniqueCustomerData);
             // createPriceList();
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
           startRecord={startRecord}
           endRecord={endRecord}
@@ -787,9 +838,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           columns={draftCfaColumns}
           cfaData={criteriaData?.cfaData}
-          startRecord={0}
-          endRecord={0}
-          totalCount={0}
+          startRecord={criteriaData?.cfaData?.startRecord}
+          endRecord={criteriaData?.cfaData?.endRecord}
+          totalCount={criteriaData?.cfaData?.totalCount}
           setPageNo={(number) => {
             updatePreferences({ pageNo: number });
           }}
@@ -800,13 +851,18 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           onChange={onChange}
           searchAddCfa={() => {
-            onChange('cfaData', priceListData?.draftCfaData);
+            const allData = [
+              ...priceListData?.cfaData,
+              ...priceListData?.draftCfaData,
+            ];
+            const uniqueCfaData = getUniqueByKey(allData, 'cfaId');
+            onChange('cfaData', uniqueCfaData);
             // createPriceList();
             setOpenAddCriteriaDrawer(false);
           }}
           isMappingLoading={false}
-          onSearchSelectEnter={() => {}}
-          handleSearchSelectCancelSearch={() => {}}
+          onSearchSelectEnter={onSearchSelectEnter}
+          handleSearchSelectCancelSearch={handleCancelSearch}
           priceListData={priceListData}
         />
       )}
@@ -825,6 +881,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               criteriaData?.segmentData?.data,
               priceListData?.segmentIds
             );
+
             onChange('segmentsData', filteredData);
             setOpenAddCriteriaDrawer(false);
           }}

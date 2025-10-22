@@ -256,7 +256,7 @@ export const useUploadedBulkFileView = () => {
             firmName: i?.companyName ?? '',
             customerName: i?.name ?? '',
             customerCode: i?.distributorCode ?? '',
-            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            mobileNumber: i?.phone ? i?.phone : '',
             email: i?.email ?? '',
             gstNumber: i?.gstin ?? '',
             cstNumber: i?.CSTNumber ?? '',
@@ -630,7 +630,7 @@ export const useUploadedBulkFileView = () => {
         mobileNumber: item?.mobileNumber
           ? item?.mobileNumber
           : item?.phone
-          ? '+91 ' + item?.phone?.substring(3)
+          ? '+' + item?.phone
           : '',
         email: item?.email ? item?.email : item?.customerDetails_email ?? '',
         pinCode: item?.postalCode
@@ -785,7 +785,7 @@ export const useUploadedBulkFileView = () => {
         invoiceCustomerName: item?.customerName || '-',
         invoiceNumber: item?.docNumber || '-',
         invoiceDate: item?.invoiceDate || '-',
-        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount, true),
         invoiceStatus: (
           <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
         ),

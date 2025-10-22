@@ -127,7 +127,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                   onChange(
                     'draftCfaData',
                     priceListData?.draftCfaData?.filter(
-                      (x) => x.id !== item?.id
+                      (x) => x.cfaId !== item?.id
                     )
                   );
                 } else {
@@ -139,15 +139,23 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                     ...(priceListData?.draftCfaData
                       ? priceListData?.draftCfaData
                       : []),
-                    item,
+                    {
+                      cfaId: item?.id,
+                      cfaName: item?.supplierName,
+                      cfaCode: item?.fulfillmentLocationCode,
+                      city: `${item?.cityName}, ${item?.stateName}`,
+                      mobile: item?.phone,
+                      pinCode: item?.postalCode,
+                    },
                   ]);
                 }
               }}
+              alt=""
             />
           ),
         },
         mobileNo: item?.phone ?? '-',
-        cityAndState: item?.city,
+        cityAndState: `${item?.cityName}, ${item?.stateName}`,
         pincode: item?.postalCode ?? '-',
         action: null,
       };

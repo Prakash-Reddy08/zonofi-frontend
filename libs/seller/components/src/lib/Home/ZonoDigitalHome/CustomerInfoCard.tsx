@@ -102,7 +102,7 @@ export const CustomerInfoCard: React.FC = () => {
             }}
           />
           <Info
-            text={`+91 ${userData?.mobile?.slice(3) ?? ''}`}
+            text={`+${userData?.mobile ?? ''}`}
             fontStyle={{
               ...theme.fontConfig.regular,
               fontSize: fontSize?.sm,

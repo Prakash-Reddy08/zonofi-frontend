@@ -33,6 +33,8 @@ export interface ConversationMessageProps {
   timetoken: string;
   stats?: MsgStats;
   isInternalNote?: boolean;
+  isWidgetChat?: boolean;
+  chatId?: string;
   noteMessage?: {
     text: string;
   };
@@ -72,7 +74,7 @@ export const useGetConversationMessage = ({
 
   const [media, setMedia] = useState<Media[]>(msgMedia);
 
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isWhatsapp = source === 'whatsapp';
   const msgTime = displayDateTime(String(timetoken));
   let type: MessageType;
@@ -90,6 +92,19 @@ export const useGetConversationMessage = ({
   const updateMediaUrl = useCallback(
     async (media: Media[]) => {
       if (media.length) {
+        // Get channelId from message data first, then fallback to Redux store
+        const messageChannelId = customerMessage?.cId;
+        const channelId = messageChannelId || channel?.id;
+
+        // Check if channelId is available before making API calls
+        if (!channelId || channelId === 'undefined') {
+          console.warn('ChannelId not available for media URL generation:', {
+            messageChannelId,
+            storeChannelId: channel?.id,
+          });
+          return;
+        }
+
         try {
           const filePromises = media.map(async (file) => {
             const { path, cUrl, cntType, name, provider } = file;
@@ -99,7 +114,7 @@ export const useGetConversationMessage = ({
               type: cntType,
               contentType: cntType,
               method: 'get',
-              channelId: channel?.id,
+              channelId: channelId,
               messageId: msgId,
               userId: currentUserId,
             }).unwrap();
@@ -108,18 +123,49 @@ export const useGetConversationMessage = ({
           const allFiles = await Promise.all(filePromises);
           setMedia(allFiles);
         } catch (error) {
-          console.error(error);
+          console.error('Error fetching media URLs:', error);
         }
       }
     },
-    [msgId]
+    [msgId, customerMessage?.cId, channel?.id, currentUserId, fetchMediaUrl]
   );
 
   useEffect(() => {
     if (!isEmpty(msgMedia)) {
+      console.log('Processing media for message:', {
+        msgId,
+        msgMedia,
+        channelId: customerMessage?.cId,
+        storeChannelId: channel?.id,
+      });
       updateMediaUrl(msgMedia);
     }
   }, [msgMedia, updateMediaUrl]);
+
+  // Retry media URL generation when channel ID becomes available
+  useEffect(() => {
+    const messageChannelId = customerMessage?.cId;
+    const channelId = messageChannelId || channel?.id;
+
+    if (
+      channelId &&
+      channelId !== 'undefined' &&
+      !isEmpty(msgMedia) &&
+      media.length === 0
+    ) {
+      console.log(
+        'ChannelId available, retrying media URL generation:',
+        channelId
+      );
+      updateMediaUrl(msgMedia);
+    }
+  }, [
+    customerMessage?.cId,
+    channel?.id,
+    msgMedia,
+    media.length,
+    updateMediaUrl,
+  ]);
   const text = textSchema.safeParse(msgText).success ? msgText : undefined;
 
   const template = useMemo(() => {

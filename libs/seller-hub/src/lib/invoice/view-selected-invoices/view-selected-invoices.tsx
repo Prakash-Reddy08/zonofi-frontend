@@ -31,32 +31,34 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
   const selectedInvoices = useAppSelector(getSelectedItems);
 
   return (
-    <View className="view-selected-invoice">
-      {needCount && (
-        <View className="view-selected-invoice-header">
-          <Text className="view-selected-invoice-header-text font-semibold">
-            {selectedInvoices?.length
-              ? `${selectedInvoices?.length} INVOICES SELECTED`
-              : 'NO INVOICES SELECTED'}
-          </Text>
-        </View>
-      )}
+    <>
+      <View className="view-selected-invoice">
+        {needCount && (
+          <View className="view-selected-invoice-header">
+            <Text className="view-selected-invoice-header-text font-semibold">
+              {selectedInvoices?.length
+                ? `${selectedInvoices?.length} INVOICES SELECTED`
+                : 'NO INVOICES SELECTED'}
+            </Text>
+          </View>
+        )}
 
-      <View className="view-selected-invoice-wrapper">
-        <View className="view-selected-invoice-wrapper-content">
-          {selectedInvoices?.map((invoice: Invoice) => {
-            return (
-              <InvoiceCard
-                key={invoice.id}
-                invoiceItem={invoice}
-                showDeletion={showDeletion}
-                onDeletePress={() => {
-                  dispatch(updateSelectedItemsMap(invoice));
-                }}
-                isDisable={isDisable}
-              />
-            );
-          })}
+        <View className="view-selected-invoice-wrapper">
+          <View className="view-selected-invoice-wrapper-content">
+            {selectedInvoices?.map((invoice: Invoice) => {
+              return (
+                <InvoiceCard
+                  key={invoice.id}
+                  invoiceItem={invoice}
+                  showDeletion={showDeletion}
+                  onDeletePress={() => {
+                    dispatch(updateSelectedItemsMap(invoice));
+                  }}
+                  isDisable={isDisable}
+                />
+              );
+            })}
+          </View>
         </View>
       </View>
       {selectedInvoices.length > 0 && (
@@ -69,6 +71,6 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
           />
         </View>
       )}
-    </View>
+    </>
   );
 };

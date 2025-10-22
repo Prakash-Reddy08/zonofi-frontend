@@ -9,6 +9,7 @@ import {
   AllInclusiveTable,
   Modal,
   ModalType,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -21,6 +22,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useErpTrialBalanceView } from '../hooks/use-erp-trialbalance-view';
+import { camelCase, startCase } from 'lodash';
 
 interface TrialBalanceProps {
   onContinue: () => any;
@@ -55,6 +57,11 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
     progressBar,
     onClickFirstButton,
     getTrialBalancePreviewAPIResponse,
+    searchKey,
+    getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useErpTrialBalanceView(
     onContinue,
     uploadBatchId,
@@ -62,7 +69,12 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
     isLastPage
   );
   const tableHeaderRightItems = useMemo(() => {
-    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    const items: HeaderFeatures[] = [
+      'search',
+      'newDownload',
+      'break',
+      'pagination',
+    ];
     if (
       erpBatchStatus === BulkImportStatus.COMPLETED ||
       erpBatchStatus === BulkImportStatus.FAILED ||
@@ -78,7 +90,7 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
       <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
         <CustomHeader
           customHeight={50}
-          left={['heading']}
+          left={['tabs']}
           right={tableHeaderRightItems}
           pagination={{
             startRecord:
@@ -103,6 +115,20 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
           //     text: 'Please map these below products with the Zotok products for synchronization and better experience.',
           //     textColor: '#44546F',
           //   }}
+          download={{
+            onClick: () => {
+              getUploadedFileData({
+                uploadBatchId: uploadBatchId,
+              });
+            },
+          }}
+          tabs={{
+            tabContent: tabs?.map((name) => startCase(camelCase(name))) || [],
+            selectedTab,
+            setSelectedTab: (number) => {
+              setSelectedTab(number);
+            },
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -123,9 +149,32 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
                 wrapperClassName={'fixActionColumn'}
                 showFixedColumnShadow={true}
               />
+            ) : searchKey?.length > 0 ? (
+              <div className="erp-empty-search-screen">
+                <img
+                  className="erp-empty-search-screen-img"
+                  src={SHARED_SVGS.EmptySearchState}
+                  alt=""
+                />
+                <div className="erp-empty-search-screen-title primary-font-regular seller-font-size-medium">
+                  No results found with{' '}
+                  <span className="primary-font-semibold">“{searchKey}”</span>
+                </div>
+              </div>
             ) : (
-              <div className="erp-error-screen">
-                <span style={theme.fontConfig.regular}>No records found</span>
+              <div className="erp-empty-search-screen">
+                <img
+                  className="erp-empty-search-screen-img"
+                  src={SHARED_SVGS.EmptyState}
+                  alt=""
+                />
+                <div className="primary-font-regular seller-font-size-medium">
+                  No Data
+                </div>
+                <div className="primary-font-semibold seller-font-size-medium">
+                  Mapping pending. Records will be visible here after mapping is
+                  done, click on “Done” to start mapping.
+                </div>
               </div>
             )}
             <Footer

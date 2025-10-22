@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ChevronDown, Check } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import {
   Select,
   MenuItem,
@@ -24,45 +24,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { i18nService } from '@zonofi/i18n';
-
-// Create a custom dropdown icon component
-const CustomDropdownIcon = () => (
-  <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
-);
-
-const getImageIcon = (src: string, marginRight?: string, size?: string) => {
-  return (
-    <img
-      alt="icon"
-      src={src}
-      width={size || '20px'}
-      height={size || '20px'}
-      style={{ marginRight: marginRight || '8px', cursor: 'pointer' }}
-    />
-  );
-};
-// Common Select styles you can reuse
-const commonSelectStyles = {
-  height: '40px',
-  '& .MuiSelect-select': {
-    paddingTop: '8px',
-    paddingBottom: '8px',
-    color: 'black',
-    fontSize: '14px',
-    fontFamily: 'Segoe-UI-VF',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI-VF',
-  //   fontSize: '10px',
-  // },
-};
+import { isValidCurrencyAmount } from '@zonofi/common';
 
 const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
   <div
@@ -808,7 +770,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   value: displayMrp || '',
                   onChange: (e) => {
                     const raw = e.target.value;
-                    if (i18nService.isValidDecimalCurrency(raw)) {
+                    if (isValidCurrencyAmount(raw)) {
                       setDisplayMrp(raw);
                       handleInputChange('mrp', raw);
                     }
@@ -816,7 +778,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={i18nService.getCurrencySymbol()}
+                inputVariant="currency"
                 name={''}
               />
             </div>

@@ -25,9 +25,7 @@ export const AddProductScreen: React.FC = () => {
 
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onAddProductPress,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
@@ -44,6 +42,7 @@ export const AddProductScreen: React.FC = () => {
     showSearch,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   } = useProductByCustomerList();
 
   return (
@@ -89,9 +88,7 @@ export const AddProductScreen: React.FC = () => {
       <ProductList
         data={productsData}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
         onScroll={onScroll}
-        isPageLoading={isPageLoading}
         variant={orderInfo?.variantType as ProductCardVariant}
         total={total}
         searchKey={searchKey as string}
@@ -103,6 +100,7 @@ export const AddProductScreen: React.FC = () => {
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
+        isEndOfList={isEndOfList}
       />
     </ScreenWrapper>
   );

@@ -1,87 +1,29 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { SHARED_PNGS, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
   getAccountBalance,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetBillingAndPlanDetailsQuery,
-  useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
+import { getAmountByCurrencyCode } from '@zonofi/common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import PlanSelection from './PlanSelection';
 import { ZoButton } from '@zonofi/zo-components';
-
-interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  customers: string;
-  priceINR: number;
-  priceUSD: number;
-  icon: string;
-  suggested?: boolean;
-  discount?: string;
-  planCode?: string;
-}
-
-const plans: Plan[] = [
-  {
-    id: 'entrepreneur',
-    name: 'Entrepreneur',
-    description: '0 - 500 Active Customers',
-    customers: '0-500',
-    priceINR: 5000,
-    priceUSD: 60,
-    icon: SHARED_PNGS.BusinessmanSolvingCustomrDoubts,
-  },
-  {
-    id: 'small-business',
-    name: 'Small Business',
-    description: '<2000 Active customers',
-    customers: '<2000',
-    priceINR: 15000,
-    priceUSD: 180,
-    icon: SHARED_PNGS.StreetCoffeeStall,
-    suggested: true,
-  },
-  {
-    id: 'mid-size-business',
-    name: 'Mid Size Business',
-    description: '<4000 Active customers',
-    customers: '<4000',
-    priceINR: 25000,
-    priceUSD: 300,
-    icon: SHARED_PNGS.Shop,
-  },
-  {
-    id: 'enterprise-plan',
-    name: 'Corporate',
-    description: 'Large active customers base',
-    customers: 'Large base',
-    priceINR: 0,
-    priceUSD: 0,
-    icon: SHARED_PNGS.WareHouse,
-    discount: '15% Discount on annual payment',
-  },
-];
+import { useGetPlansData } from '@zonofi/seller-utilities';
 
 interface MyPlanCreditsDataProps {
-  getCreditAndBillilngAPIResponse: ReturnType<
-    typeof useLazyGetBillingAndPlanDetailsQuery
-  >[1];
+  creditAndBillingData: BillingAndPlanDetailsResponse;
   openTopupModal: () => void;
   setSelectedTab: (val: number) => void;
 }
 
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
-  getCreditAndBillilngAPIResponse,
+  creditAndBillingData,
   openTopupModal,
   setSelectedTab,
 }) => {
@@ -91,18 +33,25 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const accountBalanceFromStore = useAppSelector(getAccountBalance);
 
   const {
+    fetchPlans,
+    plans,
+    getPlansIcon,
+    currency,
+    isEnterprisePlan,
+    isEntrepreneurPlan,
+  } = useGetPlansData();
+
+  const {
     planAndSubscriptionDetails,
     accountBalance,
     messageConsumption,
     orderConsumption,
   } = useMemo(() => {
-    const data =
-      getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
-      ...data,
-      accountBalance: Number(data?.accountBalance?.balance),
+      ...creditAndBillingData,
+      accountBalance: Number(creditAndBillingData?.accountBalance?.balance),
     };
-  }, [getCreditAndBillilngAPIResponse]);
+  }, [creditAndBillingData]);
 
   const consumptionAmountsList = useMemo(() => {
     const totalAmount = Number(messageConsumption?.total_charge);
@@ -124,35 +73,76 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       { amount: totalAmount, color: '#D9D9D9' },
     ];
   }, [messageConsumption, orderConsumption]);
-  const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  React.useEffect(() => {
-    plansAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
+  useEffect(() => {
+    fetchPlans();
   }, []);
 
-  const subscribedPlanId =
-    getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails?.planId;
-  const subscribedPlan = plansAPIResponse.data?.plans.find(
-    (plan) => plan.plan_code === subscribedPlanId
-  );
-  const subscribedPlanIdd = subscribedPlan?.name
-    ?.trim()
-    ?.toLowerCase()
-    ?.replace(/ /g, '-');
-  const subscribedPlanIcon = plans.find(
-    (plan) => plan.id === subscribedPlanIdd
-  )?.icon;
+  const { subscribedPlanId, planCurrency } = useMemo(() => {
+    const subscribedPlanId = planAndSubscriptionDetails?.planId;
+    const planCurrency =
+      planAndSubscriptionDetails?.subscription?.currencyCode ?? 'INR';
+    return { subscribedPlanId, planCurrency };
+  }, [planAndSubscriptionDetails]);
 
-  console.log(
-    subscribedPlan,
-    subscribedPlanId,
-    subscribedPlanIdd,
-    'subscribedPlan ===================>'
-  );
+  const { subscribedPlan, subscribedPlanIcon } = useMemo(() => {
+    const subscribedPlan = plans.find(
+      (plan) => plan.plan_code === subscribedPlanId
+    );
+
+    const subscribedPlanIcon = getPlansIcon(subscribedPlan?.plan_code);
+
+    return { subscribedPlan, subscribedPlanIcon };
+  }, [plans, subscribedPlanId]);
+
+  const consumptionMetrics: MessageConsumptionProps[] = useMemo(() => {
+    const getAddOnPrice = (addon: string) => {
+      const values: Record<string, number> = {
+        'Utility Messages': 0.12,
+        'Marketing Messages': 0.88,
+        'Service Messages': 0,
+      };
+      return (
+        planAndSubscriptionDetails?.addons?.find((x) => x.name === addon)
+          ?.price ??
+        values[addon] ??
+        0
+      );
+    };
+    const utility: MessageConsumptionProps = {
+      className: 'utility',
+      label: 'Utility',
+      perMessageCharge: getAddOnPrice('Utility Messages'),
+      totalCharge: Number(
+        messageConsumption?.total_utility_conversation_charge
+      ),
+      planCurrency,
+    };
+    const marketing: MessageConsumptionProps = {
+      className: 'marketing',
+      label: 'Marketing',
+      perMessageCharge: getAddOnPrice('Marketing Messages'),
+      totalCharge: Number(
+        messageConsumption?.total_marketing_conversation_charge
+      ),
+      planCurrency,
+    };
+    const service: MessageConsumptionProps = {
+      className: 'service',
+      label: 'Service',
+      perMessageCharge: getAddOnPrice('Service Messages'),
+      totalCharge: Number(
+        messageConsumption?.total_service_conversation_charge
+      ),
+      planCurrency,
+    };
+    return [utility, marketing, service];
+  }, [
+    messageConsumption?.total_marketing_conversation_charge,
+    messageConsumption?.total_service_conversation_charge,
+    messageConsumption?.total_utility_conversation_charge,
+    planAndSubscriptionDetails?.addons,
+    planCurrency,
+  ]);
 
   return (
     <div
@@ -163,7 +153,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         <div className="topSec">
           <div className="left">
             <span className="icon">
-              <img width={20} height={20} src={SVGS.MyPlanIcon} />
+              <img width={20} height={20} src={SVGS.MyPlanIcon} alt="" />
             </span>
             <div className="content">
               <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
@@ -171,17 +161,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </h3>
             </div>
           </div>
-          <div className="right">
-            {/* <ZoButton
-              className="transparent-button"
-              onClick={() => {
-                setSelectedTab(1);
-              }}
-              label={'Manage Plan'}
-              endIcon={<SHARED_SVGS.RightArrowComp />}
-              variant="secondary"
-            /> */}
-          </div>
+          <div className="right"></div>
         </div>
         {subscribedPlan && (
           <div className="subscribed-plan-container">
@@ -202,13 +182,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </h4>
 
               <span className="plan-description">
-                {getFormattedAmount(
-                  Number(planAndSubscriptionDetails?.subscription?.amount)
-                )}{' '}
-                /Month • Valid till{' '}
-                {moment(
+                {`${getAmountByCurrencyCode(
+                  Number(planAndSubscriptionDetails?.subscription?.amount),
+                  planCurrency
+                )} /Month • Valid till ${moment(
                   planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                ).format('DD MMM YYYY')}
+                ).format('DD MMM YYYY')}`}
               </span>
               <span className="plan-description">
                 {`Remaining   `}
@@ -247,70 +226,20 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         )}
         {!subscribedPlan && (
           <PlanSelection
-            getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
+            plans={plans}
+            getPlansIcon={getPlansIcon}
+            currency={currency}
+            isEnterprisePlan={isEnterprisePlan}
+            isEntrepreneurPlan={isEntrepreneurPlan}
           />
         )}
-        {/* <div className="planName_sec">
-          <div className="left_sec">
-            <span className="planName">Plan Name</span>
-            <div className="head">
-              <h4 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
-                {planAndSubscriptionDetails?.subscription?.subscriptionName ||
-                  ''}
-              </h4>
-              <span className="actionIcon">
-                {planAndSubscriptionDetails?.subscription?.status || ''}
-              </span>
-            </div>
-            <span className="content">
-              <span>
-                {planAndSubscriptionDetails?.subscription?.amount || '-'}
-                /Quarter
-              </span>
-              •
-              <span>
-                Auto-renews in{' '}
-                {`${
-                  planAndSubscriptionDetails?.subscription?.interval ?? '-'
-                } ${
-                  planAndSubscriptionDetails?.subscription?.interval_unit ?? '-'
-                }`}
-              </span>
-            </span>
-          </div>
-        </div>
-        <div className="planIncludes_sec">
-          <span className="content">Plan Includes</span>
-          <ul>
-            {(planAndSubscriptionDetails?.subscription?.description ?? '-')
-              .split('\n')
-              .map((line, index) => (
-                <li
-                  key={index}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '8px',
-                  }}
-                >
-                  <img
-                    width={20}
-                    height={20}
-                    src={SVGS.CheckIcon}
-                    alt="Check icon"
-                  />
-                  <span>{line}</span>
-                </li>
-              ))}
-          </ul>
-        </div> */}
       </div>
       {subscribedPlan && (
         <div className="credit_sec">
           <div className="topSec">
             <div className="left">
               <span className="icon">
-                <img width={20} height={20} src={SVGS.WalletIcon} />
+                <img width={20} height={20} src={SVGS.WalletIcon} alt="" />
               </span>
               <div className="content">
                 <h3
@@ -318,15 +247,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 >
                   Credits
                 </h3>
-                {/* <span>
-                  Plan credits valid till{' '}
-                  {planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                    ? moment(
-                        planAndSubscriptionDetails?.subscription
-                          ?.currentTermEndsAt || ''
-                      ).format('DD MMM YYYY')
-                    : '-'}
-                </span> */}
               </div>
             </div>
             <div className="right">
@@ -346,14 +266,17 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               <span className="content">
                 Credits
                 <Tooltip title="Messages Credits" arrow>
-                  <img width={20} height={20} src={SVGS.InfoIcon} />
+                  <img width={20} height={20} src={SVGS.InfoIcon} alt="" />
                 </Tooltip>
               </span>
               <span
                 className="price"
                 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
               >
-                {getFormattedAmount(Number(accountBalance || 0))}
+                {getAmountByCurrencyCode(
+                  Number(accountBalance || 0),
+                  planCurrency
+                )}
               </span>
             </span>
             <Button
@@ -384,17 +307,16 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   Credits Usage
                 </span>
                 <span className="linearProgress-container-title-holder-usage">
-                  Used{' '}
-                  {getFormattedAmount(
+                  {`Used ${getAmountByCurrencyCode(
                     Number(messageConsumption?.total_charge) +
-                      Math.abs(Number(orderConsumption?.amountSpent))
-                  )}
-                  /
-                  {getFormattedAmount(
+                      Math.abs(Number(orderConsumption?.amountSpent)),
+                    planCurrency
+                  )}/${getAmountByCurrencyCode(
                     Number(
                       accountBalance + Number(messageConsumption?.total_charge)
-                    )
-                  )}
+                    ),
+                    planCurrency
+                  )}`}
                 </span>
               </div>
               <div className="linearProgress-container-bar">
@@ -421,83 +343,56 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             </div>
             <div className="consumption-details-container">
               <span className="msgDetails">
-                <span className="utility">
-                  <span className="dots">•</span>Utility: ₹0.12/message{' '}
-                  <Tooltip
-                    title={`Utility: ${getFormattedAmount(
-                      Number(
-                        messageConsumption?.total_utility_conversation_charge
-                      )
-                    )} •  ${`${
-                      planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Utility Messages '
-                      )?.price ?? '₹0.12'
-                    }/message`}`}
-                    arrow
-                  >
-                    <img width={20} height={20} src={SVGS.InfoIcon} />
-                  </Tooltip>
-                </span>{' '}
-                •
-                <span className="marketing">
-                  <span className="dots">•</span>Marketing: ₹0.88/message{' '}
-                  <Tooltip
-                    title={`Marketing: ${getFormattedAmount(
-                      Number(
-                        messageConsumption?.total_marketing_conversation_charge
-                      )
-                    )} •  ${`${
-                      planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Maketing Messages'
-                      )?.price ?? '₹0.88'
-                    }/message`}`}
-                    arrow
-                  >
-                    <img width={20} height={20} src={SVGS.InfoIcon} />
-                  </Tooltip>
-                </span>
-                •
-                <span className="service">
-                  <span className="dots">•</span>Service: No Charge/message{' '}
-                  <Tooltip
-                    title={`Service: ${getFormattedAmount(
-                      Number(
-                        messageConsumption?.total_marketing_conversation_charge
-                      )
-                    )} •  ${`${
-                      planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Maketing Messages'
-                      )?.price ?? '₹4'
-                    }/message`}`}
-                    arrow
-                  >
-                    <img width={20} height={20} src={SVGS.InfoIcon} />
-                  </Tooltip>
-                </span>
-              </span>
-              <span className="serviceDetails">
-                {/* <span className="service">
-                  <span className="dots">•</span>Service: No Charge/message{' '}
-                  <Tooltip
-                    title={`Service: ${getFormattedAmount(
-                      Number(
-                        messageConsumption?.total_marketing_conversation_charge
-                      )
-                    )} •  ${`${
-                      planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Maketing Messages'
-                      )?.price ?? '₹4'
-                    }/message`}`}
-                    arrow
-                  >
-                    <img width={20} height={20} src={SVGS.InfoIcon} />
-                  </Tooltip>
-                </span> */}
+                {consumptionMetrics.map((item, idx) => (
+                  <React.Fragment key={idx}>
+                    <MessageConsumption {...item} />•
+                  </React.Fragment>
+                ))}
               </span>
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+};
+
+interface MessageConsumptionProps {
+  className: string;
+  label: string;
+  perMessageCharge: number;
+  totalCharge: number;
+  planCurrency: string;
+}
+
+const MessageConsumption: React.FC<MessageConsumptionProps> = ({
+  className,
+  label,
+  perMessageCharge,
+  totalCharge,
+  planCurrency,
+}) => {
+  const perMessagePricing = `${
+    perMessageCharge === 0
+      ? 'No charge'
+      : getAmountByCurrencyCode(perMessageCharge, planCurrency)
+  }/message`;
+
+  const totalPricing = `${getAmountByCurrencyCode(
+    totalCharge,
+    planCurrency
+  )}/message`;
+
+  return (
+    <span className={className}>
+      <span className="dots">•</span>
+      {`${label} ${perMessagePricing}`}
+      <Tooltip
+        title={`${label}: ${totalPricing} •  ${perMessagePricing}`}
+        arrow
+      >
+        <img width={20} height={20} src={SVGS.InfoIcon} alt="" />
+      </Tooltip>
+    </span>
   );
 };

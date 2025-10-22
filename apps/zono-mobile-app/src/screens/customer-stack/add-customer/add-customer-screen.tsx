@@ -25,6 +25,7 @@ import {
   mobileNumberValidate,
   nameLenValidation,
   valueRequired,
+  onlyDigits,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -58,10 +59,10 @@ export const AddCustomerScreen: React.FC<
         key: 'mobile',
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
-        prefix: '+91',
         validationRules: [valueRequired, mobileNumberValidate],
-        maxLength: 10,
+        maxLength: 15,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
+        validateInput: onlyDigits,
       },
       {
         key: 'customerCode',
@@ -172,9 +173,10 @@ export const AddCustomerScreen: React.FC<
                     onValidateError(isValid, item.key);
                   }
                 }}
+                needCountryCode={item.key === 'mobile'}
                 placeholder={item?.placeholder}
                 placeholderTextColor={colors['lightTheme'].ashGray}
-                textInputheight={isIos() ? 28 : 50}
+                textInputheight={isIos() ? 28 : 47}
                 maxLength={item?.maxLength}
                 containerStyle={[
                   globalStyles.width100,
@@ -185,7 +187,6 @@ export const AddCustomerScreen: React.FC<
                 ]}
                 keyboardType={item.keyboardType}
                 displayError={true}
-                prefix={item?.prefix || ''}
                 prefixTextStyle={[
                   globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].textPrimary },
@@ -204,6 +205,9 @@ export const AddCustomerScreen: React.FC<
                 needErrorIcon
                 requireCount={item.requireCount}
                 multiline={item.multiline}
+                validateInput={
+                  item.key === 'mobile' ? item.validateInput : undefined
+                }
               />
             ))}
             <TouchableEvent

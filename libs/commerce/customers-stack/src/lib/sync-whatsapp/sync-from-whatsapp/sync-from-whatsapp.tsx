@@ -170,11 +170,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
-                              startAdornment={
-                                <span className="primary-font-regular">
-                                  {'+91 '}
-                                </span>
-                              }
+                              inputVariant="phone"
                               endAdornment={
                                 <span
                                   className="whatsapp-connect__input-mobile-field primary-font-regular"
@@ -185,23 +181,30 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
                                     color: '#8c8c8c',
                                   }}
                                 >
-                                  {mobileNumber.length}/10
+                                  {mobileNumber.length}/15
                                 </span>
                               }
                               // error={error.state}
                               disabled={inputDisabled}
                               inputFieldProps={{
-                                maxLength: 10,
+                                maxLength: 15,
                                 value: mobileNumber,
                                 type: 'string',
                                 onChange: (e: {
                                   target: { value: string };
                                 }) => {
+                                  console.log(
+                                    'e.target.value',
+                                    e.target.value.length
+                                  );
                                   const value = e.target.value.replace(
                                     /\D/g,
                                     ''
                                   ); // Remove non-numeric characters
-                                  value.length <= 10 && setMobileNumber(value);
+                                  if (value.length <= 15) {
+                                    // Allow only up to 10 digits
+                                    setMobileNumber(value);
+                                  }
                                 },
                               }}
                             />

@@ -10,7 +10,7 @@ export const customersList: Record<any, ColumnConfig> = {
     name: 'Added Date',
   },
   name: {
-    name: 'customer Name',
+    name: 'Customer Name',
   },
   actions: {
     name: 'Actions',

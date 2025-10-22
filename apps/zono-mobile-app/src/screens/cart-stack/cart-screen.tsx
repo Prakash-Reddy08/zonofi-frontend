@@ -91,11 +91,12 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   useFocusEffect(
     React.useCallback(() => {
       const onBackPress = () => handleGoBack();
-      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
 
-      return () => {
-        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
-      };
+      return () => backHandler.remove();
     }, [isNewOrder])
   );
 

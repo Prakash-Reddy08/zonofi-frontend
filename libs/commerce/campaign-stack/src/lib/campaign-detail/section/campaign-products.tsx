@@ -4,6 +4,7 @@ import {
   CustomListInputItems,
   CustomTextInputItems,
   AppliedSmartFilterView,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React from 'react';
@@ -14,6 +15,7 @@ import {
   StringInputItemOptions,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+import { CreateCampaignDropdown } from '../../create-campaigns/views/create-campaign-dropdown';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -73,15 +75,14 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   return (
     <div className="customer-products-list">
       <CustomHeader
-        left={[]}
+        left={['heading']}
         right={[
           'search',
           'other',
-          //@ts-ignore
-          ...(isUserPermittedToEditCampaign ? ['add'] : []),
-          //@ts-ignore
+          ...((isUserPermittedToEditCampaign
+            ? ['action']
+            : []) as HeaderFeatures[]),
           'break',
-          //@ts-ignore
           'pagination',
         ]}
         heading={{ text: 'Products', fontSize: 16 }}
@@ -102,10 +103,21 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           onCancelSearch: onCancelSearch,
           width: 278,
           borderColor: '#32A7E8',
-          placeholderText: 'Search by Sku, product name',
+          placeholderText: 'Search by Sku,  product name',
           searchActiveScreen: 'campaignProducts',
         }}
-        onAddAction={onAddProducts}
+        actionJsxElement={
+          <div style={{ ...globalStyles.mR8, ...globalStyles.mL8 }}>
+            <CreateCampaignDropdown
+              selectAndSearchClick={(bool) => {
+                onAddProducts();
+              }}
+              type={'Product'}
+              isButton={true}
+            />
+          </div>
+        }
+        // onAddAction={onAddProducts}
         extraJSXElements={[
           <CustomFilters
             listInputItems={listInputItems}

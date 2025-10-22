@@ -1,4 +1,5 @@
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
@@ -8,9 +9,11 @@ import {
   CriteriaEnum,
   ListInputItemOptions,
   Pricing,
+  SiftScreenEnum,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getPaginationKey,
   getSearchKey,
@@ -45,6 +48,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
+import _ from 'lodash';
 
 export const PriceList: React.FC = () => {
   const currentTheme = useContext(ThemeContext); // theme context
@@ -54,8 +58,9 @@ export const PriceList: React.FC = () => {
   const [tableData, setTableData] = useState([]);
   const [showWarning, setShowWarning] = useState(true);
   const [columnOptions, setColumnOption] = useState([
-    { name: 'Customer', key: 'customer', isVisible: false },
+    { name: 'Customer', key: 'customer', isVisible: true },
     { name: 'Cfa', key: 'cfa', isVisible: false },
+    { name: 'Segments', key: 'segment', isVisible: false },
   ]);
 
   // price list config
@@ -64,13 +69,13 @@ export const PriceList: React.FC = () => {
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
   const [priceListReq, priceListResonse] = usePriceListMutation();
-  const [configName, setConfigName] = useState('');
-  const [getConigDetails, conigDetailsResponse] =
-    useLazyGetConfigDetailsQuery();
+  // const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.PRICE_LIST_SCREEN)
+  );
 
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  // const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const searchKey = useAppSelector(getSearchKey);
   const pagination = useAppSelector(getPaginationKey);
@@ -78,21 +83,11 @@ export const PriceList: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
 
   const priceListPermission = useGetIsUserPermitted(['price_list_write']);
-
-  useEffect(() => {
-    getConigDetails({
-      workspaceId: selectedPrincipal,
-      module: ConfigModule.CATALOGUE,
-      rollback: false,
-    });
-  }, [selectedPrincipal]);
-
-  useEffect(() => {
-    if (conigDetailsResponse.isSuccess) {
-      setConfigName(conigDetailsResponse?.data?.config?.pricingStrategy);
-    }
-  }, [conigDetailsResponse]);
-
+  const customerIds = appliedSiftFilters?.customer;
+  const cfaIds = appliedSiftFilters?.cfa;
+  const segments = appliedSiftFilters?.segments;
+  const criteria = appliedSiftFilters?.criteria;
+  const status = appliedSiftFilters?.status;
   useEffect(() => {
     if (searchKey?.length === 0) {
       priceListReq({
@@ -101,21 +96,27 @@ export const PriceList: React.FC = () => {
           workspaceId: selectedPrincipal,
           pageNo: pageNo,
           pageSize: pageSize,
-          cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-          criteria: getSelectedIds(ListInputItemOptions.criteria),
-          customerIds: getSelectedIds(ListInputItemOptions.customers),
-          status: getSelectedIds(ListInputItemOptions.priceListStatus)[0],
-          segments: getSelectedIds(ListInputItemOptions.segment),
+          cfaIds,
+          criteria,
+          customerIds,
+          ...(status && !_.isEmpty(status) ? { status: status?.[0] } : {}),
+          segments,
         },
       });
     }
-  }, [selectedPrincipal, appliedFilters, searchKey, pageNo, pageSize]);
+  }, [
+    selectedPrincipal,
+    JSON.stringify(appliedSiftFilters),
+    searchKey,
+    pageNo,
+    pageSize,
+  ]);
 
   useEffect(() => {
     if (
-      getSelectedIds(ListInputItemOptions.cfa)?.length !== 0 ||
-      getSelectedIds(ListInputItemOptions.criteria)?.length !== 0 ||
-      getSelectedIds(ListInputItemOptions.customers)?.length !== 0
+      (cfaIds && cfaIds?.length !== 0) ||
+      (criteria && criteria?.length !== 0) ||
+      (customerIds && customerIds?.length !== 0)
     ) {
       dispatch(
         updateMultipleColumnsState({
@@ -141,7 +142,7 @@ export const PriceList: React.FC = () => {
         })
       );
     }
-  }, [appliedFilters]);
+  }, [appliedSiftFilters]);
 
   useEffect(() => {
     if (searchKey?.length >= 3) {
@@ -230,11 +231,12 @@ export const PriceList: React.FC = () => {
   useEffect(() => {
     const customerColumn = columnConfig['customer'];
     const cfaColumn = columnConfig['cfa'];
+    const segmentColumn = columnConfig['segment'];
 
     const temp = columnOptions;
     temp[0].isVisible = customerColumn.isVisible;
     temp[1].isVisible = cfaColumn.isVisible;
-
+    temp[2].isVisible = segmentColumn.isVisible;
     setColumnOption(temp);
   }, []);
 
@@ -247,7 +249,6 @@ export const PriceList: React.FC = () => {
         status={item.status}
         createdOn={item.createdOn}
         criteria={item.criteria}
-        configName={getConfigName()}
         onClick={() => {
           dispatch(updateSearchKey(''));
           dispatch(updateSearchActive(false));
@@ -265,27 +266,6 @@ export const PriceList: React.FC = () => {
     setShowSearchCard(false);
     dispatch(updateSearchActive(false));
     setTableData(priceListResonse?.data?.pricing);
-  };
-
-  const getConfigName = () => {
-    switch (configName) {
-      case PricingStrategy.PINCODE_CFA_CUSTOMER:
-        return CriteriaEnum.PINCODE_CFA_CUSTOMER;
-      case PricingStrategy.PINCODE_PRICE:
-        return CriteriaEnum.PINCODE;
-      case PricingStrategy.PINCODE_CFA:
-        return CriteriaEnum.PINCODE_CFA;
-      case PricingStrategy.PINCODE_CUSTOMER:
-        return CriteriaEnum.PINCODE_CUSTOMER;
-      case PricingStrategy.CFA_CUSTOMER_PRICE:
-        return CriteriaEnum.CFA_CUSTOMER;
-      case PricingStrategy.CFA_PRICE:
-        return CriteriaEnum.CFA;
-      case PricingStrategy.CUSTOMER:
-        return CriteriaEnum.CUSTOMER;
-      default:
-        return PricingStrategy.BASE_PRICE;
-    }
   };
 
   const priceListApiCall = () => {
@@ -334,12 +314,13 @@ export const PriceList: React.FC = () => {
 
             pageSize: pageSize,
           }}
+          SiftScreenType={SiftScreenEnum.PRICE_LIST_SCREEN}
           filter={{
             listInputItemOptions: [
               ListInputItemOptions.cfa,
-              ListInputItemOptions.customers,
+              // ListInputItemOptions.customers,
               ListInputItemOptions.criteria,
-              ListInputItemOptions.priceListStatus,
+              ListInputItemOptions.status,
               ListInputItemOptions.segment,
             ],
           }}
@@ -367,7 +348,7 @@ export const PriceList: React.FC = () => {
         />
       </div>
 
-      <AppliedSmartFilterView />
+      <AppliedSiftFilterView />
       <div
         style={{
           zIndex: -1,
@@ -385,14 +366,13 @@ export const PriceList: React.FC = () => {
         ) : tableData?.length > 0 ? (
           <PriceListTable
             priceListApiCall={priceListApiCall}
-            configName={getConfigName()}
             priceListData={tableData}
             columnConFig={columnConfig}
           />
         ) : !searchKey ? (
-          appliedFilters &&
+          appliedSiftFilters &&
           !isEmpty(
-            Object.entries(appliedFilters).filter(
+            Object.entries(appliedSiftFilters).filter(
               ([key]) => key !== 'sortField'
             )
           ) ? (

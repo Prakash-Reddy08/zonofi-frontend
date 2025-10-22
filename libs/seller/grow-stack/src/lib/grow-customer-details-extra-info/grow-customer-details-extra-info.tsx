@@ -35,37 +35,63 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
 
   return (
     <div className="grow-customer-details-container grow-customer-details-extra-info">
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={value} onChange={handleChange}>
+      <Box sx={{ borderBottom: 1, borderColor: '#D9D9D9' }}>
+        <Tabs
+          value={value}
+          onChange={handleChange}
+          sx={{
+            borderBottom: 0,
+            padding: 0,
+            '& .MuiTab-root': {
+              // fontWeight: 400,
+              '&:hover': {
+                backgroundColor: '#ebf6fd',
+              },
+            },
+            '& .MuiTab-root.Mui-selected': {
+              color: '#32a7e8',
+              fontWeight: 600,
+            },
+            '& .MuiTabs-indicator': {
+              backgroundColor: '#32a7e8',
+              height: '3px',
+            },
+          }}
+        >
           <Tab
-            icon={<Info width={25} height={25} />}
+            icon={<Info width={20} height={20} />}
             iconPosition="start"
             label="Extra Information"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Orders width={25} height={25} />}
+            icon={<Orders width={20} height={20} />}
             iconPosition="start"
             label="Orders"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Invoice width={25} height={25} />}
+            icon={<Invoice width={20} height={20} />}
             iconPosition="start"
             label="Invoices"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Ledger width={25} height={25} />}
+            icon={<Ledger width={20} height={20} />}
             iconPosition="start"
             label="Ledger"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Notes width={25} height={25} />}
+            icon={<Notes width={20} height={20} />}
             iconPosition="start"
             label="Internal Notes"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
         </Tabs>
       </Box>

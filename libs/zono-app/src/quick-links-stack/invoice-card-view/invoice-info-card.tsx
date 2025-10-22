@@ -9,7 +9,7 @@ import {
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH } from '../../constants';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
@@ -263,7 +263,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
           >
             <HeaderWithSub
               header={Strings.INVOICE_AMOUNT}
-              sub={getFormattedAmount(item?.invoiceAmount)}
+              sub={getCalculatedAmount(item?.invoiceAmount, true)}
             />
             <HeaderWithSub
               header={Strings.DUE_DATE}
@@ -271,8 +271,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             />
             <HeaderWithSub
               header={Strings.OUTSTANDING_AMOUNT}
-              sub={getFormattedAmount(
-                (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
+              sub={getCalculatedAmount(
+                (item?.invoiceAmount || 0) - (item?.paidAmount || 0),
+                true
               )}
             />
           </View>

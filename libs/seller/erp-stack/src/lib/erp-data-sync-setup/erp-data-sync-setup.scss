@@ -1,0 +1,189 @@
+.erp-data-sync-setup.newDataSync {
+  padding: 0;
+  margin: 0;
+  gap: 12px;
+
+  .erp-data-sync-setup-title-section {
+    background-color: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 2px;
+    box-shadow: 0px 0px 2px 0px #00000040;
+    border: 0;
+
+    span {
+      font-weight: 500;
+      color: #454545;
+      font-size: 16px;
+    }
+  }
+
+  .erp-data-sync-body {
+    padding: 0px;
+
+    .erp-data-sync-body-top-sec {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      gap: 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0px 0px 2px 0px #00000040;
+      border: 0;
+
+      .erp-data-sync-body-head-sec {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .downloadSampleTemplate {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+
+        .download-template-list {
+          border: 1px solid #d9d9d9;
+          border-radius: 8px;
+          padding: 0;
+          width: 50%;
+
+          .download-template-header {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #d9d9d9;
+            display: flex;
+
+            .left {
+              padding-left: 16px;
+              padding-right: 0;
+              width: 30%;
+              display: inline-block;
+              color: #8C8C8C;
+              font-size: 12px;
+            }
+
+            span.devideLine {
+              font-size: 16px;
+              height: 16px;
+              width: 46%;
+              color: #d9d9d9;
+              line-height: 16px;
+            }
+
+            .right {
+              padding-left: 16px;
+              padding-right: 16px;
+              font-size: 12px;
+              color: #8C8C8C;
+              margin: 0 10px;
+            }
+          }
+
+          .download-template-row {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+
+            &:last-child {
+              border-bottom: 0;
+            }
+
+            .template-file-name {
+              padding-left: 16px;
+              padding-right: 0;
+              width: 76%;
+              display: inline-block;
+              color: #262626;
+              font-size: 14px;
+            }
+
+            .template-download-container {
+              position: relative;
+              display: inline-block;
+
+              .template-download-link {
+                margin-left: 16px;
+                margin-right: 16px;
+                font-size: 14px;
+                font-weight: 600;
+                color: #32A7E8;
+                cursor: pointer;
+                padding: 4px 8px;
+                border-radius: 4px;
+
+                &.active-download {
+                  background-color: #ebf6fd;
+                }
+
+                &:hover {
+                  background-color: #f0faff;
+                }
+              }
+            }
+
+
+          }
+        }
+      }
+    }
+  }
+
+  .download-popup-backdrop {
+    position: absolute;
+    right: 16px;
+    top: 100%;
+    z-index: 99;
+    margin-top: 6px;
+
+    .download-popup {
+      width: 150px;
+      height: auto;
+      padding: 8px 0px;
+      background-color: #fff;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      box-shadow: 0 0px 10px #ddd;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .popup-title {
+        font-size: 14px;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 0 0 6px;
+        margin: 0 0 4px;
+      }
+
+      .popup-options {
+        display: flex;
+        flex-direction: column;
+        justify-content: start;
+        align-items: start;
+        gap: 0px;
+
+        .popup-btn {
+          padding: 0px 16px;
+          height: 36px;
+          line-height: 36px;
+          font-size: 12px;
+          color: #454545;
+          width: 100%;
+          display: flex;
+
+          &:hover {
+            background-color: #ebf6fd;
+          }
+        }
+      }
+
+      .popup-close {
+        position: absolute;
+        right: 16px;
+        top: 8px;
+      }
+    }
+  }
+
+}

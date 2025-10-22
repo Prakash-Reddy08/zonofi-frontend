@@ -184,7 +184,7 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
       );
       consecutiveFailures++;
       lastFailedUpdate = Date.now();
-      
+
       // Don't retry SendIntentException - it indicates a state conflict
       return false;
     }

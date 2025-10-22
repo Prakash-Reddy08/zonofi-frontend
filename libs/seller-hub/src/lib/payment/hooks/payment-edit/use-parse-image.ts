@@ -15,6 +15,7 @@ import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import moment from 'moment';
 import dayjs from 'dayjs';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { getCurrencySign } from '@zonofi/common/functions/format-amount';
 
 interface UseParseImageFileProps {
   setPaymentState: Dispatch<
@@ -97,9 +98,19 @@ export const useParseImageFile = ({
               break;
 
             case PaymentFieldKeys.AMOUNT_PAID:
-              extractedData[field.key] = value
-                ? String(value).replace(/^₹\s?/, '')
-                : '';
+              if (value) {
+                const symbol = getCurrencySign() || '';
+                const escaped = symbol.replace(
+                  /[-\\/\\^$*+?.()|[\\]{}]/g,
+                  '\\$&'
+                );
+                extractedData[field.key] = String(value).replace(
+                  new RegExp(`^${escaped}\\s?`),
+                  ''
+                );
+              } else {
+                extractedData[field.key] = '';
+              }
               break;
 
             case PaymentFieldKeys.PAYMENT_DATE:

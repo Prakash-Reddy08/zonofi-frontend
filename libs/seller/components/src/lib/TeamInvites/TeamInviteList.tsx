@@ -339,8 +339,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
+                    ? theme.input.label
+                    : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -374,8 +374,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
+                    ? theme.input.label
+                    : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -412,8 +412,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
+                    ? theme.input.label
+                    : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -640,13 +640,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {`${
-                    item?.mobile
-                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(3)} `
-                      : ''
-                  }${item?.userType ? ` | ${item?.userType}` : ''} ${
-                    item?.inviteType === 'teamowner' ? '| Team Owner' : ''
-                  }${item?.userId === userId ? ' | self' : ''}`}
+                  {`${item?.mobile ? `+${item?.mobile} ` : ''}${
+                    item?.userType ? ` | ${item?.userType}` : ''
+                  } ${item?.inviteType === 'teamowner' ? '| Team Owner' : ''}${
+                    item?.userId === userId ? ' | self' : ''
+                  }`}
                 </Text>
               </View>
             </View>
@@ -778,8 +776,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           actionType === ActionType.DELETE_USER
             ? 'Delete'
             : selectedTeamMember?.isActive
-              ? 'Suspend'
-              : 'Re Active'
+            ? 'Suspend'
+            : 'Re Active'
         }
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {

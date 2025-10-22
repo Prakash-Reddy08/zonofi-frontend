@@ -8,8 +8,8 @@ import {
   defaultPaymentDetails,
   paymentTypeFields,
 } from '../../seller-action-stack';
-import { Strings } from '../../locales';
-import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
+import { formatTo12Hour } from '../../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProcessedPaymentData {
   paymentDetails: MappedPaymentDetailsState;
@@ -64,7 +64,7 @@ export const usePaymentDetailsData = () => {
     // Extract and format time from paymentDate
     let paymentTime = 'N/A';
     if (paymentData.paymentDate) {
-      const timePart = paymentData.paymentDate.split(' ')[1];
+      const timePart = paymentData.paymentDate?.split(/T| /)[1]?.split('.')[0];
       if (timePart) {
         paymentTime = formatTo12Hour(timePart);
       }
@@ -91,7 +91,7 @@ export const usePaymentDetailsData = () => {
           value = String(mode);
           break;
         case PaymentFieldKeys.AMOUNT_PAID:
-          value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(String(value))}`;
+          value = getFormattedAmount(value, true);
           break;
         case PaymentFieldKeys.PAYMENT_DATE: {
           let formattedDate = 'N/A';

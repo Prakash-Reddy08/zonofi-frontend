@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
@@ -9,13 +13,11 @@ import {
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import Popup from 'reactjs-popup';
-import { CircularProgress, MenuItem, Select } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useChatActionCreateOrderFooter } from '../hooks/use-chat-action-create-order-footer';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { FooterFocusedAction } from '../hooks/interface';
-import { i18nService } from '@zonofi/i18n';
 
 interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
@@ -71,6 +73,8 @@ export const ChatActionCreateOrderFooter: React.FC<
     onPopupClose,
     popupRef,
     orderStatus,
+    isDraftOrder,
+    handleNotifyToBuyer,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
 
   return (
@@ -173,10 +177,10 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">SKUs</span>
             <span className="count">{orderSummary?.totalSKUCount}</span>
           </div>
-          <div className="items">
+          {/* <div className="items">
             <span className="title">Items</span>
             <span className="count">{orderSummary?.totalItemsCount}</span>
-          </div>
+          </div> */}
           <div className="hline">|</div>
           <div className="totalOrderValue">
             <span className="title">Total Order Value</span>
@@ -281,7 +285,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           className="select-option primary-font-regular"
                           value="direct"
                         >
-                          {i18nService.getCurrencySymbol()}
+                          {getCurrencySign()}
                         </option>
                       </select>
                       <input
@@ -318,7 +322,11 @@ export const ChatActionCreateOrderFooter: React.FC<
                       <ZoButton
                         onClick={() => {
                           if (discountInputValue) {
-                            applyDiscount(discountInputValue, discountType);
+                            const finalDiscount =
+                              discountType === 'percent'
+                                ? Number(discountInputValue) // Percent as-is
+                                : toMinorCurrency(Number(discountInputValue)); // Convert to minor currency
+                            applyDiscount(finalDiscount, discountType);
                             setIsPopupOpen(false);
                           }
                         }}
@@ -395,6 +403,19 @@ export const ChatActionCreateOrderFooter: React.FC<
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
               }
             }}
+          />
+        )}
+        {isDraftOrder && (
+          <ZoButton
+            onClick={() => {
+              handleNotifyToBuyer();
+            }}
+            label={'Draft'}
+            variant="secondary"
+            style={{
+              width: 'max-content',
+            }}
+            endIcon={<img src={SHARED_SVGS.PublishSendIconBlue} alt="" />}
           />
         )}
         <ZoButton
