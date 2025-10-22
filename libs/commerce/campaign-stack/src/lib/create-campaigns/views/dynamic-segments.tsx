@@ -111,7 +111,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   const getColumnData = () => {
     return segementsData?.data?.map((item, index) => ({
       sNo: {
-        title: startRecord + index,
+        title: `${startRecord + index}`,
         image: (
           <img
             src={
