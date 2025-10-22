@@ -133,7 +133,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           <span className="credit-metrics-headers-balance">
             {getAmountByCurrencyCode(
               Number(billingSummary?.Balance?.balance),
-              billingSummary?.CurrencyCode ?? 'INR'
+              billingSummary?.CurrencyCode !== 'INR' ? 'USD' : 'INR'
             )}
           </span>
 
@@ -174,7 +174,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                   <span className="each-metrics-container-amount">
                     {getAmountByCurrencyCode(
                       Number(eachMetric?.amount),
-                      billingSummary?.CurrencyCode ?? 'INR'
+                      billingSummary?.CurrencyCode !== 'INR' ? 'USD' : 'INR'
                     )}
                   </span>
                   <span className="each-metrics-container-message">
@@ -182,7 +182,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                       ? eachMetric.message
                       : getAmountByCurrencyCode(
                           Number(eachMetric?.message),
-                          billingSummary?.CurrencyCode ?? 'INR'
+                          billingSummary?.CurrencyCode !== 'INR' ? 'USD' : 'INR'
                         )}
                     /{eachMetric?.title === 'Order Usage' ? 'order' : 'message'}
                   </span>

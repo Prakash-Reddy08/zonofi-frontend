@@ -189,8 +189,12 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                           <span className="primary-font-semibold bullets">
                             <span>✓</span>{' '}
                             <span className="content">
-                              *Additional usage billed ₹10/ active
-                              customer/month.
+                              *Additional usage billed{' '}
+                              {getAmountByCurrencyCode(
+                                currency === 'INR' ? 10 : 1,
+                                currency
+                              )}
+                              / active customer/month.
                               <span className="simulator-layout-left-body-plans-plan-entrepreneur-description-link primary-font-regular">
                                 {' '}
                                 Fair usage policy apply
