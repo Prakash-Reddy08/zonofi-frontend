@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, kebabCase, startCase } from 'lodash';
-import { SHARED_PNGS, SHARED_SVGS, Spinner } from '@zonofi/shared';
+import { CustomSvg, SHARED_PNGS, SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
 import { findTagType, StatusDisplayMap } from '../../helpers';
@@ -113,10 +113,15 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                 tagsContainerRef.current?.close();
               }}
             >
-              <SHARED_SVGS.AddCircleUnfilled
+              {/* <SHARED_SVGS.AddCircleUnfilled
                 width={9}
                 height={9}
                 color="#ffffff"
+              /> */}
+              <img
+                src={SHARED_SVGS.AddCircleBlueOutlined}
+                width={16}
+                height={16}
               />
             </div>
             {showAddTagsModal && (
@@ -160,6 +165,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                         width={12}
                         height={12}
                         className={`conversation-tags-${tagKey} same-background`}
+                        style={{ padding: 0 }}
                         onClick={() => {
                           setTagToDelete(x);
                           setOpenDeleteModal(true);
@@ -219,8 +225,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               >
                 <span className="conversation-tags-modal-each-add primary-font-regular seller-font-size-mini">
                   <SHARED_SVGS.AddCircleUnfilled
-                    width={9}
-                    height={9}
+                    width={10}
+                    height={10}
                     color="#ffffff"
                   />
                   Create New Tag
@@ -246,9 +252,35 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           <div className={`marker ${statusClassName}`} />
           {StatusDisplayMap[status]}
           {changeStatusDropdownOpen ? (
-            <ExpandLess className={`${statusClassName}`} />
+            <CustomSvg
+              svg={SHARED_SVGS.SelectArrowUpComp}
+              width={14}
+              height={14}
+              colors={{
+                fill:
+                  {
+                    open: '#8c3cff',
+                    'in-progress': '#b57900',
+                    close: '#249f6c',
+                    assigned: '#0067ff',
+                  }[statusClassName] || '#454545',
+              }}
+            />
           ) : (
-            <ExpandMore className={`${statusClassName}`} />
+            <CustomSvg
+              svg={SHARED_SVGS.SelectArrowDownComp}
+              width={14}
+              height={14}
+              colors={{
+                fill:
+                  {
+                    open: '#8c3cff',
+                    'in-progress': '#b57900',
+                    close: '#249f6c',
+                    assigned: '#0067ff',
+                  }[statusClassName] || '#454545',
+              }}
+            />
           )}
           {changeStatusDropdownOpen && (
             <React.Fragment>
@@ -318,6 +350,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           <div
             className="conversation-summary-assignee-btn green"
             onClick={() => setExpanded((prev) => !prev)}
+            style={{
+              backgroundColor: expanded ? '#EAF8F2' : 'transparent',
+            }}
           >
             <img src={SHARED_SVGS.TeamMembers} alt="team memmbers icon" />
             <span className="conversation-summary-assignee-names primary-font-regular seller-font-size-small">
@@ -326,9 +361,23 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                 `,+${assignedTo?.slice(1)?.length}`}
             </span>
             {expanded ? (
-              <ExpandLess htmlColor="#249F6C" />
+              <CustomSvg
+                svg={SHARED_SVGS.SelectArrowUpComp}
+                width={14}
+                height={14}
+                colors={{
+                  fill: '#249F6C',
+                }}
+              />
             ) : (
-              <ExpandMore htmlColor="#249F6C" />
+              <CustomSvg
+                svg={SHARED_SVGS.SelectArrowDownComp}
+                width={14}
+                height={14}
+                colors={{
+                  fill: '#249F6C',
+                }}
+              />
             )}
           </div>
         )}

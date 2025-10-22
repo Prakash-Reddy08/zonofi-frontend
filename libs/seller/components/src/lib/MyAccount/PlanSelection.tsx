@@ -1,112 +1,30 @@
 import { SHARED_PNGS } from '@zonofi/shared';
-import { ZoButton, ZoSelect } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
-  getWorkspaceId,
   updateChosenPlanInMyAccount,
   updateIsPaymentModalOpen,
   updateOverlay,
-  useAppSelector,
-  useLazyGetBillingAndPlanDetailsQuery,
-  useLazyGetBusinessPlanDetailsQuery,
+  Plan,
 } from '@zonofi/seller-rtk-store';
-import * as React from 'react';
+import React from 'react';
 import './PlanSelection.scss';
-import { PlanAndSubscriptionDetails } from '../../../../rtk-store/src/lib/workspace/model';
+import { getAmountByCurrencyCode } from '@zonofi/common';
 
 interface IPlanSelectionProps {
-  getCreditAndBillilngAPIResponse: ReturnType<
-    typeof useLazyGetBillingAndPlanDetailsQuery
-  >[1];
+  plans: Plan[];
+  getPlansIcon: (plan: string) => string;
+  currency: string;
+  isEnterprisePlan: (plan: string) => boolean;
+  isEntrepreneurPlan: (plan: string) => boolean;
 }
 
-interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  customers: string;
-  priceINR: number;
-  priceUSD: number;
-  icon: string;
-  suggested?: boolean;
-  discount?: string;
-  planCode?: string;
-}
-
-interface Feature {
-  icon: string;
-  title: string;
-  description?: string;
-}
-
-const features: Feature[] = [
-  {
-    icon: SHARED_PNGS.CampaignImg,
-    title: 'Campaigns',
-  },
-  {
-    icon: SHARED_PNGS.BotImg,
-    title: 'Gen AI Bot Replies',
-  },
-  {
-    icon: SHARED_PNGS.InvoiceImg,
-    title: 'Invoices',
-  },
-  {
-    icon: SHARED_PNGS.PaymentImg,
-    title: 'Payments',
-  },
-];
-
-export const plans: Plan[] = [
-  {
-    id: 'entrepreneur',
-    name: 'Entrepreneur',
-    description: '0 - 500 Active Customers',
-    customers: '0-500',
-    priceINR: 5000,
-    priceUSD: 60,
-    icon: SHARED_PNGS.BusinessmanSolvingCustomrDoubts,
-  },
-  {
-    id: 'small-business',
-    name: 'Small Business',
-    description: '<2000 Active customers',
-    customers: '<2000',
-    priceINR: 15000,
-    priceUSD: 180,
-    icon: SHARED_PNGS.StreetCoffeeStall,
-    suggested: true,
-  },
-  {
-    id: 'mid-size',
-    name: 'Mid Size Business',
-    description: '<4000 Active customers',
-    customers: '<4000',
-    priceINR: 25000,
-    priceUSD: 300,
-    icon: SHARED_PNGS.Shop,
-  },
-  {
-    id: 'corporate',
-    name: 'Corporate',
-    description: 'Large active customers base',
-    customers: 'Large base',
-    priceINR: 0,
-    priceUSD: 0,
-    icon: SHARED_PNGS.WareHouse,
-    discount: '15% Discount on annual payment',
-  },
-];
-
-const formatPrice = (priceINR: number, priceUSD: number) => {
-  const price = priceINR;
-  const symbol = '₹';
-  return `${symbol}${price.toLocaleString()}`;
-};
-
-const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
-  getCreditAndBillilngAPIResponse,
+const PlanSelection: React.FC<IPlanSelectionProps> = ({
+  plans,
+  getPlansIcon,
+  currency,
+  isEnterprisePlan,
+  isEntrepreneurPlan,
 }) => {
   return (
     <div className="plan-content">
@@ -119,7 +37,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
         {/* <div className="plans-grid"> */}
         {plans.map((plan, index) => (
           <div
-            key={plan.id}
+            key={plan.plan_code}
             className={`plan-card-in-my-account ${
               index === 0 ? 'suggested' : ''
             }`}
@@ -130,23 +48,22 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               </div>
             )}
 
-            {/* {plan.discount && (
-              <div className="discount-badge primary-font-regular">
-                {plan.discount}
-              </div>
-            )} */}
             <div className="plan-items-layout">
-              <img className="plan-icon-in-my-account" src={plan.icon} alt="" />
+              <img
+                className="plan-icon-in-my-account"
+                src={getPlansIcon(plan.plan_code)}
+                alt=""
+              />
 
               <div className="plan-details">
                 <h4 className="primary-font-semibold">{plan.name}</h4>
                 <p className="primary-font-regular">{plan.description}</p>
                 <div className="plan-price">
-                  {plan.id === 'corporate' ? (
+                  {isEnterprisePlan(plan.plan_code) ? (
                     <div className="setup-fee-text">Set Up + Monthly Fee</div>
                   ) : (
                     <div className="price-text">
-                      {formatPrice(plan.priceINR, plan.priceUSD)}
+                      {getAmountByCurrencyCode(plan.recurring_price, currency)}
                       <span className="price-per-month primary-font-regular">
                         /month
                       </span>
@@ -156,39 +73,27 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               </div>
             </div>
             <div className="plan-card-bottom">
-              {plan.id === 'corporate' ? (
+              {isEnterprisePlan(plan.plan_code) ? (
                 <div className="primary-font-regular plan-card-bottom-extra-details">
                   <p>Avg ₹2.5/ conversation</p>
                   <p>Customer workflow/integration</p>
                   <p>Implementation support</p>
                 </div>
               ) : null}
-              {plan.name === 'entrepreneur' ? null : (
+              {isEntrepreneurPlan(plan.plan_code) ? null : (
                 <ZoButton
                   label={
-                    plan.id === 'corporate' ? 'Contact Us' : 'Choose This Plan'
+                    isEnterprisePlan(plan.plan_code)
+                      ? 'Contact Us'
+                      : 'Choose This Plan'
                   }
                   onClick={() => {
                     dispatch(updateOverlay(true));
                     dispatch(updateIsPaymentModalOpen(true));
-                    dispatch(
-                      updateChosenPlanInMyAccount({
-                        id: plan.id,
-                        name: plan.name,
-                        description: plan.description,
-                        customers: plan.customers,
-                        priceINR: plan.priceINR,
-                        priceUSD: plan.priceUSD,
-                        icon: plan.icon,
-                        suggested: plan.suggested,
-                        discount: plan.discount,
-                        // planCode: plan.id,
-                      })
-                    );
+                    dispatch(updateChosenPlanInMyAccount(plan));
                   }}
                   variant="primary"
                   className={`plan-btn ${index === 0 ? 'btn-suggested' : ''}`}
-                  // isLoading={isLoading && selectedPlan?.id === plan.id}
                 />
               )}
             </div>
@@ -205,7 +110,9 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
             />
             <div>
               <span className="info-text-bold">
-                *Additional usage billed ₹10/ active customer/month.{' '}
+                *Additional usage billed{' '}
+                {getAmountByCurrencyCode(currency === 'INR' ? 10 : 1, currency)}
+                / active customer/month.{' '}
               </span>
               <a
                 href="https://www.zotok.ai/fairusagepolicy"

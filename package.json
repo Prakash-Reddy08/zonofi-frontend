@@ -207,6 +207,7 @@
     "json-edit-react": "^1.23.1",
     "jsqr": "^1.4.0",
     "jszip": "^3.10.1",
+    "libphonenumber-js": "^1.12.24",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
     "lodash-webpack-plugin": "^0.11.6",

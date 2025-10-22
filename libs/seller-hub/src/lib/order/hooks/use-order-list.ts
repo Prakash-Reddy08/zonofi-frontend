@@ -5,7 +5,7 @@ import {
   useListOrdersMutation,
   OrderDataResponse,
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   updateOrderStatus,
   useOrdersFiltersMutation,
@@ -32,7 +32,7 @@ export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Order),

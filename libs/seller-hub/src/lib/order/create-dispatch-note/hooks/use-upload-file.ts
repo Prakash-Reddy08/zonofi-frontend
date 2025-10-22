@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   useAppSelector,
   useLazyGetDispatchNoteParsedDataQuery,
-  getSellerWorkspaceId,
+  getWorkspaceId,
 } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import { getDocumentAsync, getFileSize } from '../../../helper';
@@ -63,7 +63,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
 
   // TODO: Add channel Id from params or save it in rtk store :
   // const channelId = searchParms.get('channelId') or useAppSelector(getCurrentChannel)
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const fileOption = [
     'Courier Receipt',

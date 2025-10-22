@@ -115,9 +115,9 @@ export const conversationApi = Api.injectEndpoints({
               string[]
             > = {
               [ConversationStatusGroup.OPEN]: [],
+              [ConversationStatusAssigned.ASSIGNED]: [],
               [ConversationStatusGroup.INPROGRESS]: [],
               [ConversationStatusGroup.CLOSED]: [],
-              [ConversationStatusAssigned.ASSIGNED]: [],
             };
             data.statuses.forEach(({ category, status }) => {
               if (

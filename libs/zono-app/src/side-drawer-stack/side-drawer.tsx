@@ -253,7 +253,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             ]}
             selectable
           >
-            {`${email || ''} ${mobile ? `· +91 ${mobile?.slice(3)}` : ''}`}
+            {`${email || ''} ${mobile ? `· +${mobile}` : ''}`}
           </Text>
           <Text
             style={[

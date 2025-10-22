@@ -1,15 +1,16 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
-  sNo: {
-    name: 'S.No',
-  },
   updateData: {
-    name: 'Update Data',
+    name: '',
     field: 'component',
   },
   productName: {
     name: 'Product Name',
+    field: 'component',
+  },
+  sku: {
+    name: 'SKU',
     field: 'component',
     headerExtra: {
       type: 'info',
@@ -17,10 +18,6 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
         'A unique identification number for each product in any alphanumeric format.',
       title: 'SKU Code',
     },
-  },
-  sku: {
-    name: 'SKU',
-    field: 'component',
   },
   // buyingPrice: {
   //   name: 'Buying Price',

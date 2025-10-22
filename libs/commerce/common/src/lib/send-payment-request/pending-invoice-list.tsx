@@ -214,7 +214,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
         status: <PaymentStatusTag status={item?.invoiceStatus} />,
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
-        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount, true),
         actions:
           downloadInvoiceResponse.isLoading &&
           downloadInvoiceResponse?.originalArgs?.body?.invoiceIds?.[0] ===

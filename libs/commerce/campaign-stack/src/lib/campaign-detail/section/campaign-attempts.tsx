@@ -131,8 +131,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+91${
-                (item?.mobileNo?.slice(3) || item?.phoneNumber?.slice(3)) ?? '-'
+              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+${
+                (item?.mobileNo || item?.phoneNumber) ?? '-'
               }`,
               profilePic: '',
               status: '',
@@ -270,13 +270,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               style={{ width: 20, height: 20 }}
             />
           }
-          selectInputStyle={{ fontWeight: 400 }}
+          selectInputStyle={{
+            fontWeight: 400,
+            fontFamily: 'Segoe-UI-VF',
+            fontSize: '14px',
+          }}
           customInputStyle={{
             height: '36px',
             borderRadius: '4px',
             fontSize: '12px',
             paddingRight: '0px',
             fontWeight: 400,
+            fontFamily: 'Segoe-UI-VF',
             border: '0.5px solid #D9D9D9',
             //@ts-ignore
             '& .MuiSelect-select': {
@@ -294,16 +299,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
           left={['other']}
-          right={[
-            'search',
-            'filter',
-            //@ts-ignore
-            'action',
-            //@ts-ignore
-            'break',
-            //@ts-ignore
-            'pagination',
-          ]}
+          right={['search', 'filter', 'action', 'break', 'pagination']}
           customHeight={60}
           pagination={{
             startRecord: startRecord,

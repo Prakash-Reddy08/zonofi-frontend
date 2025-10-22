@@ -2,12 +2,37 @@ import React from 'react';
 import './list.scss';
 import Criteria from './criteria';
 import Details from './details';
-import { PriceListState } from '@zonofi/seller-rtk-store';
+import {
+  PriceListState,
+  FolderItem,
+  CustomerGroupListItem,
+} from '@zonofi/seller-rtk-store';
 
 interface PriceListDetailsProps {
   priceListData: PriceListState;
   page?: number;
 }
+
+// Helper function to extract segment names from folder structure
+const extractSegmentNames = (folders: FolderItem[]): string[] => {
+  const segmentNames: string[] = [];
+
+  const traverseFolders = (folderList: FolderItem[]) => {
+    folderList.forEach((folder) => {
+      // Add segment names from customerGroups
+      folder.customerGroups.forEach((group: CustomerGroupListItem) => {
+        segmentNames.push(group.name);
+      });
+      // Recursively traverse subfolders
+      if (folder.subFolders && folder.subFolders.length > 0) {
+        traverseFolders(folder.subFolders);
+      }
+    });
+  };
+
+  traverseFolders(folders);
+  return segmentNames;
+};
 
 export const PriceListDetails: React.FC<PriceListDetailsProps> = ({
   priceListData,
@@ -24,9 +49,15 @@ export const PriceListDetails: React.FC<PriceListDetailsProps> = ({
 
       <div className="divider" />
       <Criteria
-        cfaNames={priceListData?.cfaName}
-        customerNames={priceListData?.customerName}
-        segments={priceListData?.segmentValue?.map((x) => x?.name)}
+        cfaNames={priceListData?.cfaData?.map((x) => x?.cfaName ?? '') ?? []}
+        customerNames={
+          priceListData?.customersData?.map((x) => x?.customerName ?? '') ?? []
+        }
+        segments={
+          priceListData?.segmentsData
+            ? extractSegmentNames(priceListData.segmentsData)
+            : []
+        }
         totalCount={priceListData?.totalCount}
       />
     </div>

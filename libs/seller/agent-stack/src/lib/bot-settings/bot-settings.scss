@@ -96,6 +96,36 @@
         }
       }
 
+      &-color {
+        width: 120px;
+      }
+
+      &-colors {
+        @include flexGap(row, 6px);
+        align-items: center;
+
+        .color-palette {
+          width: 32px;
+          height: 32px;
+          background-color: #000000;
+          border-radius: 100%;
+          cursor: pointer;
+          @include flexGap(row, 0px);
+          align-items: center;
+          justify-content: center;
+        }
+
+        .color-picker {
+          width: 40px;
+          height: 40px;
+          cursor: pointer;
+          border-radius: 100%;
+          @include flexGap(row, 0px);
+          align-items: center;
+          justify-content: center;
+        }
+      }
+
       &-text {
         @include flexGap(column, 2px);
 
@@ -232,6 +262,21 @@
               color: #bfbfbf;
               font-size: 11px;
               line-height: 16px;
+            }
+          }
+
+          .send-btn {
+            width: 30.61px;
+            height: 30.61px;
+            border-radius: 50px;
+            position: relative;
+
+            &-icon {
+              position: absolute;
+              top: 8.42px;
+              left: 9.95px;
+              width: 12.25px;
+              height: 13.78px;
             }
           }
         }

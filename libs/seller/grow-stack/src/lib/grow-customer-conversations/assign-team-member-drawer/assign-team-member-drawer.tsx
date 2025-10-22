@@ -74,7 +74,7 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
         id: id,
         title: name,
         icon: <Avatar id={id} title={name} />,
-        description: `+${mobile.slice(1, 3)} ${mobile.slice(3)} • ${
+        description: `+${mobile} • ${
           userType === null
             ? 'Team Owner'
             : userType === 'M'
@@ -118,13 +118,15 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           <span className="assign-team-member-header-info-header primary-font-semibold seller-font-size-medium">
             Assign Team Member
           </span>
-          <span className="assign-team-member-header-info-description primary-font-regular seller-font-size-small">
+          <span className="assign-team-member-header-info-description primary-font-regular seller-font-size-regular">
             Choose the owner and watchers to the conversation
           </span>
         </div>
         <img
-          src={SHARED_SVGS.CloseCrossIcon}
+          src={SHARED_SVGS.CloseIconNew}
           alt="close drawer icon"
+          width={16}
+          height={16}
           onClick={onClose}
         />
       </div>
@@ -150,10 +152,10 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           label={'Cancel'}
           className="primary-font-semiBold seller-font-size-medium assign-team-member-footer-cancel"
           onClick={onClose}
-          variant="secondary"
+          variant="secondaryDanger"
         />
         <ZoButton
-          label={'Modify'}
+          label={'Save'}
           className="primary-font-semiBold seller-font-size-medium assign-team-member-footer-modify"
           onClick={() => {
             onUpdateAssignee({

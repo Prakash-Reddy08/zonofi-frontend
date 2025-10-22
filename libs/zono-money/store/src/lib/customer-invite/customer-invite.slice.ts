@@ -128,3 +128,8 @@ export const getTeamMemberId = createSelector(
   getCustomerInviteState,
   (state) => state?.teamMemberId
 );
+
+export const getWorkspaceDefaults = createSelector(
+  getCustomerInviteState,
+  (state) => state.customerData.workspaceConfig
+);

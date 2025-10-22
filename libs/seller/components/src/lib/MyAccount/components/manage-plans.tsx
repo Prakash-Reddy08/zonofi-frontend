@@ -1,13 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { PlanYourBusiness } from './plan-your-business/planYourBusiness';
 import {
-  getWorkspaceId,
   ToastType,
   TostMsg,
   TrackEventType,
-  UpgradePlanRequest,
-  useAppSelector,
-  useUpgradePlanMutation,
   finService,
 } from '@zonofi/seller-rtk-store';
 import { Toast } from '@zonofi/shared';
@@ -23,53 +19,13 @@ export const ManagePlans = () => {
     extraComponents: null,
   });
 
-  const [upgradePlanAPI, upgradePlanAPIResponse] = useUpgradePlanMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const onPlanSelect = async (plan_code: string) => {
-    console.log(plan_code);
-    const payload: UpgradePlanRequest = {
-      sellerWorkspaceId: workspaceId,
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        plan_code: plan_code,
-      },
-    };
-    try {
-      await upgradePlanAPI(payload);
-      finService.trackEvent(TrackEventType.PLANS_UPGRADE_INITIATED);
-    } catch (err) {
-      console.log('Error calling the upgrade plan API:', err);
-    }
-  };
-
   useEffect(() => {
     finService.trackEvent(TrackEventType.PLANS_SUBSCRIPTION_VIEW);
   }, []);
 
-  useEffect(() => {
-    if (upgradePlanAPIResponse?.isSuccess) {
-      console.log('upgradePlanAPIResponse : ', upgradePlanAPIResponse?.data);
-      if (upgradePlanAPIResponse?.data?.message) {
-        setToastMsg({
-          toast: true,
-          toastType: ToastType.SUCCESS,
-          msg: upgradePlanAPIResponse?.data?.message,
-          title: 'Success',
-        });
-      } else {
-        window.location.href = upgradePlanAPIResponse?.data?.url;
-      }
-    }
-  }, [upgradePlanAPIResponse]);
-
   return (
     <>
-      <PlanYourBusiness
-        onSelect={onPlanSelect}
-        updatePlanAPIResponse={upgradePlanAPIResponse}
-      />
+      <PlanYourBusiness />
       <Toast
         open={toastMsg?.toast}
         description={toastMsg?.msg}

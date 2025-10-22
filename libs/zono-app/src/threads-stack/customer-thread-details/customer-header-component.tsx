@@ -37,8 +37,8 @@ export const CustomerHeaderComponent: React.FC<
     if (!customerInfo?.telephone) return '';
     try {
       const cleanedPhone = customerInfo.telephone.replace(/\D/g, '');
-      const phoneDigits = cleanedPhone.slice(-10);
-      return phoneDigits.length === 10 ? `+91 ${phoneDigits}` : '';
+      const phoneDigits = cleanedPhone;
+      return phoneDigits;
     } catch {
       return '';
     }

@@ -5,7 +5,7 @@ export const ERPDataSyncLedgerConfig: Record<any, ColumnConfig> = {
     name: 'S.No',
   },
   updateData: {
-    name: 'Update Data',
+    name: '',
   },
   transactionRefNo: {
     name: 'Transaction Ref No.',

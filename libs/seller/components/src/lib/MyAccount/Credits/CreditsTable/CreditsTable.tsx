@@ -8,10 +8,10 @@ import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
+import { getAmountByCurrencyCode } from '@zonofi/common';
 import LinearGradient from 'react-native-linear-gradient';
 interface ICreditsTableProps {
   billingSummary: GetBillingSummaryResponse;
@@ -84,6 +84,11 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     SPENT_ON_DAU_RECON: 'Spent on Monthly Active Users',
     SPEND_ON_SUBSCRIPTION: 'Spent on Subscription',
   };
+
+  const currencyCode = useMemo(
+    () => billingSummary?.CurrencyCode ?? 'INR',
+    [billingSummary?.CurrencyCode]
+  );
 
   const renderTableHeader = () => {
     const customHeaderRightOptions: HeaderFeatures[] = [
@@ -189,7 +194,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             className="font-14-regular-primary"
           >
             {item?.direction === 'CR'
-              ? getFormattedAmount(item?.absoluteAmount)
+              ? getAmountByCurrencyCode(
+                  item?.absoluteAmount,
+                  currencyCode !== 'INR' ? 'USD' : 'INR'
+                )
               : '-'}
           </div>
         ),
@@ -199,7 +207,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             className="font-14-regular-primary"
           >
             {item?.direction !== 'CR'
-              ? getFormattedAmount(item?.absoluteAmount)
+              ? getAmountByCurrencyCode(
+                  item?.absoluteAmount,
+                  currencyCode !== 'INR' ? 'USD' : 'INR'
+                )
               : '-'}
           </div>
         ),
@@ -208,7 +219,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             style={{ textAlign: 'right' }}
             className="font-14-regular-primary"
           >
-            {getFormattedAmount(item?.closingBalance)}
+            {getAmountByCurrencyCode(
+              item?.closingBalance,
+              currencyCode !== 'INR' ? 'USD' : 'INR'
+            )}
           </div>
         ),
         date: moment(item?.transactionDate).format('DD-MM-YYYY'),

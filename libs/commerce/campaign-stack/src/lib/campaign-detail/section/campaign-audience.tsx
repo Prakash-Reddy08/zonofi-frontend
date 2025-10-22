@@ -230,7 +230,6 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             'action',
             'other',
             'break',
-            //@ts-ignore
             'pagination',
           ]}
           customHeight={60}

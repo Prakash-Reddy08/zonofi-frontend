@@ -2,7 +2,7 @@ import {
   CustomerData,
   getCustomerInvite,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/zono-money-store';
@@ -14,7 +14,7 @@ import { onClickBackToWhatsapp } from '../../../helper';
 export const useCustomerListForPayment = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails;

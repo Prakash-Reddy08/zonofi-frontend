@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
-import { getFormattedAmount } from '@zonofi/common';
+import {
+  getFormattedAmount,
+  getMaxDecimalPlaces,
+  isValidCurrencyAmount,
+  toMajorCurrency,
+} from '@zonofi/common';
 import { TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
@@ -10,7 +15,6 @@ import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import {
   ActionIntention,
-  cartSummary,
   DiscountType,
   POLineData,
   SelectedLine,
@@ -301,7 +305,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       isUserAllowedToEditPrice &&
                       row?.discountedPrice !== undefined ? (
                         <PriceInputField
-                          initialVal={row?.discountedPrice || 0}
+                          initialVal={toMajorCurrency(
+                            row?.discountedPrice || 0
+                          )}
                           rowIndex={rowIndex}
                           inputActive={
                             activeCell === 2 && activeRow === rowIndex
@@ -811,12 +817,20 @@ const PriceInputField = ({
         }
       }}
       onChange={(e) => {
-        const newValue = e.target.value.replace(/[^0-9]/g, '');
-        if (Number(newValue) < 0) {
-          setVal(0);
-        } else {
-          setVal(Number(newValue));
+        let newValue = e.target.value;
+        console.log('newValBefore', newValue);
+        newValue = newValue.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+        console.log('newValMid', newValue);
+
+        if (!isValidCurrencyAmount(newValue)) {
+          const [intPart, decPart] = newValue.split('.');
+          const maxDecimals = getMaxDecimalPlaces();
+          if (decPart && decPart.length > maxDecimals) {
+            newValue = `${intPart}.${decPart.slice(0, maxDecimals)}`;
+          }
         }
+        console.log('newValAfter', newValue);
+        setVal(newValue);
         e.target.value = newValue;
         onChange(e);
       }}

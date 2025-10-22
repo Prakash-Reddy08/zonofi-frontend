@@ -177,11 +177,10 @@ export const useInvoiceReport = () => {
       title: 'Total Invoice Value',
       value: reportSummaryCurrencyValue(
         invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
-          ? Number(
-              invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
-            ) / 100
+          ? Number(invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue)
           : 0,
-        'Total Invoice Value'
+        'Total Invoice Value',
+        true
       ),
       percentage: 0,
     },
@@ -203,9 +202,10 @@ export const useInvoiceReport = () => {
         invoicePerformanceReportAPIResponse?.data?.totalOutstandingAmount
           ? Number(
               invoicePerformanceReportAPIResponse?.data?.totalOutstandingAmount
-            ) / 100
+            )
           : 0,
-        'Total Outstanding Amount'
+        'Total Outstanding Amount',
+        true
       ),
       percentage: 0,
     },
@@ -216,8 +216,7 @@ export const useInvoiceReport = () => {
       title: 'Total Amount Paid',
       value: getFormattedAmount(
         invoicePerformanceReportAPIResponse?.data?.totalAmountPaid
-          ? Number(invoicePerformanceReportAPIResponse?.data?.totalAmountPaid) /
-              100
+          ? Number(invoicePerformanceReportAPIResponse?.data?.totalAmountPaid)
           : 0
       ),
       color: colors.middleGreen.color,
@@ -239,7 +238,7 @@ export const useInvoiceReport = () => {
         invoicePerformanceReportAPIResponse?.data?.averageInvoiceValue
           ? Number(
               invoicePerformanceReportAPIResponse?.data?.averageInvoiceValue
-            ) / 100
+            )
           : 0
       ),
       color: theme.status.neutral,
@@ -298,8 +297,9 @@ export const useInvoiceReport = () => {
           invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
             ? Number(
                 invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
-              ) / 100
-            : 0
+              )
+            : 0,
+          true
         ),
         color: theme.status.neutral,
       },
@@ -314,9 +314,7 @@ export const useInvoiceReport = () => {
         title: 'Total Order Value',
         value: getFormattedAmount(
           invoicePerformanceReportAPIResponse?.data?.totalOrderValue
-            ? Number(
-                invoicePerformanceReportAPIResponse?.data?.totalOrderValue
-              ) / 100
+            ? Number(invoicePerformanceReportAPIResponse?.data?.totalOrderValue)
             : 0
         ),
       },

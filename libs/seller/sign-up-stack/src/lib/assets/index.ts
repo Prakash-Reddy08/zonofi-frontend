@@ -38,6 +38,7 @@ import { ReactComponent as UserIconComponent } from './svgs/user.svg';
 import { ReactComponent as EmailIconComponent } from './svgs/email.svg';
 import { ReactComponent as PhoneIconComponent } from './svgs/Phone.svg';
 import { ReactComponent as InfoErrorIconComponent } from './svgs/info-error.svg';
+import ArrowDownBlack from './svgs/arrow-down-black.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -78,6 +79,7 @@ export const SVGS = {
   InfoGreyFillIconComponent,
   InfoErrorIcon: InfoErrorIcon,
   InfoErrorIconComponent: InfoErrorIconComponent,
+  ArrowDownBlack,
 };
 export const PNGS = {
   Loader,

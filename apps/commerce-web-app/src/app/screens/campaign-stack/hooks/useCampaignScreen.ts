@@ -369,8 +369,8 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
-    const type = appliedSiftFilters?.type;
-
+    const audienceType = appliedSiftFilters?.audienceType;
+    const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -379,7 +379,8 @@ export const useCampaingScreen = () => {
         ...(imagePreview
           ? { imagePreview }
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
-        ...(type ? { type } : {}),
+        ...(audienceType ? { audienceType } : {}),
+        ...(adSource ? { adSource: adSource?.[0] } : {}),
       },
       params: {
         pageNo: pageNo,
@@ -520,8 +521,7 @@ export const useCampaingScreen = () => {
   const revenueBreakdownData = {
     isLoading: overAllCampaignReportResponse?.isLoading,
     totalOrderValue:
-      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ??
-      0,
+      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue ?? 0,
     data: [
       {
         name: 'Self Service',
@@ -529,11 +529,10 @@ export const useCampaingScreen = () => {
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
             ?.customer ||
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.agent
-            ? (overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+            ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
                 ?.customer?.value +
-                overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
-                  ?.agent?.value) /
-              100
+              overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                ?.agent?.value
             : 0,
       },
       {
@@ -541,7 +540,7 @@ export const useCampaingScreen = () => {
         value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
           ?.sales?.value
           ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.sales
-              ?.value / 100
+              ?.value
           : 0,
       },
       {
@@ -549,7 +548,7 @@ export const useCampaingScreen = () => {
         value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
           ?.campaign?.value
           ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
-              ?.campaign?.value / 100
+              ?.campaign?.value
           : 0,
       },
     ],
@@ -560,24 +559,22 @@ export const useCampaingScreen = () => {
     isDataEmpty: _.isUndefined(campaignReportDayWiseResponse?.data?.data),
     data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
       const totalRevenue =
-        ((x?.orderSources?.agent?.value ?? 0) +
-          (x?.orderSources?.customer?.value ?? 0) +
-          (x?.orderSources?.sales?.value ?? 0) +
-          (x?.orderSources?.campaign?.value ?? 0)) /
-        100;
+        (x?.orderSources?.agent?.value ?? 0) +
+        (x?.orderSources?.customer?.value ?? 0) +
+        (x?.orderSources?.sales?.value ?? 0) +
+        (x?.orderSources?.campaign?.value ?? 0);
       return {
         date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
         fieldTeam: x?.orderSources?.sales?.value
-          ? x?.orderSources?.sales?.value / 100
+          ? x?.orderSources?.sales?.value
           : 0,
         selfService:
           x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
-            ? ((x?.orderSources?.agent?.value ?? 0) +
-                (x?.orderSources?.customer?.value ?? 0)) /
-              100
+            ? (x?.orderSources?.agent?.value ?? 0) +
+              (x?.orderSources?.customer?.value ?? 0)
             : 0,
         campaign: x?.orderSources?.campaign?.value
-          ? x?.orderSources?.campaign?.value / 100
+          ? x?.orderSources?.campaign?.value
           : 0,
         totalRevenue: totalRevenue,
       };

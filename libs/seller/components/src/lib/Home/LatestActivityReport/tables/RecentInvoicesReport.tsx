@@ -178,7 +178,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         ),
         date: item?.invoiceDate,
         qty: item?.qty || 0,
-        value: getFormattedAmount(Number(item?.invoiceValue) / 100),
+        value: getFormattedAmount(Number(item?.invoiceValue), true),
         customer: (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span

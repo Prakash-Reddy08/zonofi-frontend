@@ -1125,6 +1125,7 @@ export interface GetCredentialsResponse {
     clientId: string;
     clientSecret: string;
     userId: string;
+    label: string;
     teamMember?: {
       employeeName: string;
       employeeCode: string;
@@ -1299,4 +1300,10 @@ export interface GetRazorPayCredentialsRequest {
 export interface GetRazorPayCredentialsResponse {
   key_id: string;
   key_secret: string;
+}
+
+export enum ErpSystemsAppEnum {
+  ZOHO = 'ZOHO',
+  GOOGLESHEETS = 'GOOGLESHEETS',
+  ZOTOKAPIS = 'ZOTOKAPIS',
 }

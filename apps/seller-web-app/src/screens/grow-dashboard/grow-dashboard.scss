@@ -24,6 +24,9 @@
     overflow-x: auto;
     flex-wrap: nowrap;
     position: relative;
+    &.empty {
+      flex: 0.1;
+    }
     &-add-group {
       cursor: pointer;
       align-items: center;

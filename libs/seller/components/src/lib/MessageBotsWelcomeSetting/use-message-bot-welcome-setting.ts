@@ -32,14 +32,14 @@ export const useMessageBotWelcomeSetting = () => {
       { name: 'customer_firm_name', value: 'customer_firm_name' },
       { name: 'seller_firm_name', value: 'seller_firm_name' },
     ],
-    [],
+    []
   );
   const languageOptions = useMemo(
     () => [
       { label: 'English', value: 'en' },
       { label: 'Hindi', value: 'hi' },
     ],
-    [],
+    []
   );
   const intentOptions = useMemo(
     () => [
@@ -68,7 +68,7 @@ export const useMessageBotWelcomeSetting = () => {
         value: 'no intent',
       },
     ],
-    [],
+    []
   );
   const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<
@@ -96,7 +96,7 @@ export const useMessageBotWelcomeSetting = () => {
   });
 
   const [selectedIntent, setSelectIntent] = useState<string>(
-    intent || 'no intent',
+    intent || 'no intent'
   );
 
   const [selectedOptions, setSelectedOptions] = useState<
@@ -217,10 +217,10 @@ export const useMessageBotWelcomeSetting = () => {
 
   const remainingListOfOptions: BotSettingsOptionInfo[] = useMemo(() => {
     const idsToRemove = selectedOptions?.map(
-      (item) => item?.title[selectedLanguage],
+      (item) => item?.title[selectedLanguage]
     );
     return options?.filter(
-      (i) => !idsToRemove?.includes(i?.title[selectedLanguage]),
+      (i) => !idsToRemove?.includes(i?.title[selectedLanguage])
     );
   }, [selectedOptions]);
   const [getConnectedUsersData, getConnectedUsersDataResponse] =
@@ -346,7 +346,7 @@ export const useMessageBotWelcomeSetting = () => {
     if (fetchBotDetailsAPIResponse?.isSuccess) {
       setSelectedOptions(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-          ?.settings?.menuOptions ?? [],
+          ?.settings?.menuOptions ?? []
       );
       const settingOptions =
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
@@ -354,16 +354,16 @@ export const useMessageBotWelcomeSetting = () => {
       setSettingsOptions(settingOptions);
       setEnableSettings(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
-          ?.isEnabled || false,
+          ?.isEnabled || false
       );
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
-          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND,
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
 
       setAgentSettings(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-          ?.settings?.agentSettings?.enableB2COrderAgent ?? false,
+          ?.settings?.agentSettings?.enableB2COrderAgent ?? false
       );
 
       setBotDetails({
@@ -398,7 +398,7 @@ export const useMessageBotWelcomeSetting = () => {
           message: updateBotDetailsAPIResponse?.data?.message,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
     }
   }, [updateBotDetailsAPIResponse]);
@@ -420,10 +420,10 @@ export const useMessageBotWelcomeSetting = () => {
     const { active, over } = event;
     if (active.id !== over?.id) {
       const oldIndex = settingsOptions?.findIndex(
-        (item) => item.id === active.id,
+        (item) => item.id === active.id
       );
       const newIndex = settingsOptions?.findIndex(
-        (item) => item.id === over?.id,
+        (item) => item.id === over?.id
       );
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
@@ -449,7 +449,7 @@ export const useMessageBotWelcomeSetting = () => {
 
   const handleUpdateComparisonOperator = (
     id: string,
-    condition: ComparisonOperators,
+    condition: ComparisonOperators
   ) => {
     setSettingsOptions((prev) => {
       return prev.map((item) => {

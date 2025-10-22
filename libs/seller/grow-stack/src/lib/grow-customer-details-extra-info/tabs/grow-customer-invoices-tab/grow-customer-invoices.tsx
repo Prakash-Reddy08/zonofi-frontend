@@ -95,7 +95,7 @@ export const GrowCustomerInvoices: React.FC = () => {
             </span>
           </div>
         ),
-        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount, true),
         status: <InvoiceStatusTags invoiceStatus={invoice?.invoiceStatus} />,
       };
     });
@@ -153,7 +153,11 @@ export const GrowCustomerInvoices: React.FC = () => {
           image={SHARED_PNGS.NoInvoicesImage}
         />
       ) : (
-        <AllInclusiveTable columns={columns} data={getRowCellDataMap() || []} />
+        <AllInclusiveTable
+          wrapperClassName="fixActionColumn order-data-table"
+          columns={columns}
+          data={getRowCellDataMap() || []}
+        />
       )}
     </div>
   );

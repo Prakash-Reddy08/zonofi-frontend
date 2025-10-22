@@ -9,6 +9,8 @@ import {
   useErpFileUploadMutation,
   useGetSalesOrdersMutation,
   useResetAlterIdMutation,
+  useUpdateErpSyncAdvancedSettingsMutation,
+  ErpSyncSettingsResponse,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
@@ -71,6 +73,8 @@ export const useSyncData = () => {
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
   const [resetAlterId] = useResetAlterIdMutation();
+  const [updateErpSyncAdvancedSettings] =
+    useUpdateErpSyncAdvancedSettingsMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
@@ -89,6 +93,34 @@ export const useSyncData = () => {
     setIsSyncing(true);
 
     try {
+      try {
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+        const erpSyncSettingsResponse = await updateErpSyncAdvancedSettings({
+          params: {
+            sellerWorkspaceId: pref?.userData?.workspaceId || '',
+          },
+        });
+
+        if ('data' in erpSyncSettingsResponse && erpSyncSettingsResponse.data) {
+          const responseData: ErpSyncSettingsResponse =
+            erpSyncSettingsResponse.data;
+          // @ts-ignore
+          const pref = await window.electron?.getPreferences();
+          // @ts-ignore
+          await window.electron?.setPreferences({
+            ...pref,
+            settings: {
+              ...pref?.settings,
+              excludedProductCategories:
+                responseData.excludedProductCategories || '',
+            },
+          });
+        }
+      } catch (apiError) {
+        console.error('Error updating ERP sync settings:', apiError);
+      }
+
       // Fetch companies data before sync
       await fetchCompaniesData();
 

@@ -5,7 +5,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 14px 16px;
-    background-color: #ffffff;
+    height: auto;
   }
 
   &-footer {
@@ -45,14 +45,29 @@
     margin-right: 16px;
   }
 
-  .from-header {
+  .content-box {
     display: flex;
-    overflow: scroll;
     flex-direction: column;
     flex: 1;
     border-radius: 4px;
     padding: 24px 20px 24px 20px;
     background-color: #ffffff;
+
+    .table-content {
+      border: solid 1px #d9d9d9;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: scroll;
+      height: -webkit-fill-available;
+      .header {
+        padding: 8px 16px 8px 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #d9d9d9;
+      }
+    }
   }
 
   .price-list-details {
@@ -233,4 +248,33 @@
   font-size: 14px;
   font-family: 'Segoe-UI-VF';
   font-weight: 600;
+}
+
+.price-list-criteria-add-button {
+  position: relative;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #2c9ad9;
+  border-radius: 4px;
+  &:hover {
+    border-radius: 4px;
+    background-color: #e8f4fb;
+    border: 1px solid #2c9ad9;
+  }
+}
+
+.price-list-criteria-hover-container {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+  width: 244px;
+  max-height: 472px;
+  height: auto;
+  overflow: scroll;
+  scrollbar-width: 0px;
 }

@@ -1,4 +1,4 @@
-import { currencyFormat } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
 import { ThemeContext, DetailsItem } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
@@ -82,7 +82,8 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       id: 'amountPaid',
       header: 'Amount Paid',
       value:
-        currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ?? '-',
+        getFormattedAmount(Number(paymentDetails?.amountPaid ?? 0), true) ??
+        '-',
       size: 1,
     },
   ];

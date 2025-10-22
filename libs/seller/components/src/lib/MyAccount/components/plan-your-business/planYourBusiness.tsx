@@ -11,15 +11,7 @@ import {
 
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 
-interface PlanYourBusinessProps {
-  onSelect: (planCode: string) => void;
-  updatePlanAPIResponse: any;
-}
-
-export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
-  onSelect,
-  updatePlanAPIResponse,
-}) => {
+export const PlanYourBusiness: React.FC = () => {
   // local states
   const workspace = useAppSelector(getWorkspace);
   const [getBillingAndPlanDetailsAPI, getBillingAndPlanDetailsAPIResponse] =
@@ -36,7 +28,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
       isPaymentScreen={true}
       currentPlan={
         getBillingAndPlanDetailsAPIResponse?.data?.planAndSubscriptionDetails
-          ?.subscription?.subscriptionName
+          ?.subscription?.subscriptionId
       }
       onSetupWaba={() => {
         dispatch(updateIsPaymentModalOpen(false));

@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-hub';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/zono-money-store';
@@ -25,7 +25,7 @@ export const ReadyToDispatchScreen: React.FC = () => {
   const customerId = searchParams.get('customerId') ?? '';
   const customerFirmName = searchParams.get('customerName') ?? '';
 
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [channelDetailsApi, channelDetailsResponse] =
     useLazyGetChannelDetailsQuery();

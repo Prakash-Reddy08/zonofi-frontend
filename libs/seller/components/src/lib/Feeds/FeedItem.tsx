@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../Assets';
 import moment from 'moment';
-import { getClaimType, getPaymentMode, toTitleCase } from '../Home/helpers';
+import { getPaymentMode, toTitleCase } from '../Home/helpers';
 import { OrderStatus, OrderVariants } from '../Home/types/enum';
 import {
   ClaimAddInfo,
@@ -32,7 +32,11 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { currencyFormat, titleTruncate } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  titleTruncate,
+} from '@zonofi/common';
 
 interface PaymentFeedItemProps {
   item: Event;
@@ -343,7 +347,7 @@ const getPaymentFeed = (
                   ''}
               </Text>
               <Text style={[styles.amountText, { color: theme.text.primary }]}>
-                {currencyFormat.format(addInfo?.amountPaid)}
+                {getFormattedAmount(addInfo?.amountPaid)}
               </Text>
             </>
           )}
@@ -500,7 +504,7 @@ const getSettlementFeed = (
         <View>
           {addInfo?.settlementAmount && (
             <Text style={[styles.amountText, { color: theme.text.primary }]}>
-              <Text style={styles.rupeeSymStyle}>₹</Text>
+              <Text style={styles.rupeeSymStyle}>{getCurrencySign()}</Text>
               {addInfo?.settlementAmount}
             </Text>
           )}

@@ -145,6 +145,8 @@ import EyeGreenIcon from './svgs/eye-green-icon.svg?url';
 import WorkingAwesome from './gifs/working-awesome.gif';
 import WhatsappIcon from './svgs/whatsapp-icon.svg?url';
 import MenuTooltipImage from './pngs/menu-tooltip-image.png';
+import SearchIcon from './svgs/search-icon.svg?url';
+import { ReactComponent as GlobeIconComponent } from './svgs/globe-icon.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -240,6 +242,8 @@ export const SVGS = {
   ArrowLeftBlue,
   EyeGreenIcon,
   WhatsappIcon,
+  SearchIcon,
+  GlobeIconComponent,
 };
 
 export const PNGS = {

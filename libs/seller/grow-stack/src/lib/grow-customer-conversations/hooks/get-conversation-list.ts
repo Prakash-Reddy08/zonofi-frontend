@@ -214,6 +214,7 @@ export const useGetConversationList = (props: GetConversationListProps) => {
         ...(appliedFilters && !_.isEmpty(appliedFilters.teamMemberIds)
           ? { teamMemberIds: appliedFilters.teamMemberIds }
           : {}),
+
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
