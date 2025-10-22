@@ -70,7 +70,7 @@ export const useMessageBotsList = ({
     () => {},
     '',
     () => {},
-    ''
+    '',
   );
 
   const getStatusTag = (status: boolean) => {
@@ -106,7 +106,7 @@ export const useMessageBotsList = ({
           title: 'Bot Cloned Successfully',
           description: '',
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
     } else if (cloneMessageBotResponse?.isError) {
       const error = cloneMessageBotResponse.error as any; // cast to access response details
@@ -117,7 +117,7 @@ export const useMessageBotsList = ({
             title: error?.data?.message || 'Bad Request',
             description: '',
             type: MultiToastType.ERROR,
-          })
+          }),
         );
       }
     }
@@ -147,7 +147,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`,
     );
   };
 
@@ -157,7 +157,7 @@ export const useMessageBotsList = ({
     return data?.data?.map((item, index) => {
       const isSpecialIntent = settingsIntents.includes(item?.intent || '');
       const isIncludesSpecialIntent = specialIntents.includes(
-        item?.intent || ''
+        item?.intent || '',
       );
       const condition = selectedTab === 1 || isSpecialIntent;
       const kebabOptions = [];

@@ -32,9 +32,12 @@ export const MessageList: React.FC<MessageListProps> = ({
         </span>
       </div>
       {data.map(
-        ({ isInternalNote, pubnubMessage, timetoken, stats, message }) => (
+        (
+          { isInternalNote, pubnubMessage, timetoken, stats, message },
+          index
+        ) => (
           <MessageCard
-            key={timetoken}
+            key={`${timetoken}-${index}`}
             customerMessage={pubnubMessage}
             timetoken={timetoken}
             stats={stats}

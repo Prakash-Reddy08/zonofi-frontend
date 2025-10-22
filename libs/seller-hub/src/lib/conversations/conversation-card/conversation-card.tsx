@@ -43,13 +43,14 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [], customerType } = {},
+    metadata,
     conversationId,
     summary,
     customerId,
-  } = item;
+  } = item || {};
   const navigate = useNavigate();
 
+  const { assignedTo = [], tags = [], customerType = '' } = metadata || {};
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
@@ -103,7 +104,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
           navigate(
-            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
+            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`,
           );
         }}
       >

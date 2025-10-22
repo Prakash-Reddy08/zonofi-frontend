@@ -266,6 +266,7 @@ export const useOrderList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
     apiResponseData: memoizedOrderData,
@@ -279,6 +280,11 @@ export const useOrderList = () => {
       appliedFilters,
     ],
     isError: ordersApiResponse.isError,
+    paginationMeta: {
+      startRecord: ordersApiResponse?.data?.startRecord || 0,
+      endRecord: ordersApiResponse?.data?.endRecord || 0,
+      totalCount: ordersApiResponse?.data?.totalRecords || 0,
+    },
   });
 
   const titleMap: Record<string, string> = {
@@ -360,5 +366,6 @@ export const useOrderList = () => {
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
     filterPage,
     setFilterPage,
+    isEndOfList,
   };
 };
