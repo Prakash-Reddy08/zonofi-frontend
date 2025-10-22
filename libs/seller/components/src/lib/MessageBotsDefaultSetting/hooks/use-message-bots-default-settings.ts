@@ -200,9 +200,6 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [selectedIntent, setSelectIntent] = useState<string>(
     intent || 'no intent'
   );
-  const [selectedIntent, setSelectIntent] = useState<string>(
-    intent || 'no intent'
-  );
 
   const handleEnableSettings = (val: boolean) => {
     setEnableSettings(val);
