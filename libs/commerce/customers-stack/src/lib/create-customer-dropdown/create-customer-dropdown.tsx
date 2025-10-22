@@ -217,7 +217,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               {CustomerActions.BulkUpload}
             </Text>
           </div>
-          <div
+          {/* <div
             className="create-customer-pop-up-item"
             onClick={() => {
               goToUploadOrder();
@@ -247,7 +247,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             >
               {CustomerActions.SyncFromWhatApp}
             </Text>
-          </div>
+          </div> */}
           <div
             className="create-customer-pop-up-item"
             onClick={() => {
