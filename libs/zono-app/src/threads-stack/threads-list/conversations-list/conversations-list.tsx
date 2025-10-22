@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import {
   ConversationData,
   dispatch,
@@ -15,7 +15,6 @@ import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
 import { Strings } from '../../../locales';
 import { useConversationsList } from '../hooks';
-import { LegendList } from '@legendapp/list';
 
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
@@ -50,9 +49,8 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
           icon={<SVGS.NoProduct />}
         />
       ) : (
-        <LegendList
+        <FlatList
           data={conversationsData}
-          estimatedItemSize={180}
           showsVerticalScrollIndicator={false}
           keyExtractor={(item, index) => `${item?.conversationId}-${index}`}
           renderItem={({ item }: { item: ConversationData }) => (
@@ -77,19 +75,19 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
               }
             />
           )}
-          onEndReachedThreshold={0.1}
           onEndReached={handleEndReached}
+          onEndReachedThreshold={0.6}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           contentContainerStyle={[globalStyles.pT12, globalStyles.pB100]}
           ListFooterComponent={
             isPageLoading ? (
               <ActivityIndicator
                 color={colors['lightTheme'].jetBlack}
-                size={'small'}
+                size="small"
               />
             ) : null
-          }
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         />
       )}
