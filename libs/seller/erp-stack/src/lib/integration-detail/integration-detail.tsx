@@ -15,6 +15,7 @@ import moment from 'moment';
 import { ZoSyncInstallView } from '../zo-sync-install-view/zo-sync-install-view';
 import { SFTPCredentialsDrawer } from '../sftp-credentials-drawer/sftp-credentials-drawer';
 import { RazorPayInstallView } from '../razorpay-install-view/razorpay-install-view';
+import { ZohoInstallView } from '../zoho-install-view/zoho-install-view';
 
 interface MetadataItemProps {
   label: string;
@@ -145,6 +146,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           onSecondaryButtonClick={onUninstall}
           isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
           showGenerateButton={id === AppListCodes.ZOTOKAPIS && installed}
+          showGenerateZohoCredentials={id === AppListCodes.ZOHO && installed}
           onGenerateButtonClick={onGenerateCredentials}
           isGenerateLoading={generateCredentialsResponse?.isLoading}
           primaryButtonIcon={
@@ -240,6 +242,11 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             />
           )}
           {installed && AppListCodes.RAZORPAY === id && <RazorPayInstallView />}
+          {installed && AppListCodes.ZOHO === id && (
+            <ZohoInstallView
+              generateCredentialsResponse={generateCredentialsResponse}
+            />
+          )}
         </DetailWrapper>
       )}
       {isInstallModalOpen && (
