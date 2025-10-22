@@ -34,6 +34,7 @@ import {
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
+import moment from 'moment';
 
 const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
@@ -354,11 +355,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
 
       let dateError = '';
+
       const start = !_.isEmpty(data_?.startDate)
-        ? dayjs(convertUTCToIST(data_.startDate))
+        ? dayjs(moment.utc(data_.startDate).tz('Asia/Kolkata').toDate())
         : '';
+
       const end = !_.isEmpty(data_.endDate)
-        ? dayjs(convertUTCToIST(data_.endDate))
+        ? dayjs(moment.utc(data_.endDate).tz('Asia/Kolkata').toDate())
         : '';
       const now = dayjs(); // Current date and time
       if (
@@ -418,9 +421,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? data_?.schedule?.repeatFrequency?.toString()
             : '1',
           isTriggerOnDay: true,
-          repeatType:
-            (data_?.schedule?.repeatType as RepeatTypeEnum) ??
-            RepeatTypeEnum.DAY,
+          repeatType: data_?.schedule?.repeatType
+            ? RepeatTypeEnum[
+                data_?.schedule?.repeatType as keyof typeof RepeatTypeEnum
+              ]
+            : RepeatTypeEnum.DAY,
           weekDays: data_?.schedule?.weekDays ?? '',
           triggerOnDay: data_?.schedule?.triggerOnDay ?? '',
           triggerOnWeekDay: data_?.schedule?.triggerOnDay ?? '',
