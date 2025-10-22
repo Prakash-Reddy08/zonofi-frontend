@@ -179,7 +179,7 @@ export const useErpCartInboundView = (
         },
         skuCount: skuCount,
         netOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue, true)
+          ? getFormattedAmount(item?.totalOrderValue)
           : '-',
         tags: item?.tag
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'

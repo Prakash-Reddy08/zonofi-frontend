@@ -249,7 +249,8 @@ export const useSalesLeaderboardReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -265,7 +266,8 @@ export const useSalesLeaderboardReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -281,7 +283,8 @@ export const useSalesLeaderboardReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,

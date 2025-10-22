@@ -271,19 +271,15 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             title="Mobile"
             value={firmDetails?.mobile}
             disabled={isDisabled}
-            onBlur={() => {}}
-            inputVariant="phone"
-            inputFieldProps={{
-              maxLength: 15,
-              onChange: (e) => {
-                const newValue = e.target.value;
-                setFirmDetails({
-                  ...firmDetails,
-                  mobile: newValue,
-                });
-                setIsSaveActive(true);
-              },
+            onBlur={(newValue) => {
+              setFirmDetails({
+                ...firmDetails,
+                mobile: newValue,
+              });
+              setIsSaveActive(true);
             }}
+            inputVariant="phone"
+            inputFieldProps={{ maxLength: 15 }}
           />
 
           <ZoDatePicker

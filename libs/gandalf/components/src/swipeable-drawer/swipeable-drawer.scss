@@ -22,7 +22,7 @@
 
 .drawer-mobile .drawer-content {
   overflow-y: hidden;
-  height: 90vh;
+  height: 70vh;
 }
 
 .drawer-handle {
@@ -35,7 +35,7 @@
 }
 
 .drawer-desktop {
-  position: absolute;
+  position: fixed;
   background-color: #fff;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -46,4 +46,10 @@
 .drawer-desktop .drawer-content {
   overflow-y: hidden;
   height: 300px;
+}
+
+.drawer-desktop.dock-up {
+  transform-origin: bottom center;
+  margin-bottom: 8px;
+  
 }

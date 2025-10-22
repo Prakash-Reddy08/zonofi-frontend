@@ -11,6 +11,8 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
 import { CountriesList } from '../countries-list/countries-list';
+import { digitCounts } from '@zonofi/i18n';
+import { SVGS } from '../assets';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -57,7 +59,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
   const navigate = useNavigate();
-
   return (
     <SignUpContainer
       setErrorMessage={setErrorMessage}
@@ -96,7 +97,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         }
                         className="input-dial-code"
                       >
-                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                        <img src={SVGS.ArrowDownBlack} alt="arrow down" />
                       </span>
                     ) : null
                   }
@@ -119,25 +121,23 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                       letterSpacing: '1px',
                     },
                     onChange: (e: { target: { value: string } }) => {
-                      let value;
-                      if (!isEmail) {
-                        value = e.target.value.replace(/\D/g, '');
-                      } else {
-                        value = e.target.value;
-                      }
+                      let value = e.target.value;
+
+                      // Allow switching between input types by not filtering input
+                      // The isEmail state will be updated by the hook based on the input content
                       console.log(errorMessage, value, '23 errorMessage');
                       inputErrors?.isError && validateInput(value);
-                      if (!isLoginScreen && isNaN(Number(value))) {
-                        setErrorMessage('Please enter a valid mobile number');
-                      } else if (isLoginScreen) {
+
+                      // Clear any existing error messages when user starts typing
+                      if (value && errorMessage) {
                         setErrorMessage('');
-                        setLoginVal(value);
-                      } else if (!isLoginScreen && !isNaN(Number(value))) {
-                        setErrorMessage('');
-                        setLoginVal(value);
                       }
+
+                      setLoginVal(value);
                     },
-                    maxLength: !isEmail ? 15 : undefined,
+                    maxLength: !isEmail
+                      ? digitCounts[selectedCountry?.code]
+                      : undefined,
                   }}
                 />
               </div>
@@ -164,7 +164,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </span>
               <div className="sign-up-now-inputs-change-number">
                 <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
-                  !isEmail ? '+' : ''
+                  !isEmail ? selectedCountry?.dial_code : ''
                 }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"
