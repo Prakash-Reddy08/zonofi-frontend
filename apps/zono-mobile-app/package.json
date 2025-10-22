@@ -97,7 +97,8 @@
     "react-native-video": "*",
     "firebase": "*",
     "reactotron-react-native": "*",
-    "howler": "*"
+    "howler": "*",
+    "libphonenumber-js": "*"
   },
   "devDependencies": {}
 }

@@ -66,71 +66,73 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
             width={ACTUAL_WIDTH * 0.95}
           />
         ) : (
-          <>
-            <View
-              style={[
-                globalStyles.mH10,
-                globalStyles.borderRd12,
-                globalStyles.pL20,
-                globalStyles.pR16,
-                globalStyles.pV20,
-                globalStyles.mB8,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <View>
-                <View style={[isSelectedAll && globalStyles.flexRowAlCenter]}>
-                  <TouchableEvent
-                    style={[globalStyles.flexRowAlCenter]}
-                    onPress={onSelectAllPress}
-                  >
-                    {isSelectedAll ? (
-                      <SVGS.SelectedMinusBox />
-                    ) : (
-                      <SVGS.SquareUnselected />
-                    )}
-
-                    {!isSelectedAll && (
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium14,
-                          globalStyles.mL16,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >
-                        {Strings.SELECT_ALL}
-                      </Text>
-                    )}
-                  </TouchableEvent>
-                  {isSelectedAll && (
-                    <View
-                      style={[
-                        globalStyles.flexRowAlCenter,
-                        globalStyles.mL16,
-                        globalStyles.gap4,
-                      ]}
+          <View>
+            {campaignProduct.length > 0 && (
+              <View
+                style={[
+                  globalStyles.mH10,
+                  globalStyles.borderRd12,
+                  globalStyles.pL20,
+                  globalStyles.pR16,
+                  globalStyles.pV20,
+                  globalStyles.mB8,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                <View>
+                  <View style={[isSelectedAll && globalStyles.flexRowAlCenter]}>
+                    <TouchableEvent
+                      style={[globalStyles.flexRowAlCenter]}
+                      onPress={onSelectAllPress}
                     >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium14,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >{`${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
-                      <TouchableEvent onPress={onClearAllPress}>
+                      {isSelectedAll ? (
+                        <SVGS.SelectedMinusBox />
+                      ) : (
+                        <SVGS.SquareUnselected />
+                      )}
+
+                      {!isSelectedAll && (
                         <Text
                           style={[
                             globalStyles.ttHovesMedium14,
-                            { color: colors['lightTheme'].red70Opacity },
+                            globalStyles.mL16,
+                            { color: colors['lightTheme'].black },
                           ]}
                         >
-                          {Strings.CLEAR_ALL}
+                          {Strings.SELECT_ALL}
                         </Text>
-                      </TouchableEvent>
-                    </View>
-                  )}
+                      )}
+                    </TouchableEvent>
+                    {isSelectedAll && (
+                      <View
+                        style={[
+                          globalStyles.flexRowAlCenter,
+                          globalStyles.mL16,
+                          globalStyles.gap4,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium14,
+                            { color: colors['lightTheme'].black },
+                          ]}
+                        >{`${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
+                        <TouchableEvent onPress={onClearAllPress}>
+                          <Text
+                            style={[
+                              globalStyles.ttHovesMedium14,
+                              { color: colors['lightTheme'].red70Opacity },
+                            ]}
+                          >
+                            {Strings.CLEAR_ALL}
+                          </Text>
+                        </TouchableEvent>
+                      </View>
+                    )}
+                  </View>
                 </View>
               </View>
-            </View>
+            )}
             <FlatList
               data={campaignProduct}
               renderItem={({ item }) => {
@@ -171,7 +173,7 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
                 ) : null
               }
             />
-          </>
+          </View>
         )}
 
         {localSelectedProductIds.length > 0 && (

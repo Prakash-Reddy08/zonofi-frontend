@@ -127,61 +127,63 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
             />
           ) : (
             <View>
-              <View
-                style={[
-                  isSelectedAll && globalStyles.flexRowAlCenter,
-                  globalStyles.mB6,
-                ]}
-              >
-                <TouchableEvent
-                  style={[globalStyles.flexRowAlCenter]}
-                  onPress={onSelectAllPress}
+              {campaignAudience.length > 0 && (
+                <View
+                  style={[
+                    isSelectedAll && globalStyles.flexRowAlCenter,
+                    globalStyles.mB6,
+                  ]}
                 >
-                  {isSelectedAll ? (
-                    <SVGS.SelectedMinusBox />
-                  ) : (
-                    <SVGS.SquareUnselected />
-                  )}
-
-                  {!isSelectedAll && (
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium14,
-                        globalStyles.mL16,
-                        { color: colors['lightTheme'].black },
-                      ]}
-                    >
-                      {Strings.SELECT_ALL}
-                    </Text>
-                  )}
-                </TouchableEvent>
-                {isSelectedAll && (
-                  <View
-                    style={[
-                      globalStyles.flexRowAlCenter,
-                      globalStyles.mL16,
-                      globalStyles.gap4,
-                    ]}
+                  <TouchableEvent
+                    style={[globalStyles.flexRowAlCenter]}
+                    onPress={onSelectAllPress}
                   >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium14,
-                        { color: colors['lightTheme'].black },
-                      ]}
-                    >{`${campaignAudience.length} ${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
-                    <TouchableEvent onPress={onClearAllPress}>
+                    {isSelectedAll ? (
+                      <SVGS.SelectedMinusBox />
+                    ) : (
+                      <SVGS.SquareUnselected />
+                    )}
+
+                    {!isSelectedAll && (
                       <Text
                         style={[
                           globalStyles.ttHovesMedium14,
-                          { color: colors['lightTheme'].red70Opacity },
+                          globalStyles.mL16,
+                          { color: colors['lightTheme'].black },
                         ]}
                       >
-                        {Strings.CLEAR_ALL}
+                        {Strings.SELECT_ALL}
                       </Text>
-                    </TouchableEvent>
-                  </View>
-                )}
-              </View>
+                    )}
+                  </TouchableEvent>
+                  {isSelectedAll && (
+                    <View
+                      style={[
+                        globalStyles.flexRowAlCenter,
+                        globalStyles.mL16,
+                        globalStyles.gap4,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium14,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >{`${campaignAudience.length} ${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
+                      <TouchableEvent onPress={onClearAllPress}>
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium14,
+                            { color: colors['lightTheme'].red70Opacity },
+                          ]}
+                        >
+                          {Strings.CLEAR_ALL}
+                        </Text>
+                      </TouchableEvent>
+                    </View>
+                  )}
+                </View>
+              )}
               <FlatList
                 data={campaignAudience}
                 renderItem={({ item }) => (
