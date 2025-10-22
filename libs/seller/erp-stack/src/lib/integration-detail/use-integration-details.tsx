@@ -359,7 +359,8 @@ export const useIntegrationDetail = ({
       id === AppListCodes.ZOSYNC ||
       id === AppListCodes.TALLY ||
       id === AppListCodes.CUSTOM ||
-      id === AppListCodes.RAZORPAY
+      id === AppListCodes.RAZORPAY ||
+      id === AppListCodes.ZOHO
     ) {
       return [{ tabName: 'Details' }];
     }
