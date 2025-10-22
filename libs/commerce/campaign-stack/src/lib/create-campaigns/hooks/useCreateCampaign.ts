@@ -414,12 +414,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? { startTime: start }
             : { startTime: '' }),
           ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
-          repeatFrequency: '1',
+          repeatFrequency: data_?.schedule?.repeatFrequency
+            ? data_?.schedule?.repeatFrequency?.toString()
+            : '1',
           isTriggerOnDay: true,
-          repeatType: data_.repeatType ?? RepeatTypeEnum.DAY,
-          weekDays: data_.weekDays ?? '',
-          triggerOnDay: data_.triggerOnDay,
-          triggerOnWeekDay: data_.triggerOnDay,
+          repeatType:
+            (data_?.schedule?.repeatType as RepeatTypeEnum) ??
+            RepeatTypeEnum.DAY,
+          weekDays: data_?.schedule?.weekDays ?? '',
+          triggerOnDay: data_?.schedule?.triggerOnDay ?? '',
+          triggerOnWeekDay: data_?.schedule?.triggerOnDay ?? '',
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
@@ -698,6 +702,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
+      console.log('check47', campaignData?.scheduleEnable);
       if (campaignData?.scheduleEnable) {
         //@ts-ignore
         formData.append('isRecurring', true);
@@ -723,8 +728,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
-        //@ts-ignore
-        formData.append('isRecurring', false);
+        if (!campaignData?.campaignFrequencyEnable) {
+          //@ts-ignore
+          formData.append('isRecurring', false);
+        }
       }
     }
 
