@@ -34,10 +34,6 @@ interface ConversationCardProps {
   onItemPress: (item: ConversationData) => void;
   onMorePress?: (conversationId: string, name: string, status: string) => void;
   onAssignMemberPress?: (conversationId: string, name: string) => void;
-  onSwipeOpen?: () => void;
-  onSwipeClose?: () => void;
-  isOpen?: boolean;
-  isEnable?: boolean;
   containerStyle?: ViewStyle;
   showRightArrow?: boolean;
 }
@@ -47,10 +43,6 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onItemPress,
   onMorePress,
   onAssignMemberPress,
-  onSwipeOpen,
-  onSwipeClose,
-  isOpen,
-  isEnable = true,
   containerStyle,
   showRightArrow = false,
 }) => {
@@ -157,9 +149,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       rightThreshold={0}
       leftThreshold={40}
       friction={2}
-      onSwipeableOpen={() => onSwipeOpen?.()}
-      onSwipeableClose={() => onSwipeClose?.()}
-      enabled={isEnable}
+      enabled={!item?.isWidgetChat}
     >
       <TouchableOpacity
         activeOpacity={0.7}
@@ -172,7 +162,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,
         ]}
-        onPress={() => onItemPress(item)}
+        onPress={() => {
+          if (!item?.isWidgetChat) onItemPress?.(item);
+        }}
+        disabled={item?.isWidgetChat}
       >
         {/* Status and time info */}
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -210,6 +203,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 }`}</Text>
               </View>
             )}
+
+            {item?.isWidgetChat && <SVGS.LockIcon width={12} height={12} />}
           </View>
 
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>

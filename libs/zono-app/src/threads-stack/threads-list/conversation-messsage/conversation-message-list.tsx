@@ -23,14 +23,25 @@ export const ConversationMessageList: React.FC<
         />
       ) : (
         messages.map(
-          ({ isInternalNote, pubnubMessage, timetoken, stats, message }) => (
+          (
+            {
+              isInternalNote,
+              pubnubMessage,
+              timetoken,
+              stats,
+              message,
+              isWidgetChat,
+            },
+            index
+          ) => (
             <ConversationMessageCard
-              key={timetoken}
+              key={`${timetoken}-${index}`}
               pubnubMessage={pubnubMessage}
               timetoken={timetoken}
               stats={stats}
               channelId={channelId}
               isInternalNote={isInternalNote}
+              isWidgetChat={isWidgetChat}
               message={message}
             />
           )

@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   Division,
+  ProductSegment,
   ProductVariants,
   updateSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
@@ -13,6 +14,7 @@ interface AddProductCategory {
   id: string;
 }
 interface IAddProduct {
+  segments: ProductSegment[];
   title: string;
   description: string;
   price: string;
@@ -92,6 +94,7 @@ const initialFormData = {
     id: '',
     ptr: '',
     pvId: '',
+    segments: [],
   },
   images: [],
   banners: [],
