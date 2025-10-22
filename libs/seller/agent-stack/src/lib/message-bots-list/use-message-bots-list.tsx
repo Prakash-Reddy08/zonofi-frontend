@@ -1,3 +1,4 @@
+import { Tooltip, Typography } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
@@ -190,6 +191,12 @@ export const useMessageBotsList = ({
       const onViewResults = () => {
         navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
       };
+      const startConditionDescription =
+        item?.settings.whatsApp?.startConditionDescription || '';
+      const isLong = startConditionDescription.length > 20;
+      const displayText = isLong
+        ? startConditionDescription.slice(0, 20) + '...'
+        : startConditionDescription;
 
       return {
         botName: (
@@ -207,7 +214,26 @@ export const useMessageBotsList = ({
             {item?.intent && <DefaultTag intent={item?.intent} />}
           </div>
         ),
-        trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
+        trigger: (
+          <Tooltip
+            title={isLong ? startConditionDescription : ''}
+            disableHoverListener={!isLong}
+            arrow
+          >
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{
+                maxWidth: 200,
+                cursor: isLong ? 'pointer' : 'default',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {displayText}
+            </Typography>
+          </Tooltip>
+        ),
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
