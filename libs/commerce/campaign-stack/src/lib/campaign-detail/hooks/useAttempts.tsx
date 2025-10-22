@@ -201,6 +201,9 @@ export const useAttempts = (props: AttemptsProps) => {
       pageNo: pageNo,
       pageSize,
       campaignId,
+      ...(stats.includes('ERROR')
+        ? { attemptId: attemptId || dates[0]?.id }
+        : {}),
       ...(searchKey ? { searchKey } : {}),
       filters: {
         ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),
