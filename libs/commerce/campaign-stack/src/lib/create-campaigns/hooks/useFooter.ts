@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
@@ -31,7 +31,7 @@ export const useFooter = (props: FooterProps) => {
       type: 'new',
     });
 
-  const getPrimaryButtonStatus = () => {
+  const primaryButtonStatus = useMemo(() => {
     switch (currentStep) {
       case 'Details':
         return (
@@ -54,10 +54,10 @@ export const useFooter = (props: FooterProps) => {
             campaignData?.messages?.every((x) => !_.isEmpty(x?.value)))
         );
       case 'Products':
-        return !isEmpty(productsIds);
+        return !_.isEmpty(productsIds);
       case 'Audience':
         return campaignData?.audienceType === 'static'
-          ? !isEmpty(customersIds)
+          ? !_.isEmpty(customersIds)
           : campaignData?.audienceType === 'dynamic'
             ? campaignData?.selectedTab === 0
               ? !_.isEmpty(campaignData?.dynamicSegmentIds)
@@ -84,7 +84,7 @@ export const useFooter = (props: FooterProps) => {
       default:
         return true;
     }
-  };
+  }, [currentStep, campaignData, error, fileData, productsIds, customersIds]);
 
   const isSaveDisabled =
     actionType === CampaignActionType.CAMPAIGN_EDIT
@@ -117,12 +117,19 @@ export const useFooter = (props: FooterProps) => {
           _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
 
+  console.log(
+    'getPrimaryButtonStatus',
+    primaryButtonStatus,
+    campaignData?.adSource === AdSource.INDIAMART,
+    campaignData?.adSource
+  );
+
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
-    getPrimaryButtonStatus,
+    primaryButtonStatus,
     isSaveDisabled,
   };
 };

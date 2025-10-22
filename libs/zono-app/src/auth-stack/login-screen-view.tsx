@@ -28,13 +28,14 @@ import {
   emailOrMobileValidate,
   ERROR_MESSAGES,
   onlyDigits,
+  appendCountryCode,
 } from '@zonofi/common';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../locales';
 
-const MAX_LEN = 10;
+const MAX_LEN = 15;
 
 const errorInitialState = {
   errorMessage: '',
@@ -83,7 +84,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       const mfaStatus = response?.data?.mfaStatus;
 
       navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-        inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
+        inputValue,
         isMobile,
         mfaStatus,
         notAvailableChannel,
@@ -187,7 +188,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       inputIsMobileNumber
         ? post({
             authChannel: 'mobile',
-            mobile: `091${inputRef?.current?.getTextValue().toString()}`,
+            mobile: appendCountryCode(
+              inputRef?.current?.getTextValue().toString()
+            ),
             doCreateUser: false,
           })
         : post({
@@ -206,7 +209,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       response.isSuccess &&
       inputText &&
       ((!_.isEmpty(mobileResponseText) &&
-        mobileResponseText !== `091${inputText}`) ||
+        mobileResponseText !== appendCountryCode(inputText)) ||
         (!_.isEmpty(emailResponseText) && emailResponseText !== inputText))
     ) {
       setError(errorInitialState);
@@ -288,7 +291,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           }}
           validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
-          prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
+          needCountryCode={inputIsMobileNumber}
           containerStyle={[globalStyles.width100, globalStyles.height50]}
           setInputText={setInputText}
           keyboardType={InputKeyboardType.EMAIL}

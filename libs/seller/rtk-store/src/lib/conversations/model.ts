@@ -76,6 +76,15 @@ export interface ConversationData {
   customerId: string;
   summary?: string;
   chatId?: string;
+  isWidgetChat?: boolean;
+  isRegisteredCustomer?: boolean;
+  widgetChat?: {
+    customerLocation: string;
+    isWidgetChat: boolean;
+    referralSource: string;
+    registrationStatus: string;
+    sessionId: string;
+  };
 }
 
 export interface ConversationMetadata {

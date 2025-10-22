@@ -27,6 +27,16 @@ const firmList = [
   { key: 'third', title: Strings.CFA_DIVISION },
 ];
 
+function isValidValue(value: any): boolean {
+  return (
+    !isEmpty(value) &&
+    value !== 'N.A.' &&
+    !isNull(value) &&
+    !isUndefined(value) &&
+    value !== 0
+  );
+}
+
 export const useCustomerFirmDetails = (inviteId?: string) => {
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   const channel = getCurrentChannel(store.getState());
@@ -101,26 +111,15 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
 
   const handleSavePress = useCallback(
     (data: any, section?: 'savecfa' | 'removecfa') => {
-      function isValidValue(value: any): boolean {
-        return (
-          !isEmpty(value) &&
-          value !== 'N.A.' &&
-          !isNull(value) &&
-          !isUndefined(value) &&
-          value !== '091' &&
-          value !== 0
-        );
-      }
-
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
         phone: isValidValue(data?.companyPhone1)
-          ? String(data.companyPhone1)
-          : String(getCustomer?.invite?.phone),
+          ? data.companyPhone1?.slice(1)
+          : getCustomer?.invite?.phone?.slice(1),
         ...(isValidValue(data?.companyPhone2)
-          ? { phone2: data.companyPhone2 }
+          ? { phone2: data.companyPhone2?.slice(1) }
           : isValidValue(getCustomer?.invite?.phone2)
-            ? { phone2: getCustomer?.invite?.phone2 }
+            ? { phone2: getCustomer?.invite?.phone2?.slice(1) }
             : {}),
         inviteId: String(getCustomer?.inviteId) || String(customerId),
         customerDetails: {
@@ -129,7 +128,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
             companyName: data.companyName,
           }),
           ...(isValidValue(data?.companyPhone1) && {
-            telephone: data.companyPhone1,
+            telephone: data.companyPhone1?.slice(1),
           }),
           ...(isValidValue(data?.companyEmail) && { email: data.companyEmail }),
           ...(isValidValue(data?.cstnumber) && { CSTNumber: data.cstnumber }),

@@ -33,6 +33,10 @@ import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
 import { TextInput } from './text-input';
+import { TouchableEvent } from './touchable-event';
+import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
+import { CountryListModal } from './country-list-modal';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -71,6 +75,7 @@ interface AnimatedTextInputProps {
   placeholderTextColor?: ColorValue;
   needErrorIcon?: boolean;
   validateInput?: ValidationRule;
+  needCountryCode?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -106,6 +111,7 @@ export const AnimatedTextInput = forwardRef(
       placeholderTextColor,
       needErrorIcon,
       validateInput,
+      needCountryCode = false,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -120,6 +126,11 @@ export const AnimatedTextInput = forwardRef(
     const [inputHeight, setInputHeight] = useState<number | undefined>(
       typeof textInputheight === 'number' ? textInputheight : undefined
     );
+    const [selectedCountry, setSelectedCountry] = useState<
+      CountryObject | undefined
+    >();
+
+    const countryListModalRef = useRef<BottomSheetModal>(null);
 
     const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
@@ -131,6 +142,14 @@ export const AnimatedTextInput = forwardRef(
         onValidate(isValid, value);
       }
     };
+
+    useEffect(() => {
+      const defaultCountryCode = i18nService.getDefaultCountryCode();
+      const defaultCountry = COUNTRIES_DATA.find(
+        (x) => x.code === defaultCountryCode
+      );
+      setSelectedCountry(defaultCountry);
+    }, []);
 
     useEffect(() => {
       if (autofocus) onFocus();
@@ -232,13 +251,56 @@ export const AnimatedTextInput = forwardRef(
                   prefixTextStyle || [
                     globalStyles.ttHovesRegular16,
                     globalStyles.mR6,
-                    { color: colors['lightTheme'].textPrimary },
+                    {
+                      color: colors['lightTheme'].textPrimary,
+                      opacity: editable ? 1 : 0.5,
+                    },
                   ]
                 }
               >
                 {prefix}
               </Text>
             )}
+            {needCountryCode && (
+              <TouchableEvent
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  { opacity: editable ? 1 : 0.5 },
+                ]}
+                onPress={() => countryListModalRef.current?.present()}
+                disabled={!editable}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular16,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                </Text>
+
+                <Icon
+                  type={'entypo'}
+                  name={'chevron-thin-down'}
+                  size={15}
+                  style={[
+                    globalStyles.mL6,
+                    { marginTop: 1, color: colors['lightTheme'].black },
+                  ]}
+                />
+                <View
+                  style={[
+                    globalStyles.mH8,
+                    {
+                      width: 1.2,
+                      height: 20,
+                      backgroundColor: colors['lightTheme'].mistGray,
+                    },
+                  ]}
+                />
+              </TouchableEvent>
+            )}
+
             <TextInput
               ref={textRef}
               inputAccessoryViewID={
@@ -259,7 +321,7 @@ export const AnimatedTextInput = forwardRef(
                 globalStyles.flex1,
                 textFontStyle || globalStyles.ttHovesRegular16,
                 {
-                  opacity: !editable ? 0.5 : 1,
+                  opacity: editable ? 1 : 0.5,
                   color: colors['lightTheme'].textPrimary,
                   minHeight: textInputheight,
                   height: multiline ? inputHeight : textInputheight,
@@ -380,6 +442,17 @@ export const AnimatedTextInput = forwardRef(
               </View>
             </InputAccessoryView>
           )}
+
+        <CountryListModal
+          ref={countryListModalRef}
+          handleClose={() => countryListModalRef?.current?.dismiss()}
+          onCountrySelectPress={(item: CountryObject) => {
+            setSelectedCountry(item);
+            i18nService.setCurrentCountryCode(item.code);
+            countryListModalRef?.current?.dismiss();
+          }}
+          currentCountry={selectedCountry}
+        />
       </>
     );
   }

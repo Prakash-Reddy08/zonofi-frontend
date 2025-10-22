@@ -28,7 +28,7 @@ import { buildCustomerThreadFilter } from '../../hooks';
 export const useGetThreadListForOrder = () => {
   const navigation = useNavigation();
   // Refs
-  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextPageTokenRef = useRef<string | undefined>();
 
   // State
@@ -222,9 +222,12 @@ export const useGetThreadListForOrder = () => {
   // Back handler
   useEffect(() => {
     const onBackPress = () => handleGoBack();
-    BackHandler.addEventListener('hardwareBackPress', onBackPress);
-    return () =>
-      BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+
+    return () => backHandler.remove();
   }, []);
 
   return {

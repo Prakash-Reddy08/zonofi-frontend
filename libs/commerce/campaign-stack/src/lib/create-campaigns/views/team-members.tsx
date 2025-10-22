@@ -191,7 +191,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
       <div style={{ ...globalStyles.pL16 }}>
         <CustomHeader
           left={['heading']}
-          right={['search', 'filter', 'break', 'other']}
+          right={['search', 'break', 'other']}
           filter={{}}
           heading={{
             text: `${campaignData?.teamMembers?.length} Team Member Selected`,
@@ -210,6 +210,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                 selectAndSearchClick={setOpenTeamMemberDrawer}
                 type={'Team Member'}
                 setOpenUploadDrawer={() => {}}
+                isButton={true}
               />
             </div>,
           ]}

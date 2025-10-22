@@ -12,7 +12,8 @@ import {
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ZoAvatar } from '@zonofi/zo-components';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useGrowCustomerDetailsLedger = ({
@@ -245,6 +246,7 @@ export const useGrowCustomerDetailsLedger = ({
             label: i?.name,
             val: i?.id,
             info: i?.mobile ? `+${i?.mobile}` : undefined,
+            zoavatar: i?.name,
           };
         }),
         options:
@@ -253,6 +255,7 @@ export const useGrowCustomerDetailsLedger = ({
               label: i?.name,
               val: i?.id,
               info: i?.mobile ? `+${i?.mobile}` : undefined,
+              zoavatar: i?.name,
             };
           }) || [],
         isLoadingOptions:

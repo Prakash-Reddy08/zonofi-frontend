@@ -263,14 +263,17 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           >
             {value !== '-'
               ? Number(value) < 0
-                ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-                : getCalculatedAmount(value?.toString())
+                ? `-${getCalculatedAmount(
+                    Math.abs(Number(value)).toString(),
+                    true
+                  )}`
+                : getCalculatedAmount(value?.toString(), true)
               : '-'}
           </div>
           {value !== '-' && (
             <TogglePopUp
               heading={''}
-              value={getFormattedAmount(Number(value))}
+              value={getFormattedAmount(Number(value), true)}
             />
           )}
         </div>

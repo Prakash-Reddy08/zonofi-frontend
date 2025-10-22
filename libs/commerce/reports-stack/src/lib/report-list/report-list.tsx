@@ -243,10 +243,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       productTitle: (
         <span className="primary-font-regular">{item?.productname}</span>
       ),
-      orderdate:
+      orderDate:
         item?.date && !_.isEmpty(item?.date)
           ? moment(item?.date).format('Do MMM, YYYY')
-          : item?.orderDate,
+          : item?.orderdate,
       // clockIns: item?.isFooter
       //   ? ''
       //   : item?.clockInTime
@@ -495,7 +495,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             ) ?? '-'),
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
-          ? getFormattedAmount(Number(item?.orderValue), true)
+          ? getFormattedAmount(Number(item?.orderValue))
           : (item?.orderValue ?? '-'),
       invoices: item?.totalInvoices ?? '-',
       paymentCollectedValue: item?.paymentCollected ?? '-',
@@ -539,15 +539,15 @@ export const ReportList: React.FC<ReportListProps> = ({
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
-        ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByUpi) !== 0
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? Number(item?.paymentCollectedByCash) !== 0
             ? getFormattedAmount(Number(item?.paymentCollectedByCash), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? Number(item?.paymentCollectedByUpi) !== 0
+          ? Number(item?.paymentCollectedByCheque) !== 0
             ? getFormattedAmount(Number(item?.paymentCollectedByCheque), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByCheque

@@ -693,6 +693,7 @@ export interface UpdateMessageBotSettingRequest {
   };
   body: {
     name?: string;
+    intent?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;

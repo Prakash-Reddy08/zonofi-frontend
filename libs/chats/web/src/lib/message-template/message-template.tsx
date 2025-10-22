@@ -89,6 +89,7 @@ const MessageTemplateView = forwardRef(
       template,
       bannerData,
       TemplateComponents(variant),
+      msgType,
       generateFileUrlPayload
     );
 

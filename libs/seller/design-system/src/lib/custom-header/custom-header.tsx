@@ -352,7 +352,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: (
         <img
           src={SHARED_SVGS.PlusOutline}
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: 'pointer', height: 18, marginLeft: 8 }}
           alt=""
           onClick={() => {
             onAddAction && onAddAction();

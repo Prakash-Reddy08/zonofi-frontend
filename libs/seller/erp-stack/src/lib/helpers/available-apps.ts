@@ -56,7 +56,7 @@ export const availableIntegrationApps: AvailableApps[] = [
     logoSrc: getS3AssetUrl('zoho-icon.svg'),
     isInstalled: false,
     isVisible: false,
-    isAvailable: false,
+    isAvailable: true,
   },
   {
     id: AppListCodes.SHOPIFY,

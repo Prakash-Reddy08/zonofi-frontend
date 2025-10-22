@@ -15,7 +15,6 @@ import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
-import { appendCountryCode } from '@zonofi/common';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -91,7 +90,7 @@ export const useAddSalesTeamDrawer = (
     createTeamMember({
       workspaceId: workspaceId,
       userType: 'Sales',
-      phone: appendCountryCode(addSalesTeamDetails?.mobile),
+      phone: addSalesTeamDetails?.mobile,
       ...(addSalesTeamDetails?.email
         ? { email: addSalesTeamDetails?.email }
         : {}),

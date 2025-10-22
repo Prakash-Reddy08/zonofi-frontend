@@ -54,6 +54,8 @@ export const ImageView: React.FC<ImageViewProps> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {

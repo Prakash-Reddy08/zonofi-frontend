@@ -30,7 +30,8 @@ export const useDetails = (props: UseDetailsProps) => {
   const [userRole, setUserRole] = useState<{ id: string; name: string }[]>([]);
   const [userName, setUserName] = useState(salesManData.name);
   const [userEmail, setUserEmail] = useState(salesManData.email);
-  const [userMobile, setUserMobile] = useState(salesManData.mobile.slice(2));
+  const [userMobile, setUserMobile] = useState(salesManData.mobile);
+  const [userCountryCode, setUserCountryCode] = useState(salesManData.mobile);
   const [editDetails, setEditDetails] = useState(false);
   const [editPhnEmail, setEditPhnEmail] = useState(false);
   const [userType, setUserType] = useState<string>('');
@@ -148,6 +149,7 @@ export const useDetails = (props: UseDetailsProps) => {
     if (salesManData.mobile) {
       const phoneData = splitPhoneNumber(salesManData.mobile);
       setUserMobile(phoneData.phone);
+      setUserCountryCode(phoneData.dialCode);
     }
 
     if (salesManData.cfas) {
@@ -263,6 +265,7 @@ export const useDetails = (props: UseDetailsProps) => {
     setToastMsg,
     setSelectedCfa,
     setUserMobile,
+    userCountryCode,
     setUserEmail,
     setEditDivision,
     setSelectedDivision,

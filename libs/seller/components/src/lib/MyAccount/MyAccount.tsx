@@ -37,7 +37,6 @@ import { ManageAccount } from '../ManageAccount/manage-account';
 import { Credits } from './Credits/Credits';
 import { ManagePlans } from './components/manage-plans';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
-import { appendCountryCode } from '@zonofi/common';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -356,10 +355,7 @@ export const MyAccount: React.FC = () => {
         // routeHierarchy: hierarchy.routeHierarchy,
         ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
-        mobile: firmDetails.mobile ? appendCountryCode(firmDetails.mobile) : '',
-        // ...(firmDetails?.language
-        //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
-        //   : {}),
+        mobile: firmDetails.mobile ? firmDetails.mobile : '',
       });
     }
   };

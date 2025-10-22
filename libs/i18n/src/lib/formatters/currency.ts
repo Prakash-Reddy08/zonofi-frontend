@@ -115,3 +115,12 @@ export function isValidDecimalCurrency(
 
   return regex.test(cleanValue);
 }
+
+export function getMaxDecimalPlaces(currency: SupportedCurrency): number {
+  const options = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+  }).resolvedOptions();
+
+  return options.maximumFractionDigits ?? 2;
+}

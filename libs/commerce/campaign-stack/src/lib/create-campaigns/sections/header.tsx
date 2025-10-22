@@ -89,7 +89,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
-    getPrimaryButtonStatus,
+    primaryButtonStatus,
     isSaveDisabled,
   } = useFooter({ currentStep, campaignData, fileData, error, actionType });
 
@@ -358,10 +358,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   isSendButton: currentStep === 'Preview' ? true : false,
                   font: 'semibold',
                   borderRadius: '4px',
-                  disabled: !getPrimaryButtonStatus(),
-                  backgroundColor: !getPrimaryButtonStatus()
-                    ? '#7EC8F1'
-                    : '#32A7E8',
+                  disabled: !primaryButtonStatus,
+                  backgroundColor: !primaryButtonStatus ? '#7EC8F1' : '#32A7E8',
                 }}
                 secondary={undefined}
               />

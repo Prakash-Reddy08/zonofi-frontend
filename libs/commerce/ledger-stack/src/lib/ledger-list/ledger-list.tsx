@@ -106,7 +106,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             }}
           >
             {' '}
-            {getFormattedAmount(ledger?.creditAmount)}
+            {getFormattedAmount(ledger?.creditAmount, true)}
           </Text>
         ),
         debited: (
@@ -119,7 +119,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               ...textStyle,
             }}
           >
-            {getFormattedAmount(ledger?.debitAmount)}
+            {getFormattedAmount(ledger?.debitAmount, true)}
           </Text>
         ),
         referenceNumber: ledger?.chequeNumber ?? '-',
@@ -128,7 +128,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           : '-',
         balance: (
           <Text style={{ color: theme.text.primary, ...textStyle }}>
-            {getFormattedAmount(ledger.balance)}
+            {getFormattedAmount(ledger.balance, true)}
           </Text>
         ),
         action:

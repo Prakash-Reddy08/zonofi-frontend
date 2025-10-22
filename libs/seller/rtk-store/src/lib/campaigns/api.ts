@@ -441,7 +441,14 @@ export const campaginsApi = Api.injectEndpoints({
                 selected: false,
               })
             );
-            const typeArray = data?.type?.map((type) => ({
+            const audienceTypeArray = data?.audienceType?.map((type) => ({
+              id: type,
+              name: type,
+              eitherOr: true,
+              selected: false,
+            }));
+
+            const adSourceArray = data?.adSource?.map((type) => ({
               id: type,
               name: type,
               eitherOr: true,
@@ -462,11 +469,20 @@ export const campaginsApi = Api.injectEndpoints({
               'false'
             )?.filter((x: any) => x?.value);
 
-            const typeList = mapDataToInputItems(
-              typeArray,
+            const audienceTypeList = mapDataToInputItems(
+              audienceTypeArray,
               'id',
               'name',
-              'false'
+              'false',
+              true
+            )?.filter((x: any) => x?.value);
+
+            const adSourceList = mapDataToInputItems(
+              adSourceArray,
+              'id',
+              'name',
+              'false',
+              true
             )?.filter((x: any) => x?.value);
 
             dispatch(
@@ -475,7 +491,8 @@ export const campaginsApi = Api.injectEndpoints({
                 filters: {
                   campaignStatus: statusList,
                   imagePreview: imagePreviewList,
-                  type: typeList,
+                  audienceType: audienceTypeList,
+                  adSource: adSourceList,
                 },
               })
             );
@@ -485,7 +502,8 @@ export const campaginsApi = Api.injectEndpoints({
                 filters: {
                   campaignStatus: statusList,
                   imagePreview: imagePreviewList,
-                  type: typeList,
+                  audienceType: audienceTypeList,
+                  adSource: adSourceList,
                 },
               })
             );
@@ -505,7 +523,7 @@ export const campaginsApi = Api.injectEndpoints({
                 filterKey: ListFilterKeys.CampaignByStatus,
               },
               {
-                dataKey: 'type',
+                dataKey: 'audienceType',
                 idKey: '',
                 valueKey: '',
                 filterKey: ListFilterKeys.CampaignType,

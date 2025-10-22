@@ -386,10 +386,13 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
         transactionType: item?.transactionType,
         amountPaid: (
           <TextPair
-            firstText={getFormattedAmount(Number(item?.transactionAmount))}
+            firstText={getFormattedAmount(
+              Number(item?.transactionAmount),
+              true
+            )}
             secondText={
               isMapped
-                ? getFormattedAmount(mappedTo?.transaction_Amount)
+                ? getFormattedAmount(mappedTo?.transaction_Amount, true)
                 : 'N/A'
             }
           />

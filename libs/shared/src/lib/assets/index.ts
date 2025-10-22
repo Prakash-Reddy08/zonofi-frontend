@@ -850,7 +850,7 @@ import NotificationIcon from './svgs/notification-icon.svg';
 import MessageResponseIcon from './svgs/message-resonse-icon.svg';
 import SettingsIcon from './svgs/search-icon.svg';
 import SearchIconBlack from './svgs/search-icon-black.svg';
-
+import PublishSendIconBlue from './svgs/publish-send-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1697,6 +1697,7 @@ export const SHARED_SVGS = {
   ColorPalette,
   WhiteTick,
   SearchIconBlack,
+  PublishSendIconBlue,
 };
 
 export * from './svgs/sidebar-icons';

@@ -839,9 +839,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           columns={draftCfaColumns}
           cfaData={criteriaData?.cfaData}
-          startRecord={0}
-          endRecord={0}
-          totalCount={0}
+          startRecord={criteriaData?.cfaData?.startRecord}
+          endRecord={criteriaData?.cfaData?.endRecord}
+          totalCount={criteriaData?.cfaData?.totalCount}
           setPageNo={(number) => {
             updatePreferences({ pageNo: number });
           }}

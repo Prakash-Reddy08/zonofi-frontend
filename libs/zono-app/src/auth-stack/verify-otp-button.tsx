@@ -27,7 +27,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
 import { Strings } from '../locales';
 import { Platform } from 'react-native';
-import { AppName, DevicePlatform } from '@zonofi/common';
+import { appendCountryCode, AppName, DevicePlatform } from '@zonofi/common';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -73,7 +73,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     if (channel === 'mobile') {
       verifyOtp({
         ...payload,
-        mobile: inputValue,
+        mobile: appendCountryCode(inputValue),
       });
     } else {
       verifyOtp({

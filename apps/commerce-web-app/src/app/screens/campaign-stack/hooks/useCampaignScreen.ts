@@ -362,8 +362,8 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
-    const type = appliedSiftFilters?.type;
-
+    const audienceType = appliedSiftFilters?.audienceType;
+    const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -372,7 +372,8 @@ export const useCampaingScreen = () => {
         ...(imagePreview
           ? { imagePreview }
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
-        ...(type ? { type } : {}),
+        ...(audienceType ? { audienceType } : {}),
+        ...(adSource ? { adSource: adSource?.[0] } : {}),
       },
       params: {
         pageNo: pageNo,

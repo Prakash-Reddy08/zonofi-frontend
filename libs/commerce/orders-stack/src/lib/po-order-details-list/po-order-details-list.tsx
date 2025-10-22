@@ -670,7 +670,7 @@ const InputField = ({
           borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
           borderStyle: 'solid',
           minWidth: 40,
-          maxWidth: 80,
+          maxWidth: 120,
           alignItems: 'center',
         }}
         onClick={() => {

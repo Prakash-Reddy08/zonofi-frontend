@@ -170,6 +170,7 @@ export const useUpdateAddProductInfo = () => {
               .convertToMajorCurrency(productVariant?.price)
               ?.toString() || '',
           category: modifiedCategoryPayload(rootCategoryPayload),
+          segments: productVariant.segments || [],
           sku: productVariant.sku,
           packSize: productVariant.packSize?.toString() || '',
           minOrderQty: productVariant.minOrderQty?.toString() || '',
@@ -179,7 +180,7 @@ export const useUpdateAddProductInfo = () => {
           currentStock: '',
           ptr: productVariant?.PTR?.toString() || '',
           id: product?.id?.toString(),
-          pvId: productVariant?.id?.toString(),
+          pvId: productVariant?.id?.toString() ?? '',
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);

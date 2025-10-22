@@ -90,6 +90,7 @@ export const CampaignDetail = () => {
   const { attemptsData } = useAttempts({
     setWarningModal,
     campaginDetails: campaginDetails?.data,
+    selectedStatusFilter,
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -230,8 +231,16 @@ export const CampaignDetail = () => {
                   className={`campaign-analytics-tabs-view ${
                     tab.tabName === selectedTab ? 'selected' : ' '
                   } 
-                        ${tab.tabName === 'Customers Stats' ? ' tour-campaign-customer-tab ' : ''}
-                        ${tab.tabName === 'Products' ? ' tour-campaign-product-tab ' : ''}
+                        ${
+                          tab.tabName === 'Customers Stats'
+                            ? ' tour-campaign-customer-tab '
+                            : ''
+                        }
+                        ${
+                          tab.tabName === 'Products'
+                            ? ' tour-campaign-product-tab '
+                            : ''
+                        }
                         `}
                   onClick={() => {
                     setSelectedTab(tab.tabName);

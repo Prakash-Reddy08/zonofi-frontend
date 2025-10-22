@@ -19,7 +19,7 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { Button, useTheme } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import { isEmpty, isString, isUndefined } from 'lodash';
@@ -79,15 +79,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
-  const userRole = workspace?.role;
-  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
-    'team_member_write',
-  ]);
+
   const [modal, setModal] = useState({
     id: '',
     open: false,
@@ -285,12 +281,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        const phone = val.match(/\d+/g) || [];
-        let number = phone[0] || '';
-        if (number.length >= 10) {
-          number = number.substring(0, 10);
-        }
-        setTeamDetails({ ...teamDetails, mobileNumber: number });
+        if (val.length <= 15)
+          setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
     },
     email: {
@@ -728,13 +720,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             marginTop: 2,
           }}
         >
-          Share the below credentials with your team member to access the
-          PharmConnect.
+          Share the below credentials with your team member to access the ZoTok.
         </Text>
         {renderContent('Login URL', window.location.hostname, true)}
         {renderContent(
           'Mobile Number (Login Id)',
-          teamDetails.mobileNumber,
+          appendCountryCode(teamDetails.mobileNumber),
           true
         )}
         {renderContent(
@@ -1212,160 +1203,81 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   return (
     <>
-      {/* <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
-        <Text
-          style={[
-            styles.text,
-            {
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          ]}
-        >
-          {isUserAllowedToUpdateTeamMember ? 'Manage Teams' : 'Teams'}
-        </Text>
-        <Text
-          style={[
-            styles.text2,
-            {
-              color: theme.enableEdit ? theme.text.primary : '#808285',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            },
-          ]}
-        >{`${userCount} Users`}</Text>
-      </View> */}
-      {/* <View style={styles.flexRow}> */}
-      {/* <View style={[styles.searchContainer]}>
-          <Icon
-            type={'feather'}
-            name={'search'}
-            size={20}
-            style={{ marginRight: 10 }}
-            color={colors.gray.primary}
+      <MuiButton
+        size="small"
+        variant="text"
+        onClick={handleClick}
+        style={{
+          ...theme.fontConfig.medium,
+          fontSize: '16px',
+          color: '#33A7E8',
+          boxShadow: 'none',
+          textTransform: 'none',
+        }}
+        sx={{
+          backgroundColor: 'transparent',
+          border: '1px solid transparent',
+          '.MuiButton-startIcon, .MuiButton-endIcon': {
+            marginLeft: 0,
+          },
+          '&:hover': {
+            borderRadius: '40x',
+            backgroundColor: '#e8f4fb',
+            border: '1px solid #2c9ad9',
+          },
+        }}
+        startIcon={
+          <img
+            alt="add-circle"
+            src={SHARED_SVGS.AddCircle}
+            width="12px"
+            height="12px"
+            style={{ marginTop: '2px' }}
           />
-          <TextInput
-            style={{
-              width: '90%',
-              fontSize: 14,
-              color: theme.text.primary,
-              ...theme.fontConfig.semiBold,
-            }}
-            value={searchInput}
-            onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
-            onChangeText={(text) => {
-              if (textInputValidate(text).success) {
-                setSearchInput(text);
-              }
-            }}
-            ref={inputRef}
-            placeholder={'Search by name and mobile number'}
-            placeholderTextColor={
-              theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
-            }
-          />
-          {searchInput?.length > 2 && (
-            <TouchableOpacity
-              style={styles.circle}
-              onPress={() => {
-                handleSearchInput();
-              }}
-            >
-              <Icon
-                type="entypo"
-                name="cross"
-                size={14}
-                color={colors.white.color}
-              />
-            </TouchableOpacity>
-          )}
-        </View> */}
-      <>
-        <MuiButton
-          size="small"
-          variant="text"
-          onClick={handleClick}
-          style={{
-            ...theme.fontConfig.medium,
-            fontSize: '16px',
-            color: '#33A7E8',
-            boxShadow: 'none',
-            textTransform: 'none',
-          }}
-          sx={{
-            backgroundColor: 'transparent',
-            border: '1px solid transparent',
-            '.MuiButton-startIcon, .MuiButton-endIcon': {
-              marginLeft: 0,
-            },
-            '&:hover': {
-              borderRadius: '40x',
-              backgroundColor: '#e8f4fb',
-              border: '1px solid #2c9ad9',
-            },
-          }}
-          startIcon={
-            <img
-              alt="add-circle"
-              src={SHARED_SVGS.AddCircle}
-              width="12px"
-              height="12px"
-              style={{ marginTop: '2px' }}
-            />
-          }
-        >
-          Create Member
-        </MuiButton>
-        <Popover
-          id={id}
-          open={open}
-          anchorEl={anchorEl}
-          onClose={() => onPopOverClose()}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'center',
-          }}
-          PaperProps={{
-            sx: {
-              // p: 2,
-              marginTop: 0,
-              backgroundColor: theme?.menu?.background,
-            },
-            elevation: 3, // Android elevation
-            shadowColor: '#00000029',
-            shadowOffset: {
-              width: 0,
-              height: 3,
-            },
+        }
+      >
+        Create Member
+      </MuiButton>
+      <Popover
+        id={id}
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => onPopOverClose()}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        PaperProps={{
+          sx: {
+            // p: 2,
+            marginTop: 0,
             backgroundColor: theme?.menu?.background,
-            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-            height: 'auto',
-            shadowOpacity: 0.6,
-            shadowRadius: 6,
-            borderWidth: 1,
-            borderStyle: 'solid',
-            maxWidth: 460,
-            borderRadius: 8,
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'center',
-          }}
-        >
-          {/* <Typography sx={{ p: 2 }}> */}
-          {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-          {/* </Typography> */}
-        </Popover>
-      </>
-      {/* </View> */}
-      {/* <Toast
-        open={toastMessage?.title?.length > 0 && toast}
-        setToast={() => setToast(false)}
-        showButton={false}
-        title={toastMessage?.title}
-        description={toastMessage?.message}
-      /> */}
+          },
+          elevation: 3, // Android elevation
+          shadowColor: '#00000029',
+          shadowOffset: {
+            width: 0,
+            height: 3,
+          },
+          backgroundColor: theme?.menu?.background,
+          borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+          height: 'auto',
+          shadowOpacity: 0.6,
+          shadowRadius: 6,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          maxWidth: 460,
+          borderRadius: 8,
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
+      >
+        {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
+      </Popover>
     </>
   );
 };
