@@ -33,6 +33,8 @@ export const Criteria = (props: CriteriaProps) => {
     totalCount,
     onShowMore,
   } = props;
+
+  console.log(props, 'Criteria component data');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 

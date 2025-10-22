@@ -348,6 +348,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         body: {
           workspaceId: string;
+          label: string;
         };
       }
     >({

@@ -350,12 +350,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
 
       let dateError = '';
-      const start = !_.isEmpty(data_?.startDate)
-        ? dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss')
-        : '';
-      const end = !_.isEmpty(data_.endDate)
-        ? dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss')
-        : '';
+      const start = !_.isEmpty(data_?.startDate) ? dayjs(data_.startDate) : '';
+      const end = !_.isEmpty(data_.endDate) ? dayjs(data_.endDate) : '';
       const now = dayjs(); // Current date and time
       if (
         (typeof start !== 'string' && start.isBefore(now)) ||
@@ -404,14 +400,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
-            ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+            ? { startDate: start }
             : { startDate: '' }),
           ...(!_.isEmpty(data_.startDate)
-            ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+            ? { startTime: start }
             : { startTime: '' }),
-          ...(!_.isEmpty(data_.endDate)
-            ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-            : { endDate: '' }),
+          ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
           repeatFrequency: '1',
           isTriggerOnDay: true,
           repeatType: data_.repeatType ?? RepeatTypeEnum.DAY,
@@ -424,17 +418,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
-          ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          ? { startDate: start }
           : { startDate: '' }),
-        ...(!_.isEmpty(data_.endDate)
-          ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : { endDate: '' }),
+        ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
         ...(!_.isEmpty(data_.startDate)
-          ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          ? { startTime: start }
           : { startTime: '' }),
-        ...(!_.isEmpty(data_.endDate)
-          ? { endTime: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : { endTime: '' }),
+        ...(!_.isEmpty(data_.endDate) ? { endTime: end } : { endTime: '' }),
         template: campaign,
         dateError,
         ...(productsData && { productsData }),
