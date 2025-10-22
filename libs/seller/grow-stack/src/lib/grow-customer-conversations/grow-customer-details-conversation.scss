@@ -1,7 +1,7 @@
 .grow-customer-details-conversation {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   width: 100%;
   align-items: center;
   height: 100%;
@@ -16,8 +16,8 @@
   &-header {
     display: flex;
     flex-direction: row;
-    gap: 4px;
-    padding-block: 8px;
+    gap: 8px;
+    // padding-block: 8px;
     box-sizing: border-box;
     background-color: #ecf0f5;
     position: sticky;

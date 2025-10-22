@@ -1050,7 +1050,9 @@ export type SalesTeamClockInReportColumnKey =
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'paymentsCollectedByCheque'
+  | 'clockInLocation'
+  | 'clockOutLocation';
 
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
@@ -1330,8 +1332,6 @@ export type TableKey =
   | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
-  | 'chatActionSendPrices'
-  | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
   | 'chatActionViewProducts'

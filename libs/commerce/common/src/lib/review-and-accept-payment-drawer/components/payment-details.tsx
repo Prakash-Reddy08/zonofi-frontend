@@ -14,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { spawn } from 'child_process';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -187,7 +186,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               />
               <PaymentSummary
                 label="Amount"
-                value={getFormattedAmount(formData?.amountPaid)}
+                value={getFormattedAmount(formData?.amountPaid, true)}
               />
             </div>
             <div className="payment-details-body-section">
@@ -286,7 +285,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 value={formData?.amountPaid}
                 required={true}
                 placeholder="4000"
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                inputVariant="currency"
               />
             </div>
             {rows}

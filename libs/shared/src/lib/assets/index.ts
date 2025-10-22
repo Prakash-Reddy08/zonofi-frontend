@@ -314,6 +314,9 @@ import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
 import { ReactComponent as DownArrowComp } from './svgs/down-arrow.svg';
+import { ReactComponent as UpArrowComp } from './svgs/arrow-up-new.svg';
+import { ReactComponent as SelectArrowDownComp } from './svgs/select_arrow_down.svg';
+import { ReactComponent as SelectArrowUpComp } from './svgs/select_arrow_up.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
 import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
@@ -504,6 +507,8 @@ import NoBotsImage from './pngs/no-bots-image.png';
 import NoSyncImage from './pngs/no-sync-image.png';
 import NoImportsImage from './pngs/no-imports-image.png';
 import NoCfaImage from './pngs/no-cfa-image.png';
+import cfaLocationIcon from './pngs/cfa-location-icon.png';
+import NoSegmentChart from './pngs/no-segments-chart.png';
 import NoHeadDivisions from './pngs/no-head-divisions.png';
 import NoDivisionsImage from './pngs/no-divisions-image.png';
 import NoFilteredResults from './pngs/no-filtered-results.png';
@@ -576,6 +581,7 @@ import { ReactComponent as plusIconComponent } from './svgs/plus.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
 import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
 import MetaIcon from './pngs/meta-logo.png';
+import MetaIcon_ from './svgs/meta-icon.svg';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
@@ -711,6 +717,7 @@ import WebsiteEmail from './svgs/website-email.svg';
 import WabaSetupIcon from './pngs/waba-setup-icon.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
+import IndiaMartIcon from './pngs/india-mart.png';
 import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
 import ZoomIn from './svgs/zoom-in.svg';
 import ZoomOut from './svgs/zoom-out.svg';
@@ -778,6 +785,7 @@ import GrowSetupLoaderLottie from './lotties/grow-setup-loader.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
 import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
+import EventsIcon from './svgs/events-icon.svg';
 
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
@@ -807,6 +815,7 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import ArrowRightGreyNew from './svgs/arrow_right_grey_new.svg';
 import ArrowRightBlack from './svgs/arrow-right-black.svg';
 import WhatsappIcon from './svgs/whatsapp.svg';
 import ErrorInfoIcon from './svgs/error-info.svg';
@@ -831,13 +840,23 @@ import RemoveMinusRedIcon from './svgs/remove-minus-red.svg';
 import { ReactComponent as PriceTag } from './svgs/price-tag.svg';
 import EmptyState from './svgs/empty-state.svg';
 import DeleteBucketLargeImage from './pngs/delete-bucket-large-icon.png';
+import NoInternalNotesImage from './pngs/Nointernalnotes_img.png';
 import AddGreenIcon from './svgs/add-green-icon.svg';
 import SendGreenIcon from './svgs/send-green-icon.svg';
 import ZoeyZoaiBlack from './svgs/zoey-zoai-black.svg';
 import ZotokBotIcon from './svgs/zotok-icon.svg';
 import CloseBlackOutlineCircle from './svgs/close-black-outline-circle.svg';
 import TeamMemberOwner from './svgs/team-member-owner.svg';
-
+import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
+import EmptySearchState from './svgs/empty-search-state.svg';
+import SendIcon from './svgs/send-icon.svg';
+import ColorPalette from './svgs/color-palette.svg';
+import WhiteTick from './svgs/white-tick.svg';
+import NotificationIcon from './svgs/notification-icon.svg';
+import MessageResponseIcon from './svgs/message-resonse-icon.svg';
+import SettingsIcon from './svgs/search-icon.svg';
+import SearchIconBlack from './svgs/search-icon-black.svg';
+import PublishSendIconBlue from './svgs/publish-send-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -863,6 +882,8 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  cfaLocationIcon,
+  NoSegmentChart,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
   BankEmptyStateImage: BankEmptyStateImage,
@@ -990,12 +1011,14 @@ export const SHARED_PNGS = {
   FreeImg,
   LegalDocuments,
   WabaSetupIcon,
+  IndiaMartIcon,
   ZonoMoneySimulatorHeader,
   ZonoMoneySimulatorFooter,
   WabaSetupNudgeIcon,
   SFTPIcon,
   EmptyConversation,
   DeleteBucketLargeImage,
+  NoInternalNotesImage,
 };
 
 export const SHARED_SVGS = {
@@ -1006,6 +1029,9 @@ export const SHARED_SVGS = {
   DragHandle: DragHandleComp,
   Bysegments,
   Standard,
+  NotificationIcon,
+  MessageResponseIcon,
+  SettingsIcon,
   MessageIcon,
   OnClickIcon,
   BotMoreIcon,
@@ -1112,6 +1138,7 @@ export const SHARED_SVGS = {
   dynamicSegment,
   SegmentsTabIcon,
   // DownloadOutlineIcon,
+  MetaIcon: MetaIcon_,
   ArrowPointer,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -1301,6 +1328,7 @@ export const SHARED_SVGS = {
   ReInviteIcon,
   InviteSentIcon,
   ClockBlackIcon,
+  EventsIcon,
   WhatsAppDisableIcon,
   WhatsAppIconComponent,
   ArrowRight,
@@ -1396,6 +1424,9 @@ export const SHARED_SVGS = {
   NoResults,
   DownArrow,
   DownArrowComp,
+  UpArrowComp,
+  SelectArrowDownComp,
+  SelectArrowUpComp,
   ArrowUpNew,
   RefreshIconCampaign,
   MiscTagForCustomer,
@@ -1643,6 +1674,7 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  ArrowRightGreyNew,
   ArrowRightBlack,
   WhatsappIcon,
   ErrorInfoIcon,
@@ -1670,6 +1702,13 @@ export const SHARED_SVGS = {
   ZotokBotIcon,
   CloseBlackOutlineCircle,
   TeamMemberOwner,
+  CloseCrossIconRed,
+  EmptySearchState,
+  SendIcon,
+  ColorPalette,
+  WhiteTick,
+  SearchIconBlack,
+  PublishSendIconBlue,
 };
 
 export * from './svgs/sidebar-icons';

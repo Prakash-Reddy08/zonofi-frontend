@@ -1,3 +1,4 @@
+import { Tooltip, Typography } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
@@ -70,7 +71,7 @@ export const useMessageBotsList = ({
     () => {},
     '',
     () => {},
-    '',
+    ''
   );
 
   const getStatusTag = (status: boolean) => {
@@ -106,7 +107,7 @@ export const useMessageBotsList = ({
           title: 'Bot Cloned Successfully',
           description: '',
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
     } else if (cloneMessageBotResponse?.isError) {
       const error = cloneMessageBotResponse.error as any; // cast to access response details
@@ -117,7 +118,7 @@ export const useMessageBotsList = ({
             title: error?.data?.message || 'Bad Request',
             description: '',
             type: MultiToastType.ERROR,
-          }),
+          })
         );
       }
     }
@@ -147,7 +148,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`,
+      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`
     );
   };
 
@@ -157,7 +158,7 @@ export const useMessageBotsList = ({
     return data?.data?.map((item, index) => {
       const isSpecialIntent = settingsIntents.includes(item?.intent || '');
       const isIncludesSpecialIntent = specialIntents.includes(
-        item?.intent || '',
+        item?.intent || ''
       );
       const condition = selectedTab === 1 || isSpecialIntent;
       const kebabOptions = [];
@@ -190,6 +191,12 @@ export const useMessageBotsList = ({
       const onViewResults = () => {
         navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
       };
+      const startConditionDescription =
+        item?.settings.whatsApp?.startConditionDescription || '';
+      const isLong = startConditionDescription.length > 20;
+      const displayText = isLong
+        ? startConditionDescription.slice(0, 20) + '...'
+        : startConditionDescription;
 
       return {
         botName: (
@@ -207,7 +214,26 @@ export const useMessageBotsList = ({
             {item?.intent && <DefaultTag intent={item?.intent} />}
           </div>
         ),
-        trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
+        trigger: (
+          <Tooltip
+            title={isLong ? startConditionDescription : ''}
+            disableHoverListener={!isLong}
+            arrow
+          >
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{
+                maxWidth: 200,
+                cursor: isLong ? 'pointer' : 'default',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {displayText}
+            </Typography>
+          </Tooltip>
+        ),
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,

@@ -104,7 +104,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
         </div>
         <div className="waba-templates-info-desc">
           <GetString
-            text="Sevice Provider"
+            text="Service Provider"
             fontSize="14px"
             fontColor="#8C8C8C"
           />

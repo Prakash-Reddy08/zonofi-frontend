@@ -32,6 +32,7 @@ import {
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
+import { toMajorCurrency, toMinorCurrency } from '@zonofi/common';
 
 interface TostMsg {
   toast: boolean;
@@ -244,10 +245,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
         facets: updatedFacets as any,
-        MRP: Number(formData?.mrp) * 100,
-
-        price: Number(formData?.price) * 100,
-        PTR: Number(formData?.ptr) * 100,
+        MRP: toMinorCurrency(Number(formData?.mrp)),
+        price: toMinorCurrency(Number(formData?.price)),
+        PTR: toMinorCurrency(Number(formData?.ptr)),
         upcCode: formData?.upc,
         stock: 0, // Add if needed
         ZINS: false, // Add if needed
@@ -450,10 +450,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
           price: productDetails.price
-            ? (productDetails.price / 100).toString()
+            ? toMajorCurrency(productDetails.price).toString()
             : '',
           sku: productDetails.sku || '',
-          ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
+          ptr: productDetails.PTR
+            ? toMajorCurrency(productDetails.PTR).toString()
+            : '',
 
           categories:
             productDetails.categories?.map((cat) =>
@@ -480,7 +482,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             : '',
 
           // Pricing and tax
-          mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
+          mrp: productDetails.MRP
+            ? toMajorCurrency(productDetails.MRP).toString()
+            : '',
           tax: productDetails.taxCategory
             ? {
                 value: productDetails.taxCategory.id?.toString() || '',

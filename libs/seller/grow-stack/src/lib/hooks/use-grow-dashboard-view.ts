@@ -14,7 +14,7 @@ import {
   FunnelCustomerGroupMembers,
   FunnelGroupMemberConversationPagination,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
 import { triggerToastMessage } from '../utils/toast-utils';
 
@@ -113,6 +113,15 @@ export const useGrowDashboardView = ({
     groupById: 'default',
   });
   const [searchText, setSearchText] = useState('');
+
+  const areAllEmpty = useMemo(() => {
+    if (funnelGroups.every((group) => groupMetadata[group.id]?.isLoading)) {
+      return false;
+    }
+    return funnelGroups.every(
+      (group) => (groupMembersData[group.id]?.length || 0) === 0
+    );
+  }, [funnelGroups, groupMetadata, groupMembersData]);
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
     async ({
@@ -866,5 +875,6 @@ export const useGrowDashboardView = ({
     setAppliedFilters,
     searchText,
     setSearchText,
+    areAllEmpty,
   };
 };

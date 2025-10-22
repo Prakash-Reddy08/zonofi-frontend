@@ -85,12 +85,12 @@ export const CustomerFirmDetailsView: React.FC<
       companyPhone1:
         !isEmpty(getSellerCustomer?.invite?.phone) &&
         getSellerCustomer?.invite?.phone.length === 13
-          ? `${getSellerCustomer.invite.phone.slice(3)}`
+          ? `${getSellerCustomer.invite.phone}`
           : 'N.A.',
       companyPhone2:
         !isEmpty(getSellerCustomer?.invite?.phone2) &&
         getSellerCustomer?.invite?.phone2.length === 13
-          ? `${getSellerCustomer.invite.phone2.slice(3)}`
+          ? `${getSellerCustomer.invite.phone2}`
           : 'N.A.',
     };
     setFirmdetails(firmData);

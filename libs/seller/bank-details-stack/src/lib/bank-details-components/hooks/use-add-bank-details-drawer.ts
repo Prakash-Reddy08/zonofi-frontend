@@ -23,7 +23,7 @@ import {
 } from '../common/interface';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
-import { UploadToS3 } from '@zonofi/common';
+import { mobileNumberValidate, UploadToS3 } from '@zonofi/common';
 
 const addBankDetailsDataInitialState: BankDetails = {
   accountHolderName: '',
@@ -332,11 +332,13 @@ export const useAddBankDetailsDrawer = ({
       error: 'UPI Account Holder Name Required',
       success: val.length > 0,
     }),
-    mobileNo: (val) => ({
-      error:
-        val.length === 0 ? 'Phone Number Required' : 'Invalid Phone Number',
-      success: val.length === 10,
-    }),
+    mobileNo: (val) => {
+      const validate = mobileNumberValidate(val);
+      return {
+        success: validate.success,
+        error: validate.error ?? 'Invalid Phone Number',
+      };
+    },
     qrCodeImage: (_, state) => ({
       error: 'QR Code Image Required',
       success: Boolean(state.addUpiIdsData.qrCodeImage),
@@ -457,6 +459,11 @@ export const useAddBankDetailsDrawer = ({
               workspaceId: workspaceId,
               ...changedUpiIdDetails,
               cfaCode: changedUpiIdDetails?.cfa?.name,
+              ...(changedUpiIdDetails.mobileNo
+                ? {
+                    mobileNo: changedUpiIdDetails.mobileNo,
+                  }
+                : {}),
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();

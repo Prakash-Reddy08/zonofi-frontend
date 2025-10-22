@@ -3,7 +3,7 @@ import moment from 'moment';
 import {
   ActiveCustomer,
   DateRangeState,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
@@ -16,7 +16,7 @@ export const useActiveCustomersList = () => {
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
 

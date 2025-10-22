@@ -19,7 +19,7 @@ import {
 } from './userAuth.interface';
 import { zonoApi } from '../api';
 import {
-  getSellerWorkspaceId,
+  getWorkspaceId,
   getUserAuthId,
   logOut,
   updateLogInTracked,
@@ -202,7 +202,7 @@ export const userApi = zonoApi.injectEndpoints({
             devicePlatform: DevicePlatform.WEB,
             token: '',
             userId: getUserAuthId(state),
-            sellerWorkspaceId: getSellerWorkspaceId(state),
+            sellerWorkspaceId: getWorkspaceId(state),
           })
         );
         queryFulfilled.then(() => {

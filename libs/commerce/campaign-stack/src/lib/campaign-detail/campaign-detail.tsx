@@ -100,6 +100,7 @@ export const CampaignDetail = () => {
   const { attemptsData } = useAttempts({
     setWarningModal,
     campaginDetails: campaginDetails?.data,
+    selectedStatusFilter,
   });
   const { productsdata } = useProductsList({
     setWarningModal,

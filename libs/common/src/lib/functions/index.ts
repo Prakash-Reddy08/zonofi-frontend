@@ -1,4 +1,3 @@
-export * from './currency-formatter';
 export * from './format-amount';
 export * from './s3-upload';
 export * from './check-is-valid-file';
@@ -19,3 +18,4 @@ export * from './get-query-param';
 export * from './message-template-functions';
 export * from './replace-placeholders';
 export * from './extract-links';
+export * from './format-phone';

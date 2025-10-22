@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   getSearchKey,
   useLazyGetInvoiceListQuery,
@@ -29,7 +29,7 @@ export const useInvoiceList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();

@@ -186,9 +186,7 @@ export const CreateOrderRecommendedProducts: React.FC<
                           </div>
                         </td>
                         <td className="product-price primary-font-regular">
-                          {getFormattedAmount(
-                            (productVariant?.price ?? 0) / 100
-                          )}
+                          {getFormattedAmount(productVariant?.price ?? 0)}
                         </td>
                         <td className="product-action">
                           <AddToCartBtn

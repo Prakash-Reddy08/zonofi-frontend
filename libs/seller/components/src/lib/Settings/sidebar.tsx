@@ -42,10 +42,7 @@ export default (props) => {
     return (
       <View style={styles.profileImageView}>
         <Text style={[styles.name, theme.fonts.semiBold]}> {firstName} </Text>
-        <Text style={[styles.phone, theme.fonts.regular]}>
-          {' '}
-          +91 {phone.slice(3)}{' '}
-        </Text>
+        <Text style={[styles.phone, theme.fonts.regular]}> +{phone} </Text>
         <Pressable
           style={[styles.editProfileButton]}
           onPress={() => {

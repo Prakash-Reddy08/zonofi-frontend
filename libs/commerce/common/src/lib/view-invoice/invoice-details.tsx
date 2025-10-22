@@ -109,7 +109,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.listPrice) ?? '-'}
+            {getFormattedAmount(item?.listPrice, true) ?? '-'}
           </div>
         ),
 
@@ -120,7 +120,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.lineTotal) ?? '-'}
+            {getFormattedAmount(item?.lineTotal, true) ?? '-'}
           </div>
         ),
         invoicedQuantity: (
@@ -140,7 +140,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.lineDiscount) ?? '-'}
+            {getFormattedAmount(item?.lineDiscount, true) ?? '-'}
           </div>
         ),
         taxAmount: (
@@ -150,7 +150,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.taxApplied) ?? '-'}
+            {getFormattedAmount(item?.taxApplied, true) ?? '-'}
           </div>
         ),
         batchAndExpiryDate: (
@@ -184,7 +184,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.lineTotalWithTax) ?? '-'}
+            {getFormattedAmount(item?.lineTotalWithTax, true) ?? '-'}
           </div>
         ),
       };

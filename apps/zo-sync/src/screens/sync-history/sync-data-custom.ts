@@ -348,7 +348,8 @@ export const useSyncNowCustom = () => {
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+          sellerWorkspaceId:
+            configDataOrder?.userData?.workspaceId || sellerWorkspaceId,
           timestamp: epochTime,
         },
       }).unwrap();
@@ -406,17 +407,19 @@ export const useSyncNowCustom = () => {
                   .replace(/^Approved$/, 'Accepted'),
                 CustomerName: order?.customerFirmName || '',
                 customerCode: order?.customerCode || '',
-                cfaName: order?.cfaCode || '',
+                cfaCode: order?.cfaCode || '',
                 ProductTitle: line?.name || '',
                 SKUCode: line?.sku || '',
-                Price: line?.listPrice || '',
+                UnitPrice: line?.listPrice || '',
+                discountedUnitPrice: line?.discountedUnitPrice || '',
                 OrderedQTY: line?.quantity || '',
-                LineTotal: line?.linePrice || '',
+                LineTotal: line?.discountedLinePrice || '',
                 LineTax: line?.proratedLineTax || '',
-                LineTotalWithTax: line?.linePriceWithTax || '',
+                LineTotalWithTax: line?.discountedLinePriceWithTax || '',
                 LineTaxCategory: line?.taxCategory || '',
                 LineDiscount: line?.discount || '',
-                OrderedAMT: line?.proratedLinePriceWithTax || '',
+                erpOrderNumber: line?.erpOrderNumber || '',
+                OrderedAMT: order?.subTotal || '',
                 OrderSavings: order?.discount || '',
                 NetOrderValue: order?.subTotalWithTax || '',
                 Facets: `"${JSON.stringify(line?.facets || [])

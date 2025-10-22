@@ -52,6 +52,12 @@ export const CustomerFiledTypeList: React.FC<CustomFieldTypeTextProps> = ({
             onChange: (e) => {
               setInputText(e?.target.value);
             },
+            onKeyDown: (e) => {
+              if (e?.key === 'Enter') {
+                e.preventDefault();
+                AddList();
+              }
+            },
           }}
           showIcon={description !== '' || description !== undefined}
           helperText={description && description}

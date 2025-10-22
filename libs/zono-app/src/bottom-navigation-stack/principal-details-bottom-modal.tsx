@@ -55,7 +55,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
     }, [backdrop]);
 
     const openDailPaid = () => {
-      Linking.openURL(`tel:${teamMember?.mobile?.slice(3) || ''}`);
+      Linking.openURL(`tel:${teamMember?.mobile || ''}`);
     };
 
     const openWhatsApp = () => {

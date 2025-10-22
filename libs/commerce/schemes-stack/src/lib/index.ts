@@ -1,5 +1,4 @@
 export * from './scheme-cfa-list/scheme-cfa-list';
-export * from './scheme-details/scheme-details';
 export * from './scheme-details-drawer/scheme-details-drawer';
 export * from './scheme-details-item/scheme-details-item';
 export * from './scheme-details-section/scheme-details-section';

@@ -148,7 +148,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
               className="grow-customer-details-ledger-lifecycle-container"
               key={idx}
             >
-              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular font-14-regular-tertiary">
+              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular font-14-regular-tertiary primary-font-semibold">
                 {key}
               </span>
               <div className="grow-customer-details-ledger-lifecycle-groups seller-font-size-regular primary-font-regular">

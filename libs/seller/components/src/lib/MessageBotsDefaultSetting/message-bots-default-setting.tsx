@@ -496,10 +496,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         {selectedCustomers.length > 0 ? (
                           <div className="message-bots-default-setting-body-audience-tags">
                             {selectedCustomers.map((item, index) => {
-                              // remove first 3 digits from phoneNumber and replace it with +91
                               let phoneNumber = item?.phoneNumber;
                               if (phoneNumber) {
-                                phoneNumber = '+91-' + phoneNumber.slice(3);
+                                phoneNumber = '+' + phoneNumber;
                               }
 
                               return (
@@ -511,8 +510,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                     customer={{
                                       id: item?.id,
                                       companyName: item?.name,
-                                      customerName: phoneNumber || 'N/A',
-                                      mobileNumber: item?.distributorCode || '',
+                                      customerName: item?.distributorCode || '',
+                                      mobileNumber: phoneNumber || 'N/A',
                                       address: '',
                                       invitationNotSent: false,
                                       invitationSent: false,

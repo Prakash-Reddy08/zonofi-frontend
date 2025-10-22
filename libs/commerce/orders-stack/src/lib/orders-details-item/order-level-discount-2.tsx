@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { ThemeContext } from '../../../../../shared/src/lib/contexts/ThemeContext';
+import { getCurrencySign, toMinorCurrency } from '@zonofi/common';
 
 type DiscountType = 'percent' | 'direct';
 
@@ -58,31 +59,6 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'row' }}>
-        {/* <span
-          style={{
-            height: 28,
-            width: 36,
-            display: 'flex',
-            alignItems: 'center',
-            background: 'white',
-            borderTopLeftRadius: 4,
-            borderBottomLeftRadius: 4,
-            color: '#091E42',
-            justifyContent: 'center',
-            ...theme.fontConfig.bold,
-            fontSize: 14,
-            cursor: 'pointer',
-          }}
-          onClick={() => {
-            if (discountType === 'percent') {
-              setDiscountType('direct');
-            } else {
-              setDiscountType('percent');
-            }
-          }}
-        >
-          {discountType === 'percent' ? '%' : '₹'}
-        </span> */}
         <Select
           labelId="demo-simple-select-helper-label"
           id="demo-simple-select-helper"
@@ -96,12 +72,12 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
             <em>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em>₹</em>
+            <em>{getCurrencySign()}</em>
           </MenuItem>
         </Select>
         <input
           style={{
-            height: 20,
+            height: 28,
             borderLeft: '1px solid #DCDFE4',
             borderRight: 0,
             borderTop: 0,
@@ -165,12 +141,13 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
         }
         onClick={() => {
           if (!_.isNaN(discountInputValue)) {
-            //  const updatedLine = data?.find((line, i) => {
-            //    return i === index;
-            //  });
+            const finalDiscount =
+              discountType === 'percent'
+                ? Number(discountInputValue) // Percent as-is
+                : toMinorCurrency(Number(discountInputValue)); // Convert to minor currency
             props.handleApplyDiscount({
               discountType: discountType,
-              discount: discountInputValue || 0,
+              discount: finalDiscount || 0,
             });
             props.handleClose();
           }

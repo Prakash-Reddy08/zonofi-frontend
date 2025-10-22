@@ -218,7 +218,7 @@ export const SchemeDetailsScreen: React.FC<
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}
           >
             <HeaderWithInfo
-              amount={Number(schemeDetails?.pts) / 100}
+              amount={Number(schemeDetails?.pts)}
               firstSub={Strings.PRICE}
               secondSub={'18% GST is applicable'}
             />
@@ -352,13 +352,13 @@ export const SchemeDetailsScreen: React.FC<
           >
             <HeaderWithSub
               header={Strings.PTR}
-              sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.PTR || 0)}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />
             <HeaderWithSub
               header={Strings.MRP}
-              sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
+              sub={getFormattedAmount(productDetails?.MRP || 0)}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />

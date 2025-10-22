@@ -80,13 +80,13 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
           <div>
             <span className="product_item_info">PTR: </span>
             <span className="product_item_ptr">
-              {getFormattedAmount((item?.ptr ?? 0) / 100) ?? 0}
+              {getFormattedAmount((item?.ptr ?? 0) ) ?? 0}
             </span>
           </div>
           <div>
             <span className="product_item_info">Margin: </span>
             <span className="product_item_margin">
-              {getFormattedAmount((item?.margin ?? 0) / 100) ?? 0}
+              {getFormattedAmount((item?.margin ?? 0) ) ?? 0}
             </span>
           </div>
           <div>
@@ -102,15 +102,15 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
               {showStrikeThroughPrice ? (
                 <div className="product_item_pts_striked_container">
                   <span className="product_item_pts">
-                    {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                    {getFormattedAmount(item?.mrp ?? 0) ?? 0}
                   </span>
                   <span className="product_item_pts_striked">
-                    {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                    {getFormattedAmount(item?.pts ?? 0) ?? 0}
                   </span>
                 </div>
               ) : (
                 <span className="product_item_pts">
-                  {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                  {getFormattedAmount(item?.pts ?? 0) ?? 0}
                 </span>
               )}
             </div>
@@ -120,6 +120,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                   <img
                     src={SVGS.DeleteIcon}
                     onClick={() => onDelete(item?.lineInOrder)}
+                    alt=""
                   />
                   <Button
                     disableRipple
@@ -131,6 +132,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                     <img
                       src={SVGS.MinusPrimaryCyan}
                       onClick={() => onDecrement(item?.lineInOrder)}
+                      alt=""
                     />
                     {item?.updatingQty ? (
                       <LoadingSpinner size={15} />
@@ -170,6 +172,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                     <img
                       src={SVGS.PlusPrimaryCyan}
                       onClick={() => onIncrement(item?.lineInOrder)}
+                      alt=""
                     />
                   </Button>
                 </div>

@@ -38,7 +38,6 @@ export * from './lib/push-notification-pop-up/push-notification-pop-up';
 export * from './lib/date-range-calender-view/date-range-calender-view';
 export * from './lib/sku-name-order-details/sku-name-order-details';
 export * from './lib/discount-pop-up/discount-pop-up';
-export * from './lib/order-level-discount/order-level-discount';
 export * from './lib/new-switch-tabs/new-switch-tabs';
 export * from './lib/discount-details-below-sku/discount-details-below-sku';
 export * from './lib/multi-toast/multi-toast';
@@ -48,10 +47,6 @@ export * from './lib/customer-segments-drawer';
 export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/payment-status-tags/payment-status-tags';
 export * from './lib/whatsapp-template-manager/WhatsappTemplateDetailsScreen';
-export * from './lib/send-payment-request/send-payment-request';
-export * from './lib/send-payment-request/qr-code-card';
-export * from './lib/send-payment-request/qr-image-list';
-export * from './lib/send-payment-request/request-payment-request';
 export * from './lib/custom-date-dropdown/custom-date-dropdown';
 export * from './lib/loading-spinner/loading-spinner';
 

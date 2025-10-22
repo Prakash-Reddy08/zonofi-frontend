@@ -1,16 +1,11 @@
+import { appendCountryCode } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import {
-  ChannelTypeEnum,
   NotificationTypeEnum,
   OrderImportSourceEnum,
-  dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
-  updateCurrentChannel,
-  upsertChannel,
   useAppSelector,
-  useBulkCustomersUploadMutation,
-  useCreateCustomerThreadMutation,
   useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
@@ -89,24 +84,10 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       });
       return;
     }
-    // createCustomerThreadApi({
-    //   sellerWorkspaceId: workSpaceId,
-    //   customers: [
-    //     {
-    //       phone: '091' + newMemberDetails.mobile,
-    //       senderWorkspaceId: workSpaceId,
-    //       customerDetails: {
-    //         name: newMemberDetails.customerName,
-    //         companyName: newMemberDetails.firmName,
-    //         customerCode: newMemberDetails.customerCode,
-    //       },
-    //     },
-    //   ],
-    // });
 
     createCustomerThreadApi({
       senderWorkspaceId: workSpaceId,
-      phone: '091' + newMemberDetails.mobile,
+      phone: appendCountryCode(newMemberDetails.mobile),
       customerDetails: {
         name: newMemberDetails.customerName,
         companyName: newMemberDetails.firmName,

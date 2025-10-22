@@ -16,7 +16,7 @@ import {
   dispatch,
   getChannel,
   getCurrentConversation,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationsQuery,
@@ -29,7 +29,7 @@ export const ConversationMessagesScreen: React.FC = () => {
   const channel = useAppSelector(getChannel);
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     console.log('currentConversation', currentConversation);

@@ -88,7 +88,7 @@ export const PaymentEditScreen: React.FC = () => {
     uploadedMedia,
   });
 
-  const { onSavePrices } = useSavePayment({
+  const { onSavePayment } = useSavePayment({
     paymentDetails,
     paymentId,
     paymentType: paymentState.paymentType,
@@ -282,7 +282,7 @@ export const PaymentEditScreen: React.FC = () => {
       <View className="payment-save-button-view">
         <CommonButton
           text={paymentId ? 'Save' : 'Collect Payment'}
-          onPress={onSavePrices}
+          onPress={onSavePayment}
           loading={saveLoader}
           spinnerColor={'white'}
           disabled={isSaveButtonDisabled(

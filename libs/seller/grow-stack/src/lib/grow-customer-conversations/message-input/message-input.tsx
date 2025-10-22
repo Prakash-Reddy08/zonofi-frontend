@@ -6,6 +6,7 @@ import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { ConversationSendMessageDropdown } from '../constants';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface MessageInputProps {
   channelId: string;
@@ -100,9 +101,25 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           >
             {dropDownOptions[selectedOption]}
             {expandedDropdownOptions ? (
-              <ExpandLess width={16} height={16} />
+              // <ExpandLess width={16} height={16} />
+              <CustomSvg
+                svg={SHARED_SVGS.SelectArrowUpComp}
+                width={14}
+                height={14}
+                colors={{
+                  fill: '#595959',
+                }}
+              />
             ) : (
-              <ExpandMore width={16} height={16} />
+              // <ExpandMore width={16} height={16} />
+              <CustomSvg
+                svg={SHARED_SVGS.SelectArrowDownComp}
+                width={14}
+                height={14}
+                colors={{
+                  fill: '#595959',
+                }}
+              />
             )}
           </span>
           {expandedDropdownOptions && (
@@ -125,6 +142,14 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                     }}
                   >
                     {value}
+                    {selectedOption === key && (
+                      <img
+                        src={SHARED_SVGS.CheckIconBlue}
+                        width={18}
+                        alt="selected"
+                        className="dropdown-check-icon"
+                      />
+                    )}
                   </span>
                 ))}
               </div>

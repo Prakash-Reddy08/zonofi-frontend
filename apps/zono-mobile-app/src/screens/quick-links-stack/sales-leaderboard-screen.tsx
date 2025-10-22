@@ -236,7 +236,7 @@ export const SalesLeaderboardScreen: React.FC<
                     ]}
                   >
                     {getCalculatedAmount(
-                      String(Number(data.totalValue || '0') / 100)
+                      String(Number(data.totalValue || '0'))
                     )}
                   </Text>
                 </View>
