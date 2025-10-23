@@ -144,11 +144,11 @@ export const AnimatedTextInput = forwardRef(
     };
 
     useEffect(() => {
-      const defaultCountryCode = i18nService.getDefaultCountryCode();
-      const defaultCountry = COUNTRIES_DATA.find(
-        (x) => x.code === defaultCountryCode
+      const currentCountryCode = i18nService.getCurrentCountryCode();
+      const currentCountry = COUNTRIES_DATA.find(
+        (x) => x.code === currentCountryCode
       );
-      setSelectedCountry(defaultCountry);
+      setSelectedCountry(currentCountry);
     }, []);
 
     useEffect(() => {
