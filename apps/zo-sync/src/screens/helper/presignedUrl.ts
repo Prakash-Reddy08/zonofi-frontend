@@ -186,9 +186,9 @@ export const useUploadFiles = () => {
 
           const uploadResponse = await uploadDocument({
             params: {
-              workspaceId: workspaceId || configData.userData?.workspaceId,
+              workspaceId: configData.userData?.workspaceId || workspaceId,
               sellerWorkspaceId:
-                workspaceId || configData.userData?.workspaceId,
+                configData.userData?.workspaceId || workspaceId,
             },
             body: {
               files: fileNames.map((fileName, index) => ({
@@ -268,8 +268,8 @@ export const useUploadFiles = () => {
       // Get presigned URL for log upload
       const uploadResponse = await uploadDocument({
         params: {
-          workspaceId: workspaceId || configData?.userData?.workspaceId,
-          sellerWorkspaceId: workspaceId || configData?.userData?.workspaceId,
+          workspaceId: configData?.userData?.workspaceId || workspaceId,
+          sellerWorkspaceId: configData?.userData?.workspaceId || workspaceId,
         },
         body: {
           files: [

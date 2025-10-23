@@ -2497,8 +2497,7 @@ export default class App {
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesconfig.userData.selectedErpType === 'CUSTOM' &&
-        savedPreferencesconfig.settings.frequency > 0 &&
-        savedPreferencesconfig.settings.folderPath
+        savedPreferencesconfig.settings.frequency > 0
       ) {
         const frequency = savedPreferencesconfig.settings.frequency;
         initializeCronJobsSyncNow(frequency, frequency);
