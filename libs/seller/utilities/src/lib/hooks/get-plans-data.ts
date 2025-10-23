@@ -64,11 +64,6 @@ const PlanIcons: Record<string, string> = {
   [PlanCodes.SmallBusinessUS]: SHARED_PNGS.StreetCoffeeStall,
   [PlanCodes.MediumBusinessUS]: SHARED_PNGS.Shop,
   [PlanCodes.EnterpriseUS]: SHARED_PNGS.WareHouse,
-  // Add all possible plan codes for completeness
-  EP001: SHARED_PNGS.WareHouse,
-  EP002: SHARED_PNGS.WareHouse,
-  USDEP001: SHARED_PNGS.WareHouse,
-  USDEP002: SHARED_PNGS.WareHouse,
 };
 
 const EnterprisePlans = [
