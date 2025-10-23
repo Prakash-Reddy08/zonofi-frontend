@@ -152,7 +152,8 @@ export const useSalesLeaderboardCheckinReport = () => {
           salesLeaderboardResponse?.data?.totalPaymentCollected
             ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
-          'Total Payments Collected'
+          'Total Payments Collected',
+          true
         ) ?? 0,
     },
   ];
@@ -283,7 +284,8 @@ export const useSalesLeaderboardCheckinReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
