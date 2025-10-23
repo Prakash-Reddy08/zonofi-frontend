@@ -1075,7 +1075,19 @@ export interface AppTabList {
   logo: string;
   description: string;
   landingPage: any;
-  attributes?: any;
+  attributes?: {
+    pricing: string;
+    version: string;
+    category: string;
+    download: Array<{
+      link: string;
+      version: string;
+    }>;
+    published_date: string;
+    deployment_type: string;
+    compatible_editions: string;
+    for_support_request: string;
+  };
   isPlatform: boolean;
   erpSystemStatus: string;
   erpSystemSubscriptionStatus: string;

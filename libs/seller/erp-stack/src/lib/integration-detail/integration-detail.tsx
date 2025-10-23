@@ -245,6 +245,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           {installed && AppListCodes.ZOHO === id && (
             <ZohoInstallView
               generateCredentialsResponse={generateCredentialsResponse}
+              onGenerateButtonClick={onGenerateCredentials}
             />
           )}
         </DetailWrapper>

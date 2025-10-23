@@ -857,6 +857,7 @@ import MessageResponseIcon from './svgs/message-resonse-icon.svg';
 import SettingsIcon from './svgs/search-icon.svg';
 import SearchIconBlack from './svgs/search-icon-black.svg';
 import PublishSendIconBlue from './svgs/publish-send-blue.svg';
+import EmptyApiKeys from './pngs/empty-api-keys.png';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1019,6 +1020,7 @@ export const SHARED_PNGS = {
   EmptyConversation,
   DeleteBucketLargeImage,
   NoInternalNotesImage,
+  EmptyApiKeys,
 };
 
 export const SHARED_SVGS = {

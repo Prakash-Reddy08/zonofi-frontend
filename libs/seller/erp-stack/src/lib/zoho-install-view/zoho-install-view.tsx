@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './zoho-install-view.scss';
-import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { zohoApisTableConfig } from './zoho-table-config';
 import {
@@ -9,16 +15,16 @@ import {
   useAppSelector,
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
-  useGenerateCredentialsMutation,
   useLazyGetCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
-import { KebabMenu, ZoAvatar } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/seller-design-system';
+import { KebabMenu, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { getConfigValue } from '@zonofi/common';
 export const ZohoInstallView = ({
   generateCredentialsResponse,
+  onGenerateButtonClick,
 }: {
   generateCredentialsResponse: any;
+  onGenerateButtonClick: (app: ErpSystemsAppEnum) => void;
 }) => {
   const columns = useReactTableCell(zohoApisTableConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -78,6 +84,11 @@ export const ZohoInstallView = ({
                   onClick: () => onCopyToClipboard(item?.clientId),
                 },
                 {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Secret',
+                  onClick: () => onCopyToClipboard(item?.clientSecret),
+                },
+                {
                   icon: SHARED_SVGS.DeactivateIconRed,
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   onClick: () =>
@@ -95,11 +106,11 @@ export const ZohoInstallView = ({
       }) || []
     );
   };
-  const { productLink, invoiceLink } = useMemo(() => {
+  const { customerLink, invoiceLink } = useMemo(() => {
     const appEnv = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
-    const productLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/customers/${workspaceId}`;
+    const customerLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/customers/${workspaceId}`;
     const invoiceLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/invoices/${workspaceId}`;
-    return { productLink, invoiceLink };
+    return { customerLink, invoiceLink };
   }, [workspaceId]);
 
   const copyWebhookLink = (link: string, type: string) => {
@@ -142,7 +153,19 @@ export const ZohoInstallView = ({
         {getCredentialsResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getCredentialsResponse?.data?.records?.length === 0 ? (
-          <EmptyView header="No Data Found" image={''} />
+          <EmptyViewNew
+            text="Generate API Key to connect with your Zoho Account"
+            imageUrl={SHARED_PNGS.EmptyApiKeys}
+            button={
+              <ZoButton
+                className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                onClick={() => onGenerateButtonClick?.(ErpSystemsAppEnum.ZOHO)}
+                label={'Generate Key'}
+                startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
+                isLoading={generateCredentialsResponse?.isLoading}
+              />
+            }
+          />
         ) : (
           <AllInclusiveTable
             columns={columns}
@@ -157,14 +180,14 @@ export const ZohoInstallView = ({
         </div>
         <div className="razor-pay-install-view-content-left-card-key-secret">
           <div className="razor-pay-install-view-content-left-card-key-secret-label primary-font-regular seller-font-size-regular">
-            Products
+            Customers
           </div>
           <div className="razor-pay-install-view-content-left-card-webhook-url-wrapper primary-font-regular seller-font-size-small">
-            {productLink}
+            {customerLink}
             <div
               className="webhook-link-copy-btn"
               onClick={() => {
-                copyWebhookLink(productLink, 'Products');
+                copyWebhookLink(customerLink, 'Products');
               }}
             >
               {copied === 'Products' ? 'Copied!' : 'Copy Link'}
@@ -180,7 +203,7 @@ export const ZohoInstallView = ({
             <div
               className="webhook-link-copy-btn"
               onClick={() => {
-                copyWebhookLink(productLink, 'Invoices');
+                copyWebhookLink(invoiceLink, 'Invoices');
               }}
             >
               {copied === 'Invoices' ? 'Copied!' : 'Copy Link'}
