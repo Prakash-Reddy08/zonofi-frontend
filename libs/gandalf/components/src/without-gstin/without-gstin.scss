@@ -124,18 +124,26 @@
         color: #8c8c8c;
       }
 
-      .country-container {
+      .country-wrapper {
         display: flex;
-        padding: 10px 12px;
+        flex-direction: row;
         gap: 8px;
-        border-radius: 6px;
-        border: 1px solid #d9d9d9;
         align-items: center;
+        justify-content: space-between;
+        border: 1px solid #d9d9d9;
+        padding: 10px 12px;
 
-        .country-name {
-          color: #262626;
-          font-size: 16px;
-          line-height: 22px;
+        .country-container {
+          display: flex;
+          gap: 8px;
+          border-radius: 6px;
+          align-items: center;
+
+          .country-name {
+            color: #262626;
+            font-size: 16px;
+            line-height: 22px;
+          }
         }
       }
 

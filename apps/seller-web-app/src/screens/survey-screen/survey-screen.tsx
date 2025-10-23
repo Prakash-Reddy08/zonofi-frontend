@@ -50,7 +50,7 @@ export const SurveyScreen: React.FC = () => {
       <Button
         variant="outlined"
         startIcon={<AddCircleOutlineIcon />} // MUI Icon
-        className="product-button primary-font-bold"
+        className="product-button primary-font-medium"
         onClick={() => {
           navigate(ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path);
         }}
@@ -83,7 +83,7 @@ export const SurveyScreen: React.FC = () => {
       <div className="survey-screen-header">
         <CustomHeader
           left={['heading']}
-          right={['filter', 'other', 'break', 'pagination']}
+          right={['filter', 'break', 'other', 'break', 'pagination']}
           heading={{
             text: 'Forms',
             fontSize: 20,
@@ -169,7 +169,11 @@ export const SurveyScreen: React.FC = () => {
             />
           )
         ) : (
-          <AllInclusiveTable columns={columns} data={getData() || []} />
+          <AllInclusiveTable
+            columns={columns}
+            data={getData() || []}
+            wrapperClassName={'fixActionColumn survey-data-table'}
+          />
         )}
       </div>
       {preview?.isOpen && (

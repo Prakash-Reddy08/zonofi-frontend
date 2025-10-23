@@ -47,10 +47,14 @@ export const useCatalogScreen = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const hidePrice = searchParams.get('hp');
+  const querySegmentIds = searchParams.get('segmentIds');
+  const segmentIds = querySegmentIds?.split(',');
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
   let categoryId = searchParams.get('categoryId');
   const queryCategoryIds = categoryId?.split(',');
+  let querySkuCode = searchParams.get('skuCode');
+
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
@@ -320,6 +324,8 @@ export const useCatalogScreen = () => {
         productVariantIds: pvIdsPayload,
         ...(searchKey?.length !== 0 ? {} : { groupByProduct: true }),
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
+        ...(searchKey?.length === 0 ? { segmentIds: segmentIds } : {}),
+        ...(searchKey?.length === 0 ? { skuCode: querySkuCode } : {}),
         ...(searchKey?.length === 0
           ? {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),

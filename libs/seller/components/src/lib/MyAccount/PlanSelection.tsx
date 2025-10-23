@@ -110,7 +110,9 @@ const PlanSelection: React.FC<IPlanSelectionProps> = ({
             />
             <div>
               <span className="info-text-bold">
-                *Additional usage billed ₹10/ active customer/month.{' '}
+                *Additional usage billed{' '}
+                {getAmountByCurrencyCode(currency === 'INR' ? 10 : 1, currency)}
+                / active customer/month.{' '}
               </span>
               <a
                 href="https://www.zotok.ai/fairusagepolicy"

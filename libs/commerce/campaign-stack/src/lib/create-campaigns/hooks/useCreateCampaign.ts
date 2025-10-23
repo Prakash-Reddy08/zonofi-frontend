@@ -26,10 +26,15 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
+import {
+  checkIsValidFile,
+  convertUTCToIST,
+  uploadVideoToS3,
+} from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
+import moment from 'moment';
 
 const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
@@ -350,11 +355,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
 
       let dateError = '';
+
       const start = !_.isEmpty(data_?.startDate)
-        ? dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss')
+        ? dayjs(moment.utc(data_.startDate).tz('Asia/Kolkata').toDate())
         : '';
+
       const end = !_.isEmpty(data_.endDate)
-        ? dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss')
+        ? dayjs(moment.utc(data_.endDate).tz('Asia/Kolkata').toDate())
         : '';
       const now = dayjs(); // Current date and time
       if (
@@ -404,37 +411,37 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
-            ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+            ? { startDate: start }
             : { startDate: '' }),
           ...(!_.isEmpty(data_.startDate)
-            ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+            ? { startTime: start }
             : { startTime: '' }),
-          ...(!_.isEmpty(data_.endDate)
-            ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-            : { endDate: '' }),
-          repeatFrequency: '1',
+          ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
+          repeatFrequency: data_?.schedule?.repeatFrequency
+            ? data_?.schedule?.repeatFrequency?.toString()
+            : '1',
           isTriggerOnDay: true,
-          repeatType: data_.repeatType ?? RepeatTypeEnum.DAY,
-          weekDays: data_.weekDays ?? '',
-          triggerOnDay: data_.triggerOnDay,
-          triggerOnWeekDay: data_.triggerOnDay,
+          repeatType: data_?.schedule?.repeatType
+            ? RepeatTypeEnum[
+                data_?.schedule?.repeatType as keyof typeof RepeatTypeEnum
+              ]
+            : RepeatTypeEnum.DAY,
+          weekDays: data_?.schedule?.weekDays ?? '',
+          triggerOnDay: data_?.schedule?.triggerOnDay ?? '',
+          triggerOnWeekDay: data_?.schedule?.triggerOnDay ?? '',
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
           !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
-          ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          ? { startDate: start }
           : { startDate: '' }),
-        ...(!_.isEmpty(data_.endDate)
-          ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : { endDate: '' }),
+        ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
         ...(!_.isEmpty(data_.startDate)
-          ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          ? { startTime: start }
           : { startTime: '' }),
-        ...(!_.isEmpty(data_.endDate)
-          ? { endTime: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : { endTime: '' }),
+        ...(!_.isEmpty(data_.endDate) ? { endTime: end } : { endTime: '' }),
         template: campaign,
         dateError,
         ...(productsData && { productsData }),
@@ -700,6 +707,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
+      console.log('check47', campaignData?.scheduleEnable);
       if (campaignData?.scheduleEnable) {
         //@ts-ignore
         formData.append('isRecurring', true);
@@ -725,8 +733,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
-        //@ts-ignore
-        formData.append('isRecurring', false);
+        if (!campaignData?.campaignFrequencyEnable) {
+          //@ts-ignore
+          formData.append('isRecurring', false);
+        }
       }
     }
 

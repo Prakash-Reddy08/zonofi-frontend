@@ -42,10 +42,12 @@ export const ImageView: React.FC<ImageViewProps> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action, link);
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
   };
 
   return (

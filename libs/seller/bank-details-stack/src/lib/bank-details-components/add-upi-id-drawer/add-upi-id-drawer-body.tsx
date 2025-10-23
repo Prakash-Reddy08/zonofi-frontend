@@ -146,12 +146,6 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             }}
             inputFieldProps={{
               name: 'mobileNo',
-              onChange: (e: { target: { value: string } }) => {
-                const value = e.target.value
-                  .replace(/[^0-9\s]/g, '')
-                  .toUpperCase();
-                handleUpiIdsChange('mobileNo', value);
-              },
               maxLength: 15,
             }}
           />

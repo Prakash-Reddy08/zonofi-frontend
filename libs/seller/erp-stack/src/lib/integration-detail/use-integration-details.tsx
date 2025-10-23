@@ -83,55 +83,21 @@ export const useIntegrationDetail = ({
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
-    switch (id) {
-      case AppListCodes.ZOTOKAPIS:
-        return {
-          deploymentType: 'API & Integrations',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.20',
-          category: 'Dev',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      case AppListCodes.TALLY:
-        return {
-          deploymentType: 'Windows app',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.20',
-          category: 'Sales & Marketing',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      case AppListCodes.ZOSYNC:
-      case AppListCodes.CUSTOM:
-        return {
-          deploymentType: 'API-built integrations',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.0',
-          category: 'Sales & Marketing',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      case AppListCodes.RAZORPAY:
-        return {
-          deploymentType: 'API-built integrations',
-          publishedDate: 'October 1, 2025',
-          version: 'v 1.0',
-          category: 'Dev',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      default:
-        return {
-          deploymentType: 'Desktop app',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.0',
-          category: 'Integration',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
+    let attributes = appListData?.find((app) => app?.code === id)?.attributes;
+    if (!attributes && id === AppListCodes.ZOSYNC) {
+      attributes = appListData?.find(
+        (app) => app?.code === AppListCodes.CUSTOM
+      )?.attributes;
     }
-  }, [id]);
+    return {
+      deploymentType: attributes?.deployment_type || '-',
+      publishedDate: attributes?.published_date || '-',
+      version: attributes?.version || '-',
+      category: attributes?.category || '-',
+      pricing: attributes?.pricing || '-',
+      compatibleEditions: attributes?.compatible_editions || '-',
+    };
+  }, [id, appListData]);
 
   const onFileUpload = (uploadedFile: File, option?: MasterEnum) => {
     const formData = new FormData();
@@ -359,7 +325,8 @@ export const useIntegrationDetail = ({
       id === AppListCodes.ZOSYNC ||
       id === AppListCodes.TALLY ||
       id === AppListCodes.CUSTOM ||
-      id === AppListCodes.RAZORPAY
+      id === AppListCodes.RAZORPAY ||
+      id === AppListCodes.ZOHO
     ) {
       return [{ tabName: 'Details' }];
     }
@@ -368,10 +335,11 @@ export const useIntegrationDetail = ({
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
-  const onGenerateCredentials = () => {
+  const onGenerateCredentials = (label: string) => {
     generateCredentials({
       body: {
         workspaceId: workspaceId,
+        label,
       },
     });
   };
@@ -380,6 +348,7 @@ export const useIntegrationDetail = ({
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
+          name: item?.label || '-',
           apiKey: item?.clientId,
           apiSecrect: item?.clientSecret,
           status: (
@@ -450,12 +419,13 @@ export const useIntegrationDetail = ({
     });
   };
   useEffect(() => {
+    if (!showSFTPCredentialsDrawer) return;
     getSFTPCredentialsAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
-  }, []);
+  }, [showSFTPCredentialsDrawer]);
   useEffect(() => {
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);

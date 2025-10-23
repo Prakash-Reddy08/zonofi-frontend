@@ -45,6 +45,7 @@ import {
   UpdateRazorPayCredentialsRequest,
   GetRazorPayCredentialsResponse,
   GetRazorPayCredentialsRequest,
+  ErpSystemsAppEnum,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -332,6 +333,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         params: {
           sellerWorkspaceId: string;
+          label?: ErpSystemsAppEnum;
         };
       }
     >({
@@ -348,6 +350,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         body: {
           workspaceId: string;
+          label: string;
         };
       }
     >({

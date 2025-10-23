@@ -36,7 +36,11 @@ import {
   DrawerInput,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { emailValidate, getCurrencySign } from '@zonofi/common';
+import {
+  emailValidate,
+  getCurrencySign,
+  splitPhoneNumber,
+} from '@zonofi/common';
 import { CountryCodeSelector } from '@zonofi/zo-components';
 
 enum ErrorTypes {
@@ -95,6 +99,7 @@ interface useDrawerProps {
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
   disabledInputs?: Record<any, boolean>;
+  onPhoneBlur?: Record<any, (val: string) => void>;
 }
 
 export const useDrawer = ({
@@ -117,6 +122,7 @@ export const useDrawer = ({
   selectedOptions,
   customDropdown,
   onChangeSelectedOptions,
+  onPhoneBlur,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -229,7 +235,26 @@ export const useDrawer = ({
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       let prefix: string | JSX.Element = '';
       if (drawerInput?.prefixType === 'mobile') {
-        prefix = <CountryCodeSelector />;
+        const phoneData = splitPhoneNumber(
+          formDetails[drawerInput?.name] || ''
+        );
+
+        const handleCountryCodeChange = (code: string) => {
+          const phoneNumberOnly = phoneData.phone || '';
+          const fullPhone = `${code}${phoneNumberOnly}`;
+
+          // Update parent state with full phone number
+          if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
+            onPhoneBlur[drawerInput?.name](fullPhone);
+          }
+        };
+
+        prefix = (
+          <CountryCodeSelector
+            initial={phoneData.dialCode}
+            onChange={handleCountryCodeChange}
+          />
+        );
       }
       if (drawerInput?.prefixType === 'currency') {
         prefix = getCurrencySign();
@@ -264,8 +289,28 @@ export const useDrawer = ({
               key={index}
               placeholder={drawerInput?.placeholder || ''}
               required={drawerInput?.required}
-              onChange={(e) => onChange(e, drawerInput?.name)}
-              value={formDetails[drawerInput?.name]}
+              onChange={(e) => {
+                // For mobile inputs, only update the phone number part
+                if (drawerInput?.prefixType === 'mobile') {
+                  const phoneData = splitPhoneNumber(
+                    formDetails[drawerInput?.name] || ''
+                  );
+                  const countryCode = phoneData.dialCode?.slice(1) || '';
+                  const newValue = `${countryCode}${e.target.value}`;
+
+                  onChange(
+                    { ...e, target: { ...e.target, value: newValue } },
+                    drawerInput?.name
+                  );
+                } else {
+                  onChange(e, drawerInput?.name);
+                }
+              }}
+              value={
+                drawerInput?.prefixType === 'mobile'
+                  ? splitPhoneNumber(formDetails[drawerInput?.name]).phone
+                  : formDetails[drawerInput?.name]
+              }
               disabled={
                 (disabledInputs && disabledInputs[drawerInput?.name]) ||
                 (drawerInput?.label === 'Customer Code' && formDetails?.id)
@@ -284,6 +329,20 @@ export const useDrawer = ({
                     : 'Invalid'
                   : null
               }
+              onBlur={(e) => {
+                // For mobile inputs, ensure full phone is sent on blur
+                if (drawerInput?.prefixType === 'mobile') {
+                  const phoneData = splitPhoneNumber(
+                    formDetails[drawerInput?.name] || ''
+                  );
+                  const countryCode = phoneData.dialCode?.slice(1) || '';
+                  const fullPhone = `${countryCode}${e.target.value}`;
+
+                  if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
+                    onPhoneBlur[drawerInput?.name](fullPhone);
+                  }
+                }
+              }}
             />
           );
         case 'dropdownInput':
@@ -1078,7 +1137,9 @@ export const useDrawer = ({
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (
                 inputValueType === 'mobileNumber' &&
-                (isNaN(Number(enteredValue)) || enteredValue?.length !== 10)
+                (isNaN(Number(enteredValue)) ||
+                  enteredValue?.length < 10 ||
+                  enteredValue?.length > 15)
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (

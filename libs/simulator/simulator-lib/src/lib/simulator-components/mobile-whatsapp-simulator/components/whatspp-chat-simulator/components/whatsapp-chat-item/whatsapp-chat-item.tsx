@@ -18,6 +18,7 @@ import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
 import { isColorDark } from '../../../../../../common';
 import { useWidgetContext } from '../../../../hooks/widget-context-provider';
+import { digitCounts } from '@zonofi/i18n';
 
 interface WhatsappChatItemProps {
   envelope: WidgetMessageEnvelope;
@@ -98,15 +99,15 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     publishChatMessage(
       (isPhoneNumber && dial_code ? dial_code : '') + inputValues[index] || ''
     );
+    setInputValues([]);
+    setInputErrors([]);
   };
 
   const validateInput = (
     value: string,
-    options: {
-      maskValue?: string;
-      characterLimit?: number;
-    },
-    hasError: boolean
+    maskValue?: string,
+    characterLimit?: number,
+    hasError?: boolean
   ): boolean => {
     if (isEmpty(value)) {
       return false;
@@ -116,16 +117,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       return false;
     }
 
-    if (options.characterLimit && value.length !== options.characterLimit) {
+    if (characterLimit && value.length !== characterLimit) {
       return false;
     }
 
-    // if (options.maskValue) {
-    //   const regex = new RegExp(options.maskValue);
-    //   if (!regex.test(value)) {
-    //     return false;
-    //   }
-    // }
+    if (maskValue) {
+      const regex = new RegExp(maskValue);
+      if (!regex.test(value)) {
+        return false;
+      }
+    }
 
     return true;
   };
@@ -195,7 +196,19 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       const regex = input?.options?.maskValue
                         ? new RegExp(input.options.maskValue)
                         : null;
-                      if (regex && val !== '' && !regex.test(val)) {
+                      if (
+                        isPhoneNumber &&
+                        val.length < digitCounts[selectedCountry?.code || 'IN']
+                      ) {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: true,
+                            errorMsg: 'Invalid phone number length',
+                          };
+                          return newErrors;
+                        });
+                      } else if (regex && val !== '' && !regex.test(val)) {
                         setInputErrors((prev) => {
                           const newErrors = [...prev];
                           newErrors[index] = {
@@ -218,19 +231,51 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     inputFieldProps={{
                       onChange: (e) => {
                         const inputValue = e.target.value;
-                        const maxLen = input?.options?.characterLimit;
+                        const maxLen = isPhoneNumber
+                          ? digitCounts[selectedCountry?.code || 'IN']
+                          : input?.options?.characterLimit;
 
-                        // Apply maxLength validation only
-                        if (maxLen && inputValue.length > maxLen) {
-                          return;
+                        if (!maxLen || inputValue.length <= maxLen) {
+                          setInputValues((prev) => {
+                            const newValues = [...prev];
+                            newValues[index] = inputValue;
+                            return newValues;
+                          });
                         }
 
-                        // Update state if maxLength validation passes
-                        setInputValues((prev) => {
-                          const newValues = [...prev];
-                          newValues[index] = inputValue;
-                          return newValues;
-                        });
+                        if (inputErrors[index]?.isError) {
+                          const regex = input?.options?.maskValue
+                            ? new RegExp(input.options.maskValue)
+                            : null;
+                          const updatedErrors = [...inputErrors];
+
+                          if (
+                            isPhoneNumber &&
+                            inputValue.length <
+                              digitCounts[selectedCountry?.code || 'IN']
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid phone number length',
+                            };
+                          } else if (
+                            regex &&
+                            inputValue !== '' &&
+                            !regex.test(inputValue)
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid input format',
+                            };
+                          } else {
+                            updatedErrors[index] = {
+                              isError: false,
+                              errorMsg: '',
+                            };
+                          }
+
+                          setInputErrors(updatedErrors);
+                        }
                       },
                       onKeyDown: (e) => {
                         if (e.key === 'Enter') {
@@ -238,32 +283,40 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                           const regex = input?.options?.maskValue
                             ? new RegExp(input.options.maskValue)
                             : null;
-                          const newErrors = inputErrors;
+                          const updatedErrors = [...inputErrors];
 
-                          // Validate and set errors
-                          if (regex && value !== '' && !regex.test(value)) {
-                            setInputErrors(() => {
-                              newErrors[index] = {
-                                isError: true,
-                                errorMsg: 'Invalid input format',
-                              };
-                              return newErrors;
-                            });
+                          if (
+                            isPhoneNumber &&
+                            value.length <
+                              digitCounts[selectedCountry?.code || 'IN']
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid phone number length',
+                            };
+                          } else if (
+                            regex &&
+                            value !== '' &&
+                            !regex.test(value)
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid input format',
+                            };
                           } else {
-                            setInputErrors(() => {
-                              newErrors[index] = {
-                                isError: false,
-                                errorMsg: '',
-                              };
-                              return newErrors;
-                            });
+                            updatedErrors[index] = {
+                              isError: false,
+                              errorMsg: '',
+                            };
                           }
 
-                          // Check if valid before sending
+                          setInputErrors(updatedErrors);
+
                           const isValid = validateInput(
                             value,
-                            input?.options || {},
-                            false
+                            input?.options?.maskValue,
+                            input?.options?.characterLimit,
+                            updatedErrors?.[index]?.isError
                           );
 
                           if (isValid) {
@@ -280,7 +333,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     {...(input?.options?.characterLimit || isPhoneNumber
                       ? {
                           maxLength: isPhoneNumber
-                            ? 15
+                            ? digitCounts[selectedCountry?.code || 'IN']
                             : input?.options?.characterLimit,
                         }
                       : {})}
@@ -301,7 +354,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     onClick={() => {
                       const isValid = validateInput(
                         inputValues[index],
-                        input?.options || {},
+                        input?.options?.maskValue,
+                        input?.options?.characterLimit,
                         inputErrors[index]?.isError
                       );
 

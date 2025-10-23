@@ -12,6 +12,7 @@ import {
 } from '../types/interface';
 import { isNull, startCase } from 'lodash';
 import { replacePlaceholders } from '../functions/replace-placeholders';
+import { MessageType } from '../schema';
 
 type TemplateComponentsType =
   | 'video'
@@ -87,6 +88,7 @@ export const useRenderTemplateUi = (
     timetoken: string;
   } | null,
   templateUI: TemplateComponentsProps,
+  msgType?: MessageType,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
   ) => GenerateLinkParams
@@ -106,24 +108,52 @@ export const useRenderTemplateUi = (
         textParameters,
         videoParameters,
       } = extractParameters(parameters, generateFileUrlPayload);
+
       let templateType: TemplateComponentsType = 'body';
+
+      // ✅ Special condition for invoice/dispatch
+      const isDocMessage =
+        msgType &&
+        [MessageType.INVOICE, MessageType.DISPATCH].includes(msgType);
 
       switch (type) {
         case 'HEADER':
-          if (imageParameters.length > 0) templateType = 'image';
-          else if (videoParameters.length > 0) templateType = 'video';
-          else if (documentParameters.length > 0) templateType = 'document';
-          else templateType = 'header';
+          if (
+            isDocMessage &&
+            (imageParameters.length > 0 || documentParameters.length > 0)
+          ) {
+            templateType = 'document';
+          } else if (imageParameters.length > 0) {
+            templateType = 'image';
+          } else if (videoParameters.length > 0) {
+            templateType = 'video';
+          } else if (documentParameters.length > 0) {
+            templateType = 'document';
+          } else {
+            templateType = 'header';
+          }
           break;
+
         case 'BODY':
-          templateType = 'body';
+          // Also apply the invoice/dispatch rule in BODY
+          if (
+            isDocMessage &&
+            (imageParameters.length > 0 || documentParameters.length > 0)
+          ) {
+            templateType = 'document';
+          } else {
+            templateType = 'body';
+          }
           break;
+
         case 'FOOTER':
           templateType = 'footer';
           break;
+
         case 'BUTTONS':
           templateType = 'button';
           break;
+
         default:
           break;
       }
@@ -134,15 +164,18 @@ export const useRenderTemplateUi = (
         ...imageParameters,
         ...documentParameters,
       ]);
+
       if (!isNull(bannerData) && templateType === 'body') {
         const { type, timetoken } = bannerData;
-        const element = templateUI['banner'](type, timetoken);
-        ui.push(element);
+        const bannerElement = templateUI['banner'](type, timetoken);
+        ui.push(bannerElement);
       }
+
       ui.push(element);
     });
+
     return ui;
-  }, [bannerData, template, templateUI]);
+  }, [bannerData, template, templateUI, msgType]); // ✅ include msgType in deps
 
   return renderComponent;
 };

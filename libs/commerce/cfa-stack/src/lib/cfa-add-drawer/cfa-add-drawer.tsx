@@ -23,7 +23,6 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
-import { appendCountryCode } from '@zonofi/common';
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
@@ -137,6 +136,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
   };
 
+  const handlePhoneBlur = (fieldName: string) => (fullPhoneNumber: string) => {
+    setFormEdited(true);
+    setCfaDetails((prevState) => {
+      return {
+        ...prevState,
+        [fieldName]: fullPhoneNumber,
+      };
+    });
+  };
+
   const dropdownOptions = {
     state: stateOptions,
   };
@@ -218,6 +227,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     disabledInputs: {
       country: true,
     },
+    onPhoneBlur: {
+      phone: handlePhoneBlur('phone'),
+    },
   });
 
   const onSave = () => {
@@ -241,7 +253,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       country: 'IN',
       workspaceId: workspaceId ?? '',
       cityName: cfaDetails?.city ?? '',
-      phone: appendCountryCode(cfaDetails?.phone) ?? '',
+      phone: cfaDetails?.phone ?? '',
       email: cfaDetails?.email ?? '',
       physicalAddress: {
         address1:

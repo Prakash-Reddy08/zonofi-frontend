@@ -12,6 +12,7 @@ import { SellerDetails } from '@zonofi/zo-types';
 import { useNavigate } from 'react-router-dom';
 import { CommonButton, CountriesList, SwipeableDrawer } from '../../components';
 import { SVGS } from '../../assets';
+import { digitCounts } from '@zonofi/i18n';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -134,7 +135,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         setLoginVal(value);
                       }
                     },
-                    maxLength: !isEmail ? 15 : undefined,
+                    maxLength: !isEmail
+                      ? digitCounts[selectedCountry?.code]
+                      : undefined,
                   }}
                 />
               </div>

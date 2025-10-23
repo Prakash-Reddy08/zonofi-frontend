@@ -16,13 +16,14 @@ export const TexitWithBgColor = (props: TexitWithBgColorProps) => {
   return (
     <div
       style={{
-        ...theme.fontConfig.semiBold,
+        ...theme.fontConfig.regular,
+        fontWeight: 500,
         width: 'fit-content',
         whiteSpace: 'nowrap',
         backgroundColor: `${bgColor}`,
         color: `${fontColor}`,
         fontSize: '12px',
-        padding: '2px 4px',
+        padding: '4px 8px',
         borderRadius: '4px',
         display: 'flex',
         alignItems: 'center',

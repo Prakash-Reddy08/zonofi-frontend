@@ -4,6 +4,9 @@ export const zotokApisTableConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.no',
   },
+  name: {
+    name: 'Name',
+  },
   apiKey: {
     name: 'API Key',
   },

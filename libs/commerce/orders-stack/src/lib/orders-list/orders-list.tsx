@@ -200,7 +200,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             ) : item.isSpecial ? (
               <img alt="special" src={SVGS.Special} />
             ) : null,
-
+          textOverflowLimit: 50,
           isHyperLink: true,
           navigate: () =>
             handleNavigate(

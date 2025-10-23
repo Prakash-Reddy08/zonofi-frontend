@@ -18,6 +18,7 @@ interface CampaignFunnelProps {
   data: {
     name: string;
     value: number;
+    id: string;
   }[];
   isDataLoading: boolean;
   navigateToCampaignCustomers: (status: string) => void;
@@ -142,8 +143,12 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
     return null;
   };
 
-  const handleCellClick = (entry: { name: string; value: number }) => {
-    navigateToCampaignCustomers(entry?.name);
+  const handleCellClick = (entry: {
+    name: string;
+    value: number;
+    id: string;
+  }) => {
+    navigateToCampaignCustomers(entry?.id);
   };
 
   return isDataLoading ? (

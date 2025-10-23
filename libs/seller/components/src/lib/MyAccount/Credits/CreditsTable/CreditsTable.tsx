@@ -194,7 +194,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             className="font-14-regular-primary"
           >
             {item?.direction === 'CR'
-              ? getAmountByCurrencyCode(item?.absoluteAmount, currencyCode)
+              ? getAmountByCurrencyCode(
+                  item?.absoluteAmount,
+                  currencyCode !== 'INR' ? 'USD' : 'INR'
+                )
               : '-'}
           </div>
         ),
@@ -204,7 +207,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             className="font-14-regular-primary"
           >
             {item?.direction !== 'CR'
-              ? getAmountByCurrencyCode(item?.absoluteAmount, currencyCode)
+              ? getAmountByCurrencyCode(
+                  item?.absoluteAmount,
+                  currencyCode !== 'INR' ? 'USD' : 'INR'
+                )
               : '-'}
           </div>
         ),
@@ -213,7 +219,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             style={{ textAlign: 'right' }}
             className="font-14-regular-primary"
           >
-            {getAmountByCurrencyCode(item?.closingBalance, currencyCode)}
+            {getAmountByCurrencyCode(
+              item?.closingBalance,
+              currencyCode !== 'INR' ? 'USD' : 'INR'
+            )}
           </div>
         ),
         date: moment(item?.transactionDate).format('DD-MM-YYYY'),
