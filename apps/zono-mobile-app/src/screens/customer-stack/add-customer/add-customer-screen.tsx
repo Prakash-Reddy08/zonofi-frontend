@@ -22,10 +22,10 @@ import {
 import {
   isIos,
   emailValidate,
-  mobileNumberValidate,
   nameLenValidation,
   valueRequired,
   mobileWithCodeValidate,
+  onlyDigits,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -59,9 +59,9 @@ export const AddCustomerScreen: React.FC<
         key: 'mobile',
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
-        validationRules: [valueRequired, mobileNumberValidate],
+        validationRules: [valueRequired, mobileWithCodeValidate],
         placeholder: Strings.ENTER_MOBILE_NUMBER,
-        validateInput: mobileWithCodeValidate,
+        validateInput: onlyDigits,
       },
       {
         key: 'customerCode',
