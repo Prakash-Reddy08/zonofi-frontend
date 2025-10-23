@@ -180,7 +180,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
     const body: any = {
       firstName: userDetails?.fullName,
       lastName: '',
-      mobile: `091${userDetails?.mobile}`,
+      mobile: `${userDetails?.mobile}`,
       email: userDetails?.email,
       workspaceDetails: {
         companyName: userDetails?.companyName,

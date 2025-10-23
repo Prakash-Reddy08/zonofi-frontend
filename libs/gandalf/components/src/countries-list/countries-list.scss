@@ -5,6 +5,7 @@
   overflow: hidden;
   height: 100%;
   transition: 0.1s all ease-in-out;
+  border-radius: 8px;
 
   &-header {
     @include flexGap(row, 0px);

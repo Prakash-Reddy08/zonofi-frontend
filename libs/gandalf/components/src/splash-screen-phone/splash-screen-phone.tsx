@@ -5,7 +5,9 @@ import './splash-screen-phone.scss';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useSplashScreenPhone } from './hooks/use-splash-screen-phone';
-import { CustomSvg } from '@zonofi/gandalf-utilities';
+import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
+import { CountriesList } from '../countries-list/countries-list';
+import { CountryObject, digitCounts } from '@zonofi/i18n';
 
 interface SplashScreenProps {
   description: JSX.Element;
@@ -33,13 +35,20 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
   sellerDetails,
 }) => {
   const {
+    closeCountriesDrawer,
+    countryDrawerOpen,
+    countryObjectToLocal,
     inputErrors,
     imageHandlers,
     isSendingOtp,
     loginVal,
+    mobileInputRef,
     navigateToLogin,
     onChange,
     onGenerateOtp,
+    openCountriesDrawer,
+    selectedCountry,
+    setSelectedCountry,
     textHandlers,
   } = useSplashScreenPhone({
     goBack,
@@ -103,10 +112,8 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
       </div>
       <div className="splash-screen-phone-footer">
         <div className="splash-screen-phone-footer-text" {...textHandlers}>
-          <div className="splash-screen-footer-text">
-            {heading}
-            {description}
-          </div>
+          {heading}
+          {description}
         </div>
         <div className="splash-screen-phone-footer-buttons">
           <div className="splash-screen-phone-footer-identifier">
@@ -119,7 +126,7 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
             ))}
           </div>
           <div className="splash-screen-phone-footer-input">
-            <div className="input-container">
+            <div className="input-container" ref={mobileInputRef}>
               <ZoInputText
                 name=""
                 focusInput={true}
@@ -127,17 +134,51 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
                   name: 'loginVal',
                   value: loginVal,
                   onChange: onChange,
-                  maxLength: !sellerDetails?.isEmail ? 10 : undefined,
+                  maxLength: digitCounts[selectedCountry?.code],
                 }}
                 error={inputErrors?.isError}
                 onBlur={() => {}}
                 placeholder="Enter Mobile no"
-                startAdornment={sellerDetails?.isEmail ? '' : '+91'}
+                startAdornment={
+                  <span
+                    onClick={() =>
+                      countryDrawerOpen
+                        ? closeCountriesDrawer()
+                        : openCountriesDrawer()
+                    }
+                    className="input-dial-code"
+                  >
+                    {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                    <img
+                      src={SVGS.SelectArrowDown}
+                      alt=""
+                      width={15}
+                      height={15}
+                    />
+                  </span>
+                }
                 containerStyles={{
                   backgroundColor: '#ffffff',
                   borderRadius: '6px',
                 }}
               />
+              <SwipeableDrawer
+                open={countryDrawerOpen}
+                anchorRef={mobileInputRef}
+                openDrawer={openCountriesDrawer}
+                closeDrawer={closeCountriesDrawer}
+              >
+                <CountriesList
+                  closeCountriesDrawer={closeCountriesDrawer}
+                  selectedCountry={selectedCountry}
+                  setSelectedCountry={(country: CountryObject) => {
+                    onUpdateValue('dial_code', selectedCountry?.dial_code);
+                    setSelectedCountry(country);
+                    countryObjectToLocal(country);
+                  }}
+                  showCountryCode={true}
+                />
+              </SwipeableDrawer>
               <ZoButton
                 className="input-button"
                 label={''}

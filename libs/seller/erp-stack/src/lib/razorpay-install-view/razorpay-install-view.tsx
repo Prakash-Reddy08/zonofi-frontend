@@ -1,5 +1,5 @@
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './razorpay-install-view.scss';
 import {
   getWorkspaceId,
@@ -10,6 +10,8 @@ import {
 import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import { TypeOptions } from 'react-toastify';
 import { triggerToast } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
+
 export const RazorPayInstallView: React.FC = () => {
   const [keyId, setKeyId] = React.useState('');
   const [keySecret, setKeySecret] = React.useState('');
@@ -19,6 +21,7 @@ export const RazorPayInstallView: React.FC = () => {
   const [getCredentialsAPI, getCredentialsAPIResponse] =
     useLazyGetRazorPayCredentialsQuery();
   const [isMaskedView, setIsMaskedView] = React.useState(false);
+  const [copied, setCopied] = useState(false);
   const triggerToastMessage = ({
     message,
     type,
@@ -76,7 +79,9 @@ export const RazorPayInstallView: React.FC = () => {
       }
     }
   }, [getCredentialsAPIResponse]);
-
+  const link = `https://api-${
+    getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod'
+  }.zono.digital/commerce-v2/razorpay/${workspaceId}`;
   const onSuccess = () => {
     triggerToastMessage({
       message: 'Credentials saved successfully',
@@ -87,6 +92,15 @@ export const RazorPayInstallView: React.FC = () => {
         sellerWorkspaceId: workspaceId,
       },
     });
+  };
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
   };
   return getCredentialsAPIResponse.isFetching ? (
     <div className="razorpay-app-loading-spinner">
@@ -128,6 +142,17 @@ export const RazorPayInstallView: React.FC = () => {
                   </div>
                   <div className="razor-pay-install-view-content-left-card-key-secret-value primary-font-regular seller-font-size-medium">
                     {keySecret.slice(-4).padStart(keySecret.length, 'X')}
+                  </div>
+                </div>
+                <div className="razor-pay-install-view-content-left-card-key-secret">
+                  <div className="razor-pay-install-view-content-left-card-key-secret-label primary-font-regular seller-font-size-regular">
+                    Webhook Url
+                  </div>
+                  <div className="razor-pay-install-view-content-left-card-webhook-url-wrapper primary-font-regular seller-font-size-small">
+                    {link}
+                    <div className="webhook-link-copy-btn" onClick={handleCopy}>
+                      {copied ? 'Copied!' : 'Copy Link'}
+                    </div>
                   </div>
                 </div>
               </>

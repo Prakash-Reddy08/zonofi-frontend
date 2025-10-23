@@ -722,7 +722,7 @@ export const customersApi = Api.injectEndpoints({
       DownloadCustomerListRequest
     >({
       query: (args) => ({
-        url: `customers/catalogue/download/${args.workspaceId}`,
+        url: `hub/orgs/api/customers/catalogue/download/${args.workspaceId}`,
         method: 'GET',
         params: args.body,
       }),
