@@ -330,8 +330,9 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   <div
                     className="country-wrapper"
                     onClick={openCountriesDrawer}
+                    ref={countryRef}
                   >
-                    <div className="country-container" ref={countryRef}>
+                    <div className="country-container">
                       <span className="country-flag">
                         {sellerDetails?.selectedCountry?.flag}
                       </span>
