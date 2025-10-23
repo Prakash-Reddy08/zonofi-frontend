@@ -25,17 +25,16 @@ import { PoweredBy } from './powered-by';
 import {
   ValidationRule,
   valueRequired,
-  emailOrMobileValidate,
   ERROR_MESSAGES,
   onlyDigits,
   appendCountryCode,
+  emailValidate,
+  mobileWithCodeValidate,
 } from '@zonofi/common';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../locales';
-
-const MAX_LEN = 15;
 
 const errorInitialState = {
   errorMessage: '',
@@ -289,8 +288,10 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
               setIsValid(valid);
             }
           }}
-          validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
-          maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
+          validationRules={[
+            emailOrMobileValueRequired,
+            inputIsMobileNumber ? mobileWithCodeValidate : emailValidate,
+          ]}
           needCountryCode={inputIsMobileNumber}
           containerStyle={[globalStyles.width100, globalStyles.height50]}
           setInputText={setInputText}

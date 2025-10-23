@@ -34,7 +34,12 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
 import { TextInput } from './text-input';
 import { TouchableEvent } from './touchable-event';
-import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
+import {
+  COUNTRIES_DATA,
+  CountryObject,
+  digitCounts,
+  i18nService,
+} from '@zonofi/i18n';
 import { CountryListModal } from './country-list-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -129,9 +134,11 @@ export const AnimatedTextInput = forwardRef(
     const [selectedCountry, setSelectedCountry] = useState<
       CountryObject | undefined
     >();
+    const [dynamicMaxLength, setDynamicMaxLength] = useState<
+      number | undefined
+    >(maxLength);
 
     const countryListModalRef = useRef<BottomSheetModal>(null);
-
     const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
 
@@ -150,6 +157,15 @@ export const AnimatedTextInput = forwardRef(
       );
       setSelectedCountry(currentCountry);
     }, []);
+
+    useEffect(() => {
+      if (needCountryCode && selectedCountry) {
+        const countryMaxDigits = digitCounts[selectedCountry.code] || 10;
+        setDynamicMaxLength(countryMaxDigits);
+      } else {
+        setDynamicMaxLength(maxLength);
+      }
+    }, [selectedCountry, maxLength, needCountryCode]);
 
     useEffect(() => {
       if (autofocus) onFocus();
@@ -221,12 +237,12 @@ export const AnimatedTextInput = forwardRef(
     return (
       <>
         <View
-          onLayout={(event) => {
+          onLayout={(event) =>
             setHeights({
               containerHeight: event.nativeEvent.layout.height,
               ...heights,
-            });
-          }}
+            })
+          }
           style={[...containerStyle, globalStyles.mT2]}
         >
           <View
@@ -261,6 +277,7 @@ export const AnimatedTextInput = forwardRef(
                 {prefix}
               </Text>
             )}
+
             {needCountryCode && (
               <TouchableEvent
                 style={[
@@ -312,10 +329,10 @@ export const AnimatedTextInput = forwardRef(
               }
               onSubmitEditing={onSubmitEditing}
               value={text}
-              onChangeText={(text) => {
-                onChangeText?.(text);
-                setInputText?.(text);
-                checkTheValue(text);
+              onChangeText={(val) => {
+                onChangeText?.(val);
+                setInputText?.(val);
+                checkTheValue(val);
               }}
               style={[
                 globalStyles.flex1,
@@ -332,18 +349,14 @@ export const AnimatedTextInput = forwardRef(
                 if (multiline) {
                   const contentHeight = event.nativeEvent.contentSize.height;
                   const lineHeight = 20;
-                  const minLines = 1;
-                  const minHeight = lineHeight * minLines;
-
+                  const minHeight = lineHeight * 1;
                   const newHeight = Math.max(minHeight, contentHeight);
-                  if (newHeight !== inputHeight) {
-                    setInputHeight(newHeight);
-                  }
+                  if (newHeight !== inputHeight) setInputHeight(newHeight);
                 }
               }}
               onFocus={onFocus}
               onBlur={onBlur}
-              maxLength={maxLength}
+              maxLength={dynamicMaxLength}
               keyboardType={keyboardType}
               editable={editable}
               cursorColor={colors['lightTheme'].textPrimary}
@@ -359,9 +372,12 @@ export const AnimatedTextInput = forwardRef(
                   globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
-              >{`${text.length}/${maxLength}`}</Text>
+              >
+                {`${text.length}/${maxLength}`}
+              </Text>
             )}
           </View>
+
           {displayError && errors.length > 0 && (
             <View style={globalStyles.flexRowAlCenter}>
               {needErrorIcon && (
@@ -388,6 +404,7 @@ export const AnimatedTextInput = forwardRef(
               </Text>
             </View>
           )}
+
           <Pressable onPress={onFocus} style={globalStyles.posAbsolute}>
             <Animated.Text
               style={[
@@ -401,12 +418,12 @@ export const AnimatedTextInput = forwardRef(
                       : labeltextColor || colors['lightTheme'].textPrimary,
                 },
               ]}
-              onLayout={(event) => {
+              onLayout={(event) =>
                 setHeights({
                   labelHeight: event.nativeEvent.layout.height,
                   ...heights,
-                });
-              }}
+                })
+              }
             >
               {` ${label} `}
             </Animated.Text>
@@ -450,6 +467,17 @@ export const AnimatedTextInput = forwardRef(
             setSelectedCountry(item);
             i18nService.setCurrentCountryCode(item.code);
             countryListModalRef?.current?.dismiss();
+
+            if (text) {
+              const maxDigits = digitCounts[item.code] || 10;
+              let updatedText = text;
+
+              if (text.length > maxDigits) {
+                updatedText = text.slice(0, maxDigits);
+                onChangeText?.(updatedText);
+              }
+              checkTheValue(updatedText);
+            }
           }}
           currentCountry={selectedCountry}
         />
