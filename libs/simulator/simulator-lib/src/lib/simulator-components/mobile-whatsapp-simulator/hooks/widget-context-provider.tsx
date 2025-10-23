@@ -313,7 +313,9 @@ export const WidgetContextProvider = ({
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
     const url = `${baseUrl}/bot/api/v1/chat/${typebotId}/preview${queryParams}`;
     axios
-      .post(url, { message: message })
+      .post(url, {
+        message: message.startsWith('+') ? message.slice(1, 20) : message,
+      })
       .then((response) => {
         if (response?.data) {
           dispatch(updateShowTypingIndicator(false));
@@ -330,15 +332,19 @@ export const WidgetContextProvider = ({
               setHideInput(false);
             }
             messages?.map((message, index) => {
+              const { type, ...templateWithoutType } = message?.template ?? {};
               const incomingMessage: WidgetMessageEnvelope = {
                 channel: channel,
                 timetoken: Date.now() + '0000',
                 message: {
                   sId: workspaceId ?? '',
                   _id: message?.id ?? uuidv4(),
-                  type: message.type ?? MessageType.TEXT,
-                  text: message.text?.body ?? '',
-                  template: message.interactive ?? {},
+                  ...(message?.text?.body && {
+                    text: message.text?.body,
+                    type: MessageType.TEXT,
+                  }),
+                  template: templateWithoutType,
+                  type: type ?? MessageType.TEXT,
                   user: {
                     fName: 'ZoAI • AI Agent',
                   },
