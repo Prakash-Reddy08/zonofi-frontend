@@ -15,7 +15,7 @@ import './fonts.css';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import { MobileWhatsappSimulator } from '@zonofi/simulator';
+import { ChatWidgetWrapper } from '@zonofi/simulator';
 import './app.scss';
 import React, { useEffect } from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -111,7 +111,7 @@ const Simulator = () => {
               height: '100%',
             }}
           >
-            <MobileWhatsappSimulator />
+            <ChatWidgetWrapper />
           </div>
         </div>
       </BrowserRouter>
