@@ -1,6 +1,5 @@
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
 import {
   CountriesList,
   CustomInputTextArea,
@@ -11,29 +10,23 @@ import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
+import { useWidgetContext } from './hooks/widget-context-provider';
 
 export const MobileWhatsappSimulator: React.FC = () => {
   const {
-    changeToZonoMoneySimulator,
-    chatContainerRef,
     closeCountriesDrawer,
     containerRef,
     countryDrawerOpen,
     firmName,
-    groupedMessages,
     handleKeyDown,
     hideInput,
     inputRef,
     menuItems,
     msgText,
     onCloseMenu,
-    onMenuClick,
     onMenuItemClick,
     onSendMenuClick,
-    openCountriesDrawer,
     openMenu,
-    publishChatMessage,
-    publishQuickReply,
     selectedCountry,
     sendWhatsappMessage,
     setMsgText,
@@ -43,7 +36,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     quickReply,
     zonoMoneyUrl,
     chatWidgetTheme,
-  } = useMobileWhatsappSimulator();
+  } = useWidgetContext();
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
@@ -69,18 +62,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
         }}
         ref={containerRef}
       >
-        <WhatsappChatSimulator
-          changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-          chatContainerRef={chatContainerRef}
-          closeCountriesDrawer={closeCountriesDrawer}
-          countryDrawerOpen={countryDrawerOpen}
-          groupedMessages={groupedMessages}
-          onMenuClick={onMenuClick}
-          openCountriesDrawer={openCountriesDrawer}
-          publishInputMessage={publishChatMessage}
-          publishQuickReply={publishQuickReply}
-          selectedCountry={selectedCountry}
-        />
+        <WhatsappChatSimulator />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
         <div
