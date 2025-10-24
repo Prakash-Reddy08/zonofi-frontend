@@ -131,26 +131,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           />
         )}
         <div className={'chat-flexColumnAl-end'}>
-          {!isAppChannel && !isIssue && (
-            <MessageActions
-              msgCardWidth={ref.current?.clientWidth || 0}
-              actions={msgActions}
-              variant={variant}
-              actionsLoading={actionsLoading}
-              emojiPickerShown={emojiPickerShown}
-              setEmojiPickerShown={setEmojiPickerShown}
-              footerRef={footerRef}
-              envelope={envelope}
-              loadMoreActionsClicked={loadMoreActionsClicked}
-              setLoadMoreActionsClicked={setLoadMoreActionsClicked}
-              pickerContainerRef={pickerContainerRef}
-              pickerContainerWidth={
-                pickerContainerRef?.current?.clientWidth || 253
-              }
-              showGroupMessages={showGroupMessages}
-            />
-          )}
-
           <div
             className={
               systemButtons.length > 0 ? `template-container ${variant}` : ''

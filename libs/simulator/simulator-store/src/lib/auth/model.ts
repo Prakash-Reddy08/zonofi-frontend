@@ -1,5 +1,3 @@
-import { Permission } from '../sent-team-invites/model';
-
 export enum AppName {
   SELLER = 'SELLER',
   FIELD_COLLECT = 'FIELD_COLLECT',
@@ -342,6 +340,17 @@ export interface Role {
   slug: string;
   description: string;
   permissions: Permission[]; // Assuming permissions is an array of strings
+}
+
+export interface Slug {
+  id: string;
+  title: string;
+  slug: string;
+}
+
+export interface Permission {
+  code: string;
+  slugs: Slug[];
 }
 
 export type EntityViewType = 'dataView' | 'dataCreate' | 'dataEdit';
