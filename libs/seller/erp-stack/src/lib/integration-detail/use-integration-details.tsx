@@ -426,7 +426,7 @@ export const useIntegrationDetail = ({
           ),
           apiSecrect: (
             <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
-              {item?.clientId}{' '}
+              {item?.clientSecret}{' '}
               <ZoTooltip title="Copy" hideIcon placement="bottom">
                 <img
                   src={
