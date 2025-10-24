@@ -496,6 +496,10 @@ export const PaymentsScreen: React.FC = () => {
         width: '100%',
         overflow: 'hidden',
         height: '100%',
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: '0%',
+        marginBottom: 8,
       }}
     >
       <View
@@ -529,6 +533,9 @@ export const PaymentsScreen: React.FC = () => {
           height: '100%',
           marginHorizontal: 8,
           borderRadius: 4,
+          flexGrow: 1,
+          flexShrink: 1,
+          flexBasis: '0%',
         }}
       >
         <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
@@ -596,6 +603,9 @@ export const PaymentsScreen: React.FC = () => {
             borderRadius: 4,
             zIndex: -2,
             height: '79%',
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: '0%',
           }}
         >
           {enterPaymentsResponse?.isLoading ||
