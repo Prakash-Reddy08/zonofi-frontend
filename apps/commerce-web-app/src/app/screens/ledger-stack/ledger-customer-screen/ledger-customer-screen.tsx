@@ -244,7 +244,7 @@ export const LedgerCustomerScreen: React.FC = () => {
           <AllInclusiveTable
             columns={columns}
             data={getData() || []}
-            wrapperClassName={'fixActionColumn'}
+            wrapperClassName={'fixActionColumn ledger-data-table'}
           />
         )}
       </div>
