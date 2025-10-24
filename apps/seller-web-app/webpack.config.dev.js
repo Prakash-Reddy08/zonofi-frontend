@@ -206,6 +206,19 @@ module.exports = composePlugins(
               options: {
                 typescript: true,
                 ext: 'tsx',
+                ref: true,
+                svgoConfig: {
+                  plugins: [
+                    {
+                      name: 'preset-default',
+                      params: {
+                        overrides: {
+                          removeViewBox: false, // Keep viewBox
+                        },
+                      },
+                    },
+                  ],
+                },
               },
             },
           ],
