@@ -148,9 +148,10 @@ export const ZohoInstallView = ({
                     onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.DeleteIcon,
+                  icon: SHARED_SVGS.TrashIconNew,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
+                  fontColor: '#DD360C',
                 },
               ]}
             />

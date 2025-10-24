@@ -25,7 +25,12 @@ import {
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import {
+  GetString,
+  KebabMenu,
+  ZoAvatar,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import { capitalize } from 'lodash';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
@@ -76,6 +81,7 @@ export const useIntegrationDetail = ({
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
   const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
     useState(false);
+  const [copiedTableCredential, setCopiedTableCredential] = useState('');
   const [getSFTPCredentialsAPI, getSFTPCredentialsAPIResponse] =
     useLazyGetSFTPCredentialsQuery();
   const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
@@ -343,14 +349,59 @@ export const useIntegrationDetail = ({
       },
     });
   };
+  const onCopyTableCredentials = (id: string) => {
+    onCopyToClipboard(id);
+    setCopiedTableCredential(id);
+    setTimeout(() => {
+      setCopiedTableCredential('');
+    }, 1500);
+  };
   const getCredentialsData = () => {
     return (
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
           name: item?.label || '-',
-          apiKey: item?.clientId,
-          apiSecrect: item?.clientSecret,
+          apiKey: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientId}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientId
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientId);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
+          apiSecrect: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientId}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientSecret
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientSecret);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
           status: (
             <div
               className={`primary-font-regular api-key-status ${
@@ -376,15 +427,21 @@ export const useIntegrationDetail = ({
                   onClick: () => onCopyToClipboard(item?.clientId),
                 },
                 {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Secret',
+                  onClick: () => onCopyToClipboard(item?.clientSecret),
+                },
+                {
                   icon: SHARED_SVGS.DeactivateIconRed,
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   onClick: () =>
                     onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.DeleteIcon,
+                  icon: SHARED_SVGS.TrashIconNew,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
+                  fontColor: '#DD360C',
                 },
               ]}
             />
