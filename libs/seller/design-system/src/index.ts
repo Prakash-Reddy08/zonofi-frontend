@@ -71,3 +71,4 @@ export * from './lib/tool-tip/get-tool-tip';
 export * from './lib/border-dot-styles';
 export * from './lib/date-picker-with-defined-range';
 export * from './lib/order-note';
+export * from './lib/individual-product-customer-deletion/individual-product-customer-deletion';

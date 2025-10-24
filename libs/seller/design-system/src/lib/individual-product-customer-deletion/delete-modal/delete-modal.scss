@@ -1,0 +1,97 @@
+.delete-modal-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #000000a2;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+
+  .delete-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 48px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    border-radius: 8px;
+    background-color: #ffffff;
+    width: 530px;
+    align-items: center;
+    justify-content: center;
+
+    &-image {
+      width: 104px;
+      height: 104px;
+    }
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+
+      &-heading {
+        font-size: 20px;
+        line-height: 28px;
+        color: #262626;
+        text-align: center;
+      }
+
+      &-subheading {
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+
+    &-input {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: #f5f5f5;
+      width: 100%;
+
+      &-text {
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+
+    &-buttons {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+
+      &-cancel {
+        width: 200px;
+        height: 44px;
+        color: #32a7e8;
+        background-color: transparent;
+        border: 1px solid #32a7e8;
+
+        &:hover {
+          background-color: #e8f4fb;
+        }
+      }
+
+      &-delete {
+        width: 200px;
+        height: 44px;
+        background-color: #dd360c;
+        color: #ffffff;
+
+        &:hover {
+          background-color: #bd310e;
+        }
+      }
+    }
+  }
+}
