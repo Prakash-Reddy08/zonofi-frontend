@@ -3,11 +3,12 @@ import { SVGS } from '../Assets';
 import './manage-account.scss';
 import { ZoButton, ZoDatePicker, ZoToast } from '@zonofi/zo-components';
 import { useManageAccount } from './hooks/use-manage-account';
-import { DataFlushEnum } from '@zonofi/seller-rtk-store';
+import { DataFlushEnum, DeleteStatusEnum } from '@zonofi/seller-rtk-store';
 import { DeleteModal } from './common';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { IndividualProductCustomerDeletion } from '@zonofi/seller-design-system';
 
 interface ManageAccountProps {}
 
@@ -28,7 +29,13 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
     setThreadsDateRange,
     toastObj,
     isDataBeingFlushed,
+    drawerOpen,
+    setDrawerOpen,
+    deletionStatus,
+    setDeletionStatus,
   } = useManageAccount();
+
+  console.log('deletionStatus', deletionStatus);
 
   return (
     <div className="manage-account-container">
@@ -197,6 +204,8 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                         ? SVGS.SelectedRadio
                         : SVGS.UnselectedRadio
                     }
+                    width={20}
+                    height={20}
                     alt=""
                     className="manage-account-section-body-content-option-radio"
                   />
@@ -221,6 +230,8 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                         ? SVGS.SelectedRadio
                         : SVGS.UnselectedRadio
                     }
+                    width={20}
+                    height={20}
                     alt=""
                     className="manage-account-section-body-content-option-radio"
                   />
@@ -228,6 +239,24 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     <span className="heading">{`All Customers`}</span>
                     <span className="sub-heading">
                       Customers created for demo and personal
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`manage-account-section-body-content-option${
+                    deletionStatus === DeleteStatusEnum.INDIVIDUALCUSTOMER
+                      ? '-individualselected'
+                      : ''
+                  }`}
+                  onClick={() => {
+                    setDeletionStatus(DeleteStatusEnum.INDIVIDUALCUSTOMER);
+                    setDrawerOpen(true);
+                  }}
+                >
+                  <div className="manage-account-section-body-content-option-text">
+                    <span className="heading">{`Select Individual customer`}</span>
+                    <span className="sub-heading">
+                      Select individual customers to delete
                     </span>
                   </div>
                 </div>
@@ -311,6 +340,8 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                         ? SVGS.SelectedRadio
                         : SVGS.UnselectedRadio
                     }
+                    width={20}
+                    height={20}
                     alt=""
                     className="manage-account-section-body-content-option-radio"
                   />
@@ -335,9 +366,28 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                         ? SVGS.SelectedRadio
                         : SVGS.UnselectedRadio
                     }
+                    width={20}
+                    height={20}
                     alt=""
                     className="manage-account-section-body-content-option-radio"
                   />
+                  <div className="manage-account-section-body-content-option-text">
+                    <span className="heading">{`Select Individual Products`}</span>
+                    <span className="sub-heading">
+                      Select individual products to delete
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`manage-account-section-body-content-option${
+                    deletionStatus === DeleteStatusEnum.INDIVIDUALPRODUCT
+                      ? '-individualselected'
+                      : ''
+                  }`}
+                  onClick={() =>
+                    setDeletionStatus(DeleteStatusEnum.INDIVIDUALPRODUCT)
+                  }
+                >
                   <div className="manage-account-section-body-content-option-text">
                     <span className="heading">{`All Products`}</span>
                     <span className="sub-heading">
@@ -547,6 +597,14 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
           )}
         </div> */}
       </div>
+      {drawerOpen && (
+        <IndividualProductCustomerDeletion
+          drawerOpen={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          type={deletionStatus}
+          setDeletionStatus={setDeletionStatus}
+        />
+      )}
       <ZoToast
         displayToast={toastObj.displayToast}
         toastMessage={toastObj.toastMessage}
