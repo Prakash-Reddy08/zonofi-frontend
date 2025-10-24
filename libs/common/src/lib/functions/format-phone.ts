@@ -1,9 +1,5 @@
-import { i18nService } from '@zonofi/i18n';
-import {
-  parsePhoneNumberFromString,
-  CountryCode,
-} from 'libphonenumber-js/mobile';
-import { isValidPhoneNumber } from 'libphonenumber-js';
+import { digitCounts, i18nService } from '@zonofi/i18n';
+import { parsePhoneNumberFromString } from 'libphonenumber-js/mobile';
 
 export const appendCountryCode = (mobile: string): string => {
   if (mobile.length === 0) return '';
@@ -39,5 +35,11 @@ export const isPhoneNumberValid = (
 ) => {
   const digits = mobileNumber.replace(/\D/g, '');
 
-  return isValidPhoneNumber(digits, countryCode as CountryCode);
+  const requiredDigits = digitCounts[countryCode.toUpperCase()];
+
+  if (requiredDigits === undefined) {
+    return false;
+  }
+
+  return digits.length === requiredDigits;
 };
