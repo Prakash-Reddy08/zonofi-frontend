@@ -342,41 +342,40 @@ export const PaymentsScreen: React.FC = () => {
                     borderWidth: 1.2,
                     borderRadius: 4,
                     borderStyle: 'solid',
-                    width: 130,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    width: 'auto',
+                    paddingHorizontal: 15,
+                    paddingVertical: 5,
+                    backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
                     borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                   },
                 ]}
               >
                 <View
                   style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 18,
                     flexDirection: 'row',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 20,
-                    width: 20,
+                    marginRight: 8,
+                    // paddingBottom: 0.3,
+                    // height: 20,
+                    // width: 20,
                   }}
                 >
                   <CustomSvg
                     svg={SVGS.Download}
-                    height={12.5}
-                    width={12.5}
+                    height={18}
+                    width={18}
                     colors={{
-                      fill: '#fff',
+                      fill: '#33A7E8',
                     }}
                   />
                 </View>
                 <Text
                   style={{
                     color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    marginBottom: 3,
+                    // marginBottom: 3,
                   }}
                 >
                   Download
@@ -384,15 +383,15 @@ export const PaymentsScreen: React.FC = () => {
               </View>
             }
             iconStyles={{
-              padding: 10,
+              // padding: 10,
               marginHorizontal: 2,
               marginVertical: 4,
               fontFamily: theme.fontConfig.bold.fontFamily,
               color: colors.steelBlue.color,
               cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
+              // flexDirection: 'row',
+              // alignItems: 'baseline',
+              // justifyContent: 'space-between',
               borderRadius: 4,
               backgroundColor: 'inherit',
             }}
@@ -540,7 +539,9 @@ export const PaymentsScreen: React.FC = () => {
               'filter',
               'columns',
               'calendar',
+              'break',
               'other',
+              'break',
               'pagination',
             ]}
             filter={{}}
