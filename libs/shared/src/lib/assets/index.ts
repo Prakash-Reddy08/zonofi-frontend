@@ -587,6 +587,7 @@ import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
+import ZohoDeleteIcon from './pngs/Zoho_Delete_Icon.png';
 import GenerateKey from './svgs/key-icon.svg';
 import GenerateKeyBlue from './svgs/key-icon-blue.svg';
 import ConnectIcon from './svgs/connect.svg';
@@ -952,6 +953,7 @@ export const SHARED_PNGS = {
   AssignTeamMemberEmpty,
   FailedImage,
   ZoaiAnalysis,
+  ZohoDeleteIcon,
   NoLocationDimensions,
   NoChannelDimensions,
   NoProductDimensions,
