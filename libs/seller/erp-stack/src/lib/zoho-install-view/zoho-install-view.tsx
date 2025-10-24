@@ -25,12 +25,21 @@ import {
 } from '@zonofi/zo-components';
 import { getConfigValue } from '@zonofi/common';
 import { ZohoInstallInstructionDrawer } from './zoho-install-instruction-drawer';
+import { TypeOptions } from 'react-toastify';
 export const ZohoInstallView = ({
   generateCredentialsResponse,
   onGenerateButtonClick,
+  triggerToastMessage,
 }: {
   generateCredentialsResponse: any;
   onGenerateButtonClick: (app: ErpSystemsAppEnum) => void;
+  triggerToastMessage: ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => void;
 }) => {
   const columns = useReactTableCell(zohoApisTableConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -198,6 +207,24 @@ export const ZohoInstallView = ({
       },
     });
   }, []);
+  useEffect(() => {
+    if (deleteApiKeyResponse?.isSuccess) {
+      triggerToastMessage({
+        message: 'API key Deleted',
+        type: 'success',
+      });
+    }
+  }, [deleteApiKeyResponse]);
+  useEffect(() => {
+    if (changeApiKeyStatusResponse?.isSuccess) {
+      triggerToastMessage({
+        message: changeApiKeyStatusResponse?.originalArgs?.body?.isActive
+          ? 'API key activated'
+          : 'API key deactivated',
+        type: 'success',
+      });
+    }
+  }, [changeApiKeyStatusResponse]);
   return (
     <>
       <div className="zoho-install-view">
