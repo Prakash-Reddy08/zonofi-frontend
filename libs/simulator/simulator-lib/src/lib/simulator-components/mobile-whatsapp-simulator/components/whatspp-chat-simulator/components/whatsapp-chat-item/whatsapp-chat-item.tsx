@@ -16,9 +16,9 @@ import { dispatch, upsertMessage } from '@zonofi/simulator-store';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
-import { isColorDark } from '../../../../../../common';
 import { useWidgetContext } from '../../../../hooks/widget-context-provider';
 import { digitCounts } from '@zonofi/i18n';
+import { isColorDark } from '@zonofi/simulator-common';
 
 interface WhatsappChatItemProps {
   envelope: WidgetMessageEnvelope;

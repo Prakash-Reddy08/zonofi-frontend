@@ -1,4 +1,8 @@
-@use '../../../../common/common-styles.scss' as *;
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
 
 .whatsapp-chat-menu {
   @include flexGap(column, 8px);

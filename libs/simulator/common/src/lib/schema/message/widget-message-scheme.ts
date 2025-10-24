@@ -23,5 +23,5 @@ export const inputSchema = z.object({
 });
 
 export const widgetMessageSchema = messageEnvelopeSchema.extend({
-  inputs: z.array(inputSchema),
+  inputs: z.array(inputSchema).optional(),
 });

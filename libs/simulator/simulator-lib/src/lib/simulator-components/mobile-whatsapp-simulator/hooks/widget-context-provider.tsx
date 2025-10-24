@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { CountryObject } from '@zonofi/i18n';
 import {
+  axiosWithAuth,
   getConfigValue,
   MessageType,
   WidgetMessageEnvelope,
@@ -45,7 +46,6 @@ import {
   useMessageListCore,
   usePubnubListener,
 } from '@zonofi/simulator-chats-common';
-import { axiosWithAuth } from '../../../common/axios-config';
 
 interface WidgetContextType {
   changeToZonoMoneySimulator: (url: string) => void;

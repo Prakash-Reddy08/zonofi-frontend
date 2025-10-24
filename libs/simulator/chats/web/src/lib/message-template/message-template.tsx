@@ -1,6 +1,5 @@
 import React, { forwardRef, Ref, useState } from 'react';
 import {
-  ChatActionType,
   TemplateButtonTypeEnum,
   theme,
   useRenderTemplateUi,
@@ -12,28 +11,16 @@ import {
   chatStyles,
   useGetMessageData,
   MessageTagData,
-  isOrderSubTag,
-  isPaymentSubTag,
-  isSupportSubTag,
   getMessageTagColor,
-  useGetTagActions,
 } from '@zonofi/simulator-chats-common';
 import { Button } from '@mui/material';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import {
-  dispatch,
-  getChatActionDrawer,
-  updateChatActionDrawer,
-  useAppSelector,
-} from '@zonofi/simulator-store';
 import { ApplyTagPopover } from './apply-tag-popover';
-import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
-import { ActionsOptionsPopover } from './actions-options-popover';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -90,8 +77,6 @@ const MessageTemplateView = forwardRef(
       generateFileUrlPayload
     );
 
-    const chatActionDrawer = useAppSelector(getChatActionDrawer);
-
     const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
       () => {
         if (!envelope?.actions?.tags) {
@@ -121,26 +106,7 @@ const MessageTemplateView = forwardRef(
       }
     ); // Default fallback;
 
-    const isOrderTag = isOrderSubTag(subTagValue || '');
-    const isPaymentTag = isPaymentSubTag(subTagValue || '');
-    const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
-    const tagActions = useGetTagActions({
-      channelId: channelId || '',
-      tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
-      actionEvents: {
-        createOrder: () => {
-          dispatch(
-            updateChatActionDrawer({
-              open: true,
-              type: ChatActionType.CREATE_ORDER,
-              customerId,
-              orderText: text,
-            })
-          );
-        },
-      },
-    });
 
     const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
 
@@ -344,27 +310,6 @@ const MessageTemplateView = forwardRef(
             }
           )}
         </div>
-        {messageTag?.tag &&
-          messageTag?.sub_tag !== 'null' &&
-          messageTag?.sub_tag &&
-          !isSupportTag && (
-            <span style={{ display: 'flex', padding: 6, alignItems: 'center' }}>
-              {tagActions.quick.map(({ icon, title, onPress }) => (
-                <ActionButtonOnMessage
-                  icon={
-                    <img
-                      src={ChatSVGS?.[icon] || ''}
-                      style={{ width: 10, height: 10, marginRight: 4 }}
-                      alt=""
-                    />
-                  }
-                  text={title}
-                  onPress={onPress}
-                />
-              ))}
-              <ActionsOptionsPopover actions={tagActions.more} />
-            </span>
-          )}
         {actionButton && (
           <div
             className="wa-action comms-font-size-regular"
@@ -417,56 +362,6 @@ const MessageTemplateView = forwardRef(
               margin: '2px 0 0',
             }}
           />
-        )}
-        {waGroup && (
-          <span
-            className="chat-flexRowAlCenter group-info-container"
-            onClick={async () => {
-              const dataKey = `${msgId.split('_')[2]}` || '';
-
-              if (
-                !chatActionDrawer.open ||
-                (chatActionDrawer.open &&
-                  chatActionDrawer.type !==
-                    ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES)
-              ) {
-                dispatch(
-                  updateChatActionDrawer({
-                    open: true,
-                    type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
-                    msgId: dataKey,
-                  })
-                );
-              }
-
-              if (
-                !chatActionDrawer.msgId ||
-                (chatActionDrawer.msgId && chatActionDrawer.msgId !== dataKey)
-              ) {
-                const res = await handleGetWaGroupMessages();
-                console.log(res);
-              }
-              scrollToItemGroupMessage(dataKey);
-            }}
-          >
-            <span className="group-info-icon">
-              {waGroup?.name?.slice(0, 2)}
-            </span>
-            <span className="group-info-name">
-              <span className="group-info-name-header">Group message</span>
-              <span
-                style={{
-                  display: 'flex',
-                  color: 'var(--primary-cyan-prim-p-c6)',
-                }}
-              >
-                {waGroup?.name}
-                <span className="group-info-arrow">
-                  <ChevronRight height={20} width={20} />
-                </span>
-              </span>
-            </span>
-          </span>
         )}
       </div>
     );

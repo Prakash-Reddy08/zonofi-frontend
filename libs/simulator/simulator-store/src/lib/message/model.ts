@@ -1,4 +1,3 @@
-import { OrderLine } from '../orders';
 import {
   OrderImportSourceEnum,
   OrderStatusEnum,
@@ -14,6 +13,78 @@ interface ImageParameter {
   image: {
     link: string;
   };
+}
+
+export interface Asset {
+  filename: string;
+  redirectUrl: string;
+  sequenceNo: number;
+  subType: string;
+}
+
+export interface Facet {
+  createdAt: string;
+  updatedAt: string;
+  isPrivate: boolean;
+  channelId: number;
+  id: number;
+  values: {
+    createdAt: string;
+    updatedAt: string;
+    code: string;
+    id: number;
+    productVariantsCount: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
+  facetValues?: {
+    createdAt: string;
+    updatedAt: string;
+    code: string;
+    id: number;
+    productVariantsCount: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
+  facetCode: string;
+  name: string;
+}
+
+export interface OrderLine {
+  id: number;
+  assets?: Asset[];
+  sku: string;
+  skuName: string;
+  description: string;
+  unitPrice: number;
+  productVariantId: number;
+  quantity: number;
+  divisionName: string;
+  divisionId: string;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  suggestedValue: number;
+  suggestedQuantity: number;
+  changedValue: number;
+  lineTax: string;
+  uom: string;
+  orderLineHistory: any[];
+  productVariantAttribute: any;
+  facets: Facet[];
+  discountedUnitPriceWithTax: string;
+  proratedUnitPriceWithTax: string;
+  adjustments: {
+    lineDiscount: number;
+    promotionCode: string;
+    promotionId: number;
+  }[];
+  erpOrderNumber: string;
 }
 
 export interface GroupMessageTimestampsProps {

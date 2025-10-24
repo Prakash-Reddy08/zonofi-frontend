@@ -23,8 +23,12 @@ const createAxiosWithAuth = (): AxiosInstance => {
   axiosInstance.interceptors.request.use(
     (config: AxiosRequestConfig) => {
       const token = getCustomerToken(store.getState());
-      if (token && !config.headers.Authorization) {
-        config.headers.Authorization = `Bearer ${token}`;
+      if (token) {
+        const headers = config.headers || {};
+        if (!headers.Authorization) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+        config.headers = headers;
       }
       return config;
     },
