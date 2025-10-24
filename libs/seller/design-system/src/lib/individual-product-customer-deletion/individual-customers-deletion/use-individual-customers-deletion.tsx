@@ -24,23 +24,19 @@ import _ from 'lodash';
 import { GetString } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
 
-interface UseIndividualCustomHeaderProps {
+interface UseIndividualCustomersDeletionProps {
   type: DeleteStatusEnum;
 }
 
-export const useIndividualCustomHeader = ({
+export const useIndividualCustomersDeletion = ({
   type,
-}: UseIndividualCustomHeaderProps) => {
-  const [startRecord, setStartRecord] = useState<number>(0);
-  const [endRecord, setEndRecord] = useState<number>(0);
-  const [totalRecords, setTotalRecords] = useState<number>(0);
+}: UseIndividualCustomersDeletionProps) => {
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
   const [selectedList, setSelectedList] = useState<CustomerData[]>([]);
 
-  const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
-    useLazyDataFlushQuery();
+  const [deleteSelectedCustomer] = useLazyDataFlushQuery();
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [customerDetails, setCustomerDetails] = useState<CustomerData[]>([]);
   console.log(customerDetails, 'customerDetails');
@@ -457,9 +453,6 @@ export const useIndividualCustomHeader = ({
 
   React.useEffect(() => {
     if (customersListResponse?.isSuccess) {
-      setStartRecord(customersListResponse?.data?.startRecord || 0);
-      setEndRecord(customersListResponse?.data?.endRecord || 0);
-      setTotalRecords(customersListResponse?.data?.totalCount || 0);
       setCustomerDetails(customersListResponse?.data?.customers || []);
     }
   }, [customersListResponse]);
@@ -502,9 +495,6 @@ export const useIndividualCustomHeader = ({
           //   sales: salesView || cfaView,
         };
   return {
-    startRecord,
-    endRecord,
-    totalRecords,
     pageNo,
     setPageNo,
     pageSize,
@@ -519,6 +509,7 @@ export const useIndividualCustomHeader = ({
     onDeleteCustomers,
     onSearchSelectEnter,
     handleClearSelection,
+    customersListResponse,
   };
 };
 

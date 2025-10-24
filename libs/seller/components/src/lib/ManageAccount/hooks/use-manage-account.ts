@@ -73,7 +73,10 @@ export const useManageAccount = () => {
   const onSubTypeClick = (type: DataFlushEnum) => {
     setSelectedSubType(type);
   };
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState({
+    action: false,
+    status: null,
+  });
 
   const onDeleteClick = () => {
     if (selectedSection !== DataFlushEnum.CHANNELDATA) {
