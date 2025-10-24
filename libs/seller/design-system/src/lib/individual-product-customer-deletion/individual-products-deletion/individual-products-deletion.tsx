@@ -1,50 +1,46 @@
 import { DrawerWrapperNew } from '@zonofi/zo-components';
 import React from 'react';
-import { IndividualHeader } from './individual-header';
 import {
-  DataFlushEnum,
   DeleteStatusEnum,
+  ListInputItemOptions,
   SiftScreenEnum,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import './individual-product-customer-deletion.scss';
+import '../individual-product-customer-deletion.scss';
 import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
-import CustomHeader from '../custom-header/custom-header';
-import { useIndividualCustomHeader } from './components/use-individual-custom-header';
-import { EmptyView } from '@zonofi/commerce-design-system';
-import { IndividualProductCustomerDeletionFooter } from './components/individual-product-customer-deletion.footer';
 
-interface IndividualProductCustomerDeletionProps {
+import { EmptyView } from '@zonofi/commerce-design-system';
+import { useIndividualProductsDeletionProps } from './use-individual-products-deletion';
+import { IndividualHeader } from '../individual-header';
+import { AppliedSmartFilterView } from '../../applied-smart-filter-view/applied-smart-filter-view';
+import { IndividualProductCustomerDeletionFooter } from '../components/individual-product-customer-deletion.footer';
+import CustomHeader from '../../custom-header/custom-header';
+interface IndividualProductsDeletionsProps {
   drawerOpen: boolean;
   onClose: () => void;
   type: DeleteStatusEnum;
   setDeletionStatus: React.Dispatch<React.SetStateAction<DeleteStatusEnum>>;
 }
-export const IndividualProductCustomerDeletion = ({
+export const IndividualProductsDeletions = ({
   drawerOpen,
   onClose,
   type,
   setDeletionStatus,
-}: IndividualProductCustomerDeletionProps) => {
+}: IndividualProductsDeletionsProps) => {
+  const productHeader = useIndividualProductsDeletionProps({ type });
   const {
-    startRecord,
-    endRecord,
-    totalRecords,
-    pageNo,
-    setPageNo,
-    pageSize,
-    setPageSize,
-    customFilterList,
-    customerDetails,
-    isLoading,
-    columns,
-    getCustomerData,
-    selectedList,
-    setSelectedList,
-    onDeleteCustomers,
-    onSearchSelectEnter,
-    handleClearSelection,
-  } = useIndividualCustomHeader({ type });
+    productpageNo,
+    setProductsetPageNo,
+    productpageSize,
+    setProductPageSize,
+    getProductListData,
+    getProducts,
+    productColumn,
+    productsResponse,
+    selectedProductVariants,
+    setSelectedProductVariants,
+    onDeleteProducts,
+  } = productHeader;
 
   return (
     <DrawerWrapperNew
@@ -60,9 +56,7 @@ export const IndividualProductCustomerDeletion = ({
             onClose();
           }}
           prevScreen={() =>
-            type === DeleteStatusEnum.PREVIEWPRODUCT
-              ? setDeletionStatus(DeleteStatusEnum.INDIVIDUALPRODUCT)
-              : setDeletionStatus(DeleteStatusEnum.INDIVIDUALCUSTOMER)
+            setDeletionStatus(DeleteStatusEnum.INDIVIDUALPRODUCT)
           }
         />
         <div className="individual-deletion-body">
@@ -81,8 +75,7 @@ export const IndividualProductCustomerDeletion = ({
           </div>
           <div className="individual-deletion-body-table">
             <div>
-              {(type === DeleteStatusEnum.INDIVIDUALPRODUCT ||
-                type === DeleteStatusEnum.INDIVIDUALCUSTOMER) && (
+              {type === DeleteStatusEnum.INDIVIDUALPRODUCT && (
                 <>
                   <div
                     style={{
@@ -100,46 +93,60 @@ export const IndividualProductCustomerDeletion = ({
                       left={['heading']}
                       right={['search', 'filter', 'break', 'pagination']}
                       heading={{
-                        text: DeleteStatusEnum.INDIVIDUALCUSTOMER
-                          ? 'Customers'
-                          : 'Products',
+                        text: 'Products',
                         fontSize: 14,
                       }}
                       pagination={{
-                        startRecord: startRecord || 0,
-                        endRecord: endRecord || 0,
-                        totalRecords: totalRecords || 0,
-                        setPageNo: setPageNo,
-                        pageNo: pageNo,
-                        lastPage: Math.ceil((totalRecords || 0) / pageSize),
-                        setPageSize: setPageSize,
-                        pageSize: pageSize,
+                        startRecord: productsResponse?.data?.startRecord || 0,
+                        endRecord: productsResponse?.data?.endRecord || 0,
+                        totalRecords: productsResponse?.data?.total ?? (0 || 0),
+                        setPageNo: setProductsetPageNo,
+                        pageNo: productpageNo,
+                        lastPage: Math.ceil(
+                          (productsResponse?.data?.total ?? (0 || 0)) /
+                            productpageSize
+                        ),
+                        setPageSize: setProductPageSize,
+                        pageSize: productpageSize,
                       }}
                       SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
                       search={{
                         placeholderText: 'Search by Product Name',
                         // searchActiveScreen: 'campaignAddProducts',
-                        handleKeyEnter: onSearchSelectEnter,
+                        handleKeyEnter: getProducts,
                         showEnterIcon: true,
-                        onCancelSearch: handleClearSelection,
+                        onCancelSearch: getProducts,
                       }}
-                      filter={customFilterList}
+                      filter={{
+                        stringInputItemOptions: [
+                          StringInputItemOptions.skuCode,
+                        ],
+                        listInputItemOptions: [
+                          ListInputItemOptions.activeStatus,
+                          ListInputItemOptions.divisions,
+                          ListInputItemOptions.categories,
+                          ListInputItemOptions.ProductSegments,
+
+                          ListInputItemOptions.cfa,
+                        ],
+                        //   sales: salesView || cfaView,
+                      }}
                     />
                   </div>
                   <AppliedSmartFilterView />
                 </>
               )}
             </div>
-            {isLoading ? (
+            {false ? (
               <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
                 <TableSkeleton columnCount={3} />
               </div>
-            ) : customerDetails?.length === 0 ? (
+            ) : productsResponse?.data?.products?.length === 0 ? (
               <EmptyView header={'Customer not found'} image={''} />
             ) : (
               <AllInclusiveTable
-                columns={columns}
-                data={getCustomerData()}
+                columns={productColumn}
+                data={getProductListData()}
                 wrapperClassName={'fixActionColumn individual-data-table'}
                 overrideCellWidth={true}
                 customStyles={{
@@ -154,20 +161,19 @@ export const IndividualProductCustomerDeletion = ({
           </div>
         </div>
       </div>
-      {selectedList?.length > 0 && (
+      {selectedProductVariants?.length > 0 && (
         <IndividualProductCustomerDeletionFooter
-          selectedIds={selectedList ?? []}
-          setSelectedIds={setSelectedList}
-          updatePreview={() => {
-            if (type === DeleteStatusEnum.INDIVIDUALPRODUCT) {
-              setDeletionStatus(DeleteStatusEnum.PREVIEWPRODUCT);
-            } else if (type === DeleteStatusEnum.INDIVIDUALCUSTOMER) {
-              setDeletionStatus(DeleteStatusEnum.PREVIEWCUSTOMER);
-            }
-          }}
+          selectedIds={selectedProductVariants ?? []}
+          setSelectedIds={() => setSelectedProductVariants([])}
+          updatePreview={() =>
+            setDeletionStatus(DeleteStatusEnum.PREVIEWPRODUCT)
+          }
           type={type}
           deleteCustomers={() => {
-            onDeleteCustomers();
+            if (DeleteStatusEnum.PREVIEWCUSTOMER) {
+              onDeleteProducts();
+            }
+
             onClose();
           }}
         />
