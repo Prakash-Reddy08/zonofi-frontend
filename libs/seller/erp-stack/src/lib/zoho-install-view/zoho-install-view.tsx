@@ -51,6 +51,9 @@ export const ZohoInstallView = ({
   const [openInstructions, setOpenInstructions] = useState(false);
   const [copiedTableCredential, setCopiedTableCredential] = useState('');
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
@@ -159,7 +162,11 @@ export const ZohoInstallView = ({
                 {
                   icon: SHARED_SVGS.TrashIconNew,
                   text: 'Delete',
-                  onClick: () => onDeleteApiKey(item?.clientId),
+                  // onClick: () => onDeleteApiKey(item?.clientId),
+                  onClick: () => {
+                    setSelectedClientId(item?.clientId);
+                    setShowDeleteModal(true);
+                  },
                   fontColor: '#DD360C',
                 },
               ]}
@@ -169,6 +176,7 @@ export const ZohoInstallView = ({
       }) || []
     );
   };
+
   const { customerLink, invoiceLink } = useMemo(() => {
     const appEnv = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
     const customerLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/customers/${workspaceId}`;
@@ -306,6 +314,87 @@ export const ZohoInstallView = ({
         <ZohoInstallInstructionDrawer
           onClose={() => setOpenInstructions(false)}
         />
+      )}
+
+      {showDeleteModal && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            backgroundColor: 'rgba(0, 0, 0, 0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+          }}
+        >
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '10px',
+              padding: '24px',
+              width: '360px',
+              boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+              textAlign: 'center',
+            }}
+          >
+            <p style={{ margin: 0, padding: '0 0 20px' }}>
+              <img src={SHARED_PNGS.ZohoDeleteIcon} />
+            </p>
+            <h3
+              className="primary-font-semibold"
+              style={{ margin: 0, padding: '0 0 3px', fontSize: '20px' }}
+            >
+              Delete API Key
+            </h3>
+            <p
+              className="primary-font-regular"
+              style={{
+                margin: 0,
+                padding: '0 0 20px',
+                color: '#595959',
+                fontSize: '14px',
+              }}
+            >
+              Are you sure you want to delete the API Key?
+            </p>
+            <div
+              style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}
+            >
+              <ZoButton
+                label="Cancel"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setSelectedClientId(null);
+                }}
+                style={{
+                  backgroundColor: '#fff',
+                  border: '1px solid #32A7E8',
+                  color: '#32A7E8',
+                  fontWeight: 600,
+                }}
+              />
+              <ZoButton
+                label="Delete"
+                onClick={() => {
+                  if (selectedClientId) {
+                    onDeleteApiKey(selectedClientId);
+                  }
+                  setShowDeleteModal(false);
+                  setSelectedClientId(null);
+                }}
+                style={{
+                  backgroundColor: '#DD360C',
+                  color: '#fff',
+                  fontWeight: 600,
+                }}
+              />
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
