@@ -378,9 +378,9 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     className="manage-account-section-body-content-option-radio"
                   />
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`Select Individual Products`}</span>
+                    <span className="heading">{`All Products`}</span>
                     <span className="sub-heading">
-                      Select individual products to delete
+                      Products created for demo and personal
                     </span>
                   </div>
                 </div>
@@ -399,9 +399,9 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   }}
                 >
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`All Products`}</span>
+                    <span className="heading">{`Select Individual Products`}</span>
                     <span className="sub-heading">
-                      Products created for demo and personal
+                      Select individual products to delete
                     </span>
                   </div>
                 </div>
