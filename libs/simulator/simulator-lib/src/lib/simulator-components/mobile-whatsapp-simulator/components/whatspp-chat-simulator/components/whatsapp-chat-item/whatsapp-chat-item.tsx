@@ -17,7 +17,7 @@ import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
 import { useWidgetContext } from '../../../../hooks/widget-context-provider';
-import { digitCounts } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 import { isColorDark } from '@zonofi/simulator-common';
 
 interface WhatsappChatItemProps {
@@ -198,13 +198,13 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         : null;
                       if (
                         isPhoneNumber &&
-                        val.length < digitCounts[selectedCountry?.code || 'IN']
+                        !isPhoneNumberValid(val, selectedCountry?.code || 'IN')
                       ) {
                         setInputErrors((prev) => {
                           const newErrors = [...prev];
                           newErrors[index] = {
                             isError: true,
-                            errorMsg: 'Invalid phone number length',
+                            errorMsg: 'Invalid phone number',
                           };
                           return newErrors;
                         });
@@ -232,7 +232,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       onChange: (e) => {
                         const inputValue = e.target.value;
                         const maxLen = isPhoneNumber
-                          ? digitCounts[selectedCountry?.code || 'IN']
+                          ? 15
                           : input?.options?.characterLimit;
 
                         if (!maxLen || inputValue.length <= maxLen) {
@@ -251,12 +251,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 
                           if (
                             isPhoneNumber &&
-                            inputValue.length <
-                              digitCounts[selectedCountry?.code || 'IN']
+                            !isPhoneNumberValid(
+                              inputValue,
+                              selectedCountry?.code || 'IN'
+                            )
                           ) {
                             updatedErrors[index] = {
                               isError: true,
-                              errorMsg: 'Invalid phone number length',
+                              errorMsg: 'Invalid phone number',
                             };
                           } else if (
                             regex &&
@@ -284,15 +286,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                             ? new RegExp(input.options.maskValue)
                             : null;
                           const updatedErrors = [...inputErrors];
-
                           if (
                             isPhoneNumber &&
-                            value.length <
-                              digitCounts[selectedCountry?.code || 'IN']
+                            !isPhoneNumberValid(
+                              value,
+                              selectedCountry?.code || 'IN'
+                            )
                           ) {
                             updatedErrors[index] = {
                               isError: true,
-                              errorMsg: 'Invalid phone number length',
+                              errorMsg: 'Invalid phone number',
                             };
                           } else if (
                             regex &&
@@ -333,7 +336,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     {...(input?.options?.characterLimit || isPhoneNumber
                       ? {
                           maxLength: isPhoneNumber
-                            ? digitCounts[selectedCountry?.code || 'IN']
+                            ? 15
                             : input?.options?.characterLimit,
                         }
                       : {})}
