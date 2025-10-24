@@ -255,7 +255,7 @@ export const AnimatedTextInput = forwardRef(
               {
                 borderColor:
                   errors.length > 0
-                    ? colors['lightTheme'].darkRed
+                    ? colors['lightTheme'].danger
                     : bordercolor || colors['lightTheme'].black,
               },
             ]}
@@ -379,7 +379,12 @@ export const AnimatedTextInput = forwardRef(
           </View>
 
           {displayError && errors.length > 0 && (
-            <View style={globalStyles.flexRowAlCenter}>
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                displayErrorTop ? displayErrorTop : globalStyles.mT8,
+              ]}
+            >
               {needErrorIcon && (
                 <Icon
                   type={'antdesign'}
@@ -387,16 +392,14 @@ export const AnimatedTextInput = forwardRef(
                   style={[
                     { color: colors['lightTheme'].red },
                     globalStyles.mR4,
-                    globalStyles.mT3,
                   ]}
                 />
               )}
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,
-                  displayErrorTop ? displayErrorTop : globalStyles.mT8,
                   globalStyles.textAlignCenter,
-                  { color: colors['lightTheme'].red },
+                  { color: colors['lightTheme'].danger },
                   errorTextStyle,
                 ]}
               >
@@ -414,7 +417,7 @@ export const AnimatedTextInput = forwardRef(
                   left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
                   color:
                     errors.length > 0
-                      ? colors['lightTheme'].darkRed
+                      ? colors['lightTheme'].danger
                       : labeltextColor || colors['lightTheme'].textPrimary,
                 },
               ]}

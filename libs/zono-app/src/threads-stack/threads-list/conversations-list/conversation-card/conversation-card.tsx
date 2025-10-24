@@ -36,6 +36,7 @@ interface ConversationCardProps {
   onAssignMemberPress?: (conversationId: string, name: string) => void;
   containerStyle?: ViewStyle;
   showRightArrow?: boolean;
+  isEnabledSwipe?: boolean;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -45,6 +46,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignMemberPress,
   containerStyle,
   showRightArrow = false,
+  isEnabledSwipe = true,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
   const {
@@ -153,7 +155,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       rightThreshold={0}
       leftThreshold={40}
       friction={2}
-      enabled={!item?.isWidgetChat}
+      enabled={!islockedWidgetChat && isEnabledSwipe}
     >
       <TouchableOpacity
         activeOpacity={0.7}

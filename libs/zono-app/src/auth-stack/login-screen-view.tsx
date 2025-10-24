@@ -35,6 +35,7 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../locales';
+import Icon from 'react-native-easy-icon';
 
 const errorInitialState = {
   errorMessage: '',
@@ -154,7 +155,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         ...error,
         errorMessage: isNetworkError
           ? Strings.CONNECTION_ERROR_OTP_FAILED
-          : Strings.SOMETHING_WENT_WRONG,
+          : response.error?.data?.message || Strings.SOMETHING_WENT_WRONG,
         disabled: true,
       });
     }
@@ -279,6 +280,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           ref={inputRef}
           label={Strings.MOBILE_NUM_EMAILID}
           onChangeText={(text) => {
+            setError(errorInitialState);
             if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
               setInputIsMobileNumber(_.isFinite(Number(text[0])));
             }
@@ -299,11 +301,22 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           disabled={error?.disabled}
           errorTextStyle={[
             globalStyles.alignSelfFlexStart,
-            globalStyles.ttHovesMedium12,
+            globalStyles.ttHovesMedium13,
             globalStyles.textAlignLeft,
             { color: colors['lightTheme'].danger },
           ]}
           validateInput={inputIsMobileNumber ? onlyDigits : undefined}
+          needErrorIcon
+          bordercolor={
+            error.errorMessage
+              ? colors['lightTheme'].danger
+              : colors['lightTheme'].black
+          }
+          labeltextColor={
+            error.errorMessage
+              ? colors['lightTheme'].danger
+              : colors['lightTheme'].textPrimary
+          }
         />
 
         <View style={[globalStyles.pV4]}>
@@ -322,47 +335,31 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 }}
               />
             ) : (
-              <View style={[globalStyles.flexColAlCenterJcCenter]}>
+              <View
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.mT5,
+                  { marginBottom: 62 },
+                ]}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'exclamationcircleo'}
+                  style={[
+                    { color: colors['lightTheme'].red },
+                    globalStyles.mR4,
+                  ]}
+                />
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold14,
-                    globalStyles.mV5,
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.ttHovesMedium13,
+                    globalStyles.textAlignLeft,
                     { color: colors['lightTheme'].danger },
                   ]}
                 >
                   {error.errorMessage}
                 </Text>
-                {error.errorMessage !== Strings.CONNECTION_ERROR_OTP_FAILED && (
-                  <TouchableOpacity
-                    onPress={() => {
-                      setInputText('');
-                      inputRef.current?.onClear();
-                      setError(errorInitialState);
-                    }}
-                  >
-                    <LinearGradient
-                      colors={Object.values(
-                        colors['lightTheme'].errorButtonGradient
-                      )}
-                      start={{ x: 0, y: 1 }}
-                      end={{ x: 1, y: 1 }}
-                      style={[
-                        globalStyles.alignItemsCenter,
-                        globalStyles.borderRd6,
-                        globalStyles.p8,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesBold14,
-                          { color: colors['lightTheme'].textTertiary },
-                        ]}
-                      >
-                        {Strings.DISMISS}
-                      </Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                )}
               </View>
             ))}
         </View>
