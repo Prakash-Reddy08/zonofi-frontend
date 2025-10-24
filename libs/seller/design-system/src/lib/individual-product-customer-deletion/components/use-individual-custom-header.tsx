@@ -3,6 +3,7 @@ import {
   CustomerData,
   DataFlushEnum,
   DeleteStatusEnum,
+  dispatch,
   getAppliedFilters,
   getSearchKey,
   getWorkspaceId,
@@ -11,6 +12,7 @@ import {
   StringInputItemOptions,
   TreeInput,
   TreeInputItemOptions,
+  updateSearchKey,
   useAppSelector,
   useLazyDataFlushQuery,
   useLazyGetCustomerListQuery,
@@ -35,6 +37,7 @@ export const useIndividualCustomHeader = ({
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const [selectedIds, setSelectedIds] = useState<any[]>([]);
+  const [selectedList, setSelectedList] = useState<CustomerData[]>([]);
   const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
     useLazyDataFlushQuery();
 
@@ -46,7 +49,8 @@ export const useIndividualCustomHeader = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const searchText = useAppSelector(getSearchKey);
+  const searchKeyText = useAppSelector(getSearchKey);
+
   const onboardingStatus =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[
@@ -107,7 +111,7 @@ export const useIndividualCustomHeader = ({
     return parts?.join(', ');
   };
 
-  const buildData = async (searchText?: string) => {
+  const buildData = async () => {
     let payloadObj: any = {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
@@ -233,8 +237,8 @@ export const useIndividualCustomHeader = ({
       };
     }
 
-    if (searchText && searchText?.length > 0) {
-      payloadObj = { ...payloadObj, searchKey: searchText };
+    if (searchKeyText && searchKeyText?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: searchKeyText };
     }
     if (statusArray?.length > 0) {
       payloadObj = { ...payloadObj, isActive };
@@ -247,11 +251,17 @@ export const useIndividualCustomHeader = ({
     await FetchCustomerList(payloadObj);
   };
 
+  const handleClearSelection = () => {
+    dispatch(updateSearchKey(''));
+    buildData();
+  };
+
   const getCustomerData = () => {
     const filterCustomerDetails =
       type === DeleteStatusEnum.INDIVIDUALCUSTOMER
         ? customerDetails
         : customerDetails?.filter((item) => selectedIds?.includes(item?.id));
+
     return filterCustomerDetails?.map((item, index) => {
       const address = formatAddress({
         physicalAddress: item?.physicalAddress,
@@ -396,6 +406,11 @@ export const useIndividualCustomHeader = ({
     checkboxData
   );
 
+  const onSearchSelectEnter = () => {
+    console.log('enterSearch');
+    buildData();
+  };
+
   React.useEffect(() => {
     if (customersListResponse?.isSuccess) {
       setStartRecord(customersListResponse?.data?.startRecord || 0);
@@ -458,6 +473,8 @@ export const useIndividualCustomHeader = ({
     selectedIds,
     setSelectedIds,
     onDeleteCustomers,
+    onSearchSelectEnter,
+    handleClearSelection,
   };
 };
 
