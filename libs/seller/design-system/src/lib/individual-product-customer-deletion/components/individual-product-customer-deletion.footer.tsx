@@ -1,12 +1,12 @@
-import { DeleteStatusEnum } from '@zonofi/seller-rtk-store';
+import { CustomerData, DeleteStatusEnum } from '@zonofi/seller-rtk-store';
 import { globalStyles } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { DeleteModal } from '../delete-modal/delete-modal';
 
 interface IndividualProductCustomerDeletionFooterProps {
-  selectedIds: string[];
-  setSelectedIds: (va: string[]) => void;
+  selectedIds: CustomerData[];
+  setSelectedIds: (va: CustomerData[]) => void;
   updatePreview: () => void;
   type: DeleteStatusEnum;
   deleteCustomers: () => void;

@@ -39,8 +39,8 @@ export const IndividualProductCustomerDeletion = ({
     isLoading,
     columns,
     getCustomerData,
-    selectedIds,
-    setSelectedIds,
+    selectedList,
+    setSelectedList,
     onDeleteCustomers,
     onSearchSelectEnter,
     handleClearSelection,
@@ -79,83 +79,85 @@ export const IndividualProductCustomerDeletion = ({
               This action cannot be undone
             </span>
           </div>
-          <div>
-            {(type === DeleteStatusEnum.INDIVIDUALPRODUCT ||
-              type === DeleteStatusEnum.INDIVIDUALCUSTOMER) && (
-              <>
-                <div
-                  style={{
-                    backgroundColor: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    borderRadius: '12px 12px 0px 0px',
-                    padding: '7px 16px',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid #D9D9D9',
-                    position: 'relative',
-                  }}
-                >
-                  <CustomHeader
-                    left={['heading']}
-                    right={['search', 'filter', 'break', 'pagination']}
-                    heading={{
-                      text: DeleteStatusEnum.INDIVIDUALCUSTOMER
-                        ? 'Customers'
-                        : 'Products',
-                      fontSize: 14,
+          <div className="individual-deletion-body-table">
+            <div>
+              {(type === DeleteStatusEnum.INDIVIDUALPRODUCT ||
+                type === DeleteStatusEnum.INDIVIDUALCUSTOMER) && (
+                <>
+                  <div
+                    style={{
+                      backgroundColor: '#fff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      borderRadius: '12px 12px 0px 0px',
+                      padding: '7px 16px',
+                      justifyContent: 'space-between',
+                      borderBottom: '1px solid #D9D9D9',
+                      position: 'relative',
                     }}
-                    pagination={{
-                      startRecord: startRecord || 0,
-                      endRecord: endRecord || 0,
-                      totalRecords: totalRecords || 0,
-                      setPageNo: setPageNo,
-                      pageNo: pageNo,
-                      lastPage: Math.ceil((totalRecords || 0) / pageSize),
-                      setPageSize: setPageSize,
-                      pageSize: pageSize,
-                    }}
-                    SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
-                    search={{
-                      placeholderText: 'Search by Product Name',
-                      // searchActiveScreen: 'campaignAddProducts',
-                      handleKeyEnter: onSearchSelectEnter,
-                      showEnterIcon: true,
-                      onCancelSearch: handleClearSelection,
-                    }}
-                    filter={customFilterList}
-                  />
-                </div>
-                <AppliedSmartFilterView />
-              </>
+                  >
+                    <CustomHeader
+                      left={['heading']}
+                      right={['search', 'filter', 'break', 'pagination']}
+                      heading={{
+                        text: DeleteStatusEnum.INDIVIDUALCUSTOMER
+                          ? 'Customers'
+                          : 'Products',
+                        fontSize: 14,
+                      }}
+                      pagination={{
+                        startRecord: startRecord || 0,
+                        endRecord: endRecord || 0,
+                        totalRecords: totalRecords || 0,
+                        setPageNo: setPageNo,
+                        pageNo: pageNo,
+                        lastPage: Math.ceil((totalRecords || 0) / pageSize),
+                        setPageSize: setPageSize,
+                        pageSize: pageSize,
+                      }}
+                      SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
+                      search={{
+                        placeholderText: 'Search by Product Name',
+                        // searchActiveScreen: 'campaignAddProducts',
+                        handleKeyEnter: onSearchSelectEnter,
+                        showEnterIcon: true,
+                        onCancelSearch: handleClearSelection,
+                      }}
+                      filter={customFilterList}
+                    />
+                  </div>
+                  <AppliedSmartFilterView />
+                </>
+              )}
+            </div>
+            {isLoading ? (
+              <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
+                <TableSkeleton columnCount={3} />
+              </div>
+            ) : customerDetails?.length === 0 ? (
+              <EmptyView header={'Customer not found'} image={''} />
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getCustomerData()}
+                wrapperClassName={'fixActionColumn individual-data-table'}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+                tableContainerStyles={{
+                  height: '100%',
+                }}
+              />
             )}
           </div>
-          {isLoading ? (
-            <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
-              <TableSkeleton columnCount={3} />
-            </div>
-          ) : customerDetails?.length === 0 ? (
-            <EmptyView header={'Customer not found'} image={''} />
-          ) : (
-            <AllInclusiveTable
-              columns={columns}
-              data={getCustomerData()}
-              wrapperClassName={'fixActionColumn individual-data-table'}
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
-              }}
-              tableContainerStyles={{
-                height: '100%',
-              }}
-            />
-          )}
         </div>
       </div>
-      {selectedIds?.length > 0 && (
+      {selectedList?.length > 0 && (
         <IndividualProductCustomerDeletionFooter
-          selectedIds={selectedIds ?? []}
-          setSelectedIds={setSelectedIds}
+          selectedIds={selectedList ?? []}
+          setSelectedIds={setSelectedList}
           updatePreview={() => {
             if (type === DeleteStatusEnum.INDIVIDUALPRODUCT) {
               setDeletionStatus(DeleteStatusEnum.PREVIEWPRODUCT);
