@@ -5,8 +5,8 @@ import React, { useState } from 'react';
 import { DeleteModal } from '../delete-modal/delete-modal';
 
 interface IndividualProductCustomerDeletionFooterProps {
-  selectedIds: CustomerData[];
-  setSelectedIds: (va: CustomerData[]) => void;
+  selectedIds: any[];
+  setSelectedIds: (va: any[]) => void;
   updatePreview: () => void;
   type: DeleteStatusEnum;
   deleteCustomers: () => void;
@@ -27,7 +27,11 @@ export const IndividualProductCustomerDeletionFooter = ({
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         <GetString
-          text={`${selectedIds?.length} Customers Selected`}
+          text={`${selectedIds?.length} ${
+            type === DeleteStatusEnum.INDIVIDUALCUSTOMER
+              ? 'Customers'
+              : 'Products'
+          } Selected`}
           fontColor="#fff"
           fontSize="12px"
         />
@@ -77,9 +81,7 @@ export const IndividualProductCustomerDeletionFooter = ({
         <DeleteModal
           selectedCount={selectedIds.length}
           text={
-            type === DeleteStatusEnum.INDIVIDUALCUSTOMER
-              ? 'Customers'
-              : 'Products'
+            type === DeleteStatusEnum.PREVIEWCUSTOMER ? 'Customers' : 'Products'
           }
           onDeleteClick={() => {
             deleteCustomers();
