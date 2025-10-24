@@ -96,6 +96,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setShowSFTPCredentialsDrawer,
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
+    triggerToastMessage,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -246,6 +247,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             <ZohoInstallView
               generateCredentialsResponse={generateCredentialsResponse}
               onGenerateButtonClick={onGenerateCredentials}
+              triggerToastMessage={triggerToastMessage}
             />
           )}
         </DetailWrapper>
