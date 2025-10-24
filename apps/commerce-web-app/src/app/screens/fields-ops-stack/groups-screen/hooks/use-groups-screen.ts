@@ -396,9 +396,7 @@ export const useGroups = () => {
 
   useEffect(() => {
     fetchAllGroups();
-    setSelectedCustomerGroupType(
-      lastPath === 'routes' ? 'ROUTE' : 'CUSTOMER_LIFE_CYCLE'
-    );
+    FetchCustomerList(lastPath === 'routes' ? 'ROUTE' : 'CUSTOMER_LIFE_CYCLE');
   }, []);
 
   useEffect(() => {

@@ -49,7 +49,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   },
   {
     id: AppListCodes.ZOHO,
-    title: 'Zoho',
+    title: 'Zoho Books',
     subtitle: 'Zoho',
     description:
       'Connect your Zoho account to sync CRM, inventory, and finance data with the Zötok ecosystem.',

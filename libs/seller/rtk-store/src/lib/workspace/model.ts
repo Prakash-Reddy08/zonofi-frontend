@@ -354,10 +354,11 @@ export interface DataFlushRequest {
   body?: {
     workspaceId?: string;
     type?: DataFlushEnum;
+    inviteIds?: string[];
   };
   params?: {
     sellerWorkspaceId?: string;
-    type?: DataFlushEnum;
+    type?: string;
     startDate?: string;
     endDate?: string;
   };
@@ -375,6 +376,13 @@ export enum DataFlushEnum {
   TRAILPRODUCTS = 'TRAILPRODUCTS',
   ALLDATA = 'ALLDATA',
   CHANNELDATA = 'CHANNELDATA',
+}
+
+export enum DeleteStatusEnum {
+  INDIVIDUALPRODUCT = 'INDIVIDUALPRODUCT',
+  INDIVIDUALCUSTOMER = 'INDIVIDUALCUSTOMER',
+  PREVIEWCUSTOMER = 'PREVIEWCUSTOMER',
+  PREVIEWPRODUCT = 'PREVIEWPRODUCT',
 }
 
 export interface FlushChannelDataRequest {
