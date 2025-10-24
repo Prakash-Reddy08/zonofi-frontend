@@ -17,8 +17,14 @@ import {
   useDeleteApiKeyMutation,
   useLazyGetCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
-import { KebabMenu, ZoAvatar, ZoButton } from '@zonofi/zo-components';
+import {
+  KebabMenu,
+  ZoAvatar,
+  ZoButton,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import { getConfigValue } from '@zonofi/common';
+import { ZohoInstallInstructionDrawer } from './zoho-install-instruction-drawer';
 export const ZohoInstallView = ({
   generateCredentialsResponse,
   onGenerateButtonClick,
@@ -33,6 +39,8 @@ export const ZohoInstallView = ({
     useChangeApiKeyStatusMutation();
   const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
   const [copied, setCopied] = useState('');
+  const [openInstructions, setOpenInstructions] = useState(false);
+  const [copiedTableCredential, setCopiedTableCredential] = useState('');
 
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
@@ -54,12 +62,57 @@ export const ZohoInstallView = ({
       },
     });
   };
+  const onCopyTableCredentials = (id: string) => {
+    onCopyToClipboard(id);
+    setCopiedTableCredential(id);
+    setTimeout(() => {
+      setCopiedTableCredential('');
+    }, 1500);
+  };
   const getCredentialsData = () => {
     return (
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
-          apiKey: item?.clientId,
-          apiSecrect: item?.clientSecret,
+          apiKey: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientId}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientId
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientId);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
+          apiSecrect: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientSecret}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientSecret
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientSecret);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
           status: (
             <div
               className={`primary-font-regular api-key-status ${
@@ -145,63 +198,73 @@ export const ZohoInstallView = ({
     });
   }, []);
   return (
-    <div className="zoho-install-view">
-      <div className="zoho-install-view-credentials-container">
-        <div className="primary-font-semibold seller-font-size-medium">
-          API Key's
-        </div>
-        {getCredentialsResponse?.isLoading ? (
-          <TableSkeleton columnCount={5} />
-        ) : getCredentialsResponse?.data?.records?.length === 0 ? (
-          <EmptyViewNew
-            text="Generate API Key to connect with your Zoho Account"
-            imageUrl={SHARED_PNGS.EmptyApiKeys}
-            button={
-              <ZoButton
-                className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
-                onClick={() => onGenerateButtonClick?.(ErpSystemsAppEnum.ZOHO)}
-                label={'Generate Key'}
-                startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
-                isLoading={generateCredentialsResponse?.isLoading}
-              />
-            }
-          />
-        ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getCredentialsData()}
-            wrapperClassName="fixActionColumn"
-          />
-        )}
-      </div>
-      <div className="zoho-install-view-webhook-container">
-        <div className="primary-font-semibold seller-font-size-medium">
-          Web Hook URL
-        </div>
-        <div className="razor-pay-install-view-content-left-card-key-secret">
-          <div className="razor-pay-install-view-content-left-card-key-secret-label primary-font-regular seller-font-size-regular">
-            Customers
+    <>
+      <div className="zoho-install-view">
+        <div className="zoho-install-view-credentials-container">
+          <div className="primary-font-semibold seller-font-size-medium">
+            API Key's
           </div>
-          <div className="razor-pay-install-view-content-left-card-webhook-url-wrapper primary-font-regular seller-font-size-small">
-            {customerLink}
+          {getCredentialsResponse?.isLoading ? (
+            <TableSkeleton columnCount={5} />
+          ) : getCredentialsResponse?.data?.records?.length === 0 ? (
+            <EmptyViewNew
+              text="Generate API Key to connect with your Zoho Account"
+              imageUrl={SHARED_PNGS.EmptyApiKeys}
+              button={
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                  onClick={() =>
+                    onGenerateButtonClick?.(ErpSystemsAppEnum.ZOHO)
+                  }
+                  label={'Generate Key'}
+                  startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
+                  isLoading={generateCredentialsResponse?.isLoading}
+                />
+              }
+            />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getCredentialsData()}
+              wrapperClassName="fixActionColumn"
+            />
+          )}
+        </div>
+        <div className="zoho-install-view-webhook-container">
+          <div className="primary-font-semibold seller-font-size-medium zoho-install-view-webhook-container-heading">
+            Web Hook URL
             <div
-              className="webhook-link-copy-btn"
-              onClick={() => {
-                copyWebhookLink(customerLink, 'Products');
-              }}
+              className="zoho-webhook-instruction-btn"
+              onClick={() => setOpenInstructions(true)}
             >
-              {copied === 'Products' ? 'Copied!' : 'Copy Link'}
+              Instructions
             </div>
           </div>
-        </div>
-        <div className="razor-pay-install-view-content-left-card-key-secret">
-          <div className="razor-pay-install-view-content-left-card-key-secret-label primary-font-regular seller-font-size-regular">
-            Invoices
-          </div>
-          <div className="razor-pay-install-view-content-left-card-webhook-url-wrapper primary-font-regular seller-font-size-small">
-            {invoiceLink}
+          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper-label">
+              Customer
+            </div>
+            <div className="zoho-install-view-webhook-container-url-wrapper-url">
+              {customerLink}
+            </div>
             <div
-              className="webhook-link-copy-btn"
+              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+              onClick={() => {
+                copyWebhookLink(customerLink, 'Customers');
+              }}
+            >
+              {copied === 'Customers' ? 'Copied!' : 'Copy Link'}
+            </div>
+          </div>
+          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper-label">
+              Invoice
+            </div>
+            <div className="zoho-install-view-webhook-container-url-wrapper-url">
+              {invoiceLink}
+            </div>
+            <div
+              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
               onClick={() => {
                 copyWebhookLink(invoiceLink, 'Invoices');
               }}
@@ -211,6 +274,11 @@ export const ZohoInstallView = ({
           </div>
         </div>
       </div>
-    </div>
+      {openInstructions && (
+        <ZohoInstallInstructionDrawer
+          onClose={() => setOpenInstructions(false)}
+        />
+      )}
+    </>
   );
 };

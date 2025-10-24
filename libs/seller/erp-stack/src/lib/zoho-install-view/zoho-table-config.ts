@@ -3,9 +3,11 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 export const zohoApisTableConfig: Record<any, ColumnConfig> = {
   apiKey: {
     name: 'API Key',
+    isComponent: true,
   },
   apiSecrect: {
     name: 'API Secrect',
+    isComponent: true,
   },
   status: {
     name: 'Status',
