@@ -17,7 +17,7 @@ import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
 import { useWidgetContext } from '../../../../hooks/widget-context-provider';
-import { isPhoneNumberValid } from '@zonofi/common';
+import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 import { isColorDark } from '@zonofi/simulator-common';
 
 interface WhatsappChatItemProps {
