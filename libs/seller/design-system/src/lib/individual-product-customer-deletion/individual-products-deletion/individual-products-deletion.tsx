@@ -15,6 +15,7 @@ import { IndividualHeader } from '../individual-header';
 import { AppliedSmartFilterView } from '../../applied-smart-filter-view/applied-smart-filter-view';
 import { IndividualProductCustomerDeletionFooter } from '../components/individual-product-customer-deletion.footer';
 import CustomHeader from '../../custom-header/custom-header';
+import { IOSSwitch } from '../../IossSwitch';
 interface IndividualProductsDeletionsProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -40,6 +41,8 @@ export const IndividualProductsDeletions = ({
     selectedProductVariants,
     setSelectedProductVariants,
     onDeleteProducts,
+    showSelect,
+    setShowSelect,
   } = productHeader;
 
   return (
@@ -90,7 +93,13 @@ export const IndividualProductsDeletions = ({
                   >
                     <CustomHeader
                       left={['heading']}
-                      right={['search', 'filter', 'break', 'pagination']}
+                      right={[
+                        'search',
+                        'filter',
+                        'other',
+                        'break',
+                        'pagination',
+                      ]}
                       heading={{
                         text: 'Products',
                         fontSize: 14,
@@ -109,6 +118,19 @@ export const IndividualProductsDeletions = ({
                         pageSize: productpageSize,
                       }}
                       SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
+                      extraJSXElements={[
+                        <div className="show-select-container">
+                          <IOSSwitch
+                            checked={showSelect}
+                            onChange={(e) => {
+                              setShowSelect(!showSelect);
+                            }}
+                          />
+                          <span className="show-select-container-text primary-font-regular">
+                            Show Selected
+                          </span>
+                        </div>,
+                      ]}
                       search={{
                         placeholderText: 'Search by Product Name',
                         // searchActiveScreen: 'campaignAddProducts',
