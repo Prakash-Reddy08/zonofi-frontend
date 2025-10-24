@@ -1,7 +1,6 @@
 import {
   ColumnConfig,
   CustomerData,
-  DataFlushEnum,
   DeleteStatusEnum,
   dispatch,
   getAppliedFilters,
@@ -15,6 +14,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useLazyDataFlushQuery,
+  useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -36,11 +36,12 @@ export const useIndividualCustomHeader = ({
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
-  const [selectedIds, setSelectedIds] = useState<any[]>([]);
+
   const [selectedList, setSelectedList] = useState<CustomerData[]>([]);
+
   const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
     useLazyDataFlushQuery();
-
+  const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [customerDetails, setCustomerDetails] = useState<CustomerData[]>([]);
   console.log(customerDetails, 'customerDetails');
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -260,7 +261,7 @@ export const useIndividualCustomHeader = ({
     const filterCustomerDetails =
       type === DeleteStatusEnum.INDIVIDUALCUSTOMER
         ? customerDetails
-        : customerDetails?.filter((item) => selectedIds?.includes(item?.id));
+        : selectedList;
 
     return filterCustomerDetails?.map((item, index) => {
       const address = formatAddress({
@@ -290,7 +291,7 @@ export const useIndividualCustomHeader = ({
             type === DeleteStatusEnum.INDIVIDUALPRODUCT) && (
             <img
               src={
-                selectedIds?.includes(item.id)
+                selectedList.some((sel) => sel.id === item.id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -299,12 +300,25 @@ export const useIndividualCustomHeader = ({
               height="15px"
               style={{
                 paddingRight: '12px',
-                cursor: selectedIds?.includes(item.id) ? 'default' : 'pointer',
+                cursor: selectedList?.some((sel) => sel.id === item.id)
+                  ? 'default'
+                  : 'pointer',
               }}
               onClick={() => {
-                selectedIds?.some((id) => item.id === id)
-                  ? setSelectedIds(selectedIds?.filter((x) => x !== item?.id))
-                  : setSelectedIds([...selectedIds, item?.id]);
+                const isSelected = selectedList.some(
+                  (sel) => sel.id === item.id
+                );
+
+                if (isSelected) {
+                  // Deselect this item
+                  const newSelectedList = selectedList.filter(
+                    (sel) => sel.id !== item.id
+                  );
+                  setSelectedList(newSelectedList);
+                } else {
+                  // Select this item
+                  setSelectedList([...selectedList, item]);
+                }
               }}
             />
           ),
@@ -335,38 +349,60 @@ export const useIndividualCustomHeader = ({
 
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!selectedIds?.length) {
+      const currentPageCustomers = customersListResponse?.data?.customers || [];
+
+      if (!selectedList?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
-      const currentPageIds =
-        customersListResponse?.data?.customers?.map((item) => item.id) || [];
 
-      const currentPageSelectedCount = currentPageIds.filter((id) =>
-        selectedIds?.includes(id)
+      // Count how many current page customers are selected
+      const currentPageSelectedCount = currentPageCustomers.filter((cust) =>
+        selectedList.some((sel) => sel.id === cust.id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
         return SHARED_SVGS.CheckBoxDefault;
       }
-      if (currentPageSelectedCount === currentPageIds.length) {
+
+      if (currentPageSelectedCount === currentPageCustomers.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
+
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
-      const currentPageIds =
-        customersListResponse?.data?.customers?.map((item) => item.id) || [];
-      if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
-        const newSelectedIds = selectedIds?.filter(
-          (id) => !currentPageIds?.includes(id)
+      const currentPageCustomers = customersListResponse?.data?.customers || [];
+      const allExist = currentPageCustomers.every((cust) =>
+        selectedList?.some((sel) => sel.id === cust.id)
+      );
+      if (allExist) {
+        // Deselect all customers on current page
+        const newSelectedList = selectedList.filter(
+          (sel) => !currentPageCustomers.some((cust) => cust.id === sel.id)
         );
-        setSelectedIds(newSelectedIds ?? []);
+        setSelectedList(newSelectedList);
       } else {
-        const newSelectedIds = Array.from(
-          new Set([...selectedIds, ...currentPageIds])
+        // Select all customers on current page (avoid duplicates)
+        const combinedList = [...selectedList, ...currentPageCustomers];
+        const uniqueList = Array.from(
+          new Map(combinedList.map((item) => [item.id, item])).values()
         );
-        setSelectedIds(newSelectedIds);
+        setSelectedList(uniqueList);
       }
+
+      // const currentPageIds =
+      //   customersListResponse?.data?.customers?.map((item) => item.id) || [];
+      // if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
+      //   const newSelectedIds = selectedIds?.filter(
+      //     (id) => !currentPageIds?.includes(id)
+      //   );
+      //   setSelectedIds(newSelectedIds ?? []);
+      // } else {
+      //   const newSelectedIds = Array.from(
+      //     new Set([...selectedIds, ...currentPageIds])
+      //   );
+      //   setSelectedIds(newSelectedIds);
+      // }
     },
   };
 
@@ -377,10 +413,11 @@ export const useIndividualCustomHeader = ({
     };
     deleteSelectedCustomer({
       body: {
-        inviteIds: selectedIds ?? [],
+        inviteIds: selectedList.map((item) => item.id) ?? [] ?? [],
       },
       params: paramsPayload,
     });
+    dispatch(updateSearchKey(''));
   };
   const customerDeleteConfig: Record<any, ColumnConfig> = {
     customerName: {
@@ -410,6 +447,13 @@ export const useIndividualCustomHeader = ({
     console.log('enterSearch');
     buildData();
   };
+
+  React.useEffect(() => {
+    const params = {
+      sellerWorkspaceId: workspaceId,
+    };
+    customerFilter(params);
+  }, []);
 
   React.useEffect(() => {
     if (customersListResponse?.isSuccess) {
@@ -470,8 +514,8 @@ export const useIndividualCustomHeader = ({
     customerDetails,
     isLoading,
     getCustomerData,
-    selectedIds,
-    setSelectedIds,
+    selectedList,
+    setSelectedList,
     onDeleteCustomers,
     onSearchSelectEnter,
     handleClearSelection,
