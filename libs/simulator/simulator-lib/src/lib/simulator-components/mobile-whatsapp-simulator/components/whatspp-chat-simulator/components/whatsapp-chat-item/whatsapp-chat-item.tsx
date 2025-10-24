@@ -18,7 +18,7 @@ import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
 import { isColorDark } from '../../../../../../common';
 import { useWidgetContext } from '../../../../hooks/widget-context-provider';
-import { digitCounts } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 interface WhatsappChatItemProps {
   envelope: WidgetMessageEnvelope;
@@ -196,7 +196,19 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       const regex = input?.options?.maskValue
                         ? new RegExp(input.options.maskValue)
                         : null;
-                      if (regex && val !== '' && !regex.test(val)) {
+                      if (
+                        isPhoneNumber &&
+                        !isPhoneNumberValid(val, selectedCountry?.code || 'IN')
+                      ) {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: true,
+                            errorMsg: 'Invalid phone number',
+                          };
+                          return newErrors;
+                        });
+                      } else if (regex && val !== '' && !regex.test(val)) {
                         setInputErrors((prev) => {
                           const newErrors = [...prev];
                           newErrors[index] = {
@@ -220,7 +232,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       onChange: (e) => {
                         const inputValue = e.target.value;
                         const maxLen = isPhoneNumber
-                          ? digitCounts[selectedCountry?.code || 'IN']
+                          ? 15
                           : input?.options?.characterLimit;
 
                         if (!maxLen || inputValue.length <= maxLen) {
@@ -239,12 +251,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 
                           if (
                             isPhoneNumber &&
-                            inputValue.length <
-                              digitCounts[selectedCountry?.code || 'IN']
+                            !isPhoneNumberValid(
+                              inputValue,
+                              selectedCountry?.code || 'IN'
+                            )
                           ) {
                             updatedErrors[index] = {
                               isError: true,
-                              errorMsg: 'Invalid phone number length',
+                              errorMsg: 'Invalid phone number',
                             };
                           } else if (
                             regex &&
@@ -272,7 +286,22 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                             ? new RegExp(input.options.maskValue)
                             : null;
                           const updatedErrors = [...inputErrors];
-                          if (regex && value !== '' && !regex.test(value)) {
+                          if (
+                            isPhoneNumber &&
+                            !isPhoneNumberValid(
+                              value,
+                              selectedCountry?.code || 'IN'
+                            )
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid phone number',
+                            };
+                          } else if (
+                            regex &&
+                            value !== '' &&
+                            !regex.test(value)
+                          ) {
                             updatedErrors[index] = {
                               isError: true,
                               errorMsg: 'Invalid input format',
@@ -307,7 +336,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     {...(input?.options?.characterLimit || isPhoneNumber
                       ? {
                           maxLength: isPhoneNumber
-                            ? digitCounts[selectedCountry?.code || 'IN']
+                            ? 15
                             : input?.options?.characterLimit,
                         }
                       : {})}
