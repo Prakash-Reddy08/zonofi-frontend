@@ -196,19 +196,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       const regex = input?.options?.maskValue
                         ? new RegExp(input.options.maskValue)
                         : null;
-                      if (
-                        isPhoneNumber &&
-                        val.length < digitCounts[selectedCountry?.code || 'IN']
-                      ) {
-                        setInputErrors((prev) => {
-                          const newErrors = [...prev];
-                          newErrors[index] = {
-                            isError: true,
-                            errorMsg: 'Invalid phone number length',
-                          };
-                          return newErrors;
-                        });
-                      } else if (regex && val !== '' && !regex.test(val)) {
+                      if (regex && val !== '' && !regex.test(val)) {
                         setInputErrors((prev) => {
                           const newErrors = [...prev];
                           newErrors[index] = {
@@ -284,21 +272,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                             ? new RegExp(input.options.maskValue)
                             : null;
                           const updatedErrors = [...inputErrors];
-
-                          if (
-                            isPhoneNumber &&
-                            value.length <
-                              digitCounts[selectedCountry?.code || 'IN']
-                          ) {
-                            updatedErrors[index] = {
-                              isError: true,
-                              errorMsg: 'Invalid phone number length',
-                            };
-                          } else if (
-                            regex &&
-                            value !== '' &&
-                            !regex.test(value)
-                          ) {
+                          if (regex && value !== '' && !regex.test(value)) {
                             updatedErrors[index] = {
                               isError: true,
                               errorMsg: 'Invalid input format',
