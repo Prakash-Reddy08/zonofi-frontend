@@ -68,9 +68,8 @@ export const IndividualProductsDeletions = ({
               height={16}
             />
             <span className="individual-deletion-body-warning-container-text primary-font-regular">
-              Warning :This will permanently delete selected{' '}
-              {DeleteStatusEnum.INDIVIDUALCUSTOMER ? 'Customers' : 'Products'}.
-              This action cannot be undone
+              Warning :This will permanently delete selected Products. This
+              action cannot be undone
             </span>
           </div>
           <div className="individual-deletion-body-table">
@@ -137,7 +136,7 @@ export const IndividualProductsDeletions = ({
                 </>
               )}
             </div>
-            {false ? (
+            {productsResponse?.isLoading ? (
               <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
                 <TableSkeleton columnCount={3} />
               </div>
