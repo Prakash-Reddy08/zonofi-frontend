@@ -71,7 +71,7 @@ jobs:
         run: |
           yarn install
         env:
-          NODE_OPTIONS: '--max-old-space-size=4096'
+          NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Check patch compatibility
         run: |
@@ -82,7 +82,7 @@ jobs:
           yarn nx reset
           yarn build-gandalf-web-app:${{ github.event.inputs.env }}
         env:
-          NODE_OPTIONS: '--max-old-space-size=4096'
+          NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Publish PharmConnect DEV
         if: github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
