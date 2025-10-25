@@ -195,7 +195,7 @@ export const useMobileWhatsappSimulator = ({
   const onSendMenuClick = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       text: quickReply,
       contextId: msgId,
     });
@@ -207,13 +207,13 @@ export const useMobileWhatsappSimulator = ({
   const onSendWelcomeMenuOption = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       text: quickReply,
       intent: 'trial',
     });
     finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MENU_OPTION, {
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       sentMenuItem: quickReply,
       intent: 'trial',
     });
@@ -224,7 +224,7 @@ export const useMobileWhatsappSimulator = ({
   const publishQuickReply = (contextId: string, text: string) => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       text: text,
       contextId: contextId,
     });
@@ -242,7 +242,7 @@ export const useMobileWhatsappSimulator = ({
     }
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       type: 'reaction',
       intent: 'trial',
       contextId: contextId,
@@ -310,7 +310,7 @@ export const useMobileWhatsappSimulator = ({
       }
       publishWhatsappMessage({
         name: customer?.name || '',
-        customerPhone: customer?.telephone?.slice(1) || '',
+        customerPhone: customer?.telephone || '',
         text: msgText.trim(),
         intent: 'trial',
         _id: msgUUID,
