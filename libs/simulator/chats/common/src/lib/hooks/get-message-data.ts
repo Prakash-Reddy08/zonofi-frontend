@@ -48,7 +48,6 @@ import {
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
-import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
 import { ThreadInfo } from '../types';
 
@@ -171,7 +170,6 @@ export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
   const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
 
-  const { customerId } = useGetCurrentChannelData();
   const messages = getAllMessages(store.getState());
   const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
@@ -276,13 +274,6 @@ export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
       updateSelectedMessage({
         action: type as MessageActionType,
         envelope,
-      })
-    );
-    dispatch(
-      updateChatActionDrawer({
-        open: true,
-        type: type as ChatActionType,
-        customerId,
       })
     );
   };
@@ -453,7 +444,6 @@ export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
     reactions: reactionList,
     channelId: channel,
     generateFileUrlPayload,
-    customerId,
     intent,
     reply,
     chatWidgetTheme,
