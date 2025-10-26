@@ -34,9 +34,11 @@ import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import {
   emailValidate,
+  isPhoneNumberValid,
   mobileNumberValidate,
   splitPhoneNumber,
 } from '@zonofi/common';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -121,6 +123,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
+  const countryCode = i18nService.getCurrentCountryCode();
+
+  const digitCount = digitCounts[countryCode.toUpperCase()];
 
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
@@ -148,10 +153,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       message: 'Company Name Required',
     }),
     mobile: (val) => {
-      const validate = mobileNumberValidate(val);
+      const validate = isPhoneNumberValid(val, countryCode);
+
       return {
-        error: !validate.success,
-        message: validate.error ?? 'Invalid Phone Number',
+        error: !validate,
+        message: 'Invalid Phone Number',
       };
     },
     email: (val) => {
@@ -437,13 +443,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                         handleInputChange('mobile', value);
                       }
                     },
-                    maxLength: 15, // Ensure no more than 10 digits
+                    maxLength: digitCount, // Ensure no more than 10 digits
                   }}
                   required={true}
                   endAdornment={
                     <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                      {splitPhoneNumber(formData.mobile).phone.length || 0}
-                      /15
+                      {formData.mobile?.length}/{digitCount}
                     </span>
                   }
                   onFocus={() => setIsFocused(true)}
@@ -468,12 +473,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                       handleInputChange('mobile2', value);
                     }
                   },
-                  maxLength: 15,
+                  maxLength: digitCount,
                 }}
                 required={false}
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                    {splitPhoneNumber(formData.mobile2).phone.length || 0}/15
+                    {formData.mobile2?.length}/{digitCount}
                   </span>
                 }
                 onFocus={() => setIsFocused(true)}
