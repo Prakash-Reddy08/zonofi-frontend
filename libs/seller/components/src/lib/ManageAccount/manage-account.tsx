@@ -253,6 +253,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   }`}
                   onClick={() => {
                     setDeletionStatus(DeleteStatusEnum.INDIVIDUALCUSTOMER);
+                    setSelectedSubType(null);
                     setDrawerOpen({
                       action: true,
                       status: DeleteStatusEnum.INDIVIDUALCUSTOMER,
@@ -392,6 +393,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   }`}
                   onClick={() => {
                     setDeletionStatus(DeleteStatusEnum.INDIVIDUALPRODUCT);
+                    setSelectedSubType(null);
                     setDrawerOpen({
                       action: true,
                       status: DeleteStatusEnum.INDIVIDUALPRODUCT,
