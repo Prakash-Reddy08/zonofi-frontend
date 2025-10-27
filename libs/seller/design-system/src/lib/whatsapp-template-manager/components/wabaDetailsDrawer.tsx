@@ -526,7 +526,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       size="medium"
                       shape="squared"
                       startIcon={
-                        <img src={SHARED_SVGS.CrossIconCicleBlue} alt="" />
+                        <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
                       }
                       onClick={() => {
                         setEditFBM(false);
