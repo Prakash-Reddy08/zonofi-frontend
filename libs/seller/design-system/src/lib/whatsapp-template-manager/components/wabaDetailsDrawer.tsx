@@ -12,6 +12,7 @@ import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { WabaTemplateResponse } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
 import _ from 'lodash';
+import moment from 'moment';
 
 interface WabaDetailsDrawerProps {
   isOpen: boolean;
@@ -58,6 +59,97 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
 }) => {
   const fbmIdRegex = /^\d{13,17}$/;
   const facebookPageIdRegex = /^\d{10,17}$/;
+
+  const renderCatalogueRemainDetails = () => (
+    <>
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+        }}
+      >
+        <div className="waba-details-drawer-content-wrapper-item">
+          <GetString
+            text="Products Synced"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          <GetString
+            text={data?.productsSynced?.toString() ?? '-'}
+            fontSize="14px"
+          />
+        </div>
+
+        <div className="waba-details-drawer-content-wrapper-item">
+          <GetString
+            text="Last Synced Date"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          <GetString
+            text={
+              data?.lastSyncedDate
+                ? moment
+                    .utc(data?.lastSyncedDate)
+                    .tz('Asia/Kolkata')
+                    .format('DD MMM YYYY, hh:mm A')
+                : '-'
+            }
+            fontSize="14px"
+          />
+        </div>
+      </div>
+
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+        }}
+      >
+        <div className="waba-details-drawer-content-wrapper-item">
+          <GetString
+            text="Catalogue Status"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          <GetString
+            style={{
+              backgroundColor:
+                data?.catalogueStatus === 'synced' ? '#CCEFE0' : '#F7CFC5',
+              padding: '4px 8px',
+              fontSize: '12px',
+              color: '#000',
+              borderRadius: '4px',
+            }}
+            text={
+              data?.catalogueStatus === 'synced' ? 'Active Now' : 'Sync Failed'
+            }
+          />
+        </div>
+
+        <div className="waba-details-drawer-content-wrapper-item">
+          <Button
+            variant="outlined"
+            style={{
+              borderColor: '#32A7E8',
+              height: '34px',
+              borderRadius: '4px',
+            }}
+            startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
+            onClick={() => {}}
+          >
+            <GetString
+              text="Sync Now"
+              fontColor="#32A7E8"
+              fontSize="16px"
+              fontStyle="semibold"
+              style={{ textTransform: 'none' }}
+            />
+          </Button>
+        </div>
+      </div>
+    </>
+  );
 
   const renderVerified = () => {
     return (
@@ -627,6 +719,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                   name="Catalogue ID"
                   onBlur={() => {}}
                 />
+                {renderCatalogueRemainDetails()}
                 <div
                   style={{
                     ...globalStyles.displayFlex,
@@ -648,7 +741,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       size="medium"
                       shape="squared"
                       startIcon={
-                        <img src={SHARED_SVGS.CrossIconCicleBlue} alt="" />
+                        <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
                       }
                       onClick={() => {
                         setEditCatalogue(false);
@@ -678,33 +771,39 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                 </div>
               </>
             ) : (
-              <div
-                style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
-                }}
-              >
-                <div className="waba-details-drawer-content-wrapper-item">
-                  <GetString
-                    text="Catalogue Name"
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
-                  <GetString text={data?.fbmId ?? '-'} fontSize="14px" />
-                </div>
+              <>
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                  }}
+                >
+                  <div className="waba-details-drawer-content-wrapper-item">
+                    <GetString
+                      text="Catalogue Name"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+                    <GetString
+                      text={data?.catalogueName ?? '-'}
+                      fontSize="14px"
+                    />
+                  </div>
 
-                <div className="waba-details-drawer-content-wrapper-item">
-                  <GetString
-                    text="Page ID"
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
-                  <GetString
-                    text={data?.facebookPageId ?? '-'}
-                    fontSize="14px"
-                  />
+                  <div className="waba-details-drawer-content-wrapper-item">
+                    <GetString
+                      text="Catalogue ID"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+                    <GetString
+                      text={data?.catalogueID ?? '-'}
+                      fontSize="14px"
+                    />
+                  </div>
                 </div>
-              </div>
+                {renderCatalogueRemainDetails()}
+              </>
             )}
           </div>
         </div>
