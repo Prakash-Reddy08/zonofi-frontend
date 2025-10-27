@@ -156,8 +156,19 @@ export const IndividualCustomersDeletions = ({
               <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
                 <TableSkeleton columnCount={3} />
               </div>
-            ) : customerDetails?.length === 0 ? (
-              <EmptyView header={'Customer not found'} image={''} />
+            ) : (
+                showSelect
+                  ? selectedList?.length === 0
+                  : customerDetails?.length === 0
+              ) ? (
+              <EmptyView
+                header={
+                  showSelect
+                    ? 'Selected customer not found'
+                    : 'Customer not found'
+                }
+                image={''}
+              />
             ) : (
               <AllInclusiveTable
                 columns={columns}
