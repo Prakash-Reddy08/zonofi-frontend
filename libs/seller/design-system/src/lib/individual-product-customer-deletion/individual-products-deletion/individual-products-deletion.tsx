@@ -149,10 +149,10 @@ export const IndividualProductsDeletions = ({
                 data={getProductListData()}
                 wrapperClassName={'fixActionColumn individual-data-table'}
                 overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                }}
+                // customStyles={{
+                //   borderTop: '1px solid #EEEFF2',
+                //   borderBottom: '1px solid #EEEFF2',
+                // }}
                 tableContainerStyles={{
                   height: '100%',
                 }}

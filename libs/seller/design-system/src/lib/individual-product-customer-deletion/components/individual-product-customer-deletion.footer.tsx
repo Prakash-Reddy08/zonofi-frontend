@@ -1,4 +1,4 @@
-import { CustomerData, DeleteStatusEnum } from '@zonofi/seller-rtk-store';
+import { DeleteStatusEnum } from '@zonofi/seller-rtk-store';
 import { globalStyles } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import React, { useState } from 'react';
@@ -28,7 +28,8 @@ export const IndividualProductCustomerDeletionFooter = ({
       >
         <GetString
           text={`${selectedIds?.length} ${
-            type === DeleteStatusEnum.INDIVIDUALCUSTOMER
+            type === DeleteStatusEnum.INDIVIDUALCUSTOMER ||
+            DeleteStatusEnum?.PREVIEWCUSTOMER
               ? 'Customers'
               : 'Products'
           } Selected`}
