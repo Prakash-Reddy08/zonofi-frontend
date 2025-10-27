@@ -10,9 +10,10 @@ import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useNavigate } from 'react-router-dom';
-import { PNGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
 import { CountriesList } from '../countries-list/countries-list';
+import { digitCounts } from '@zonofi/i18n';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -155,7 +156,13 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         }
                         className="input-dial-code"
                       >
-                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                        <img
+                          src={SVGS.SelectArrowDown}
+                          alt=""
+                          width={15}
+                          height={15}
+                        />
                       </span>
                     ) : null
                   }
@@ -196,7 +203,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         setLoginVal(value);
                       }
                     },
-                    maxLength: !isEmail ? 15 : undefined,
+                    maxLength: !isEmail
+                      ? digitCounts[selectedCountry?.code]
+                      : undefined,
                   }}
                 />
               </div>
@@ -210,7 +219,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 <CountriesList
                   closeCountriesDrawer={closeCountriesDrawer}
                   selectedCountry={selectedCountry}
-                  setSelectedCountry={setSelectedCountry}
+                  setSelectedCountry={(country) => {
+                    onUpdateValue('dial_code', country?.dial_code);
+                    setSelectedCountry(country);
+                  }}
                   showCountryCode={true}
                 />
               </SwipeableDrawer>
@@ -223,7 +235,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </span>
               <div className="sign-up-now-inputs-change-number">
                 <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
-                  !isEmail ? '+' : ''
+                  !isEmail ? selectedCountry?.dial_code : ''
                 }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"

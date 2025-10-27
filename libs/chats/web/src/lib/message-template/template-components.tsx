@@ -76,9 +76,10 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ filename, generateLinkParams }, index) => (
+      {file?.map(({ filename, generateLinkParams, link }, index) => (
         <DocumentView
           key={index}
+          link={link}
           filename={filename || templateName}
           generateLinkParams={generateLinkParams}
         />

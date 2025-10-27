@@ -102,7 +102,11 @@ export const GrowCustomerLedgers: React.FC = () => {
           image={SHARED_PNGS.NoLedgersImage}
         />
       ) : (
-        <AllInclusiveTable columns={columns} data={getRowCellDataMap() || []} />
+        <AllInclusiveTable
+          wrapperClassName="fixActionColumn order-data-table"
+          columns={columns}
+          data={getRowCellDataMap() || []}
+        />
       )}
     </div>
   );

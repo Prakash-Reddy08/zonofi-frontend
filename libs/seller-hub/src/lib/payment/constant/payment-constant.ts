@@ -1,5 +1,5 @@
 import { PaymentFieldKeys, PaymentModeType } from '../../constants';
-import { getCurrenySign } from '@zonofi/common/functions/format-amount';
+import { getCurrencySign } from '@zonofi/common/functions/format-amount';
 
 export const initialPaymentModeData = [
   { label: PaymentModeType.CASH, value: PaymentModeType.CASH },
@@ -21,7 +21,7 @@ export const defaultPaymentDetails = [
     key: PaymentFieldKeys.AMOUNT_PAID,
     label: 'Amount Paid',
     required: true,
-    prefix: getCurrenySign(),
+    prefix: getCurrencySign(),
   },
   {
     key: PaymentFieldKeys.PAYMENT_DATE,

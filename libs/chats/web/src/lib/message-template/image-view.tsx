@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  ImageViewProps,
-  isDocumentRequest,
-  useHandleMediaDownload,
-} from '@zonofi/chats-common';
+import { ImageViewProps, useHandleMediaDownload } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native';
@@ -46,10 +42,12 @@ export const ImageView: React.FC<ImageViewProps> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action, link);
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
   };
 
   return (
@@ -61,7 +59,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
         onClick={() => onMediaLink('open')}
       />
       <div className="image-caption">{caption || ''}</div>
-      {isDocumentRequest(generateLinkParams) && (
+      {generateLinkParams && (
         <button
           className="download-button"
           onClick={(e) => {

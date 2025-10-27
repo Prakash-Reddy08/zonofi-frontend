@@ -355,10 +355,7 @@ export const MyAccount: React.FC = () => {
         // routeHierarchy: hierarchy.routeHierarchy,
         ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
-        mobile: firmDetails.mobile ? `091${firmDetails.mobile}` : '',
-        // ...(firmDetails?.language
-        //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
-        //   : {}),
+        mobile: firmDetails.mobile ? firmDetails.mobile : '',
       });
     }
   };
@@ -488,10 +485,7 @@ export const MyAccount: React.FC = () => {
                   onEdit={openCompanyEdit}
                   mobile={
                     workspaceData?.businessDetails?.mobile
-                      ? `+${workspaceData?.businessDetails?.mobile?.slice(
-                          1,
-                          workspaceData?.businessDetails?.mobile?.length - 10
-                        )} ${workspaceData?.businessDetails?.mobile}`
+                      ? `+${workspaceData?.businessDetails?.mobile}`
                       : ''
                   }
                 />
@@ -499,10 +493,7 @@ export const MyAccount: React.FC = () => {
               <div className="contactDetails_sec">
                 <ContactDetails
                   name={user?.firstName || '-'}
-                  phoneNumber={`+${user?.mobile?.slice(
-                    1,
-                    user?.mobile?.length - 10
-                  )} ${user?.mobile}`}
+                  phoneNumber={`+${user?.mobile}`}
                   email={user?.email}
                   isVerified={true}
                   onEdit={openContactEdit}

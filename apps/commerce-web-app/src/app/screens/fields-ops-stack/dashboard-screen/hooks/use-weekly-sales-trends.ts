@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { weeklySalesDummyData } from '../utils/dummyData';
-import { getCalculatedAmount, getCurrenySign } from '@zonofi/common';
+import { getCalculatedAmount, getCurrencySign } from '@zonofi/common';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
@@ -101,7 +101,7 @@ export const useWeeklySalesTrends = () => {
       const formatted = getCalculatedAmount(maxValue);
       const match = formatted.match(/[\d.,]+(\D+)$/);
       const unit = match ? match[1].trim() : '';
-      salesUnit = `(${getCurrenySign()} ${unit})`;
+      salesUnit = `(${getCurrencySign()} ${unit})`;
     }
 
     return { convertedSalesData, salesUnit };

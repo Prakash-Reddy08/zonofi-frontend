@@ -161,7 +161,7 @@ export const GrowCustomerOrders: React.FC = () => {
         />
       ) : (
         <AllInclusiveTable
-          wrapperClassName="order-data-table"
+          wrapperClassName="fixActionColumn order-data-table"
           columns={columns}
           data={getRowCellDataMap(ordersList ?? [])}
         />

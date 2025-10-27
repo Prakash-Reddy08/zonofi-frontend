@@ -53,6 +53,7 @@ export const useLoginSignupScreen = () => {
     utmId: '',
     utmTerm: '',
     referenceLink: '',
+    dial_code: '+91',
     selectedCountry: {
       name: 'India',
       flag: '🇮🇳',
@@ -163,6 +164,7 @@ export const useLoginSignupScreen = () => {
       businessCategory: sellerDetails?.category,
       mobile: `${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
+      isoCountryCode: sellerDetails?.selectedCountry?.code,
       defaultCurrencyCode: sellerDetails?.selectedCountry?.currency_code,
       timeZone: sellerDetails?.selectedCountry?.time_zones[0],
       // planCode: 'OND001',

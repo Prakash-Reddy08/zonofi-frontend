@@ -130,6 +130,9 @@ export const ReportList: React.FC<ReportListProps> = ({
     }
   };
 
+  const getMapLink = (lat: string, long: string) => {
+    return `https://www.google.com/maps/search/?api=1&query=${lat},${long}`;
+  };
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
@@ -240,10 +243,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       productTitle: (
         <span className="primary-font-regular">{item?.productname}</span>
       ),
-      orderdate:
+      orderDate:
         item?.date && !_.isEmpty(item?.date)
           ? moment(item?.date).format('Do MMM, YYYY')
-          : item?.orderDate,
+          : item?.orderdate,
       // clockIns: item?.isFooter
       //   ? ''
       //   : item?.clockInTime
@@ -276,7 +279,45 @@ export const ReportList: React.FC<ReportListProps> = ({
       ) : (
         '-'
       ),
-
+      clockInLocation: item?.isFooter ? (
+        ''
+      ) : item?.clockInLocationLat && item?.clockInLocationLng ? (
+        <a
+          href={getMapLink(item?.clockInLocationLat, item?.clockInLocationLng)}
+          rel="noopener noreferrer"
+          target="_blank"
+          style={{
+            color: '#32A7E8',
+            textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+        >
+          {item?.clockInLocationLat},{item?.clockInLocationLng}
+        </a>
+      ) : (
+        ''
+      ),
+      clockOutLocation: item?.isFooter ? (
+        ''
+      ) : item?.clockOutLocationLat && item?.clockOutLocationLng ? (
+        <a
+          href={getMapLink(
+            item?.clockOutLocationLat,
+            item?.clockOutLocationLong
+          )}
+          style={{
+            color: '#32A7E8',
+            textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {item?.clockOutLocationLat},{item?.clockOutLocationLng}
+        </a>
+      ) : (
+        ''
+      ),
       noOfClockIns: item?.isFooter ? (
         ''
       ) : item?.clockInTime ? (
@@ -454,7 +495,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           ) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
-          ? getFormattedAmount(Number(item?.orderValue), true)
+          ? getFormattedAmount(Number(item?.orderValue))
           : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
       paymentCollectedValue: item?.paymentCollected ?? '-',
@@ -498,15 +539,15 @@ export const ReportList: React.FC<ReportListProps> = ({
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
-        ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByUpi) !== 0
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? Number(item?.paymentCollectedByCash) !== 0
             ? getFormattedAmount(Number(item?.paymentCollectedByCash), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? Number(item?.paymentCollectedByUpi) !== 0
+          ? Number(item?.paymentCollectedByCheque) !== 0
             ? getFormattedAmount(Number(item?.paymentCollectedByCheque), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByCheque

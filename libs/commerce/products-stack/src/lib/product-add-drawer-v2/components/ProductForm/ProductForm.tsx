@@ -37,7 +37,7 @@ import {
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
 import { FacetCreator } from './facet-creator';
-import { getCurrenySign, isValidCurrencyAmount } from '@zonofi/common';
+import { isValidCurrencyAmount } from '@zonofi/common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -489,7 +489,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={getCurrenySign()}
+                  inputVariant="currency"
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -514,7 +514,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={getCurrenySign()}
+                  inputVariant="currency"
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"

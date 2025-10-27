@@ -163,8 +163,7 @@ export const usePublishMessage = () => {
                 value: {
                   messaging_product: 'whatsapp',
                   metadata: {
-                    display_phone_number:
-                      workspace?.user?.mobile?.slice(1) ?? '',
+                    display_phone_number: workspace?.user?.mobile ?? '',
                     phone_number_id: '482675131604344',
                     workspace_id: workspaceId,
                   },

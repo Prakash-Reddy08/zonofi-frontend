@@ -30,6 +30,7 @@ import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaCriteria, customersCriteria } from '../config';
 import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 import _ from 'lodash';
 
 export const usePriceListForm = (props: {
@@ -87,24 +88,6 @@ export const usePriceListForm = (props: {
   const appliedCustomerFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_SCREEN)
   );
-
-  const flattenSelectedTreeData = (treeData: any, parentId: any) => {
-    const selectedItems = [];
-    for (const item of treeData) {
-      if (item.selected) {
-        selectedItems.push({
-          ...item,
-          ...(parentId ? { parentId } : { parentId: null }),
-        });
-      }
-
-      if (item.TreeData) {
-        selectedItems.push(...flattenSelectedTreeData(item.TreeData, item.id));
-      }
-    }
-
-    return selectedItems;
-  };
 
   const { pageSize } = useMemo(() => {
     const { pageNo, pageSize } = userViewPreference;
@@ -202,40 +185,34 @@ export const usePriceListForm = (props: {
         };
       }
 
-      const selectRoutes: any =
-        appliedFilters?.treeInputItem &&
-        appliedFilters?.treeInputItem[
-          TreeInputItemOptions.threadRoutes
-        ].flatMap((route) => {
-          const topLevelSelection = route.selected ? [route] : [];
+      const selectRoutes =
+        (appliedFilters?.treeInputItem &&
+          getSelectedPaths(
+            appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] ||
+              []
+          )) ||
+        [];
 
-          const treeDataSelection = route?.TreeData
-            ? flattenSelectedTreeData(route.TreeData, route.id)
-            : [];
+      const selectedSegement =
+        (appliedFilters?.treeInputItem &&
+          getSelectedPaths(
+            appliedFilters?.treeInputItem[
+              TreeInputItemOptions.threadSegments
+            ] || []
+          )) ||
+        [];
 
-          return [...topLevelSelection, ...treeDataSelection];
-        });
-
-      const selectedSegement: any =
-        appliedFilters?.treeInputItem &&
-        appliedFilters?.treeInputItem[
-          TreeInputItemOptions.threadSegments
-        ].flatMap((segment) => {
-          const topLevelSelection = segment.selected ? [segment] : [];
-          const treeDataSelection = segment.TreeData
-            ? flattenSelectedTreeData(segment.TreeData, segment.id)
-            : [];
-          return [...topLevelSelection, ...treeDataSelection];
-        });
-
-      if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
-        const routesIds = selectRoutes?.map((x: any) => x.id);
-        const segmentIds = selectedSegement?.map((x: any) => x.id);
-
+      if (selectRoutes?.length > 0) {
         payloadObj = {
           ...payloadObj,
-          routes: routesIds,
-          customer_segment: segmentIds,
+          routes: selectRoutes,
+        };
+      }
+
+      if (selectedSegement?.length > 0) {
+        payloadObj = {
+          ...payloadObj,
+          customer_segment: selectedSegement,
         };
       }
       if (selectedDivisions?.length > 0) {
@@ -350,6 +327,9 @@ export const usePriceListForm = (props: {
       data: cfaResponse?.data?.cfas ?? [],
       isLoading: cfaResponse?.isLoading || cfaResponse?.isFetching,
       isError: cfaResponse?.isError,
+      startRecord: cfaResponse?.data?.startRecord || 0,
+      endRecord: cfaResponse?.data?.endRecord || 0,
+      totalCount: cfaResponse?.data?.totalCount || 0,
     },
     segmentData: {
       data: [
@@ -420,8 +400,23 @@ export const usePriceListForm = (props: {
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? customerRes?.data?.customers ?? []
-            : cfaResponse?.data?.cfas ?? [];
+            ? customerRes?.data?.customers
+                ?.filter((x) => x?.isActive === 1)
+                ?.map((item) => ({
+                  id: item?.id,
+                  customerName: item?.name ?? '',
+                  customerCode: item?.customerCode ?? '',
+                  firmName: item?.companyName ?? '',
+                  phoneNumber: item?.phone ?? '',
+                })) ?? []
+            : cfaResponse?.data?.cfas?.map((item) => ({
+                cfaId: item?.id,
+                cfaName: item?.supplierName,
+                cfaCode: item?.fulfillmentLocationCode,
+                city: `${item?.cityName}, ${item?.stateName}`,
+                mobile: item?.phone,
+                pinCode: item?.postalCode,
+              })) ?? [];
         const data =
           draftField === 'draftCustomerData'
             ? priceListData?.draftCustomerData ?? []

@@ -33,7 +33,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput, getAmountByCurrencyCode } from '@zonofi/common';
 import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
 import { useSearchParams } from 'react-router-dom';
 import { WabaDetailsDrawer } from './components/wabaDetailsDrawer';
@@ -423,7 +423,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const displayRow = (charge, count) => {
     return (
       <div className="consumption-metric-each-container">
-        <p className="consumption-metric-each-container-charge">₹{charge}</p>
+        <p className="consumption-metric-each-container-charge">
+          {getAmountByCurrencyCode(Number(charge), isINR ? 'INR' : 'USD')}
+        </p>
         <p className="consumption-metric-each-container-count">
           Messages {count}
         </p>

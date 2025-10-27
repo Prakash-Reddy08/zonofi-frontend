@@ -167,9 +167,9 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                         },
                       ]}
                     >
-                      {`${
-                        item?.mobile ? `+${item?.mobile}${item?.mobile} ` : ''
-                      }${item?.userType ? ` | ${item?.userType}` : ''}`}
+                      {`${item?.mobile ? `+${item?.mobile} ` : ''}${
+                        item?.userType ? ` | ${item?.userType}` : ''
+                      }`}
                     </Text>
                   </View>
                 </View>

@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import './discount-modal.scss';
 import { DiscountType, OrderDiscountLevel } from '../../constants';
 import {
-  getCurrenySign,
+  getCurrencySign,
   getFormattedAmount,
   toMajorCurrency,
   toMinorCurrency,
@@ -292,10 +292,12 @@ export function DiscountModal({
         highlight: false,
       },
       {
-        text: `${discountType === 'percent' ? '%' : getCurrenySign()} Discount`,
+        text: `${
+          discountType === 'percent' ? '%' : getCurrencySign()
+        } Discount`,
         value: discountValue
           ? `- ${getFormattedAmount(discountAmountInMinor)}`
-          : `- ${getCurrenySign()} 0.00`,
+          : `- ${getCurrencySign()} 0.00`,
         highlight: true,
         divider: true,
       },
@@ -395,7 +397,7 @@ export function DiscountModal({
                       onClick={() => handleDiscountTypeChange('direct')}
                       type="button"
                     >
-                      {getCurrenySign()}
+                      {getCurrencySign()}
                     </button>
                     <button
                       className={clsx(

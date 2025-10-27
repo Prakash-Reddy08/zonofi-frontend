@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { ThemeContext } from '../../../../../shared/src/lib/contexts/ThemeContext';
-import { getCurrenySign } from '@zonofi/common';
+import { getCurrencySign, toMinorCurrency } from '@zonofi/common';
 
 type DiscountType = 'percent' | 'direct';
 
@@ -72,7 +72,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
             <em>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em>{getCurrenySign()}</em>
+            <em>{getCurrencySign()}</em>
           </MenuItem>
         </Select>
         <input
@@ -141,12 +141,13 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
         }
         onClick={() => {
           if (!_.isNaN(discountInputValue)) {
-            //  const updatedLine = data?.find((line, i) => {
-            //    return i === index;
-            //  });
+            const finalDiscount =
+              discountType === 'percent'
+                ? Number(discountInputValue) // Percent as-is
+                : toMinorCurrency(Number(discountInputValue)); // Convert to minor currency
             props.handleApplyDiscount({
               discountType: discountType,
-              discount: discountInputValue || 0,
+              discount: finalDiscount || 0,
             });
             props.handleClose();
           }

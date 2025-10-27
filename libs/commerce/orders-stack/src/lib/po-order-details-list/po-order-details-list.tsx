@@ -30,7 +30,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import {
-  getCurrenySign,
+  getCurrencySign,
   getFormattedAmount,
   toMajorCurrency,
 } from '@zonofi/common';
@@ -430,7 +430,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               <InputField
-                prefix={getCurrenySign()}
+                prefix={getCurrencySign()}
                 theme={theme}
                 initialVal={toMajorCurrency(
                   Number(item?.discountedUnitPrice) || 0
@@ -674,7 +674,7 @@ const InputField = ({
           borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
           borderStyle: 'solid',
           minWidth: 40,
-          maxWidth: 80,
+          maxWidth: 120,
           alignItems: 'center',
         }}
         onClick={() => {

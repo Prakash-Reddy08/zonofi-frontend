@@ -118,6 +118,26 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
 
   const horizontalLayout = viewportWidth > 600;
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = countryRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
   console.log('sellerDetails', sellerDetails);
   return (
     <SignUpContainer customClass="company-details-screen-wrapper custom">
@@ -278,7 +298,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div className="contactInfo">
                   <label>Mobile Number</label>
                   <p className="primary-font-regular">
-                    +{sellerDetails?.phoneNumber}{' '}
+                    {sellerDetails?.dial_code} {sellerDetails?.phoneNumber}{' '}
                     <span
                       className="icon"
                       style={{ marginLeft: '2px', lineHeight: '28px' }}
@@ -308,17 +328,26 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div className="countryInfo">
                   <label>Country</label>
                   <div
-                    className="country-container"
-                    ref={countryRef}
+                    className="country-wrapper"
                     onClick={openCountriesDrawer}
+                    ref={countryRef}
                   >
-                    <span className="country-flag">
-                      {sellerDetails?.selectedCountry?.flag}
-                    </span>
-                    <span className="country-name primary-font-regular">
-                      {sellerDetails?.selectedCountry?.name}
-                    </span>
+                    <div className="country-container">
+                      <span className="country-flag">
+                        {sellerDetails?.selectedCountry?.flag}
+                      </span>
+                      <span className="country-name primary-font-regular">
+                        {sellerDetails?.selectedCountry?.name}
+                      </span>
+                    </div>
+                    <img
+                      src={SVGS.SelectArrowDown}
+                      alt=""
+                      width={20}
+                      height={20}
+                    />
                   </div>
+
                   <span className="prices-info primary-font-regular">
                     Prices will be shown in the selected country’s currency.
                   </span>

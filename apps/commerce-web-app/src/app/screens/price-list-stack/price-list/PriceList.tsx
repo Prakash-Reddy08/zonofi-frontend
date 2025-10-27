@@ -198,18 +198,24 @@ export const PriceList: React.FC = () => {
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)}
         >
           <div className="dropDownList">
-            <img
+            {/* <img
               alt="add-circle"
               src={SHARED_SVGS.AddCircle}
               width="12px"
               height="12px"
               style={{ marginTop: '2px' }}
+            /> */}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
+              width={18}
+              height={18}
             />
             <span
               style={{
                 fontSize: '16px',
                 lineHeight: '16px',
-                ...theme.fontConfig.semiBold,
+                // ...theme.fontConfig.semiBold,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: '#33A7E8',
               }}
             >
@@ -297,6 +303,7 @@ export const PriceList: React.FC = () => {
             'search',
             'columns',
             'filter',
+            'break',
             'other',
             'break',
             'pagination',
