@@ -182,14 +182,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     Object.keys(formData).forEach((key) => {
       if (validationRules[key]) {
         const value = formData[key as keyof CompleteCustomerFormData];
-        const validationResult = validationRules[key](
-          value,
-          customerDetailsValidation
-        );
-        newValidationState[key as keyof CustomerDetailsValidation] =
-          validationResult;
-        if (validationResult.error) {
-          hasErrors = true;
+        if (isEdit && (key === 'mobile2' || key === 'mobile')) {
+          hasErrors = false;
+        } else {
+          const validationResult = validationRules[key](
+            value,
+            customerDetailsValidation
+          );
+          newValidationState[key as keyof CustomerDetailsValidation] =
+            validationResult;
+          if (validationResult.error) {
+            hasErrors = true;
+          }
         }
       }
     });
