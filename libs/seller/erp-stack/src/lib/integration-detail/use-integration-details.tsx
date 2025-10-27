@@ -25,8 +25,15 @@ import {
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import {
+  GetString,
+  KebabMenu,
+  ZoAvatar,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import { capitalize } from 'lodash';
+import { TypeOptions } from 'react-toastify';
+import { triggerToast } from '@zonofi/seller-design-system';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -76,6 +83,7 @@ export const useIntegrationDetail = ({
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
   const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
     useState(false);
+  const [copiedTableCredential, setCopiedTableCredential] = useState('');
   const [getSFTPCredentialsAPI, getSFTPCredentialsAPIResponse] =
     useLazyGetSFTPCredentialsQuery();
   const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
@@ -177,6 +185,46 @@ export const useIntegrationDetail = ({
       setShowSFTPCredentialsDrawer(true);
     }
   };
+
+  const triggerToastMessage = ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => {
+    triggerToast({
+      title: message,
+      options: {
+        type,
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        position: 'top-center',
+        theme: 'dark',
+        closeButton: false,
+        className: 'primary-font-regular seller-font-size-regular',
+        style: {
+          width: 'fit-content',
+          minWidth: 'unset',
+          maxWidth: '100%',
+          height: 'fit-content',
+          minHeight: 'unset',
+          maxHeight: '100%',
+        },
+        icon(props) {
+          return props.type === 'success' ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.ErrorIconRed />
+          );
+        },
+      },
+      showDefault: true,
+    });
+  };
+
   const getDescription = () => {
     switch (id) {
       case AppListCodes.ZOTOKAPIS:
@@ -343,14 +391,59 @@ export const useIntegrationDetail = ({
       },
     });
   };
+  const onCopyTableCredentials = (id: string) => {
+    onCopyToClipboard(id);
+    setCopiedTableCredential(id);
+    setTimeout(() => {
+      setCopiedTableCredential('');
+    }, 1500);
+  };
   const getCredentialsData = () => {
     return (
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
           name: item?.label || '-',
-          apiKey: item?.clientId,
-          apiSecrect: item?.clientSecret,
+          apiKey: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientId}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientId
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientId);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
+          apiSecrect: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientSecret}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientSecret
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientSecret);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
           status: (
             <div
               className={`primary-font-regular api-key-status ${
@@ -376,15 +469,21 @@ export const useIntegrationDetail = ({
                   onClick: () => onCopyToClipboard(item?.clientId),
                 },
                 {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Secret',
+                  onClick: () => onCopyToClipboard(item?.clientSecret),
+                },
+                {
                   icon: SHARED_SVGS.DeactivateIconRed,
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   onClick: () =>
                     onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.DeleteIcon,
+                  icon: SHARED_SVGS.TrashIconNew,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
+                  fontColor: '#DD360C',
                 },
               ]}
             />
@@ -486,6 +585,15 @@ export const useIntegrationDetail = ({
     changeApiKeyStatusResponse,
   ]);
   useEffect(() => {
+    if (generateCredentialsResponse.isSuccess) {
+      triggerToastMessage({
+        message: 'API key generated',
+        type: 'success',
+      });
+    }
+  }, [generateCredentialsResponse]);
+
+  useEffect(() => {
     if (unInstallAppAPIResponse.isSuccess) {
       navigateToAppsTab?.();
     }
@@ -538,5 +646,6 @@ export const useIntegrationDetail = ({
     setShowSFTPCredentialsDrawer,
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
+    triggerToastMessage,
   };
 };

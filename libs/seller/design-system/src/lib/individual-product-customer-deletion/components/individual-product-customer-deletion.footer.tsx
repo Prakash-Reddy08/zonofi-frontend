@@ -75,7 +75,7 @@ export const IndividualProductCustomerDeletionFooter = ({
           onClick={() => {
             setDeleteModal(true);
           }}
-          style={{ width: '15%' }}
+          style={{ width: '15%', backgroundColor: '#DD360C' }}
         />
       )}
       {openDeleteModal && (

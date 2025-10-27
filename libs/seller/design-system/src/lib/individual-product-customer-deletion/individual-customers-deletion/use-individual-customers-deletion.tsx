@@ -44,6 +44,7 @@ export const useIndividualCustomersDeletion = ({
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [showSelect, setShowSelect] = useState<boolean>(false);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKeyText = useAppSelector(getSearchKey);
@@ -255,7 +256,7 @@ export const useIndividualCustomersDeletion = ({
 
   const getCustomerData = () => {
     const filterCustomerDetails =
-      type === DeleteStatusEnum.INDIVIDUALCUSTOMER
+      type === DeleteStatusEnum.INDIVIDUALCUSTOMER && !showSelect
         ? customerDetails
         : selectedList;
 
@@ -265,6 +266,7 @@ export const useIndividualCustomersDeletion = ({
         postalCode: item?.postalCode,
         cityName: item?.cityName,
       });
+      const isLocked = item.isActive === 0;
       return {
         customerName: {
           title: (
@@ -338,7 +340,34 @@ export const useIndividualCustomersDeletion = ({
           ) : (
             <GetString text={address} />
           ),
-        customerStatus: '-',
+        customerStatus: (
+          <div className="icon_section">
+            <span
+              title={isLocked ? 'Locked' : 'Unlocked'}
+              className={`customer-status ${isLocked ? 'locked' : 'unlocked'}`}
+            >
+              <span className="customer-status-container">
+                <img
+                  src={
+                    isLocked
+                      ? SHARED_SVGS.LockIconNew
+                      : SHARED_SVGS.UnLockIconNew
+                  }
+                  width={16}
+                  height={16}
+                  alt={isLocked ? 'Locked' : 'Unlocked'}
+                />
+                <span
+                  className={`customer-status-container-text ${
+                    isLocked ? 'locked' : 'unlocked'
+                  } primary-font-regular`}
+                >
+                  {isLocked ? 'Locked' : 'Unlocked'}
+                </span>
+              </span>
+            </span>
+          </div>
+        ),
       };
     });
   };
@@ -510,6 +539,8 @@ export const useIndividualCustomersDeletion = ({
     onSearchSelectEnter,
     handleClearSelection,
     customersListResponse,
+    showSelect,
+    setShowSelect,
   };
 };
 

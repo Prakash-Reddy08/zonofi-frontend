@@ -12,6 +12,7 @@
     align-self: stretch;
     border-bottom: 1px solid var(--Web-Colours-Text-grey4, #d9d9d9);
     background: var(--Web-Colours-Text-p-White, #fff);
+
     &-left {
       display: flex;
       flex-direction: row;
@@ -37,8 +38,8 @@
     display: flex;
     flex-direction: column;
     margin: 0px 16px;
-     flex: 1;
-      overflow: hidden;
+    flex: 1;
+    overflow: hidden;
     &-warning-container {
       display: flex;
       padding: 8px;
@@ -48,7 +49,7 @@
       margin: 8px 0px 8px 0px;
       border-radius: 6px;
       background-color: #fcebe7;
-     
+
       &-text {
         color: #000;
         font-size: 12px;

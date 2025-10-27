@@ -42,7 +42,7 @@ export const principalPaymentsConfig: Record<
   },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
+    isComponent: true,
   },
   // typeOfPayment: {
   //   name: 'Type Of Payment',
