@@ -25,7 +25,7 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
   campaignData,
   onChange,
 }) => {
-  const env = getConfigValue('ENV');
+  const env = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openModal, setOpenModal] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
