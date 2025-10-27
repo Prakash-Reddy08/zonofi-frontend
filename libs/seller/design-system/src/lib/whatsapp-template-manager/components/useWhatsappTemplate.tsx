@@ -42,6 +42,7 @@ import {
   updateActionToastData,
   useDisconnectWahaMutation,
   useDeleteWabaAccountMutation,
+  useUpdateFBMDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -61,6 +62,9 @@ export const useWhatsappTemplate = () => {
     useMakeWabaAsDefaultMutation();
   const [toggleWhatsappCatalogueAPI, toggleWhatsappCatalogueAPIResponse] =
     useToggleWhatsappCatalogueMutation();
+  const [updateFBMDetails, updateFBMDetailsResponse] =
+    useUpdateFBMDetailsMutation();
+
   const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
     useReSyncWhatsappCatalogueMutation();
   const [disconnectWaba, DisconnectWabaResponse] = useDisconnectWahaMutation();
@@ -332,7 +336,8 @@ export const useWhatsappTemplate = () => {
               toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId ??
               '',
             workspaceId: workspaceId,
-            catalogueName: workspace?.spaceName,
+            catalogueName: wabaTemplateList?.catalogueName,
+            provider: 'redington',
           },
           params: {
             sellerWorkspaceId: workspaceId,
@@ -625,9 +630,21 @@ export const useWhatsappTemplate = () => {
           getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
         facebookPageId:
           getTemplateListDataRefreshResponse?.data?.catalogDetails
-            ?.facebookPageId,
-        // provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
-        // status: getTemplateListDataRefreshResponse?.data?.data?.status,
+            ?.facebookPageId ?? '',
+        catalogueName:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails
+            ?.catalogName ?? '',
+        catalogueID:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogId ??
+          '',
+        productsSynced:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails
+            ?.productsCount,
+        lastSyncedDate:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails
+            ?.lastSyncedAt,
+        catalogueStatus:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails?.status,
       });
     }
   }, [getTemplateListDataRefreshResponse]);
@@ -909,6 +926,7 @@ export const useWhatsappTemplate = () => {
         provider,
         isCatalogueSyncEnable: enable,
         wabaId,
+        catalogueName: wabaTemplateList?.catalogueName,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -928,12 +946,48 @@ export const useWhatsappTemplate = () => {
       body: {
         wabaId: wabaId,
         workspaceId: workspaceId,
-        catalogueName: workspace?.spaceName ?? '',
+        catalogueName: wabaTemplateList?.catalogueName ?? '',
+        waConfigId: getTemplateListDataResponse?.data?.id,
+        provider: 'redington',
+        isCatalogueSyncEnable:
+          getTemplateListDataResponse?.data?.isCatalogueSyncEnable,
       },
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
+  };
+
+  const onSaveFbm = () => {
+    updateFBMDetails({
+      body: {
+        fbmId: wabaTemplateList?.fbmId,
+        pageId: wabaTemplateList?.facebookPageId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const onSaveCatalogueSync = () => {
+    if (getTemplateListDataResponse?.data?.wabaId) {
+      syncWhatsappCatalogueApi({
+        body: {
+          wabaId: getTemplateListDataResponse?.data?.wabaId,
+          workspaceId: workspaceId,
+          catalogueName: wabaTemplateList?.catalogueName ?? workspace.spaceName,
+          catalogueId: wabaTemplateList?.catalogueID,
+          waConfigId: getTemplateListDataResponse?.data?.id,
+          provider: 'redington',
+          isCatalogueSyncEnable:
+            getTemplateListDataResponse?.data?.isCatalogueSyncEnable,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
   };
 
   return {
@@ -998,5 +1052,9 @@ export const useWhatsappTemplate = () => {
     setErrorMsg,
     onChange,
     isINR,
+    onSaveFbm,
+    isFbmLoading: updateFBMDetailsResponse?.isLoading,
+    onSaveCatalogueSync,
+    isCatalogueSyncLoading: syncWhatsappCatalogueApiResponse?.isLoading,
   };
 };

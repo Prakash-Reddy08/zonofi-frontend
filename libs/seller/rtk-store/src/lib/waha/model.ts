@@ -298,6 +298,20 @@ export interface ReSyncWhatsappCatalogueRequest {
     wabaId: string;
     workspaceId: string;
     catalogueName: string;
+    waConfigId?: string;
+    provider: string;
+    isCatalogueSyncEnable?: boolean;
+    catalogueId?: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface UpdateFbmDetailsRequest {
+  body: {
+    fbmId: string;
+    pageId: string;
   };
   params: {
     sellerWorkspaceId: string;
@@ -308,6 +322,7 @@ export interface ToggleWhatsappCatalogueRequest {
     waConfigId: string;
     workspaceId: string;
     isCatalogueSyncEnable: boolean;
+    catalogueName: string;
     provider: string;
     wabaId?: string;
   };

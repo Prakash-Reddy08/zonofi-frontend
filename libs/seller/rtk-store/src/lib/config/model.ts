@@ -455,6 +455,8 @@ export interface WABACatalogueDetails {
   productsCount: number;
   message: string;
   facebookPageId: string;
+  status: string;
+  catalogueId?: string;
 }
 
 export interface RefreshTemplateResponse {

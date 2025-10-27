@@ -107,6 +107,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setErrorMsg,
     onChange,
     isINR,
+    onSaveFbm,
+    isFbmLoading,
+    onSaveCatalogueSync,
+    isCatalogueSyncLoading,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -755,10 +759,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           errorMsg={errorMsg}
           setErrorMsg={setErrorMsg}
           onChange={onChange}
-          isFbmLoading={false}
-          onSaveFbm={() => {}}
-          isCatalogueSyncLoading={false}
-          onSaveCatalogueSync={() => {}}
+          isFbmLoading={isFbmLoading}
+          onSaveFbm={onSaveFbm}
+          isCatalogueSyncLoading={isCatalogueSyncLoading}
+          onSaveCatalogueSync={onSaveCatalogueSync}
         />
       </div>
       <Toast
