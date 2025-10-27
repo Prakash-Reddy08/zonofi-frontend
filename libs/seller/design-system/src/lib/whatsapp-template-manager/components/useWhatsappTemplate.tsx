@@ -353,6 +353,7 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (syncWhatsappCatalogueApiResponse?.isSuccess) {
+      setEditCatalogue(false);
       (async () => {
         await handleGetTemplateList(filters);
       })();
@@ -703,6 +704,12 @@ export const useWhatsappTemplate = () => {
       });
     }
   }, [wabaTemplateList?.wabaId]);
+
+  useEffect(() => {
+    if (updateFBMDetailsResponse?.isSuccess) {
+      setEditFBM(false);
+    }
+  }, [updateFBMDetailsResponse]);
 
   useEffect(() => {
     if (
