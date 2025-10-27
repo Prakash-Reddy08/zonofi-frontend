@@ -803,13 +803,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
-        className="whatsapp-manager__title primary-font-semibold"
+        className="whatsapp-manager__title"
         sx={{
           fontFamily: 'Segoe-UI-VF',
-          fontWeight: 600,
+          fontWeight: 700,
           marginLeft: '8px',
           fontSize: '20px',
           lineHeight: '28px',
+          color: '#000',
         }}
       >
         WhatsApp Account Manager

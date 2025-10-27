@@ -1,0 +1,561 @@
+import React, { useEffect } from 'react';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  DrawerWrapperNew,
+  GetString,
+  ZoButton,
+  ZoInputText,
+  ZoSelect,
+} from '@zonofi/zo-components';
+import './whatsapp-template-list-details.scss';
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { WabaTemplateResponse } from '@zonofi/seller-rtk-store';
+import { Button } from '@mui/material';
+import _ from 'lodash';
+
+interface WabaDetailsDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  data?: WabaTemplateResponse;
+  editFBM: boolean;
+  setEditFBM: React.Dispatch<React.SetStateAction<boolean>>;
+  editCatalogue: boolean;
+  setEditCatalogue: React.Dispatch<React.SetStateAction<boolean>>;
+  setErrorMsg: React.Dispatch<
+    React.SetStateAction<{
+      FBMId: string;
+      pageID: string;
+      catalogueID: string;
+    }>
+  >;
+  errorMsg: {
+    FBMId: string;
+    pageID: string;
+    catalogueID: string;
+  };
+  onChange: (key: string, val: any) => void;
+  isFbmLoading: boolean;
+  onSaveFbm: () => void;
+  isCatalogueSyncLoading: boolean;
+  onSaveCatalogueSync: () => void;
+}
+
+export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
+  isOpen,
+  onClose,
+  data,
+  editFBM,
+  setEditFBM,
+  editCatalogue,
+  setEditCatalogue,
+  errorMsg,
+  setErrorMsg,
+  onChange,
+  isFbmLoading,
+  onSaveFbm,
+  isCatalogueSyncLoading,
+  onSaveCatalogueSync,
+}) => {
+  const fbmIdRegex = /^\d{13,17}$/;
+  const facebookPageIdRegex = /^\d{10,17}$/;
+
+  const renderVerified = () => {
+    return (
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+          gap: 8,
+        }}
+      >
+        <GetString
+          text="Verified"
+          fontColor="#2ABB7F"
+          fontSize="12px"
+          fontStyle="semibold"
+          style={{ width: 'max-content' }}
+        />
+        <img
+          src={SHARED_SVGS.AcceptTick}
+          alt=""
+          style={{ width: 16, height: 16 }}
+        />
+      </div>
+    );
+  };
+
+  const renderInvalid = () => {
+    return (
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+          gap: 8,
+        }}
+      >
+        <GetString
+          text="Invalid"
+          fontColor="#DD360C"
+          fontSize="12px"
+          fontStyle="semibold"
+          style={{ width: 'max-content' }}
+        />
+        <img
+          src={SHARED_SVGS.ErrorIcon}
+          alt=""
+          style={{ width: 15, height: 13.8 }}
+        />
+      </div>
+    );
+  };
+  return (
+    <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
+      <div className="add-waba-account-drawer">
+        <div className="add-waba-account-drawer-header">
+          <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
+            WABA Details
+          </span>
+          <img
+            src={Z_SVGS.DrawerClose}
+            alt="close-drawer"
+            width={16}
+            height={16}
+            onClick={onClose}
+          />
+        </div>
+
+        <div className="waba-details-drawer-content">
+          <div className="waba-details-drawer-content-header">
+            <div className="waba-details-drawer-content-header-icon">
+              <img
+                src={SHARED_SVGS.ServiceIcon}
+                alt=""
+                style={{ height: 23.75, width: 23.75 }}
+              />
+            </div>
+            <div>
+              <GetString
+                text="Service Provider"
+                fontColor="#262626"
+                fontStyle="semibold"
+                fontSize="16px"
+              />
+              <GetString
+                text="View WhatsApp provider, limits, and quality status."
+                fontColor="#8C8C8C"
+                fontSize="12px"
+              />
+            </div>
+          </div>
+          <div className="waba-details-drawer-content-line" />
+          <div className="waba-details-drawer-content-wrapper">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="Sevice Provider"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <GetString text={data?.provider ?? '-'} fontSize="16px" />
+              </div>
+
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="Project ID"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <GetString text={data?.projectId ?? '-'} fontSize="14px" />
+              </div>
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="WhatsApp Number"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <GetString
+                  text={
+                    data?.whatsappPhoneNo
+                      ? `+${data.whatsappPhoneNo.slice(
+                          0,
+                          2
+                        )} ${data.whatsappPhoneNo.slice(2)}`
+                      : '-'
+                  }
+                  fontSize="14px"
+                />
+              </div>
+
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="Message Limit"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <GetString
+                  text={
+                    data?.refreshedMessageLimit ?? data?.messageLimit ?? '-'
+                  }
+                  fontSize="14px"
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="Quality Rating"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <GetString
+                  text={
+                    data?.refreshedQualityRating ?? data?.qualityRating ?? '-'
+                  }
+                  fontSize="14px"
+                />
+              </div>
+
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString text="Status" fontSize="12px" fontColor="#8C8C8C" />
+
+                <GetString
+                  style={{
+                    backgroundColor: '#CCEFE0',
+                    padding: '4px 8px',
+                    fontSize: '12px',
+                    color: '#135439',
+                    borderRadius: '4px',
+                  }}
+                  text={
+                    data?.status === 'WORKING' ? 'Active Now' : 'Unavailable'
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="waba-details-drawer-content">
+          <div className="waba-details-drawer-content-header">
+            <div className="waba-details-drawer-content-header-icon">
+              <img
+                src={SHARED_SVGS.FacebookIconNew}
+                alt=""
+                style={{ height: 23.75, width: 23.75 }}
+              />
+            </div>
+            <div>
+              <GetString
+                text="Facebook Account"
+                fontColor="#262626"
+                fontStyle="semibold"
+                fontSize="16px"
+              />
+              <GetString
+                text="View, modify your linked Facebook Business and Page details."
+                fontColor="#8C8C8C"
+                fontSize="12px"
+              />
+            </div>
+
+            {!editFBM && (
+              <div
+                onClick={() => {
+                  setEditFBM(true);
+                }}
+                style={{ marginLeft: 'auto' }}
+              >
+                <Button
+                  variant="outlined"
+                  style={{
+                    borderColor: '#32A7E8',
+                    height: '34px',
+                    borderRadius: '4px',
+                  }}
+                  startIcon={
+                    <CustomSvg
+                      svg={SHARED_SVGS.EditIcon}
+                      colors={{ fill: '#32A7E8' }}
+                      height={20}
+                      width={20}
+                    />
+                  }
+                >
+                  <GetString
+                    text="Edit"
+                    fontColor="#32A7E8"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                    style={{ textTransform: 'none' }}
+                  />
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="waba-details-drawer-content-line" />
+          <div className="waba-details-drawer-content-wrapper">
+            {editFBM ? (
+              <>
+                <ZoInputText
+                  title="Facebook Business Manager ID"
+                  placeholder="Enter Id"
+                  disabled={false}
+                  showIcon={!_.isEmpty(errorMsg?.FBMId)}
+                  error={!_.isEmpty(errorMsg?.FBMId)}
+                  helperText={errorMsg?.FBMId}
+                  helperTextProps={{
+                    style: {
+                      color: 'red',
+                    },
+                  }}
+                  inputFieldProps={{
+                    name: 'Facebook Business Manager ID',
+                    value: data?.fbmId,
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      const fbmIdRegex = /^\d{13,17}$/; // accepts 13–17 digits
+                      if (!fbmIdRegex.test(value)) {
+                        setErrorMsg({
+                          ...errorMsg,
+                          FBMId: 'Invalid FBM ID. Please check and try again.',
+                        });
+                      } else {
+                        setErrorMsg({
+                          ...errorMsg,
+                          FBMId: '',
+                        });
+                      }
+                      onChange('fbmId', value);
+                    },
+                    maxLength: 17,
+                  }}
+                  required={true}
+                  endAdornment={
+                    !_.isEmpty(errorMsg?.FBMId) ? (
+                      renderInvalid()
+                    ) : fbmIdRegex.test(data?.fbmId ?? '') ? (
+                      renderVerified()
+                    ) : (
+                      <div />
+                    )
+                  }
+                  name="Facebook Business Manager ID"
+                  onBlur={() => {}}
+                />
+
+                <ZoInputText
+                  title="Page ID"
+                  placeholder="Enter Id"
+                  disabled={false}
+                  showIcon={!_.isEmpty(errorMsg?.pageID)}
+                  error={!_.isEmpty(errorMsg?.pageID)}
+                  helperText={errorMsg?.pageID}
+                  helperTextProps={{
+                    style: {
+                      color: 'red',
+                    },
+                  }}
+                  inputFieldProps={{
+                    name: 'Page ID',
+                    value: data?.facebookPageId,
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      const facebookPageIdRegex = /^\d{10,17}$/; // 10–17 digits
+                      if (!facebookPageIdRegex.test(value)) {
+                        setErrorMsg({
+                          ...errorMsg,
+                          pageID:
+                            'Invalid Page ID. Please check and try again.',
+                        });
+                      } else {
+                        setErrorMsg({
+                          ...errorMsg,
+                          pageID: '',
+                        });
+                      }
+                      onChange('facebookPageId', value);
+                    },
+                    maxLength: 17,
+                  }}
+                  required={true}
+                  endAdornment={
+                    !_.isEmpty(errorMsg?.pageID) ? (
+                      renderInvalid()
+                    ) : facebookPageIdRegex.test(data?.facebookPageId ?? '') ? (
+                      renderVerified()
+                    ) : (
+                      <div />
+                    )
+                  }
+                  name="Page ID"
+                  onBlur={() => {}}
+                />
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ width: '48%' }}>
+                    <ZoButton
+                      className="font-semiBold"
+                      style={{
+                        width: '100%',
+                        color: '#32A7E8',
+                        backgroundColor: '#fff',
+                        border: '1px solid #32A7E8',
+                      }}
+                      label="Cancel"
+                      variant="primaryDanger"
+                      size="medium"
+                      shape="squared"
+                      startIcon={
+                        <img src={SHARED_SVGS.CrossIconCicleBlue} alt="" />
+                      }
+                      onClick={() => {
+                        setEditFBM(false);
+                      }}
+                    />
+                  </div>
+                  <div style={{ position: 'relative', flex: 1, width: '48%' }}>
+                    <ZoButton
+                      className="font-semiBold"
+                      style={{ width: '100%' }}
+                      label={isFbmLoading ? '' : 'Add Customer'}
+                      variant="primary"
+                      size="medium"
+                      shape="squared"
+                      startIcon={
+                        isFbmLoading ? null : (
+                          <img src={SHARED_SVGS.WhiteTick} />
+                        )
+                      }
+                      isLoading={isFbmLoading}
+                      // disabled={isLoading || isLoadingProduct}
+                      onClick={() => {
+                        onSaveFbm();
+                      }}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <div className="waba-details-drawer-content-wrapper-item">
+                  <GetString
+                    text="FBM ID"
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                  <GetString text={data?.fbmId ?? '-'} fontSize="14px" />
+                </div>
+
+                <div className="waba-details-drawer-content-wrapper-item">
+                  <GetString
+                    text="Page ID"
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                  <GetString
+                    text={data?.facebookPageId ?? '-'}
+                    fontSize="14px"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="waba-details-drawer-content">
+          <div className="waba-details-drawer-content-header">
+            <div className="waba-details-drawer-content-header-icon">
+              <img
+                src={SHARED_SVGS.CatalogueSync}
+                alt=""
+                style={{ height: 23.75, width: 23.75 }}
+              />
+            </div>
+            <div>
+              <GetString
+                text="Catalogue Sync"
+                fontColor="#262626"
+                fontStyle="semibold"
+                fontSize="16px"
+              />
+              <GetString
+                text="View, edit catalogue name or ID, and track sync status."
+                fontColor="#8C8C8C"
+                fontSize="12px"
+              />
+            </div>
+
+            {!editCatalogue && (
+              <div
+                onClick={() => {
+                  setEditCatalogue(true);
+                }}
+                style={{ marginLeft: 'auto' }}
+              >
+                <Button
+                  variant="outlined"
+                  style={{
+                    borderColor: '#32A7E8',
+                    height: '34px',
+                    borderRadius: '4px',
+                  }}
+                  startIcon={
+                    <CustomSvg
+                      svg={SHARED_SVGS.EditIcon}
+                      colors={{ fill: '#32A7E8' }}
+                      height={20}
+                      width={20}
+                    />
+                  }
+                >
+                  <GetString
+                    text="Edit"
+                    fontColor="#32A7E8"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                    style={{ textTransform: 'none' }}
+                  />
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="waba-details-drawer-content-line" />
+          <div className="waba-details-drawer-content-wrapper"></div>
+        </div>
+      </div>
+    </DrawerWrapperNew>
+  );
+};

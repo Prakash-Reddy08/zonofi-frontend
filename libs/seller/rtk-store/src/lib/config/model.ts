@@ -1,3 +1,5 @@
+import { ConnectedUsersStatusEnum } from '../waha';
+
 export enum Hierarchy {
   WORKSPACE = 'Workspace',
   DIVISION = 'Division',
@@ -163,6 +165,7 @@ export interface WabaTemplateResponse {
   messageLimit: any;
   isDefault: boolean;
   active: boolean;
+  fbmId: string;
   status: string;
   displayName: string;
   profilePic: any;
@@ -175,6 +178,12 @@ export interface WabaTemplateResponse {
   pagination: TemplateDetailsPagination;
   refreshedMessageLimit: any;
   refreshedQualityRating: any;
+  facebookPageId: string;
+  catalogueName: string;
+  catalogueID: string;
+  productsSynced: number;
+  lastSyncedDate: string;
+  catalogueStatus: string;
 }
 
 export interface EachWabaTemplatesRes {
@@ -195,6 +204,7 @@ export interface EachWabaTemplatesRes {
   action: string;
   isCustomized: boolean;
   templateDetails: TemplateDetailsRes;
+  uploadStatusMessage: string;
 }
 
 export interface TemplateDetailsRes {
@@ -444,6 +454,7 @@ export interface WABACatalogueDetails {
   lastSyncedAt: string;
   productsCount: number;
   message: string;
+  facebookPageId: string;
 }
 
 export interface RefreshTemplateResponse {
@@ -473,5 +484,50 @@ export interface RefreshTemplateResponse {
     tag: string;
     esLinkID: string;
     info: string;
+  };
+}
+
+export interface TemplateListResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string;
+  whatsappPhoneNoId: string | null;
+  whatsappPhoneNo: string;
+  namespaceId: string | null;
+  userToken: string;
+  metaBusinessToken: string;
+  provider: string;
+  sid: null;
+  qualityRating: string | null;
+  messageLimit: number | null;
+  isDefault: boolean;
+  isShared: boolean;
+  active: boolean;
+  isDeleted: boolean;
+  deletedAt: null;
+  status: ConnectedUsersStatusEnum;
+  displayName: string;
+  authCode: null;
+  profilePic: null;
+  projectId: string;
+  isCoexistence: boolean;
+  branch: string;
+  tag: string;
+  esLinkID: null;
+  info: null;
+  isCatalogueSyncEnable: boolean;
+  fbmId: string;
+  wabaTemplates: EachWabaTemplatesRes[];
+  refreshedQualityRating: any;
+  refreshedMessageLimit: any;
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    startRecord: number;
+    endRecord: number;
   };
 }

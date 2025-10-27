@@ -34,6 +34,14 @@ import {
   useTemplatListRefreshMutation,
   WABACatalogueDetails,
   getWorkspace,
+  useMakeWabaAsDefaultMutation,
+  useToggleWhatsappCatalogueMutation,
+  useReSyncWhatsappCatalogueMutation,
+  MultiToastType,
+  actionToastContent,
+  updateActionToastData,
+  useDisconnectWahaMutation,
+  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -48,6 +56,33 @@ export const useWhatsappTemplate = () => {
   const pagination = useAppSelector(getPaginationKey);
   const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const workspace = useAppSelector(getWorkspace);
+  const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
+    useMakeWabaAsDefaultMutation();
+  const [toggleWhatsappCatalogueAPI, toggleWhatsappCatalogueAPIResponse] =
+    useToggleWhatsappCatalogueMutation();
+  const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
+    useReSyncWhatsappCatalogueMutation();
+  const [disconnectWaba, DisconnectWabaResponse] = useDisconnectWahaMutation();
+  const [deleteWabaAccountApi, deleteWabaAccountApiResponse] =
+    useDeleteWabaAccountMutation();
+  const [openWabaDetailsDrawer, setOpenWabaDetailsDrawer] = useState(false);
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
+
+  const [editFBM, setEditFBM] = useState(false);
+  const [editCatalogue, setEditCatalogue] = useState(false);
+  const [errorMsg, setErrorMsg] = useState({
+    FBMId: '',
+    pageID: '',
+    catalogueID: '',
+  });
+
+  const [selectedTemplateTab, setSelectedTemplateTab] = useState(0);
 
   const [initialJson, setinitialJson] = useState<any>({
     name: 'my_first_template',
@@ -105,6 +140,19 @@ export const useWhatsappTemplate = () => {
   const navigate = useNavigate();
   const consumptionMtricColors = ['#FFAB00', '#8C3CFF', '#0067FF', '#2ABB7F'];
 
+  const templateTabs = [
+    {
+      tabName: 'Templates',
+      tabIcon: SHARED_SVGS.TemplateIconComponent,
+      tabWidth: 130,
+    },
+    {
+      tabName: 'Consumption Metrics',
+      tabIcon: SHARED_SVGS.LineChartComponent,
+      tabWidth: 195,
+    },
+  ];
+
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
     createdDate: '',
@@ -130,6 +178,13 @@ export const useWhatsappTemplate = () => {
     esLinkID: null,
     info: null,
     wabaTemplates: [],
+    facebookPageId: '',
+    fbmId: '',
+    catalogueName: '',
+    catalogueID: '',
+    productsSynced: 0,
+    lastSyncedDate: '',
+    catalogueStatus: '',
     pagination: {
       total: 0,
       page: 0,
@@ -173,6 +228,15 @@ export const useWhatsappTemplate = () => {
   const [consumptionMetrics, consumptionMetricsResponse] =
     useLazyGetConsumptionReportQuery();
 
+  const onChange = (key: string, val: any) => {
+    setWabaTemplateList((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
+    });
+  };
+
   useEffect(() => {
     if (consumptionMetricsResponse?.isSuccess) {
       const consumptionMetricsData = consumptionMetricsResponse?.data;
@@ -207,6 +271,110 @@ export const useWhatsappTemplate = () => {
       setMetricSummary(updateSummary);
     }
   }, [consumptionMetricsResponse]);
+
+  useEffect(() => {
+    if (makeWabaAsDefaultResponse?.isSuccess) {
+      (async () => {
+        await handleGetTemplateList(filters);
+      })();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'updated',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (makeWabaAsDefaultResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [makeWabaAsDefaultResponse]);
+
+  useEffect(() => {
+    if (toggleWhatsappCatalogueAPIResponse?.isSuccess) {
+      if (
+        toggleWhatsappCatalogueAPIResponse?.originalArgs?.body
+          ?.isCatalogueSyncEnable
+      ) {
+        syncWhatsappCatalogueApi({
+          body: {
+            wabaId:
+              toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId ??
+              '',
+            workspaceId: workspaceId,
+            catalogueName: workspace?.spaceName,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      } else {
+        (async () => {
+          await handleGetTemplateList(filters);
+        })();
+      }
+    }
+  }, [toggleWhatsappCatalogueAPIResponse]);
+
+  useEffect(() => {
+    if (syncWhatsappCatalogueApiResponse?.isSuccess) {
+      (async () => {
+        await handleGetTemplateList(filters);
+      })();
+    }
+  }, [syncWhatsappCatalogueApiResponse]);
+
+  useEffect(() => {
+    if (DisconnectWabaResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'disconnected',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      (async () => {
+        await handleGetTemplateList(filters);
+      })();
+    } else if (DisconnectWabaResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [DisconnectWabaResponse]);
+
+  useEffect(() => {
+    if (
+      deleteWabaAccountApiResponse?.isSuccess &&
+      deleteWabaAccountApiResponse?.data?.message ===
+        'WaConfig deleted successfully'
+    ) {
+      (async () => {
+        await handleGetTemplateList(filters);
+      })();
+    }
+  }, [deleteWabaAccountApiResponse]);
 
   useEffect(() => {
     if (selectedTab === 2) {
@@ -436,6 +604,9 @@ export const useWhatsappTemplate = () => {
           getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
         refreshedQualityRating:
           getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
+        facebookPageId:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails
+            ?.facebookPageId,
         // provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
         // status: getTemplateListDataRefreshResponse?.data?.data?.status,
       });
@@ -446,7 +617,7 @@ export const useWhatsappTemplate = () => {
     await getTemplateListDataRefresh({
       sellerWorkspaceId: workspaceId,
       payload: {
-        waConfigId: getTemplateListDataResponse?.data?.id,
+        waConfigId: getTemplateListDataResponse?.data?.id ?? '',
       },
     });
   };
@@ -694,6 +865,58 @@ export const useWhatsappTemplate = () => {
       })) ?? []
     );
   };
+
+  const makeWabaAsDefaultApi = (waConfigId: string, active: boolean) => {
+    makeWabaAsDefault({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      waConfigId,
+      provider: 'redington',
+      isDefault: true,
+      active,
+    });
+  };
+
+  const toggleWhatsappCatalogue = (
+    waconfigId: string,
+    enable: boolean,
+    provider: string,
+    wabaId: string
+  ) => {
+    toggleWhatsappCatalogueAPI({
+      body: {
+        waConfigId: waconfigId,
+        workspaceId,
+        provider,
+        isCatalogueSyncEnable: enable,
+        wabaId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const disconnectWabaUser = (id: string) => {
+    disconnectWaba({
+      id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const reSyncWhatsappCatalogue = (wabaId: string) => {
+    syncWhatsappCatalogueApi({
+      body: {
+        wabaId: wabaId,
+        workspaceId: workspaceId,
+        catalogueName: workspace?.spaceName ?? '',
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
   return {
     getRowData,
     columns,
@@ -736,5 +959,24 @@ export const useWhatsappTemplate = () => {
     consumptionMtricColors,
     onRefreshTemplate,
     catalogueDetails,
+    makeWabaAsDefaultApi,
+    toggleWhatsappCatalogue,
+    disconnectWabaUser,
+    reSyncWhatsappCatalogue,
+    warningModal,
+    setWarningModal,
+    deleteWabaAccountApi,
+    openWabaDetailsDrawer,
+    setOpenWabaDetailsDrawer,
+    selectedTemplateTab,
+    setSelectedTemplateTab,
+    templateTabs,
+    editFBM,
+    setEditFBM,
+    editCatalogue,
+    setEditCatalogue,
+    errorMsg,
+    setErrorMsg,
+    onChange,
   };
 };
