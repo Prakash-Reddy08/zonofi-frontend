@@ -619,3 +619,14 @@ export interface WorkspaceAutResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface CreateUserResponse {
+  firstName: string;
+  id: string;
+  email?: string;
+  updatedAt?: string;
+  isProfileUpdate?: boolean;
+  mobile?: string;
+  workspaceRoles: any;
+  role?: string;
+}
