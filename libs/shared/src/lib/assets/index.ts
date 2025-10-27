@@ -758,8 +758,8 @@ import Automatic from './svgs/automatic.svg';
 import AutomaticComponent from './svgs/automatic.svg?component';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 import ArrowRightBlue from './svgs/arrow-right-blue.svg';
-import { ReactComponent as TemplateIconComponent } from './svgs/templates-icon.svg';
-import { ReactComponent as LineChartComponent } from './svgs/line-chart-icon.svg';
+import TemplateIconComponent from './svgs/templates-icon.svg?component';
+import LineChartComponent from './svgs/line-chart-icon.svg?component';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
