@@ -1356,10 +1356,10 @@
   resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-2.6.1.tgz#6d80aa2c0bf6a493d66609ff1ad84d1a0c15acf5"
   integrity sha512-DaG6XlyKpz08bmHY5SGX2gfIllaqtDJ/KwVoxsmP22COOLYwDBe7yD3DZGwXem/Xq7QOc9cuR7R3MpAv5CFfDw==
 
-"@bugsnag/core@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/core/-/core-8.4.0.tgz#ae534215dc0a058cd0d7e7b8fc82f7e6022b233b"
-  integrity sha512-vmGNO5gQ2qP5CE6/RzIzO2X/5oJCQGrhdUc6OwpEf4CytPidpk9LNCkscvOx9iT9Ym3USKSo7DeZhtnhFP0KKQ==
+"@bugsnag/core@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/core/-/core-8.6.0.tgz#b621927215862d610b8b4509b284cf9b0e143438"
+  integrity sha512-94Jo443JegaiKV8z8NXMFdyTGubiUnwppWhq3kG2ldlYKtEvrmIaO5+JA58B6oveySvoRu3cCe2W9ysY7G7mDw==
   dependencies:
     "@bugsnag/cuid" "^3.0.0"
     "@bugsnag/safe-json-stringify" "^6.0.0"
@@ -1372,72 +1372,72 @@
   resolved "https://registry.yarnpkg.com/@bugsnag/cuid/-/cuid-3.2.1.tgz#e0b2ec12bfeb51ed9c85900b12f58d5b8c253249"
   integrity sha512-zpvN8xQ5rdRWakMd/BcVkdn2F8HKlDSbM3l7duueK590WmI1T0ObTLc1V/1e55r14WNjPd5AJTYX4yPEAFVi+Q==
 
-"@bugsnag/delivery-react-native@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/delivery-react-native/-/delivery-react-native-8.4.0.tgz#8ba09c4380186546c878b258eeb84a6f9b5d3bb5"
-  integrity sha512-yxI6xvyXi5Bd30kD2XSekHpu7o20vbouSdHnPSF5nhwkbIyLv+jWZOqTvJ9p3ec1qra3WRveTFNAJAIsiKoHEg==
+"@bugsnag/delivery-react-native@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/delivery-react-native/-/delivery-react-native-8.6.0.tgz#a516d644ec84af524de8c5ee8826f9fb698956e7"
+  integrity sha512-s+KARw1KdE0LHycU4BSd01lzemDi/E128prj5XCRtN/5Hszsa9NSe5sGmaOb0wfz5gfJkgWs7LwFzNiUw0Yftw==
 
-"@bugsnag/plugin-console-breadcrumbs@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-console-breadcrumbs/-/plugin-console-breadcrumbs-8.4.0.tgz#1edb6733a52c5daacf94870f79050514f6edbc92"
-  integrity sha512-FPkUgnXqiWpGDgeVSO+mAix8pGWrV0R4pwdbC4EKasJwd1iSHV0yd11hLJwy5o+5qnIBYbKXnQpVgwFemA9I0w==
+"@bugsnag/plugin-console-breadcrumbs@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-console-breadcrumbs/-/plugin-console-breadcrumbs-8.6.0.tgz#e5a5e0b97773a607e55105bc5ad82b3d10d98b6d"
+  integrity sha512-rBrUf1DN9EBb6LrpZw9sGzIfRcAH7GhCE7KS3TYjb5okilLqFZ2/IpGlM0lGRaIHtYoJr8nSKMYTiwAIOEYqGw==
 
-"@bugsnag/plugin-network-breadcrumbs@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-network-breadcrumbs/-/plugin-network-breadcrumbs-8.4.0.tgz#0e33a21bb8c0cc4383abe6a084930569f0c54f1f"
-  integrity sha512-LlGtKRZEMdM0QfzJkxTutKU+g/c5Vcy41Dg+ZoRhaMovdcIfU4EXq8gHeHDPNSEBfZHTwK/UFxvAPs9+o8+t3g==
+"@bugsnag/plugin-network-breadcrumbs@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-network-breadcrumbs/-/plugin-network-breadcrumbs-8.6.0.tgz#6ffc98c3871ee7ed78635febcb2826e189982bc4"
+  integrity sha512-QLXbGTp74m1fh7Un/feAm4ZRMA+28Ry9hvlZ2w5dN9W4zotLB8q8l1PBumPJS8ZXTsiXL6I18HSt4BZBUhohmQ==
 
-"@bugsnag/plugin-react-native-client-sync@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-client-sync/-/plugin-react-native-client-sync-8.4.0.tgz#4b608fe7af9bf2cabf3fc99c988854621a9e261f"
-  integrity sha512-vd68hz8QmZqdUZKGj8tXRdwOnMqRmFCdva+4x00LN5+35+S4oR6X8HfRoYBMNVYZMmDkihgy36rGYVjmnBTGkw==
+"@bugsnag/plugin-react-native-client-sync@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-client-sync/-/plugin-react-native-client-sync-8.6.0.tgz#0636f41f7fc45cf75afdf77d6e47bbef1188ee7a"
+  integrity sha512-UK3qOWSb0GZQKNKm0eS6/ctKN+f525AcgUcFcVuXlFAXTgISezRek0Wzaw+3ExvaKn5ROtGLIVEEMbg6iyztKg==
 
-"@bugsnag/plugin-react-native-event-sync@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-event-sync/-/plugin-react-native-event-sync-8.4.0.tgz#3f8cce2560a0e92b40a34b9465bb3a53fa79018e"
-  integrity sha512-JFCEIf+CXAfYCRizzXkkOKSpjdVYbq96IHq8R/W0f4b0A1gN3T99szQaml/vdAEgXFsFcRsmLG5MAuIGhCdVjA==
+"@bugsnag/plugin-react-native-event-sync@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-event-sync/-/plugin-react-native-event-sync-8.6.0.tgz#7922e0968f9a97910a7e4e61e43982063c2e400d"
+  integrity sha512-qAPevlVcboiP7A2baOFwc8Zy5BFsfw16zlXXarHgR1q8LpQoLRzDsFVRmmTqxJQyhxaS7aruki5KlDrOJ7gBJg==
 
-"@bugsnag/plugin-react-native-global-error-handler@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-global-error-handler/-/plugin-react-native-global-error-handler-8.4.0.tgz#ea33ea4245a00cda31e8004b94896aa04a259478"
-  integrity sha512-tbh52zsRjHgPhzgB8FsLhCTuZc9PGQQUXIjnqOlPS43bzS4IqxWRlwUNl+asjXYJ542xsmpmxTDQc71/AlWrsw==
+"@bugsnag/plugin-react-native-global-error-handler@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-global-error-handler/-/plugin-react-native-global-error-handler-8.6.0.tgz#c34bb6ddd8bd021a3a0d5eaa17e57ac1dac1ab8f"
+  integrity sha512-kJrMKulgp66V11OkVL/Nv/5e6T/UKr9BXkEWy3hpZSUDNbBE5Xq+hQT6OuFV0greNeKNtg9IHptBxtlX3sn0AQ==
 
-"@bugsnag/plugin-react-native-hermes@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-hermes/-/plugin-react-native-hermes-8.4.0.tgz#34ce265919ac084bf3691730e3a5ca92e2b0ef49"
-  integrity sha512-Ii89j4bBFuIMYS/spVzdyXLUzLJTYdEF4nZ2oyJFGff+h5R70fC/gQNA349JfP+ADM4x4xGqt9keADYAy6yeEA==
+"@bugsnag/plugin-react-native-hermes@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-hermes/-/plugin-react-native-hermes-8.6.0.tgz#81a5c5d61a83befa54c9f0239cb9cb1344b532bb"
+  integrity sha512-j8lLEMi3fgnJfxEUGjyjEA5eJenTuZehnSZ2EbGN3Z8Khddpz1aPGli9E1cnV4rwlYiR4+O/0M61qKoE80+jXw==
 
-"@bugsnag/plugin-react-native-session@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-session/-/plugin-react-native-session-8.4.0.tgz#982b825d51b5609003e66d25291e64d8e14c268d"
-  integrity sha512-aqwH5IY11f5DdzFDJVZ5egMrPpfpPvaad4ocXTGjMqUKyXjGMzs+CIN6IORw0ndEsq8IFXfHUOrukmRS2tNazQ==
+"@bugsnag/plugin-react-native-session@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-session/-/plugin-react-native-session-8.6.0.tgz#16dcd408422385cb206ce78563f6ad3be3e8592e"
+  integrity sha512-Q/6KZMypvp8/wLBltUhTG/zj8i7VfoaQ7bgebFeRtFc2/+JHBn920ZjqMgkgB7OPxU8oprghKWasPAVcGIDr6g==
 
-"@bugsnag/plugin-react-native-unhandled-rejection@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-unhandled-rejection/-/plugin-react-native-unhandled-rejection-8.4.0.tgz#18b7f9bbd0f341d0393c73b31d7944e8e95da279"
-  integrity sha512-vD6O+Dv3qBYlzt9bIxut1YBUh96kq7l2hAIctL/060EUihDFHeRtCp3I34QIAnJNgYbm37jZJAMJTItOjTn/xA==
+"@bugsnag/plugin-react-native-unhandled-rejection@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react-native-unhandled-rejection/-/plugin-react-native-unhandled-rejection-8.6.0.tgz#ef2351fa2ef14e11ba0a5faf292792413878df4b"
+  integrity sha512-pYhPrjE7+kPpJQHqJw+kjAo7BGldNnqhCNuPHqI7modIc78mxmG7ryHlfRjEKFnOZ4F1TwJio87odPoE6U+Lsg==
 
-"@bugsnag/plugin-react@^8.4.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react/-/plugin-react-8.4.0.tgz#1a6cf495f7177379f88e7efce0a4028b314ee3cf"
-  integrity sha512-a+x3SmVE6VQ7a1jsEEU4q68L35rFy9OiDbWHAnZDZRcGXJzhA3ZU2XtB6ep5RCglwfPG0wLmq2dTjQBolSVi+g==
+"@bugsnag/plugin-react@^8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/plugin-react/-/plugin-react-8.6.0.tgz#bba9cb9f3616cde8ae0183d3f92bbe9b98e8b617"
+  integrity sha512-bJP2N5XZZb7Kzb7ZS60peTskWdSIC210w7ufPKyL/WYLFnF/BwC0VKt6BcxIOzCqdUBmPKGIdbRLInnStH3thQ==
 
-"@bugsnag/react-native@^8.3.0":
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/@bugsnag/react-native/-/react-native-8.4.0.tgz#6734082993209b68c56e398aaa9ce64e62637256"
-  integrity sha512-kYTBDqRC8nMzg/54govZiDqh4uIMDW7e9iUxnMbVR91oES5NKS4NM161/ecJIh7UaUdzWf+MzDsZTJPEE5x9Xw==
+"@bugsnag/react-native@^8.7.0":
+  version "8.7.0"
+  resolved "https://registry.yarnpkg.com/@bugsnag/react-native/-/react-native-8.7.0.tgz#de481815762a143bd152a889f283d6ca09c7edd1"
+  integrity sha512-7pgQtoErYfcXR61cIspH5WcBRjkSfsKI+hoRmu35hfyt6xJFrr3BY4oic2TC18hJ5qM8Fka8wtOpnPXLWv6x3A==
   dependencies:
-    "@bugsnag/core" "^8.4.0"
-    "@bugsnag/delivery-react-native" "^8.4.0"
-    "@bugsnag/plugin-console-breadcrumbs" "^8.4.0"
-    "@bugsnag/plugin-network-breadcrumbs" "^8.4.0"
-    "@bugsnag/plugin-react" "^8.4.0"
-    "@bugsnag/plugin-react-native-client-sync" "^8.4.0"
-    "@bugsnag/plugin-react-native-event-sync" "^8.4.0"
-    "@bugsnag/plugin-react-native-global-error-handler" "^8.4.0"
-    "@bugsnag/plugin-react-native-hermes" "^8.4.0"
-    "@bugsnag/plugin-react-native-session" "^8.4.0"
-    "@bugsnag/plugin-react-native-unhandled-rejection" "^8.4.0"
+    "@bugsnag/core" "^8.6.0"
+    "@bugsnag/delivery-react-native" "^8.6.0"
+    "@bugsnag/plugin-console-breadcrumbs" "^8.6.0"
+    "@bugsnag/plugin-network-breadcrumbs" "^8.6.0"
+    "@bugsnag/plugin-react" "^8.6.0"
+    "@bugsnag/plugin-react-native-client-sync" "^8.6.0"
+    "@bugsnag/plugin-react-native-event-sync" "^8.6.0"
+    "@bugsnag/plugin-react-native-global-error-handler" "^8.6.0"
+    "@bugsnag/plugin-react-native-hermes" "^8.6.0"
+    "@bugsnag/plugin-react-native-session" "^8.6.0"
+    "@bugsnag/plugin-react-native-unhandled-rejection" "^8.6.0"
     iserror "^0.0.2"
 
 "@bugsnag/safe-json-stringify@^6.0.0":
@@ -2270,18 +2270,18 @@
     "@eslint/core" "^0.15.1"
     levn "^0.4.1"
 
-"@expo/config-plugins@^9.0.0":
-  version "9.1.7"
-  resolved "https://registry.yarnpkg.com/@expo/config-plugins/-/config-plugins-9.1.7.tgz#cbaaf883c57cd236f157f26c03784adbe6ebf9ac"
-  integrity sha512-8dJzOesaQS+8XuT49pdSHej1z6XG3x2fqN2O3v807ri8uhxm2N9P6+iZBn19xv9+7OxraOc2tH3nEIWE19Za0w==
+"@expo/config-plugins@^10.1.1":
+  version "10.1.2"
+  resolved "https://registry.yarnpkg.com/@expo/config-plugins/-/config-plugins-10.1.2.tgz#6efa256a3fa2fca116eeb5bef8b22b089e287282"
+  integrity sha512-IMYCxBOcnuFStuK0Ay+FzEIBKrwW8OVUMc65+v0+i7YFIIe8aL342l7T4F8lR4oCfhXn7d6M5QPgXvjtc/gAcw==
   dependencies:
-    "@expo/config-types" "^53.0.0"
-    "@expo/json-file" "~9.1.3"
-    "@expo/plist" "^0.3.3"
+    "@expo/config-types" "^53.0.5"
+    "@expo/json-file" "~9.1.5"
+    "@expo/plist" "^0.3.5"
     "@expo/sdk-runtime-versions" "^1.0.0"
     chalk "^4.1.2"
     debug "^4.3.5"
-    getenv "^1.0.0"
+    getenv "^2.0.0"
     glob "^10.4.2"
     resolve-from "^5.0.0"
     semver "^7.5.4"
@@ -2290,12 +2290,12 @@
     xcode "^3.0.1"
     xml2js "0.6.0"
 
-"@expo/config-types@^53.0.0":
+"@expo/config-types@^53.0.5":
   version "53.0.5"
   resolved "https://registry.yarnpkg.com/@expo/config-types/-/config-types-53.0.5.tgz#bba7e0712c2c5b1d8963348d68ea96339f858db4"
   integrity sha512-kqZ0w44E+HEGBjy+Lpyn0BVL5UANg/tmNixxaRMLS6nf37YsDrLk2VMAmeKMMk5CKG0NmOdVv3ngeUjRQMsy9g==
 
-"@expo/json-file@~9.1.3":
+"@expo/json-file@~9.1.5":
   version "9.1.5"
   resolved "https://registry.yarnpkg.com/@expo/json-file/-/json-file-9.1.5.tgz#7d7b2dc4990dc2c2de69a571191aba984b7fb7ed"
   integrity sha512-prWBhLUlmcQtvN6Y7BpW2k9zXGd3ySa3R6rAguMJkp1z22nunLN64KYTUWfijFlprFoxm9r2VNnGkcbndAlgKA==
@@ -2303,7 +2303,7 @@
     "@babel/code-frame" "~7.10.4"
     json5 "^2.2.3"
 
-"@expo/plist@^0.3.3":
+"@expo/plist@^0.3.5":
   version "0.3.5"
   resolved "https://registry.yarnpkg.com/@expo/plist/-/plist-0.3.5.tgz#11913c64951936101529cb26d7260ef16970fc31"
   integrity sha512-9RYVU1iGyCJ7vWfg3e7c/NVyMFs8wbl+dMWZphtFtsqyN9zppGREU3ctlD3i8KUE0sCUTVnLjCWr+VeUIDep2g==
@@ -13901,10 +13901,10 @@ fraction.js@^4.3.7:
   resolved "https://registry.yarnpkg.com/fraction.js/-/fraction.js-4.3.7.tgz#06ca0085157e42fda7f9e726e79fefc4068840f7"
   integrity sha512-ZsDfxO51wGAXREY55a7la9LScWpwv9RxIrYABrlvOFBlH/ShPnrtsXeuUIfXKKOVicNxQ+o8JTbJvjS4M89yew==
 
-freerasp-react-native@^3.4.0:
-  version "3.14.1"
-  resolved "https://registry.yarnpkg.com/freerasp-react-native/-/freerasp-react-native-3.14.1.tgz#e03fd7a9bd590cc86b0fd1e1672e245ddad17cd2"
-  integrity sha512-4B4sr75BHJDcFxer4Rmx+tuAVYMk5PcrnGiP+MgquvFAlZ/cDZZOlAEvbkGEhyCPj6JU6nGj329VDQNhIKfDHw==
+freerasp-react-native@^4.2.4:
+  version "4.2.4"
+  resolved "https://registry.yarnpkg.com/freerasp-react-native/-/freerasp-react-native-4.2.4.tgz#6b398cbd1e7a296d5a79b72fbe2b2becbebcca97"
+  integrity sha512-PhzAqYPk2DBP4skpACpQuocSfKRdoQo3yI2ou3YAm8kfOeFnI2cKnsYBPznpZeabriybtJ3TgJ4TUKjtcEuf8A==
 
 fresh@0.5.2, fresh@~0.5.2:
   version "0.5.2"
@@ -14185,10 +14185,10 @@ get-uri@^6.0.1:
     data-uri-to-buffer "^6.0.2"
     debug "^4.3.4"
 
-getenv@^1.0.0:
-  version "1.0.0"
-  resolved "https://registry.yarnpkg.com/getenv/-/getenv-1.0.0.tgz#874f2e7544fbca53c7a4738f37de8605c3fcfc31"
-  integrity sha512-7yetJWqbS9sbn0vIfliPsFgoXMKn/YMF+Wuiog97x+urnSRRRZ7xB+uVkwGKzRgq9CDFfMQnE9ruL5DHv9c6Xg==
+getenv@^2.0.0:
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/getenv/-/getenv-2.0.0.tgz#b1698c7b0f29588f4577d06c42c73a5b475c69e0"
+  integrity sha512-VilgtJj/ALgGY77fiLam5iD336eSWi96Q15JSAG1zi8NRBysm3LXKdGnHb4m5cuyxvOLQQKWpBZAT6ni4FI2iQ==
 
 getos@^3.2.1:
   version "3.2.1"
@@ -19698,11 +19698,11 @@ netmask@^2.0.2:
   integrity sha512-dBpDMdxv9Irdq66304OLfEmQ9tbNRFnFTuZiLo+bD+r332bBmMJ8GBLXklIXXgxd3+v9+KUnZaUR5PJMa75Gsg==
 
 newrelic-react-native-agent@^1.5.1:
-  version "1.5.6"
-  resolved "https://registry.yarnpkg.com/newrelic-react-native-agent/-/newrelic-react-native-agent-1.5.6.tgz#aa809aa9e76ee9ad682ea8ce17f1bcd893daca7d"
-  integrity sha512-oFo36WMTffokJsM+2mdEtasewkB/H0LJ48brCpMoW5ZLm5p6TlIEA//5Vxa0OImWpK3Z9Wmp+2AZz+5Yo2lJSw==
+  version "1.5.11"
+  resolved "https://registry.yarnpkg.com/newrelic-react-native-agent/-/newrelic-react-native-agent-1.5.11.tgz#b07785b9160458b920930cf750475b1013784aa9"
+  integrity sha512-BfDyt+2qgvSaDZFbbMgSxuP+SvCIg57iN7nPYBEN3Ovir8PUtV9gMo1AvaydoF60hMjwvhpdLclx4x7AjhikuA==
   dependencies:
-    "@expo/config-plugins" "^9.0.0"
+    "@expo/config-plugins" "^10.1.1"
     "@react-native-community/cli-platform-android" "^13.6.4"
     lodash.foreach "^4.5.0"
     react-native-promise-rejection-utils "0.0.1"
@@ -22567,9 +22567,9 @@ react-native-vector-icons@10.2.0:
     yargs "^16.1.1"
 
 react-native-video@^6.16.1:
-  version "6.16.1"
-  resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.16.1.tgz#c4f5f71eac930a4ae4e2faadb22fc05d78b9b7fe"
-  integrity sha512-+G6tVVGbwFqNTyPivqb+PhQzWr5OudDQ1dgvBNyBRAgcS8rOcbwuS6oX+m8cxOsXHn1UT9ofQnjQEwkGOsvomg==
+  version "6.17.0"
+  resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.17.0.tgz#36e91627550d4957faa38f88ee5b647aa122c7eb"
+  integrity sha512-sslmQo5paSNLmSJ93t3lkC7kl4yFGIc+LWoBdu44hkL4EKG7OIZNd5iaX+/SedAdqecifJrOZHAozxHzVh3TsQ==
 
 react-native-web-hover@^0.2.9:
   version "0.2.9"
