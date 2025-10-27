@@ -30,6 +30,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
     teamMemberDataValidation,
     updateTeamMemberDataValidation,
     submitForm,
+    digitMaxCount,
   } = useAddSalesTeamDrawer(
     setOpen,
     addSalesTeamDetails,
@@ -67,6 +68,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
         openMemberDrawer={openMemberDrawer}
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
+        digitMaxCount={digitMaxCount}
       />
       <AddSalesMemberRole
         teamMemberOptions={teamMemberOptions}
