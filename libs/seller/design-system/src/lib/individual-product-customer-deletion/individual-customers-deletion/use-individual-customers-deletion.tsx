@@ -446,7 +446,7 @@ export const useIndividualCustomersDeletion = ({
   };
   const customerDeleteConfig: Record<any, ColumnConfig> = {
     customerName: {
-      name: 'firmName',
+      name: 'firm Name',
       isCheckboxField:
         DeleteStatusEnum.INDIVIDUALCUSTOMER === type ? true : false,
       field: 'checkboxNavigate',
