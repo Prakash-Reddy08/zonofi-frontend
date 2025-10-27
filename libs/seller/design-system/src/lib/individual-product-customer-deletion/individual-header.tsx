@@ -1,4 +1,4 @@
-import { DataFlushEnum, DeleteStatusEnum } from '@zonofi/seller-rtk-store';
+import { DeleteStatusEnum } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
@@ -36,9 +36,12 @@ export const IndividualHeader = ({
         </span>
       </div>
       <img
-        src={SHARED_SVGS.closeBlackIcon}
+        src={SHARED_SVGS.CloseIconSmall}
         alt="close icon"
+        width={20}
+        height={20}
         onClick={closeAction}
+        className="individual-deletion-header-closeIcon"
       />
     </div>
   );

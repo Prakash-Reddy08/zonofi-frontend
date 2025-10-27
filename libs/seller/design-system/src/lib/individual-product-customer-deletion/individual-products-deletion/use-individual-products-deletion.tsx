@@ -38,6 +38,7 @@ export const useIndividualProductsDeletionProps = ({
   const [selectedProductVariants, setSelectedProductVariants] = useState<
     ProductVariants[]
   >([]);
+  const [showSelect, setShowSelect] = useState<boolean>(false);
 
   const [deleteProducts] = useLazyDataFlushQuery();
 
@@ -129,7 +130,8 @@ export const useIndividualProductsDeletionProps = ({
   const productDeleteConfig: Record<any, ColumnConfig> = {
     productTitle: {
       name: 'Product Title',
-      isCheckboxField: true,
+      isCheckboxField:
+        type === DeleteStatusEnum.INDIVIDUALPRODUCT ? true : false,
       field: 'checkboxNavigate',
     },
     moq: {
@@ -199,7 +201,7 @@ export const useIndividualProductsDeletionProps = ({
 
   const getProductListData = () => {
     const filterProductsList =
-      type === DeleteStatusEnum.INDIVIDUALPRODUCT
+      type === DeleteStatusEnum.INDIVIDUALPRODUCT && !showSelect
         ? productsData
         : selectedProductVariants;
     return filterProductsList?.map((item, index) => {
@@ -212,7 +214,7 @@ export const useIndividualProductsDeletionProps = ({
               noAction={true}
             />
           ),
-          image: (
+          image: type === DeleteStatusEnum.INDIVIDUALPRODUCT && (
             <div
               onClick={() => {
                 const isSelected = selectedProductVariants.some(
@@ -402,5 +404,7 @@ export const useIndividualProductsDeletionProps = ({
     selectedProductVariants,
     setSelectedProductVariants,
     onDeleteProducts,
+    showSelect,
+    setShowSelect,
   };
 };

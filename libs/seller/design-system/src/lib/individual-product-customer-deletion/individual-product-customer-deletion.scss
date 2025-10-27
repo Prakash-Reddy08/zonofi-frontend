@@ -12,6 +12,7 @@
     align-self: stretch;
     border-bottom: 1px solid var(--Web-Colours-Text-grey4, #d9d9d9);
     background: var(--Web-Colours-Text-p-White, #fff);
+
     &-left {
       display: flex;
       flex-direction: row;
@@ -29,13 +30,16 @@
         line-height: 22px;
       }
     }
+    &-closeIcon {
+      cursor: pointer;
+    }
   }
   &-body {
     display: flex;
     flex-direction: column;
     margin: 0px 16px;
-     flex: 1;
-      overflow: hidden;
+    flex: 1;
+    overflow: hidden;
     &-warning-container {
       display: flex;
       padding: 8px;
@@ -45,7 +49,7 @@
       margin: 8px 0px 8px 0px;
       border-radius: 6px;
       background-color: #fcebe7;
-     
+
       &-text {
         color: #000;
         font-size: 12px;
@@ -61,4 +65,85 @@
       margin-bottom: 7px;
     }
   }
+}
+
+.customer-status-container {
+  display: flex;
+  padding: 4px 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: #fcebe7;
+  &-text {
+    font-family: Typeface/Family/Caption Lg;
+    font-size: 12px;
+    line-height: 16px; /* 133.333% */
+  }
+}
+
+.customer-status.locked .customer-status-container {
+  background: #fcebe7; /* your locked background */
+  color: #b6483b;
+}
+
+/* When unlocked */
+.customer-status.unlocked .customer-status-container {
+  background: #e8f7eb; /* example unlocked background */
+  color: #3b7a4b;
+}
+.show-select-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  &-text {
+    color: #000;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.fixActionColumn.individual-data-table .generic-table.table tr td {
+  background-color: #fff !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.individual-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.individual-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.individual-data-table .generic-table.table tr th:first-child {
+  padding-left: 12px !important;
+}
+
+.fixActionColumn.individual-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.individual-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
+  background-color: #ebf6fd !important;
+}
+.fixActionColumn.individual-data-table .generic-table.table tr:hover td {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.individual-data-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.individual-data-table
+  .generic-table.table
+  tr:hover
+  td:last-child {
+  background-color: #ebf6fd !important;
 }

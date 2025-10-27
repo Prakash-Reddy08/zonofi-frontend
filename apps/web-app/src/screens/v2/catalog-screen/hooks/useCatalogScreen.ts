@@ -26,7 +26,7 @@ import {
   useGetProductsByCustomerMutation,
   getIsSimulation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -244,7 +244,7 @@ export const useCatalogScreen = () => {
     );
   };
 
-  const onScroll = () => {
+  const onScroll = useCallback(() => {
     if (lastItemRef && lastItemRef?.current) {
       const elementInViewport = (element) => {
         if (!element) return false;
@@ -265,7 +265,14 @@ export const useCatalogScreen = () => {
         setIsPageLoading(true);
       }
     }
-  };
+  }, [
+    lastItemRef,
+    listProductsAPIResponse?.isLoading,
+    getCampaignProductsAPIResponse?.isLoading,
+    cartAPIResponse?.isLoading,
+    isPageLoading,
+    pageNo,
+  ]);
 
   const getName = (name: string) => {
     let words = name.split(' ');
@@ -1175,6 +1182,11 @@ export const useCatalogScreen = () => {
       );
     }
   }, []);
+
+  useEffect(() => {
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [onScroll]);
 
   return {
     showSearch,

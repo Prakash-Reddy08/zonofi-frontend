@@ -10,6 +10,7 @@ import { EmptyView } from '@zonofi/commerce-design-system';
 import { useIndividualCustomersDeletion } from './use-individual-customers-deletion';
 import { IndividualProductCustomerDeletionFooter } from '../components/individual-product-customer-deletion.footer';
 import { IndividualHeader } from '../individual-header';
+import { IOSSwitch } from '../../IossSwitch';
 
 interface IndividualCustomersDeletionsProps {
   drawerOpen: boolean;
@@ -40,6 +41,8 @@ export const IndividualCustomersDeletions = ({
     onSearchSelectEnter,
     handleClearSelection,
     customersListResponse,
+    showSelect,
+    setShowSelect,
   } = customerHeader;
 
   return (
@@ -62,15 +65,14 @@ export const IndividualCustomersDeletions = ({
         <div className="individual-deletion-body">
           <div className="individual-deletion-body-warning-container">
             <img
-              src={SHARED_SVGS.Info}
+              src={SHARED_SVGS.InfoIconBlack}
               alt="info icon"
               width={16}
               height={16}
             />
             <span className="individual-deletion-body-warning-container-text primary-font-regular">
-              Warning :This will permanently delete selected{' '}
-              {DeleteStatusEnum.INDIVIDUALCUSTOMER ? 'Customers' : 'Products'}.
-              This action cannot be undone
+              Warning :This will permanently delete selected Customers. This
+              action cannot be undone
             </span>
           </div>
           <div className="individual-deletion-body-table">
@@ -91,7 +93,13 @@ export const IndividualCustomersDeletions = ({
                   >
                     <CustomHeader
                       left={['heading']}
-                      right={['search', 'filter', 'break', 'pagination']}
+                      right={[
+                        'search',
+                        'filter',
+                        'other',
+                        'break',
+                        'pagination',
+                      ]}
                       heading={{
                         text:
                           type === DeleteStatusEnum.INDIVIDUALCUSTOMER
@@ -114,6 +122,19 @@ export const IndividualCustomersDeletions = ({
                         setPageSize: setPageSize,
                         pageSize: pageSize,
                       }}
+                      extraJSXElements={[
+                        <div className="show-select-container">
+                          <IOSSwitch
+                            checked={showSelect}
+                            onChange={(e) => {
+                              setShowSelect(!showSelect);
+                            }}
+                          />
+                          <span className="show-select-container-text primary-font-regular">
+                            Show Selected
+                          </span>
+                        </div>,
+                      ]}
                       SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
                       search={{
                         placeholderText: 'Search a customer Name',
@@ -131,12 +152,23 @@ export const IndividualCustomersDeletions = ({
                 </>
               )}
             </div>
-            {isLoading ? (
+            {customersListResponse?.isLoading ? (
               <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
                 <TableSkeleton columnCount={3} />
               </div>
-            ) : customerDetails?.length === 0 ? (
-              <EmptyView header={'Customer not found'} image={''} />
+            ) : (
+                showSelect
+                  ? selectedList?.length === 0
+                  : customerDetails?.length === 0
+              ) ? (
+              <EmptyView
+                header={
+                  showSelect
+                    ? 'Selected customer not found'
+                    : 'Customer not found'
+                }
+                image={''}
+              />
             ) : (
               <AllInclusiveTable
                 columns={columns}
