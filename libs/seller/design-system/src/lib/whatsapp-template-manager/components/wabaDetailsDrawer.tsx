@@ -553,7 +553,160 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             )}
           </div>
           <div className="waba-details-drawer-content-line" />
-          <div className="waba-details-drawer-content-wrapper"></div>
+          <div className="waba-details-drawer-content-wrapper">
+            {editCatalogue ? (
+              <>
+                <ZoInputText
+                  title="Catalogue Name"
+                  placeholder="Enter name"
+                  disabled={false}
+                  showIcon={false}
+                  error={false}
+                  // helperText={}
+                  // helperTextProps={{
+                  //   style: {
+                  //     color: 'red',
+                  //   },
+                  // }}
+                  inputFieldProps={{
+                    name: 'Catalogue Name',
+                    value: data?.catalogueName,
+                    onChange: (e: { target: { value: string } }) => {
+                      onChange('catalogueName', e.target.value);
+                    },
+                  }}
+                  required={false}
+                  name="Catalogue Name"
+                  onBlur={() => {}}
+                />
+
+                <ZoInputText
+                  title="Catalogue ID"
+                  placeholder="Enter Id"
+                  disabled={false}
+                  showIcon={!_.isEmpty(errorMsg?.pageID)}
+                  error={!_.isEmpty(errorMsg?.pageID)}
+                  helperText={errorMsg?.pageID}
+                  helperTextProps={{
+                    style: {
+                      color: 'red',
+                    },
+                  }}
+                  inputFieldProps={{
+                    name: 'Catalogue ID',
+                    value: data?.catalogueID,
+                    onChange: (e: { target: { value: string } }) => {
+                      const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
+                      if (!whatsappCatalogIdRegex.test(e.target.value)) {
+                        console.error('Invalid WhatsApp Catalogue ID');
+                        setErrorMsg({
+                          ...errorMsg,
+                          pageID:
+                            'Invalid Catalogue ID. Please enter a valid one and try again.',
+                        });
+                      } else {
+                        setErrorMsg({
+                          ...errorMsg,
+                          pageID: '',
+                        });
+                      }
+                      onChange('catalogueID', e.target.value);
+                    },
+                    maxLength: 20,
+                  }}
+                  required={true}
+                  endAdornment={
+                    !_.isEmpty(errorMsg?.catalogueID) ? (
+                      renderInvalid()
+                    ) : facebookPageIdRegex.test(data?.catalogueID ?? '') ? (
+                      renderVerified()
+                    ) : (
+                      <div />
+                    )
+                  }
+                  name="Catalogue ID"
+                  onBlur={() => {}}
+                />
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ width: '48%' }}>
+                    <ZoButton
+                      className="font-semiBold"
+                      style={{
+                        width: '100%',
+                        color: '#32A7E8',
+                        backgroundColor: '#fff',
+                        border: '1px solid #32A7E8',
+                      }}
+                      label="Cancel"
+                      variant="primaryDanger"
+                      size="medium"
+                      shape="squared"
+                      startIcon={
+                        <img src={SHARED_SVGS.CrossIconCicleBlue} alt="" />
+                      }
+                      onClick={() => {
+                        setEditCatalogue(false);
+                      }}
+                    />
+                  </div>
+                  <div style={{ position: 'relative', flex: 1, width: '48%' }}>
+                    <ZoButton
+                      className="font-semiBold"
+                      style={{ width: '100%' }}
+                      label={isFbmLoading ? '' : 'Add Customer'}
+                      variant="primary"
+                      size="medium"
+                      shape="squared"
+                      startIcon={
+                        isFbmLoading ? null : (
+                          <img src={SHARED_SVGS.WhiteTick} />
+                        )
+                      }
+                      isLoading={isFbmLoading}
+                      // disabled={isLoading || isLoadingProduct}
+                      onClick={() => {
+                        onSaveCatalogueSync();
+                      }}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <div className="waba-details-drawer-content-wrapper-item">
+                  <GetString
+                    text="Catalogue Name"
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                  <GetString text={data?.fbmId ?? '-'} fontSize="14px" />
+                </div>
+
+                <div className="waba-details-drawer-content-wrapper-item">
+                  <GetString
+                    text="Page ID"
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                  <GetString
+                    text={data?.facebookPageId ?? '-'}
+                    fontSize="14px"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </DrawerWrapperNew>
