@@ -65,7 +65,7 @@ export const IndividualCustomersDeletions = ({
         <div className="individual-deletion-body">
           <div className="individual-deletion-body-warning-container">
             <img
-              src={SHARED_SVGS.Info}
+              src={SHARED_SVGS.InfoIconBlack}
               alt="info icon"
               width={16}
               height={16}
