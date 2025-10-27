@@ -106,6 +106,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     errorMsg,
     setErrorMsg,
     onChange,
+    isINR,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);

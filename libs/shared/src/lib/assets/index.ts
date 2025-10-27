@@ -534,7 +534,6 @@ import NoFeedsImage from './pngs/no-feeds-image.png';
 import customersPng from './pngs/customers.png';
 import locationPng from './pngs/location.png';
 import CrossIconCircleRed from './svgs/cross-icon-circle-red.svg';
-import CrossIconCicleBlue from './svgs/cross-icon-circle-blue.svg';
 import SuccessTickIcon from './svgs/success-tick-icon.svg';
 import GreenCheckIcon from './svgs/Check.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
@@ -866,6 +865,7 @@ import SettingsIcon from './svgs/search-icon.svg';
 import SearchIconBlack from './svgs/search-icon-black.svg';
 import PublishSendIconBlue from './svgs/publish-send-blue.svg';
 import EmptyApiKeys from './pngs/empty-api-keys.png';
+import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1261,7 +1261,7 @@ export const SHARED_SVGS = {
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
   CrossIconCircleRed,
-  CrossIconCicleBlue,
+  CrossIconCircleBlue,
   SuccessTickIcon,
   WarningIcon,
   CloseIcon,
