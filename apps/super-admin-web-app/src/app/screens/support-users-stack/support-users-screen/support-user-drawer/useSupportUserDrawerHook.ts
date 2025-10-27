@@ -19,7 +19,6 @@ export const useSupportUserDrawerHook = ({ supportUserId }) => {
   useEffect(() => {
     if (fetchSupportUserResponse.isSuccess) {
       const workspace = fetchSupportUserResponse?.data;
-      console.log(workspace, 'return the workspace');
       const supportUserDetails = [
         {
           title: 'Support Details',
@@ -30,7 +29,7 @@ export const useSupportUserDrawerHook = ({ supportUserId }) => {
             },
             {
               name: 'Mobile',
-              value: workspace?.mobile || 'N/A',
+              value: `+${workspace?.mobile}` || 'N/A',
             },
             {
               name: 'email',

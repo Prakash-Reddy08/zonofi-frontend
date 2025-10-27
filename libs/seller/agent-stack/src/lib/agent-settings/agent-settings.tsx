@@ -78,7 +78,7 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
           descriptionOff={
             'Disable all automated replies. You’ll manage all customer conversations manually.'
           }
-          state={!isBotEnabled}
+          state={isBotEnabled}
           toggleState={toogleSetting}
           showEnableDescription={showEnableDescription}
         />

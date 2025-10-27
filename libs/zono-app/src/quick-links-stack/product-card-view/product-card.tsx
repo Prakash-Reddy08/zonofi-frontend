@@ -252,7 +252,9 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           onRemoveDiscount={onRemoveDiscount}
         />
 
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT5]}
+        >
           {!hideActiveView && (
             <ProductStatusBadge enabled={Boolean(item?.enabled)} />
           )}

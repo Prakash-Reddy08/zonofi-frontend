@@ -1348,6 +1348,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
           SiftScreenEnum.SUPPLY_TRACKER,
           SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+          SiftScreenEnum.PRICE_LIST_SCREEN,
           SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)
       ) {
@@ -1418,8 +1419,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
-                  ? { backgroundColor: baseColor, borderColor: baseColor }
-                  : theme.filterButton.unselected),
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',

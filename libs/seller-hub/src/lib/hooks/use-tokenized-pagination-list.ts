@@ -153,6 +153,7 @@ export const useTokenizedPaginatedList = <T>({
       setIsPageLoading(false);
       paginationLock.current = false;
       isInitialLoad.current = false;
+      hasMoreDataRef.current = false;
     }
   }, [apiResponseData, isLoading, isError, nextToken]);
 
@@ -176,5 +177,6 @@ export const useTokenizedPaginatedList = <T>({
     resetAll,
     isPageLoading,
     hasMoreData,
+    isEndOfList: !hasMoreData,
   };
 };

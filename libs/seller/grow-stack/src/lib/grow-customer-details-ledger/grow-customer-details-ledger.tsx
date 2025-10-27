@@ -37,7 +37,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
     <div className="grow-customer-details-container grow-customer-details-ledger">
       <div className="grow-customer-details-ledger-details primary-font-semibold">
         <div className="grow-customer-details-ledger-details-container">
-          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color-text">
             Credit Limit
           </span>
           {isLoading ? (
@@ -49,7 +49,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-regular seller-font-size-regular grow-customer-details-grey-color-text">
             Opening Balance
           </span>
           {isLoadingLedger ? (
@@ -61,7 +61,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color-text">
             {ledgerMap?.outStandingBalance && ledgerMap?.outStandingBalance > 0
               ? 'To Receive'
               : 'To Pay'}
@@ -85,7 +85,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
         </div>
       </div>
       <div className="grow-customer-details-info">
-        <span className="primary-font-semibold seller-font-size-regular primary-font-semibold grow-customer-details-grey-color grow-customer-details-upper-case">
+        <span className="primary-font-semibold seller-font-size-regular primary-font-bold grow-customer-details-grey-color grow-customer-details-upper-case">
           Customer Details
         </span>
         <div className="grow-customer-details-divider" />
@@ -139,7 +139,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                   <div className="segmentlist_data_sec grow">
                     <ul>
                       {assignedInfoMap?.[0]?.value
-                        ?.slice(0, 3)
+                        ?.slice(0, 2)
                         ?.map((segment, index) => (
                           <li
                             key={index}
@@ -156,18 +156,18 @@ export const GrowCustomerDetailsLedger: React.FC<{
                           </li>
                         ))}
                     </ul>
-                    {assignedInfoMap?.[0]?.value?.length > 3 && (
+                    {assignedInfoMap?.[0]?.value?.length > 2 && (
                       <Popup
                         on={'hover'}
                         trigger={
                           <span className="grow-customer-details-popup-trigger seller-font-size-small primary-font-regular">
-                            + {assignedInfoMap?.[0]?.value?.length - 3}
+                            + {assignedInfoMap?.[0]?.value?.length - 2}
                           </span>
                         }
                       >
                         <div className="grow-customer-details-popup seller-font-size-small primary-font-regular">
                           {assignedInfoMap?.[0]?.value
-                            ?.slice(3)
+                            ?.slice(2)
                             ?.map((segment, index) => (
                               <div>
                                 <span key={index}>{segment?.label}</span>
@@ -219,7 +219,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
                   <div className="segmentlist_data_sec grow">
                     <ul>
                       {assignedInfoMap?.[1]?.value
-                        ?.slice(0, 3)
+                        ?.slice(0, 2)
                         ?.map((segment, index) => (
                           <li
                             key={index}
@@ -236,15 +236,18 @@ export const GrowCustomerDetailsLedger: React.FC<{
                           </li>
                         ))}
                     </ul>
-                    {assignedInfoMap?.[1]?.value?.length > 3 && (
-                      <div className="more_segment_wrapper">
+                    {assignedInfoMap?.[1]?.value?.length > 2 && (
+                      <div
+                        className="more_segment_wrapper"
+                        style={{ marginBottom: 3 }}
+                      >
                         <span className="grow-customer-details-popup-trigger seller-font-size-small primary-font-regular">
-                          + {assignedInfoMap?.[1]?.value?.length - 3}
+                          + {assignedInfoMap?.[1]?.value?.length - 2}
                         </span>
                         <div className="hover_segments">
                           <ul>
                             {assignedInfoMap?.[1]?.value
-                              ?.slice(3)
+                              ?.slice(2)
                               ?.map((segment, index) => (
                                 <li
                                   className="primary-font-regular"
@@ -336,7 +339,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
       </div>
 
       <div className="grow-customer-details-info">
-        <span className="seller-font-size-regular primary-font-semibold grow-customer-details-grey-color grow-customer-details-upper-case">
+        <span className="seller-font-size-regular primary-font-bold grow-customer-details-grey-color grow-customer-details-upper-case">
           Customer Lifecycle Group
         </span>
         <div className="grow-customer-details-divider" />

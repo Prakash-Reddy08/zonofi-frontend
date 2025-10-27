@@ -1,9 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Box, Typography, Stack, IconButton, Tooltip } from '@mui/material';
-import LockIcon from '@mui/icons-material/Lock';
-import LockOpenIcon from '@mui/icons-material/LockOpen';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import BlockIcon from '@mui/icons-material/Block'; // For WhatsApp disabled
+import { Tooltip } from '@mui/material';
 import { ZoAvatar, AvatarSizeVariants } from '../avatar/zo-avatar';
 import './zo-customer-details.scss';
 import { CustomBeacon, SHARED_SVGS } from '@zonofi/shared';
@@ -118,16 +114,6 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
         </span>
         <div className="custmerdata">
           <div className="top_sec">
-            {/* <div
-                className="company_name"
-                onClick={handleAvatarOrNameClick}
-                style={{ cursor: 'pointer' }}
-              >
-                {typeof customer.companyName === 'string'
-                  ? capitalizeWords(customer.companyName)
-                  : customer.companyName}
-              </div> */}
-
             {isOverflowed ? (
               <Tooltip
                 title={companyNameContent}
@@ -149,7 +135,9 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
             <div className="icon_section">
               <span
                 title={customer.isLocked ? 'Locked' : 'Unlocked'}
-                className={`status-wrapper ${customer.isLocked ? 'locked' : 'unlocked'}`}
+                className={`status-wrapper ${
+                  customer.isLocked ? 'locked' : 'unlocked'
+                }`}
               >
                 <span className="icon">
                   <img
@@ -162,29 +150,12 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                   />
                 </span>
               </span>
-              {/* {customer.invitationNotSent && (
-                <span title={'WhatsApp Disabled'}>
-                  <span className="icon">
-                    <img
-                      src={SHARED_SVGS.WhatsAppDisableIcon}
-                      alt={'WhatsApp Disabled'}
-                    />
-                  </span>
-                </span>
-              )} */}
-              {/* {customer.invitationNotSent && (
-                <span className="notsent">Not Sent</span>
-              )}
-              {customer.invitationSent && (
-                <span className="invitesent">invite</span>
-              )} */}
               {customer.newEntry && (
                 <span className="new-entry">New Entry</span>
               )}
             </div>
           </div>
           <div className="bottom_sec">
-            {/* <div className="customer_name">{customer.customerName}</div> */}
             {customer.customerName &&
               customer.customerName.length > 0 &&
               (isCustomerNameEllipsed ? (
@@ -212,7 +183,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
               <div className="pointer">•</div>
             )}
             {customer.mobileNumber && customer?.customerName?.length > 0 && (
-              <div className="mobile">{customer.mobileNumber}</div>
+              <div className="mobile">{`+${customer.mobileNumber}`}</div>
             )}
           </div>
         </div>

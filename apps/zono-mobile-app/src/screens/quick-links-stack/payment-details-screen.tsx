@@ -31,6 +31,7 @@ import {
   useAppSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+import { i18nService } from '@zonofi/i18n';
 
 export const PaymentDetailsScreen: React.FC<
   QuickLinksStackNavProps<'PaymentDetailsScreen'>
@@ -92,7 +93,7 @@ export const PaymentDetailsScreen: React.FC<
               (acc: Record<string, string | number>, item) => {
                 if (item.key === PaymentFieldKeys.AMOUNT_PAID && item.value) {
                   const amountValue = item.value
-                    .replace(Strings.RUPEE_SIGN, '')
+                    .replace(i18nService.getCurrencySymbol(), '')
                     .replace(/,/g, '')
                     .trim();
                   acc[item.key] = parseFloat(amountValue) || 0;

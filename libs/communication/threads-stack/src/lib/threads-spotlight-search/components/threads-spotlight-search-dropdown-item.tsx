@@ -1,10 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { Avatar } from '../../avatar/avatar';
-import {
-  CustomerThreadItem,
-  SearchCustomerItem,
-} from '@zonofi/seller-rtk-store';
+import { CustomerThreadItem } from '@zonofi/seller-rtk-store';
 
 interface ThreadsSpotlightSearchDropdownItemProps {
   index: number;
@@ -41,8 +38,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
     ref
   ) => {
     const phoneNumber = (phone: string) => {
-      if (phone && phone.charAt(0) === '0')
-        return '+' + phone.slice(1, phone.length);
+      return '+' + phone;
     };
 
     const toCamelCase = (str: string) => {
@@ -83,7 +79,9 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
     ]);
     return (
       <div
-        className={`threads-spotlight-search-dropdown-item ${isFocusedItem ? 'focused' : ''}`}
+        className={`threads-spotlight-search-dropdown-item ${
+          isFocusedItem ? 'focused' : ''
+        }`}
         onMouseEnter={() => handleMouseEnter(index)}
         ref={ref}
         onClick={() => handleCustomerClick(item?.channelId || '')}

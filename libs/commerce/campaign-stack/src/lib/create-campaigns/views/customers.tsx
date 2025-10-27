@@ -144,7 +144,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                   style={{ cursor: 'pointer' }}
                 />
                 <GetString
-                  text={`${item.firstName} | ${item.phoneNumber ? item.phoneNumber.slice(3) : ''}`}
+                  text={`${item.firstName} | ${
+                    item.phoneNumber ? `+${item.phoneNumber}` : ''
+                  }`}
                   fontColor="#595959"
                   fontSize="12px"
                 />
@@ -222,7 +224,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             : ['search', 'pagination', 'break', 'other']
         }
         heading={{
-          text: `${campaignCustomersResponse?.data?.data?.totalItems ?? 0} Customers Added`,
+          text: `${
+            campaignCustomersResponse?.data?.data?.totalItems ?? 0
+          } Customers Added`,
           fontSize: 16,
         }}
         customHeight={64}

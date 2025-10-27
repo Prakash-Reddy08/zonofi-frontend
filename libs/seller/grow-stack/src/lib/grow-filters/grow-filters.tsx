@@ -75,6 +75,9 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           name="search"
           inputFieldProps={{
+            style: {
+              padding: '8px 4px',
+            },
             placeholder: 'Search',
             onChange: (e) => {
               setSearchValue(e.target.value);

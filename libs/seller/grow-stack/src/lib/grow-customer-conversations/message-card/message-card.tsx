@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Avatar } from '../../components';
 import './message-card.scss';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
@@ -20,6 +20,8 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
     text: string;
     actionBy?: { email: string; firstName: string };
   },
+  isWidgetChat,
+  chatId,
   ...props
 }) => {
   const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
@@ -80,13 +82,13 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
           </div>
           {isInternalNote && (
             <div className="msg-contents-header-internal-note">
-              <span className="primary-font-regular seller-font-size-mini">
+              <span className="primary-font-regular seller-font-size-small">
                 Internal Note
               </span>
             </div>
           )}
         </div>
-        {isInternalNote ? (
+        {isInternalNote || isWidgetChat ? (
           <span className="msg-contents-node-body primary-font-regular">
             {renderTextWithLinks(internalNoteMessage?.text || '')}
           </span>

@@ -40,7 +40,9 @@ export const getInvoicePayload = (
   channel: ChannelDetails
 ) => {
   const requestObject: PaymentInvoicesPayloadProps = {
-    startDate: `${moment(startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 00:00:00`,
+    startDate: `${moment(startDate, 'DD/MM/YYYY').format(
+      'YYYY-MM-DD'
+    )} 00:00:00`,
     endDate: `${moment(endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`,
     pageNo: 1,
     pageSize: 100,
@@ -153,7 +155,7 @@ export const getThreadInvoiceItem = (
               color: '#676769',
             }}
           >
-            {getFormattedAmount(Number(invoice?.invoiceAmount))}
+            {getFormattedAmount(Number(invoice?.invoiceAmount), true)}
           </div>
           {showRight && (
             <div className="arrow right" style={{ ...globalStyles.mL10 }}>

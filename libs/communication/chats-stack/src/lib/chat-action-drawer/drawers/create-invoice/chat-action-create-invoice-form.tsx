@@ -34,11 +34,11 @@ import {
   getFormattedAmount,
   FileUploadOutput,
   ChatActionType,
+  getCurrencySign,
 } from '@zonofi/common';
 import GetString from '../create-dispatch-note/components/getString';
 import { borderColor } from '@mui/system';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
-import { i18nService } from '@zonofi/i18n';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -773,7 +773,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                     startAdornment: (
                       <InputAdornment position="start">
                         <span style={{ fontSize: '13px' }}>
-                          {i18nService.getCurrencySymbol()}
+                          {getCurrencySign()}
                         </span>
                       </InputAdornment>
                     ),

@@ -19,10 +19,10 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { Button, useTheme } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
-import _ from 'lodash';
+import { isEmpty, isString, isUndefined } from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
 import {
@@ -51,6 +51,8 @@ import {
   Button as MuiButton,
   ListItemIcon,
 } from '@mui/material';
+import { CountryCodeSelector } from '@zonofi/zo-components';
+import { appendCountryCode } from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -77,15 +79,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
-  const userRole = workspace?.role;
-  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
-    'team_member_write',
-  ]);
+
   const [modal, setModal] = useState({
     id: '',
     open: false,
@@ -283,12 +281,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        const phone = val.match(/\d+/g) || [];
-        let number = phone[0] || '';
-        if (number.length >= 10) {
-          number = number.substring(0, 10);
-        }
-        setTeamDetails({ ...teamDetails, mobileNumber: number });
+        if (val.length <= 15)
+          setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
     },
     email: {
@@ -355,8 +349,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       teamDetails.mobileNumber?.length === 10 &&
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
-      !_.isEmpty(teamDetails?.roles) &&
-      !_.isEmpty(teamDetails?.type) &&
+      !isEmpty(teamDetails?.roles) &&
+      !isEmpty(teamDetails?.type) &&
       validateCFA() &&
       validateDivision()
     ) {
@@ -387,13 +381,13 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: `091${teamDetails?.mobileNumber}`,
+        phone: appendCountryCode(teamDetails?.mobileNumber),
         userType:
           teamDetails?.type === 'Member (Default)'
             ? 'M'
             : teamDetails?.type === 'Member'
-              ? 'M'
-              : teamDetails?.type,
+            ? 'M'
+            : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
@@ -572,14 +566,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 .map((y) => y?.name)
             : divisionsResponse?.data?.divisions?.map((y) => y.name)
           : searchInput.length > 0 && !clear
-            ? CFAResponse?.data?.cfas
-                ?.filter((x) =>
-                  x.supplierName
-                    ?.toLowerCase()
-                    .includes(searchInput.toLowerCase())
-                )
-                .map((y) => y?.supplierName)
-            : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+          ? CFAResponse?.data?.cfas
+              ?.filter((x) =>
+                x.supplierName
+                  ?.toLowerCase()
+                  .includes(searchInput.toLowerCase())
+              )
+              .map((y) => y?.supplierName)
+          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
       const names = clear
         ? list?.map((x) => x[key])
         : itemList?.map((x) => x[key]);
@@ -726,13 +720,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             marginTop: 2,
           }}
         >
-          Share the below credentials with your team member to access the
-          PharmConnect.
+          Share the below credentials with your team member to access the ZoTok.
         </Text>
         {renderContent('Login URL', window.location.hostname, true)}
         {renderContent(
           'Mobile Number (Login Id)',
-          teamDetails.mobileNumber,
+          appendCountryCode(teamDetails.mobileNumber),
           true
         )}
         {renderContent(
@@ -792,13 +785,17 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   const renderInput = (item, inputType) => {
-    let prefix = null;
-    if (item?.inputType === 'mobile') {
-      prefix = '+91';
+    let prefix: string | JSX.Element = '';
+    if (inputType === 'mobile') {
+      prefix = <CountryCodeSelector />;
     }
     const startAdornment = prefix ? (
       <InputAdornment position="start">
-        <span style={{ fontSize: '13px' }}>{prefix}</span>
+        {isString(prefix) ? (
+          <span style={{ fontSize: '13px' }}>{prefix}</span>
+        ) : (
+          prefix
+        )}
       </InputAdornment>
     ) : null;
 
@@ -814,7 +811,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             variant="outlined"
             inputProps={{
               style: { fontSize: 13 },
-              maxLength: item?.inputType === 'mobile' ? 10 : 100,
+              maxLength: item?.inputType === 'mobile' ? 15 : 100,
             }}
             InputLabelProps={{ style: { fontSize: 13 } }}
             InputProps={{
@@ -830,14 +827,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             onChange={(e) => item.onChange(e?.target?.value)}
             value={inputItem[item?.name]?.value}
             onBlur={() => {
-              const isEmpty = _.isEmpty(inputItem[item?.name]?.value);
+              const empty = isEmpty(inputItem[item?.name]?.value);
               const isInvalid = inputItem[item?.name]?.value?.length < 2;
-              const error = isEmpty || isInvalid;
-              const errorType = isEmpty
-                ? 'required'
-                : isInvalid
-                  ? 'invalid'
-                  : '';
+              const error = empty || isInvalid;
+              const errorType = empty ? 'required' : isInvalid ? 'invalid' : '';
               inputMethods[item?.name]({
                 error,
                 type: errorType,
@@ -857,7 +850,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   : 'auto',
               minWidth: item?.size === 0.5 ? 198 : '88%',
               maxWidth: item?.size === 0.5 ? 198 : '100%',
-
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             error={inputItem[item?.name]?.error}
@@ -865,10 +857,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               inputItem[item?.name]?.errorType === 'required'
                 ? 'Required field'
                 : inputItem[item?.name]?.errorType === 'invalid'
-                  ? 'Invalid'
-                  : !_.isEmpty(inputItem[item?.name]?.errorType)
-                    ? inputItem[item?.name]?.errorType
-                    : null
+                ? 'Invalid'
+                : !isEmpty(inputItem[item?.name]?.errorType)
+                ? inputItem[item?.name]?.errorType
+                : null
             }
           />
         );
@@ -956,10 +948,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onFocus={() => setDropDownFocus(true)}
               onBlur={() => {
                 // setDropDownFocus(false);
-                const isEmpty = _.isEmpty(inputItem[item?.name]?.value);
+                const empty = isEmpty(inputItem[item?.name]?.value);
 
-                const error = isEmpty;
-                const errorType = isEmpty ? 'required' : '';
+                const error = empty;
+                const errorType = empty ? 'required' : '';
                 inputMethods[item?.name]({
                   error,
                   type: errorType,
@@ -968,7 +960,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onChange={(e) => {
                 if (
                   item?.inputType === 'multiDropdown' &&
-                  !_.isUndefined(inputItem[item?.name]?.value)
+                  !isUndefined(inputItem[item?.name]?.value)
                 ) {
                   const val = inputItem[item?.name]?.value;
                   if (e?.target?.value === 'Admin') {
@@ -1102,7 +1094,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               <FormHelperText>Required field</FormHelperText>
             ) : inputItem[item?.name]?.errorType === 'invalid' ? (
               <FormHelperText>Invalid</FormHelperText>
-            ) : !_.isEmpty(inputItem[item?.name]?.errorType) ? (
+            ) : !isEmpty(inputItem[item?.name]?.errorType) ? (
               <FormHelperText>
                 {inputItem[item?.name]?.errorType}
               </FormHelperText>
@@ -1211,160 +1203,81 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   return (
     <>
-      {/* <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
-        <Text
-          style={[
-            styles.text,
-            {
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          ]}
-        >
-          {isUserAllowedToUpdateTeamMember ? 'Manage Teams' : 'Teams'}
-        </Text>
-        <Text
-          style={[
-            styles.text2,
-            {
-              color: theme.enableEdit ? theme.text.primary : '#808285',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            },
-          ]}
-        >{`${userCount} Users`}</Text>
-      </View> */}
-      {/* <View style={styles.flexRow}> */}
-      {/* <View style={[styles.searchContainer]}>
-          <Icon
-            type={'feather'}
-            name={'search'}
-            size={20}
-            style={{ marginRight: 10 }}
-            color={colors.gray.primary}
+      <MuiButton
+        size="small"
+        variant="text"
+        onClick={handleClick}
+        style={{
+          ...theme.fontConfig.medium,
+          fontSize: '16px',
+          color: '#33A7E8',
+          boxShadow: 'none',
+          textTransform: 'none',
+        }}
+        sx={{
+          backgroundColor: 'transparent',
+          border: '1px solid transparent',
+          '.MuiButton-startIcon, .MuiButton-endIcon': {
+            marginLeft: 0,
+          },
+          '&:hover': {
+            borderRadius: '40x',
+            backgroundColor: '#e8f4fb',
+            border: '1px solid #2c9ad9',
+          },
+        }}
+        startIcon={
+          <img
+            alt="add-circle"
+            src={SHARED_SVGS.AddCircle}
+            width="12px"
+            height="12px"
+            style={{ marginTop: '2px' }}
           />
-          <TextInput
-            style={{
-              width: '90%',
-              fontSize: 14,
-              color: theme.text.primary,
-              ...theme.fontConfig.semiBold,
-            }}
-            value={searchInput}
-            onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
-            onChangeText={(text) => {
-              if (textInputValidate(text).success) {
-                setSearchInput(text);
-              }
-            }}
-            ref={inputRef}
-            placeholder={'Search by name and mobile number'}
-            placeholderTextColor={
-              theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
-            }
-          />
-          {searchInput?.length > 2 && (
-            <TouchableOpacity
-              style={styles.circle}
-              onPress={() => {
-                handleSearchInput();
-              }}
-            >
-              <Icon
-                type="entypo"
-                name="cross"
-                size={14}
-                color={colors.white.color}
-              />
-            </TouchableOpacity>
-          )}
-        </View> */}
-      <>
-        <MuiButton
-          size="small"
-          variant="text"
-          onClick={handleClick}
-          style={{
-            ...theme.fontConfig.medium,
-            fontSize: '16px',
-            color: '#33A7E8',
-            boxShadow: 'none',
-            textTransform: 'none',
-          }}
-          sx={{
-            backgroundColor: 'transparent',
-            border: '1px solid transparent',
-            '.MuiButton-startIcon, .MuiButton-endIcon': {
-              marginLeft: 0,
-            },
-            '&:hover': {
-              borderRadius: '40x',
-              backgroundColor: '#e8f4fb',
-              border: '1px solid #2c9ad9',
-            },
-          }}
-          startIcon={
-            <img
-              alt="add-circle"
-              src={SHARED_SVGS.AddCircle}
-              width="12px"
-              height="12px"
-              style={{ marginTop: '2px' }}
-            />
-          }
-        >
-          Create Member
-        </MuiButton>
-        <Popover
-          id={id}
-          open={open}
-          anchorEl={anchorEl}
-          onClose={() => onPopOverClose()}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'center',
-          }}
-          PaperProps={{
-            sx: {
-              // p: 2,
-              marginTop: 0,
-              backgroundColor: theme?.menu?.background,
-            },
-            elevation: 3, // Android elevation
-            shadowColor: '#00000029',
-            shadowOffset: {
-              width: 0,
-              height: 3,
-            },
+        }
+      >
+        Create Member
+      </MuiButton>
+      <Popover
+        id={id}
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => onPopOverClose()}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        PaperProps={{
+          sx: {
+            // p: 2,
+            marginTop: 0,
             backgroundColor: theme?.menu?.background,
-            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-            height: 'auto',
-            shadowOpacity: 0.6,
-            shadowRadius: 6,
-            borderWidth: 1,
-            borderStyle: 'solid',
-            maxWidth: 460,
-            borderRadius: 8,
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'center',
-          }}
-        >
-          {/* <Typography sx={{ p: 2 }}> */}
-          {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-          {/* </Typography> */}
-        </Popover>
-      </>
-      {/* </View> */}
-      {/* <Toast
-        open={toastMessage?.title?.length > 0 && toast}
-        setToast={() => setToast(false)}
-        showButton={false}
-        title={toastMessage?.title}
-        description={toastMessage?.message}
-      /> */}
+          },
+          elevation: 3, // Android elevation
+          shadowColor: '#00000029',
+          shadowOffset: {
+            width: 0,
+            height: 3,
+          },
+          backgroundColor: theme?.menu?.background,
+          borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+          height: 'auto',
+          shadowOpacity: 0.6,
+          shadowRadius: 6,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          maxWidth: 460,
+          borderRadius: 8,
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
+      >
+        {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
+      </Popover>
     </>
   );
 };

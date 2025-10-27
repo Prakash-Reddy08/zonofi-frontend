@@ -33,7 +33,7 @@ export const useCustomerDetails = () => {
     const address1 = customerData?.physicalAddress?.address1 || '';
     const address2 = customerData?.physicalAddress?.address2 || '';
     const formattedPhone = customerData?.telephone
-      ? `+91 - ${customerData.telephone.replace(/^(\+?0*91)?/, '').trim()}`
+      ? `+${customerData.telephone.trim()}`
       : 'N/A';
 
     return [
@@ -78,7 +78,7 @@ export const useCustomerDetails = () => {
 
   const formattedMobile = useMemo(() => {
     if (!customerData?.telephone) return 'N/A';
-    return `+91 ${customerData.telephone.replace(/^(\+?0*91)?/, '').trim()}`;
+    return `+${customerData.telephone.trim()}`;
   }, [customerData?.telephone]);
 
   return {

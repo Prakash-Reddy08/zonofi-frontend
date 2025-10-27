@@ -36,6 +36,7 @@ import { InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
 import { Strings } from '../locales';
 import { upperCase } from 'lodash';
+import { i18nService } from '@zonofi/i18n';
 
 interface SideDrawerProps extends DrawerContentComponentProps {
   onLanguageSelectionPress: () => void;
@@ -106,6 +107,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
         });
         setIsLoggingOut(false);
       }, 100);
+      i18nService.reset();
     }
   };
 
@@ -253,7 +255,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             ]}
             selectable
           >
-            {`${email || ''} ${mobile ? `· +91 ${mobile?.slice(3)}` : ''}`}
+            {`${email ? `${email} ${Strings.DOT_SEPERATOR_M} +` : ''}${mobile ? `${mobile}` : ''}`}
           </Text>
           <Text
             style={[

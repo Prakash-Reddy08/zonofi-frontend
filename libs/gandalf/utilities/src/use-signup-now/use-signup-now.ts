@@ -33,12 +33,13 @@ import {
   AuthChannel,
 } from '@zonofi/seller-rtk-store';
 import { SellerDetails } from '@zonofi/zo-types';
-import { ALL_ROUTES } from '@zonofi/shared/routes/routes';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import _ from 'lodash';
 import { AGENT_SETUP_ROUTE } from '../navigation';
+import { CountryObject, digitCounts } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -78,6 +79,16 @@ export const useSignUpNow = ({
     isError: false,
     errorMsg: '',
   });
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
+  const mobileInputRef = useRef(null);
 
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
@@ -174,15 +185,16 @@ export const useSignUpNow = ({
     } else {
       // For non-login screens, only allow mobile numbers
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length === 10;
+      const isValid =
+        isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
       setInputErrors({
         isError: !isValid,
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-            ? 'Invalid Mobile Number'
-            : '',
+          ? 'Invalid Mobile Number'
+          : '',
       });
       return isValid;
     }
@@ -197,14 +209,14 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email' as AuthChannel,
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        doCreateUser: !isLoginScreen ? true : false,
       };
     } else {
       // For non-login screens, always use mobile
       payload = {
         authChannel: 'mobile' as AuthChannel,
-        mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
+        doCreateUser: !isLoginScreen ? true : false,
       };
     }
 
@@ -217,7 +229,7 @@ export const useSignUpNow = ({
       // });
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
+  }, [loginVal, sellerDetails.isEmail, isLoginScreen, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
     // Only allow email on login screen
@@ -232,7 +244,7 @@ export const useSignUpNow = ({
       // For non-login screens, always use mobile
       verifyOtpAPI({
         authChannel: 'mobile' as AuthChannel,
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
         otp: otpToLogin,
         mfaStatus: false,
       });
@@ -253,12 +265,20 @@ export const useSignUpNow = ({
       // For non-login screens, always use mobile
       resendOtp({
         authChannel: 'mobile' as AuthChannel,
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
       });
     }
     setOtpToLogin('');
     setErrorMessage('');
     setTimer(120);
+  };
+
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
   };
 
   useEffect(() => {
@@ -309,6 +329,15 @@ export const useSignUpNow = ({
           });
         }
       }
+    } else if (sendOtpAPIResponse.isError) {
+      console.log('sendOtpAPIResponse: ', sendOtpAPIResponse);
+      //@ts-ignore
+      sendOtpAPIResponse?.error?.data?.message &&
+        setInputErrors({
+          isError: true,
+          //@ts-ignore
+          errorMsg: sendOtpAPIResponse?.error?.data?.message,
+        });
     }
   }, [sendOtpAPIResponse, isLoginScreen]);
 
@@ -326,13 +355,14 @@ export const useSignUpNow = ({
     } else if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (!isLoginScreen || !verifyOtpAPIResponse?.data?.workspaceId) {
+      } else if (!isLoginScreen && !verifyOtpAPIResponse?.data?.workspaceId) {
         // Only allow email on login screen
         if (sellerDetails.isEmail && isLoginScreen) {
           onUpdateValue('emailId', loginVal || '');
         } else {
           // For non-login screens, always use mobile
-          onUpdateValue('phoneNumber', loginVal || '');
+          onUpdateValue('dial_code', selectedCountry?.dial_code);
+          onUpdateValue('phoneNumber', `${loginVal}` || '');
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.removeItem('encodedData');
@@ -346,6 +376,20 @@ export const useSignUpNow = ({
           ...sellerDetails,
         });
         onOtpVerified();
+      } else if (!isLoginScreen && verifyOtpAPIResponse?.data?.workspaceId) {
+        const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+        localStorage.removeItem('encodedData');
+        localStorage.setItem('encodedData', encodedData);
+        localStorage.setItem('authData', encodedData);
+        trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+          ...sellerDetails,
+        });
+        fetchWorkspaces();
+        // onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
         const dataToTransfer = verifyOtpAPIResponse?.data;
@@ -408,6 +452,7 @@ export const useSignUpNow = ({
         //   }
         // }
       } else {
+        onOtpVerified();
         // getInvites();
       }
     }
@@ -500,7 +545,7 @@ export const useSignUpNow = ({
           // For non-login screens, always use mobile
           sendOtpAPI({
             authChannel: 'mobile' as AuthChannel,
-            mobile: `091${loginVal}`,
+            mobile: `${selectedCountry?.dial_code}${loginVal}`,
           });
         }
       } else {
@@ -535,6 +580,34 @@ export const useSignUpNow = ({
     }
   }, [isLoginScreen]);
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
+  useEffect(() => {
+    const country = localStorage.getItem('selectedCountry');
+    if (country) {
+      const countryObject = JSON.parse(country);
+      setSelectedCountry(countryObject);
+    }
+  }, []);
+
   return {
     loginVal,
     setLoginVal,
@@ -560,5 +633,11 @@ export const useSignUpNow = ({
     setIsLoginScreen,
     handleInputChange,
     handleKeyDown,
+    mobileInputRef,
+    countryDrawerOpen,
+    openCountriesDrawer,
+    closeCountriesDrawer,
+    setSelectedCountry,
+    selectedCountry,
   };
 };

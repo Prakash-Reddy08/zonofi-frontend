@@ -45,7 +45,6 @@ import MuiModal from '@mui/material/Modal';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { Popper } from '@mui/material';
-import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getConfigValue } from '@zonofi/common';
 import { ZoSelect } from '@zonofi/zo-components';
@@ -287,27 +286,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     CFADropDownShown,
   ]);
 
-  const saveChanges = () => {
-    // if (saveActive) {
-    //   updateTeamMember({
-    //     workspaceId,
-    //     email: userDetails?.emailAdress,
-    //     phone: `091${userDetails?.mobileNumber}`,
-    //     userType:
-    //       userDetails?.type === 'Member (Default)'
-    //         ? 'Member'
-    //         : userDetails?.type,
-    //     roleIds: roles,
-    //     divisionIds: userDetails?.type === 'Sales' ? selectedDivisions : [],
-    //     CFAIds: userDetails?.type === 'CFA' ? selectedCFAS : [],
-    //     teamMemberDetails: {
-    //       employeeName: userDetails?.fullName,
-    //       employeeCode: userDetails?.employeeCode,
-    //     },
-    //   });
-    // }
-  };
-
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
@@ -324,9 +302,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
     const body = {
       firstName: userDetails?.fullName ? userDetails?.fullName : '',
-      mobile: userDetails?.mobileNumber
-        ? `091${userDetails?.mobileNumber}`
-        : '',
+      mobile: userDetails?.mobileNumber ? userDetails?.mobileNumber : '',
       role: 'support',
       email: userDetails?.emailAdress ? userDetails?.emailAdress : '',
       workspaceRoles,
@@ -430,7 +406,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         {renderContent('Login URL', appUrl, true)}
         {renderContent(
           'Mobile Number (Login Id)',
-          userCreatedResponse?.data?.user?.mobile?.slice(3),
+          userCreatedResponse?.data?.user?.mobile,
           true
         )}
         {renderContent(
@@ -544,7 +520,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             mask={{
               mask: MASK_PATTERN,
             }}
-            // prefix="091"
             maxLength={10}
             inputHeight={50}
             onChangeText={(item) => {
@@ -819,14 +794,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DatePicker
                           label={'Expiry Date*'}
-                          value={null}
-                          // maxDate={dayjs(new Date())}
-                          // onError={(newError) => setError(newError)}
-                          // slotProps={{
-                          //   textField: {
-                          //     helperText: errorMessage,
-                          //   },
-                          // }}
+                          value={null ? dayjs(null) : null}
                           slots={{
                             popper: (props) => (
                               <Popper
@@ -926,14 +894,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DatePicker
                           label={'Expiry Date'}
-                          value={null}
-                          // maxDate={dayjs(new Date())}
-                          // onError={(newError) => setError(newError)}
-                          // slotProps={{
-                          //   textField: {
-                          //     helperText: errorMessage,
-                          //   },
-                          // }}
+                          value={null ? dayjs(null) : null}
                           slots={{
                             popper: (props) => (
                               <Popper
@@ -947,13 +908,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                               ...prevState,
                               expiryDate: newValue,
                             }));
-
-                            // setLRDetails((prevState) => {
-                            //   return {
-                            //     ...prevState,
-                            //     [type]: newValue,
-                            //   };
-                            // });
                           }}
                           format="DD/MM/YYYY"
                           sx={{
@@ -1030,24 +984,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               />
             </span>
           </div>
-          {/* <TouchableOpacity
-            onPress={() => {
-              setCustomerRoleMapping([...customerRoleMapping, {}]);
-            }}
-          >
-            <LinearGradient
-              colors={['#4481B4', '#22415A']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={[styles.linearGradient]}
-            >
-              <View style={[styles.button2]}>
-                <Text style={{ color: '#fff', letterSpacing: 0 }}>+ Add</Text>
-              </View>
-            </LinearGradient>
-          </TouchableOpacity> */}
-
-          {/* <button>add</button> */}
         </div>
         <View style={{ flexDirection: 'row' }}>
           <View
@@ -1185,34 +1121,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             >
               {isCreated ? inviteSuccessPopup() : renderCreateUser()}
             </MuiModal>
-            {/* <Popup
-              ref={popupRef}
-              trigger={
-                <View style={{ marginRight: 30 }}>
-                  <LinearGradient
-                    colors={['#4481B4', '#22415A']}
-                    start={{ y: 0.0, x: 0.0 }}
-                    end={{ y: 0.0, x: 1.0 }}
-                    style={[styles.linearGradient, { height: 36, width: 135 }]}
-                  >
-                    <View style={[styles.button2]}>
-                      <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                        + Create User
-                      </Text>
-                    </View>
-                  </LinearGradient>
-                </View>
-              }
-              open={openModal}
-              onOpen={() => setOpenModal(true)}
-              onClose={() => setOpenModal(false)}
-              position={['bottom right', 'bottom left', 'top center']}
-              on={['click']}
-              closeOnDocumentClick={popupActive}
-              contentStyle={{ zIndex: 420000 }}
-            >
-              {isCreated ? inviteSuccessPopup() : renderCreateUser()}
-            </Popup> */}
           </TouchableOpacity>
         )}
       </View>

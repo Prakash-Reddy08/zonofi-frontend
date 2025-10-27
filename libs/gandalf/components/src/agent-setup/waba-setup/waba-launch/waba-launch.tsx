@@ -39,7 +39,7 @@ export const WabaLaunch: React.FC<WabaLaunchProps> = ({
             {displayName}
           </span>
           <span className="waba-launch-content-card-right-text primary-font-regular">
-            {'+91 ' + mobileNumber}
+            {'+' + mobileNumber}
           </span>
         </div>
       </div>

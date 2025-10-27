@@ -136,6 +136,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
   };
 
+  const handlePhoneBlur = (fieldName: string) => (fullPhoneNumber: string) => {
+    setFormEdited(true);
+    setCfaDetails((prevState) => {
+      return {
+        ...prevState,
+        [fieldName]: fullPhoneNumber,
+      };
+    });
+  };
+
   const dropdownOptions = {
     state: stateOptions,
   };
@@ -216,6 +226,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     ],
     disabledInputs: {
       country: true,
+    },
+    onPhoneBlur: {
+      phone: handlePhoneBlur('phone'),
     },
   });
 

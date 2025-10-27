@@ -54,10 +54,12 @@ export const ImageView: React.FC<ImageViewProps> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action);
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
   };
 
   return (
@@ -74,7 +76,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
         alt={filename || templateName}
       />
 
-      {filename.length > 0 && (
+      {generateLinkParams && (
         <TouchableEvent
           style={[styles.download]}
           onPress={(e) => {
@@ -82,17 +84,16 @@ export const ImageView: React.FC<ImageViewProps> = ({
             onMediaLink('download');
           }}
         >
-          {isDocumentRequest(generateLinkParams) &&
-            (loading || isLoading ? (
-              <ActivityIndicator size={20} color={theme.text.secondary} />
-            ) : !fileExists ? (
-              <Icon
-                name="download"
-                type="material-community"
-                size={20}
-                color={theme.text.secondary}
-              />
-            ) : null)}
+          {loading || isLoading ? (
+            <ActivityIndicator size={20} color={theme.text.secondary} />
+          ) : !fileExists ? (
+            <Icon
+              name="download"
+              type="material-community"
+              size={20}
+              color={theme.text.secondary}
+            />
+          ) : null}
         </TouchableEvent>
       )}
     </TouchableOpacity>

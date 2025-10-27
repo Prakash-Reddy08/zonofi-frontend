@@ -63,7 +63,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           onBack();
         }}
       >
-        <img src={SHARED_SVGS.BackArrowLT} alt="" />
+        <img src={SHARED_SVGS.BackArrowLT} height={20} alt="" />
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>

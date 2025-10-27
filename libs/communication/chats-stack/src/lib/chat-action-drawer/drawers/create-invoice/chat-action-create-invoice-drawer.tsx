@@ -40,13 +40,16 @@ import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
-import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
+import {
+  UploadToS3,
+  FileUploadOutput,
+  ChatActionType,
+  toMajorCurrency,
+} from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
-import DispatchDetails from '../create-dispatch-note/components/form-section/dispatch-details';
 import moment from 'moment';
-import { i18nService } from '@zonofi/i18n';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -226,9 +229,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         )
           ? invoiceParsedDataResponse?.data?.invoiceNumber
           : '',
-        invoiceAmount: i18nService
-          .convertToMajorCurrency(Number(amount))
-          .toString(),
+        invoiceAmount: amount,
         invoiceDate: invoiceDate ?? '-',
         dueDate: dueDate ?? '-',
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
@@ -486,14 +487,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             itemList?.push({
               sku: line?.productVariant?.sku,
               Qty: line?.editedQty,
-              UnitPrice: Number(line?.unitPrice),
-              lineTotal: Number(line?.editedAmt),
-              lineTotalWithTax: Number(line?.editedAmt),
+              UnitPrice: toMajorCurrency(Number(line?.unitPrice)),
+              lineTotal: toMajorCurrency(Number(line?.editedAmt)),
+              lineTotalWithTax: toMajorCurrency(Number(line?.editedAmt)),
               lineDiscount: 0,
-              ptrDiscAmt: Number(line?.discountedUnitPrice),
+              ptrDiscAmt: toMajorCurrency(Number(line?.discountedUnitPrice)),
               productTitle: line?.productVariant?.translations?.[0]?.name,
-              MRP: Number(line?.unitPrice),
-              PTR: Number(line?.unitPrice),
+              MRP: toMajorCurrency(Number(line?.unitPrice)),
+              PTR: toMajorCurrency(Number(line?.unitPrice)),
               freeQuantity: 0,
             });
           }
@@ -506,9 +507,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
-            invoiceAmount: i18nService.convertToMinorCurrency(
-              Number(invoiceDetails?.invoiceAmount)
-            ),
+            invoiceAmount: Number(invoiceDetails?.invoiceAmount),
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -651,14 +650,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           itemList?.push({
             sku: line?.productVariant?.sku,
             Qty: line?.editedQty,
-            UnitPrice: Number(line?.unitPrice),
-            lineTotal: Number(line?.editedAmt),
-            lineTotalWithTax: Number(line?.editedAmt),
+            UnitPrice: toMajorCurrency(Number(line?.unitPrice)),
+            lineTotal: toMajorCurrency(Number(line?.editedAmt)),
+            lineTotalWithTax: toMajorCurrency(Number(line?.editedAmt)),
             lineDiscount: 0,
-            ptrDiscAmt: Number(line?.discountedUnitPrice),
+            ptrDiscAmt: toMajorCurrency(Number(line?.discountedUnitPrice)),
             productTitle: line?.productVariant?.translations?.[0]?.name,
-            MRP: Number(line?.unitPrice),
-            PTR: Number(line?.unitPrice),
+            MRP: toMajorCurrency(Number(line?.unitPrice)),
+            PTR: toMajorCurrency(Number(line?.unitPrice)),
             freeQuantity: 0,
           });
         }
@@ -758,9 +757,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       });
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceAmount: i18nService
-          .convertToMajorCurrency(totalAmount)
-          .toString(),
+        invoiceAmount: toMajorCurrency(totalAmount).toString(),
       });
     }
   }, [listOptions]);

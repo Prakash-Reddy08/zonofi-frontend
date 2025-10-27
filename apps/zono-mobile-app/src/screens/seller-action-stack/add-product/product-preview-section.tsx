@@ -1,3 +1,4 @@
+import React from 'react';
 import { Image, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
@@ -6,15 +7,18 @@ import {
   colors,
   globalStyles,
   ListShimmerLoader,
+  SegmentBgColors,
+  SegmentsDisplayMap,
+  SegmentTextColors,
+  Strings,
   Tag,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { OtherDetailPreviewSection } from './other-detail-preview-section';
 import { CfaPreviewSection } from './cfa-preview-section';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { getFormattedAmount } from '@zonofi/common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
@@ -23,9 +27,7 @@ interface Props {
 export const ProductPreviewSection: React.FC<Props> = ({
   isShowLoader = false,
 }) => {
-  const ref = React.useRef<ICarouselInstance>(null);
   const { images, product } = useAddProductContext();
-
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
   const baseOptions = {
@@ -107,6 +109,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
             )}
           </ShimmerView>
         </View>
+
         <View style={globalStyles.gap2}>
           {isShowLoader ? (
             <ListShimmerLoader
@@ -121,28 +124,53 @@ export const ProductPreviewSection: React.FC<Props> = ({
               shimmerStyle={[globalStyles.borderRd12]}
             />
           ) : (
-            !!product.category?.length && (
-              <View
-                style={[
-                  globalStyles.gap12,
-                  globalStyles.flexWrap,
-                  globalStyles.flexRow,
-                ]}
-              >
-                {product.category.map((item) => {
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.flexWrap,
+                globalStyles.gap8,
+                globalStyles.mB6,
+              ]}
+            >
+              {/* Segments */}
+              {!!product.segments?.length &&
+                product.segments.map((item, index) => (
+                  <Tag
+                    key={`seg-${index}`}
+                    text={`${SegmentsDisplayMap[item.segmentName]} ${
+                      item.segmentName
+                    }`}
+                    textColor={SegmentTextColors[item.segmentName]}
+                    backgroundColor={SegmentBgColors[item.segmentName]}
+                  />
+                ))}
+
+              {/* Divider only if segments exist */}
+              {!!product.segments?.length && (
+                <View
+                  style={{
+                    width: 1,
+                    height: 18,
+                    backgroundColor: colors.lightTheme.mistGray,
+                  }}
+                />
+              )}
+
+              {/* Categories */}
+              {!!product.category?.length &&
+                product.category.map((item, index) => {
                   const categoryName =
                     item?.categoryHeirarchy?.split('-')?.at(-1) || '';
-                  const bg = getBackgroundColor(categoryName);
                   return (
                     <Tag
+                      key={`cat-${index}`}
                       text={categoryName}
                       textColor="#00000099"
-                      backgroundColor={bg}
+                      backgroundColor={getBackgroundColor(categoryName)}
                     />
                   );
                 })}
-              </View>
-            )
+            </View>
           )}
           <ShimmerView
             visible={!isShowLoader}
@@ -173,7 +201,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
               },
             ]}
           >
-            {`Price: `}
+            {`${Strings.PRICE}: `}
           </Text>
           <ShimmerView
             visible={!isShowLoader}
@@ -193,7 +221,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
                 },
               ]}
             >
-              {`₹${product.price}`}
+              {getFormattedAmount(Number(product.price), true)}
             </Text>
           </ShimmerView>
         </View>
@@ -207,7 +235,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
               },
             ]}
           >
-            DESCRIPTION
+            {'DESCRIPTION'}
           </Text>
           <ShimmerView
             visible={!isShowLoader}

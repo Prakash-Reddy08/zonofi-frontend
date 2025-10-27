@@ -36,7 +36,8 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
         id: 2,
         title: 'Amount Paid',
         value:
-          getCalculatedAmount(item?.amountPaid?.toString() || '0') ?? 'N/A',
+          getCalculatedAmount(item?.amountPaid?.toString() || '0', true) ??
+          'N/A',
       },
     ],
     [item?.paymentDate, item?.paymentMode, item?.amountPaid]
@@ -49,7 +50,7 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
     >
       <View className="payment-card-view-v1">
         <View className="payment-card-view-v1--left">
-          <img src={getPaymentStatusIcon(item?.status ?? '')} />
+          <img src={getPaymentStatusIcon(item?.status ?? '')} alt="" />
           <View className="payment-card-text">
             <Text className="payment-card-text--ref font-semibold">
               {item?.paymentRefCode}

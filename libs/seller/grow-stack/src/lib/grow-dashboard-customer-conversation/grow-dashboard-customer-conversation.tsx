@@ -45,7 +45,11 @@ export const GrowDashboardCustomerConversation: React.FC<
           </div>
           {assignedTo?.length > 0 && (
             <div className="assignee-details primary-font-semibold seller-font-size-small">
-              <SHARED_SVGS.UserFilledComponent color="#249F6C" />
+              <SHARED_SVGS.UserFilledComponent
+                color="#249F6C"
+                width={12}
+                height={12}
+              />
               {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}`}
               {assignedTo.length > 1 && (
                 <Popup

@@ -11,7 +11,14 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   useLazyValidatePriceListQuery,
+  useLazyGetCustomerFilterQuery,
   FolderItem,
+  getSearchKey,
+  InputItem,
+  ListInputItemOptions,
+  TreeInputItemOptions,
+  StringInputItemOptions,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -23,6 +30,8 @@ import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaCriteria, customersCriteria } from '../config';
 import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
+import { getSelectedPaths } from '@zonofi/commerce-common';
+import _ from 'lodash';
 
 export const usePriceListForm = (props: {
   priceListData: PriceListState;
@@ -31,11 +40,15 @@ export const usePriceListForm = (props: {
   const { priceListData, onChange } = props;
   const [getSegementReq, segementRes] = useLazyGetAllGroupsQuery();
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
+  const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [openAddCriteriaDrawer, setOpenAddCriteriaDrawer] = useState(false);
-
+  const searchKey = useAppSelector(getSearchKey);
   const [validatePriceListReq, validatePriceListRes] =
     useLazyValidatePriceListQuery();
   const [params] = useSearchParams();
+
+  const cfaView =
+    useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
 
   const [validateCode, setValidateCode] = useState({
     err: false,
@@ -47,10 +60,10 @@ export const usePriceListForm = (props: {
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getWorkspaceId);
 
-  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.id);
+  const cfaIds = priceListData?.cfaData?.map((cfa) => cfa.cfaId);
   const segment = priceListData?.segmentsData?.map((segment) => segment.name);
 
-  const appliedCfaFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   useEffect(() => {
     if (priceListData?.code !== '' && !updatePriceList) {
@@ -62,7 +75,7 @@ export const usePriceListForm = (props: {
   }, [priceListData?.code]);
 
   const getSelectedIds = (key: any) =>
-    getSelectedFilterIds(appliedCfaFilters, key);
+    getSelectedFilterIds(appliedFilters, key);
 
   const {
     userViewPreference,
@@ -89,7 +102,7 @@ export const usePriceListForm = (props: {
     getPreferences();
   }, []);
 
-  const getCriteria = () => {
+  const getCriteria = (searchKey?: string) => {
     if (priceListData?.selectedCriteria === 'cfa') {
       cfaRequest({ workspaceId: selectedPrincipal, pageNo, pageSize });
     } else if (priceListData?.selectedCriteria === 'segment') {
@@ -98,13 +111,162 @@ export const usePriceListForm = (props: {
         customerGroupTypes: ['SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
       });
     } else if (priceListData?.selectedCriteria === 'customer') {
-      customerRequest({
+      const customerCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]
+        : '';
+      const mobileNumber = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]
+        : '';
+
+      const statusCode: InputItem[] = appliedFilters?.listInputItem
+        ? appliedFilters?.listInputItem[
+            ListInputItemOptions.customerStatus
+          ]?.filter((x) => x.selected)
+        : [];
+
+      let isActive;
+
+      let statusArray: boolean[] = [];
+      statusCode?.forEach((x) => {
+        if (x.value === 'Unlocked') {
+          statusArray = [...statusArray, true];
+        } else if (x.value === 'Locked') {
+          statusArray = [...statusArray, false];
+        }
+      });
+
+      if (statusArray?.length > 0) {
+        const regexPattern = new RegExp('true');
+        isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+      }
+
+      let payloadObj: any = {
         workspaceId: selectedPrincipal,
-        cfaIds: cfaIds || [],
-        pinCodes: segment || [],
+        includeWorkspaceMembers: 1,
         pageNo,
         pageSize,
+        cfaIds: cfaIds || [],
+        pinCodes: segment || [],
+        ...(searchKey && !_.isEmpty(searchKey) ? { searchKey } : {}),
+      };
+
+      const selectedCustomers: InputItem[] = appliedFilters?.listInputItem
+        ? appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+            (x) => x.selected
+          )
+        : [];
+
+      const selectedRoutes: InputItem[] = appliedFilters?.listInputItem
+        ? appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+            (x) => x.selected
+          )
+        : [];
+
+      const selectedDivisions: InputItem[] = appliedFilters?.listInputItem
+        ? appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+            (x) => x.selected
+          )
+        : [];
+
+      if (customerCode?.length > 0) {
+        payloadObj = { ...payloadObj, customerCode: customerCode };
+      }
+
+      if (selectedRoutes?.length > 0) {
+        payloadObj = {
+          ...payloadObj,
+          customerGroupIds: selectedRoutes.map((x) => x.id),
+        };
+      }
+      if (selectedCustomers?.length > 0) {
+        payloadObj = {
+          ...payloadObj,
+          inviteIds: selectedCustomers.map((x) => x.id),
+        };
+      }
+
+      const selectRoutes =
+        (appliedFilters?.treeInputItem &&
+          getSelectedPaths(
+            appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] ||
+              []
+          )) ||
+        [];
+
+      const selectedSegement =
+        (appliedFilters?.treeInputItem &&
+          getSelectedPaths(
+            appliedFilters?.treeInputItem[
+              TreeInputItemOptions.threadSegments
+            ] || []
+          )) ||
+        [];
+
+      if (selectRoutes?.length > 0) {
+        payloadObj = {
+          ...payloadObj,
+          routes: selectRoutes,
+        };
+      }
+
+      if (selectedSegement?.length > 0) {
+        payloadObj = {
+          ...payloadObj,
+          customer_segment: selectedSegement,
+        };
+      }
+      if (selectedDivisions?.length > 0) {
+        payloadObj = {
+          ...payloadObj,
+          divisionIds: selectedDivisions.map((x) => x.id),
+        };
+      }
+
+      if (mobileNumber?.length > 0) {
+        payloadObj = { ...payloadObj, searchKey: mobileNumber };
+      }
+
+      if (statusArray?.length > 0) {
+        payloadObj = { ...payloadObj, isActive };
+      }
+
+      const getOnBoardingStatus = () => {
+        const onBoardingStatus: InputItem[] = appliedFilters?.listInputItem
+          ? appliedFilters?.listInputItem[
+              ListInputItemOptions.onboardingStatus
+            ]?.filter((x) => x.selected)
+          : [];
+
+        const status = onBoardingStatus?.map((x) => {
+          if (x.value === 'Not Invited') {
+            return 'N';
+          } else if (x.value === 'Invited') {
+            return 'P';
+          } else if (x.value === 'Accepted') {
+            return 'A';
+          }
+          return '';
+        });
+
+        return status;
+      };
+
+      const onboardingStatus = getOnBoardingStatus();
+      if (onboardingStatus) {
+        payloadObj = { ...payloadObj, onboardingStatus };
+      }
+
+      customerFilter({
+        sellerWorkspaceId: selectedPrincipal,
       });
+      if (cfaView) {
+        payloadObj = {
+          ...payloadObj,
+          includeOrderCount: 1,
+        };
+      }
+
+      customerRequest(payloadObj);
     }
   };
 
@@ -117,7 +279,7 @@ export const usePriceListForm = (props: {
     JSON.stringify(appliedCustomerFilters),
     userViewPreference,
     getUserViewPreferenceResponse,
-    appliedCfaFilters,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -165,6 +327,9 @@ export const usePriceListForm = (props: {
       data: cfaResponse?.data?.cfas ?? [],
       isLoading: cfaResponse?.isLoading || cfaResponse?.isFetching,
       isError: cfaResponse?.isError,
+      startRecord: cfaResponse?.data?.startRecord || 0,
+      endRecord: cfaResponse?.data?.endRecord || 0,
+      totalCount: cfaResponse?.data?.totalCount || 0,
     },
     segmentData: {
       data: [
@@ -224,24 +389,41 @@ export const usePriceListForm = (props: {
       const isAllSelected = selectedIds?.every((x) => allIds?.includes(x));
       const ids = selectedIds ?? [];
       const remainIds = allIds ? allIds?.filter((x) => !ids?.includes(x)) : [];
+
       onChange(
         field,
         isAllSelected
-          ? (remainIds ?? [])
-          : ([...(allIds ?? []), ...(selectedIds ?? [])] ?? [])
+          ? remainIds ?? []
+          : [...(allIds ?? []), ...(selectedIds ?? [])] ?? []
       );
+
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? (customerRes?.data?.customers ?? [])
-            : (cfaResponse?.data?.cfas ?? []);
+            ? customerRes?.data?.customers
+                ?.filter((x) => x?.isActive === 1)
+                ?.map((item) => ({
+                  id: item?.id,
+                  customerName: item?.name ?? '',
+                  customerCode: item?.customerCode ?? '',
+                  firmName: item?.companyName ?? '',
+                  phoneNumber: item?.phone ?? '',
+                })) ?? []
+            : cfaResponse?.data?.cfas?.map((item) => ({
+                cfaId: item?.id,
+                cfaName: item?.supplierName,
+                cfaCode: item?.fulfillmentLocationCode,
+                city: `${item?.cityName}, ${item?.stateName}`,
+                mobile: item?.phone,
+                pinCode: item?.postalCode,
+              })) ?? [];
         const data =
           draftField === 'draftCustomerData'
-            ? (priceListData?.draftCustomerData ?? [])
-            : (priceListData?.draftCfaData ?? []);
+            ? priceListData?.draftCustomerData ?? []
+            : priceListData?.draftCfaData ?? [];
         onChange(
           draftField,
-          isAllSelected ? data : ([...data, ...selectedData] ?? [])
+          isAllSelected ? data : [...data, ...selectedData] ?? []
         );
       }
     };
@@ -249,26 +431,31 @@ export const usePriceListForm = (props: {
     return { checkboxIcon, handleCheckboxClick };
   };
 
-  const customerIds = customerRes?.data?.customers?.map((x) => x?.id) ?? [];
+  const currentPageCustomerIds =
+    customerRes?.data?.customers?.map((x) => x?.id) ?? [];
   const currentPagecfaIds = cfaResponse?.data?.cfas?.map((x) => x?.id) ?? [];
 
   const customerCheckboxData = getCheckboxData(
     priceListData?.customersData?.map((x) => x?.id),
-    priceListData?.draftCustomerIds,
+    priceListData?.draftCustomerIds?.length > 0
+      ? priceListData?.customersData?.map((x) => x?.id)
+      : [],
     'draftCustomerIds',
     onChange
   );
 
   const draftCustomerCheckboxData = getCheckboxData(
     priceListData?.customerIds,
-    customerIds,
+    currentPageCustomerIds,
     'customerIds',
     onChange,
     'draftCustomerData'
   );
   const cfaCheckboxData = getCheckboxData(
-    priceListData?.cfaData?.map((x) => x?.id),
-    priceListData?.draftCfaIds,
+    priceListData?.cfaData?.map((x) => x?.cfaId),
+    priceListData?.draftCfaIds?.length > 0
+      ? priceListData?.cfaData?.map((x) => x?.cfaId)
+      : [],
     'draftCfaIds',
     onChange
   );
@@ -280,6 +467,14 @@ export const usePriceListForm = (props: {
     onChange,
     'draftCfaData'
   );
+
+  const onSearchSelectEnter = () => {
+    getCriteria(searchKey);
+  };
+
+  const handleCancelSearch = () => {
+    getCriteria();
+  };
 
   const customerColumns = useReactTableCell(
     customersCriteria,
@@ -372,5 +567,7 @@ export const usePriceListForm = (props: {
     pageSize,
     pageNo,
     filterFoldersByGroupIds,
+    onSearchSelectEnter,
+    handleCancelSearch,
   };
 };

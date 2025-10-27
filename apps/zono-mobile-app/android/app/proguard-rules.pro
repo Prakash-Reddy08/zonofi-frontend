@@ -1,41 +1,73 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ===========================
+# React Native 0.77 (Old Architecture)
+# ===========================
 
-# Add any project specific keep options here:
-
-# Minimal ProGuard rules for React Native 0.76 (Old Architecture)
-
-# Keep React Native core
+# --- Core React Native classes ---
 -keep class com.facebook.react.** { *; }
 -keep class com.facebook.jni.** { *; }
 
-# Keep React Native bridge and modules
+# --- React Native Bridge and Modules ---
 -keep class * extends com.facebook.react.ReactPackage { *; }
 -keep class * implements com.facebook.react.bridge.NativeModule { *; }
 -keepclassmembers class * {
     @com.facebook.react.bridge.ReactMethod <methods>;
 }
 
-# Keep your app classes
+# --- Keep TurboModules and JSIModules (coexist with Old Arch) ---
+-keep class com.facebook.react.turbomodule.** { *; }
+-keep class com.facebook.react.fabric.** { *; }
+-keep class com.facebook.react.uimanager.** { *; }
+-keep class com.facebook.react.bridge.** { *; }
+
+# --- Keep Hermes (newer versions in RN 0.77) ---
+-keep class com.facebook.hermes.** { *; }
+-dontwarn com.facebook.hermes.**
+
+# --- Keep common RN UI components ---
+-keep class com.facebook.yoga.** { *; }
+-keep class com.facebook.soloader.** { *; }
+
+# --- Keep your App classes ---
 -keep class com.zotok.BuildConfig { *; }
+-keep class com.zotok.** { *; }
 
-# Keep your third-party libraries
+# --- Keep third-party libraries ---
+## react-native-svg
 -keep class com.horcrux.svg.** { *; }
--keep class com.swmansion.reanimated.** { *; }
 
-# NewRelic
+## Reanimated 3
+-keep class com.swmansion.reanimated.** { *; }
+-dontwarn com.swmansion.reanimated.**
+
+## Gesture Handler
+-keep class com.swmansion.gesturehandler.** { *; }
+
+## Flipper (in debug only)
+-keep class com.facebook.flipper.** { *; }
+-dontwarn com.facebook.flipper.**
+
+# --- NewRelic ---
 -keep class com.newrelic.** { *; }
 -dontwarn com.newrelic.**
 
-# Essential attributes
+# --- Network libraries (if used) ---
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn javax.annotation.**
+
+# --- JSON serialization (e.g. Gson, Moshi) ---
+-keep class com.google.gson.** { *; }
+-dontwarn com.google.gson.**
+
+# --- Essential attributes ---
 -keepattributes Signature
 -keepattributes *Annotation*
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
 
-# Suppress common warnings
+# --- Common Suppressions ---
 -dontwarn com.facebook.react.**
+-dontwarn com.facebook.yoga.**
+-dontwarn com.facebook.soloader.**
+-dontwarn androidx.core.**
+-dontwarn android.webkit.**

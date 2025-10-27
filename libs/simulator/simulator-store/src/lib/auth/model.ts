@@ -113,7 +113,7 @@ export interface SendOTPRequest {
   authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
-  isSelfOnboarding?: boolean;
+  doCreateUser?: boolean;
   message?: string;
 }
 export interface ResendOTPRequest {

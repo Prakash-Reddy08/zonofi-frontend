@@ -89,6 +89,7 @@ const MessageTemplateView = forwardRef(
       template,
       bannerData,
       TemplateComponents(variant),
+      msgType,
       generateFileUrlPayload
     );
 
@@ -157,8 +158,8 @@ const MessageTemplateView = forwardRef(
           background: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-              ? msgTheme.background.failure
-              : msgTheme.background[variant],
+            ? msgTheme.background.failure
+            : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (

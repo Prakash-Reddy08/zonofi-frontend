@@ -4,14 +4,17 @@ import {
   getIsJTBDTourActive,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  OrderStatusEnum,
   PoFile,
   useAppSelector,
   useLazyGetCartQuery,
+  useNotifyToBuyerMutation,
   useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CurrentPage } from './interface';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { triggerToastMessage } from '../utils/utils';
 
 interface ChatActionCreateOrderFooterProps {
   cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
@@ -30,6 +33,7 @@ export const useChatActionCreateOrderFooter = ({
   const popupRef = useRef<PopupActions>(null);
 
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
 
   const [discountInputValue, setDiscountInputVaue] = useState<number>();
   const [discountType, setDiscountType] = useState<'percent' | 'direct'>(
@@ -48,16 +52,23 @@ export const useChatActionCreateOrderFooter = ({
     }
     return CurrentPage.THREADS;
   }, []);
+  const isDraftOrder = useMemo(() => {
+    return [
+      OrderStatusEnum.ORDER_CREATED,
+      OrderStatusEnum.ADDING_ITEMS,
+      OrderStatusEnum.DRAFT,
+    ].includes(cartAPIResponse?.data?.files?.[0]?.status || '');
+  }, [cartAPIResponse]);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
         : [
-              CurrentPage.SEARCH_AND_ADD_PRODUCT,
-              CurrentPage.CUSTOMERS_PAGE,
-            ].includes(currentPage)
-          ? selectedCustomer?.id
-          : '',
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.id
+        : '',
     [currentChannel, currentPage, selectedCustomer]
   );
 
@@ -78,6 +89,12 @@ export const useChatActionCreateOrderFooter = ({
       },
       inviteId: selectedPrincipal.sellerId,
       fetchPoDetails: false,
+    });
+  };
+  const handleNotifyToBuyer = () => {
+    notifyToBuyer({
+      sellerWorkspaceId: currentChannel?.workspaceId || '',
+      poFileId: poFileId,
     });
   };
   const currentPoNumber = useMemo(
@@ -106,6 +123,14 @@ export const useChatActionCreateOrderFooter = ({
       setAddPoNumber(false);
     }
   }, [updatePOFileAPIResponse]);
+  useEffect(() => {
+    if (notifyToBuyerResponse.isSuccess) {
+      triggerToastMessage({
+        message: 'Successfully sent draft order!',
+        type: 'success',
+      });
+    }
+  }, [notifyToBuyerResponse]);
   return {
     isJtbdTourActive,
     discountInputValue,
@@ -125,5 +150,7 @@ export const useChatActionCreateOrderFooter = ({
     onPopupClose,
     popupRef,
     orderStatus,
+    isDraftOrder,
+    handleNotifyToBuyer,
   };
 };

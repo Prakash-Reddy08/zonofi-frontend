@@ -77,7 +77,7 @@ export const IdentificationConfirmationModal: React.FC<
           </div>
 
           <div className="primary-font-regular seller-font-size-medium">
-            {`+${customerDetails?.telephone.slice(1, 3)}-${customerDetails?.telephone.slice(3)}`}
+            {`+${customerDetails?.telephone}`}
           </div>
           <SHARED_SVGS.CloseFilled
             color="#DD360C"

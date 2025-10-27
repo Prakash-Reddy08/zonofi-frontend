@@ -13,6 +13,7 @@ import {
   Invoice,
 } from '@zonofi/seller-rtk-store';
 import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
+import { ValidationRule } from '@zonofi/common';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -124,7 +125,6 @@ export interface OrderDetailsEditModalGroupRefObject {
   showReorderModal: () => void;
   showAddProductModal: () => void;
   showDiscountModal: () => void;
-  showOrderLineDetailModal: () => void;
   showOrderSummaryModal: () => void;
   showOrderTagModal: () => void;
   showCancelOrderModal: () => void;
@@ -409,6 +409,7 @@ export interface PaymentFieldState {
   keyboardType?: InputKeyboardType;
   value?: string;
   required?: boolean;
+  validateInput?: ValidationRule;
 }
 
 export interface PaymentDataState {

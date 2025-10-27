@@ -127,9 +127,7 @@ export const ThreadSearchView: React.FC = () => {
               />
             ),
             descText: item?.name || '-',
-            subDescText: item?.phone
-              ? `+91 ${item?.phone?.slice(3)} | ${item?.name}`
-              : '-',
+            subDescText: item?.phone ? `+${item?.phone} | ${item?.name}` : '-',
             onPress: () => routeToConversationScreen(item.id),
             isloading: loader && loadingUserId === item.id,
           })) || []
@@ -146,7 +144,7 @@ export const ThreadSearchView: React.FC = () => {
             ),
             descText: thread?.name || thread?.customer?.companyName || '-',
             subDescText: thread?.customer?.phone
-              ? `+91 ${thread?.customer?.phone?.slice(3)} | ${thread?.customer?.name}`
+              ? `+${thread?.customer?.phone} | ${thread?.customer?.name}`
               : '-',
             onPress: () => routeToConversationScreen(thread.id),
             isloading: loader && loadingUserId === thread.id,

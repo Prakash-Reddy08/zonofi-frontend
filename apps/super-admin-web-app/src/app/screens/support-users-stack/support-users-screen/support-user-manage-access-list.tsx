@@ -462,7 +462,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                 />
                 {accessItem?.user?.mobile && (
                   <span className="primary-font-regular support-customer-list-avatar-name-text">
-                    {accessItem?.user?.mobile.slice(3)}
+                    +{accessItem?.user?.mobile}
                   </span>
                 )}
                 {accessItem?.user?.email && (
@@ -603,7 +603,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           : 'Access Successfully Updated';
       const descriptionMessage = `We have successfully ${
         accessDetails.actionType === ActionType.ADD_ACCESS ? 'added' : 'updated'
-      } ${selectedWorkspace?.spaceName} access for ${location.state.headerText} user`;
+      } ${selectedWorkspace?.spaceName} access for ${
+        location.state.headerText
+      } user`;
       setToastState({
         isOpen: true,
         title: titleMessage,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import {
   ConversationData,
@@ -34,12 +34,9 @@ interface ConversationCardProps {
   onItemPress: (item: ConversationData) => void;
   onMorePress?: (conversationId: string, name: string, status: string) => void;
   onAssignMemberPress?: (conversationId: string, name: string) => void;
-  onSwipeOpen?: () => void;
-  onSwipeClose?: () => void;
-  isOpen?: boolean;
-  isEnable?: boolean;
   containerStyle?: ViewStyle;
   showRightArrow?: boolean;
+  isEnabledSwipe?: boolean;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -47,12 +44,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onItemPress,
   onMorePress,
   onAssignMemberPress,
-  onSwipeOpen,
-  onSwipeClose,
-  isOpen,
-  isEnable = true,
   containerStyle,
   showRightArrow = false,
+  isEnabledSwipe = true,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
   const {
@@ -63,6 +57,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 
   const [showAllTags, setShowAllTags] = useState(false);
   const visibleTags = showAllTags ? tags : tags.slice(0, 2);
+  const islockedWidgetChat = useMemo(
+    () => item?.isWidgetChat && item?.chatId === item?.customerId,
+    [item?.isWidgetChat, item?.chatId, item?.customerId]
+  );
 
   // ✅ Right Swipe Actions
   const renderRightActions = (
@@ -157,9 +155,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       rightThreshold={0}
       leftThreshold={40}
       friction={2}
-      onSwipeableOpen={() => onSwipeOpen?.()}
-      onSwipeableClose={() => onSwipeClose?.()}
-      enabled={isEnable}
+      enabled={!islockedWidgetChat && isEnabledSwipe}
     >
       <TouchableOpacity
         activeOpacity={0.7}
@@ -172,7 +168,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,
         ]}
-        onPress={() => onItemPress(item)}
+        onPress={() => {
+          if (!islockedWidgetChat) onItemPress?.(item);
+        }}
+        disabled={islockedWidgetChat}
       >
         {/* Status and time info */}
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -210,6 +209,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 }`}</Text>
               </View>
             )}
+
+            {islockedWidgetChat && <SVGS.LockIcon width={12} height={12} />}
           </View>
 
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>

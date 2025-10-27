@@ -1038,6 +1038,10 @@ export interface salesTeamCheckReport {
   paymentCollectedByCash: number;
   paymentCollectedByCheque: number;
   paymentCollectedValue: string;
+  clockInLocationLat?: string;
+  clockInLocationLng?: string;
+  clockOutLocationLat?: string;
+  clockOutLocationLng?: string;
 }
 
 export interface salesTeamCheckinReportResponse {

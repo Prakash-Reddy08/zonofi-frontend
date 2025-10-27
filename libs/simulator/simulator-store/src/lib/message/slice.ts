@@ -107,7 +107,6 @@ export const msgSlice = createSlice({
         JSON.stringify(state.messages || [])
       ) as MessageEnvelope[];
       const end = performance.now();
-      console.log('time taken for parsing : ', (end - start).toFixed(2), ' ms');
 
       if (messagePayload._id) {
         // Update existing message
@@ -119,11 +118,6 @@ export const msgSlice = createSlice({
           }
         );
         const endFindingIdx = performance.now();
-        console.log(
-          'time taken for finding index : ',
-          (endFindingIdx - startFindingIdx).toFixed(2),
-          ' ms'
-        );
         if (existingMessageIndex !== -1) {
           const oldMessage = {
             ...existingChannel[existingMessageIndex],
@@ -163,11 +157,6 @@ export const msgSlice = createSlice({
       const startSorting = performance.now();
       existingChannel.sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
       const endSorting = performance.now();
-      console.log(
-        'time taken for sorting : ',
-        (endSorting - startSorting).toFixed(2),
-        ' ms'
-      );
       state.messages = existingChannel;
     },
     updateUnreadMessageCount(

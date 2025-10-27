@@ -1,9 +1,11 @@
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import Icon from 'react-native-easy-icon';
-import { Text } from '../../common';
+import { Text, TextInput } from '../../common';
 import { Dropdown } from 'react-native-element-dropdown';
 import { ACTUAL_WIDTH } from '../../constants';
+import { InputKeyboardType } from '../../types';
+import { onlyDigits } from '@zonofi/common';
 
 const monthlyRecurrence_DayOptions = [
   {
@@ -142,7 +144,8 @@ export const CampaignMonthlyRecurrenceCard: React.FC<
                 placeholderTextColor={'#00000066'}
                 value={monthlyInput}
                 onChangeText={onChangeMonthInput}
-                keyboardType="numeric"
+                keyboardType={InputKeyboardType.NUMBER}
+                validateInput={onlyDigits}
               />
             )}
 

@@ -222,7 +222,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
                     { color: colors['lightTheme'].dimGray },
                   ]}
                 >
-                  {customerDetails.telephone?.slice(3)}
+                  {customerDetails.telephone}
                 </Text>
               )}
             </View>

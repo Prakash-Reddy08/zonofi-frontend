@@ -7,7 +7,6 @@ import {
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
-  formatToIndianCurrency,
   globalStyles,
   InputKeyboardType,
   SelectInput,
@@ -18,8 +17,14 @@ import {
   SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { ValidationRule, isIos, valueRequired } from '@zonofi/common';
+import {
+  ValidationRule,
+  amountValidate,
+  isIos,
+  valueRequired,
+} from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { i18nService } from '@zonofi/i18n';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
@@ -36,6 +41,7 @@ interface InputItem {
   textInputheight?: number;
   maxLength?: number;
   requireCount?: boolean;
+  validateInput?: ValidationRule;
 }
 
 export const ProductEditForm: React.FC<ProductEditFormProps> = ({
@@ -49,7 +55,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   const onUpdateProductInfo = (key: keyof IAddProduct, value: string) => {
     let updatedVal = value;
     if (key === 'price') {
-      updatedVal = key === 'price' ? formatToIndianCurrency(value) : value;
+      updatedVal = value;
     }
     setProduct((prev) => ({
       ...prev,
@@ -78,9 +84,10 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         type: 'text',
         keyVal: 'price',
         label: ' Selling Price* ',
-        prefix: '₹',
+        prefix: i18nService.getCurrencySymbol(),
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
+        validateInput: amountValidate,
       },
       {
         type: 'text',
@@ -170,6 +177,11 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
                   globalStyles.flex1,
                   isIos() ? globalStyles.pV2 : globalStyles.pV0,
                 ]}
+                validateInput={
+                  inputProps.keyVal === 'price'
+                    ? inputProps.validateInput
+                    : undefined
+                }
                 {...inputProps}
               />
             );

@@ -173,7 +173,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         <View style={styles.detailsRow3}>
           {renderItem(
             'Mobile Number',
-            '+91 ' + selectedInvite?.phone?.slice(3),
+            '+' + selectedInvite?.phone,
             '48%',
             userData?.mobile !== selectedInvite?.phone ? 'Not Verified' : '',
             userData?.mobile !== selectedInvite?.phone ? (

@@ -106,7 +106,7 @@ export const usePubnubListener = () => {
         Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
       >
     ) => {
-      console.log('pubnub-listener Debug: handleMessage function: ', envelope);
+      // console.log('pubnub-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
         const {
@@ -140,7 +140,7 @@ export const usePubnubListener = () => {
         envelope.message = message;
 
         processMessage(envelope as MessageEnvelope);
-        console.log('pubnub-listener Debug: message: ', message);
+        // console.log('pubnub-listener Debug: message: ', message);
         const isMyMessage = isOwnMessage(message?.sId);
         // Update unread count and channel details
         // if (channel !== currentChannel) {

@@ -103,7 +103,7 @@ export const ThreadListCustomerDetails: React.FC<any> = () => {
         <span style={styles.channelDetailsValue}>
           {renderWithSkeleton(
             fetchSelectedCustomerDetailsResponse?.data?.telephone
-              ? `+91 ${fetchSelectedCustomerDetailsResponse?.data?.telephone?.substring(3)}`
+              ? `+${fetchSelectedCustomerDetailsResponse?.data?.telephone}`
               : ''
           )}
         </span>

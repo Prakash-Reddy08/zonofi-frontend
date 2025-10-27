@@ -62,7 +62,7 @@ export const PendingInvoices: React.FC = () => {
         dueDate: !isNull(invoice?.dueDate)
           ? moment(invoice?.dueDate).format('DD/MM/YYYY')
           : '-',
-        invoiceAmt: getFormattedAmount(invoice?.invoiceAmount),
+        invoiceAmt: getFormattedAmount(invoice?.invoiceAmount, true),
         action: <></>,
       };
     });
@@ -79,7 +79,9 @@ export const PendingInvoices: React.FC = () => {
 
   useEffect(() => {
     invoiceAPI({
-      endDate: `${moment(new Date(), 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`,
+      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
       pageNo: pageNo,
       pageSize: 20,
       sortBy: 'createdDate',

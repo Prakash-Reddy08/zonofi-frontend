@@ -2,11 +2,11 @@ import React from 'react';
 import { InviteUserType, OrderStatus } from '../types';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { formatToIndianCurrency } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
 import { Text } from '../common';
 import { isEmpty, isNull } from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface FeedsItemContentProps {
   user_Name: string;
@@ -43,9 +43,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
     };
   } = {
     principal: {
-      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ₹${formatToIndianCurrency(
-        orderValue
-      )} has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
+      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ${getFormattedAmount(orderValue)}, has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
       )}`,
       [OrderStatus.ADDING_ITEMS]: `A new item added from ${userName} at ${formatOrderDate(
@@ -54,9 +52,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       [OrderStatus.BILLED]: `Invoice has been raised for Order #${refOrderNumber}# was generated at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
-        orderValue
-      )}, has been approved at ${formatOrderDate(orderDate)}`,
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ${getFormattedAmount(orderValue)}, has been approved at ${formatOrderDate(orderDate)}`,
       [OrderStatus.DELIVERED]: `Order  #${refOrderNumber}# with an invoice has been delivered at ${formatOrderDate(
         orderDate
       )}`,
@@ -67,23 +63,17 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
         orderDate
       )}`,
       ...(loggedUserType === InviteUserType.CFA_LOWER && {
-        [OrderStatus.WAITING_FOR_CONFIRMATION]: `Order #${refOrderNumber}# of ${formatToIndianCurrency(
-          orderValue
-        )} from ${userName} has been submitted and is awaiting your approval.\n
+        [OrderStatus.WAITING_FOR_CONFIRMATION]: `Order #${refOrderNumber}# of ${getFormattedAmount(orderValue)} from ${userName} has been submitted and is awaiting your approval.\n
         Order Date: ${formatOrderDate(orderDate)}`,
       }),
     },
     distributor: {
-      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `Your order of ₹${formatToIndianCurrency(
-        orderValue
-      )} has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(orderDate)}`,
+      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `Your order of $${getFormattedAmount(orderValue)}, has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(orderDate)}`,
       [OrderStatus.ADDING_ITEMS]: `A item has been added at ${formatOrderDate(orderDate)}`,
       [OrderStatus.BILLED]: `A new invoice for Order #${refOrderNumber}# has been generated at ${formatOrderDate(
         orderDate
       )}.`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
-        orderValue
-      )} has been approved at ${formatOrderDate(orderDate)}`,
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ${getFormattedAmount(orderValue)}, has been approved at ${formatOrderDate(orderDate)}`,
       [OrderStatus.DISPATCHED]: `Your order #${refOrderNumber}# with an invoice has been dispatched at ${formatOrderDate(
         orderDate
       )}`,
@@ -95,9 +85,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       )}`,
     },
     sales: {
-      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ₹${formatToIndianCurrency(
-        orderValue
-      )} has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
+      [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ${getFormattedAmount(orderValue)}, has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
       )}`,
       [OrderStatus.ADDING_ITEMS]: `A new item added from ${userName} at ${formatOrderDate(
@@ -106,9 +94,7 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
       [OrderStatus.BILLED]: `An invoice has been raised for Order #${refOrderNumber}#. Invoice was generated for ${userName} ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
-        orderValue
-      )}, placed, has been approved at ${formatOrderDate(orderDate)}`,
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ${getFormattedAmount(orderValue)}, placed, has been approved at ${formatOrderDate(orderDate)}`,
       [OrderStatus.DELIVERED]: `Order #${refOrderNumber}# with an invoice has been delivered ${formatOrderDate(
         orderDate
       )}`,
