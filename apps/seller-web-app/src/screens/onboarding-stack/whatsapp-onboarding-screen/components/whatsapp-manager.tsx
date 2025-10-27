@@ -104,6 +104,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   deleteWabaAccountApi,
   deleteWabaAccountApiResponse,
   toggleWhatsappCatalogue,
+  setOpenWabaDetailsDrawer,
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
@@ -222,6 +223,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
     return [
+      {
+        text: 'View Other Details',
+        icon: SHARED_SVGS.ViewEye,
+        onClick: () => {
+          setOpenWabaDetailsDrawer(true);
+        },
+      },
+
       ...(isActive
         ? [
             {
@@ -259,7 +268,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               text: 'Resync WhatsApp Catalogue',
               icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
-                reSyncWhatsappCatalogue(item?.wabaId);
+                reSyncWhatsappCatalogue(
+                  item?.wabaId,
+                  item?.isCatalogueSyncEnable,
+                  item?.id
+                );
               },
             },
           ]
@@ -805,13 +818,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
-        className="whatsapp-manager__title primary-font-semibold"
+        className="whatsapp-manager__title"
         sx={{
           fontFamily: 'Segoe-UI-VF',
-          fontWeight: 600,
+          fontWeight: 700,
           marginLeft: '8px',
           fontSize: '20px',
           lineHeight: '28px',
+          color: '#000',
         }}
       >
         WhatsApp Account Manager

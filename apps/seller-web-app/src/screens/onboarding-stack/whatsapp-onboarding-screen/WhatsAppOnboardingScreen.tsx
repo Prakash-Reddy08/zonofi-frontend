@@ -14,7 +14,7 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
 import { useWhatsappManager } from './hooks/use-whatsapp-manager';
-import { MultiToast } from '@zonofi/seller-design-system';
+import { MultiToast, WabaDetailsDrawer } from '@zonofi/seller-design-system';
 import {
   MultiToastType,
   dispatch,
@@ -100,6 +100,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isOnboarded, setIsOnboarded] = useState(false);
 
   const [isToastOpen, setIsToastOpen] = useState(false);
+  const [openWabaDetailsDrawer, setOpenWabaDetailsDrawer] = useState(false);
 
   // Whatsapp-WABA-Drawer States
   const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
@@ -222,6 +223,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         deleteWabaAccountApiResponse={deleteWabaAccountApiResponse}
         reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
         toggleWhatsappCatalogue={toggleWhatsappCatalogue}
+        setOpenWabaDetailsDrawer={setOpenWabaDetailsDrawer}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -306,6 +308,26 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           ]}
         />
       )}
+      {openWabaDetailsDrawer &&
+        //   <WabaDetailsDrawer
+        //   isOpen={openWabaDetailsDrawer}
+        //   onClose={() => {
+        //     setOpenWabaDetailsDrawer(false);
+        //   }}
+        //   data={wabaTemplateList}
+        //   editFBM={editFBM}
+        //   setEditFBM={setEditFBM}
+        //   editCatalogue={editCatalogue}
+        //   setEditCatalogue={setEditCatalogue}
+        //   errorMsg={errorMsg}
+        //   setErrorMsg={setErrorMsg}
+        //   onChange={onChange}
+        //   isFbmLoading={isFbmLoading}
+        //   onSaveFbm={onSaveFbm}
+        //   isCatalogueSyncLoading={isCatalogueSyncLoading}
+        //   onSaveCatalogueSync={onSaveCatalogueSync}
+        // />
+        null}
     </>
   );
 };
