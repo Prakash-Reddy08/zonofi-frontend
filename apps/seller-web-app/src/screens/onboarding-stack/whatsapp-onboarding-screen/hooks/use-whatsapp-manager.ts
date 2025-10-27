@@ -232,12 +232,19 @@ export const useWhatsappManager = () => {
     fetchUpdateWahaQrCodeApi(id);
   };
 
-  const reSyncWhatsappCatalogue = (wabaId: string) => {
+  const reSyncWhatsappCatalogue = (
+    wabaId: string,
+    enable: boolean,
+    waConfigId: string
+  ) => {
     syncWhatsappCatalogueApi({
       body: {
         wabaId: wabaId,
         workspaceId: workspaceId,
         catalogueName: workspaceData?.spaceName ?? '',
+        waConfigId,
+        provider: 'redington',
+        isCatalogueSyncEnable: enable,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -257,6 +264,7 @@ export const useWhatsappManager = () => {
         provider,
         isCatalogueSyncEnable: enable,
         wabaId,
+        catalogueName: workspaceData?.spaceName,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -596,6 +604,12 @@ export const useWhatsappManager = () => {
               toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId,
             workspaceId: workspaceId,
             catalogueName: workspaceData?.spaceName,
+            waConfigId:
+              toggleWhatsappCatalogueAPIResponse?.originalArgs?.body.waConfigId,
+            provider: 'redington',
+            isCatalogueSyncEnable:
+              toggleWhatsappCatalogueAPIResponse?.originalArgs?.body
+                ?.isCatalogueSyncEnable,
           },
           params: {
             sellerWorkspaceId: workspaceId,
