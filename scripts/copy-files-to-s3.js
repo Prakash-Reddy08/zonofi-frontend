@@ -66,8 +66,7 @@ let command2 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
   --recursive \
   --exclude '*' \
   --include '*.js' \
-  --region ${region} \
-  --content-encoding gzip`;
+  --region ${region} `;
 
 const command3 = `aws cloudfront create-invalidation \
   --distribution-id ${invalidationId} \
@@ -86,8 +85,7 @@ if (appName === '') {
     --recursive \
     --exclude '*' \
     --include '*.js' \
-    --region ${region} \
-    --content-encoding gzip`;
+    --region ${region}`;
 }
 
 let command4 = '';
