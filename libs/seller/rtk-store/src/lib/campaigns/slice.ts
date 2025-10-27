@@ -65,6 +65,11 @@ export const campaignInitialState: CampaignDataProps = {
   productsData: [],
   dateError: '',
   buttons: [],
+  selectedBot: {
+    botName: '',
+    status: false,
+    triggers: '',
+  },
   headerDetails: {
     campaignHeaderFormat: '',
     headerText: '',

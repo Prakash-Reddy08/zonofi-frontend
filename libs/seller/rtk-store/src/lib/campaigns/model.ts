@@ -1006,10 +1006,16 @@ export interface CampaignDataProps {
   buttons?: string[];
   productsData?: Product[];
   adSource?: AdSource;
+  botEnable?: boolean;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
+  };
+  selectedBot?: {
+    botName: string;
+    status: boolean;
+    triggers: string;
   };
   audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
   footerText?: string;
