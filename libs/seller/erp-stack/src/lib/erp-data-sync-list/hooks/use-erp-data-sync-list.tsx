@@ -102,6 +102,7 @@ export const useErpDataSyncList = () => {
           </span>
         );
       case ListErpUploadsStatus.PREPARING:
+      case ListErpUploadsStatus.WAITING:
         return (
           <span
             style={{
@@ -112,7 +113,7 @@ export const useErpDataSyncList = () => {
             }}
             className="primary-font-semibold seller-font-size-small"
           >
-            PREPARING
+            {status}
           </span>
         );
       case ListErpUploadsStatus.CONFIRMED:

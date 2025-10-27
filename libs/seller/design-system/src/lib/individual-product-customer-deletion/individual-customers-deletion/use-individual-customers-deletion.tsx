@@ -24,23 +24,19 @@ import _ from 'lodash';
 import { GetString } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
 
-interface UseIndividualCustomHeaderProps {
+interface UseIndividualCustomersDeletionProps {
   type: DeleteStatusEnum;
 }
 
-export const useIndividualCustomHeader = ({
+export const useIndividualCustomersDeletion = ({
   type,
-}: UseIndividualCustomHeaderProps) => {
-  const [startRecord, setStartRecord] = useState<number>(0);
-  const [endRecord, setEndRecord] = useState<number>(0);
-  const [totalRecords, setTotalRecords] = useState<number>(0);
+}: UseIndividualCustomersDeletionProps) => {
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
   const [selectedList, setSelectedList] = useState<CustomerData[]>([]);
 
-  const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
-    useLazyDataFlushQuery();
+  const [deleteSelectedCustomer] = useLazyDataFlushQuery();
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [customerDetails, setCustomerDetails] = useState<CustomerData[]>([]);
   console.log(customerDetails, 'customerDetails');
@@ -48,6 +44,7 @@ export const useIndividualCustomHeader = ({
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [showSelect, setShowSelect] = useState<boolean>(false);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKeyText = useAppSelector(getSearchKey);
@@ -259,7 +256,7 @@ export const useIndividualCustomHeader = ({
 
   const getCustomerData = () => {
     const filterCustomerDetails =
-      type === DeleteStatusEnum.INDIVIDUALCUSTOMER
+      type === DeleteStatusEnum.INDIVIDUALCUSTOMER && !showSelect
         ? customerDetails
         : selectedList;
 
@@ -269,6 +266,7 @@ export const useIndividualCustomHeader = ({
         postalCode: item?.postalCode,
         cityName: item?.cityName,
       });
+      const isLocked = item.isActive === 0;
       return {
         customerName: {
           title: (
@@ -342,7 +340,34 @@ export const useIndividualCustomHeader = ({
           ) : (
             <GetString text={address} />
           ),
-        customerStatus: '-',
+        customerStatus: (
+          <div className="icon_section">
+            <span
+              title={isLocked ? 'Locked' : 'Unlocked'}
+              className={`customer-status ${isLocked ? 'locked' : 'unlocked'}`}
+            >
+              <span className="customer-status-container">
+                <img
+                  src={
+                    isLocked
+                      ? SHARED_SVGS.LockIconNew
+                      : SHARED_SVGS.UnLockIconNew
+                  }
+                  width={16}
+                  height={16}
+                  alt={isLocked ? 'Locked' : 'Unlocked'}
+                />
+                <span
+                  className={`customer-status-container-text ${
+                    isLocked ? 'locked' : 'unlocked'
+                  } primary-font-regular`}
+                >
+                  {isLocked ? 'Locked' : 'Unlocked'}
+                </span>
+              </span>
+            </span>
+          </div>
+        ),
       };
     });
   };
@@ -457,9 +482,6 @@ export const useIndividualCustomHeader = ({
 
   React.useEffect(() => {
     if (customersListResponse?.isSuccess) {
-      setStartRecord(customersListResponse?.data?.startRecord || 0);
-      setEndRecord(customersListResponse?.data?.endRecord || 0);
-      setTotalRecords(customersListResponse?.data?.totalCount || 0);
       setCustomerDetails(customersListResponse?.data?.customers || []);
     }
   }, [customersListResponse]);
@@ -502,9 +524,6 @@ export const useIndividualCustomHeader = ({
           //   sales: salesView || cfaView,
         };
   return {
-    startRecord,
-    endRecord,
-    totalRecords,
     pageNo,
     setPageNo,
     pageSize,
@@ -519,6 +538,9 @@ export const useIndividualCustomHeader = ({
     onDeleteCustomers,
     onSearchSelectEnter,
     handleClearSelection,
+    customersListResponse,
+    showSelect,
+    setShowSelect,
   };
 };
 

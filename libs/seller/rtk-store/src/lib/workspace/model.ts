@@ -355,6 +355,7 @@ export interface DataFlushRequest {
     workspaceId?: string;
     type?: DataFlushEnum;
     inviteIds?: string[];
+    productVariantIds?: string[];
   };
   params?: {
     sellerWorkspaceId?: string;

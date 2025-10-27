@@ -8,7 +8,10 @@ import { DeleteModal } from './common';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { IndividualProductCustomerDeletion } from '@zonofi/seller-design-system';
+import {
+  IndividualCustomersDeletions,
+  IndividualProductsDeletions,
+} from '@zonofi/seller-design-system';
 
 interface ManageAccountProps {}
 
@@ -250,7 +253,10 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   }`}
                   onClick={() => {
                     setDeletionStatus(DeleteStatusEnum.INDIVIDUALCUSTOMER);
-                    setDrawerOpen(true);
+                    setDrawerOpen({
+                      action: true,
+                      status: DeleteStatusEnum.INDIVIDUALCUSTOMER,
+                    });
                   }}
                 >
                   <div className="manage-account-section-body-content-option-text">
@@ -372,9 +378,9 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     className="manage-account-section-body-content-option-radio"
                   />
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`Select Individual Products`}</span>
+                    <span className="heading">{`All Products`}</span>
                     <span className="sub-heading">
-                      Select individual products to delete
+                      Products created for demo and personal
                     </span>
                   </div>
                 </div>
@@ -384,14 +390,18 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                       ? '-individualselected'
                       : ''
                   }`}
-                  onClick={() =>
-                    setDeletionStatus(DeleteStatusEnum.INDIVIDUALPRODUCT)
-                  }
+                  onClick={() => {
+                    setDeletionStatus(DeleteStatusEnum.INDIVIDUALPRODUCT);
+                    setDrawerOpen({
+                      action: true,
+                      status: DeleteStatusEnum.INDIVIDUALPRODUCT,
+                    });
+                  }}
                 >
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`All Products`}</span>
+                    <span className="heading">{`Select Individual Products`}</span>
                     <span className="sub-heading">
-                      Products created for demo and personal
+                      Select individual products to delete
                     </span>
                   </div>
                 </div>
@@ -597,14 +607,30 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
           )}
         </div> */}
       </div>
-      {drawerOpen && (
-        <IndividualProductCustomerDeletion
-          drawerOpen={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          type={deletionStatus}
-          setDeletionStatus={setDeletionStatus}
-        />
-      )}
+      {drawerOpen?.action &&
+        (() => {
+          const isCustomer =
+            drawerOpen?.status === DeleteStatusEnum.INDIVIDUALCUSTOMER;
+          const Component = isCustomer
+            ? IndividualCustomersDeletions
+            : IndividualProductsDeletions;
+
+          const handleClose = () =>
+            setDrawerOpen({
+              action: false,
+              status: null,
+            });
+
+          return (
+            <Component
+              drawerOpen={drawerOpen.action}
+              onClose={handleClose}
+              type={deletionStatus}
+              setDeletionStatus={setDeletionStatus}
+            />
+          );
+        })()}
+
       <ZoToast
         displayToast={toastObj.displayToast}
         toastMessage={toastObj.toastMessage}

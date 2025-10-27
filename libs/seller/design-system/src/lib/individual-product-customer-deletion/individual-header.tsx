@@ -39,6 +39,7 @@ export const IndividualHeader = ({
         src={SHARED_SVGS.closeBlackIcon}
         alt="close icon"
         onClick={closeAction}
+        className="individual-deletion-header-closeIcon"
       />
     </div>
   );
