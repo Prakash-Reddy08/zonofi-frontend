@@ -47,12 +47,12 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           <GetString
             text={
               campaginDetails?.data?.isCTWAEnabled
-                ? campaginDetails?.data?.adSource ?? ''
+                ? (campaginDetails?.data?.adSource ?? '')
                 : campaginDetails?.data?.audienceType === 'static'
-                ? 'Standard'
-                : campaginDetails?.data?.audienceType === 'dynamic'
-                ? 'Segments'
-                : ''
+                  ? 'Standard'
+                  : campaginDetails?.data?.audienceType === 'dynamic'
+                    ? 'Segments'
+                    : ''
             }
           />
         )}
@@ -236,12 +236,18 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         ) : campaginDetails?.data?.startDate ? (
           <GetString
             text={`${moment(
-              campaginDetails?.data?.startDate,
+              moment
+                .utc(campaginDetails?.data?.schedule?.startDate)
+                .tz('Asia/Kolkata')
+                .toDate(),
               'DD-MM-YYYY HH:mm:ss'
             ).format('DD MMM, hh:mm A')} - ${
-              campaginDetails?.data?.endDate
+              campaginDetails?.data?.schedule?.endDate
                 ? moment(
-                    campaginDetails?.data?.endDate,
+                    moment
+                      .utc(campaginDetails?.data?.schedule?.endDate)
+                      .tz('Asia/Kolkata')
+                      .toDate(),
                     'DD-MM-YYYY HH:mm:ss'
                   ).format('DD MMM, hh:mm A')
                 : 'NA'

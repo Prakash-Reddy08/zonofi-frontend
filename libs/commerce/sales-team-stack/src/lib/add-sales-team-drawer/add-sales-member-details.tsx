@@ -64,6 +64,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         title="Mobile Number"
         inputVariant="phone"
         required={true}
+        value={addSalesTeamDetails.mobile}
         showIcon={teamMemberDataValidation['mobile'].error}
         error={teamMemberDataValidation['mobile'].error}
         helperText={
@@ -71,7 +72,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
             ? teamMemberDataValidation['mobile']?.message
             : ''
         }
-        value={addSalesTeamDetails?.mobile}
         helperTextProps={{
           style: {
             color: 'red',
@@ -83,6 +83,14 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
           name: 'mobile',
           style: { padding: '8px 0px' },
           maxLength: 15,
+          onChange: (e: { target: { value: string } }) => {
+            const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+            console.log(value, 'eesss ');
+            if (value.length <= 15) {
+              // Allow only up to 10 digits
+              updateSalesTeamDetails('mobile', value);
+            }
+          },
         }}
         endAdornment={
           <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
@@ -90,13 +98,14 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
           </span>
         }
         name="mobile2"
-        onBlur={(text) => {
-          const value = text.replace(/\D/g, ''); // Remove non-numeric characters
-          if (value.length <= 15) {
-            // Allow only up to 10 digits
-            updateSalesTeamDetails('mobile', value);
-          }
-        }}
+        onBlur={() => {}}
+        // onBlur={(text) => {
+        //   const value = text.replace(/\D/g, ''); // Remove non-numeric characters
+        //   if (value.length <= 15) {
+        //     // Allow only up to 10 digits
+        //     updateSalesTeamDetails('mobile', value);
+        //   }
+        // }}
       />
 
       <ZoInputText

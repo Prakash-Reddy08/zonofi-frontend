@@ -22,6 +22,7 @@ interface DetailWrapperProps {
   onSecondaryButtonClick?: () => void;
   isSecondaryButtonLoading?: boolean;
   showGenerateButton?: boolean;
+  showGenerateZohoCredentials?: boolean;
   onGenerateButtonClick?: (app: string) => void;
   isGenerateLoading?: boolean;
   primaryButtonIcon?: string;
@@ -47,16 +48,20 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   isGenerateLoading,
   primaryButtonIcon,
   generateButtonIcon,
+  showGenerateZohoCredentials,
 }) => {
   const ref = useRef<PopupActions>(null);
   return (
     <div className="integration-detail-wrapper">
-      {!isInstallView && (
-        <button className="integration-detail-wrapper__left" onClick={onGoBack}>
-          <img src={SHARED_SVGS.BackArrowLT} alt="" />
-        </button>
-      )}
       <div className="integration-detail-wrapper__right">
+        {!isInstallView && (
+          <button
+            className="integration-detail-wrapper__left"
+            onClick={onGoBack}
+          >
+            <img src={SHARED_SVGS.BackArrowLT} alt="" />
+          </button>
+        )}
         <div className="integration-detail-wrapper__right-container">
           <div className="integration-detail-wrapper__header">
             <div className="integration-detail-wrapper__logo-container">
@@ -140,6 +145,21 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                     ))}
                   </div>
                 </Popup>
+              )}
+              {showGenerateZohoCredentials && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                  onClick={() =>
+                    onGenerateButtonClick?.(ErpSystemsAppEnum.ZOHO)
+                  }
+                  label={'Generate Key'}
+                  startIcon={
+                    generateButtonIcon ? (
+                      <img src={generateButtonIcon} alt="" />
+                    ) : undefined
+                  }
+                  isLoading={isGenerateLoading}
+                />
               )}
             </div>
           </div>

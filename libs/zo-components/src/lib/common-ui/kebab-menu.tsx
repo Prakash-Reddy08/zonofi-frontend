@@ -26,6 +26,7 @@ export interface KebabMenuProps {
   anchorOrigin?: PopoverOrigin;
   transformOrigin?: PopoverOrigin;
   disabled?: boolean;
+  triggerElement?: React.JSX.Element;
 }
 
 export interface KebabMenuCampaignProps {
@@ -66,6 +67,7 @@ export interface KebabMenuCampaignProps {
   anchorOrigin?: PopoverOrigin;
   transformOrigin?: PopoverOrigin;
   disabled?: boolean;
+  triggerElement?: React.JSX.Element;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -93,6 +95,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   anchorOrigin,
   transformOrigin,
   disabled,
+  triggerElement,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
@@ -112,7 +115,9 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
 
   return (
     <div
-      className={`kebab-menu ${open ? 'menu-open' : ''}`}
+      className={`${triggerElement ? '' : 'kebab-menu'}  ${
+        open ? 'menu-open' : ''
+      }`}
       onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
       onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
       style={{
@@ -120,17 +125,22 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         ...kebabMenuCustomStyles,
       }}
     >
-      <img
-        alt="kebab"
-        src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
-        onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
-        onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
-        onClick={handleClick}
-        width={20}
-        height={20}
-        style={{ cursor: !disabled ? 'pointer' : 'not-allowed' }}
-        className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
-      />
+      {triggerElement ? (
+        <div onClick={handleClick}>{triggerElement}</div>
+      ) : (
+        <img
+          alt="kebab"
+          src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
+          onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+          onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+          onClick={handleClick}
+          width={20}
+          height={20}
+          style={{ cursor: !disabled ? 'pointer' : 'not-allowed' }}
+          className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
+        />
+      )}
+
       <Menu
         id="long-menu"
         anchorEl={anchorEl}
@@ -142,6 +152,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         slotProps={{
           paper: {
             style: {
+              marginTop: triggerElement ? 40 : 0,
               left: '780px',
               height: 'auto',
               ...(styles ? styles : {}),

@@ -9,9 +9,11 @@ export const zotokApisTableConfig: Record<any, ColumnConfig> = {
   },
   apiKey: {
     name: 'API Key',
+    isComponent: true,
   },
   apiSecrect: {
     name: 'API Secrect',
+    isComponent: true,
   },
   status: {
     name: 'Status',
