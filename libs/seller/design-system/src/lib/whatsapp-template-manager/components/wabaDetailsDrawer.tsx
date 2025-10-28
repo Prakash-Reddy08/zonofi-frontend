@@ -75,9 +75,10 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
   console.log('data47', data);
 
   const isNotCreatedFacebookAccount =
-    _.isEmpty(data.fbmId) || _.isEmpty(data.facebookPageId);
+    _.isEmpty(apiResponseData.fbmId) ||
+    _.isEmpty(apiResponseData.facebookPageId);
 
-  const isNotCreatedCatalogue = _.isEmpty(data.catalogueID);
+  const isNotCreatedCatalogue = _.isEmpty(apiResponseData.catalogueID);
 
   const renderCatalogueRemainDetails = () => (
     <>
