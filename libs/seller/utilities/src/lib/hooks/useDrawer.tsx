@@ -42,6 +42,7 @@ import {
   splitPhoneNumber,
 } from '@zonofi/common';
 import { CountryCodeSelector } from '@zonofi/zo-components';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -276,7 +277,12 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: drawerInput?.prefixType === 'mobile' ? 15 : 100,
+                maxLength:
+                  drawerInput?.prefixType === 'mobile'
+                    ? digitCounts[
+                        i18nService.getCurrentCountryCode().toUpperCase()
+                      ]
+                    : 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -1122,9 +1128,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                  inputType === 'checkboxDropdownInput'
-                ? formDetails[inputName]?.value
-                : 'valid';
+                    inputType === 'checkboxDropdownInput'
+                  ? formDetails[inputName]?.value
+                  : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&
