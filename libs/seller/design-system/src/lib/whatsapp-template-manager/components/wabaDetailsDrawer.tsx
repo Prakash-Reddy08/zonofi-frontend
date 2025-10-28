@@ -72,13 +72,21 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
   const fbmIdRegex = /^\d{13,17}$/;
   const facebookPageIdRegex = /^\d{10,17}$/;
 
-  console.log('data47', data);
-
   const isNotCreatedFacebookAccount =
     _.isEmpty(apiResponseData.fbmId) ||
     _.isEmpty(apiResponseData.facebookPageId);
 
   const isNotCreatedCatalogue = _.isEmpty(apiResponseData.catalogueID);
+
+  const resetFBAccountValues = () => {
+    onChange('fbmId', apiResponseData.fbmId);
+    onChange('facebookPageId', apiResponseData.facebookPageId);
+  };
+
+  const resetCatalogueValues = () => {
+    onChange('catalogueName', apiResponseData.catalogueName);
+    onChange('catalogueID', apiResponseData.catalogueID);
+  };
 
   const renderCatalogueRemainDetails = () => (
     <>
@@ -607,6 +615,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                         <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
                       }
                       onClick={() => {
+                        resetFBAccountValues();
                         setEditFBM(false);
                       }}
                     />
@@ -879,6 +888,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                         <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
                       }
                       onClick={() => {
+                        resetCatalogueValues();
                         setEditCatalogue(false);
                       }}
                     />
