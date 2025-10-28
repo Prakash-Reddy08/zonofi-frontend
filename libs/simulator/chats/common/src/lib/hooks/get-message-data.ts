@@ -29,7 +29,6 @@ import {
   displayDateTime,
   hash,
   theme,
-  titleTruncate,
 } from '@zonofi/simulator-common';
 import {
   camelCase,
@@ -247,7 +246,6 @@ export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
   const connectedThread = getThreadInfo(threadsActions);
 
   const msgTime = displayDateTime(String(timetoken), 'time');
-  const shortText = titleTruncate(startCase(text || type), 50);
 
   const isForwarded = type === MessageType.FORWARD;
   const isIssue = type === MessageType.ISSUE;
@@ -411,7 +409,6 @@ export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
     msgTime,
     buttons,
     systemButtons,
-    shortText,
     template,
     isForwarded,
     isIssue,
