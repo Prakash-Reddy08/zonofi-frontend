@@ -229,7 +229,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
     updateCatalogDetails: builder.mutation<any, UpdateCatalogueDetailsRequest>({
       query: (args) => ({
         url: `hub/orgs/api/whatsapp-config/catalogue/update/${args.params.sellerWorkspaceId}`,
-        method: 'POST',
+        method: 'PUT',
         body: args.body,
         params: args.params,
       }),
