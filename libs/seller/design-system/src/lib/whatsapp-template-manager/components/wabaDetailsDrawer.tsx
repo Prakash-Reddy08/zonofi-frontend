@@ -847,9 +847,9 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     title="Catalogue ID"
                     placeholder="Enter Id"
                     disabled={false}
-                    showIcon={!_.isEmpty(errorMsg?.pageID)}
-                    error={!_.isEmpty(errorMsg?.pageID)}
-                    helperText={errorMsg?.pageID}
+                    showIcon={!_.isEmpty(errorMsg?.catalogueID)}
+                    error={!_.isEmpty(errorMsg?.catalogueID)}
+                    helperText={errorMsg?.catalogueID}
                     helperTextProps={{
                       style: {
                         color: 'red',
