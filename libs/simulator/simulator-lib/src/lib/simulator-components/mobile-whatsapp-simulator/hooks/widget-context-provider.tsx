@@ -56,6 +56,7 @@ interface WidgetContextType {
   handleKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   hideInput: boolean;
   inputRef: MutableRefObject<HTMLTextAreaElement | null>;
+  isUrlLoading: boolean;
   menuItems: any[];
   msgText: string;
   onCloseMenu: () => void;
@@ -74,6 +75,7 @@ interface WidgetContextType {
   setSelectedCountry: (country: CountryObject) => void;
   setSimulatorScreen: (screen: SimulatorScreenEnum) => void;
   simulatorScreen: SimulatorScreenEnum;
+  simulatorUrlDomain: string;
   quickReply: string;
   zonoMoneyUrl: string;
   chatWidgetTheme: ChatWidgetThemeModel;
@@ -156,6 +158,8 @@ export const WidgetContextProvider = ({
     currency_code: 'INR',
     time_zones: ['Asia/Kolkata'],
   });
+  const [isUrlLoading, setIsUrlLoading] = useState<boolean>(false);
+  const [simulatorUrlDomain, setSimulatorUrlDomain] = useState<string>('');
   const chatId = useAppSelector(getChatId);
   const typebotCustomerId = useAppSelector(getTypebotCustomerId);
   const typebotId = useAppSelector(getTypebotId);
@@ -458,21 +462,57 @@ export const WidgetContextProvider = ({
     publishChatMessage(text);
   };
 
-  const changeToZonoMoneySimulator = (url: string) => {
-    const separator = url.includes('?') ? '&' : '?';
-    if (url.includes('short')) {
-      const params = new URLSearchParams();
-      params.set('isSimulation', 'true');
-      params.set('hideTour', 'true');
-      const queryParams = params.toString()
-        ? separator + params.toString()
-        : '';
-      const baseUrl = `${url}${queryParams}`;
-      setZonoMoneyUrl(baseUrl);
-    } else {
-      setZonoMoneyUrl(url);
-    }
+  const changeToZonoMoneySimulator = async (url: string) => {
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
+    setIsUrlLoading(true);
+
+    try {
+      let finalUrl = url;
+
+      if (url.includes('short')) {
+        try {
+          // Try HEAD first
+          const response = await fetch(url, {
+            method: 'HEAD',
+            redirect: 'follow',
+          });
+          if (response.url) finalUrl = response.url;
+        } catch (headError) {
+          console.warn('HEAD request failed, trying GET...', headError);
+
+          // Fallback to GET (still may be blocked, but works more often)
+          try {
+            const response = await fetch(url, {
+              method: 'GET',
+              redirect: 'follow',
+            });
+            if (response.url) finalUrl = response.url;
+          } catch (getError) {
+            console.error('Both HEAD and GET failed. Using short URL.');
+          }
+        }
+      }
+
+      const domain = new URL(finalUrl).hostname;
+      setSimulatorUrlDomain(domain);
+      const allowedDomains = ['mobile-qa.zotok.ai', 'mobile.zotok.ai'];
+
+      if (allowedDomains.some((d) => domain.includes(d))) {
+        const separator = finalUrl.includes('?') ? '&' : '?';
+        const params = new URLSearchParams({
+          isSimulation: 'true',
+          hideTour: 'true',
+        });
+        finalUrl += separator + params.toString();
+      }
+      setIsUrlLoading(false);
+      setZonoMoneyUrl(finalUrl);
+    } catch (err) {
+      console.error('Error resolving short URL:', err);
+      setZonoMoneyUrl(url);
+      setIsUrlLoading(false);
+      setSimulatorUrlDomain('mobile.zotok.ai');
+    }
   };
 
   const updateReduxStateForMessage = (
@@ -603,6 +643,7 @@ export const WidgetContextProvider = ({
         handleKeyDown,
         hideInput,
         inputRef,
+        isUrlLoading,
         menuItems,
         msgText,
         onCloseMenu,
@@ -621,6 +662,7 @@ export const WidgetContextProvider = ({
         setSelectedCountry,
         setSimulatorScreen,
         simulatorScreen,
+        simulatorUrlDomain,
         quickReply,
         zonoMoneyUrl,
         chatWidgetTheme,
