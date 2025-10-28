@@ -715,6 +715,12 @@ export const useWhatsappTemplate = () => {
   }, [updateFBMDetailsResponse]);
 
   useEffect(() => {
+    if (updateCatalogDetailsResponse?.isSuccess) {
+      setEditCatalogue(false);
+    }
+  }, [updateCatalogDetailsResponse]);
+
+  useEffect(() => {
     if (
       getTemplateListDataRefreshResponse &&
       getTemplateListDataRefreshResponse?.isSuccess
