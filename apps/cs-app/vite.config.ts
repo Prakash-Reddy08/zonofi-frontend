@@ -204,7 +204,7 @@ export default ${variables.componentName};
     target: 'esnext',
     minify: false,
     cssCodeSplit: false,
-    sourcemap: true,
+    sourcemap: false,
     assetsInlineLimit: 0, // Prevent font files from being inlined as base64
     rollupOptions: {
       input: {
