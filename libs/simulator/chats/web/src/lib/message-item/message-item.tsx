@@ -163,7 +163,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                         cursor: disabled ? 'not-allowed' : 'pointer',
                       }}
                       onClick={onPress}
-                      className={`system-button comms-font-size-regular primary-font-semibold ${
+                      className={`system-button comms-font-size-regular tertiary-font-semibold ${
                         disabled ? 'disabled' : ''
                       }`}
                       disabled={disabled}

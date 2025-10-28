@@ -249,7 +249,7 @@ export const CustomInputText: React.FC<InputTextProps> = ({
     height: 'auto',
     padding: '10px 0px',
     fontSize: '16px',
-    fontFamily: 'Segoe-UI-VF',
+    fontFamily: 'SF-Pro-Display-Regular',
     outline: 'none',
     zIndex: 99,
     borderRadius: 6,
@@ -339,7 +339,7 @@ export const CustomInputText: React.FC<InputTextProps> = ({
             paddingLeft: 12,
             paddingRight: 12,
             fontSize: 16,
-            fontFamily: 'Segoe-UI-VF',
+            fontFamily: 'SF-Pro-Display-Regular',
             ...(inputStyles || {}),
           },
           startAdornment: startAdornment && (

@@ -135,7 +135,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     <div
       className={`whatsapp-chat-item ${
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
-      } primary-font-regular`}
+      } tertiary-font-regular`}
       data-key={msgId}
     >
       <div

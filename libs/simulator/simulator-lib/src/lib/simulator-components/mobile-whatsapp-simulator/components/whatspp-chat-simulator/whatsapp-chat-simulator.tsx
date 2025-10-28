@@ -18,7 +18,7 @@ export const WhatsappChatSimulator: React.FC = () => {
   const typingIndicatorBubble = () => {
     return (
       <div
-        className={`whatsapp-chat-item flexColumnAlStart sender primary-font-regular`}
+        className={`whatsapp-chat-item flexColumnAlStart sender tertiary-font-regular`}
         data-key={''}
       >
         <div

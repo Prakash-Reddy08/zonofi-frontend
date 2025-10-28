@@ -54,7 +54,7 @@ export const WhatsappChatMenu: React.FC<WhatsappChatMenuProps> = ({
               sx={{
                 borderRadius: '4px',
                 py: '8px',
-                px: '12px',
+                px: '16px',
                 '&:hover': {
                   backgroundColor: 'rgba(0, 191, 255, 0.08)',
                 },

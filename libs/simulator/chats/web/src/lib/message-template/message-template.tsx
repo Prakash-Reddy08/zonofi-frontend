@@ -183,7 +183,7 @@ const MessageTemplateView = forwardRef(
                 />
               )}
             {messageTag?.tag && (
-              <div className="message-tags primary-font-semibold">
+              <div className="message-tags tertiary-font-semibold">
                 {tagValue && (
                   <ApplyTagPopover
                     envelope={envelope}
@@ -290,7 +290,7 @@ const MessageTemplateView = forwardRef(
                   onClick={() => {
                     if (navigateTo) window.open(navigateTo, '_target');
                   }}
-                  className={`template-button comms-font-size-regular primary-font-semibold ${
+                  className={`template-button comms-font-size-regular tertiary-font-semibold ${
                     disabled ? 'disabled' : ''
                   }`}
                   disabled={disabled}

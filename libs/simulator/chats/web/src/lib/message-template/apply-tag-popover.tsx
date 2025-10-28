@@ -170,7 +170,7 @@ export const ApplyTagPopover: React.FC<{
           className="apply-tag-header comms-font-size-regular"
           style={{ ...theme.fontConfig.semiBold }}
         >
-          <span className="apply-tag-header-name primary-font-semibold">
+          <span className="apply-tag-header-name tertiary-font-semibold">
             Modify Tags
           </span>
           <span

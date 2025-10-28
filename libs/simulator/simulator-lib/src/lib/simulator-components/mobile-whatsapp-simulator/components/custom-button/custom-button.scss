@@ -7,7 +7,7 @@
   margin: 0;
   cursor: pointer;
   transition: background-color 0.3s, color 0.3s;
-  font-family: 'Segoe-UI-VF';
+  font-family: 'SF-Pro-Display-Regular';
 
   // Button Sizes
   &--large {
@@ -199,14 +199,14 @@
 
 // Font Family
 .font-regular {
-  font-family: 'Segoe-UI-VF';
+  font-family: 'SF-Pro-Display-Regular';
   font-weight: 400;
 }
 .font-semiBold {
-  font-family: 'Segoe-UI-SemiBold';
+  font-family: 'SF-Pro-Display-Regular';
   font-weight: 600;
 }
 .font-bold {
-  font-family: 'Segoe-UI-Bold';
+  font-family: 'SF-Pro-Display-Regular';
   font-weight: 700;
 }
