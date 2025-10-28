@@ -296,7 +296,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Customer
+              Customers
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {customerLink}
@@ -312,7 +312,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Invoice
+              Invoices
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {invoiceLink}
@@ -328,7 +328,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Product
+              Products
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {productsLink}
@@ -344,7 +344,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Credit Note
+              Credit Notes
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {creditNotesLink}
@@ -360,7 +360,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Payment
+              Payments
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {paymentLink}
@@ -374,7 +374,7 @@ export const ZohoInstallView = ({
               {copied === 'Payments' ? 'Copied!' : 'Copy Link'}
             </div>
           </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+          {/* <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
               Order Inbound
             </div>
@@ -389,7 +389,7 @@ export const ZohoInstallView = ({
             >
               {copied === 'OrderInboundLink' ? 'Copied!' : 'Copy Link'}
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
       {openInstructions && (
