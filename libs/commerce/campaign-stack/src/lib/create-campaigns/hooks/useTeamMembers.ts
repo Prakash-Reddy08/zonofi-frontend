@@ -74,7 +74,7 @@ export interface TemMemberListState {
   isActive: boolean;
   beatPlansCount: number;
   lastUpdateDate: string;
-  userType: UserType;
+  userType?: UserType;
 }
 
 interface TeamMembersProps {

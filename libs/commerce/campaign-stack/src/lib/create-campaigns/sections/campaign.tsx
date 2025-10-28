@@ -126,6 +126,9 @@ export const Campaign: React.FC<CampaignProps> = ({
               currentStep={currentStep}
               actionType={actionType}
               getCampaignFrequencyText={getCampaignFrequencyText}
+              openTeamMemberDrawer={openTeamMemberDrawer}
+              setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
+              teamMembers={teamMembers}
             />
           )}
 
