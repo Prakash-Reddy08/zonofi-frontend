@@ -43,7 +43,7 @@ export const useBotList = () => {
       includeAdditionalSettings: true,
       includeAnalytics: true,
       take: pageSize,
-      isPlatForm: true,
+      isPlatForm: false,
       skip: (pageNo - 1) * pageSize,
     });
   }, [pageNo, pageSize]);
@@ -55,7 +55,7 @@ export const useBotList = () => {
       includeAnalytics: true,
       take: pagination,
       ...(searchText && status ? { search: searchText } : {}),
-      isPlatForm: true,
+      isPlatForm: false,
       skip: (pageNo - 1) * pagination,
     });
   };

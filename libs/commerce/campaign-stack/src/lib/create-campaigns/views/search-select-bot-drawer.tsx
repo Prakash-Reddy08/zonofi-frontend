@@ -108,9 +108,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
               style={{ ...globalStyles.mR3, ...globalStyles.mT3 }}
             />
             <span
-              className={`message-bots-list-name${
-                item?.isPlatForm ? '' : '-link'
-              } primary-font-regular`}
+              className={`message-bots-list-name primary-font-regular`}
               style={{ ...globalStyles.font14 }}
             >
               {item?.name}
@@ -134,7 +132,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
                 textOverflow: 'ellipsis',
               }}
             >
-              {displayText}
+              {displayText ?? '-'}
             </Typography>
           </Tooltip>
         ),

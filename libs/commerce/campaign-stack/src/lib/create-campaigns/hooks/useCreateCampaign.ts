@@ -461,7 +461,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           sellerWorkspaceId: workspace.id,
           includeAdditionalSettings: true,
           includeAnalytics: true,
-          isPlatForm: true,
+          isPlatForm: false,
           id: data_.botId,
         });
       }
