@@ -47,6 +47,18 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
   onChange,
   campaignName,
 }) => {
+  const renderColseIcon = () => (
+    <div
+      className="create-campaign-drawer-header-coin-close-btn"
+      style={{ ...globalStyles.mR14 }}
+    >
+      <SHARED_SVGS.CrossIconComponent
+        onClick={() => onClose()}
+        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+      />
+    </div>
+  );
+
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item) => {
       const getStatusTag = (status: boolean) => {
@@ -184,7 +196,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
           }}
         >
           <CustomHeader
-            left={['heading']}
+            left={['other', 'heading']}
             right={['search', 'other', 'break', 'pagination']}
             heading={{
               text: `Assign Bot to “${campaignName}”`,
@@ -211,6 +223,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
               showEnterIcon: true,
               placeholderText: 'Search by Bot Name',
             }}
+            extraJSXElements={[renderColseIcon()]}
           />
         </div>
         {listBotsAPIResponse?.isUninitialized ||
