@@ -47,6 +47,7 @@ Thumbs.db
 
 ## Xcode
 
+**/ios/rnuc.xcconfig
 **/ios/**/build/
 **/ios/**/*.pbxuser
 !default.pbxuser
@@ -113,3 +114,5 @@ node_modules/
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 .__mf__temp
+
+
