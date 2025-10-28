@@ -21,7 +21,6 @@ import {
 import { useSearchParams } from 'react-router-dom';
 import {
   dispatch,
-  getCurrentChannelId,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
@@ -43,7 +42,6 @@ import axios from 'axios';
 import { isEmpty } from 'lodash';
 import {
   groupMessagesByDay,
-  useMessageListCore,
   usePubnubListener,
 } from '@zonofi/simulator-chats-common';
 
@@ -161,14 +159,12 @@ export const WidgetContextProvider = ({
   const chatId = useAppSelector(getChatId);
   const typebotCustomerId = useAppSelector(getTypebotCustomerId);
   const typebotId = useAppSelector(getTypebotId);
-  const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const gotCustomerDetails = useAppSelector(getGotCustomerDetails);
   const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
 
-  useMessageListCore({ channelId });
   usePubnubListener();
 
   const initChatApiCall = (message: string) => {
@@ -438,6 +434,8 @@ export const WidgetContextProvider = ({
   };
 
   const onCloseMenu = () => {
+    setQuickReply('');
+    setMsgId('');
     setOpenMenu(false);
   };
 
@@ -453,8 +451,6 @@ export const WidgetContextProvider = ({
 
   const onSendMenuClick = () => {
     publishChatMessage(quickReply, msgId);
-    setMsgId('');
-    setQuickReply('');
     onCloseMenu();
   };
 

@@ -5,36 +5,52 @@
 }
 
 .whatsapp-chat-menu {
-  @include flexGap(column, 8px);
+  @include flexGap(column, 0px);
   height: 100%;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   user-select: none;
 
   &-header {
     @include flexGap(row, 0px);
-    justify-content: center;
+    align-items: center;
+    justify-content: space-between;
     position: sticky;
     top: 0;
-    padding: 6px;
-    padding-left: 12px;
+    padding: 6px 12px 12px 12px;
     background-color: #ffffff;
+    border-bottom: 1px solid #f0f0f0;
 
     &-text {
       font-size: 20px;
       color: #262626;
     }
+
+    .close-icon {
+      width: 18px;
+      height: 18px;
+      padding: 4px;
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover {
+        background-color: rgba(0, 191, 255, 0.055);
+      }
+    }
+
+    .hidden-icon {
+      opacity: 0;
+    }
   }
 
   &-body {
-    @include flexGap(column, 12px);
+    @include flexGap(column, 2px);
     flex: 1;
-    padding-right: 4px;
-    padding: 0px 12px;
+    overflow: auto;
 
     &::-webkit-scrollbar {
-      width: 2px;
+      width: 6px;
     }
 
     &::-webkit-scrollbar-track {
@@ -51,9 +67,16 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      border-radius: 4px;
+      padding: 6px 12px;
+
+      &:hover {
+        background-color: rgba(0, 191, 255, 0.1);
+      }
 
       &-text {
         @include flexGap(column, 0px);
+        flex: 1;
 
         &-title {
           font-size: 14px;
@@ -65,6 +88,44 @@
           font-size: 12px;
           color: #595959;
           line-height: 20px;
+        }
+      }
+
+      &-radio {
+        width: 12px;
+        height: 12px;
+        border: 1px solid #cecece;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &.selected-radio {
+          border: 1px solid #32a7e8;
+          animation: radioPulse 0.4s ease-out;
+
+          .menu-item-body-radio-indicator {
+            background-color: #32a7e8;
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+
+        &-indicator {
+          width: 70%;
+          height: 70%;
+          background-color: transparent;
+          border-radius: 50%;
+          opacity: 0;
+          transform: scale(0);
+          transition: all 0.3s ease;
+        }
+
+        &:active {
+          transform: scale(0.9);
         }
       }
     }
@@ -79,8 +140,33 @@
     &-menu {
       width: 100%;
       border-radius: 50px;
-      height: 32px;
+      height: 40px;
       border: none;
+      padding: 8px 16px;
     }
+
+    &-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      font-size: 14px;
+      color: #595959;
+    }
+  }
+}
+
+@keyframes radioPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(50, 167, 232, 0.4);
+    border-color: #cecece;
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(50, 167, 232, 0);
+    border-color: #32a7e8;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(50, 167, 232, 0);
+    border-color: #32a7e8;
   }
 }
