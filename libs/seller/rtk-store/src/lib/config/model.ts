@@ -174,6 +174,7 @@ export interface WabaTemplateResponse {
   tag: string;
   esLinkID: any;
   info: any;
+  isCatalogueSyncEnable: boolean;
   wabaTemplates: EachWabaTemplatesRes[];
   pagination: TemplateDetailsPagination;
   refreshedMessageLimit: any;

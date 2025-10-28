@@ -201,6 +201,7 @@ export const useWhatsappTemplate = () => {
     },
     refreshedMessageLimit: null,
     refreshedQualityRating: null,
+    isCatalogueSyncEnable: false,
   };
 
   const [wabaTemplateList, setWabaTemplateList] =
@@ -626,8 +627,6 @@ export const useWhatsappTemplate = () => {
     ) {
       setWabaTemplateList({
         ...wabaTemplateList,
-        // wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
-        // whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
         fbmId: getTemplateListDataRefreshResponse?.data?.data?.fbmId,
         refreshedMessageLimit:
           getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
@@ -724,6 +723,12 @@ export const useWhatsappTemplate = () => {
       (async () => {
         await onRefreshTemplate();
       })();
+    } else if (updateCatalogDetailsResponse?.isError) {
+      setErrorMsg({
+        ...errorMsg,
+        //@ts-ignore
+        catalogueID: updateCatalogDetailsResponse?.error?.data?.message,
+      });
     }
   }, [updateCatalogDetailsResponse]);
 
@@ -737,10 +742,6 @@ export const useWhatsappTemplate = () => {
       );
     }
   }, [getTemplateListDataRefreshResponse]);
-
-  console.log(
-    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
-  );
 
   const getRowData = () => {
     return (
