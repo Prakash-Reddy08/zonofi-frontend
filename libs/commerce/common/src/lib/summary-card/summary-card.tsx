@@ -65,8 +65,8 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           heading === 'Manual Mapping'
             ? value
             : Number(value) < 0
-              ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-              : getCalculatedAmount(value)}
+              ? `-${getCalculatedAmount(Math.abs(Number(value)).toString(), true)}`
+              : getCalculatedAmount(value, true)}
           {heading === 'Total Orders' ||
             (heading === 'Total Invoiced Qty' ||
             heading === 'Mapping' ||
@@ -74,7 +74,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
             heading === 'Manual Mapping' ? null : (
               <TogglePopUp
                 heading={heading}
-                value={getFormattedAmount(Number(value))}
+                value={getFormattedAmount(Number(value), true)}
               />
             ))}
         </Text>

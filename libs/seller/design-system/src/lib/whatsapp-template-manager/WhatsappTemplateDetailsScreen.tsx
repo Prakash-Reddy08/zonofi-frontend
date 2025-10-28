@@ -10,6 +10,7 @@ import {
   CreateTemplate,
   resetTemplateStates,
   SHARED_SVGS,
+  NewSwitchTabs,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
@@ -32,9 +33,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput, getAmountByCurrencyCode } from '@zonofi/common';
 import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
 import { useSearchParams } from 'react-router-dom';
+import { WabaDetailsDrawer } from './components/wabaDetailsDrawer';
 
 export interface TostMsg {
   toast: boolean;
@@ -45,7 +47,7 @@ export interface TostMsg {
 }
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
-  const tabs = ['Default Templates', 'Custom Templates', 'Consumption Metrics'];
+  const tabs = ['Default Templates', 'Custom Templates'];
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -85,6 +87,30 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     consumptionMtricColors,
     onRefreshTemplate,
     catalogueDetails,
+    makeWabaAsDefaultApi,
+    toggleWhatsappCatalogue,
+    disconnectWabaUser,
+    reSyncWhatsappCatalogue,
+    warningModal,
+    setWarningModal,
+    deleteWabaAccountApi,
+    openWabaDetailsDrawer,
+    setOpenWabaDetailsDrawer,
+    templateTabs,
+    selectedTemplateTab,
+    setSelectedTemplateTab,
+    editFBM,
+    setEditFBM,
+    editCatalogue,
+    setEditCatalogue,
+    errorMsg,
+    setErrorMsg,
+    onChange,
+    isINR,
+    onSaveFbm,
+    isFbmLoading,
+    onSaveCatalogueSync,
+    isCatalogueSyncLoading,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -402,7 +428,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const displayRow = (charge, count) => {
     return (
       <div className="consumption-metric-each-container">
-        <p className="consumption-metric-each-container-charge">₹{charge}</p>
+        <p className="consumption-metric-each-container-charge">
+          {getAmountByCurrencyCode(Number(charge), isINR ? 'INR' : 'USD')}
+        </p>
         <p className="consumption-metric-each-container-count">
           Messages {count}
         </p>
@@ -439,12 +467,28 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       <div className="waba-templates-details">
         <div className="waba-templates-details-top-container">
           <WabaTemplatesDetailsHeader
-            onRefreshTemplate={onRefreshTemplate}
             wabaTemplateList={wabaTemplateList}
+            makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+            toggleWhatsappCatalogue={toggleWhatsappCatalogue}
+            disconnectWabaUser={disconnectWabaUser}
+            reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
+            deleteWabaAccountApi={deleteWabaAccountApi}
+            setWarningModal={setWarningModal}
+            setOpenWabaDetailsDrawer={setOpenWabaDetailsDrawer}
+            data={{
+              id: getTemplateListDataResponse?.data?.id ?? '',
+              wabaId: getTemplateListDataResponse?.data?.wabaId ?? '',
+              provider: getTemplateListDataResponse?.data?.provider ?? '',
+              status: getTemplateListDataResponse?.data?.status,
+              isCatalogueSyncEnable:
+                getTemplateListDataResponse?.data?.isCatalogueSyncEnable,
+              isCoexistence: getTemplateListDataResponse?.data?.isCoexistence,
+            }}
           />
           <WabaTemplatesDetailsInformation
             wabaTemplateList={wabaTemplateList}
             catalogueDetails={catalogueDetails}
+            setOpenWabaDetailsDrawer={setOpenWabaDetailsDrawer}
           />
         </div>
         <LinearGradientCard
@@ -455,92 +499,105 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             zIndex: 1,
           }}
         >
-          <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-            <CustomHeader
-              left={['tabs']}
-              right={
-                selectedTab === 2
-                  ? []
-                  : [
-                      'search',
-                      'filter',
-                      'break',
-                      // 'refresh',
-                      // 'break',
-                      // 'columns',
-                      // 'calendar',
-                      ...(selectedTab === 1
-                        ? (['other', 'break'] as HeaderFeatures[])
-                        : []),
-                      'pagination',
-                    ]
+          <NewSwitchTabs
+            tabs={templateTabs}
+            selectedTab={selectedTemplateTab}
+            setSelectedTab={(val) => {
+              setSelectedTemplateTab(val);
+              if (val == 0) {
+                setSelectedTab(0);
               }
-              tabs={{
-                setSelectedTab: setSelectedTab,
-                selectedTab: selectedTab,
-                tabContent: tabs,
-                tabStyles: selectedTab
-                  ? {
-                      backgroundColor: '#32A7E8 !important',
-                      color: 'white !important',
-                    }
-                  : {
-                      backgroundColor: 'transparent !important',
-                      color: 'black !important',
-                    },
-              }}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.TemplateStatus,
-                  ListInputItemOptions.Language,
-                  ListInputItemOptions.TemplateCategory,
-                ],
-                stringInputItemOptions: [],
-              }}
-              pagination={{
-                startRecord:
-                  getTemplateListDataResponse?.data?.pagination?.startRecord ||
-                  0,
-                endRecord:
-                  getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
-                totalRecords:
-                  getTemplateListDataResponse?.data?.pagination?.total || 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(
-                  (getTemplateListDataResponse?.data?.pagination?.total || 0) /
-                    pageSize
-                ),
-                setPageSize: setPageSize,
-                pageSize: pageSize,
-              }}
-              search={{
-                renderSearchCard: renderSearchCard,
-                handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
-                searchData: searchTemplateApiResponse?.data?.wabaTemplates
-                  ? searchTemplateApiResponse?.data?.wabaTemplates
-                  : [],
-                isLoading: searchTemplateApiResponse?.isLoading,
-                onCancelSearch: () => dispatch(updateSearchKey('')),
-                placeholderText:
-                  'Search by Template name, Template Category, Template Status',
-              }}
-              extraJSXElements={
-                selectedTab
-                  ? [
-                      <CreateTemplate
-                        setInitialJson={setInitialJson}
-                        pageNo={pageNo.toString()}
-                        pageSize={pageSize.toString()}
-                        wabaId={id || ''}
-                      />,
-                    ]
-                  : []
-              }
-            />
-          </div>
-          {selectedTab === 2 ? (
+            }}
+            tabButtonContainerStyles={{
+              paddingLeft: 16,
+              marginLeft: 0,
+              paddingBottom: 0,
+            }}
+            tabTextStyle={{
+              fontSize: '14px',
+              lineHeight: '22px',
+            }}
+            tabButtonStyle={{ minWidth: 'auto' }}
+            changeHoverState={true}
+          />
+
+          {selectedTemplateTab !== 1 && (
+            <div style={{ paddingRight: 16, paddingLeft: 16 }}>
+              <CustomHeader
+                left={['tabs']}
+                right={[
+                  'search',
+                  'filter',
+                  'break',
+                  // 'refresh',
+                  // 'break',
+                  // 'columns',
+                  // 'calendar',
+                  ...(selectedTab === 1
+                    ? (['other', 'break'] as HeaderFeatures[])
+                    : []),
+                  'pagination',
+                ]}
+                tabs={{
+                  setSelectedTab: setSelectedTab,
+                  selectedTab: selectedTab,
+                  tabContent: tabs,
+                }}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.TemplateStatus,
+                    ListInputItemOptions.Language,
+                    ListInputItemOptions.TemplateCategory,
+                  ],
+                  stringInputItemOptions: [],
+                }}
+                pagination={{
+                  startRecord:
+                    getTemplateListDataResponse?.data?.pagination
+                      ?.startRecord || 0,
+                  endRecord:
+                    getTemplateListDataResponse?.data?.pagination?.endRecord ||
+                    0,
+                  totalRecords:
+                    getTemplateListDataResponse?.data?.pagination?.total || 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    (getTemplateListDataResponse?.data?.pagination?.total ||
+                      0) / pageSize
+                  ),
+                  setPageSize: setPageSize,
+                  pageSize: pageSize,
+                }}
+                search={{
+                  renderSearchCard: renderSearchCard,
+                  handleKeyEnter: handleKeyEnter,
+                  showSearchCard: showSearchCard,
+                  searchData: searchTemplateApiResponse?.data?.wabaTemplates
+                    ? searchTemplateApiResponse?.data?.wabaTemplates
+                    : [],
+                  isLoading: searchTemplateApiResponse?.isLoading,
+                  onCancelSearch: () => dispatch(updateSearchKey('')),
+                  placeholderText:
+                    'Search by Template name, Template Category, Template Status',
+                }}
+                extraJSXElements={
+                  selectedTab
+                    ? [
+                        <CreateTemplate
+                          setInitialJson={setInitialJson}
+                          pageNo={pageNo.toString()}
+                          pageSize={pageSize.toString()}
+                          wabaId={id || ''}
+                        />,
+                      ]
+                    : []
+                }
+              />
+            </div>
+          )}
+
+          {selectedTemplateTab === 1 ? (
             <div className="consumption-metrics-container">
               <div className="consumption-metrics-container-header">
                 <div className="consumption-metrics-container-header-left">
@@ -689,6 +746,24 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           uploadedFile={uploadedFile}
           setUploadedFile={setUploadedFile}
         /> */}
+        <WabaDetailsDrawer
+          isOpen={openWabaDetailsDrawer}
+          onClose={() => {
+            setOpenWabaDetailsDrawer(false);
+          }}
+          data={wabaTemplateList}
+          editFBM={editFBM}
+          setEditFBM={setEditFBM}
+          editCatalogue={editCatalogue}
+          setEditCatalogue={setEditCatalogue}
+          errorMsg={errorMsg}
+          setErrorMsg={setErrorMsg}
+          onChange={onChange}
+          isFbmLoading={isFbmLoading}
+          onSaveFbm={onSaveFbm}
+          isCatalogueSyncLoading={isCatalogueSyncLoading}
+          onSaveCatalogueSync={onSaveCatalogueSync}
+        />
       </div>
       <Toast
         open={toastMsg.toast}

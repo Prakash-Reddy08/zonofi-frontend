@@ -15,7 +15,6 @@ import {
   updateMobileFiltersByScreen,
 } from '../filter/slice';
 import { UnknownAction } from 'redux';
-import { isEmpty } from 'lodash';
 import { ThunkDispatch } from '@reduxjs/toolkit';
 
 export const handleProductListFilters = (
@@ -124,30 +123,34 @@ export const handleProductListFilters = (
 
 const convertToTreeInput = (
   input: CategoryTreeItem[],
-  root: string
+  root: string,
+  seen = new Set<string>()
 ): TreeInputData[] => {
   const data: TreeInputData[] = [];
 
   input.forEach(({ categoryCode, children, name }) => {
-    if (!isEmpty(name)) {
-      if (children.length) {
-        const childrenData = convertToTreeInput(children, root);
-        if (name === root) {
-          data.push(...childrenData);
-        } else
-          data.push({
-            id: categoryCode,
-            value: name,
-            selected: false,
-            data: childrenData,
-          });
+    if (!name || seen.has(categoryCode)) return;
+
+    seen.add(categoryCode);
+
+    if (children.length) {
+      const childrenData = convertToTreeInput(children, root, seen);
+      if (name === root) {
+        data.push(...childrenData);
       } else {
         data.push({
           id: categoryCode,
           value: name,
           selected: false,
+          data: childrenData,
         });
       }
+    } else {
+      data.push({
+        id: categoryCode,
+        value: name,
+        selected: false,
+      });
     }
   });
 

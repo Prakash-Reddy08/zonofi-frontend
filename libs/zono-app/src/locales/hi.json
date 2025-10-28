@@ -1019,6 +1019,8 @@
   "ENTER_CUSTOMER_NAME": "ग्राहक का नाम दर्ज करें",
   "ENTER_MOBILE_NUMBER": "मोबाइल नंबर दर्ज करें",
   "ENTER_CUSTOMER_CODE": "ग्राहक कोड दर्ज करें",
+  "ENTER_EMAIL_ID": "ईमेल आईडी दर्ज करें",
+  "ENTER_ADDRESS": "पता दर्ज करें",
   "ENTER_COMPANY_NAME": "कंपनी का नाम दर्ज करें",
   "ORDER_PROCESSING": "ऑर्डर वर्तमान में संसाधित हो रहा है",
   "ORDER_PROCESSED_SUCCESS": "ऑर्डर सफलतापूर्वक संसाधित हुआ",

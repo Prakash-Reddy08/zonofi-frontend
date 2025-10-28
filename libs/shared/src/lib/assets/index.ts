@@ -584,6 +584,7 @@ import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
+import ZohoDeleteIcon from './pngs/Zoho_Delete_Icon.png';
 import GenerateKey from './svgs/key-icon.svg';
 import GenerateKeyBlue from './svgs/key-icon-blue.svg';
 import ConnectIcon from './svgs/connect.svg';
@@ -746,6 +747,9 @@ import Manual from './svgs/manual.svg';
 import Automatic from './svgs/automatic.svg';
 import { ReactComponent as AutomaticComponent } from './svgs/automatic.svg';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
+import ArrowRightBlue from './svgs/arrow-right-blue.svg';
+import { ReactComponent as TemplateIconComponent } from './svgs/templates-icon.svg';
+import { ReactComponent as LineChartComponent } from './svgs/line-chart-icon.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -776,6 +780,8 @@ import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
 import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
 import EventsIcon from './svgs/events-icon.svg';
+import ServiceIcon from './svgs/service-icon.svg';
+import CatalogueSync from './svgs/catalogue-sync.svg';
 
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
@@ -792,6 +798,7 @@ import PlayButton from './svgs/play-button.svg';
 // import Disconnect from './pngs/disconnect.png';
 // import connect from './svgs/connect.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
+import FacebookIconNew from './svgs/facebook-icon-new.svg';
 import SentIcon from './svgs/sent-icon.svg';
 import SeenIcon from './svgs/seen-icon.svg';
 import Impression from './svgs/impression-icon.svg';
@@ -851,6 +858,8 @@ import MessageResponseIcon from './svgs/message-resonse-icon.svg';
 import SettingsIcon from './svgs/search-icon.svg';
 import SearchIconBlack from './svgs/search-icon-black.svg';
 import PublishSendIconBlue from './svgs/publish-send-blue.svg';
+import EmptyApiKeys from './pngs/empty-api-keys.png';
+import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -945,6 +954,7 @@ export const SHARED_PNGS = {
   AssignTeamMemberEmpty,
   FailedImage,
   ZoaiAnalysis,
+  ZohoDeleteIcon,
   NoLocationDimensions,
   NoChannelDimensions,
   NoProductDimensions,
@@ -1013,6 +1023,7 @@ export const SHARED_PNGS = {
   EmptyConversation,
   DeleteBucketLargeImage,
   NoInternalNotesImage,
+  EmptyApiKeys,
 };
 
 export const SHARED_SVGS = {
@@ -1030,6 +1041,7 @@ export const SHARED_SVGS = {
   OnClickIcon,
   BotMoreIcon,
   CustomerCountIcon,
+  ServiceIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,
@@ -1130,7 +1142,10 @@ export const SHARED_SVGS = {
   ConnectLoading,
   dynamicSegment,
   SegmentsTabIcon,
-  // DownloadOutlineIcon,
+  TemplateIconComponent,
+  LineChartComponent,
+  FacebookIconNew,
+  CatalogueSync,
   MetaIcon: MetaIcon_,
   ArrowPointer,
   KebabMenu: KebabMenu,
@@ -1239,6 +1254,7 @@ export const SHARED_SVGS = {
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
   CrossIconCircleRed,
+  CrossIconCircleBlue,
   SuccessTickIcon,
   WarningIcon,
   CloseIcon,
@@ -1402,6 +1418,7 @@ export const SHARED_SVGS = {
   RightBlack,
   RightBlue,
   RightArrowBlack,
+  ArrowRightBlue,
   Roi,
   ViewIcon,
   ProductIcon,

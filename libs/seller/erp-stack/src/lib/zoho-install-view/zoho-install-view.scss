@@ -1,0 +1,73 @@
+.zoho-install-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+  height: 100%;
+  &-credentials-container {
+    max-height: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  &-webhook-container {
+    max-height: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    overflow: auto;
+    &-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .zoho-webhook-instruction-btn {
+        cursor: pointer;
+        text-decoration: underline;
+        color: #32a7e8;
+      }
+    }
+    &-url-wrapper {
+      display: flex;
+      &-label {
+        background-color: #fcfcfc;
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+        border: 1px solid #d9d9d9;
+        padding: 8px;
+        min-width: 80px;
+      }
+      &-url {
+        flex: 1;
+        padding: 8px;
+        background-color: #f0f0f0;
+        color: #454545;
+        border-top: 1px solid #d9d9d9;
+        border-bottom: 1px solid #d9d9d9;
+      }
+      &-copy-btn {
+        background: #f0f0f0;
+        border: none;
+        color: #0078d7;
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        padding: 8px;
+        border-top: 1px solid #d9d9d9;
+        border-bottom: 1px solid #d9d9d9;
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+        border-right: 1px solid #d9d9d9;
+      }
+    }
+  }
+}
