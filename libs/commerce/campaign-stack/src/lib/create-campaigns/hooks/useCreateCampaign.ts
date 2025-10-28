@@ -465,6 +465,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           id: data_.botId,
         });
       }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
+          (member: any) => ({
+            id: member.memberId,
+            name: member.memberName,
+            email: '',
+            roletitle: '',
+            mobile: '',
+            employeeCode: '',
+            plannedMeeting: '',
+            acheivedMeeting: '',
+            TotalSales: '',
+            beatPlanning: 0,
+            isActive: true,
+            beatPlansCount: 0,
+            lastUpdateDate: '',
+          })
+        );
+        setTeamMembers(mappedMembers);
+      }
     }
   }, [getCampaignDetailsResponse]);
 
@@ -912,6 +932,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (currentStep === 'Details') {
         setCurrentStep('Products');
       }
+
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
