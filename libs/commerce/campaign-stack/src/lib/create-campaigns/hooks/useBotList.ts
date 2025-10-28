@@ -80,9 +80,9 @@ export const useBotList = () => {
       name: 'Status',
     },
     action: {
-      name: 'Actions',
+      name: 'Action',
       field: 'component',
-      alignment: 'center',
+      alignment: 'flex-end',
     },
   };
 

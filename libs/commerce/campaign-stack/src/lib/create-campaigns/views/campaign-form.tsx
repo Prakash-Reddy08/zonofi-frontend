@@ -35,6 +35,7 @@ import {
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 import { getFileNameFromUrl } from '@zonofi/common';
 import dayjs from 'dayjs';
+import { BotList } from './bot-list';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -1209,85 +1210,138 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         )}
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
-          <div>
-            {campaignData?.whatsAddEnabled && (
-              <div
-                className="campaign-ctwa-view"
-                style={{
-                  height: 'max-content',
-                  padding: 16,
-                  boxSizing: 'border-box',
-                }}
-              >
+          <>
+            <div>
+              {campaignData?.whatsAddEnabled && (
+                <div
+                  className="campaign-ctwa-view"
+                  style={{
+                    height: 'max-content',
+                    padding: 16,
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <GetString
+                    text="Associate to Facebook Ad and Post"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                  />
+                  <GetString
+                    text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+
+                  <div
+                    style={{
+                      ...globalStyles.mT10,
+                      width: '100%',
+                    }}
+                  >
+                    <ZoInputText
+                      name="Facebook Ad ID"
+                      title="Facebook Ad ID"
+                      value={campaignData.campaignName}
+                      inputFieldProps={{
+                        name: 'Facebook Ad ID',
+                        placeholder: 'Enter your Facebook Ad ID',
+                        value: campaignData.AddId,
+                        onChange: (e) => onChange('AddId', e.target.value),
+                        type: 'text',
+                      }}
+                      placeholder="Enter"
+                      required={true}
+                      onFocus={() => {}}
+                      onBlur={() => {}}
+                      extraTitle={
+                        <div>
+                          <Tooltip title="Add ID">
+                            <img src={SHARED_SVGS?.InfoIconBlack} />
+                          </Tooltip>
+                        </div>
+                      }
+                    />
+                  </div>
+                  <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                    <ZoInputText
+                      name="Facebook Post ID"
+                      title="Facebook Post ID"
+                      value={campaignData.campaignName}
+                      inputFieldProps={{
+                        name: 'Facebook Post ID',
+                        value: campaignData.postId,
+                        placeholder: 'Enter your Facebook Post ID',
+                        onChange: (e) => onChange('postId', e.target.value),
+                        type: 'text',
+                      }}
+                      placeholder="Enter"
+                      required={false}
+                      onFocus={() => {}}
+                      onBlur={() => {}}
+                      extraTitle={
+                        <div>
+                          <Tooltip title="Post ID">
+                            <img src={SHARED_SVGS?.InfoIconBlack} />
+                          </Tooltip>
+                        </div>
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+            {campaignData?.botEnable && (
+              <div className="campaign-preview-card">
+                <div className="campaign-form-card-content">
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <GetString
+                      text="Assign Bot"
+                      fontSize="14px"
+                      fontStyle="semibold"
+                    />
+                    <GetString
+                      text="Optional"
+                      fontSize="12px"
+                      style={{
+                        backgroundColor: '#F0F0F0',
+                        borderRadius: 4,
+                        padding: 4,
+                        ...globalStyles.mT4,
+                        ...globalStyles.mL4,
+                      }}
+                    />
+                  </div>
+
+                  <Switch
+                    value={campaignData?.botEnable}
+                    backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                    borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                    color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+                    size={30}
+                    onChange={() => {
+                      onChange('botEnable', !campaignData?.botEnable);
+                    }}
+                  />
+                </div>
                 <GetString
-                  text="Associate to Facebook Ad and Post"
-                  fontSize="16px"
-                  fontStyle="semibold"
-                />
-                <GetString
-                  text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
-                  fontSize="12px"
+                  text={
+                    'Assign a bot and let it do the talking for your campaign.'
+                  }
+                  fontSize="14px"
                   fontColor="#8C8C8C"
                 />
 
-                <div
-                  style={{
-                    ...globalStyles.mT10,
-                    width: '100%',
-                  }}
-                >
-                  <ZoInputText
-                    name="Facebook Ad ID"
-                    title="Facebook Ad ID"
-                    value={campaignData.campaignName}
-                    inputFieldProps={{
-                      name: 'Facebook Ad ID',
-                      placeholder: 'Enter your Facebook Ad ID',
-                      value: campaignData.AddId,
-                      onChange: (e) => onChange('AddId', e.target.value),
-                      type: 'text',
-                    }}
-                    placeholder="Enter"
-                    required={true}
-                    onFocus={() => {}}
-                    onBlur={() => {}}
-                    extraTitle={
-                      <div>
-                        <Tooltip title="Add ID">
-                          <img src={SHARED_SVGS?.InfoIconBlack} />
-                        </Tooltip>
-                      </div>
-                    }
-                  />
-                </div>
-                <div style={{ ...globalStyles.mT10, width: '100%' }}>
-                  <ZoInputText
-                    name="Facebook Post ID"
-                    title="Facebook Post ID"
-                    value={campaignData.campaignName}
-                    inputFieldProps={{
-                      name: 'Facebook Post ID',
-                      value: campaignData.postId,
-                      placeholder: 'Enter your Facebook Post ID',
-                      onChange: (e) => onChange('postId', e.target.value),
-                      type: 'text',
-                    }}
-                    placeholder="Enter"
-                    required={false}
-                    onFocus={() => {}}
-                    onBlur={() => {}}
-                    extraTitle={
-                      <div>
-                        <Tooltip title="Post ID">
-                          <img src={SHARED_SVGS?.InfoIconBlack} />
-                        </Tooltip>
-                      </div>
-                    }
-                  />
-                </div>
+                {campaignData?.botEnable && (
+                  <BotList campaignData={campaignData} onChange={onChange} />
+                )}
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
     </div>

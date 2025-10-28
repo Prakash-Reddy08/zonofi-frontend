@@ -67,6 +67,7 @@ export const campaignInitialState: CampaignDataProps = {
   buttons: [],
   selectedBot: {
     botName: '',
+    botId: '',
     status: false,
     triggers: '',
   },

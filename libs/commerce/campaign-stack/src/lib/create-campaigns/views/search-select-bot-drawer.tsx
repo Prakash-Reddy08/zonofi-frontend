@@ -1,3 +1,4 @@
+import React from 'react';
 import { Typography } from '@mui/material';
 import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import { ListMessageBotsResponse } from '@zonofi/seller-rtk-store';
@@ -28,6 +29,7 @@ interface SearchSelectBotDrawerProps {
   onCancelSearch: () => void;
   columns: any;
   onChange: (key: string, val: any) => void;
+  campaignName: string;
 }
 
 export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
@@ -43,6 +45,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
   onCancelSearch,
   columns,
   onChange,
+  campaignName,
 }) => {
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item) => {
@@ -80,11 +83,23 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
 
       return {
         botName: (
-          <div className="message-bots-list-name" onClick={() => {}}>
+          <div
+            className="message-bots-list-name"
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+            onClick={() => {}}
+          >
+            <img
+              src={SHARED_SVGS.BotIcon}
+              style={{ ...globalStyles.mR3, ...globalStyles.mT3 }}
+            />
             <span
               className={`message-bots-list-name${
                 item?.isPlatForm ? '' : '-link'
               } primary-font-regular`}
+              style={{ ...globalStyles.font14 }}
             >
               {item?.name}
             </span>{' '}
@@ -113,7 +128,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
         ),
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         action: (
-          <Hoverable>
+          <Hoverable style={{ justifySelf: 'flex-end' }}>
             {(hovered) => (
               <div
                 style={{
@@ -121,7 +136,8 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
                   ...globalStyles.flexRowAlCenter,
                   gap: 8,
                   height: 24,
-                  width: 73,
+                  padding: '0px 4px',
+                  borderRadius: 2,
                   ...(hovered ? { backgroundColor: '#EBF6FD' } : {}),
                 }}
                 onClick={() => {
@@ -129,6 +145,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
                     botName: item?.name,
                     status: item?.settings?.whatsApp?.isEnabled,
                     triggers: startConditionDescription,
+                    botId: item?.id,
                   });
                 }}
               >
@@ -169,7 +186,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
             left={['heading']}
             right={['search', 'other', 'break', 'pagination']}
             heading={{
-              text: 'Message Bots',
+              text: `Assign Bot to “${campaignName}”`,
             }}
             pagination={{
               startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,
@@ -194,41 +211,48 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
               placeholderText: 'Search by Bot Name',
             }}
           />
-          {listBotsAPIResponse?.isUninitialized ||
-          listBotsAPIResponse?.isFetching ||
-          listBotsAPIResponse?.isLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : !isEmpty(listBotsAPIResponse?.data) ? (
-            <div className="message-bots-list">
-              {listBotsAPIResponse?.isLoading ||
-              listBotsAPIResponse?.isFetching ? (
-                <TableSkeleton columnCount={5} />
-              ) : listBotsAPIResponse?.data?.data?.length === 0 ? (
-                <EmptyView
-                  header="No records found"
-                  image={SHARED_SVGS.InfoIcon}
-                  subHeader={<>No bots found</>}
-                />
-              ) : (
-                <AllInclusiveTable
-                  columns={columns}
-                  data={getData(listBotsAPIResponse?.data) || []}
-                />
-              )}
-            </div>
-          ) : (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoBotsImage}
-              heading={'No Bots Availble'}
-              text={
-                'You haven’t added any bots yet. Bots automate communication flows like order updates, payment reminders, and issue handling'
-              }
-              textContainerStyles={{
-                width: '570px',
-              }}
-            />
-          )}
         </div>
+        {listBotsAPIResponse?.isUninitialized ||
+        listBotsAPIResponse?.isFetching ||
+        listBotsAPIResponse?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : !isEmpty(listBotsAPIResponse?.data) ? (
+          <div
+            className="message-bots-list"
+            style={{
+              margin: '12px 16px',
+              border: '1px solid #D9D9D9',
+              borderRadius: 12,
+            }}
+          >
+            {listBotsAPIResponse?.isLoading ||
+            listBotsAPIResponse?.isFetching ? (
+              <TableSkeleton columnCount={5} />
+            ) : listBotsAPIResponse?.data?.data?.length === 0 ? (
+              <EmptyView
+                header="No records found"
+                image={SHARED_SVGS.InfoIcon}
+                subHeader={<>No bots found</>}
+              />
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getData(listBotsAPIResponse?.data) || []}
+              />
+            )}
+          </div>
+        ) : (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoBotsImage}
+            heading={'No Bots Availble'}
+            text={
+              'You haven’t added any bots yet. Bots automate communication flows like order updates, payment reminders, and issue handling'
+            }
+            textContainerStyles={{
+              width: '570px',
+            }}
+          />
+        )}
       </div>
     </DrawerWrapperNew>
   );

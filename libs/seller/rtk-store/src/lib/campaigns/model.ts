@@ -462,6 +462,7 @@ export interface CampaignDetails {
   }[];
   adSource?: AdSource;
   source: string;
+  botId: string;
   audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
@@ -1016,6 +1017,7 @@ export interface CampaignDataProps {
     botName: string;
     status: boolean;
     triggers: string;
+    botId: string;
   };
   audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
   footerText?: string;

@@ -52,7 +52,10 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
           style={{
             border: '1px solid #D9D9D9',
             borderRadius: 8,
-            height: 420,
+            ...globalStyles.mT16,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenterJcCenter,
+            height: 320,
             overflow: 'hidden',
           }}
         >
@@ -64,12 +67,38 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
               width: '380px',
             }}
             button={
-              <CreateCampaignEmptyCustomers
-                setOpenCustomerUploadDrawer={() => {}}
-                selectAndSearchCustomersClick={() => {}}
-                type={'Team Member'}
-                isButton={true}
-              />
+              <div
+                style={{
+                  maxHeight: 32,
+                  borderRadius: 4,
+                  border: '1px solid #32A7E8',
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  padding: '6px 12px',
+                  margin: '0px, 4px',
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  setSearchSelectBotDrawerOpen(true);
+                }}
+              >
+                <img
+                  alt="add-circle"
+                  src={SHARED_SVGS.AddCircle}
+                  width="20px"
+                  height="20px"
+                  style={{ marginTop: '2px' }}
+                />
+                <div
+                  style={{
+                    color: '#32A7E8',
+                    fontSize: 14,
+                  }}
+                  className="primary-font-bold"
+                >
+                  &nbsp;&nbsp;Select&nbsp;&nbsp;
+                </div>
+              </div>
             }
           />
         </div>
@@ -80,9 +109,10 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
             borderRadius: 8,
             height: 72,
             overflow: 'hidden',
-            ...globalStyles.p12,
+            padding: '0px 12px',
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.mT16,
           }}
         >
           <div
@@ -99,11 +129,12 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
                 borderRadius: 50,
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.mR12,
               }}
             >
               <img
                 src={SHARED_SVGS.BotIcon}
-                style={{ height: 25, width: 20.5 }}
+                style={{ height: 30, width: 21.5 }}
               />
             </div>
             <div
@@ -136,12 +167,13 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
 
           <img
             src={SHARED_SVGS.TrashIcon}
-            style={{ height: 16, width: 16 }}
+            style={{ height: 16, width: 16, cursor: 'pointer' }}
             onClick={() => {
               onChange('selectedBot', {
                 botName: '',
                 status: false,
                 triggers: '',
+                botId: '',
               });
             }}
           />
@@ -162,6 +194,7 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
         onCancelSearch={onCancelSearch}
         columns={columns}
         onChange={onChange}
+        campaignName={campaignData?.campaignName}
       />
     </>
   );
