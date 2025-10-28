@@ -10,6 +10,19 @@
   padding: 12px;
   flex: 1;
 
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 2px;
+  }
+
   .dateSeparator {
     display: flex;
     align-items: center;

@@ -137,21 +137,20 @@ export const MobileWhatsappSimulator: React.FC = () => {
           />
         </CustomSwipeableDrawer>
       }
-      {openMenu && (
-        <CustomSwipeableDrawer
-          open={openMenu}
+      <CustomSwipeableDrawer
+        open={openMenu}
+        onClose={onCloseMenu}
+        maxHeight="80%"
+        height="80%"
+      >
+        <WhatsappChatMenu
+          items={menuItems}
           onClose={onCloseMenu}
-          maxHeight="80%"
-          height="80%"
-        >
-          <WhatsappChatMenu
-            items={menuItems}
-            onMenuItemClick={onMenuItemClick}
-            onSendClick={onSendMenuClick}
-            quickReply={quickReply}
-          />
-        </CustomSwipeableDrawer>
-      )}
+          onMenuItemClick={onMenuItemClick}
+          onSendClick={onSendMenuClick}
+          quickReply={quickReply}
+        />
+      </CustomSwipeableDrawer>
       <ZonoMoneySimulator
         onClose={() => {
           setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
