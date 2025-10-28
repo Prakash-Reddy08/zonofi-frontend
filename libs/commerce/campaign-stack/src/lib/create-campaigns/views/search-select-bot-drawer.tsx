@@ -147,6 +147,7 @@ export const SearchSelectBotDrawer: React.FC<SearchSelectBotDrawerProps> = ({
                     triggers: startConditionDescription,
                     botId: item?.id,
                   });
+                  onClose();
                 }}
               >
                 <SHARED_SVGS.plusIconComponent height={16} width={16} />
