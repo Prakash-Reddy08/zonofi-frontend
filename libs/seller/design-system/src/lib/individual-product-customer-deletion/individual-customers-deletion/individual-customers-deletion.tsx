@@ -65,7 +65,7 @@ export const IndividualCustomersDeletions = ({
         <div className="individual-deletion-body">
           <div className="individual-deletion-body-warning-container">
             <img
-              src={SHARED_SVGS.Info}
+              src={SHARED_SVGS.InfoIconBlack}
               alt="info icon"
               width={16}
               height={16}
@@ -156,8 +156,19 @@ export const IndividualCustomersDeletions = ({
               <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
                 <TableSkeleton columnCount={3} />
               </div>
-            ) : customerDetails?.length === 0 ? (
-              <EmptyView header={'Customer not found'} image={''} />
+            ) : (
+                showSelect
+                  ? selectedList?.length === 0
+                  : customerDetails?.length === 0
+              ) ? (
+              <EmptyView
+                header={
+                  showSelect
+                    ? 'Selected customer not found'
+                    : 'Customer not found'
+                }
+                image={''}
+              />
             ) : (
               <AllInclusiveTable
                 columns={columns}

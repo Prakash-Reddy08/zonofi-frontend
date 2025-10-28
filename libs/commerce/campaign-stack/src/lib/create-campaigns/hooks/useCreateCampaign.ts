@@ -10,7 +10,6 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
-  WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
   RepeatTypeEnum,
@@ -21,6 +20,7 @@ import {
   Product,
   campaignInitialState,
   AdSource,
+  useLazyListMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -114,6 +114,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
+  const [getBotByIdAPI, getBotByIdResponse] = useLazyListMessageBotsQuery();
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -406,9 +407,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
-        campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
-          ? true
-          : false,
+        botEnable:
+          data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+            ? true
+            : false,
+
+        campaignFrequencyEnable:
+          !_.isUndefined(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.repeatFrequency)
+            ? true
+            : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
@@ -432,6 +440,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.startDate) &&
           !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
@@ -446,8 +455,35 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dateError,
         ...(productsData && { productsData }),
       });
+
+      if (data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)) {
+        getBotByIdAPI({
+          sellerWorkspaceId: workspace.id,
+          includeAdditionalSettings: true,
+          includeAnalytics: true,
+          isPlatForm: false,
+          id: data_.botId,
+        });
+      }
     }
   }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    if (getBotByIdResponse?.isSuccess && getBotByIdResponse?.data) {
+      setCampaignData({
+        ...campaignData,
+        selectedBot: {
+          botName: getBotByIdResponse?.data?.data?.[0].name,
+          status:
+            getBotByIdResponse?.data?.data?.[0]?.settings?.whatsApp?.isEnabled,
+          triggers:
+            getBotByIdResponse?.data?.data?.[0]?.settings.whatsApp
+              ?.startConditionDescription ?? '',
+          botId: getBotByIdResponse?.data?.data?.[0].id,
+        },
+      });
+    }
+  }, [getBotByIdResponse]);
 
   useEffect(() => {
     let dateError = '';
@@ -707,7 +743,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      console.log('check47', campaignData?.scheduleEnable);
       if (campaignData?.scheduleEnable) {
         //@ts-ignore
         formData.append('isRecurring', true);
@@ -809,6 +844,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.campaignFrequency?.weekDays ?? ''
         );
       }
+    }
+
+    if (
+      campaignData?.botEnable &&
+      campaignData?.selectedBot?.botId &&
+      !_.isEmpty(campaignData?.selectedBot?.botId)
+    ) {
+      formData.append('botId', campaignData?.selectedBot?.botId);
     }
 
     if (actionType === CampaignActionType.CUSTOMER_EDIT) {

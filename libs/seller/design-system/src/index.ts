@@ -73,3 +73,4 @@ export * from './lib/date-picker-with-defined-range';
 export * from './lib/order-note';
 
 export * from './lib/individual-product-customer-deletion';
+export * from './lib/whatsapp-template-manager/components/wabaDetailsDrawer';

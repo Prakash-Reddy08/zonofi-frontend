@@ -20,6 +20,7 @@ export const IndividualProductCustomerDeletionFooter = ({
   type,
 }: IndividualProductCustomerDeletionFooterProps) => {
   const [openDeleteModal, setDeleteModal] = useState<boolean>(false);
+  console.log(type, 'return the type');
 
   return (
     <div className="search-select-customer-drawer-footer">
@@ -29,7 +30,7 @@ export const IndividualProductCustomerDeletionFooter = ({
         <GetString
           text={`${selectedIds?.length} ${
             type === DeleteStatusEnum.INDIVIDUALCUSTOMER ||
-            DeleteStatusEnum?.PREVIEWCUSTOMER
+            type === DeleteStatusEnum?.PREVIEWCUSTOMER
               ? 'Customers'
               : 'Products'
           } Selected`}

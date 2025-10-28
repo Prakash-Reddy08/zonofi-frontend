@@ -36,8 +36,10 @@ export const IndividualHeader = ({
         </span>
       </div>
       <img
-        src={SHARED_SVGS.closeBlackIcon}
+        src={SHARED_SVGS.CloseIconSmall}
         alt="close icon"
+        width={20}
+        height={20}
         onClick={closeAction}
         className="individual-deletion-header-closeIcon"
       />

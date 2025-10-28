@@ -109,7 +109,7 @@ export const useIndividualCustomersDeletion = ({
     return parts?.join(', ');
   };
 
-  const buildData = async () => {
+  const buildData = async (clearSearch: boolean = false) => {
     let payloadObj: any = {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
@@ -235,7 +235,7 @@ export const useIndividualCustomersDeletion = ({
       };
     }
 
-    if (searchKeyText && searchKeyText?.length > 0) {
+    if (searchKeyText && searchKeyText?.length > 0 && !clearSearch) {
       payloadObj = { ...payloadObj, searchKey: searchKeyText };
     }
     if (statusArray?.length > 0) {
@@ -251,7 +251,7 @@ export const useIndividualCustomersDeletion = ({
 
   const handleClearSelection = () => {
     dispatch(updateSearchKey(''));
-    buildData();
+    buildData(true);
   };
 
   const getCustomerData = () => {
@@ -446,7 +446,7 @@ export const useIndividualCustomersDeletion = ({
   };
   const customerDeleteConfig: Record<any, ColumnConfig> = {
     customerName: {
-      name: 'firm Name',
+      name: 'Firm Name',
       isCheckboxField:
         DeleteStatusEnum.INDIVIDUALCUSTOMER === type ? true : false,
       field: 'checkboxNavigate',

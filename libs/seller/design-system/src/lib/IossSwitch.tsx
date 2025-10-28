@@ -1,5 +1,7 @@
 import { Switch } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import { color } from '@mui/system';
+import { getBackgroundColor } from '@zonofi/chats-common';
 
 export const IOSSwitch = styled(Switch)(({ theme }) => ({
   width: 38,
@@ -16,6 +18,8 @@ export const IOSSwitch = styled(Switch)(({ theme }) => ({
   },
   '& .MuiSwitch-switchBase': {
     padding: 2,
+    color: '#8C8C8C',
+    backgroundColor: '#F0F0F0',
     '&.Mui-checked': {
       transform: 'translateX(16px)',
       color: '#fff',
