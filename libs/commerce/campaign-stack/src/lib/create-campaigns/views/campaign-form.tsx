@@ -56,9 +56,9 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
   getCampaignFrequencyText: () => string;
-  setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  openTeamMemberDrawer: boolean;
-  teamMembers: TemMemberListState[];
+  setOpenTeamMemberDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openTeamMemberDrawer?: boolean;
+  teamMembers?: TemMemberListState[];
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
