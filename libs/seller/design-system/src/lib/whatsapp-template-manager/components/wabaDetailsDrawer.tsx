@@ -457,6 +457,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     borderColor: '#32A7E8',
                     height: '34px',
                     borderRadius: '4px',
+                    ...globalStyles.mT16,
                   }}
                   startIcon={<img src={SHARED_SVGS.ConnectBlueIcon} alt="" />}
                   onClick={() => {
@@ -733,6 +734,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     borderColor: '#32A7E8',
                     height: '34px',
                     borderRadius: '4px',
+                    ...globalStyles.mT16,
                   }}
                   startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
                   onClick={() => {
