@@ -21,6 +21,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     handleKeyDown,
     hideInput,
     inputRef,
+    isUrlLoading,
     menuItems,
     msgText,
     onCloseMenu,
@@ -33,6 +34,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
     setSelectedCountry,
     setSimulatorScreen,
     simulatorScreen,
+    simulatorUrlDomain,
     quickReply,
     zonoMoneyUrl,
     chatWidgetTheme,
@@ -152,10 +154,12 @@ export const MobileWhatsappSimulator: React.FC = () => {
         />
       </CustomSwipeableDrawer>
       <ZonoMoneySimulator
+        isLoading={isUrlLoading}
         onClose={() => {
           setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
         }}
         open={simulatorScreen === SimulatorScreenEnum.ZONOMONEY}
+        simulatorUrlDomain={simulatorUrlDomain}
         zonoMoneyUrl={zonoMoneyUrl}
       />
     </div>
