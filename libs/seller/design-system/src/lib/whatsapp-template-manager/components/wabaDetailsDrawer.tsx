@@ -18,6 +18,15 @@ interface WabaDetailsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   data: WabaTemplateResponse;
+  apiResponseData: {
+    fbmId: string;
+    facebookPageId: string;
+    catalogueName: string;
+    catalogueID: string;
+    productsSynced: string;
+    lastSyncedDate: string;
+    catalogueStatus: string;
+  };
   editFBM: boolean;
   setEditFBM: React.Dispatch<React.SetStateAction<boolean>>;
   editCatalogue: boolean;
@@ -46,6 +55,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
   isOpen,
   onClose,
   data,
+  apiResponseData,
   editFBM,
   setEditFBM,
   editCatalogue,
@@ -84,7 +94,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             fontColor="#8C8C8C"
           />
           <GetString
-            text={data?.productsSynced?.toString() ?? '-'}
+            text={apiResponseData?.productsSynced?.toString() ?? '-'}
             fontSize="14px"
           />
         </div>
@@ -97,9 +107,9 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           />
           <GetString
             text={
-              data?.lastSyncedDate
+              apiResponseData?.lastSyncedDate
                 ? moment
-                    .utc(data?.lastSyncedDate)
+                    .utc(apiResponseData?.lastSyncedDate)
                     .tz('Asia/Kolkata')
                     .format('DD MMM YYYY, hh:mm A')
                 : '-'
@@ -124,14 +134,18 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           <GetString
             style={{
               backgroundColor:
-                data?.catalogueStatus === 'synced' ? '#CCEFE0' : '#F7CFC5',
+                apiResponseData?.catalogueStatus === 'synced'
+                  ? '#CCEFE0'
+                  : '#F7CFC5',
               padding: '4px 8px',
               fontSize: '12px',
               color: '#000',
               borderRadius: '4px',
             }}
             text={
-              data?.catalogueStatus === 'synced' ? 'Active Now' : 'Sync Failed'
+              apiResponseData?.catalogueStatus === 'synced'
+                ? 'Active Now'
+                : 'Sync Failed'
             }
           />
         </div>
@@ -631,7 +645,10 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     fontSize="12px"
                     fontColor="#8C8C8C"
                   />
-                  <GetString text={data?.fbmId ?? '-'} fontSize="14px" />
+                  <GetString
+                    text={apiResponseData?.fbmId ?? '-'}
+                    fontSize="14px"
+                  />
                 </div>
 
                 <div className="waba-details-drawer-content-wrapper-item">
@@ -641,7 +658,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     fontColor="#8C8C8C"
                   />
                   <GetString
-                    text={data?.facebookPageId ?? '-'}
+                    text={apiResponseData?.facebookPageId ?? '-'}
                     fontSize="14px"
                   />
                 </div>
@@ -751,29 +768,43 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
               </div>
             ) : editCatalogue ? (
               <>
-                <ZoInputText
-                  title="Catalogue Name"
-                  placeholder="Enter name"
-                  disabled={false}
-                  showIcon={false}
-                  error={false}
-                  // helperText={}
-                  // helperTextProps={{
-                  //   style: {
-                  //     color: 'red',
-                  //   },
-                  // }}
-                  inputFieldProps={{
-                    name: 'Catalogue Name',
-                    value: data?.catalogueName,
-                    onChange: (e: { target: { value: string } }) => {
-                      onChange('catalogueName', e.target.value);
-                    },
-                  }}
-                  required={false}
-                  name="Catalogue Name"
-                  onBlur={() => {}}
-                />
+                {isNotCreatedCatalogue ? (
+                  <ZoInputText
+                    title="Catalogue Name"
+                    placeholder="Enter name"
+                    disabled={false}
+                    showIcon={false}
+                    error={false}
+                    // helperText={}
+                    // helperTextProps={{
+                    //   style: {
+                    //     color: 'red',
+                    //   },
+                    // }}
+                    inputFieldProps={{
+                      name: 'Catalogue Name',
+                      value: data?.catalogueName,
+                      onChange: (e: { target: { value: string } }) => {
+                        onChange('catalogueName', e.target.value);
+                      },
+                    }}
+                    required={false}
+                    name="Catalogue Name"
+                    onBlur={() => {}}
+                  />
+                ) : (
+                  <div className="waba-details-drawer-content-wrapper-item">
+                    <GetString
+                      text="Catalogue Name"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+                    <GetString
+                      text={apiResponseData?.catalogueName ?? '-'}
+                      fontSize="14px"
+                    />
+                  </div>
+                )}
 
                 <ZoInputText
                   title="Catalogue ID"
@@ -888,7 +919,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       fontColor="#8C8C8C"
                     />
                     <GetString
-                      text={data?.catalogueName ?? '-'}
+                      text={apiResponseData?.catalogueName ?? '-'}
                       fontSize="14px"
                     />
                   </div>
@@ -900,7 +931,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       fontColor="#8C8C8C"
                     />
                     <GetString
-                      text={data?.catalogueID ?? '-'}
+                      text={apiResponseData?.catalogueID ?? '-'}
                       fontSize="14px"
                     />
                   </div>

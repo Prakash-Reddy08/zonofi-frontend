@@ -358,7 +358,7 @@ export const useWhatsappTemplate = () => {
     if (syncWhatsappCatalogueApiResponse?.isSuccess) {
       setEditCatalogue(false);
       (async () => {
-        await handleGetTemplateList(filters);
+        await onRefreshTemplate();
       })();
     }
   }, [syncWhatsappCatalogueApiResponse]);
@@ -628,6 +628,7 @@ export const useWhatsappTemplate = () => {
         ...wabaTemplateList,
         // wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
         // whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
+        fbmId: getTemplateListDataRefreshResponse?.data?.data?.fbmId,
         refreshedMessageLimit:
           getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
         refreshedQualityRating:
@@ -711,12 +712,18 @@ export const useWhatsappTemplate = () => {
   useEffect(() => {
     if (updateFBMDetailsResponse?.isSuccess) {
       setEditFBM(false);
+      (async () => {
+        await onRefreshTemplate();
+      })();
     }
   }, [updateFBMDetailsResponse]);
 
   useEffect(() => {
     if (updateCatalogDetailsResponse?.isSuccess) {
       setEditCatalogue(false);
+      (async () => {
+        await onRefreshTemplate();
+      })();
     }
   }, [updateCatalogDetailsResponse]);
 
@@ -1019,6 +1026,26 @@ export const useWhatsappTemplate = () => {
     });
   };
 
+  const apiResponseData = {
+    fbmId: getTemplateListDataRefreshResponse?.data?.data?.fbmId ?? '',
+    facebookPageId:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails
+        ?.facebookPageId ?? '',
+    catalogueName:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogName ??
+      '',
+    catalogueID:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogId ?? '',
+    productsSynced:
+      `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}` ??
+      '',
+    lastSyncedDate:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.lastSyncedAt ??
+      '',
+    catalogueStatus:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
+  };
+
   return {
     getRowData,
     columns,
@@ -1086,5 +1113,6 @@ export const useWhatsappTemplate = () => {
     onSyncCatalogue,
     onSaveCatalogue,
     isCatalogueSyncLoading: syncWhatsappCatalogueApiResponse?.isLoading,
+    apiResponseData,
   };
 };
