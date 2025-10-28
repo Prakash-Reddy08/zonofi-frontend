@@ -35,12 +35,8 @@ target 'ZoTok' do
   )
 
   # ✅ Force image crop library to use stable version
-  pod 'TOCropViewController', '~> 2.6.1'
-
-  # pod 'FirebaseCoreInternal', :modular_headers => true
-  # pod 'FirebaseCore', :modular_headers => true
-  # pod 'GoogleUtilities', :modular_headers => true
-
+  pod 'TOCropViewController', '~> 2.8.0'
+  
   post_install do |installer|
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
