@@ -143,14 +143,13 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
               borderColor: isNotCreatedCatalogue ? '#D9D9D9' : '#32A7E8',
               height: '34px',
               borderRadius: '4px',
-              color: isNotCreatedCatalogue ? '#8C8C8C' : '#32A7E8',
             }}
             disabled={isNotCreatedCatalogue}
             startIcon={
               <img
                 src={
                   isNotCreatedCatalogue
-                    ? SHARED_SVGS.RefreshIcon
+                    ? SHARED_SVGS.RefreshIconGrey
                     : SHARED_SVGS.RefreshIconBlue
                 }
                 alt=""
@@ -164,7 +163,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           >
             <GetString
               text="Sync Now"
-              fontColor="#32A7E8"
+              fontColor={isNotCreatedCatalogue ? '#8C8C8C' : '#32A7E8'}
               fontSize="16px"
               fontStyle="semibold"
               style={{ textTransform: 'none' }}

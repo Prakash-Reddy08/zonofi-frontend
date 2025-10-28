@@ -604,6 +604,7 @@ import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import { ReactComponent as CustomersIconNewComp } from './svgs/customers-icon.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import RefreshIconGrey from './svgs/refresh-icon-grey.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
@@ -1567,6 +1568,7 @@ export const SHARED_SVGS = {
   CustomersIconNew,
   CustomersIconNewComp,
   RefreshIconBlue,
+  RefreshIconGrey,
   AllCfa,
   AllCustomers,
   FolderClosed,
