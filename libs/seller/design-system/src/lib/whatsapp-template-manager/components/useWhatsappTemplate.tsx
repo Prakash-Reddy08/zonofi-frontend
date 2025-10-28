@@ -361,6 +361,18 @@ export const useWhatsappTemplate = () => {
       (async () => {
         await onRefreshTemplate();
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            syncWhatsappCatalogueApiResponse?.data?.message ??
+            'Catalog sync enabled successfully',
+          description:
+            syncWhatsappCatalogueApiResponse?.data?.message ??
+            'Catalog sync enabled successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [syncWhatsappCatalogueApiResponse]);
 
@@ -714,6 +726,18 @@ export const useWhatsappTemplate = () => {
       (async () => {
         await onRefreshTemplate();
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            updateFBMDetailsResponse?.data?.message ??
+            'FBM & Page Ids updated successfully',
+          description:
+            updateFBMDetailsResponse?.data?.message ??
+            'FBM & Page Ids updated successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [updateFBMDetailsResponse]);
 
@@ -723,6 +747,18 @@ export const useWhatsappTemplate = () => {
       (async () => {
         await onRefreshTemplate();
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            updateCatalogDetailsResponse?.data?.message ??
+            'Catalog Details updated successfully',
+          description:
+            updateCatalogDetailsResponse?.data?.message ??
+            'Catalog Details updated successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     } else if (updateCatalogDetailsResponse?.isError) {
       setErrorMsg({
         ...errorMsg,
@@ -1115,5 +1151,8 @@ export const useWhatsappTemplate = () => {
     onSaveCatalogue,
     isCatalogueSyncLoading: syncWhatsappCatalogueApiResponse?.isLoading,
     apiResponseData,
+    isDataLoading:
+      getTemplateListDataRefreshResponse?.isLoading ||
+      getTemplateListDataRefreshResponse?.isUninitialized,
   };
 };

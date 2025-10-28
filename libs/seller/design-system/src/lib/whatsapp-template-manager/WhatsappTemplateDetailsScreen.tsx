@@ -113,6 +113,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     onSaveCatalogue,
     isCatalogueSyncLoading,
     apiResponseData,
+    isDataLoading,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -753,6 +754,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           onClose={() => {
             setOpenWabaDetailsDrawer(false);
           }}
+          isDataLoading={isDataLoading}
           apiResponseData={apiResponseData}
           data={wabaTemplateList}
           editFBM={editFBM}

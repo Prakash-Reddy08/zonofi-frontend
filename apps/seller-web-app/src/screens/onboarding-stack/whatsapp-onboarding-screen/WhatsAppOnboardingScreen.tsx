@@ -65,6 +65,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setWahaLinkQRCode,
     connectedUserData,
     isDataLoading,
+    isListDataLoading,
     wabaColumns,
     wabaCloudAccountCatalogColumn,
     wahaColumns,
@@ -341,6 +342,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           onChange={onChangeList}
           isFbmLoading={isFbmLoading}
           onSaveFbm={onSaveFbm}
+          isDataLoading={isListDataLoading}
           isCatalogueSyncLoading={isCatalogueSyncLoading}
           onSaveCatalogue={onSaveCatalogue}
           onSyncCatalogue={onSyncCatalogue}

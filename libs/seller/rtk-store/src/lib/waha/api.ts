@@ -210,7 +210,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
       ReSyncWhatsappCatalogueRequest
     >({
       query: (args) => ({
-        url: `hub/orgs/api/whatsapp-config/catalog-sync`,
+        url: `hub/orgs/api/whatsapp-config/catalog-sync/${args.params?.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,

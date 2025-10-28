@@ -502,6 +502,18 @@ export const useWhatsappManager = () => {
       (async () => {
         await onRefreshTemplate(wabaTemplateList?.id);
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            updateFBMDetailsResponse?.data?.message ??
+            'FBM & Page Ids updated successfully',
+          description:
+            updateFBMDetailsResponse?.data?.message ??
+            'FBM & Page Ids updated successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [updateFBMDetailsResponse]);
 
@@ -511,6 +523,18 @@ export const useWhatsappManager = () => {
       (async () => {
         await onRefreshTemplate(wabaTemplateList?.id);
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            updateCatalogDetailsResponse?.data?.message ??
+            'Catalog Details updated successfully',
+          description:
+            updateCatalogDetailsResponse?.data?.message ??
+            'Catalog Details updated successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     } else if (updateCatalogDetailsResponse?.isError) {
       setErrorMsg({
         ...errorMsg,
@@ -569,6 +593,18 @@ export const useWhatsappManager = () => {
       (async () => {
         await onRefreshTemplate(wabaTemplateList?.id);
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            syncWhatsappCatalogueApiResponse?.data?.message ??
+            'Catalog sync enabled successfully',
+          description:
+            syncWhatsappCatalogueApiResponse?.data?.message ??
+            'Catalog sync enabled successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [syncWhatsappCatalogueApiResponse]);
 
@@ -907,5 +943,8 @@ export const useWhatsappManager = () => {
     onSaveFbm,
     isFbmLoading: updateFBMDetailsResponse?.isLoading,
     isCatalogueSyncLoading: syncWhatsappCatalogueApiResponse?.isLoading,
+    isListDataLoading:
+      getTemplateListDataRefreshResponse?.isLoading ||
+      getTemplateListDataRefreshResponse?.isUninitialized,
   };
 };
