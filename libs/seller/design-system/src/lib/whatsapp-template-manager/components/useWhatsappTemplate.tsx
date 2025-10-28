@@ -43,6 +43,7 @@ import {
   useDisconnectWahaMutation,
   useDeleteWabaAccountMutation,
   useUpdateFBMDetailsMutation,
+  useUpdateCatalogDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -64,6 +65,8 @@ export const useWhatsappTemplate = () => {
     useToggleWhatsappCatalogueMutation();
   const [updateFBMDetails, updateFBMDetailsResponse] =
     useUpdateFBMDetailsMutation();
+  const [updateCatalogDetails, updateCatalogDetailsResponse] =
+    useUpdateCatalogDetailsMutation();
 
   const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
     useReSyncWhatsappCatalogueMutation();
@@ -977,14 +980,13 @@ export const useWhatsappTemplate = () => {
     });
   };
 
-  const onSaveCatalogueSync = () => {
+  const onSyncCatalogue = () => {
     if (getTemplateListDataResponse?.data?.wabaId) {
       syncWhatsappCatalogueApi({
         body: {
           wabaId: getTemplateListDataResponse?.data?.wabaId,
           workspaceId: workspaceId,
           catalogueName: wabaTemplateList?.catalogueName ?? workspace.spaceName,
-          catalogueId: wabaTemplateList?.catalogueID,
           waConfigId: getTemplateListDataResponse?.data?.id,
           provider: 'redington',
           isCatalogueSyncEnable:
@@ -995,6 +997,20 @@ export const useWhatsappTemplate = () => {
         },
       });
     }
+  };
+
+  const onSaveCatalogue = () => {
+    updateCatalogDetails({
+      body: {
+        catalogueName: wabaTemplateList?.catalogueName ?? workspace.spaceName,
+        catalogId: wabaTemplateList?.catalogueID,
+        wabaId: getTemplateListDataResponse?.data?.wabaId ?? '',
+        waConfigId: getTemplateListDataResponse?.data?.id ?? '',
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
 
   return {
@@ -1061,7 +1077,8 @@ export const useWhatsappTemplate = () => {
     isINR,
     onSaveFbm,
     isFbmLoading: updateFBMDetailsResponse?.isLoading,
-    onSaveCatalogueSync,
+    onSyncCatalogue,
+    onSaveCatalogue,
     isCatalogueSyncLoading: syncWhatsappCatalogueApiResponse?.isLoading,
   };
 };

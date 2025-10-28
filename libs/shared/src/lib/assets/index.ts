@@ -371,6 +371,7 @@ import { ReactComponent as SendArrowComponent } from './svgs/sendArrowBlack.svg'
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import ConnectBlueIcon from './svgs/connect-blue.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
@@ -1232,6 +1233,7 @@ export const SHARED_SVGS = {
   ThreadIcon,
   closeBlackIcon,
   connectIcon: connect,
+  ConnectBlueIcon,
   CloseGrey: CloseGrey,
   CloudUpload: CloudUpload,
   VerificationSuccess: VerificationSuccess,

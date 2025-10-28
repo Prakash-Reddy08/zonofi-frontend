@@ -17,7 +17,7 @@ import moment from 'moment';
 interface WabaDetailsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  data?: WabaTemplateResponse;
+  data: WabaTemplateResponse;
   editFBM: boolean;
   setEditFBM: React.Dispatch<React.SetStateAction<boolean>>;
   editCatalogue: boolean;
@@ -38,7 +38,8 @@ interface WabaDetailsDrawerProps {
   isFbmLoading: boolean;
   onSaveFbm: () => void;
   isCatalogueSyncLoading: boolean;
-  onSaveCatalogueSync: () => void;
+  onSaveCatalogue: () => void;
+  onSyncCatalogue: () => void;
 }
 
 export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
@@ -55,10 +56,18 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
   isFbmLoading,
   onSaveFbm,
   isCatalogueSyncLoading,
-  onSaveCatalogueSync,
+  onSaveCatalogue,
+  onSyncCatalogue,
 }) => {
   const fbmIdRegex = /^\d{13,17}$/;
   const facebookPageIdRegex = /^\d{10,17}$/;
+
+  console.log('data47', data);
+
+  const isNotCreatedFacebookAccount =
+    _.isEmpty(data.fbmId) || _.isEmpty(data.facebookPageId);
+
+  const isNotCreatedCatalogue = _.isEmpty(data.catalogueID);
 
   const renderCatalogueRemainDetails = () => (
     <>
@@ -131,12 +140,27 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           <Button
             variant="outlined"
             style={{
-              borderColor: '#32A7E8',
+              borderColor: isNotCreatedCatalogue ? '#D9D9D9' : '#32A7E8',
               height: '34px',
               borderRadius: '4px',
+              color: isNotCreatedCatalogue ? '#8C8C8C' : '#32A7E8',
             }}
-            startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
-            onClick={() => {}}
+            disabled={isNotCreatedCatalogue}
+            startIcon={
+              <img
+                src={
+                  isNotCreatedCatalogue
+                    ? SHARED_SVGS.RefreshIcon
+                    : SHARED_SVGS.RefreshIconBlue
+                }
+                alt=""
+              />
+            }
+            onClick={() => {
+              if (!isNotCreatedCatalogue) {
+                onSyncCatalogue();
+              }
+            }}
           >
             <GetString
               text="Sync Now"
@@ -373,7 +397,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
               />
             </div>
 
-            {!editFBM && (
+            {!editFBM && !isNotCreatedFacebookAccount && (
               <div
                 onClick={() => {
                   setEditFBM(true);
@@ -409,7 +433,46 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           </div>
           <div className="waba-details-drawer-content-line" />
           <div className="waba-details-drawer-content-wrapper">
-            {editFBM ? (
+            {isNotCreatedFacebookAccount && !editFBM ? (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColAlCenterJcCenter,
+                }}
+              >
+                <GetString
+                  text="No account connected."
+                  fontSize="14px"
+                  fontColor="#595959"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Connect your FB Business and Page."
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <Button
+                  variant="outlined"
+                  style={{
+                    borderColor: '#32A7E8',
+                    height: '34px',
+                    borderRadius: '4px',
+                  }}
+                  startIcon={<img src={SHARED_SVGS.ConnectBlueIcon} alt="" />}
+                  onClick={() => {
+                    setEditFBM(true);
+                  }}
+                >
+                  <GetString
+                    text="Connect FBM"
+                    fontColor="#32A7E8"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                    style={{ textTransform: 'none' }}
+                  />
+                </Button>
+              </div>
+            ) : editFBM ? (
               <>
                 <ZoInputText
                   title="Facebook Business Manager ID"
@@ -537,7 +600,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     <ZoButton
                       className="font-semiBold"
                       style={{ width: '100%' }}
-                      label={isFbmLoading ? '' : 'Add Customer'}
+                      label={isFbmLoading ? '' : 'Save'}
                       variant="primary"
                       size="medium"
                       shape="squared"
@@ -610,7 +673,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
               />
             </div>
 
-            {!editCatalogue && (
+            {!editCatalogue && !isNotCreatedCatalogue && (
               <div
                 onClick={() => {
                   setEditCatalogue(true);
@@ -646,7 +709,46 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           </div>
           <div className="waba-details-drawer-content-line" />
           <div className="waba-details-drawer-content-wrapper">
-            {editCatalogue ? (
+            {isNotCreatedCatalogue && !editCatalogue ? (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColAlCenterJcCenter,
+                }}
+              >
+                <GetString
+                  text="No catalogue synced."
+                  fontSize="14px"
+                  fontColor="#595959"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Enable sync to connect and fetch products."
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <Button
+                  variant="outlined"
+                  style={{
+                    borderColor: '#32A7E8',
+                    height: '34px',
+                    borderRadius: '4px',
+                  }}
+                  startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
+                  onClick={() => {
+                    setEditCatalogue(true);
+                  }}
+                >
+                  <GetString
+                    text="Sync Catalogue"
+                    fontColor="#32A7E8"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                    style={{ textTransform: 'none' }}
+                  />
+                </Button>
+              </div>
+            ) : editCatalogue ? (
               <>
                 <ZoInputText
                   title="Catalogue Name"
@@ -752,19 +854,19 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     <ZoButton
                       className="font-semiBold"
                       style={{ width: '100%' }}
-                      label={isFbmLoading ? '' : 'Add Customer'}
+                      label={isCatalogueSyncLoading ? '' : 'Save'}
                       variant="primary"
                       size="medium"
                       shape="squared"
                       startIcon={
-                        isFbmLoading ? null : (
+                        isCatalogueSyncLoading ? null : (
                           <img src={SHARED_SVGS.WhiteTick} />
                         )
                       }
                       isLoading={isFbmLoading}
                       // disabled={isLoading || isLoadingProduct}
                       onClick={() => {
-                        onSaveCatalogueSync();
+                        onSaveCatalogue();
                       }}
                     />
                   </div>
