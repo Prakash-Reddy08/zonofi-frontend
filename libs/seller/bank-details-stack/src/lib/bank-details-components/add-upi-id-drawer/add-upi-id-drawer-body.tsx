@@ -3,6 +3,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 interface AddUpiIdDrawerBodyProps {
   companyName: string;
@@ -146,7 +147,8 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             }}
             inputFieldProps={{
               name: 'mobileNo',
-              maxLength: 15,
+              maxLength:
+                digitCounts[i18nService.getCurrentCountryCode().toUpperCase()],
             }}
           />
         </div>
