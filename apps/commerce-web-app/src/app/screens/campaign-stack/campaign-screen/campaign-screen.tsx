@@ -273,13 +273,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.isCTWAEnabled
-          ? item?.adSource
+        type: !_.isNull(item?.adSource)
+          ? `${item?.adSource}`
           : item?.audienceType === 'static'
-          ? 'Standard'
-          : item?.audienceType === 'dynamic'
-          ? 'Segments'
-          : '',
+            ? 'Standard'
+            : item?.audienceType === 'dynamic'
+              ? 'Segments'
+              : '',
 
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',

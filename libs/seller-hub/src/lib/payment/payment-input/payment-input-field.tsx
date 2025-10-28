@@ -153,16 +153,14 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           value={
             field.key === PaymentFieldKeys.AMOUNT_PAID
               ? value
-                ? `${getCurrencySign()} ${Number(
-                    value.toString().replace(/,/g, '')
-                  )}`
+                ? `${getCurrencySign()} ${value}`
                 : ''
-              : value ?? ''
+              : (value ?? '')
           }
           onChange={(e) => {
             const input = e.target.value;
             if (field.key === PaymentFieldKeys.AMOUNT_PAID) {
-              const rawValue = input.replace(/,/g, '').replace(/[^\d.]/g, '');
+              const rawValue = input.replace(/[^\d.]/g, '');
               if (isValidCurrencyAmount(rawValue)) {
                 onChange(field.key, rawValue);
               }

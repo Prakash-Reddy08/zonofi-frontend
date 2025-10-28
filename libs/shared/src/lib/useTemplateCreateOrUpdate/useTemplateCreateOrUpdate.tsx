@@ -3,10 +3,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import {
   ComponentTypeEnum,
+  ConnectedUsersStatusEnum,
   dispatch,
   getLastUpdated,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  TemplateListResponse,
   updateTemplateCategory,
   updateTemplateComponents,
   updateTemplateLanguage,
@@ -93,7 +95,7 @@ export const useTemplateCreateOrUpdate = () => {
     ],
   });
 
-  const defaultWabaTemplateResponse: WabaTemplateResponse = {
+  const defaultWabaTemplateResponse: TemplateListResponse = {
     id: '',
     createdDate: '',
     updatedDate: '',
@@ -109,7 +111,7 @@ export const useTemplateCreateOrUpdate = () => {
     messageLimit: null,
     isDefault: false,
     active: false,
-    status: '',
+    status: '' as ConnectedUsersStatusEnum,
     displayName: '',
     profilePic: null,
     projectId: '',
@@ -125,7 +127,17 @@ export const useTemplateCreateOrUpdate = () => {
       page: 0,
       limit: 0,
       totalPages: 0,
+      startRecord: 0,
+      endRecord: 0,
     },
+    metaBusinessToken: '',
+    isShared: false,
+    isDeleted: false,
+    deletedAt: null,
+    authCode: null,
+    isCoexistence: false,
+    isCatalogueSyncEnable: false,
+    fbmId: '',
   };
 
   const [templateDetails, setTemplateDetails] = useState({});
@@ -134,7 +146,7 @@ export const useTemplateCreateOrUpdate = () => {
     FileUploadOutput | any | undefined
   >();
   const [wabaTemplateDetails, setWabaTemplateDetails] =
-    useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
+    useState<TemplateListResponse>(defaultWabaTemplateResponse);
   const [headerMedia, setHeaderMedia] = useState<{
     url: string;
     type: File['type'];
@@ -236,8 +248,7 @@ export const useTemplateCreateOrUpdate = () => {
         );
         dispatch(
           updateTemplateComponents(
-            getTemplateWithIdResponse?.data?.templateData?.components ||
-              getTemplateListDataResponse?.data?.templateBody?.components
+            getTemplateWithIdResponse?.data?.templateData?.components
           )
         );
       }

@@ -179,13 +179,9 @@ export const AddProductScreen: React.FC<
     }
   };
 
-  const onUploadImage = () => {
-    checkPhotoPermission({
-      onSuccess: async () => {
-        await fetchGalleryPhotos();
-        addProductGroupModalRef.current?.onOpenAddProductModal();
-      },
-    });
+  const onUploadImage = async () => {
+    await fetchGalleryPhotos();
+    addProductGroupModalRef.current?.onOpenAddProductModal();
   };
 
   const onGoBack = () => {

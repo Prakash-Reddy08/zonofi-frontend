@@ -44,23 +44,22 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.RefreshIconCampaign}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               width={18}
               height={18}
-              alt=""
             />
           }
-          // endIcon={
-          //   <img
-          //     src={SHARED_SVGS.RefreshIconCampaign}
-          //     alt=""
-          //     style={{
-          //       transition: 'transform 0.3s ease',
-          //       transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-          //     }}
-          //   />
-          // }
+          endIcon={
+            <img
+              src={SHARED_SVGS.ArrowDownBlue}
+              alt=""
+              style={{
+                transition: 'transform 0.3s ease',
+                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            />
+          }
           sx={{
             // borderColor: '#78c4ef',
             color: '#33A7E8',
@@ -80,7 +79,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
             },
           }}
         >
-          <span className="primary-font-semibold">Add WABA</span>
+          <span className="primary-font-semibold">Connect/Create WABA</span>
         </Button>
       </div>
       {popup && (
@@ -139,7 +138,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
                   { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 ]}
               >
-                Add WABA
+                Create WABA
               </Text>
             </div>
             {activeTourTooltipIndex === 1 && isTourActive && (

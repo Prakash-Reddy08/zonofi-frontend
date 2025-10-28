@@ -25,9 +25,10 @@
   color: #34a7e8;
   border-bottom: 2px solid #34a7e8;
 }
+
 .integrated-app {
   padding: 16px;
   flex: 1;
   display: flex;
-  overflow-y: auto;
+  overflow: hidden;
 }

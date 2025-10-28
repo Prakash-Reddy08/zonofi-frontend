@@ -78,7 +78,11 @@ export const MediaReferencesComponent: React.FC<
         }}
       >
         {sourceFiles?.map((item, index) => (
-          <MediaReferenceItem item={item} onPress={() => onItemPress?.(item)} />
+          <MediaReferenceItem
+            key={index}
+            item={item}
+            onPress={() => onItemPress?.(item)}
+          />
         ))}
       </ScrollView>
     </View>

@@ -237,56 +237,72 @@ export const useTeamMembers = (props: TeamMembersProps) => {
         const newSelectedIds = campaignData.draftTeamMemberIds?.filter(
           (id) => !currentPageIds.includes(id)
         );
-        const newSelectedTeamembers = selectedTeamMembers?.filter(
-          (x) => !currentPageIds.includes(x?.id)
-        );
+
         onChange('draftTeamMemberIds', newSelectedIds);
-        setSelectedTeamMembers([
-          ...selectedTeamMembers,
-          ...newSelectedTeamembers,
-        ]);
       } else {
         // Add current page products to existing selection
         const newSelectedIds = [
           ...(campaignData.draftTeamMemberIds ?? []),
           ...currentPageIds,
         ];
-
-        const newSelectedTeamMembers = [
-          ...(selectedTeamMembers ?? []),
-          ...currentPageTeamMembers,
-        ];
-        setSelectedTeamMembers(newSelectedTeamMembers);
         onChange('draftTeamMemberIds', newSelectedIds);
       }
     },
   };
 
-  const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id) ?? [];
+  const teamMemberIds = teamMemberList?.map((x) => x?.id) ?? [];
 
   const checkboxData = {
     checkboxIcon: (() => {
       if (!teamMemberIds?.length) {
         return SHARED_SVGS.UncheckedBox;
       }
-      const currentPageSelectedCount = teamMembers.length;
+      const currentPageSelectedCount = teamMemberIds.length;
 
       if (currentPageSelectedCount === 0) {
         return SHARED_SVGS.UncheckedBox;
       }
-      if (currentPageSelectedCount === (teamMemberIds?.length ?? 0)) {
+      if (
+        teamMemberIds?.every((y) =>
+          campaignData?.teamMembers?.map((x) => x?.id)?.includes(y)
+        )
+      ) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
-      const ids = teamMembers?.map((x) => x?.id);
-      const members = teamMembers?.map((x) => ({ name: x?.name, id: x?.id }));
+      const ids = teamMemberList?.map((x) => x?.id);
+      const currentPageMembers = teamMemberList?.map((x) => ({
+        name: x?.name,
+        id: x?.id,
+      }));
+      const newSelectedTeamMembers = selectedTeamMembers?.filter(
+        (x) => !currentPageIds.includes(x?.id)
+      );
 
-      if (ids?.every((id) => teamMemberIds?.includes(id))) {
-        onChange('teamMembers', []);
+      if (
+        ids?.every((id) =>
+          campaignData?.teamMembers?.map((x) => x?.id)?.includes(id)
+        )
+      ) {
+        onChange(
+          'teamMembers',
+          campaignData?.teamMembers?.filter(
+            (x) => !teamMemberIds?.includes(x?.id)
+          )
+        );
+        setSelectedTeamMembers([...newSelectedTeamMembers]);
       } else {
-        onChange('teamMembers', members);
+        onChange('teamMembers', [
+          ...(campaignData?.teamMembers ?? []),
+          ...currentPageMembers,
+        ]);
+        const newSelectedTeamMembers = [
+          ...(selectedTeamMembers ?? []),
+          ...currentPageTeamMembers,
+        ];
+        setSelectedTeamMembers(newSelectedTeamMembers);
       }
     },
   };

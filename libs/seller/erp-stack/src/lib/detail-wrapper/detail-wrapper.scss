@@ -3,23 +3,34 @@
   flex: 1;
   gap: 24px;
   align-items: baseline;
+  justify-content: center;
+
   &__left {
     width: 60px;
+    height: 48px;
+    align-self: start;
   }
+
   &__right {
     flex: 1;
     height: 100%;
     display: flex;
-    flex-direction: column;
+    // flex-direction: column;
     align-items: center;
+    max-width: 84%;
+    justify-content: center;
+
     &-container {
       height: 100%;
       width: 80%;
       display: flex;
       flex-direction: column;
       gap: 26px;
+      width: calc(100% - 60px);
+      max-width: 1260px;
     }
   }
+
   &__header {
     display: flex;
     align-items: center;
@@ -55,6 +66,7 @@
 
   &__install-button {
     width: max-content;
+
     &.generate-button {
       background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
       display: flex;
@@ -69,9 +81,11 @@
   }
 
   &__content {
-    flex: 1;
+    // flex: 1;
+    height: 80vh;
   }
 }
+
 .system-apps-dropdown-container {
   display: flex;
   flex-direction: column;
@@ -82,6 +96,7 @@
   &__item {
     padding: 4px 8px;
     cursor: pointer;
+
     &:hover {
       background-color: #e8f4fa;
     }

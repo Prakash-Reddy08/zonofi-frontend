@@ -2,6 +2,7 @@ import {
   AddProductScreenEnum,
   colors,
   globalStyles,
+  Strings,
   Text,
 } from '@zonofi/zono-app';
 import { View } from 'react-native';
@@ -32,9 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ screen }) => (
         },
       ]}
     >
-      {screen === AddProductScreenEnum.UPLOAD_MEDIA
-        ? 'Upload product images from all the direction. We will scan the images to fetch the product information.'
-        : 'Upload product images from all the direction. We will scan the images to fetch the product information.'}
+      {Strings.UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS}
     </Text>
   </View>
 );
