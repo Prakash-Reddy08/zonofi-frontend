@@ -109,7 +109,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     isINR,
     onSaveFbm,
     isFbmLoading,
-    onSaveCatalogueSync,
+    onSyncCatalogue,
+    onSaveCatalogue,
     isCatalogueSyncLoading,
   } = useWhatsappTemplate();
 
@@ -762,7 +763,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           isFbmLoading={isFbmLoading}
           onSaveFbm={onSaveFbm}
           isCatalogueSyncLoading={isCatalogueSyncLoading}
-          onSaveCatalogueSync={onSaveCatalogueSync}
+          onSaveCatalogue={onSaveCatalogue}
+          onSyncCatalogue={onSyncCatalogue}
         />
       </div>
       <Toast

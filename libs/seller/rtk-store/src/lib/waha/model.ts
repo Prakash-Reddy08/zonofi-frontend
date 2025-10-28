@@ -330,3 +330,15 @@ export interface ToggleWhatsappCatalogueRequest {
     sellerWorkspaceId: string;
   };
 }
+
+export interface UpdateCatalogueDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    catalogueName: string;
+    catalogId: string;
+    wabaId: string;
+    waConfigId: string;
+  };
+}
