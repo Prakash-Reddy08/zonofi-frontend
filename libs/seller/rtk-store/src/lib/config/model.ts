@@ -468,6 +468,7 @@ export interface RefreshTemplateResponse {
     updatedDate: string;
     workspaceId: string;
     wabaId: string;
+    fbmId: string;
     whatsappPhoneNoId: string;
     whatsappPhoneNo: string;
     namespaceId: string;
