@@ -760,6 +760,7 @@ import RightArrowBlack from './svgs/right-arrow-black.svg';
 import ArrowRightBlue from './svgs/arrow-right-blue.svg';
 import { ReactComponent as TemplateIconComponent } from './svgs/templates-icon.svg';
 import { ReactComponent as LineChartComponent } from './svgs/line-chart-icon.svg';
+import BotImage from './pngs/bot-image.png';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -884,6 +885,7 @@ export const SHARED_GIFS = {
 };
 
 export const SHARED_PNGS = {
+  BotImage,
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
