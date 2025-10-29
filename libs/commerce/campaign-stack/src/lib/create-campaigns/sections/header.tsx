@@ -332,6 +332,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
+                    } else if (currentStep === 'Audience') {
+                      onClickPublish(false);
                     } else {
                       if (isTourActive) {
                         if (activeTourStepIndex === 10) {
