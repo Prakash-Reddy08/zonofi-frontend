@@ -5,7 +5,12 @@ import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
-import { AppListCodes, AppTabList, MasterEnum } from '@zonofi/seller-rtk-store';
+import {
+  AppListCodes,
+  AppTabList,
+  ErpSystemsAppEnum,
+  MasterEnum,
+} from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
@@ -146,9 +151,17 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           secondaryButtonText="Uninstall"
           onSecondaryButtonClick={onUninstall}
           isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
-          showGenerateButton={id === AppListCodes.ZOTOKAPIS && installed}
-          showGenerateZohoCredentials={id === AppListCodes.ZOHO && installed}
-          onGenerateButtonClick={onGenerateCredentials}
+          showGenerateButton={
+            [AppListCodes.ZOTOKAPIS, AppListCodes.ZOHO].includes(id) &&
+            installed
+          }
+          onGenerateButtonClick={() => {
+            onGenerateCredentials(
+              id === AppListCodes.ZOTOKAPIS
+                ? ErpSystemsAppEnum.THIRD_PARTY
+                : ErpSystemsAppEnum.ZOHO
+            );
+          }}
           isGenerateLoading={generateCredentialsResponse?.isLoading}
           primaryButtonIcon={
             [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
