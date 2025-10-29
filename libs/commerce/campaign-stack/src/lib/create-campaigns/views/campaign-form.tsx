@@ -31,9 +31,12 @@ import {
   TriggerOnWeekDay,
   FrequencyWeekDays,
   TriggerFinders,
+  AdSource,
+  useAppSelector,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
-import { getFileNameFromUrl } from '@zonofi/common';
+import { getConfigValue, getFileNameFromUrl } from '@zonofi/common';
 import dayjs from 'dayjs';
 import { BotList } from './bot-list';
 
@@ -72,6 +75,20 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   getCampaignFrequencyText,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const env = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [copied, setCopied] = useState(false);
+  const link = `https://api-${env}.zono.digital/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -1210,9 +1227,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         )}
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
-          <>
-            <div>
-              {campaignData?.whatsAddEnabled && (
+          <div>
+            {campaignData?.adSource !== AdSource.INDIAMART ? (
+              campaignData?.whatsAddEnabled && (
                 <div
                   className="campaign-ctwa-view"
                   style={{
@@ -1288,60 +1305,91 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     />
                   </div>
                 </div>
-              )}
-            </div>
-            {campaignData?.botEnable && (
-              <div className="campaign-preview-card">
-                <div className="campaign-form-card-content">
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                    }}
-                  >
-                    <GetString
-                      text="Assign Bot"
-                      fontSize="14px"
-                      fontStyle="semibold"
-                    />
-                    <GetString
-                      text="Optional"
-                      fontSize="12px"
-                      style={{
-                        backgroundColor: '#F0F0F0',
-                        borderRadius: 4,
-                        padding: 4,
-                        ...globalStyles.mT4,
-                        ...globalStyles.mL4,
-                      }}
-                    />
-                  </div>
-
-                  <Switch
-                    value={campaignData?.botEnable}
-                    backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                    borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                    color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
-                    size={30}
-                    onChange={() => {
-                      onChange('botEnable', !campaignData?.botEnable);
-                    }}
+              )
+            ) : (
+              <div className="campaign-form-card">
+                <div>
+                  <GetString
+                    text="India Mart"
+                    fontSize="16px"
+                    fontStyle="semibold"
                   />
-                </div>
-                <GetString
-                  text={
-                    'Assign a bot and let it do the talking for your campaign.'
-                  }
-                  fontSize="14px"
-                  fontColor="#8C8C8C"
-                />
+                  <GetString
+                    text="Easily connect your IndiaMART account with ZöTok to receive and manage leads in real time. Automate notifications, speed up responses, and engage customers—all from one platform."
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
 
-                {campaignData?.botEnable && (
-                  <BotList campaignData={campaignData} onChange={onChange} />
-                )}
+                  <div className="campaign-adSource-copy-link">
+                    <div className="campaign-adSource-copy-link__box">
+                      <GetString
+                        text={link}
+                        fontSize="14px"
+                        fontColor="#333"
+                        className="campaign-adSource-copy-link__text"
+                      />
+                      <button
+                        className="campaign-adSource-copy-link__button"
+                        onClick={handleCopy}
+                      >
+                        {copied ? 'Copied!' : 'Copy Link'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
-          </>
+          </div>
+        )}
+
+        {campaignData?.botEnable && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Assign Bot"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
+              <Switch
+                value={campaignData?.botEnable}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  onChange('botEnable', !campaignData?.botEnable);
+                }}
+              />
+            </div>
+            <GetString
+              text={'Assign a bot and let it do the talking for your campaign.'}
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
+
+            {campaignData?.botEnable && (
+              <BotList campaignData={campaignData} onChange={onChange} />
+            )}
+          </div>
         )}
       </div>
     </div>
