@@ -1227,117 +1227,117 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         )}
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div>
-            {campaignData?.adSource !== AdSource.INDIAMART ? (
-              campaignData?.whatsAddEnabled && (
-                <div
-                  className="campaign-ctwa-view"
-                  style={{
-                    height: 'max-content',
-                    padding: 16,
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <GetString
-                    text="Associate to Facebook Ad and Post"
-                    fontSize="16px"
-                    fontStyle="semibold"
-                  />
-                  <GetString
-                    text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
-
+            {campaignData?.adSource !== AdSource.INDIAMART
+              ? campaignData?.whatsAddEnabled && (
                   <div
+                    className="campaign-ctwa-view"
                     style={{
-                      ...globalStyles.mT10,
-                      width: '100%',
+                      height: 'max-content',
+                      padding: 16,
+                      boxSizing: 'border-box',
                     }}
                   >
-                    <ZoInputText
-                      name="Facebook Ad ID"
-                      title="Facebook Ad ID"
-                      value={campaignData.campaignName}
-                      inputFieldProps={{
-                        name: 'Facebook Ad ID',
-                        placeholder: 'Enter your Facebook Ad ID',
-                        value: campaignData.AddId,
-                        onChange: (e) => onChange('AddId', e.target.value),
-                        type: 'text',
-                      }}
-                      placeholder="Enter"
-                      required={true}
-                      onFocus={() => {}}
-                      onBlur={() => {}}
-                      extraTitle={
-                        <div>
-                          <Tooltip title="Add ID">
-                            <img src={SHARED_SVGS?.InfoIconBlack} />
-                          </Tooltip>
-                        </div>
-                      }
+                    <GetString
+                      text="Associate to Facebook Ad and Post"
+                      fontSize="16px"
+                      fontStyle="semibold"
                     />
-                  </div>
-                  <div style={{ ...globalStyles.mT10, width: '100%' }}>
-                    <ZoInputText
-                      name="Facebook Post ID"
-                      title="Facebook Post ID"
-                      value={campaignData.campaignName}
-                      inputFieldProps={{
-                        name: 'Facebook Post ID',
-                        value: campaignData.postId,
-                        placeholder: 'Enter your Facebook Post ID',
-                        onChange: (e) => onChange('postId', e.target.value),
-                        type: 'text',
-                      }}
-                      placeholder="Enter"
-                      required={false}
-                      onFocus={() => {}}
-                      onBlur={() => {}}
-                      extraTitle={
-                        <div>
-                          <Tooltip title="Post ID">
-                            <img src={SHARED_SVGS?.InfoIconBlack} />
-                          </Tooltip>
-                        </div>
-                      }
+                    <GetString
+                      text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
                     />
-                  </div>
-                </div>
-              )
-            ) : (
-              <div className="campaign-form-card">
-                <div>
-                  <GetString
-                    text="India Mart"
-                    fontSize="16px"
-                    fontStyle="semibold"
-                  />
-                  <GetString
-                    text="Easily connect your IndiaMART account with ZöTok to receive and manage leads in real time. Automate notifications, speed up responses, and engage customers—all from one platform."
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
 
-                  <div className="campaign-adSource-copy-link">
-                    <div className="campaign-adSource-copy-link__box">
-                      <GetString
-                        text={link}
-                        fontSize="14px"
-                        fontColor="#333"
-                        className="campaign-adSource-copy-link__text"
+                    <div
+                      style={{
+                        ...globalStyles.mT10,
+                        width: '100%',
+                      }}
+                    >
+                      <ZoInputText
+                        name="Facebook Ad ID"
+                        title="Facebook Ad ID"
+                        value={campaignData.campaignName}
+                        inputFieldProps={{
+                          name: 'Facebook Ad ID',
+                          placeholder: 'Enter your Facebook Ad ID',
+                          value: campaignData.AddId,
+                          onChange: (e) => onChange('AddId', e.target.value),
+                          type: 'text',
+                        }}
+                        placeholder="Enter"
+                        required={true}
+                        onFocus={() => {}}
+                        onBlur={() => {}}
+                        extraTitle={
+                          <div>
+                            <Tooltip title="Add ID">
+                              <img src={SHARED_SVGS?.InfoIconBlack} />
+                            </Tooltip>
+                          </div>
+                        }
                       />
-                      <button
-                        className="campaign-adSource-copy-link__button"
-                        onClick={handleCopy}
-                      >
-                        {copied ? 'Copied!' : 'Copy Link'}
-                      </button>
+                    </div>
+                    <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                      <ZoInputText
+                        name="Facebook Post ID"
+                        title="Facebook Post ID"
+                        value={campaignData.campaignName}
+                        inputFieldProps={{
+                          name: 'Facebook Post ID',
+                          value: campaignData.postId,
+                          placeholder: 'Enter your Facebook Post ID',
+                          onChange: (e) => onChange('postId', e.target.value),
+                          type: 'text',
+                        }}
+                        placeholder="Enter"
+                        required={false}
+                        onFocus={() => {}}
+                        onBlur={() => {}}
+                        extraTitle={
+                          <div>
+                            <Tooltip title="Post ID">
+                              <img src={SHARED_SVGS?.InfoIconBlack} />
+                            </Tooltip>
+                          </div>
+                        }
+                      />
                     </div>
                   </div>
-                </div>
-              </div>
-            )}
+                )
+              : campaignData?.adSource === AdSource.INDIAMART && (
+                  <div className="campaign-form-card">
+                    <div>
+                      <GetString
+                        text="India Mart"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Easily connect your IndiaMART account with ZöTok to receive and manage leads in real time. Automate notifications, speed up responses, and engage customers—all from one platform."
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+
+                      <div className="campaign-adSource-copy-link">
+                        <div className="campaign-adSource-copy-link__box">
+                          <GetString
+                            text={link}
+                            fontSize="14px"
+                            fontColor="#333"
+                            className="campaign-adSource-copy-link__text"
+                          />
+                          <button
+                            className="campaign-adSource-copy-link__button"
+                            onClick={handleCopy}
+                          >
+                            {copied ? 'Copied!' : 'Copy Link'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
           </div>
         )}
       </div>
