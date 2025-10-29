@@ -90,6 +90,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   const [copied, setCopied] = useState(false);
   const link = `https://api-${env}.zono.digital/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
 
+  React.useEffect(() => {
+    onChange('teamMemberEnable', false);
+  }, []);
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(link);
