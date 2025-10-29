@@ -405,6 +405,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
+        adSource: data_.adSource,
         campaignFrequencyEnable:
           !_.isUndefined(data_.schedule?.repeatFrequency) &&
           !_.isNull(data_.schedule?.repeatFrequency)
@@ -657,7 +658,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('id', campId);
     }
 
-    if (currentStep === 'Audience') {
+    if (
+      currentStep === 'Audience' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
+    ) {
       if (
         campaignData?.audienceType === 'ctwa' ||
         campaignData?.whatsAddEnabled
