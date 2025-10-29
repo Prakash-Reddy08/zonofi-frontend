@@ -657,46 +657,48 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('id', campId);
     }
 
-    if (
-      campaignData?.audienceType === 'ctwa' ||
-      campaignData?.whatsAddEnabled
-    ) {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', true);
-      formData.append('adSource', campaignData?.adSource ?? '');
-      if (campaignData?.adSource !== AdSource.INDIAMART) {
-        formData.append('adId', campaignData?.AddId?.trim() || '');
-        formData.append('postId', campaignData?.postId?.trim() || '');
-      }
-    } else {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
-      campaignData?.audienceType &&
-        formData.append('audienceType', campaignData?.audienceType);
-
-      if (campaignData?.audienceType === 'dynamic') {
-        if (campaignData?.selectedTab === 0) {
-          campaignData?.dynamicSegmentIds?.map((id) => {
-            formData.append('dynamicSegmentIds[]', id);
-          });
+    if (currentStep === 'Audience') {
+      if (
+        campaignData?.audienceType === 'ctwa' ||
+        campaignData?.whatsAddEnabled
+      ) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
+        formData.append('adSource', campaignData?.adSource ?? '');
+        if (campaignData?.adSource !== AdSource.INDIAMART) {
+          formData.append('adId', campaignData?.AddId?.trim() || '');
+          formData.append('postId', campaignData?.postId?.trim() || '');
         }
+      } else {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+        campaignData?.audienceType &&
+          formData.append('audienceType', campaignData?.audienceType);
 
-        if (campaignData?.selectedTab === 1) {
-          campaignData?.customerSegmentIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'segments' })
-            );
-          });
-        }
+        if (campaignData?.audienceType === 'dynamic') {
+          if (campaignData?.selectedTab === 0) {
+            campaignData?.dynamicSegmentIds?.map((id) => {
+              formData.append('dynamicSegmentIds[]', id);
+            });
+          }
 
-        if (campaignData?.selectedTab === 2) {
-          campaignData?.routeIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'routes' })
-            );
-          });
+          if (campaignData?.selectedTab === 1) {
+            campaignData?.customerSegmentIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'segments' })
+              );
+            });
+          }
+
+          if (campaignData?.selectedTab === 2) {
+            campaignData?.routeIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'routes' })
+              );
+            });
+          }
         }
       }
     }
