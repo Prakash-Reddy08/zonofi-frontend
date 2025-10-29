@@ -60,3 +60,46 @@ export interface ContinueChatRequest {
     };
   };
 }
+
+export interface SurveyFormAnswerByIdRequest {
+  formAnswerId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SurveyFormAnswerByIdResponse {
+  id: string;
+  formId: string;
+  customerId: string;
+  typebotId: any;
+  resultId: string;
+  answers: any;
+  metadata: any;
+  submittedAt: string;
+  submittedBy: string;
+  formJson: FormJson;
+}
+
+export interface FormJson {
+  pages: Page[];
+  headerView?: string;
+}
+
+export interface Page {
+  name: string;
+  elements: Element[];
+}
+
+export interface Element {
+  name: string;
+  type: string;
+  title: string;
+  choices?: Choice[];
+  showSelectAllItem?: boolean;
+}
+
+export interface Choice {
+  text: string;
+  value: string;
+}
