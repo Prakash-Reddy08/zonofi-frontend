@@ -7,9 +7,6 @@
 
 # dependencies
 /node_modules
-/apps/native-app/node_modules
-/apps/field-collection-native-app/node_modules
-/apps/seller-native-app/node_modules
 /apps/zono-mobile-app/node_modules
 
 
@@ -50,6 +47,7 @@ Thumbs.db
 
 ## Xcode
 
+**/ios/rnuc.xcconfig
 **/ios/**/build/
 **/ios/**/*.pbxuser
 !default.pbxuser
@@ -73,6 +71,7 @@ DerivedData
 **/android/**/.gradle
 **/android/**/local.properties
 **/android/**/*.iml
+**/android/**/.kotlin
 
 ## BUCK
 
@@ -103,73 +102,8 @@ buck-out/
 
 node_modules/
 
-apps/native-app-e2e/artifacts
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-
-apps/field-collection-native-app-e2e/artifacts
-## Nested node_modules
-
-node_modules/
-
-apps/seller-native-app-e2e/artifacts
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-## Nested node_modules
-
-node_modules/
-
 .nx/cache
 .nx/workspace-data
-## Nested node_modules
-
-node_modules/
-
-apps/zono-mobile-app-e2e/artifacts
-## Nested node_modules
-
-node_modules/
 
 # ignore caching for seller pwa app
 /apps/seller-hub-app/dev-dist/
@@ -180,3 +114,5 @@ node_modules/
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 .__mf__temp
+
+

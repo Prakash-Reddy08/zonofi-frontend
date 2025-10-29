@@ -2,6 +2,7 @@ import React, { ReactElement } from 'react';
 import { ERROR_MESSAGES, REGEX } from '../constants';
 import { ValidationResult, ValidationRule } from '../types';
 import { isValidCurrencyAmount } from './format-amount';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 type AnyProps = Record<string, unknown>;
 
@@ -184,4 +185,23 @@ export const elementSignature = (el: unknown): string => {
         type.displayName || type.name || String(type);
 
   return `type:${typeName}|key:${key ?? ''}|props:${stableJSON(cleaned)}`;
+};
+
+export const mobileWithCodeValidate: ValidationRule = (
+  value: string
+): ValidationResult => {
+  if (!value) return { success: true };
+
+  const countryCode = i18nService.getCurrentCountryCode() || 'IN';
+  const requiredDigits = digitCounts[countryCode] || 10;
+
+  const digitsRegex = new RegExp(`^[0-9]{${requiredDigits}}$`);
+  if (!digitsRegex.test(value)) {
+    return {
+      success: false,
+      error: ERROR_MESSAGES.MOBILE,
+    };
+  }
+
+  return { success: true };
 };

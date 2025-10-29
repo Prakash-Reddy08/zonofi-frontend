@@ -105,8 +105,10 @@ import Notepad from './notepad.svg';
 import Attatch from './attatch.svg';
 import Remove from './remove.svg';
 import ConversationNotification from './conversation-notification.svg';
+import LockIcon from './lock_icon.svg';
 
 export const SVGS = {
+  LockIcon,
   ArrowDown,
   ArrowDownBlack,
   ArrowUp,

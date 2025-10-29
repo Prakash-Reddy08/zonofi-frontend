@@ -49,6 +49,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
       }
 
       if (foundCountry) {
+        i18nService.setCurrentCountryCode(foundCountry.code);
         setSelectedCountry(foundCountry);
       }
     };

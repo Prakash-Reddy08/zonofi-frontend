@@ -247,6 +247,8 @@ export const InviteLoadingScreen: React.FC = () => {
                   params?.length !== 0 ? '?' : ''
                 }${params?.join('&')}`
               );
+            } else if (target === 'cart') {
+              navigate(WEBROUTES.CART);
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

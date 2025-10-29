@@ -407,11 +407,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           isOpenDrawer.type === 'new'
             ? appendCountryCode(formData?.mobile)
             : formData.mobile,
-        phone2: formData?.mobile2
-          ? isOpenDrawer.type === 'new'
-            ? appendCountryCode(formData?.mobile2)
-            : formData.mobile2
-          : undefined,
+        ...(isOpenDrawer.type === 'new' && {
+          phone2: appendCountryCode(formData?.mobile2),
+        }),
         customerDetails: {
           name: formData?.name,
           companyName: formData?.firmName,
