@@ -405,6 +405,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileError: false,
         publishNow: false,
         headerDetails,
+        adSource: data_.adSource,
         buttons,
         footerText,
         teamMembers: teamMemberRes ?? [],
@@ -716,7 +717,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('id', campId);
     }
 
-    if (currentStep === 'Audience') {
+    if (
+      currentStep === 'Audience' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
+    ) {
       if (
         campaignData?.audienceType === 'ctwa' ||
         campaignData?.whatsAddEnabled
