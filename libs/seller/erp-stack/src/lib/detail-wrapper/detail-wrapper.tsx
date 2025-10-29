@@ -23,7 +23,7 @@ interface DetailWrapperProps {
   isSecondaryButtonLoading?: boolean;
   showGenerateButton?: boolean;
   showGenerateZohoCredentials?: boolean;
-  onGenerateButtonClick?: (app: string) => void;
+  onGenerateButtonClick?: () => void;
   isGenerateLoading?: boolean;
   primaryButtonIcon?: string;
   generateButtonIcon?: string;
@@ -102,7 +102,7 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                   isLoading={isSecondaryButtonLoading}
                 />
               )}
-              {showGenerateButton && (
+              {/* {showGenerateButton && (
                 // <ZoButton
                 //   className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
                 //   onClick={() => onGenerateButtonClick?.()}
@@ -145,13 +145,11 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                     ))}
                   </div>
                 </Popup>
-              )}
-              {showGenerateZohoCredentials && (
+              )} */}
+              {showGenerateButton && (
                 <ZoButton
                   className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
-                  onClick={() =>
-                    onGenerateButtonClick?.(ErpSystemsAppEnum.ZOHO)
-                  }
+                  onClick={() => onGenerateButtonClick?.()}
                   label={'Generate Key'}
                   startIcon={
                     generateButtonIcon ? (
