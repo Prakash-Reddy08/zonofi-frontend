@@ -129,6 +129,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               openTeamMemberDrawer={openTeamMemberDrawer}
               setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
               teamMembers={teamMembers}
+              setTeamMembers={setTeamMembers}
             />
           )}
 

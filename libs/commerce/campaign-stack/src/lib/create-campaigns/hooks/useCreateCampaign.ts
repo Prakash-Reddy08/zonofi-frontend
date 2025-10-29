@@ -385,6 +385,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         ? 'GALLERY'
         : 'LIST';
 
+      const teamMemberRes = data_?.teamMembers?.map((each) => {
+        return { id: each?.memberId, name: each?.memberName };
+      });
+
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
@@ -403,6 +407,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         headerDetails,
         buttons,
         footerText,
+        teamMembers: teamMemberRes ?? [],
         isfooterIncludes,
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),

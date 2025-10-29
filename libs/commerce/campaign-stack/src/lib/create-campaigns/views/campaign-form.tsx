@@ -59,6 +59,7 @@ interface CampaignFormProps {
   setOpenTeamMemberDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
   openTeamMemberDrawer?: boolean;
   teamMembers?: TemMemberListState[];
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
@@ -78,9 +79,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   openTeamMemberDrawer,
   setOpenTeamMemberDrawer,
   teamMembers,
+  setTeamMembers,
 }) => {
   const { theme } = useContext(ThemeContext);
-  console.log(teamMembers, 'return the teamMember');
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -1271,7 +1272,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openTeamMemberDrawer={openTeamMemberDrawer}
                 teamMembers={teamMembers}
-                setTeamMembers={() => {}}
+                setTeamMembers={setTeamMembers}
+                actionType={actionType}
               />
             )}
           </div>
