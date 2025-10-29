@@ -913,7 +913,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     formData.append(
       'sendNow',
       //@ts-ignore
-      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+      publishedNow
     );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
@@ -1001,6 +1001,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+      }
+      if (currentStep === 'Audience') {
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+        setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
       }
       if (currentStep === 'Settings') {
         previewCompletedFn();
