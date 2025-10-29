@@ -173,7 +173,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
+      <SHARED_SVGS.CrossIconComponent
         onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />

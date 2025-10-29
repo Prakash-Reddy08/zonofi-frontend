@@ -371,6 +371,7 @@ import { ReactComponent as SendArrowComponent } from './svgs/sendArrowBlack.svg'
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import ConnectBlueIcon from './svgs/connect-blue.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
@@ -603,6 +604,7 @@ import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import { ReactComponent as CustomersIconNewComp } from './svgs/customers-icon.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import RefreshIconGrey from './svgs/refresh-icon-grey.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
@@ -757,6 +759,10 @@ import Manual from './svgs/manual.svg';
 import Automatic from './svgs/automatic.svg';
 import { ReactComponent as AutomaticComponent } from './svgs/automatic.svg';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
+import ArrowRightBlue from './svgs/arrow-right-blue.svg';
+import { ReactComponent as TemplateIconComponent } from './svgs/templates-icon.svg';
+import { ReactComponent as LineChartComponent } from './svgs/line-chart-icon.svg';
+import BotImage from './pngs/bot-image.png';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -787,6 +793,8 @@ import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
 import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
 import EventsIcon from './svgs/events-icon.svg';
+import ServiceIcon from './svgs/service-icon.svg';
+import CatalogueSync from './svgs/catalogue-sync.svg';
 
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
@@ -803,6 +811,7 @@ import PlayButton from './svgs/play-button.svg';
 // import Disconnect from './pngs/disconnect.png';
 // import connect from './svgs/connect.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
+import FacebookIconNew from './svgs/facebook-icon-new.svg';
 import SentIcon from './svgs/sent-icon.svg';
 import SeenIcon from './svgs/seen-icon.svg';
 import Impression from './svgs/impression-icon.svg';
@@ -859,6 +868,7 @@ import SettingsIcon from './svgs/search-icon.svg';
 import SearchIconBlack from './svgs/search-icon-black.svg';
 import PublishSendIconBlue from './svgs/publish-send-blue.svg';
 import EmptyApiKeys from './pngs/empty-api-keys.png';
+import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -877,6 +887,7 @@ export const SHARED_GIFS = {
 };
 
 export const SHARED_PNGS = {
+  BotImage,
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
@@ -1040,6 +1051,7 @@ export const SHARED_SVGS = {
   OnClickIcon,
   BotMoreIcon,
   CustomerCountIcon,
+  ServiceIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,
@@ -1141,7 +1153,10 @@ export const SHARED_SVGS = {
   ConnectLoading,
   dynamicSegment,
   SegmentsTabIcon,
-  // DownloadOutlineIcon,
+  TemplateIconComponent,
+  LineChartComponent,
+  FacebookIconNew,
+  CatalogueSync,
   MetaIcon: MetaIcon_,
   ArrowPointer,
   KebabMenu: KebabMenu,
@@ -1219,6 +1234,7 @@ export const SHARED_SVGS = {
   ThreadIcon,
   closeBlackIcon,
   connectIcon: connect,
+  ConnectBlueIcon,
   CloseGrey: CloseGrey,
   CloudUpload: CloudUpload,
   VerificationSuccess: VerificationSuccess,
@@ -1250,6 +1266,7 @@ export const SHARED_SVGS = {
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
   CrossIconCircleRed,
+  CrossIconCircleBlue,
   SuccessTickIcon,
   WarningIcon,
   CloseIcon,
@@ -1413,6 +1430,7 @@ export const SHARED_SVGS = {
   RightBlack,
   RightBlue,
   RightArrowBlack,
+  ArrowRightBlue,
   Roi,
   ViewIcon,
   ProductIcon,
@@ -1550,6 +1568,7 @@ export const SHARED_SVGS = {
   CustomersIconNew,
   CustomersIconNewComp,
   RefreshIconBlue,
+  RefreshIconGrey,
   AllCfa,
   AllCustomers,
   FolderClosed,

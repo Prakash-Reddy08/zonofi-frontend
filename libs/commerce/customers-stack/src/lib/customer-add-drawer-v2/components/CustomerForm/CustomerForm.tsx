@@ -32,13 +32,7 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
-import {
-  emailValidate,
-  isPhoneNumberValid,
-  mobileNumberValidate,
-  splitPhoneNumber,
-} from '@zonofi/common';
-import { digitCounts, i18nService } from '@zonofi/i18n';
+import { emailValidate, getPhoneMaxLength } from '@zonofi/common';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -123,9 +117,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
-  const countryCode = i18nService.getCurrentCountryCode();
-
-  const digitCount = digitCounts[countryCode.toUpperCase()];
+  const digitCount = getPhoneMaxLength();
 
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
@@ -153,7 +145,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       message: 'Company Name Required',
     }),
     mobile: (val) => {
-      const validate = isPhoneNumberValid(val, countryCode);
+      const validate = val?.length === digitCount;
 
       return {
         error: !validate,
@@ -182,14 +174,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     Object.keys(formData).forEach((key) => {
       if (validationRules[key]) {
         const value = formData[key as keyof CompleteCustomerFormData];
-        const validationResult = validationRules[key](
-          value,
-          customerDetailsValidation
-        );
-        newValidationState[key as keyof CustomerDetailsValidation] =
-          validationResult;
-        if (validationResult.error) {
-          hasErrors = true;
+        if (isEdit && (key === 'mobile2' || key === 'mobile')) {
+          hasErrors = false;
+        } else {
+          const validationResult = validationRules[key](
+            value,
+            customerDetailsValidation
+          );
+          newValidationState[key as keyof CustomerDetailsValidation] =
+            validationResult;
+          if (validationResult.error) {
+            hasErrors = true;
+          }
         }
       }
     });

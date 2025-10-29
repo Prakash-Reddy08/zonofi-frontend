@@ -13,6 +13,7 @@ import {
   ConsumptionMetricResponse,
   RefreshTemplateRequest,
   RefreshTemplateResponse,
+  TemplateListResponse,
 } from './model';
 
 export const configApi = Api.injectEndpoints({
@@ -90,7 +91,7 @@ export const configApi = Api.injectEndpoints({
     //   },
     // }),
 
-    TemplatList: builder.mutation<any, any>({
+    TemplatList: builder.mutation<TemplateListResponse, any>({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
         return {
