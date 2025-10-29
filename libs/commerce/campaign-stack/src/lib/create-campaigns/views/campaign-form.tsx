@@ -1306,32 +1306,34 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 </div>
               )
             ) : (
-              <div style={{ ...globalStyles.p16 }}>
-                <GetString
-                  text="India Mart"
-                  fontSize="16px"
-                  fontStyle="semibold"
-                />
-                <GetString
-                  text="Easily connect your IndiaMART account with ZöTok to receive and manage leads in real time. Automate notifications, speed up responses, and engage customers—all from one platform."
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                />
+              <div className="campaign-form-card">
+                <div>
+                  <GetString
+                    text="India Mart"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                  />
+                  <GetString
+                    text="Easily connect your IndiaMART account with ZöTok to receive and manage leads in real time. Automate notifications, speed up responses, and engage customers—all from one platform."
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
 
-                <div className="campaign-adSource-copy-link">
-                  <div className="campaign-adSource-copy-link__box">
-                    <GetString
-                      text={link}
-                      fontSize="14px"
-                      fontColor="#333"
-                      className="campaign-adSource-copy-link__text"
-                    />
-                    <button
-                      className="campaign-adSource-copy-link__button"
-                      onClick={handleCopy}
-                    >
-                      {copied ? 'Copied!' : 'Copy Link'}
-                    </button>
+                  <div className="campaign-adSource-copy-link">
+                    <div className="campaign-adSource-copy-link__box">
+                      <GetString
+                        text={link}
+                        fontSize="14px"
+                        fontColor="#333"
+                        className="campaign-adSource-copy-link__text"
+                      />
+                      <button
+                        className="campaign-adSource-copy-link__button"
+                        onClick={handleCopy}
+                      >
+                        {copied ? 'Copied!' : 'Copy Link'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

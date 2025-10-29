@@ -405,6 +405,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
+        adSource: data_.adSource,
         campaignFrequencyEnable:
           !_.isUndefined(data_.schedule?.repeatFrequency) &&
           !_.isNull(data_.schedule?.repeatFrequency)
