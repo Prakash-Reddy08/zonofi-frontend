@@ -43,6 +43,7 @@ import {
   useDisconnectWahaMutation,
   useDeleteWabaAccountMutation,
   useUpdateFBMDetailsMutation,
+  useUpdateCatalogDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -64,6 +65,8 @@ export const useWhatsappTemplate = () => {
     useToggleWhatsappCatalogueMutation();
   const [updateFBMDetails, updateFBMDetailsResponse] =
     useUpdateFBMDetailsMutation();
+  const [updateCatalogDetails, updateCatalogDetailsResponse] =
+    useUpdateCatalogDetailsMutation();
 
   const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
     useReSyncWhatsappCatalogueMutation();
@@ -198,6 +201,7 @@ export const useWhatsappTemplate = () => {
     },
     refreshedMessageLimit: null,
     refreshedQualityRating: null,
+    isCatalogueSyncEnable: false,
   };
 
   const [wabaTemplateList, setWabaTemplateList] =
@@ -355,8 +359,20 @@ export const useWhatsappTemplate = () => {
     if (syncWhatsappCatalogueApiResponse?.isSuccess) {
       setEditCatalogue(false);
       (async () => {
-        await handleGetTemplateList(filters);
+        await onRefreshTemplate();
       })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            syncWhatsappCatalogueApiResponse?.data?.message ??
+            'Catalog sync enabled successfully',
+          description:
+            syncWhatsappCatalogueApiResponse?.data?.message ??
+            'Catalog sync enabled successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [syncWhatsappCatalogueApiResponse]);
 
@@ -623,8 +639,7 @@ export const useWhatsappTemplate = () => {
     ) {
       setWabaTemplateList({
         ...wabaTemplateList,
-        // wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
-        // whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
+        fbmId: getTemplateListDataRefreshResponse?.data?.data?.fbmId,
         refreshedMessageLimit:
           getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
         refreshedQualityRating:
@@ -708,8 +723,50 @@ export const useWhatsappTemplate = () => {
   useEffect(() => {
     if (updateFBMDetailsResponse?.isSuccess) {
       setEditFBM(false);
+      (async () => {
+        await onRefreshTemplate();
+      })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            updateFBMDetailsResponse?.data?.message ??
+            'FBM & Page Ids updated successfully',
+          description:
+            updateFBMDetailsResponse?.data?.message ??
+            'FBM & Page Ids updated successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [updateFBMDetailsResponse]);
+
+  useEffect(() => {
+    if (updateCatalogDetailsResponse?.isSuccess) {
+      setEditCatalogue(false);
+      (async () => {
+        await onRefreshTemplate();
+      })();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            updateCatalogDetailsResponse?.data?.message ??
+            'Catalog Details updated successfully',
+          description:
+            updateCatalogDetailsResponse?.data?.message ??
+            'Catalog Details updated successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateCatalogDetailsResponse?.isError) {
+      setErrorMsg({
+        ...errorMsg,
+        //@ts-ignore
+        catalogueID: updateCatalogDetailsResponse?.error?.data?.message,
+      });
+    }
+  }, [updateCatalogDetailsResponse]);
 
   useEffect(() => {
     if (
@@ -721,10 +778,6 @@ export const useWhatsappTemplate = () => {
       );
     }
   }, [getTemplateListDataRefreshResponse]);
-
-  console.log(
-    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
-  );
 
   const getRowData = () => {
     return (
@@ -977,14 +1030,13 @@ export const useWhatsappTemplate = () => {
     });
   };
 
-  const onSaveCatalogueSync = () => {
+  const onSyncCatalogue = () => {
     if (getTemplateListDataResponse?.data?.wabaId) {
       syncWhatsappCatalogueApi({
         body: {
           wabaId: getTemplateListDataResponse?.data?.wabaId,
           workspaceId: workspaceId,
           catalogueName: wabaTemplateList?.catalogueName ?? workspace.spaceName,
-          catalogueId: wabaTemplateList?.catalogueID,
           waConfigId: getTemplateListDataResponse?.data?.id,
           provider: 'redington',
           isCatalogueSyncEnable:
@@ -995,6 +1047,40 @@ export const useWhatsappTemplate = () => {
         },
       });
     }
+  };
+
+  const onSaveCatalogue = () => {
+    updateCatalogDetails({
+      body: {
+        catalogueName: wabaTemplateList?.catalogueName ?? workspace.spaceName,
+        catalogId: wabaTemplateList?.catalogueID,
+        wabaId: getTemplateListDataResponse?.data?.wabaId ?? '',
+        waConfigId: getTemplateListDataResponse?.data?.id ?? '',
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const apiResponseData = {
+    fbmId: getTemplateListDataRefreshResponse?.data?.data?.fbmId ?? '',
+    facebookPageId:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails
+        ?.facebookPageId ?? '',
+    catalogueName:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogName ??
+      '',
+    catalogueID:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogId ?? '',
+    productsSynced:
+      `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}` ??
+      '',
+    lastSyncedDate:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.lastSyncedAt ??
+      '',
+    catalogueStatus:
+      getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
   };
 
   return {
@@ -1061,7 +1147,12 @@ export const useWhatsappTemplate = () => {
     isINR,
     onSaveFbm,
     isFbmLoading: updateFBMDetailsResponse?.isLoading,
-    onSaveCatalogueSync,
+    onSyncCatalogue,
+    onSaveCatalogue,
     isCatalogueSyncLoading: syncWhatsappCatalogueApiResponse?.isLoading,
+    apiResponseData,
+    isDataLoading:
+      getTemplateListDataRefreshResponse?.isLoading ||
+      getTemplateListDataRefreshResponse?.isUninitialized,
   };
 };

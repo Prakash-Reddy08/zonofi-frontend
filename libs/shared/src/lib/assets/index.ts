@@ -371,6 +371,7 @@ import { ReactComponent as SendArrowComponent } from './svgs/sendArrowBlack.svg'
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import ConnectBlueIcon from './svgs/connect-blue.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
@@ -603,6 +604,7 @@ import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import { ReactComponent as CustomersIconNewComp } from './svgs/customers-icon.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import RefreshIconGrey from './svgs/refresh-icon-grey.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
@@ -1232,6 +1234,7 @@ export const SHARED_SVGS = {
   ThreadIcon,
   closeBlackIcon,
   connectIcon: connect,
+  ConnectBlueIcon,
   CloseGrey: CloseGrey,
   CloudUpload: CloudUpload,
   VerificationSuccess: VerificationSuccess,
@@ -1565,6 +1568,7 @@ export const SHARED_SVGS = {
   CustomersIconNew,
   CustomersIconNewComp,
   RefreshIconBlue,
+  RefreshIconGrey,
   AllCfa,
   AllCustomers,
   FolderClosed,

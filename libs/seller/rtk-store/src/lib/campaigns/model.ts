@@ -1182,3 +1182,14 @@ export interface DeleteCampaignAudienceRequest {
     customerIds?: string[];
   };
 }
+
+export interface DeleteCampaignTeamMemberRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: {
+    teamMemberIds: string[];
+  };
+}
+
+export interface DeleteCamapaignTeamMemberResponse {}

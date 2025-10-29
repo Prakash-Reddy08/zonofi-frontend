@@ -385,6 +385,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         ? 'GALLERY'
         : 'LIST';
 
+      const teamMemberRes = data_?.teamMembers?.map((each) => {
+        return { id: each?.memberId, name: each?.memberName };
+      });
+
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
@@ -404,6 +408,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         adSource: data_.adSource,
         buttons,
         footerText,
+        teamMembers: teamMemberRes ?? [],
         isfooterIncludes,
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
@@ -465,6 +470,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           isPlatForm: false,
           id: data_.botId,
         });
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
+          (member: any) => ({
+            id: member.memberId,
+            name: member.memberName,
+            email: '',
+            roletitle: '',
+            mobile: '',
+            employeeCode: '',
+            plannedMeeting: '',
+            acheivedMeeting: '',
+            TotalSales: '',
+            beatPlanning: 0,
+            isActive: true,
+            beatPlansCount: 0,
+            lastUpdateDate: '',
+          })
+        );
+        setTeamMembers(mappedMembers);
       }
     }
   }, [getCampaignDetailsResponse]);
@@ -918,6 +943,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (currentStep === 'Details') {
         setCurrentStep('Products');
       }
+
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);

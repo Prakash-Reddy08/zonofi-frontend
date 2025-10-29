@@ -105,6 +105,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   deleteWabaAccountApiResponse,
   toggleWhatsappCatalogue,
   setOpenWabaDetailsDrawer,
+  onRefreshTemplate,
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
@@ -227,6 +228,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'View Other Details',
         icon: SHARED_SVGS.ViewEye,
         onClick: () => {
+          (async () => {
+            await onRefreshTemplate(item?.id);
+          })();
           setOpenWabaDetailsDrawer(true);
         },
       },

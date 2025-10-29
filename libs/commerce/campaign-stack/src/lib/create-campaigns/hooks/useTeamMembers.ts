@@ -10,6 +10,8 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   getPaginationKey,
   UserType,
+  DeleteCampaignTeamMemberRequest,
+  useDeleteCampaignTeamMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -74,7 +76,7 @@ export interface TemMemberListState {
   isActive: boolean;
   beatPlansCount: number;
   lastUpdateDate: string;
-  userType: UserType;
+  userType?: UserType;
 }
 
 interface TeamMembersProps {
@@ -99,6 +101,8 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   const [filteredTeamMember, setFilterdTeamMember] = useState<
     TemMemberListState[]
   >([]);
+  const [deleteCamapaignTeamMember] = useDeleteCampaignTeamMemberMutation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const [teamMemberList, setTeamMemberList] = useState<TemMemberListState[]>(
     []
@@ -152,6 +156,10 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   };
 
   useEffect(() => {
+    setSelectedTeamMembers(teamMembers);
+  }, [teamMembers]);
+
+  useEffect(() => {
     fetchTeamMembersApi();
   }, [pageNo, pageSize]);
 
@@ -169,6 +177,18 @@ export const useTeamMembers = (props: TeamMembersProps) => {
 
   const handleActiveSearchSelectCancelSearch = () => {
     setFilterdTeamMember([]);
+  };
+  const editTeamMemberDeletion = (id?: string) => {
+    const teamMemberArray = id ? [id] : campaignData?.draftCustomerIds;
+    const payload: DeleteCampaignTeamMemberRequest = {
+      campaignId,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {
+        teamMemberIds: teamMemberArray ?? [],
+      },
+    };
+    deleteCamapaignTeamMember(payload);
   };
 
   useEffect(() => {
@@ -363,5 +383,6 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     onActiveTeamMemberSearch,
     finalData,
     searchText,
+    editTeamMemberDeletion,
   };
 };
