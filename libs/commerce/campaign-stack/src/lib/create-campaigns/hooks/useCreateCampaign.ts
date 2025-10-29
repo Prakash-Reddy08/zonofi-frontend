@@ -405,6 +405,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileError: false,
         publishNow: false,
         headerDetails,
+        teamMemberEnable: teamMemberRes?.length > 0,
         adSource: data_.adSource,
         buttons,
         footerText,

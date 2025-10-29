@@ -60,7 +60,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
       />
     );
   };
-
   React.useEffect(() => {
     onChange('teamMemberEnable', false);
   }, []);
