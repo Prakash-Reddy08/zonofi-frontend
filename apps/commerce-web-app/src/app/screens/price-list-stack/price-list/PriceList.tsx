@@ -185,7 +185,7 @@ export const PriceList: React.FC = () => {
   // };
 
   const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
+    // dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPageNo(1);
   };
