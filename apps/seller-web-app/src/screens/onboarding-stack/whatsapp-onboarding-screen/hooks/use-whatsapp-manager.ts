@@ -516,6 +516,15 @@ export const useWhatsappManager = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+    } else if (updateFBMDetailsResponse?.isError) {
+      //@ts-ignore
+      const errorMsg = updateFBMDetailsResponse?.error?.data?.message ?? '';
+      const isFbmIdError = errorMsg?.includes('FBM ID');
+
+      setErrorMsg({
+        ...errorMsg,
+        ...(isFbmIdError ? { FBMId: errorMsg } : { pageID: errorMsg }),
+      });
     }
   }, [updateFBMDetailsResponse]);
 
