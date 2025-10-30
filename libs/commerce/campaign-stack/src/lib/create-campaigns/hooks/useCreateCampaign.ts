@@ -884,19 +884,27 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
       formData.append('botId', campaignData?.selectedBot?.botId);
+    } else if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT &&
+      getCampaignDetailsResponse?.data?.data?.botId &&
+      !_.isEmpty(getCampaignDetailsResponse?.data?.data?.botId)
+    ) {
+      //@ts-ignore
+      formData.append('botId', null);
     }
 
-    if (actionType === CampaignActionType.CUSTOMER_EDIT) {
-      // Filter out already assigned customer IDs
-      const newCustomerIds = campaignData.customersIds?.filter(
-        (id) => !campaignData.assignedCustomerIds?.includes(id)
-      );
-      if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-        newCustomerIds.forEach((id) => {
-          formData.append('customerIds[]', id);
-        });
+    if (campaignData?.selectedBot?.botId)
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        // Filter out already assigned customer IDs
+        const newCustomerIds = campaignData.customersIds?.filter(
+          (id) => !campaignData.assignedCustomerIds?.includes(id)
+        );
+        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+          newCustomerIds.forEach((id) => {
+            formData.append('customerIds[]', id);
+          });
+        }
       }
-    }
 
     if (actionType === CampaignActionType.PRODUCT_EDIT) {
       // Filter out already assigned product IDs
