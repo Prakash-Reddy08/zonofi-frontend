@@ -39,6 +39,8 @@ interface WabaDetailsDrawerProps {
     lastSyncedDate: string;
     catalogueStatus: string;
     isCoexistence: boolean;
+    wabaId: string;
+    displayName: string;
   };
   editFBM: boolean;
   setEditFBM: React.Dispatch<React.SetStateAction<boolean>>;
@@ -426,6 +428,56 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                   text={
                     data?.status === 'WORKING' ? 'Active Now' : 'Unavailable'
                   }
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString text="WABA ID" fontSize="12px" fontColor="#8C8C8C" />
+                <GetString
+                  text={apiResponseData?.wabaId ?? '-'}
+                  fontSize="14px"
+                />
+              </div>
+
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="Display Name"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <GetString
+                  text={apiResponseData?.displayName ?? '-'}
+                  fontSize="14px"
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="WABA Type"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <GetString
+                  text={
+                    apiResponseData?.isCoexistence
+                      ? 'Co-existence'
+                      : 'Cloud API'
+                  }
+                  fontSize="14px"
                 />
               </div>
             </div>

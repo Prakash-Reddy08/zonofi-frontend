@@ -888,6 +888,9 @@ export const useWhatsappManager = () => {
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
     isCoexistence:
       getTemplateListDataRefreshResponse?.data?.data?.isCoexistence,
+    wabaId: getTemplateListDataRefreshResponse?.data?.data?.wabaId ?? '',
+    displayName:
+      getTemplateListDataRefreshResponse?.data?.data?.displayName ?? '',
   };
 
   return {
