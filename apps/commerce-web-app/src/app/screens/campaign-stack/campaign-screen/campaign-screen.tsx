@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -54,6 +54,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const [isHovered, setIsHovered] = useState(false);
 
   const {
     columns,
@@ -340,13 +341,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         className="campaign-screen-container-create"
         onClick={() => setOpenCreateCampaign(true)}
       >
-        <img
-          alt="add-circle"
-          src={SHARED_SVGS.AddCircle}
-          width="20px"
-          height="20px"
-          style={{ marginTop: '2px' }}
-        />
+        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" width={18} height={18} />
         <GetString
           text="Create Campaign"
           fontSize="16px"
@@ -423,6 +418,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                   <div
                     className="view-campaign-graph-container"
                     onClick={() => setViewCampaignGraph(!viewCampaignGraph)}
+                    onMouseEnter={() => setIsHovered(true)}
+                    onMouseLeave={() => setIsHovered(false)}
                   >
                     <Tooltip
                       title={viewCampaignGraph ? 'Hide Graph' : 'Show Graph'}
@@ -431,10 +428,20 @@ export const CampaignScreen: React.FC<{}> = () => {
                       <img
                         src={
                           viewCampaignGraph
-                            ? SHARED_SVGS?.CampaignGraphHide
-                            : SHARED_SVGS?.CampaignGraphView
+                            ? isHovered
+                              ? SHARED_SVGS?.CampaignGraphHideHoverIcon
+                              : SHARED_SVGS?.CampaignGraphHideIcon
+                            : isHovered
+                            ? SHARED_SVGS?.CampaignGraphShowHoverIcon
+                            : SHARED_SVGS?.CampaignGraphShowIcon
                         }
                         alt="CampaignGraphView"
+                        style={{
+                          cursor: 'pointer',
+                          width: '34px',
+                          height: '34px',
+                          borderRadius: 4,
+                        }}
                       />
                     </Tooltip>
                   </div>

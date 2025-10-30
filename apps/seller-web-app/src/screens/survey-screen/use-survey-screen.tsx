@@ -117,7 +117,7 @@ export const useSurveyScreen = () => {
                   },
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   icon: item?.isActive
-                    ? SHARED_SVGS.DeactivateIconRed
+                    ? SHARED_SVGS.ToggleOff
                     : SHARED_SVGS.EnableIcon,
                   fontColor: item?.isActive ? '#DD360C' : '#414854',
                   size: 22,
