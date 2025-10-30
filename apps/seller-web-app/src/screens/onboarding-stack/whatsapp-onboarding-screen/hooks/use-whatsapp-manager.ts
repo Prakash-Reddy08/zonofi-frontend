@@ -306,7 +306,9 @@ export const useWhatsappManager = () => {
       body: {
         wabaId: wabaId,
         workspaceId: workspaceId,
-        catalogueName: workspaceData?.spaceName ?? '',
+        catalogueName:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails
+            ?.catalogName ?? '',
         waConfigId,
         provider: 'redington',
         isCatalogueSyncEnable: enable,
@@ -804,7 +806,9 @@ export const useWhatsappManager = () => {
             wabaId:
               toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId,
             workspaceId: workspaceId,
-            catalogueName: workspaceData?.spaceName,
+            catalogueName:
+              getTemplateListDataRefreshResponse?.data?.catalogDetails
+                ?.catalogName ?? '',
             waConfigId:
               toggleWhatsappCatalogueAPIResponse?.originalArgs?.body.waConfigId,
             provider: 'redington',
@@ -882,6 +886,8 @@ export const useWhatsappManager = () => {
       '',
     catalogueStatus:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
+    isCoexistence:
+      getTemplateListDataRefreshResponse?.data?.data?.isCoexistence,
   };
 
   return {

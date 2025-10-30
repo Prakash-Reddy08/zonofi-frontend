@@ -483,6 +483,7 @@ export interface RefreshTemplateResponse {
     status: string;
     displayName: string;
     profilePic: string;
+    isCoexistence: boolean;
     projectId: string;
     branch: string;
     tag: string;
