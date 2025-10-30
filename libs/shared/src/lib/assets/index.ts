@@ -715,6 +715,10 @@ import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
 import CampaignGraphView from './svgs/MoreActions.svg';
 import CampaignGraphHide from './svgs/MoreActionIcon.svg';
+import CampaignGraphShowIcon from './svgs/CampaignGraphShow_Icon.svg';
+import CampaignGraphShowHoverIcon from './svgs/CampaignGraphShowHover_Icon.svg';
+import CampaignGraphHideIcon from './svgs/CampaignGraphHide_Icon.svg';
+import CampaignGraphHideHoverIcon from './svgs/CampaignGraphHideHover_Icon.svg';
 import LegalDocuments from './svgs/legal-documents.svg';
 import WebsiteEmail from './svgs/website-email.svg';
 import WabaSetupIcon from './pngs/waba-setup-icon.png';
@@ -1605,6 +1609,10 @@ export const SHARED_SVGS = {
   CampaignFacebook,
   CampaignGraphView,
   CampaignGraphHide,
+  CampaignGraphShowIcon,
+  CampaignGraphShowHoverIcon,
+  CampaignGraphHideIcon,
+  CampaignGraphHideHoverIcon,
   WebsiteEmail,
   Chat,
   Esacalate,
