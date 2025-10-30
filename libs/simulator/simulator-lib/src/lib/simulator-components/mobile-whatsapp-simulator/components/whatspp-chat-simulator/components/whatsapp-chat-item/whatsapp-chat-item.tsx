@@ -174,7 +174,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 <div key={index} className="input-item tertiary-font-regular">
                   <CustomInputText
                     name={`input-${index}`}
-                    value={inputValues[index] || ''}
+                    value={
+                      inputValues[index]?.slice(
+                        0,
+                        mobileNumberDigitsLimits[
+                          selectedCountry?.code || 'IN'
+                        ][1]
+                      ) || ''
+                    }
                     {...(isPhoneNumber
                       ? {
                           startAdornment: (
