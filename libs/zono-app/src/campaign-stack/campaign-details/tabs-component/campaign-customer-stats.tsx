@@ -32,14 +32,8 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   } = useCampaignCustomersStats(campaignId);
 
   return (
-    <View style={[globalStyles.pV12, globalStyles.pH9]}>
-      <View
-        style={[
-          globalStyles.mL8,
-          globalStyles.flexRowAlCenter,
-          globalStyles.gap8,
-        ]}
-      >
+    <View style={[globalStyles.pV12, globalStyles.pH16, globalStyles.flex1]}>
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
         <Text
           style={[
             globalStyles.ttHovesRegular14,
@@ -90,7 +84,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
         </View>
       </View>
 
-      <View style={[globalStyles.pH16, globalStyles.mV16]}>
+      <View style={[globalStyles.mV16]}>
         {loading ? (
           Array(6)
             .fill(0)
@@ -98,7 +92,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
               <ShimmerView
                 key={index}
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.88}
+                width={ACTUAL_WIDTH * 0.92}
                 visible={false}
                 shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
               />

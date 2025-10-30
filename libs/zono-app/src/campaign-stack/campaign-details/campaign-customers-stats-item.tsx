@@ -6,6 +6,7 @@ import { CampaignCustomerWithStat } from '../../types';
 import { Strings } from '../../locales';
 import { SVGS } from '../../assets';
 import Icon from 'react-native-easy-icon';
+import { ACTUAL_WIDTH } from '../../constants';
 
 interface CampaignCustomersStatsItemProps {
   customer: CampaignCustomerWithStat;
@@ -67,14 +68,16 @@ export const CampaignCustomersStatsItem: React.FC<
             {customer.customerInfo?.name}
           </Text>
 
-          <View
-            style={[globalStyles.flexRowAlCenter, globalStyles.flexShrink1]}
-          >
+          <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].dimGray },
+                {
+                  color: colors['lightTheme'].dimGray,
+                  maxWidth: ACTUAL_WIDTH * 0.35,
+                },
               ]}
+              numberOfLines={1}
             >
               {customer.customerInfo?.firmName}
             </Text>
@@ -83,8 +86,15 @@ export const CampaignCustomersStatsItem: React.FC<
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,
-                  { color: colors['lightTheme'].dimGray },
+                  {
+                    color: colors['lightTheme'].dimGray,
+                    maxWidth:
+                      customer.customerInfo?.firmName.length > 25
+                        ? ACTUAL_WIDTH * 0.35
+                        : undefined,
+                  },
                 ]}
+                numberOfLines={1}
               >
                 {` ${Strings.DOT_SEPERATOR_M} ${customer.customerInfo.code}`}
               </Text>
