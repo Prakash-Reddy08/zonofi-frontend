@@ -19,7 +19,7 @@
       "configurations": {
         "production": {
           "mode": "production",
-          "configFile": "apps/cs-app/vite.config.ts"
+          "configFile": "apps/cs-app/vite.config.prod.ts"
         },
         "development": {
           "mode": "development",
