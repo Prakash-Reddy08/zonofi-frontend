@@ -74,6 +74,8 @@ import {
   CampaignAttemptsRequest,
   DeleteCampaignAudienceResponse,
   DeleteCampaignAudienceRequest,
+  DeleteCamapaignTeamMemberResponse,
+  DeleteCampaignTeamMemberRequest,
 } from './model';
 import { isWeb, isNative } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
@@ -787,6 +789,19 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteCampaignTeamMember: builder.mutation<
+      DeleteCamapaignTeamMemberResponse,
+      DeleteCampaignTeamMemberRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/commerce-v2/campaigns/team-member/${args.workspaceId}/${args.campaignId}`,
+          method: 'DELETE',
+          params: { sellerWorkspaceId: args.workspaceId },
+          body: args.body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -814,4 +829,5 @@ export const {
   useLazyGetCampaignAudienceQuery,
   useLazyGetCampaignAttemptsQuery,
   useDeleteCampaignAudienceMutation,
+  useDeleteCampaignTeamMemberMutation,
 } = campaginsApi;

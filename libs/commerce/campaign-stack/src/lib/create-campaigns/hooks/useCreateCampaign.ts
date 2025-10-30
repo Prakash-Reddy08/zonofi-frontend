@@ -10,7 +10,6 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
-  WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
   RepeatTypeEnum,
@@ -21,6 +20,7 @@ import {
   Product,
   campaignInitialState,
   AdSource,
+  useLazyListMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -114,6 +114,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
+  const [getBotByIdAPI, getBotByIdResponse] = useLazyListMessageBotsQuery();
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -384,6 +385,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           ? 'GALLERY'
           : 'LIST';
 
+      const teamMemberRes = data_?.teamMembers?.map((each) => {
+        return { id: each?.memberId, name: each?.memberName };
+      });
+
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
@@ -400,15 +405,25 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileError: false,
         publishNow: false,
         headerDetails,
+        teamMemberEnable: teamMemberRes?.length > 0,
+        adSource: data_.adSource,
         buttons,
         footerText,
+        teamMembers: teamMemberRes ?? [],
         isfooterIncludes,
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
-        campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
-          ? true
-          : false,
+        botEnable:
+          data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+            ? true
+            : false,
+
+        campaignFrequencyEnable:
+          !_.isUndefined(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.repeatFrequency)
+            ? true
+            : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
@@ -432,6 +447,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.startDate) &&
           !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
@@ -446,8 +462,55 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dateError,
         ...(productsData && { productsData }),
       });
+
+      if (data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)) {
+        getBotByIdAPI({
+          sellerWorkspaceId: workspace.id,
+          includeAdditionalSettings: true,
+          includeAnalytics: true,
+          isPlatForm: false,
+          id: data_.botId,
+        });
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
+          (member: any) => ({
+            id: member.memberId,
+            name: member.memberName,
+            email: '',
+            roletitle: '',
+            mobile: '',
+            employeeCode: '',
+            plannedMeeting: '',
+            acheivedMeeting: '',
+            TotalSales: '',
+            beatPlanning: 0,
+            isActive: true,
+            beatPlansCount: 0,
+            lastUpdateDate: '',
+          })
+        );
+        setTeamMembers(mappedMembers);
+      }
     }
   }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    if (getBotByIdResponse?.isSuccess && getBotByIdResponse?.data) {
+      setCampaignData({
+        ...campaignData,
+        selectedBot: {
+          botName: getBotByIdResponse?.data?.data?.[0].name,
+          status:
+            getBotByIdResponse?.data?.data?.[0]?.settings?.whatsApp?.isEnabled,
+          triggers:
+            getBotByIdResponse?.data?.data?.[0]?.settings.whatsApp
+              ?.startConditionDescription ?? '',
+          botId: getBotByIdResponse?.data?.data?.[0].id,
+        },
+      });
+    }
+  }, [getBotByIdResponse]);
 
   useEffect(() => {
     let dateError = '';
@@ -656,45 +719,50 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.audienceType === 'ctwa' ||
-      campaignData?.whatsAddEnabled
+      currentStep === 'Audience' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', true);
-      formData.append('adSource', campaignData?.adSource ?? '');
-      if (campaignData?.adSource !== AdSource.INDIAMART) {
-        formData.append('adId', campaignData?.AddId?.trim() || '');
-        formData.append('postId', campaignData?.postId?.trim() || '');
-      }
-    } else {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
-      campaignData?.audienceType &&
-        formData.append('audienceType', campaignData?.audienceType);
-
-      if (campaignData?.audienceType === 'dynamic') {
-        if (campaignData?.selectedTab === 0) {
-          campaignData?.dynamicSegmentIds?.map((id) => {
-            formData.append('dynamicSegmentIds[]', id);
-          });
+      if (
+        campaignData?.audienceType === 'ctwa' ||
+        campaignData?.whatsAddEnabled
+      ) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
+        formData.append('adSource', campaignData?.adSource ?? '');
+        if (campaignData?.adSource !== AdSource.INDIAMART) {
+          formData.append('adId', campaignData?.AddId?.trim() || '');
+          formData.append('postId', campaignData?.postId?.trim() || '');
         }
+      } else {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+        campaignData?.audienceType &&
+          formData.append('audienceType', campaignData?.audienceType);
 
-        if (campaignData?.selectedTab === 1) {
-          campaignData?.customerSegmentIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'segments' })
-            );
-          });
-        }
+        if (campaignData?.audienceType === 'dynamic') {
+          if (campaignData?.selectedTab === 0) {
+            campaignData?.dynamicSegmentIds?.map((id) => {
+              formData.append('dynamicSegmentIds[]', id);
+            });
+          }
 
-        if (campaignData?.selectedTab === 2) {
-          campaignData?.routeIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'routes' })
-            );
-          });
+          if (campaignData?.selectedTab === 1) {
+            campaignData?.customerSegmentIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'segments' })
+              );
+            });
+          }
+
+          if (campaignData?.selectedTab === 2) {
+            campaignData?.routeIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'routes' })
+              );
+            });
+          }
         }
       }
     }
@@ -707,7 +775,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      console.log('check47', campaignData?.scheduleEnable);
       if (campaignData?.scheduleEnable) {
         //@ts-ignore
         formData.append('isRecurring', true);
@@ -811,6 +878,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
+    if (
+      campaignData?.botEnable &&
+      campaignData?.selectedBot?.botId &&
+      !_.isEmpty(campaignData?.selectedBot?.botId)
+    ) {
+      formData.append('botId', campaignData?.selectedBot?.botId);
+    }
+
     if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       // Filter out already assigned customer IDs
       const newCustomerIds = campaignData.customersIds?.filter(
@@ -850,7 +925,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     formData.append(
       'sendNow',
       //@ts-ignore
-      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+      publishedNow
     );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
@@ -869,6 +944,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (currentStep === 'Details') {
         setCurrentStep('Products');
       }
+
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
@@ -937,6 +1013,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+      }
+      if (currentStep === 'Audience') {
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+        setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
       }
       if (currentStep === 'Settings') {
         previewCompletedFn();

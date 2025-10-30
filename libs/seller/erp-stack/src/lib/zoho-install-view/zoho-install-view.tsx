@@ -177,11 +177,29 @@ export const ZohoInstallView = ({
     );
   };
 
-  const { customerLink, invoiceLink } = useMemo(() => {
+  const {
+    customerLink,
+    invoiceLink,
+    productsLink,
+    creditNotesLink,
+    paymentLink,
+    orderInboundLink,
+  } = useMemo(() => {
     const appEnv = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
     const customerLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/customers/${workspaceId}`;
     const invoiceLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/invoices/${workspaceId}`;
-    return { customerLink, invoiceLink };
+    const productsLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/products/${workspaceId}`;
+    const creditNotesLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/credit-notes/${workspaceId}`;
+    const paymentLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/payments/${workspaceId}`;
+    const orderInboundLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/order-inbound/${workspaceId}`;
+    return {
+      customerLink,
+      invoiceLink,
+      productsLink,
+      creditNotesLink,
+      paymentLink,
+      orderInboundLink,
+    };
   }, [workspaceId]);
 
   const copyWebhookLink = (link: string, type: string) => {
@@ -278,7 +296,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Customer
+              Customers
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {customerLink}
@@ -294,7 +312,7 @@ export const ZohoInstallView = ({
           </div>
           <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Invoice
+              Invoices
             </div>
             <div className="zoho-install-view-webhook-container-url-wrapper-url">
               {invoiceLink}
@@ -308,6 +326,70 @@ export const ZohoInstallView = ({
               {copied === 'Invoices' ? 'Copied!' : 'Copy Link'}
             </div>
           </div>
+          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper-label">
+              Products
+            </div>
+            <div className="zoho-install-view-webhook-container-url-wrapper-url">
+              {productsLink}
+            </div>
+            <div
+              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+              onClick={() => {
+                copyWebhookLink(productsLink, 'Products');
+              }}
+            >
+              {copied === 'Products' ? 'Copied!' : 'Copy Link'}
+            </div>
+          </div>
+          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper-label">
+              Credit Notes
+            </div>
+            <div className="zoho-install-view-webhook-container-url-wrapper-url">
+              {creditNotesLink}
+            </div>
+            <div
+              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+              onClick={() => {
+                copyWebhookLink(creditNotesLink, 'CreditNotes');
+              }}
+            >
+              {copied === 'CreditNotes' ? 'Copied!' : 'Copy Link'}
+            </div>
+          </div>
+          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper-label">
+              Payments
+            </div>
+            <div className="zoho-install-view-webhook-container-url-wrapper-url">
+              {paymentLink}
+            </div>
+            <div
+              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+              onClick={() => {
+                copyWebhookLink(paymentLink, 'Payments');
+              }}
+            >
+              {copied === 'Payments' ? 'Copied!' : 'Copy Link'}
+            </div>
+          </div>
+          {/* <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper-label">
+              Order Inbound
+            </div>
+            <div className="zoho-install-view-webhook-container-url-wrapper-url">
+              {orderInboundLink}
+            </div>
+            <div
+              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+              onClick={() => {
+                copyWebhookLink(orderInboundLink, 'OrderInboundLink');
+              }}
+            >
+              {copied === 'OrderInboundLink' ? 'Copied!' : 'Copy Link'}
+            </div>
+          </div> */}
         </div>
       </div>
       {openInstructions && (

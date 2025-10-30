@@ -8,8 +8,20 @@ import {
   ZoSelect,
 } from '@zonofi/zo-components';
 import './whatsapp-template-list-details.scss';
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import { WabaTemplateResponse } from '@zonofi/seller-rtk-store';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  TableSkeleton,
+  ToastNew,
+  globalStyles,
+} from '@zonofi/shared';
+import {
+  WabaTemplateResponse,
+  dispatch,
+  getActionToastData,
+  updateActionToastDataVisibility,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
 import _ from 'lodash';
 import moment from 'moment';
@@ -17,7 +29,16 @@ import moment from 'moment';
 interface WabaDetailsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  data?: WabaTemplateResponse;
+  data: WabaTemplateResponse;
+  apiResponseData: {
+    fbmId: string;
+    facebookPageId: string;
+    catalogueName: string;
+    catalogueID: string;
+    productsSynced: string;
+    lastSyncedDate: string;
+    catalogueStatus: string;
+  };
   editFBM: boolean;
   setEditFBM: React.Dispatch<React.SetStateAction<boolean>>;
   editCatalogue: boolean;
@@ -38,13 +59,16 @@ interface WabaDetailsDrawerProps {
   isFbmLoading: boolean;
   onSaveFbm: () => void;
   isCatalogueSyncLoading: boolean;
-  onSaveCatalogueSync: () => void;
+  onSaveCatalogue: () => void;
+  onSyncCatalogue: () => void;
+  isDataLoading: boolean;
 }
 
 export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
   isOpen,
   onClose,
   data,
+  apiResponseData,
   editFBM,
   setEditFBM,
   editCatalogue,
@@ -55,10 +79,29 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
   isFbmLoading,
   onSaveFbm,
   isCatalogueSyncLoading,
-  onSaveCatalogueSync,
+  onSaveCatalogue,
+  onSyncCatalogue,
+  isDataLoading,
 }) => {
   const fbmIdRegex = /^\d{13,17}$/;
   const facebookPageIdRegex = /^\d{10,17}$/;
+
+  const isNotCreatedFacebookAccount =
+    _.isEmpty(apiResponseData.fbmId) ||
+    _.isEmpty(apiResponseData.facebookPageId);
+
+  const isNotCreatedCatalogue = _.isEmpty(apiResponseData.catalogueID);
+
+  const resetFBAccountValues = () => {
+    onChange('fbmId', apiResponseData.fbmId);
+    onChange('facebookPageId', apiResponseData.facebookPageId);
+  };
+
+  const resetCatalogueValues = () => {
+    onChange('catalogueName', apiResponseData.catalogueName);
+    onChange('catalogueID', apiResponseData.catalogueID);
+  };
+  const actionToastData = useAppSelector(getActionToastData);
 
   const renderCatalogueRemainDetails = () => (
     <>
@@ -75,7 +118,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             fontColor="#8C8C8C"
           />
           <GetString
-            text={data?.productsSynced?.toString() ?? '-'}
+            text={apiResponseData?.productsSynced?.toString() ?? '-'}
             fontSize="14px"
           />
         </div>
@@ -88,9 +131,9 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           />
           <GetString
             text={
-              data?.lastSyncedDate
+              apiResponseData?.lastSyncedDate
                 ? moment
-                    .utc(data?.lastSyncedDate)
+                    .utc(apiResponseData?.lastSyncedDate)
                     .tz('Asia/Kolkata')
                     .format('DD MMM YYYY, hh:mm A')
                 : '-'
@@ -115,14 +158,18 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           <GetString
             style={{
               backgroundColor:
-                data?.catalogueStatus === 'synced' ? '#CCEFE0' : '#F7CFC5',
+                apiResponseData?.catalogueStatus === 'synced'
+                  ? '#CCEFE0'
+                  : '#F7CFC5',
               padding: '4px 8px',
               fontSize: '12px',
               color: '#000',
               borderRadius: '4px',
             }}
             text={
-              data?.catalogueStatus === 'synced' ? 'Active Now' : 'Sync Failed'
+              apiResponseData?.catalogueStatus === 'synced'
+                ? 'Active Now'
+                : 'Sync Failed'
             }
           />
         </div>
@@ -131,16 +178,30 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
           <Button
             variant="outlined"
             style={{
-              borderColor: '#32A7E8',
+              borderColor: isNotCreatedCatalogue ? '#D9D9D9' : '#32A7E8',
               height: '34px',
               borderRadius: '4px',
             }}
-            startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
-            onClick={() => {}}
+            disabled={isNotCreatedCatalogue}
+            startIcon={
+              <img
+                src={
+                  isNotCreatedCatalogue
+                    ? SHARED_SVGS.RefreshIconGrey
+                    : SHARED_SVGS.RefreshIconBlue
+                }
+                alt=""
+              />
+            }
+            onClick={() => {
+              if (!isNotCreatedCatalogue) {
+                onSyncCatalogue();
+              }
+            }}
           >
             <GetString
               text="Sync Now"
-              fontColor="#32A7E8"
+              fontColor={isNotCreatedCatalogue ? '#8C8C8C' : '#32A7E8'}
               fontSize="16px"
               fontStyle="semibold"
               style={{ textTransform: 'none' }}
@@ -373,7 +434,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
               />
             </div>
 
-            {!editFBM && (
+            {!editFBM && !isNotCreatedFacebookAccount && (
               <div
                 onClick={() => {
                   setEditFBM(true);
@@ -408,183 +469,236 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             )}
           </div>
           <div className="waba-details-drawer-content-line" />
-          <div className="waba-details-drawer-content-wrapper">
-            {editFBM ? (
-              <>
-                <ZoInputText
-                  title="Facebook Business Manager ID"
-                  placeholder="Enter Id"
-                  disabled={false}
-                  showIcon={!_.isEmpty(errorMsg?.FBMId)}
-                  error={!_.isEmpty(errorMsg?.FBMId)}
-                  helperText={errorMsg?.FBMId}
-                  helperTextProps={{
-                    style: {
-                      color: 'red',
-                    },
+          {isDataLoading ? (
+            <TableSkeleton columnCount={2} rowCount={2} />
+          ) : (
+            <div className="waba-details-drawer-content-wrapper">
+              {isNotCreatedFacebookAccount && !editFBM ? (
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexColAlCenterJcCenter,
                   }}
-                  inputFieldProps={{
-                    name: 'Facebook Business Manager ID',
-                    value: data?.fbmId,
-                    onChange: (e: { target: { value: string } }) => {
-                      const value = e.target.value.replace(/\D/g, '');
-                      const fbmIdRegex = /^\d{13,17}$/; // accepts 13–17 digits
-                      if (!fbmIdRegex.test(value)) {
-                        setErrorMsg({
-                          ...errorMsg,
-                          FBMId: 'Invalid FBM ID. Please check and try again.',
-                        });
-                      } else {
-                        setErrorMsg({
-                          ...errorMsg,
-                          FBMId: '',
-                        });
-                      }
-                      onChange('fbmId', value);
-                    },
-                    maxLength: 17,
-                  }}
-                  required={true}
-                  endAdornment={
-                    !_.isEmpty(errorMsg?.FBMId) ? (
-                      renderInvalid()
-                    ) : fbmIdRegex.test(data?.fbmId ?? '') ? (
-                      renderVerified()
-                    ) : (
-                      <div />
-                    )
-                  }
-                  name="Facebook Business Manager ID"
-                  onBlur={() => {}}
-                />
+                >
+                  <GetString
+                    text="No account connected."
+                    fontSize="14px"
+                    fontColor="#595959"
+                    fontStyle="semibold"
+                  />
+                  <GetString
+                    text="Connect your FB Business and Page."
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                  <Button
+                    variant="outlined"
+                    style={{
+                      borderColor: '#32A7E8',
+                      height: '34px',
+                      borderRadius: '4px',
+                      ...globalStyles.mT16,
+                    }}
+                    startIcon={<img src={SHARED_SVGS.ConnectBlueIcon} alt="" />}
+                    onClick={() => {
+                      setEditFBM(true);
+                    }}
+                  >
+                    <GetString
+                      text="Connect FBM"
+                      fontColor="#32A7E8"
+                      fontSize="16px"
+                      fontStyle="semibold"
+                      style={{ textTransform: 'none' }}
+                    />
+                  </Button>
+                </div>
+              ) : editFBM ? (
+                <>
+                  <ZoInputText
+                    title="Facebook Business Manager ID"
+                    placeholder="Enter Id"
+                    disabled={false}
+                    showIcon={!_.isEmpty(errorMsg?.FBMId)}
+                    error={!_.isEmpty(errorMsg?.FBMId)}
+                    helperText={errorMsg?.FBMId}
+                    helperTextProps={{
+                      style: {
+                        color: 'red',
+                      },
+                    }}
+                    inputFieldProps={{
+                      name: 'Facebook Business Manager ID',
+                      value: data?.fbmId,
+                      onChange: (e: { target: { value: string } }) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        const fbmIdRegex = /^\d{13,17}$/; // accepts 13–17 digits
+                        if (!fbmIdRegex.test(value)) {
+                          setErrorMsg({
+                            ...errorMsg,
+                            FBMId:
+                              'Invalid FBM ID. Please check and try again.',
+                          });
+                        } else {
+                          setErrorMsg({
+                            ...errorMsg,
+                            FBMId: '',
+                          });
+                        }
+                        onChange('fbmId', value);
+                      },
+                      maxLength: 17,
+                    }}
+                    required={true}
+                    endAdornment={
+                      !_.isEmpty(errorMsg?.FBMId) ? (
+                        renderInvalid()
+                      ) : fbmIdRegex.test(data?.fbmId ?? '') ? (
+                        renderVerified()
+                      ) : (
+                        <div />
+                      )
+                    }
+                    name="Facebook Business Manager ID"
+                    onBlur={() => {}}
+                  />
 
-                <ZoInputText
-                  title="Page ID"
-                  placeholder="Enter Id"
-                  disabled={false}
-                  showIcon={!_.isEmpty(errorMsg?.pageID)}
-                  error={!_.isEmpty(errorMsg?.pageID)}
-                  helperText={errorMsg?.pageID}
-                  helperTextProps={{
-                    style: {
-                      color: 'red',
-                    },
-                  }}
-                  inputFieldProps={{
-                    name: 'Page ID',
-                    value: data?.facebookPageId,
-                    onChange: (e: { target: { value: string } }) => {
-                      const value = e.target.value.replace(/\D/g, '');
-                      const facebookPageIdRegex = /^\d{10,17}$/; // 10–17 digits
-                      if (!facebookPageIdRegex.test(value)) {
-                        setErrorMsg({
-                          ...errorMsg,
-                          pageID:
-                            'Invalid Page ID. Please check and try again.',
-                        });
-                      } else {
-                        setErrorMsg({
-                          ...errorMsg,
-                          pageID: '',
-                        });
-                      }
-                      onChange('facebookPageId', value);
-                    },
-                    maxLength: 17,
-                  }}
-                  required={true}
-                  endAdornment={
-                    !_.isEmpty(errorMsg?.pageID) ? (
-                      renderInvalid()
-                    ) : facebookPageIdRegex.test(data?.facebookPageId ?? '') ? (
-                      renderVerified()
-                    ) : (
-                      <div />
-                    )
-                  }
-                  name="Page ID"
-                  onBlur={() => {}}
-                />
+                  <ZoInputText
+                    title="Page ID"
+                    placeholder="Enter Id"
+                    disabled={false}
+                    showIcon={!_.isEmpty(errorMsg?.pageID)}
+                    error={!_.isEmpty(errorMsg?.pageID)}
+                    helperText={errorMsg?.pageID}
+                    helperTextProps={{
+                      style: {
+                        color: 'red',
+                      },
+                    }}
+                    inputFieldProps={{
+                      name: 'Page ID',
+                      value: data?.facebookPageId,
+                      onChange: (e: { target: { value: string } }) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        const facebookPageIdRegex = /^\d{10,17}$/; // 10–17 digits
+                        if (!facebookPageIdRegex.test(value)) {
+                          setErrorMsg({
+                            ...errorMsg,
+                            pageID:
+                              'Invalid Page ID. Please check and try again.',
+                          });
+                        } else {
+                          setErrorMsg({
+                            ...errorMsg,
+                            pageID: '',
+                          });
+                        }
+                        onChange('facebookPageId', value);
+                      },
+                      maxLength: 17,
+                    }}
+                    required={true}
+                    endAdornment={
+                      !_.isEmpty(errorMsg?.pageID) ? (
+                        renderInvalid()
+                      ) : facebookPageIdRegex.test(
+                          data?.facebookPageId ?? ''
+                        ) ? (
+                        renderVerified()
+                      ) : (
+                        <div />
+                      )
+                    }
+                    name="Page ID"
+                    onBlur={() => {}}
+                  />
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ width: '48%' }}>
+                      <ZoButton
+                        className="font-semiBold"
+                        style={{
+                          width: '100%',
+                          color: '#32A7E8',
+                          backgroundColor: '#fff',
+                          border: '1px solid #32A7E8',
+                        }}
+                        label="Cancel"
+                        variant="primaryDanger"
+                        size="medium"
+                        shape="squared"
+                        startIcon={
+                          <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
+                        }
+                        onClick={() => {
+                          resetFBAccountValues();
+                          setEditFBM(false);
+                        }}
+                      />
+                    </div>
+                    <div
+                      style={{ position: 'relative', flex: 1, width: '48%' }}
+                    >
+                      <ZoButton
+                        className="font-semiBold"
+                        style={{ width: '100%' }}
+                        label={isFbmLoading ? '' : 'Save'}
+                        variant="primary"
+                        size="medium"
+                        shape="squared"
+                        startIcon={
+                          isFbmLoading ? null : (
+                            <img src={SHARED_SVGS.WhiteTick} />
+                          )
+                        }
+                        isLoading={isFbmLoading}
+                        // disabled={isLoading || isLoadingProduct}
+                        onClick={() => {
+                          onSaveFbm();
+                        }}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
                 <div
                   style={{
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexRowAlCenter,
-                    gap: 8,
                   }}
                 >
-                  <div style={{ width: '48%' }}>
-                    <ZoButton
-                      className="font-semiBold"
-                      style={{
-                        width: '100%',
-                        color: '#32A7E8',
-                        backgroundColor: '#fff',
-                        border: '1px solid #32A7E8',
-                      }}
-                      label="Cancel"
-                      variant="primaryDanger"
-                      size="medium"
-                      shape="squared"
-                      startIcon={
-                        <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
-                      }
-                      onClick={() => {
-                        setEditFBM(false);
-                      }}
+                  <div className="waba-details-drawer-content-wrapper-item">
+                    <GetString
+                      text="FBM ID"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+                    <GetString
+                      text={apiResponseData?.fbmId ?? '-'}
+                      fontSize="14px"
                     />
                   </div>
-                  <div style={{ position: 'relative', flex: 1, width: '48%' }}>
-                    <ZoButton
-                      className="font-semiBold"
-                      style={{ width: '100%' }}
-                      label={isFbmLoading ? '' : 'Add Customer'}
-                      variant="primary"
-                      size="medium"
-                      shape="squared"
-                      startIcon={
-                        isFbmLoading ? null : (
-                          <img src={SHARED_SVGS.WhiteTick} />
-                        )
-                      }
-                      isLoading={isFbmLoading}
-                      // disabled={isLoading || isLoadingProduct}
-                      onClick={() => {
-                        onSaveFbm();
-                      }}
-                    />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div
-                style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
-                }}
-              >
-                <div className="waba-details-drawer-content-wrapper-item">
-                  <GetString
-                    text="FBM ID"
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
-                  <GetString text={data?.fbmId ?? '-'} fontSize="14px" />
-                </div>
 
-                <div className="waba-details-drawer-content-wrapper-item">
-                  <GetString
-                    text="Page ID"
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
-                  <GetString
-                    text={data?.facebookPageId ?? '-'}
-                    fontSize="14px"
-                  />
+                  <div className="waba-details-drawer-content-wrapper-item">
+                    <GetString
+                      text="Page ID"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+                    <GetString
+                      text={apiResponseData?.facebookPageId ?? '-'}
+                      fontSize="14px"
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="waba-details-drawer-content">
@@ -610,7 +724,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
               />
             </div>
 
-            {!editCatalogue && (
+            {!editCatalogue && !isNotCreatedCatalogue && (
               <div
                 onClick={() => {
                   setEditCatalogue(true);
@@ -645,169 +759,238 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             )}
           </div>
           <div className="waba-details-drawer-content-line" />
-          <div className="waba-details-drawer-content-wrapper">
-            {editCatalogue ? (
-              <>
-                <ZoInputText
-                  title="Catalogue Name"
-                  placeholder="Enter name"
-                  disabled={false}
-                  showIcon={false}
-                  error={false}
-                  // helperText={}
-                  // helperTextProps={{
-                  //   style: {
-                  //     color: 'red',
-                  //   },
-                  // }}
-                  inputFieldProps={{
-                    name: 'Catalogue Name',
-                    value: data?.catalogueName,
-                    onChange: (e: { target: { value: string } }) => {
-                      onChange('catalogueName', e.target.value);
-                    },
-                  }}
-                  required={false}
-                  name="Catalogue Name"
-                  onBlur={() => {}}
-                />
-
-                <ZoInputText
-                  title="Catalogue ID"
-                  placeholder="Enter Id"
-                  disabled={false}
-                  showIcon={!_.isEmpty(errorMsg?.pageID)}
-                  error={!_.isEmpty(errorMsg?.pageID)}
-                  helperText={errorMsg?.pageID}
-                  helperTextProps={{
-                    style: {
-                      color: 'red',
-                    },
-                  }}
-                  inputFieldProps={{
-                    name: 'Catalogue ID',
-                    value: data?.catalogueID,
-                    onChange: (e: { target: { value: string } }) => {
-                      const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
-                      if (!whatsappCatalogIdRegex.test(e.target.value)) {
-                        console.error('Invalid WhatsApp Catalogue ID');
-                        setErrorMsg({
-                          ...errorMsg,
-                          pageID:
-                            'Invalid Catalogue ID. Please enter a valid one and try again.',
-                        });
-                      } else {
-                        setErrorMsg({
-                          ...errorMsg,
-                          pageID: '',
-                        });
-                      }
-                      onChange('catalogueID', e.target.value);
-                    },
-                    maxLength: 20,
-                  }}
-                  required={true}
-                  endAdornment={
-                    !_.isEmpty(errorMsg?.catalogueID) ? (
-                      renderInvalid()
-                    ) : facebookPageIdRegex.test(data?.catalogueID ?? '') ? (
-                      renderVerified()
-                    ) : (
-                      <div />
-                    )
-                  }
-                  name="Catalogue ID"
-                  onBlur={() => {}}
-                />
-                {renderCatalogueRemainDetails()}
+          {isDataLoading ? (
+            <TableSkeleton columnCount={2} rowCount={2} />
+          ) : (
+            <div className="waba-details-drawer-content-wrapper">
+              {isNotCreatedCatalogue && !editCatalogue ? (
                 <div
                   style={{
                     ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                    gap: 8,
+                    ...globalStyles.flexColAlCenterJcCenter,
                   }}
                 >
-                  <div style={{ width: '48%' }}>
-                    <ZoButton
-                      className="font-semiBold"
-                      style={{
-                        width: '100%',
-                        color: '#32A7E8',
-                        backgroundColor: '#fff',
-                        border: '1px solid #32A7E8',
-                      }}
-                      label="Cancel"
-                      variant="primaryDanger"
-                      size="medium"
-                      shape="squared"
-                      startIcon={
-                        <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
-                      }
-                      onClick={() => {
-                        setEditCatalogue(false);
-                      }}
+                  <GetString
+                    text="No catalogue synced."
+                    fontSize="14px"
+                    fontColor="#595959"
+                    fontStyle="semibold"
+                  />
+                  <GetString
+                    text="Enable sync to connect and fetch products."
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                  <Button
+                    variant="outlined"
+                    style={{
+                      borderColor: '#32A7E8',
+                      height: '34px',
+                      borderRadius: '4px',
+                      ...globalStyles.mT16,
+                    }}
+                    startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
+                    onClick={() => {
+                      setEditCatalogue(true);
+                    }}
+                  >
+                    <GetString
+                      text="Sync Catalogue"
+                      fontColor="#32A7E8"
+                      fontSize="16px"
+                      fontStyle="semibold"
+                      style={{ textTransform: 'none' }}
                     />
-                  </div>
-                  <div style={{ position: 'relative', flex: 1, width: '48%' }}>
-                    <ZoButton
-                      className="font-semiBold"
-                      style={{ width: '100%' }}
-                      label={isFbmLoading ? '' : 'Add Customer'}
-                      variant="primary"
-                      size="medium"
-                      shape="squared"
-                      startIcon={
-                        isFbmLoading ? null : (
-                          <img src={SHARED_SVGS.WhiteTick} />
-                        )
-                      }
-                      isLoading={isFbmLoading}
-                      // disabled={isLoading || isLoadingProduct}
-                      onClick={() => {
-                        onSaveCatalogueSync();
-                      }}
-                    />
-                  </div>
+                  </Button>
                 </div>
-              </>
-            ) : (
-              <>
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                  }}
-                >
-                  <div className="waba-details-drawer-content-wrapper-item">
-                    <GetString
-                      text="Catalogue Name"
-                      fontSize="12px"
-                      fontColor="#8C8C8C"
+              ) : editCatalogue ? (
+                <>
+                  {isNotCreatedCatalogue ? (
+                    <ZoInputText
+                      title="Catalogue Name"
+                      placeholder="Enter name"
+                      disabled={false}
+                      showIcon={false}
+                      error={false}
+                      // helperText={}
+                      // helperTextProps={{
+                      //   style: {
+                      //     color: 'red',
+                      //   },
+                      // }}
+                      inputFieldProps={{
+                        name: 'Catalogue Name',
+                        value: data?.catalogueName,
+                        onChange: (e: { target: { value: string } }) => {
+                          onChange('catalogueName', e.target.value);
+                        },
+                      }}
+                      required={false}
+                      name="Catalogue Name"
+                      onBlur={() => {}}
                     />
-                    <GetString
-                      text={data?.catalogueName ?? '-'}
-                      fontSize="14px"
-                    />
-                  </div>
+                  ) : (
+                    <div className="waba-details-drawer-content-wrapper-item">
+                      <GetString
+                        text="Catalogue Name"
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                      <GetString
+                        text={apiResponseData?.catalogueName ?? '-'}
+                        fontSize="14px"
+                      />
+                    </div>
+                  )}
 
-                  <div className="waba-details-drawer-content-wrapper-item">
-                    <GetString
-                      text="Catalogue ID"
-                      fontSize="12px"
-                      fontColor="#8C8C8C"
-                    />
-                    <GetString
-                      text={data?.catalogueID ?? '-'}
-                      fontSize="14px"
-                    />
+                  <ZoInputText
+                    title="Catalogue ID"
+                    placeholder="Enter Id"
+                    disabled={false}
+                    showIcon={!_.isEmpty(errorMsg?.catalogueID)}
+                    error={!_.isEmpty(errorMsg?.catalogueID)}
+                    helperText={errorMsg?.catalogueID}
+                    helperTextProps={{
+                      style: {
+                        color: 'red',
+                      },
+                    }}
+                    inputFieldProps={{
+                      name: 'Catalogue ID',
+                      value: data?.catalogueID,
+                      onChange: (e: { target: { value: string } }) => {
+                        const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
+                        if (!whatsappCatalogIdRegex.test(e.target.value)) {
+                          console.error('Invalid WhatsApp Catalogue ID');
+                          setErrorMsg({
+                            ...errorMsg,
+                            pageID:
+                              'Invalid Catalogue ID. Please enter a valid one and try again.',
+                          });
+                        } else {
+                          setErrorMsg({
+                            ...errorMsg,
+                            pageID: '',
+                          });
+                        }
+                        onChange('catalogueID', e.target.value);
+                      },
+                      maxLength: 20,
+                    }}
+                    required={true}
+                    endAdornment={
+                      !_.isEmpty(errorMsg?.catalogueID) ? (
+                        renderInvalid()
+                      ) : facebookPageIdRegex.test(data?.catalogueID ?? '') ? (
+                        renderVerified()
+                      ) : (
+                        <div />
+                      )
+                    }
+                    name="Catalogue ID"
+                    onBlur={() => {}}
+                  />
+                  {renderCatalogueRemainDetails()}
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ width: '48%' }}>
+                      <ZoButton
+                        className="font-semiBold"
+                        style={{
+                          width: '100%',
+                          color: '#32A7E8',
+                          backgroundColor: '#fff',
+                          border: '1px solid #32A7E8',
+                        }}
+                        label="Cancel"
+                        variant="primaryDanger"
+                        size="medium"
+                        shape="squared"
+                        startIcon={
+                          <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
+                        }
+                        onClick={() => {
+                          resetCatalogueValues();
+                          setEditCatalogue(false);
+                        }}
+                      />
+                    </div>
+                    <div
+                      style={{ position: 'relative', flex: 1, width: '48%' }}
+                    >
+                      <ZoButton
+                        className="font-semiBold"
+                        style={{ width: '100%' }}
+                        label={isCatalogueSyncLoading ? '' : 'Save'}
+                        variant="primary"
+                        size="medium"
+                        shape="squared"
+                        startIcon={
+                          isCatalogueSyncLoading ? null : (
+                            <img src={SHARED_SVGS.WhiteTick} />
+                          )
+                        }
+                        isLoading={isFbmLoading}
+                        // disabled={isLoading || isLoadingProduct}
+                        onClick={() => {
+                          onSaveCatalogue();
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-                {renderCatalogueRemainDetails()}
-              </>
-            )}
-          </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <div className="waba-details-drawer-content-wrapper-item">
+                      <GetString
+                        text="Catalogue Name"
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                      <GetString
+                        text={apiResponseData?.catalogueName ?? '-'}
+                        fontSize="14px"
+                      />
+                    </div>
+
+                    <div className="waba-details-drawer-content-wrapper-item">
+                      <GetString
+                        text="Catalogue ID"
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                      <GetString
+                        text={apiResponseData?.catalogueID ?? '-'}
+                        fontSize="14px"
+                      />
+                    </div>
+                  </div>
+                  {renderCatalogueRemainDetails()}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
     </DrawerWrapperNew>
   );
 };

@@ -109,8 +109,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     isINR,
     onSaveFbm,
     isFbmLoading,
-    onSaveCatalogueSync,
+    onSyncCatalogue,
+    onSaveCatalogue,
     isCatalogueSyncLoading,
+    apiResponseData,
+    isDataLoading,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -751,6 +754,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           onClose={() => {
             setOpenWabaDetailsDrawer(false);
           }}
+          isDataLoading={isDataLoading}
+          apiResponseData={apiResponseData}
           data={wabaTemplateList}
           editFBM={editFBM}
           setEditFBM={setEditFBM}
@@ -762,7 +767,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           isFbmLoading={isFbmLoading}
           onSaveFbm={onSaveFbm}
           isCatalogueSyncLoading={isCatalogueSyncLoading}
-          onSaveCatalogueSync={onSaveCatalogueSync}
+          onSaveCatalogue={onSaveCatalogue}
+          onSyncCatalogue={onSyncCatalogue}
         />
       </div>
       <Toast

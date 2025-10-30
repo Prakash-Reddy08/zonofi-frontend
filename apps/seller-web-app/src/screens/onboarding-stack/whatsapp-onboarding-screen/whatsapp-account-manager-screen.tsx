@@ -46,6 +46,7 @@ export interface WhatsAppAccountManagerProps {
     wabaId: string
   ) => void;
   setOpenWabaDetailsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  onRefreshTemplate: (waConfigId: string) => Promise<void>;
 }
 
 const theme = createTheme({
@@ -79,6 +80,7 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   reSyncWhatsappCatalogue,
   toggleWhatsappCatalogue,
   setOpenWabaDetailsDrawer,
+  onRefreshTemplate,
 }) => {
   const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
@@ -105,6 +107,7 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
         toggleWhatsappCatalogue={toggleWhatsappCatalogue}
         setOpenWabaDetailsDrawer={setOpenWabaDetailsDrawer}
+        onRefreshTemplate={onRefreshTemplate}
       />
     </ThemeProvider>
   );
