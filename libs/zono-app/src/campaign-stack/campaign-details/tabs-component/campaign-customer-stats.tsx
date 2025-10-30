@@ -72,11 +72,9 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             }}
             style={[globalStyles.pH8, { height: 36 }]}
             itemTextStyle={{
-              fontFamily: globalStyles.ttHovesRegular14.fontFamily,
               color: colors['lightTheme'].black,
             }}
             selectedTextStyle={{
-              fontFamily: globalStyles.ttHovesRegular14.fontFamily,
               color: colors['lightTheme'].jetBlack,
             }}
             activeColor={colors['lightTheme'].snowColor}
@@ -86,7 +84,6 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             }}
             placeholder={formattedAttempts?.[0]?.label}
             placeholderStyle={{
-              fontFamily: globalStyles.ttHovesRegular14.fontFamily,
               color: colors['lightTheme'].jetBlack,
             }}
           />
