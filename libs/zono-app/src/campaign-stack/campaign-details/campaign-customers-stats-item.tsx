@@ -1,49 +1,62 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Text } from '../../common';
-import { ACTUAL_WIDTH } from '../../constants';
 import { CampaignCustomerWithStat } from '../../types';
+import { Strings } from '../../locales';
 import { SVGS } from '../../assets';
+import Icon from 'react-native-easy-icon';
 
 interface CampaignCustomersStatsItemProps {
   customer: CampaignCustomerWithStat;
-  rowScrollRefs: React.MutableRefObject<Map<string, ScrollView>>;
-  onRowScroll: (x: number) => void;
 }
+
+const statsHeader = [
+  {
+    key: 'sent',
+    color: colors['lightTheme'].brandiesBlue,
+    label: Strings.SENT,
+  },
+  {
+    key: 'impression',
+    color: colors['lightTheme'].dodgerBlue,
+    label: Strings.IMPRESSION,
+  },
+  {
+    key: 'engaged',
+    color: colors['lightTheme'].lightPurple,
+    label: Strings.ENGAGED,
+  },
+  {
+    key: 'ordered',
+    color: colors['lightTheme'].checkGreen,
+    label: Strings.ORDERED,
+  },
+];
 
 export const CampaignCustomersStatsItem: React.FC<
   CampaignCustomersStatsItemProps
-> = ({ customer, rowScrollRefs, onRowScroll }) => {
-  const rowRef = useRef<ScrollView>(null);
-
-  useEffect(() => {
-    if (rowRef.current) {
-      rowScrollRefs.current.set(customer.id, rowRef.current);
-    }
-    return () => {
-      rowScrollRefs.current.delete(customer.id);
-    };
-  }, [customer.id]);
-
-  const hasStatValue = useMemo(
-    () => customer.stats.some((stat) => stat.value),
-    [customer.stats]
-  );
-
+> = ({ customer }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenter, globalStyles.gap10]}>
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+    <View
+      style={[
+        globalStyles.p12,
+        globalStyles.mB8,
+        globalStyles.borderRd8,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
         <Avatar
           id={customer.id}
           title={customer.customerInfo.name}
           styles={{ marginHorizontal: 0 }}
-          size={32}
+          size={30}
           labelStyles={{ fontSize: 12 }}
         />
 
         {/* Text container */}
-        <View style={[globalStyles.flex1, { maxWidth: ACTUAL_WIDTH * 0.3 }]}>
+        <View style={[globalStyles.flex1]}>
           <Text
             style={[
               globalStyles.ttHovesRegular14,
@@ -60,50 +73,57 @@ export const CampaignCustomersStatsItem: React.FC<
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
-                globalStyles.flexShrink1,
                 { color: colors['lightTheme'].dimGray },
               ]}
-              numberOfLines={1}
             >
               {customer.customerInfo?.firmName}
             </Text>
+
+            {customer.customerInfo?.code && (
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular12,
+                  { color: colors['lightTheme'].dimGray },
+                ]}
+              >
+                {` ${Strings.DOT_SEPERATOR_M} ${customer.customerInfo.code}`}
+              </Text>
+            )}
           </View>
         </View>
       </View>
 
-      <ScrollView
-        ref={rowRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={(e) => onRowScroll(e.nativeEvent.contentOffset.x)}
-        bounces={false}
-        contentContainerStyle={[globalStyles.pV16]}
+      <View
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
       >
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            hasStatValue ? globalStyles.pH24 : globalStyles.pH30,
-            { gap: ACTUAL_WIDTH * 0.14 },
-          ]}
-        >
-          {customer.stats.map((stat) =>
-            stat.value ? (
-              <SVGS.TickBlack key={stat.key} width={18} height={18} />
-            ) : (
+        {statsHeader.map((stat) => {
+          const statData = customer.stats.find((s) => s.key === stat.key);
+          const isTrue = statData?.value === true;
+
+          return (
+            <View key={stat.key} style={[globalStyles.flexRowAlCenter]}>
+              {isTrue ? (
+                <SVGS.TickBlack width={20} height={20} />
+              ) : (
+                <Icon
+                  type={'octicon'}
+                  name={'dash'}
+                  color={colors['lightTheme'].dimGray}
+                  style={[globalStyles.mH6]}
+                />
+              )}
               <Text
-                key={stat.key}
                 style={[
-                  globalStyles.ttHovesDemiBold16,
-                  { color: colors['lightTheme'].jetBlack },
+                  globalStyles.ttHovesRegular12,
+                  { color: isTrue ? stat.color : colors['lightTheme'].dimGray },
                 ]}
               >
-                {'-'}
+                {stat.label}
               </Text>
-            )
-          )}
-        </View>
-      </ScrollView>
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 };

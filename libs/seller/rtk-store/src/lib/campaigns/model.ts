@@ -1195,3 +1195,19 @@ export interface DeleteCampaignTeamMemberRequest {
 }
 
 export interface DeleteCamapaignTeamMemberResponse {}
+
+export enum CampaignScheduleTimingEnum {
+  SCHEDULE = 'schedule',
+  RECURRENCE = 'recurrence',
+}
+
+export enum ActiveDateFieldEnum {
+  START = 'start',
+  END = 'end',
+}
+
+export enum RecurrenceTypeEnum {
+  DAY = 'day',
+  WEEK = 'week',
+  MONTH = 'month',
+}

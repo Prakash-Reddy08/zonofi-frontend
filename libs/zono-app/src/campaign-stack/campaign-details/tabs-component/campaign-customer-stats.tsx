@@ -3,36 +3,27 @@ import { ActivityIndicator, FlatList, View } from 'react-native';
 import { Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { Dropdown } from 'react-native-element-dropdown';
-import { ACTUAL_WIDTH } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { CampaignCustomersStatsItem } from '../campaign-customers-stats-item';
 import { Strings } from '../../../locales';
-import { SVGS } from '../../../assets';
-import { CampaignCustomerLoader } from '../campiagn-customer-loader';
-import { StatsListHeader } from '../stats-list-header';
 import { useCampaignCustomersStats } from '../../campiagn-hooks';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface CampaignCustomerStatsProps {
   campaignId: string;
 }
 
-const statsHeader = [
-  { key: 0, icon: <SVGS.BlueTick />, label: Strings.SEEN },
-  { key: 1, icon: <SVGS.ImpressionBlue />, label: Strings.IMPRESSION },
-  { key: 2, icon: <SVGS.EngagedPurple />, label: Strings.ENGAGED },
-  { key: 3, icon: <SVGS.OrderedGreen />, label: Strings.ORDERED },
-];
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   campaignId,
 }) => {
   const {
-    headerScrollRef,
-    rowScrollRefs,
     campaignCustomers,
     formattedAttempts,
     attemptId,
     setAttemptId,
-    syncScroll,
     resetPageNo,
     handleEndReached,
     setCampaignCustomers,
@@ -102,38 +93,34 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
         </View>
       </View>
 
-      <View
-        style={[
-          globalStyles.pV20,
-          globalStyles.pL16,
-          globalStyles.borderRd12,
-          globalStyles.mT12,
-          globalStyles.mB16,
-          { backgroundColor: colors['lightTheme'].white, overflow: 'hidden' },
-        ]}
-      >
+      <View style={[globalStyles.pH16, globalStyles.mV16]}>
         {loading ? (
-          <CampaignCustomerLoader
-            length={8}
-            containerStyle={{ ...globalStyles.borderRdTop12 }}
-          />
+          Array(6)
+            .fill(0)
+            .map((_, index) => (
+              <ShimmerView
+                key={index}
+                height={ACTUAL_HEIGHT * 0.1}
+                width={ACTUAL_WIDTH * 0.88}
+                visible={false}
+                shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+              />
+            ))
         ) : (
           <>
-            {/* Stats header */}
-            <StatsListHeader
-              ref={headerScrollRef}
-              statsHeader={statsHeader}
-              onScroll={(x) => syncScroll(x, 'header')}
-            />
-
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {Strings.CUSTOMERS}
+            </Text>
             <FlatList
               data={campaignCustomers}
               renderItem={({ item }) => (
-                <CampaignCustomersStatsItem
-                  customer={item}
-                  rowScrollRefs={rowScrollRefs}
-                  onRowScroll={(x) => syncScroll(x, item.id)}
-                />
+                <CampaignCustomersStatsItem customer={item} />
               )}
               keyExtractor={(item) => item.id}
               showsVerticalScrollIndicator={false}

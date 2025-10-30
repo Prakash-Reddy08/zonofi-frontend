@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ListFilterKeys,
   MobileSiftScreen,
@@ -13,16 +12,12 @@ import {
   clearMobileAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-import { isEmpty, throttle, uniqBy } from 'lodash';
+import { isEmpty, uniqBy } from 'lodash';
 import moment from 'moment';
 import { usePagination } from '../../../helpers';
-import { ACTUAL_WIDTH } from '../../../constants';
 import { CampaignCustomerWithStat } from '../../../types';
 
 export const useCampaignCustomersStats = (campaignId: string) => {
-  const headerScrollRef = useRef<ScrollView>(null);
-  const rowScrollRefs = useRef<Map<string, ScrollView>>(new Map());
-
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
@@ -149,43 +144,6 @@ export const useCampaignCustomersStats = (campaignId: string) => {
     );
   }, [campaignAttemptResponse]);
 
-  const syncScroll = useCallback(
-    throttle((x: number, source: 'header' | string) => {
-      const headerContentWidth = ACTUAL_WIDTH * 0.18 * 4;
-      const rowContentWidth = ACTUAL_WIDTH * 0.14 * 4 + 2 * 26;
-      const visibleWidth = ACTUAL_WIDTH * 0.5;
-
-      const headerMaxX = Math.max(
-        0,
-        headerContentWidth - (ACTUAL_WIDTH - visibleWidth)
-      );
-      const rowMaxX = Math.max(
-        0,
-        rowContentWidth - (ACTUAL_WIDTH - visibleWidth)
-      );
-
-      if (source === 'header') {
-        const ratio = headerMaxX > 0 ? x / headerMaxX : 0;
-        const mappedX = ratio * rowMaxX;
-
-        rowScrollRefs.current.forEach((ref) => {
-          ref?.scrollTo({ x: mappedX, animated: false });
-        });
-      } else {
-        const ratio = rowMaxX > 0 ? x / rowMaxX : 0;
-        const mappedX = ratio * headerMaxX;
-
-        headerScrollRef.current?.scrollTo({ x: mappedX, animated: false });
-        rowScrollRefs.current.forEach((ref, key) => {
-          if (key !== source) {
-            ref?.scrollTo({ x, animated: false });
-          }
-        });
-      }
-    }, 30),
-    []
-  );
-
   const handleEndReached = () => {
     const attempts = campaignAttemptResponse?.data?.data?.attempts;
     if (
@@ -198,13 +156,10 @@ export const useCampaignCustomersStats = (campaignId: string) => {
   };
 
   return {
-    headerScrollRef,
-    rowScrollRefs,
     campaignCustomers,
     formattedAttempts,
     attemptId,
     setAttemptId,
-    syncScroll,
     handleEndReached,
     resetPageNo,
     setCampaignCustomers,
