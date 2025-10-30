@@ -7,23 +7,19 @@ import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/
 import { theme } from '@zonofi/simulator-common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/simulator-common/hooks/render-template-ui';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
-import {
-  dispatch,
-  getWorkspaceId,
-  upsertMessage,
-  useAppSelector,
-} from '@zonofi/simulator-store';
+import { dispatch, upsertMessage } from '@zonofi/simulator-store';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
 import { useWidgetContext } from '../../../../hooks/widget-context-provider';
 import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 import { isColorDark } from '@zonofi/simulator-common';
+import { mobileNumberDigitsLimits } from '@zonofi/i18n';
 
 interface WhatsappChatItemProps {
   envelope: WidgetMessageEnvelope;
@@ -62,7 +58,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     TemplateComponents(variant)
   );
 
-  const workspaceId = useAppSelector(getWorkspaceId);
   const [inputValues, setInputValues] = useState<string[]>([]);
   const [inputErrors, setInputErrors] = useState<
     {
@@ -70,12 +65,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       errorMsg: string;
     }[]
   >([]);
-  const isTestingEnv = useMemo(() => {
-    return (
-      workspaceId === 'aba9c750-ea37-4a1f-8d25-014b2209b505' ||
-      workspaceId === '8b3e8707-f970-4423-8192-da53d26f15d2'
-    );
-  }, [workspaceId]);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -209,7 +198,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         ? new RegExp(input.options.maskValue)
                         : null;
                       if (
-                        !isTestingEnv &&
                         isPhoneNumber &&
                         !isPhoneNumberValid(val, selectedCountry?.code || 'IN')
                       ) {
@@ -245,7 +233,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       onChange: (e) => {
                         const inputValue = e.target.value;
                         const maxLen = isPhoneNumber
-                          ? 15
+                          ? mobileNumberDigitsLimits[
+                              selectedCountry?.code || 'IN'
+                            ][1]
                           : input?.options?.characterLimit;
 
                         if (!maxLen || inputValue.length <= maxLen) {
@@ -263,7 +253,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                           const updatedErrors = [...inputErrors];
 
                           if (
-                            !isTestingEnv &&
                             isPhoneNumber &&
                             !isPhoneNumberValid(
                               inputValue,
@@ -301,7 +290,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                             : null;
                           const updatedErrors = [...inputErrors];
                           if (
-                            !isTestingEnv &&
                             isPhoneNumber &&
                             !isPhoneNumberValid(
                               value,
@@ -351,7 +339,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     {...(input?.options?.characterLimit || isPhoneNumber
                       ? {
                           maxLength: isPhoneNumber
-                            ? 15
+                            ? mobileNumberDigitsLimits[
+                                selectedCountry?.code || 'IN'
+                              ][1]
                             : input?.options?.characterLimit,
                         }
                       : {})}
