@@ -59,6 +59,7 @@ export const WhatsappChatMenu: React.FC<WhatsappChatMenuProps> = ({
                   backgroundColor: 'rgba(0, 191, 255, 0.08)',
                 },
                 justifyContent: 'space-between',
+                flexGrow: 0,
               }}
             >
               <div className="menu-item-body-text">
