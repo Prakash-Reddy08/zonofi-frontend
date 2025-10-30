@@ -945,6 +945,7 @@
   "CLOCKED_OUT_FAILED": "Failed to Clocked Out, Please try again!",
   "NO_ROUTES_FOUND": "No Routes Found",
   "NO_SEGMENTS_FOUND": "No Segments Found",
+  "SEGMENTS": "Segments",
   "ROUTE": "Route",
   "LANGUAGE_SELECTION": "Language Selection",
   "PRODUCT_X_SUCCESSFULLY": "Product X successfully!",

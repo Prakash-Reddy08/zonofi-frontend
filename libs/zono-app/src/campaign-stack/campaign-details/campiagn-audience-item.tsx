@@ -4,6 +4,7 @@ import {
   CampaignAudienceData,
   getSelectedItemsIds,
   useAppSelector,
+  CampaignAudienceType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
@@ -18,6 +19,7 @@ interface CampaignAudienceItemProps {
   onDeletePress?: (item: CampaignAudienceData) => void;
   deleteLoading?: boolean;
   isSelectedAll?: boolean;
+  campaignAudienceType?: CampaignAudienceType;
 }
 
 export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
@@ -26,6 +28,7 @@ export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
   onDeletePress,
   deleteLoading,
   isSelectedAll,
+  campaignAudienceType,
 }) => {
   const selectedAudienceItems = useAppSelector(getSelectedItemsIds);
   const isSelected = selectedAudienceItems.includes(
@@ -42,12 +45,16 @@ export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
           {isSelected ? <SVGS.SquareSelected /> : <SVGS.SquareUnselected />}
 
           <View style={[globalStyles.flexRowAlCenter]}>
-            <Avatar
-              size={32}
-              title={audience?.name}
-              labelStyles={{ fontSize: 12 }}
-            />
-            <View>
+            {campaignAudienceType === CampaignAudienceType.CUSTOMER && (
+              <Avatar
+                size={32}
+                title={audience?.name}
+                labelStyles={{ fontSize: 12 }}
+                styles={{ marginHorizontal: 0, marginLeft: 12 }}
+              />
+            )}
+
+            <View style={[globalStyles.mL12]}>
               <Text
                 style={[
                   globalStyles.ttHovesRegular14,
@@ -58,7 +65,7 @@ export const CampaignAudienceItem: React.FC<CampaignAudienceItemProps> = ({
                 ]}
                 numberOfLines={1}
               >
-                {audience?.name}
+                {audience?.name || '-'}
               </Text>
               {audience?.createdAt && (
                 <Text

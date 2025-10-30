@@ -9,6 +9,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { useCampaignProduct } from '../../campiagn-hooks';
 import { AddCampaignProductsModal } from '../add-campaign-products-modal';
 import { CampaignProductCard } from '../campaign-product-card';
+import { CampaignAudienceType } from '@zonofi/seller-rtk-store';
 
 interface CampaignProductViewProps {
   campaignId: string;
@@ -18,6 +19,7 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
   campaignId,
 }) => {
   const {
+    audienceType,
     campaignProduct,
     isSelectedAll,
     onSelectAllPress,
@@ -55,9 +57,11 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
             {Strings.LATEST_PRODUCT_WISE_SUMMARY}
           </Text>
 
-          <TouchableEvent onPress={onAddProductPress}>
-            <SVGS.AddBlackBackground />
-          </TouchableEvent>
+          {audienceType === CampaignAudienceType.CUSTOMER && (
+            <TouchableEvent onPress={onAddProductPress}>
+              <SVGS.AddBlackBackground />
+            </TouchableEvent>
+          )}
         </View>
 
         {isLoading ? (

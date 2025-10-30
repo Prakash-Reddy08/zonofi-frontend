@@ -17,6 +17,7 @@ import {
   MobileSiftScreen,
   getMobileAppliedFilterByScreen,
   ListFilterKeys,
+  getCampaignAudienceType,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
@@ -32,6 +33,7 @@ export const useCampaignProduct = (campaignId: string) => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const searchKey = useAppSelector(getSearchKey);
   const selectedProductItems = useAppSelector(getSelectedIds);
+  const audienceType = useAppSelector(getCampaignAudienceType);
 
   const [isSelectedAll, setIsSelectedAll] = useState(false);
   const [campaignProduct, setCampaignProduct] = useState<ProductVariants[]>([]);
@@ -242,6 +244,7 @@ export const useCampaignProduct = (campaignId: string) => {
   };
 
   return {
+    audienceType,
     campaignProduct,
     isSelectedAll,
     onSelectAllPress,

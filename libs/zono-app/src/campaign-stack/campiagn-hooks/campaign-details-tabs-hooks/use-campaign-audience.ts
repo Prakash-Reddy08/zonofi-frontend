@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isEmpty, uniqBy } from 'lodash';
 import {
   CampaignAudienceData,
+  CampaignAudienceType,
   clearSelectedItemIds,
   dispatch,
   ErrorVariants,
@@ -167,8 +168,13 @@ export const useCampaignAudience = (campaignId: string) => {
         campaignId,
         workspaceId,
         body: {
-          audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
-          ...(audienceType === 'Customers' ? { customerIds } : {}),
+          audienceType:
+            audienceType === CampaignAudienceType.CUSTOMER
+              ? 'static'
+              : 'dynamic',
+          ...(audienceType === CampaignAudienceType.CUSTOMER
+            ? { customerIds }
+            : {}),
         },
       });
     },
@@ -306,7 +312,12 @@ export const useCampaignAudience = (campaignId: string) => {
     addCustomerModalRef.current?.close();
   };
 
+  const totalCount = useMemo(() => {
+    return campaignAudienceResponse?.data?.data?.total || 0;
+  }, [campaignAudienceResponse]);
+
   return {
+    audienceType,
     campaignAudience,
     isSelectedAll,
     deleteAudienceId,
@@ -328,5 +339,6 @@ export const useCampaignAudience = (campaignId: string) => {
     setLocalSelectedCustomerIds,
     handleModalClose,
     addCustomerModalRef,
+    totalCount,
   };
 };

@@ -1,6 +1,10 @@
 import { ReactNode } from 'react';
 import { FlatList, StyleProp, View, ViewStyle } from 'react-native';
-import { getSelectedItemsIds, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  CampaignAudienceType,
+  getSelectedItemsIds,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
@@ -62,6 +66,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
   const selectedAudienceItems = useAppSelector(getSelectedItemsIds);
 
   const {
+    audienceType,
     campaignAudience,
     isSelectedAll,
     deleteAudienceId,
@@ -83,6 +88,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
     handleCustomerPress,
     handleModalClose,
     addCustomerModalRef,
+    totalCount,
   } = useCampaignAudience(campaignId);
 
   return (
@@ -101,12 +107,16 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
               { color: colors['lightTheme'].black },
             ]}
           >
-            {Strings.LATEST_CUSTOMER_WISE_SUMMARY}
+            {audienceType === CampaignAudienceType.CUSTOMER
+              ? Strings.LATEST_CUSTOMER_WISE_SUMMARY
+              : `${totalCount} ${Strings.SEGMENTS}`}
           </Text>
 
-          <TouchableEvent onPress={onAddCustomerPress}>
-            <SVGS.AddBlackBackground />
-          </TouchableEvent>
+          {audienceType === CampaignAudienceType.CUSTOMER && (
+            <TouchableEvent onPress={onAddCustomerPress}>
+              <SVGS.AddBlackBackground />
+            </TouchableEvent>
+          )}
         </View>
 
         <View
@@ -152,7 +162,9 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                           { color: colors['lightTheme'].black },
                         ]}
                       >
-                        {Strings.SELECT_ALL}
+                        {audienceType === CampaignAudienceType.CUSTOMER
+                          ? Strings.SELECT_ALL
+                          : 'Segment Name'}
                       </Text>
                     )}
                   </TouchableEvent>
@@ -193,6 +205,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                     onDeletePress={() => onDeletePress('single', item)}
                     deleteLoading={deleteAudienceId === item?.customerId}
                     isSelectedAll={isSelectedAll}
+                    campaignAudienceType={audienceType}
                   />
                 )}
                 keyExtractor={(item) => item.id.toString()}
