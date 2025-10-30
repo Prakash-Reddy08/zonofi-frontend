@@ -202,9 +202,9 @@ export default ${variables.componentName};
 
   build: {
     target: 'esnext',
-    minify: false,
-    cssCodeSplit: false,
-    sourcemap: true,
+    minify: 'esbuild',
+    cssCodeSplit: true,
+    sourcemap: false,
     assetsInlineLimit: 0, // Prevent font files from being inlined as base64
     rollupOptions: {
       input: {
