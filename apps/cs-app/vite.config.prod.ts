@@ -239,4 +239,7 @@ export default ${variables.componentName};
       external: [],
     },
   },
+  esbuild: {
+    drop: ['console', 'debugger'],
+  },
 });
