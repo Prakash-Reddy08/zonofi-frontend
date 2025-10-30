@@ -120,7 +120,7 @@ export const WabaTemplatesDetailsHeader: React.FC<
       ...(!isCoexistence && isCatalogueSynced
         ? [
             {
-              text: 'Resync WhatsApp Catalogue',
+              text: 'Resync',
               icon: SHARED_SVGS.Synchronize,
               onClick: () => {
                 reSyncWhatsappCatalogue(wabaId);

@@ -174,6 +174,7 @@ export interface WabaTemplateResponse {
   tag: string;
   esLinkID: any;
   info: any;
+  isCatalogueSyncEnable: boolean;
   wabaTemplates: EachWabaTemplatesRes[];
   pagination: TemplateDetailsPagination;
   refreshedMessageLimit: any;
@@ -468,6 +469,7 @@ export interface RefreshTemplateResponse {
     updatedDate: string;
     workspaceId: string;
     wabaId: string;
+    fbmId: string;
     whatsappPhoneNoId: string;
     whatsappPhoneNo: string;
     namespaceId: string;
@@ -481,6 +483,7 @@ export interface RefreshTemplateResponse {
     status: string;
     displayName: string;
     profilePic: string;
+    isCoexistence: boolean;
     projectId: string;
     branch: string;
     tag: string;

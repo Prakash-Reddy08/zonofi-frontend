@@ -462,6 +462,7 @@ export interface CampaignDetails {
   }[];
   adSource?: AdSource;
   source: string;
+  botId: string;
   audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
@@ -1006,10 +1007,17 @@ export interface CampaignDataProps {
   buttons?: string[];
   productsData?: Product[];
   adSource?: AdSource;
+  botEnable?: boolean;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
+  };
+  selectedBot?: {
+    botName: string;
+    status: boolean;
+    triggers: string;
+    botId: string;
   };
   audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
   footerText?: string;
@@ -1174,3 +1182,14 @@ export interface DeleteCampaignAudienceRequest {
     customerIds?: string[];
   };
 }
+
+export interface DeleteCampaignTeamMemberRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: {
+    teamMemberIds: string[];
+  };
+}
+
+export interface DeleteCamapaignTeamMemberResponse {}

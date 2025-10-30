@@ -371,6 +371,7 @@ import SendArrowComponent from './svgs/sendArrowBlack.svg?component';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import ConnectBlueIcon from './svgs/connect-blue.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
@@ -603,6 +604,7 @@ import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import CustomersIconNewComp from './svgs/customers-icon.svg?component';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import RefreshIconGrey from './svgs/refresh-icon-grey.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import FolderClosed from './svgs/folder-closed.svg?component';
@@ -760,6 +762,7 @@ import RightArrowBlack from './svgs/right-arrow-black.svg';
 import ArrowRightBlue from './svgs/arrow-right-blue.svg';
 import TemplateIconComponent from './svgs/templates-icon.svg?component';
 import LineChartComponent from './svgs/line-chart-icon.svg?component';
+import BotImage from './pngs/bot-image.png';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -884,6 +887,7 @@ export const SHARED_GIFS = {
 };
 
 export const SHARED_PNGS = {
+  BotImage,
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
@@ -1230,6 +1234,7 @@ export const SHARED_SVGS = {
   ThreadIcon,
   closeBlackIcon,
   connectIcon: connect,
+  ConnectBlueIcon,
   CloseGrey: CloseGrey,
   CloudUpload: CloudUpload,
   VerificationSuccess: VerificationSuccess,
@@ -1563,6 +1568,7 @@ export const SHARED_SVGS = {
   CustomersIconNew,
   CustomersIconNewComp,
   RefreshIconBlue,
+  RefreshIconGrey,
   AllCfa,
   AllCustomers,
   FolderClosed,

@@ -65,6 +65,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setWahaLinkQRCode,
     connectedUserData,
     isDataLoading,
+    isListDataLoading,
     wabaColumns,
     wabaCloudAccountCatalogColumn,
     wahaColumns,
@@ -90,6 +91,21 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     deleteWabaAccountApiResponse,
     reSyncWhatsappCatalogue,
     toggleWhatsappCatalogue,
+    onRefreshTemplate,
+    apiResponseData,
+    onChangeList,
+    wabaTemplateList,
+    editFBM,
+    setEditFBM,
+    editCatalogue,
+    setEditCatalogue,
+    errorMsg,
+    setErrorMsg,
+    onSyncCatalogue,
+    onSaveCatalogue,
+    onSaveFbm,
+    isCatalogueSyncLoading,
+    isFbmLoading,
   } = useWhatsappManager();
 
   const navigate = useNavigate();
@@ -224,6 +240,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
         toggleWhatsappCatalogue={toggleWhatsappCatalogue}
         setOpenWabaDetailsDrawer={setOpenWabaDetailsDrawer}
+        onRefreshTemplate={onRefreshTemplate}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -308,26 +325,29 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           ]}
         />
       )}
-      {openWabaDetailsDrawer &&
-        //   <WabaDetailsDrawer
-        //   isOpen={openWabaDetailsDrawer}
-        //   onClose={() => {
-        //     setOpenWabaDetailsDrawer(false);
-        //   }}
-        //   data={wabaTemplateList}
-        //   editFBM={editFBM}
-        //   setEditFBM={setEditFBM}
-        //   editCatalogue={editCatalogue}
-        //   setEditCatalogue={setEditCatalogue}
-        //   errorMsg={errorMsg}
-        //   setErrorMsg={setErrorMsg}
-        //   onChange={onChange}
-        //   isFbmLoading={isFbmLoading}
-        //   onSaveFbm={onSaveFbm}
-        //   isCatalogueSyncLoading={isCatalogueSyncLoading}
-        //   onSaveCatalogueSync={onSaveCatalogueSync}
-        // />
-        null}
+      {openWabaDetailsDrawer && (
+        <WabaDetailsDrawer
+          isOpen={openWabaDetailsDrawer}
+          onClose={() => {
+            setOpenWabaDetailsDrawer(false);
+          }}
+          apiResponseData={apiResponseData}
+          data={wabaTemplateList}
+          editFBM={editFBM}
+          setEditFBM={setEditFBM}
+          editCatalogue={editCatalogue}
+          setEditCatalogue={setEditCatalogue}
+          errorMsg={errorMsg}
+          setErrorMsg={setErrorMsg}
+          onChange={onChangeList}
+          isFbmLoading={isFbmLoading}
+          onSaveFbm={onSaveFbm}
+          isDataLoading={isListDataLoading}
+          isCatalogueSyncLoading={isCatalogueSyncLoading}
+          onSaveCatalogue={onSaveCatalogue}
+          onSyncCatalogue={onSyncCatalogue}
+        />
+      )}
     </>
   );
 };

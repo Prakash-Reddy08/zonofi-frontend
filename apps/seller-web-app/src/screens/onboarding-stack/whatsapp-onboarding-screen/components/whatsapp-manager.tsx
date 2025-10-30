@@ -105,6 +105,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   deleteWabaAccountApiResponse,
   toggleWhatsappCatalogue,
   setOpenWabaDetailsDrawer,
+  onRefreshTemplate,
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
@@ -227,7 +228,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'View Other Details',
         icon: SHARED_SVGS.ViewEye,
         onClick: () => {
-          setOpenWabaDetailsDrawer(true);
+          (async () => {
+            await onRefreshTemplate(item?.id);
+            setOpenWabaDetailsDrawer(true);
+          })();
         },
       },
 
@@ -265,21 +269,26 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ...(!isCoexistence && isCatalogueSynced
         ? [
             {
-              text: 'Resync WhatsApp Catalogue',
+              text: 'Resync',
               icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
-                reSyncWhatsappCatalogue(
-                  item?.wabaId,
-                  item?.isCatalogueSyncEnable,
-                  item?.id
-                );
+                (async () => {
+                  await onRefreshTemplate(item?.id);
+                  reSyncWhatsappCatalogue(
+                    item?.wabaId,
+                    item?.isCatalogueSyncEnable,
+                    item?.id
+                  );
+                })();
               },
             },
           ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
-        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        icon: isActive
+          ? SHARED_SVGS.RemoveMinusRedIcon
+          : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (sessionId) => {
           if (isActive) {

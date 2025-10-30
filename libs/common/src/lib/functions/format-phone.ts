@@ -43,3 +43,8 @@ export const isPhoneNumberValid = (
 
   return digits.length === requiredDigits;
 };
+
+export const getPhoneMaxLength = (fallback = 15): number => {
+  const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
+  return digitCounts[countryCode] ?? fallback;
+};
