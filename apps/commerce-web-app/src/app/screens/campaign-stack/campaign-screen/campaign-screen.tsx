@@ -99,11 +99,15 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(`/admin/campaign/details/${item.id}`);
-              if (isTourActive && activeTourTooltipIndex === 1) {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+              if (_.isNull(item?.audienceType)) {
+                setOpenCreateCampaign(true);
+              } else {
+                navigate(`/admin/campaign/details/${item.id}`);
+                if (isTourActive && activeTourTooltipIndex === 1) {
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
+                }
               }
             }}
           >

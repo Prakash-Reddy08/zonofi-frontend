@@ -230,8 +230,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         onClick: () => {
           (async () => {
             await onRefreshTemplate(item?.id);
+            setOpenWabaDetailsDrawer(true);
           })();
-          setOpenWabaDetailsDrawer(true);
         },
       },
 
@@ -269,14 +269,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ...(!isCoexistence && isCatalogueSynced
         ? [
             {
-              text: 'Resync WhatsApp Catalogue',
+              text: 'Resync',
               icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
-                reSyncWhatsappCatalogue(
-                  item?.wabaId,
-                  item?.isCatalogueSyncEnable,
-                  item?.id
-                );
+                (async () => {
+                  await onRefreshTemplate(item?.id);
+                  reSyncWhatsappCatalogue(
+                    item?.wabaId,
+                    item?.isCatalogueSyncEnable,
+                    item?.id
+                  );
+                })();
               },
             },
           ]

@@ -1081,6 +1081,8 @@ export const useWhatsappTemplate = () => {
       '',
     catalogueStatus:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
+    isCoexistence:
+      getTemplateListDataRefreshResponse?.data?.data?.isCoexistence,
   };
 
   return {
