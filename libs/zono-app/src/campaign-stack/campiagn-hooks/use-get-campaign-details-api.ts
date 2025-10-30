@@ -7,6 +7,7 @@ import {
   dispatch,
   updateCampaignDetailsData,
   updateCampaignAudienceType,
+  CampaignAudienceType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isUndefined } from 'lodash';
@@ -57,14 +58,16 @@ export const useGetCampaignDetailsApi = (campaignId: string) => {
 
       const audienceType =
         data?.audienceType === 'static'
-          ? 'Customers'
+          ? CampaignAudienceType.CUSTOMER
           : !isUndefined(data?.dynamicSegments[0]?.dynamicSegmentId)
-            ? 'Dynamic Segments'
+            ? CampaignAudienceType.DYNAMIC_SEGMENTS
             : data?.customerGroups[0]?.customerGroupType === 'SEGMENT'
-              ? 'Segments'
-              : 'Routes';
+              ? CampaignAudienceType.SEGMENTS
+              : CampaignAudienceType.ROUTES;
 
-      dispatch(updateCampaignAudienceType(audienceType as string));
+      dispatch(
+        updateCampaignAudienceType(audienceType as CampaignAudienceType)
+      );
     }
   }, [campaignByIdResponse]);
 

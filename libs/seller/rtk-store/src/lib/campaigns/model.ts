@@ -1211,3 +1211,10 @@ export enum RecurrenceTypeEnum {
   WEEK = 'week',
   MONTH = 'month',
 }
+
+export enum CampaignAudienceType {
+  CUSTOMER = 'Customers',
+  DYNAMIC_SEGMENTS = 'Dynamic Segments',
+  SEGMENTS = 'Segments',
+  ROUTES = 'Routes',
+}

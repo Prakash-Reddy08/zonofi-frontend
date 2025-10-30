@@ -3,7 +3,12 @@ import { isEmpty, isArray, defaultTo } from 'lodash';
 import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
 import { WhatsappTemplateData } from '../channel';
-import { CampaignDataProps, CampaignDetails, RepeatTypeEnum } from './model';
+import {
+  CampaignDataProps,
+  CampaignDetails,
+  RepeatTypeEnum,
+  CampaignAudienceType,
+} from './model';
 
 export interface campaignState {
   selectedIds: number[];
@@ -21,7 +26,7 @@ export interface campaignState {
   screenRoute: string;
   campaignData: CampaignDataProps;
   campaignDetailsData: CampaignDetails | undefined;
-  campaignAudienceType: string;
+  campaignAudienceType: CampaignAudienceType;
 }
 
 export const campaignInitialState: CampaignDataProps = {
@@ -202,7 +207,10 @@ export const campaignSlice = createSlice({
     ) {
       state.campaignDetailsData = action.payload;
     },
-    updateCampaignAudienceType(state, action: PayloadAction<string>) {
+    updateCampaignAudienceType(
+      state,
+      action: PayloadAction<CampaignAudienceType>
+    ) {
       state.campaignAudienceType = action.payload;
     },
   },
