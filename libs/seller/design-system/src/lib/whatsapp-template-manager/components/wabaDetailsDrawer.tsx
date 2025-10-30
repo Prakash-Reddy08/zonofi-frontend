@@ -38,6 +38,9 @@ interface WabaDetailsDrawerProps {
     productsSynced: string;
     lastSyncedDate: string;
     catalogueStatus: string;
+    isCoexistence: boolean;
+    wabaId: string;
+    displayName: string;
   };
   editFBM: boolean;
   setEditFBM: React.Dispatch<React.SetStateAction<boolean>>;
@@ -200,7 +203,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             }}
           >
             <GetString
-              text="Sync Now"
+              text="Re-Sync"
               fontColor={isNotCreatedCatalogue ? '#8C8C8C' : '#32A7E8'}
               fontSize="16px"
               fontStyle="semibold"
@@ -261,8 +264,25 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
       </div>
     );
   };
+
+  const resetValues = () => {
+    setEditCatalogue(false);
+    setEditFBM(false);
+    setErrorMsg({
+      FBMId: '',
+      catalogueID: '',
+      pageID: '',
+    });
+  };
   return (
-    <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
+    <DrawerWrapperNew
+      open={isOpen}
+      onClose={() => {
+        onClose();
+        resetValues();
+      }}
+      width={'40%'}
+    >
       <div className="add-waba-account-drawer">
         <div className="add-waba-account-drawer-header">
           <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
@@ -273,7 +293,10 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             alt="close-drawer"
             width={16}
             height={16}
-            onClick={onClose}
+            onClick={() => {
+              onClose();
+              resetValues();
+            }}
           />
         </div>
 
@@ -408,6 +431,56 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                 />
               </div>
             </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString text="WABA ID" fontSize="12px" fontColor="#8C8C8C" />
+                <GetString
+                  text={apiResponseData?.wabaId ?? '-'}
+                  fontSize="14px"
+                />
+              </div>
+
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="Display Name"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <GetString
+                  text={apiResponseData?.displayName ?? '-'}
+                  fontSize="14px"
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div className="waba-details-drawer-content-wrapper-item">
+                <GetString
+                  text="WABA Type"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <GetString
+                  text={
+                    apiResponseData?.isCoexistence
+                      ? 'Co-existence'
+                      : 'Cloud API'
+                  }
+                  fontSize="14px"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -478,6 +551,7 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                   style={{
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexColAlCenterJcCenter,
+                    margin: 'auto',
                   }}
                 >
                   <GetString
@@ -700,102 +774,55 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
             </div>
           )}
         </div>
-
-        <div className="waba-details-drawer-content">
-          <div className="waba-details-drawer-content-header">
-            <div className="waba-details-drawer-content-header-icon">
-              <img
-                src={SHARED_SVGS.CatalogueSync}
-                alt=""
-                style={{ height: 23.75, width: 23.75 }}
-              />
-            </div>
-            <div>
-              <GetString
-                text="Catalogue Sync"
-                fontColor="#262626"
-                fontStyle="semibold"
-                fontSize="16px"
-              />
-              <GetString
-                text="View, edit catalogue name or ID, and track sync status."
-                fontColor="#8C8C8C"
-                fontSize="12px"
-              />
-            </div>
-
-            {!editCatalogue && !isNotCreatedCatalogue && (
-              <div
-                onClick={() => {
-                  setEditCatalogue(true);
-                }}
-                style={{ marginLeft: 'auto' }}
-              >
-                <Button
-                  variant="outlined"
-                  style={{
-                    borderColor: '#32A7E8',
-                    height: '34px',
-                    borderRadius: '4px',
-                  }}
-                  startIcon={
-                    <CustomSvg
-                      svg={SHARED_SVGS.EditIcon}
-                      colors={{ fill: '#32A7E8' }}
-                      height={20}
-                      width={20}
-                    />
-                  }
-                >
-                  <GetString
-                    text="Edit"
-                    fontColor="#32A7E8"
-                    fontSize="16px"
-                    fontStyle="semibold"
-                    style={{ textTransform: 'none' }}
-                  />
-                </Button>
+        {!apiResponseData?.isCoexistence && (
+          <div className="waba-details-drawer-content">
+            <div className="waba-details-drawer-content-header">
+              <div className="waba-details-drawer-content-header-icon">
+                <img
+                  src={SHARED_SVGS.CatalogueSync}
+                  alt=""
+                  style={{ height: 23.75, width: 23.75 }}
+                />
               </div>
-            )}
-          </div>
-          <div className="waba-details-drawer-content-line" />
-          {isDataLoading ? (
-            <TableSkeleton columnCount={2} rowCount={2} />
-          ) : (
-            <div className="waba-details-drawer-content-wrapper">
-              {isNotCreatedCatalogue && !editCatalogue ? (
+              <div>
+                <GetString
+                  text="Catalogue Sync"
+                  fontColor="#262626"
+                  fontStyle="semibold"
+                  fontSize="16px"
+                />
+                <GetString
+                  text="View, edit catalogue name or ID, and track sync status."
+                  fontColor="#8C8C8C"
+                  fontSize="12px"
+                />
+              </div>
+
+              {!editCatalogue && !isNotCreatedCatalogue && (
                 <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexColAlCenterJcCenter,
+                  onClick={() => {
+                    setEditCatalogue(true);
                   }}
+                  style={{ marginLeft: 'auto' }}
                 >
-                  <GetString
-                    text="No catalogue synced."
-                    fontSize="14px"
-                    fontColor="#595959"
-                    fontStyle="semibold"
-                  />
-                  <GetString
-                    text="Enable sync to connect and fetch products."
-                    fontSize="12px"
-                    fontColor="#8C8C8C"
-                  />
                   <Button
                     variant="outlined"
                     style={{
                       borderColor: '#32A7E8',
                       height: '34px',
                       borderRadius: '4px',
-                      ...globalStyles.mT16,
                     }}
-                    startIcon={<img src={SHARED_SVGS.RefreshIconBlue} alt="" />}
-                    onClick={() => {
-                      setEditCatalogue(true);
-                    }}
+                    startIcon={
+                      <CustomSvg
+                        svg={SHARED_SVGS.EditIcon}
+                        colors={{ fill: '#32A7E8' }}
+                        height={20}
+                        width={20}
+                      />
+                    }
                   >
                     <GetString
-                      text="Sync Catalogue"
+                      text="Edit"
                       fontColor="#32A7E8"
                       fontSize="16px"
                       fontStyle="semibold"
@@ -803,185 +830,238 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                     />
                   </Button>
                 </div>
-              ) : editCatalogue ? (
-                <>
-                  {isNotCreatedCatalogue ? (
-                    <ZoInputText
-                      title="Catalogue Name"
-                      placeholder="Enter name"
-                      disabled={false}
-                      showIcon={false}
-                      error={false}
-                      // helperText={}
-                      // helperTextProps={{
-                      //   style: {
-                      //     color: 'red',
-                      //   },
-                      // }}
-                      inputFieldProps={{
-                        name: 'Catalogue Name',
-                        value: data?.catalogueName,
-                        onChange: (e: { target: { value: string } }) => {
-                          onChange('catalogueName', e.target.value);
-                        },
-                      }}
-                      required={false}
-                      name="Catalogue Name"
-                      onBlur={() => {}}
-                    />
-                  ) : (
-                    <div className="waba-details-drawer-content-wrapper-item">
-                      <GetString
-                        text="Catalogue Name"
-                        fontSize="12px"
-                        fontColor="#8C8C8C"
-                      />
-                      <GetString
-                        text={apiResponseData?.catalogueName ?? '-'}
-                        fontSize="14px"
-                      />
-                    </div>
-                  )}
-
-                  <ZoInputText
-                    title="Catalogue ID"
-                    placeholder="Enter Id"
-                    disabled={false}
-                    showIcon={!_.isEmpty(errorMsg?.catalogueID)}
-                    error={!_.isEmpty(errorMsg?.catalogueID)}
-                    helperText={errorMsg?.catalogueID}
-                    helperTextProps={{
-                      style: {
-                        color: 'red',
-                      },
-                    }}
-                    inputFieldProps={{
-                      name: 'Catalogue ID',
-                      value: data?.catalogueID,
-                      onChange: (e: { target: { value: string } }) => {
-                        const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
-                        if (!whatsappCatalogIdRegex.test(e.target.value)) {
-                          console.error('Invalid WhatsApp Catalogue ID');
-                          setErrorMsg({
-                            ...errorMsg,
-                            pageID:
-                              'Invalid Catalogue ID. Please enter a valid one and try again.',
-                          });
-                        } else {
-                          setErrorMsg({
-                            ...errorMsg,
-                            pageID: '',
-                          });
-                        }
-                        onChange('catalogueID', e.target.value);
-                      },
-                      maxLength: 20,
-                    }}
-                    required={true}
-                    endAdornment={
-                      !_.isEmpty(errorMsg?.catalogueID) ? (
-                        renderInvalid()
-                      ) : facebookPageIdRegex.test(data?.catalogueID ?? '') ? (
-                        renderVerified()
-                      ) : (
-                        <div />
-                      )
-                    }
-                    name="Catalogue ID"
-                    onBlur={() => {}}
-                  />
-                  {renderCatalogueRemainDetails()}
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                      gap: 8,
-                    }}
-                  >
-                    <div style={{ width: '48%' }}>
-                      <ZoButton
-                        className="font-semiBold"
-                        style={{
-                          width: '100%',
-                          color: '#32A7E8',
-                          backgroundColor: '#fff',
-                          border: '1px solid #32A7E8',
-                        }}
-                        label="Cancel"
-                        variant="primaryDanger"
-                        size="medium"
-                        shape="squared"
-                        startIcon={
-                          <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
-                        }
-                        onClick={() => {
-                          resetCatalogueValues();
-                          setEditCatalogue(false);
-                        }}
-                      />
-                    </div>
-                    <div
-                      style={{ position: 'relative', flex: 1, width: '48%' }}
-                    >
-                      <ZoButton
-                        className="font-semiBold"
-                        style={{ width: '100%' }}
-                        label={isCatalogueSyncLoading ? '' : 'Save'}
-                        variant="primary"
-                        size="medium"
-                        shape="squared"
-                        startIcon={
-                          isCatalogueSyncLoading ? null : (
-                            <img src={SHARED_SVGS.WhiteTick} />
-                          )
-                        }
-                        isLoading={isFbmLoading}
-                        // disabled={isLoading || isLoadingProduct}
-                        onClick={() => {
-                          onSaveCatalogue();
-                        }}
-                      />
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                    }}
-                  >
-                    <div className="waba-details-drawer-content-wrapper-item">
-                      <GetString
-                        text="Catalogue Name"
-                        fontSize="12px"
-                        fontColor="#8C8C8C"
-                      />
-                      <GetString
-                        text={apiResponseData?.catalogueName ?? '-'}
-                        fontSize="14px"
-                      />
-                    </div>
-
-                    <div className="waba-details-drawer-content-wrapper-item">
-                      <GetString
-                        text="Catalogue ID"
-                        fontSize="12px"
-                        fontColor="#8C8C8C"
-                      />
-                      <GetString
-                        text={apiResponseData?.catalogueID ?? '-'}
-                        fontSize="14px"
-                      />
-                    </div>
-                  </div>
-                  {renderCatalogueRemainDetails()}
-                </>
               )}
             </div>
-          )}
-        </div>
+            <div className="waba-details-drawer-content-line" />
+            {isDataLoading ? (
+              <TableSkeleton columnCount={2} rowCount={2} />
+            ) : (
+              <div className="waba-details-drawer-content-wrapper">
+                {isNotCreatedCatalogue && !editCatalogue ? (
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexColAlCenterJcCenter,
+                      margin: 'auto',
+                    }}
+                  >
+                    <GetString
+                      text="No catalogue synced."
+                      fontSize="14px"
+                      fontColor="#595959"
+                      fontStyle="semibold"
+                    />
+                    <GetString
+                      text="Enable sync to connect and fetch products."
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+                    <Button
+                      variant="outlined"
+                      style={{
+                        borderColor: '#32A7E8',
+                        height: '34px',
+                        borderRadius: '4px',
+                        ...globalStyles.mT16,
+                      }}
+                      startIcon={
+                        <img src={SHARED_SVGS.RefreshIconBlue} alt="" />
+                      }
+                      onClick={() => {
+                        onSyncCatalogue();
+                      }}
+                    >
+                      <GetString
+                        text="Sync Catalogue"
+                        fontColor="#32A7E8"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                        style={{ textTransform: 'none' }}
+                      />
+                    </Button>
+                  </div>
+                ) : editCatalogue ? (
+                  <>
+                    {isNotCreatedCatalogue ? (
+                      <ZoInputText
+                        title="Catalogue Name"
+                        placeholder="Enter name"
+                        disabled={false}
+                        showIcon={false}
+                        error={false}
+                        // helperText={}
+                        // helperTextProps={{
+                        //   style: {
+                        //     color: 'red',
+                        //   },
+                        // }}
+                        inputFieldProps={{
+                          name: 'Catalogue Name',
+                          value: data?.catalogueName,
+                          onChange: (e: { target: { value: string } }) => {
+                            onChange('catalogueName', e.target.value);
+                          },
+                        }}
+                        required={false}
+                        name="Catalogue Name"
+                        onBlur={() => {}}
+                      />
+                    ) : (
+                      <div className="waba-details-drawer-content-wrapper-item">
+                        <GetString
+                          text="Catalogue Name"
+                          fontSize="12px"
+                          fontColor="#8C8C8C"
+                        />
+                        <GetString
+                          text={apiResponseData?.catalogueName ?? '-'}
+                          fontSize="14px"
+                        />
+                      </div>
+                    )}
+
+                    <ZoInputText
+                      title="Catalogue ID"
+                      placeholder="Enter Id"
+                      disabled={false}
+                      showIcon={!_.isEmpty(errorMsg?.catalogueID)}
+                      error={!_.isEmpty(errorMsg?.catalogueID)}
+                      helperText={errorMsg?.catalogueID}
+                      helperTextProps={{
+                        style: {
+                          color: 'red',
+                        },
+                      }}
+                      inputFieldProps={{
+                        name: 'Catalogue ID',
+                        value: data?.catalogueID,
+                        onChange: (e: { target: { value: string } }) => {
+                          const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
+                          if (!whatsappCatalogIdRegex.test(e.target.value)) {
+                            console.error('Invalid WhatsApp Catalogue ID');
+                            setErrorMsg({
+                              ...errorMsg,
+                              pageID:
+                                'Invalid Catalogue ID. Please enter a valid one and try again.',
+                            });
+                          } else {
+                            setErrorMsg({
+                              ...errorMsg,
+                              pageID: '',
+                            });
+                          }
+                          onChange('catalogueID', e.target.value);
+                        },
+                        maxLength: 20,
+                      }}
+                      required={true}
+                      endAdornment={
+                        !_.isEmpty(errorMsg?.catalogueID) ? (
+                          renderInvalid()
+                        ) : facebookPageIdRegex.test(
+                            data?.catalogueID ?? ''
+                          ) ? (
+                          renderVerified()
+                        ) : (
+                          <div />
+                        )
+                      }
+                      name="Catalogue ID"
+                      onBlur={() => {}}
+                    />
+                    {renderCatalogueRemainDetails()}
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                        gap: 8,
+                      }}
+                    >
+                      <div style={{ width: '48%' }}>
+                        <ZoButton
+                          className="font-semiBold"
+                          style={{
+                            width: '100%',
+                            color: '#32A7E8',
+                            backgroundColor: '#fff',
+                            border: '1px solid #32A7E8',
+                          }}
+                          label="Cancel"
+                          variant="primaryDanger"
+                          size="medium"
+                          shape="squared"
+                          startIcon={
+                            <img src={SHARED_SVGS.CrossIconCircleBlue} alt="" />
+                          }
+                          onClick={() => {
+                            resetCatalogueValues();
+                            setEditCatalogue(false);
+                          }}
+                        />
+                      </div>
+                      <div
+                        style={{ position: 'relative', flex: 1, width: '48%' }}
+                      >
+                        <ZoButton
+                          className="font-semiBold"
+                          style={{ width: '100%' }}
+                          label={isCatalogueSyncLoading ? '' : 'Save'}
+                          variant="primary"
+                          size="medium"
+                          shape="squared"
+                          startIcon={
+                            isCatalogueSyncLoading ? null : (
+                              <img src={SHARED_SVGS.WhiteTick} />
+                            )
+                          }
+                          isLoading={isFbmLoading}
+                          // disabled={isLoading || isLoadingProduct}
+                          onClick={() => {
+                            onSaveCatalogue();
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <div className="waba-details-drawer-content-wrapper-item">
+                        <GetString
+                          text="Catalogue Name"
+                          fontSize="12px"
+                          fontColor="#8C8C8C"
+                        />
+                        <GetString
+                          text={apiResponseData?.catalogueName ?? '-'}
+                          fontSize="14px"
+                        />
+                      </div>
+
+                      <div className="waba-details-drawer-content-wrapper-item">
+                        <GetString
+                          text="Catalogue ID"
+                          fontSize="12px"
+                          fontColor="#8C8C8C"
+                        />
+                        <GetString
+                          text={apiResponseData?.catalogueID ?? '-'}
+                          fontSize="14px"
+                        />
+                      </div>
+                    </div>
+                    {renderCatalogueRemainDetails()}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {actionToastData.visibility && (
         <ToastNew

@@ -179,7 +179,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     setFilterdTeamMember([]);
   };
   const editTeamMemberDeletion = (id?: string) => {
-    const teamMemberArray = id ? [id] : campaignData?.draftCustomerIds;
+    const teamMemberArray = id ? [id] : campaignData?.draftTeamMemberIds;
     const payload: DeleteCampaignTeamMemberRequest = {
       campaignId,
       workspaceId: workspaceId,

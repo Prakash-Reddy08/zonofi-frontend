@@ -738,6 +738,15 @@ export const useWhatsappTemplate = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+    } else if (updateFBMDetailsResponse?.isError) {
+      //@ts-ignore
+      const errorMsg = updateFBMDetailsResponse?.error?.data?.message ?? '';
+      const isFbmIdError = errorMsg?.includes('FBM ID');
+
+      setErrorMsg({
+        ...errorMsg,
+        ...(isFbmIdError ? { FBMId: errorMsg } : { pageID: errorMsg }),
+      });
     }
   }, [updateFBMDetailsResponse]);
 
@@ -1081,6 +1090,11 @@ export const useWhatsappTemplate = () => {
       '',
     catalogueStatus:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
+    isCoexistence:
+      getTemplateListDataRefreshResponse?.data?.data?.isCoexistence,
+    wabaId: getTemplateListDataRefreshResponse?.data?.data?.wabaId ?? '',
+    displayName:
+      getTemplateListDataRefreshResponse?.data?.data?.displayName ?? '',
   };
 
   return {
