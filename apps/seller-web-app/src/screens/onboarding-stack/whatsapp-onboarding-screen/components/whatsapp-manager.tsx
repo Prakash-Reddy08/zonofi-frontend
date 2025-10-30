@@ -286,7 +286,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
-        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        icon: isActive
+          ? SHARED_SVGS.RemoveMinusRedIcon
+          : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (sessionId) => {
           if (isActive) {
