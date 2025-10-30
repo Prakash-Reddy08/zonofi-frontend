@@ -1,4 +1,4 @@
-import { i18nService } from '@zonofi/i18n';
+import { i18nService, mobileNumberDigitsLimits } from '@zonofi/i18n';
 import {
   parsePhoneNumberFromString,
   CountryCode,
@@ -39,5 +39,8 @@ export const isPhoneNumberValid = (
 ) => {
   const digits = mobileNumber.replace(/\D/g, '');
 
-  return isValidPhoneNumber(digits, countryCode as CountryCode);
+  return (
+    digits.trim().length >= mobileNumberDigitsLimits[countryCode][0] &&
+    digits.trim().length <= mobileNumberDigitsLimits[countryCode][1]
+  );
 };
