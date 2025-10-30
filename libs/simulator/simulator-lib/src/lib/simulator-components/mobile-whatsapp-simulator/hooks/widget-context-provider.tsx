@@ -332,7 +332,6 @@ export const WidgetContextProvider = ({
               setHideInput(false);
             }
             messages?.map((message, index) => {
-              const { type, ...templateWithoutType } = message?.template ?? {};
               const incomingMessage: WidgetMessageEnvelope = {
                 channel: channel,
                 timetoken: Date.now() + '0000',
@@ -341,10 +340,10 @@ export const WidgetContextProvider = ({
                   _id: message?.id ?? uuidv4(),
                   ...(message?.text?.body && {
                     text: message.text?.body,
-                    type: MessageType.TEXT,
+                    type: message?.type || MessageType.TEXT,
                   }),
-                  template: templateWithoutType,
-                  type: type ?? MessageType.TEXT,
+                  template: message?.template ?? {},
+                  type: message?.type ?? MessageType.TEXT,
                   user: {
                     fName: 'ZoAI • AI Agent',
                   },
@@ -463,56 +462,14 @@ export const WidgetContextProvider = ({
   };
 
   const changeToZonoMoneySimulator = async (url: string) => {
+    const separator = url.includes('?') ? '&' : '?';
+    const params = new URLSearchParams();
+    params.set('isSimulation', 'true');
+    params.set('hideTour', 'true');
+    const queryParams = params.toString() ? separator + params.toString() : '';
+    const baseUrl = `${url}${queryParams}`;
+    setZonoMoneyUrl(baseUrl);
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
-    setIsUrlLoading(true);
-
-    try {
-      let finalUrl = url;
-
-      if (url.includes('short')) {
-        try {
-          // Try HEAD first
-          const response = await fetch(url, {
-            method: 'HEAD',
-            redirect: 'follow',
-          });
-          if (response.url) finalUrl = response.url;
-        } catch (headError) {
-          console.warn('HEAD request failed, trying GET...', headError);
-
-          // Fallback to GET (still may be blocked, but works more often)
-          try {
-            const response = await fetch(url, {
-              method: 'GET',
-              redirect: 'follow',
-            });
-            if (response.url) finalUrl = response.url;
-          } catch (getError) {
-            console.error('Both HEAD and GET failed. Using short URL.');
-          }
-        }
-      }
-
-      const domain = new URL(finalUrl).hostname;
-      setSimulatorUrlDomain(domain);
-      const allowedDomains = ['mobile-qa.zotok.ai', 'mobile.zotok.ai'];
-
-      if (allowedDomains.some((d) => domain.includes(d))) {
-        const separator = finalUrl.includes('?') ? '&' : '?';
-        const params = new URLSearchParams({
-          isSimulation: 'true',
-          hideTour: 'true',
-        });
-        finalUrl += separator + params.toString();
-      }
-      setIsUrlLoading(false);
-      setZonoMoneyUrl(finalUrl);
-    } catch (err) {
-      console.error('Error resolving short URL:', err);
-      setZonoMoneyUrl(url);
-      setIsUrlLoading(false);
-      setSimulatorUrlDomain('mobile.zotok.ai');
-    }
   };
 
   const updateReduxStateForMessage = (
