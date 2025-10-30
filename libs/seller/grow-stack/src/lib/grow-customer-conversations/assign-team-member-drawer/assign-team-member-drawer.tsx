@@ -7,7 +7,6 @@ import React, { useMemo } from 'react';
 import { ConversationModalState, ModalContentItemData } from '../types';
 import { Avatar, SearchBar } from '../../components';
 import { useAssignTeamMember } from '../hooks';
-import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { ConversationData } from '@zonofi/seller-rtk-store';
 import { ModalContentsList } from './assign-team-member-drawer-contents-list';
 
@@ -45,28 +44,28 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
     setLoading,
   });
 
-  const assignedData: ModalContentItemData[] = useMemo(
-    () =>
-      assignedTeamMembers?.length > 0
-        ? assignedTeamMembers?.map(({ teamMemberId, teamMemberName }) => ({
-            id: teamMemberId,
-            title: teamMemberName,
-            icon: <Avatar id={teamMemberId} title={teamMemberName} />,
-            onPress: () => {},
-          }))
-        : [
-            {
-              title: 'None',
-              onPress: () => {},
-              icon: (
-                <div className="assigned-none">
-                  <UserFilled color="#8C8C8C" />
-                </div>
-              ),
-            },
-          ],
-    [assignedTeamMembers]
-  );
+  // const assignedData: ModalContentItemData[] = useMemo(
+  //   () =>
+  //     assignedTeamMembers?.length > 0
+  //       ? assignedTeamMembers?.map(({ teamMemberId, teamMemberName }) => ({
+  //           id: teamMemberId,
+  //           title: teamMemberName,
+  //           icon: <Avatar id={teamMemberId} title={teamMemberName} />,
+  //           onPress: () => {},
+  //         }))
+  //       : [
+  //           {
+  //             title: 'None',
+  //             onPress: () => {},
+  //             icon: (
+  //               <div className="assigned-none">
+  //                 <UserFilled color="#8C8C8C" />
+  //               </div>
+  //             ),
+  //           },
+  //         ],
+  //   [assignedTeamMembers]
+  // );
 
   const teamMembers: ModalContentItemData[] = useMemo(
     () =>

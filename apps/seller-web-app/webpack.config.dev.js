@@ -11,7 +11,7 @@ const moduleFederationConfig = require('./module-federation.config');
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
 
-// const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 
 module.exports = composePlugins(
   withNx(),
@@ -187,7 +187,52 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
+    config.module.rules = (config.module.rules || []).filter(
+      (rule) => !(rule.test && rule.test.toString().includes('svg'))
+    );
+    config.module.rules.unshift(
+      // Rule 1: SVGs imported from *-svgs.components.* files - bundle as React components
+      {
+        test: /\.svg$/i,
+        oneOf: [
+          {
+            issuer: /svgs\.components?\.(ts|tsx|js|jsx)$/i,
+            type: 'javascript/auto',
+            use: [
+              {
+                loader: '@svgr/webpack',
+                options: {
+                  svgo: false,
+                  titleProp: true,
+                  ref: true,
+                  memo: true,
+                  svgoConfig: {
+                    plugins: [
+                      {
+                        name: 'preset-default',
+                        params: {
+                          overrides: {
+                            removeViewBox: false, // Keep viewBox
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
+          },
 
+          {
+            test: /\.svg$/i,
+            type: 'asset/resource',
+            generator: {
+              filename: 'static/media/[name].[hash][ext]',
+            },
+          },
+        ],
+      }
+    );
     return config;
   }
 );

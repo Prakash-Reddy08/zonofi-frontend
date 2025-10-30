@@ -86,7 +86,6 @@ import UserLogo from './svgs/userLogo.svg';
 import User from './svgs/user.svg';
 import UserDark from './svgs/userDark.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
-import { ReactComponent as UserAddIconComponent } from './svgs/userAddIcon.svg';
 import UserAdd from './svgs/userAddBlack.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
@@ -117,8 +116,6 @@ import NoSearchResults from './svgs/NoSearchResults.svg';
 import FreeItemIcon from './svgs/freeItemIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
 import OTPIcon from './svgs/otp.svg';
-import { ReactComponent as Notification } from './svgs/Notification.svg';
-import { ReactComponent as NotificationUnread } from './svgs/NotificationUnread.svg';
 import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
@@ -130,14 +127,9 @@ import AccountIcon from './svgs/Account.svg';
 import NotificationActiveIcon from './svgs/NotificationActive.svg';
 import OtipIcon from './svgs/otip.svg';
 import StocksIcon from './svgs/stocks.svg';
-import { ReactComponent as Dashboard } from './svgs/dashboard.svg';
 import OrderPlaced from './svgs/orderplaced.svg';
-import { ReactComponent as OrderPlacedComponent } from './svgs/orderplaced.svg';
 import CreditNote from './svgs/creditnote.svg';
-import { ReactComponent as CreditNoteComponent } from './svgs/creditnote.svg';
 import Discount from './svgs/discount.svg';
-import { ReactComponent as DiscountComponent } from './svgs/discount.svg';
-import { ReactComponent as Hierarchy } from './svgs/Hierarchy.svg';
 import MFA from './pngs/mfa.png';
 import AltKeyIcon from './pngs/alt.png';
 import DeleteKeyIcon from './pngs/delete.png';
@@ -180,7 +172,6 @@ import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
 import ZoAiReportIcon3 from './svgs/zoai-report-icon-3.svg';
 import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
 
-import { ReactComponent as GeneralIconComponent } from './svgs/general.svg';
 import MyPlanIcon from './svgs/myPlan_Icon.svg';
 import RightArrowIcon from './svgs/right_arrow.svg';
 import CheckIcon from './svgs/CheckIcon.svg';
@@ -211,10 +202,7 @@ import UnselectedRadio from './svgs/unselected-radio.svg';
 import SelectedRadio from './svgs/selected-radio.svg';
 import TrashCan from './pngs/trash-can.png';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
-import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
-import { ReactComponent as WalletIconComponent } from './svgs/WalletIcon.svg';
-import { ReactComponent as TouchIcon } from './svgs/touch.svg';
-import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
+import { SELLER_COMPONENT_SVGS_COMPONENTS } from './seller-component-svgs.components';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -284,7 +272,6 @@ export const SVGS = {
   CircleIconSVG: CircleIconSVG,
   CircleColor: CircleColor,
   CircleDown: CircleDown,
-  RupeeComp,
   CloseIconSVG: CloseIconSVG,
   CloseDrawer: CloseDrawer,
   CopyLink: CopyLink,
@@ -336,7 +323,6 @@ export const SVGS = {
   UserDark: UserDark,
   UserLogo: UserLogo,
   UserAddIcon: UserAddIcon,
-  UserAddIconComponent: UserAddIconComponent,
   UserAdd: UserAdd,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
@@ -366,7 +352,6 @@ export const SVGS = {
   NoSearchResults: NoSearchResults,
   OTPIcon: OTPIcon,
   Notification: Notification,
-  NotificationUnread: NotificationUnread,
   DivisionsIcon: DivisionsIcon,
   ConfigureIcon: ConfigureIcon,
   HierarchyIcon: HierarchyIcon,
@@ -377,14 +362,9 @@ export const SVGS = {
   AccountIcon: AccountIcon,
   OtipIcon: OtipIcon,
   StocksIcon: StocksIcon,
-  Dashboard: Dashboard,
   OrderPlaced: OrderPlaced,
   CreditNote: CreditNote,
   Discount: Discount,
-  OrderPlacedComponent,
-  CreditNoteComponent,
-  DiscountComponent,
-  Hierarchy: Hierarchy,
   CheckboxskyBlue: CheckboxskyBlue,
   DailyCartIcon,
   DailyInvoiceIcon,
@@ -398,13 +378,11 @@ export const SVGS = {
   ZoAiReportIcon4,
   InputInfo,
   InputPlaceHolder,
-  GeneralIconComponent,
   MyPlanIcon,
   RightArrowIcon,
   CheckIcon,
   VisaIcon,
   WalletIcon: WalletIcon,
-  WalletIconComponent: WalletIconComponent,
   CompanyLogo,
   Approval,
   LeftUpIcon,
@@ -428,8 +406,7 @@ export const SVGS = {
   UnselectedRadio,
   SelectedRadio,
   RightArrowBlack,
-  ManageAccount,
-  TouchIcon,
   ZotokNewLogo,
   SuccessTickIcon,
+  ...SELLER_COMPONENT_SVGS_COMPONENTS,
 };

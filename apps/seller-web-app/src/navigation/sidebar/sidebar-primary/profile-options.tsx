@@ -117,6 +117,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     }
     pubnub.unsubscribeAll();
   };
+  console.log('zsvgs', Z_SVGS);
   const location = useLocation();
   return (
     <div className="profile-options">
@@ -152,12 +153,12 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         anchorEl={anchorEl.help}
         trigger={
           <div className="needHelp" onClick={(e) => handleOpen(e, 'help')}>
-            <Z_SVGS.Help
+            {/* <Z_SVGS.Help
               color="#DCDFE4"
               height={'24px'}
               width={'24px'}
               cursor="pointer"
-            />
+            /> */}
           </div>
         }
         handleOpen={(e) => handleOpen(e, 'help')}

@@ -7,7 +7,6 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { isEmpty, isString } from 'lodash';
 import clsx from 'clsx';
 
@@ -60,7 +59,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onKeyDown={handleEnterPress}
         />
         {!isEmpty(searchKey) && (
-          <CrossIcon
+          <SHARED_SVGS.CloseCrossNew
             color="#000"
             onClick={(e) => {
               dispatch(updateSearchKey(''));

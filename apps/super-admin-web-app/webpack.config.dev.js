@@ -148,7 +148,50 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
+    config.module.rules = (config.module.rules || []).filter(
+      (rule) => !(rule.test && rule.test.toString().includes('svg'))
+    );
+    config.module.rules.unshift(
+      // Rule 1: SVGs imported from *-svgs.components.* files - bundle as React components
+      {
+        test: /\.svg$/i,
+        oneOf: [
+          {
+            issuer: /svgs\.components?\.(ts|tsx|js|jsx)$/i,
+            use: [
+              {
+                loader: '@svgr/webpack',
+                options: {
+                  typescript: true,
+                  ext: 'tsx',
+                  ref: true,
+                  svgoConfig: {
+                    plugins: [
+                      {
+                        name: 'preset-default',
+                        params: {
+                          overrides: {
+                            removeViewBox: false, // Keep viewBox
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
+          },
 
+          {
+            test: /\.svg$/i,
+            type: 'asset/resource',
+            generator: {
+              filename: 'static/media/[name].[hash][ext]',
+            },
+          },
+        ],
+      }
+    );
     return config;
   }
 );
