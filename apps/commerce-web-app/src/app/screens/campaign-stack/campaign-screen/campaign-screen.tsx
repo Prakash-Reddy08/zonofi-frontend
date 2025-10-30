@@ -302,10 +302,15 @@ export const CampaignScreen: React.FC<{}> = () => {
               ...globalStyles.flexRowAlCenter,
             }}
           >
-            <GetString
-              text={item?.botDetails?.name || '-'}
-              style={{ ...globalStyles.mR4 }}
+            <TexWithTruncate
+              title={item?.botDetails?.name || '-'}
+              truncateValue={20}
+              color={'#000'}
+              textWithHover={false}
+              fontSize={14}
+              fontStyle="regular"
             />
+            <GetString text={} style={{ ...globalStyles.mR4 }} />
             {item?.botDetails?.name &&
               !_.isEmpty(item?.botDetails?.name) &&
               getStatusTag(item?.botDetails?.isEnabled ?? false)}
