@@ -34,7 +34,6 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
-import { i18nService } from '@zonofi/i18n';
 import { appendCountryCode } from '@zonofi/common';
 
 interface CustomerAddDrawerV2Props {
@@ -337,25 +336,26 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     );
   };
 
+  function cleanObject(obj: any): any {
+    if (!_.isPlainObject(obj)) return obj;
+
+    return Object.entries(obj).reduce((acc, [key, value]) => {
+      if (_.isPlainObject(value)) {
+        const cleanedValue = cleanObject(value);
+        if (!_.isEmpty(cleanedValue)) {
+          acc[key] = cleanedValue;
+        }
+      } else if (!_.isNil(value) && value !== '') {
+        acc[key] = value;
+      }
+      return acc;
+    }, {} as Record<string, any>);
+  }
+
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (!validateFormData()) {
       console.log('Form submitted successfully:', formData);
       return;
-    }
-    function cleanObject(obj: any): any {
-      if (!_.isPlainObject(obj)) return obj;
-
-      return Object.entries(obj).reduce((acc, [key, value]) => {
-        if (_.isPlainObject(value)) {
-          const cleanedValue = cleanObject(value);
-          if (!_.isEmpty(cleanedValue)) {
-            acc[key] = cleanedValue;
-          }
-        } else if (!_.isNil(value) && value !== '') {
-          acc[key] = value;
-        }
-        return acc;
-      }, {} as Record<string, any>);
     }
 
     try {
@@ -399,14 +399,22 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
-        phone: appendCountryCode(formData?.mobile),
+        phone:
+          isOpenDrawer.type === 'new'
+            ? appendCountryCode(formData?.mobile)
+            : formData.mobile,
         phone2: formData?.mobile2
-          ? appendCountryCode(formData?.mobile2)
+          ? isOpenDrawer.type === 'new'
+            ? appendCountryCode(formData?.mobile2)
+            : formData.mobile2
           : undefined,
         customerDetails: {
           name: formData?.name,
           companyName: formData?.firmName,
-          telephone: appendCountryCode(formData?.mobile),
+          telephone:
+            isOpenDrawer.type === 'new'
+              ? appendCountryCode(formData?.mobile)
+              : formData.mobile,
           email: formData?.email,
           CSTNumber: formData?.cst,
           gstin: formData?.gst,

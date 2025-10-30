@@ -72,11 +72,11 @@ export const CountriesList: React.FC<CountriesListProps> = ({
                 <span className="countries-list-body-item-flag">
                   {country?.flag}
                 </span>
-                <span className="countries-list-body-item-name primary-font-regular">
+                <span className="countries-list-body-item-name tertiary-font-regular">
                   {country?.name}
                 </span>
                 {showCountryCode && (
-                  <span className="countries-list-body-item-code primary-font-regular">
+                  <span className="countries-list-body-item-code tertiary-font-regular">
                     ({country?.dial_code})
                   </span>
                 )}

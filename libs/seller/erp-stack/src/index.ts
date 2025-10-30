@@ -17,3 +17,4 @@ export * from './lib/erp-beat-preview/erp-beat-preview';
 export * from './lib/erp-cfa-preview/erp-cfa-preview';
 export * from './lib/erp-division-preview/erp-division-preview';
 export * from './lib/razorpay-install-view/razorpay-install-view';
+export * from './lib/zoho-install-view/zoho-install-view';

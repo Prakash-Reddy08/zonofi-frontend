@@ -37,6 +37,8 @@ export const InviteLoadingScreen: React.FC = () => {
   const esLinkId = searchParams.get('esLinkID');
   const firmName = searchParams.get('firmName');
   const pvIds = searchParams.get('pvIds');
+  const segmentIds = searchParams.get('segmentIds');
+  const skuCode = searchParams.get('skuCode');
   const productId = searchParams.get('productId');
   const categoryId = searchParams.get('categoryId');
   const pvId = searchParams.get('pvId');
@@ -234,11 +236,19 @@ export const InviteLoadingScreen: React.FC = () => {
               if (pvIds) {
                 params?.push(`pvIds=${pvIds}`);
               }
+              if (segmentIds) {
+                params?.push(`segmentIds=${segmentIds}`);
+              }
+              if (skuCode) {
+                params?.push(`skuCode=${skuCode}`);
+              }
               navigate(
                 `${WEBROUTES.CATALOGUE}${
                   params?.length !== 0 ? '?' : ''
                 }${params?.join('&')}`
               );
+            } else if (target === 'cart') {
+              navigate(WEBROUTES.CART);
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

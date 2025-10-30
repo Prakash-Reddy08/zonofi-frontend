@@ -9,40 +9,16 @@ import {
   getShowTypingIndicator,
   useAppSelector,
 } from '@zonofi/simulator-store';
-import { CountryObject } from '../../../../common';
-// import { MenuItem } from '../../common/interface';
+import { useWidgetContext } from '../../hooks/widget-context-provider';
 
-interface WhatsappChatSimulatorProps {
-  changeToZonoMoneySimulator?: (url: string) => void;
-  chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
-  closeCountriesDrawer: () => void;
-  countryDrawerOpen: boolean;
-  groupedMessages: any[];
-  onMenuClick: (val: any[], msgId: string) => void;
-  openCountriesDrawer: () => void;
-  publishInputMessage?: (message: string) => void;
-  publishQuickReply: (contextId: string, text: string) => void;
-  selectedCountry: CountryObject;
-}
-
-export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
-  changeToZonoMoneySimulator,
-  chatContainerRef,
-  closeCountriesDrawer,
-  countryDrawerOpen,
-  groupedMessages,
-  onMenuClick,
-  openCountriesDrawer,
-  publishInputMessage,
-  publishQuickReply,
-  selectedCountry,
-}) => {
+export const WhatsappChatSimulator: React.FC = () => {
+  const { groupedMessages, chatContainerRef } = useWidgetContext();
   const isTyping = useAppSelector(getShowTypingIndicator);
 
   const typingIndicatorBubble = () => {
     return (
       <div
-        className={`whatsapp-chat-item flexColumnAlStart sender primary-font-regular`}
+        className={`whatsapp-chat-item flexColumnAlStart sender tertiary-font-regular`}
         data-key={''}
       >
         <div
@@ -61,8 +37,8 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   return (
     <div className="whatsapp-chat-simulator" ref={chatContainerRef}>
       {isTyping && typingIndicatorBubble()}
-      {groupedMessages.map((item: WidgetMessageEnvelope, index) => {
-        if (typeof item === 'string') {
+      {groupedMessages.map((envelope: WidgetMessageEnvelope, index) => {
+        if (typeof envelope === 'string') {
           return (
             <div
               className="dateSeparator comms-font-size-regular tertiary-font-semibold"
@@ -71,24 +47,11 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
                 borderColor: colors.gainsboro,
               }}
             >
-              {displayDateTime(item, 'date')}
+              {displayDateTime(envelope, 'date')}
             </div>
           );
         } else {
-          return (
-            <WhatsappChatItem
-              changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-              closeCountriesDrawer={closeCountriesDrawer}
-              countryDrawerOpen={countryDrawerOpen}
-              envelope={item}
-              key={item.timetoken as string}
-              onMenuClick={onMenuClick}
-              openCountriesDrawer={openCountriesDrawer}
-              publishInputMessage={publishInputMessage}
-              publishQuickReply={publishQuickReply}
-              selectedCountry={selectedCountry}
-            />
-          );
+          return <WhatsappChatItem envelope={envelope} key={index} />;
         }
       })}
     </div>

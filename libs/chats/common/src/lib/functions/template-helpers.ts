@@ -61,7 +61,7 @@ export const generateMediaParams = (
         documentType: 'dispatch',
         entityId: data?.dispatchId || data?.id,
         mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-        subType: 'courier_receipt',
+        // subType: 'courier_receipt',
       };
     }
     default:

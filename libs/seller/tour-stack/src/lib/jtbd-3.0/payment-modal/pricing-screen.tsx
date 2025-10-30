@@ -214,7 +214,12 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               />
               <div>
                 <span className="primary-font-regular">
-                  *Additional usage billed ₹10/ active customer/month.{' '}
+                  *Additional usage billed{' '}
+                  {getAmountByCurrencyCode(
+                    currency === 'INR' ? 10 : 1,
+                    currency
+                  )}
+                  / active customer/month.{' '}
                 </span>
                 <a
                   href="https://www.zotok.ai/fairusagepolicy"

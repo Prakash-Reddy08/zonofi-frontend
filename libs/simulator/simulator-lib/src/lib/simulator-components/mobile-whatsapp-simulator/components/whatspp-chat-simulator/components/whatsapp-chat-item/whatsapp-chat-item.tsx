@@ -16,33 +16,28 @@ import { dispatch, upsertMessage } from '@zonofi/simulator-store';
 import { JTBD_SVGS } from '../../../../../../assets';
 import { CustomInputText } from '../../../custom-input-text/custom-input-text';
 import { isEmpty } from 'lodash';
-import { CountryObject, isColorDark } from '../../../../../../common';
+import { useWidgetContext } from '../../../../hooks/widget-context-provider';
+import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
+import { isColorDark } from '@zonofi/simulator-common';
+import { mobileNumberDigitsLimits } from '@zonofi/i18n';
 
 interface WhatsappChatItemProps {
-  changeToZonoMoneySimulator?: (url: string) => void;
-  closeCountriesDrawer: () => void;
-  countryDrawerOpen: boolean;
   envelope: WidgetMessageEnvelope;
-  key: string;
-  onMenuClick: (val: any[], msgId: string) => void;
-  openCountriesDrawer: () => void;
-  publishInputMessage: (message: string) => void;
-  publishQuickReply: (contextId: string, text: string) => void;
-  selectedCountry: CountryObject;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
-  changeToZonoMoneySimulator,
-  closeCountriesDrawer,
-  countryDrawerOpen,
   envelope,
-  key,
-  onMenuClick,
-  openCountriesDrawer,
-  publishInputMessage,
-  publishQuickReply,
-  selectedCountry,
 }) => {
+  const {
+    changeToZonoMoneySimulator,
+    closeCountriesDrawer,
+    countryDrawerOpen,
+    onMenuClick,
+    openCountriesDrawer,
+    publishChatMessage,
+    publishQuickReply,
+    selectedCountry,
+  } = useWidgetContext();
   const {
     variant,
     buttons,
@@ -102,18 +97,18 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       hideInput: true,
     }));
     dispatch(upsertMessage({ ...envelope, inputs: updatedInputs }));
-    publishInputMessage(
+    publishChatMessage(
       (isPhoneNumber && dial_code ? dial_code : '') + inputValues[index] || ''
     );
+    setInputValues([]);
+    setInputErrors([]);
   };
 
   const validateInput = (
     value: string,
-    options: {
-      maskValue?: string;
-      characterLimit?: number;
-    },
-    hasError: boolean
+    maskValue?: string,
+    characterLimit?: number,
+    hasError?: boolean
   ): boolean => {
     if (isEmpty(value)) {
       return false;
@@ -123,16 +118,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       return false;
     }
 
-    if (options.characterLimit && value.length !== options.characterLimit) {
+    if (characterLimit && value.length !== characterLimit) {
       return false;
     }
 
-    // if (options.maskValue) {
-    //   const regex = new RegExp(options.maskValue);
-    //   if (!regex.test(value)) {
-    //     return false;
-    //   }
-    // }
+    if (maskValue) {
+      const regex = new RegExp(maskValue);
+      if (!regex.test(value)) {
+        return false;
+      }
+    }
 
     return true;
   };
@@ -141,7 +136,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     <div
       className={`whatsapp-chat-item ${
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
-      } primary-font-regular`}
+      } tertiary-font-regular`}
       data-key={msgId}
     >
       <div
@@ -199,78 +194,135 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         }
                       : {})}
                     onBlur={(val) => {
-                      // const regex = input?.options?.maskValue
-                      //   ? new RegExp(input.options.maskValue)
-                      //   : null;
-                      // if (regex && val !== '' && !regex.test(val)) {
-                      //   setInputErrors((prev) => {
-                      //     const newErrors = [...prev];
-                      //     newErrors[index] = {
-                      //       isError: true,
-                      //       errorMsg: 'Invalid input format',
-                      //     };
-                      //     return newErrors;
-                      //   });
-                      // } else {
-                      //   setInputErrors((prev) => {
-                      //     const newErrors = [...prev];
-                      //     newErrors[index] = {
-                      //       isError: false,
-                      //       errorMsg: '',
-                      //     };
-                      //     return newErrors;
-                      //   });
-                      // }
+                      const regex = input?.options?.maskValue
+                        ? new RegExp(input.options.maskValue)
+                        : null;
+                      if (
+                        isPhoneNumber &&
+                        !isPhoneNumberValid(val, selectedCountry?.code || 'IN')
+                      ) {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: true,
+                            errorMsg: 'Invalid phone number',
+                          };
+                          return newErrors;
+                        });
+                      } else if (regex && val !== '' && !regex.test(val)) {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: true,
+                            errorMsg: 'Invalid input format',
+                          };
+                          return newErrors;
+                        });
+                      } else {
+                        setInputErrors((prev) => {
+                          const newErrors = [...prev];
+                          newErrors[index] = {
+                            isError: false,
+                            errorMsg: '',
+                          };
+                          return newErrors;
+                        });
+                      }
                     }}
                     inputFieldProps={{
                       onChange: (e) => {
                         const inputValue = e.target.value;
-                        const maxLen = input?.options?.characterLimit;
+                        const maxLen = isPhoneNumber
+                          ? mobileNumberDigitsLimits[
+                              selectedCountry?.code || 'IN'
+                            ][1]
+                          : input?.options?.characterLimit;
 
-                        // Apply maxLength validation only
-                        if (maxLen && inputValue.length > maxLen) {
-                          return;
+                        if (!maxLen || inputValue.length <= maxLen) {
+                          setInputValues((prev) => {
+                            const newValues = [...prev];
+                            newValues[index] = inputValue;
+                            return newValues;
+                          });
                         }
 
-                        // Update state if maxLength validation passes
-                        setInputValues((prev) => {
-                          const newValues = [...prev];
-                          newValues[index] = inputValue;
-                          return newValues;
-                        });
+                        if (inputErrors[index]?.isError) {
+                          const regex = input?.options?.maskValue
+                            ? new RegExp(input.options.maskValue)
+                            : null;
+                          const updatedErrors = [...inputErrors];
+
+                          if (
+                            isPhoneNumber &&
+                            !isPhoneNumberValid(
+                              inputValue,
+                              selectedCountry?.code || 'IN'
+                            )
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid phone number',
+                            };
+                          } else if (
+                            regex &&
+                            inputValue !== '' &&
+                            !regex.test(inputValue)
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid input format',
+                            };
+                          } else {
+                            updatedErrors[index] = {
+                              isError: false,
+                              errorMsg: '',
+                            };
+                          }
+
+                          setInputErrors(updatedErrors);
+                        }
                       },
                       onKeyDown: (e) => {
                         if (e.key === 'Enter') {
                           const value = inputValues[index];
-                          // const regex = input?.options?.maskValue
-                          //   ? new RegExp(input.options.maskValue)
-                          //   : null;
-                          // const newErrors = inputErrors;
+                          const regex = input?.options?.maskValue
+                            ? new RegExp(input.options.maskValue)
+                            : null;
+                          const updatedErrors = [...inputErrors];
+                          if (
+                            isPhoneNumber &&
+                            !isPhoneNumberValid(
+                              value,
+                              selectedCountry?.code || 'IN'
+                            )
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid phone number',
+                            };
+                          } else if (
+                            regex &&
+                            value !== '' &&
+                            !regex.test(value)
+                          ) {
+                            updatedErrors[index] = {
+                              isError: true,
+                              errorMsg: 'Invalid input format',
+                            };
+                          } else {
+                            updatedErrors[index] = {
+                              isError: false,
+                              errorMsg: '',
+                            };
+                          }
 
-                          // // Validate and set errors
-                          // if (regex && value !== '' && !regex.test(value)) {
-                          //   setInputErrors(() => {
-                          //     newErrors[index] = {
-                          //       isError: true,
-                          //       errorMsg: 'Invalid input format',
-                          //     };
-                          //     return newErrors;
-                          //   });
-                          // } else {
-                          //   setInputErrors(() => {
-                          //     newErrors[index] = {
-                          //       isError: false,
-                          //       errorMsg: '',
-                          //     };
-                          //     return newErrors;
-                          //   });
-                          // }
+                          setInputErrors(updatedErrors);
 
-                          // Check if valid before sending
                           const isValid = validateInput(
                             value,
-                            input?.options || {},
-                            false
+                            input?.options?.maskValue,
+                            input?.options?.characterLimit,
+                            updatedErrors?.[index]?.isError
                           );
 
                           if (isValid) {
@@ -287,7 +339,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     {...(input?.options?.characterLimit || isPhoneNumber
                       ? {
                           maxLength: isPhoneNumber
-                            ? 15
+                            ? mobileNumberDigitsLimits[
+                                selectedCountry?.code || 'IN'
+                              ][1]
                             : input?.options?.characterLimit,
                         }
                       : {})}
@@ -300,17 +354,17 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     placeholder={
                       input.options?.labels?.placeholder || 'Enter value'
                     }
-                    // error={inputErrors[index]?.isError}
-                    // helperText={inputErrors[index]?.errorMsg}
+                    error={inputErrors[index]?.isError}
+                    helperText={inputErrors[index]?.errorMsg}
                   />
                   <div
                     className="input-item-send"
                     onClick={() => {
                       const isValid = validateInput(
                         inputValues[index],
-                        input?.options || {},
-                        false
-                        // inputErrors[index]?.isError
+                        input?.options?.maskValue,
+                        input?.options?.characterLimit,
+                        inputErrors[index]?.isError
                       );
 
                       if (isValid) {

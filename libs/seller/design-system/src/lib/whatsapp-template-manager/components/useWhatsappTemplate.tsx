@@ -39,6 +39,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getAmountByCurrencyCode } from '@zonofi/common';
 
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
@@ -173,6 +174,9 @@ export const useWhatsappTemplate = () => {
   const [consumptionMetrics, consumptionMetricsResponse] =
     useLazyGetConsumptionReportQuery();
 
+  const defaultCurrencyCode = useAppSelector(getWorkspace)?.defaultCurrencyCode;
+  const isINR = defaultCurrencyCode === 'INR';
+
   useEffect(() => {
     if (consumptionMetricsResponse?.isSuccess) {
       const consumptionMetricsData = consumptionMetricsResponse?.data;
@@ -180,28 +184,43 @@ export const useWhatsappTemplate = () => {
         {
           label: 'Total Credits',
           value: consumptionMetricsData?.total_count,
-          charge: `₹${consumptionMetricsData?.total_charge}`,
+          charge: `${getAmountByCurrencyCode(
+            Number(consumptionMetricsData?.total_charge),
+            isINR ? 'INR' : 'USD'
+          )}`,
         },
         {
           label: 'Marketing Credits',
           value: consumptionMetricsData?.total_marketing_conversation_count,
-          charge: `₹${consumptionMetricsData?.total_marketing_conversation_charge}`,
+          charge: `${getAmountByCurrencyCode(
+            Number(consumptionMetricsData?.total_marketing_conversation_charge),
+            isINR ? 'INR' : 'USD'
+          )}`,
         },
         {
           label: 'Utility Credits',
           value: consumptionMetricsData?.total_utility_conversation_count,
-          charge: `₹${consumptionMetricsData?.total_utility_conversation_charge}`,
+          charge: `${getAmountByCurrencyCode(
+            Number(consumptionMetricsData?.total_utility_conversation_charge),
+            isINR ? 'INR' : 'USD'
+          )}`,
         },
 
         {
           label: 'Service Credits',
           value: consumptionMetricsData?.total_service_conversation_count,
-          charge: `₹${consumptionMetricsData?.total_service_conversation_charge}`,
+          charge: `${getAmountByCurrencyCode(
+            Number(consumptionMetricsData?.total_service_conversation_charge),
+            isINR ? 'INR' : 'USD'
+          )}`,
         },
         {
           label: 'Authentication Credits',
           value: consumptionMetricsData?.total_auth_conversation_count,
-          charge: `₹${consumptionMetricsData?.total_auth_conversation_charge}`,
+          charge: `${getAmountByCurrencyCode(
+            Number(consumptionMetricsData?.total_auth_conversation_charge),
+            isINR ? 'INR' : 'USD'
+          )}`,
         },
       ];
       setMetricSummary(updateSummary);
@@ -736,5 +755,6 @@ export const useWhatsappTemplate = () => {
     consumptionMtricColors,
     onRefreshTemplate,
     catalogueDetails,
+    isINR,
   };
 };

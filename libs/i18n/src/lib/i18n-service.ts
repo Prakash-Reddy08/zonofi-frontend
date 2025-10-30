@@ -92,6 +92,24 @@ class I18nService {
     return this._initialized;
   }
 
+  /**
+   * Reset the service to initial state
+   * Clears all settings and marks service as uninitialized
+   */
+  async reset(): Promise<void> {
+    this._language = SupportedLanguage.ENGLISH;
+    this._currency = 'INR';
+    this._timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this._defaultCountryCode = 'IN';
+    this._countryCode = 'IN';
+    this._initialized = false;
+    this._changeListeners.clear();
+
+    // Reset i18n to default language
+    await i18n.changeLanguage('en');
+
+    this._notifyListeners();
+  }
   // ==================== Configuration Methods ====================
 
   /**

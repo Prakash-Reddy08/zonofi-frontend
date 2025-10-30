@@ -47,6 +47,9 @@ export const PriceListTable = (props: PriceListStackProps) => {
   const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
   const editAction = (isActive: boolean, priceListId: string) => {
+    const [isHovered, setIsHovered] = React.useState(false);
+    const [isPopupOpen, setIsPopupOpen] = React.useState(false);
+
     return (
       <div
         style={{
@@ -58,19 +61,40 @@ export const PriceListTable = (props: PriceListStackProps) => {
       >
         <Popup
           trigger={
-            <View>
-              <Icon
-                type={'feather'}
-                name={'more-vertical'}
-                color={colors.manatee.color}
-                size={25}
+            <span
+              className="dots_icon"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '36px',
+                height: '36px',
+                borderRadius: 4,
+                backgroundColor:
+                  isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+            >
+              <img
+                src={
+                  isHovered || isPopupOpen
+                    ? SHARED_SVGS.DotmenuActiveIcon
+                    : SHARED_SVGS.DotmenuIcon
+                }
+                alt="menu"
               />
-            </View>
+            </span>
           }
+          open={isPopupOpen}
+          onOpen={() => setIsPopupOpen(true)}
+          onClose={() => setIsPopupOpen(false)}
           on={['click']}
-          position={['bottom right', 'top right']}
+          position={['bottom right']}
           closeOnDocumentClick
-          arrowStyle={{ color: theme.tag }}
+          // arrow={false}
+          nested
         >
           <View
             style={{
@@ -91,9 +115,8 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 <TouchableOpacity
                   style={{
                     backgroundColor: hovered ? '#4481B41F' : 'white',
-                    paddingLeft: 8,
-                    paddingVertical: 6,
-                    paddingRight: 22,
+                    paddingVertical: 10,
+                    paddingHorizontal: 16,
                     display: 'flex',
                     flexDirection: 'row',
                     gap: 10,
@@ -133,9 +156,8 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 <TouchableOpacity
                   style={{
                     backgroundColor: hovered ? '#4481B41F' : 'white',
-                    paddingLeft: 8,
-                    paddingVertical: 6,
-                    paddingRight: 22,
+                    paddingVertical: 10,
+                    paddingHorizontal: 16,
                     display: 'flex',
                     flexDirection: 'row',
                     gap: 10,
@@ -174,8 +196,8 @@ export const PriceListTable = (props: PriceListStackProps) => {
   const getColor = (status: string) => {
     if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
-        bgColor: '#C935321A',
-        fontColor: '#C93532',
+        bgColor: '#fcebe7',
+        fontColor: '#631805',
       };
     } else if (status === 'SCHEDULED') {
       return {
@@ -189,7 +211,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const [open, setOpen] = React.useState(false);
@@ -330,7 +352,8 @@ export const PriceListTable = (props: PriceListStackProps) => {
         type: item.type,
         status: (
           <TexitWithBgColor
-            text={item.status.toUpperCase()}
+            // text={item.status.toUpperCase()}
+            text={item.status}
             bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
             fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
           />
@@ -397,39 +420,41 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 text={item?.customers[0]?.customerName}
                 fontColor="#595959"
               />
-              <LightTooltip
-                title={
-                  <div className="price-list-criteria-hover-container">
-                    <GetString
-                      text={`${item?.totalCount - 1} Customers`}
-                      fontColor="#8C8C8C"
-                      fontSize="12px"
-                      style={{
-                        padding: '10px 16px',
-                        borderBottom: '1px solid  #F0F0F0',
-                      }}
-                    />
-                    {getListItems(
-                      item?.customers?.map((x) => ({
-                        title: x?.customerName,
-                        subTitle: '',
-                      })) ?? [],
-                      1,
-                      item?.totalCount - 1
-                    )}
-                  </div>
-                }
-                placement="bottom"
-              >
-                <GetString
-                  text={` +${item?.totalCount - 1}`}
-                  fontColor="#32A7E8"
-                  style={{
-                    ...globalStyles.mL8,
-                    cursor: 'pointer',
-                  }}
-                />
-              </LightTooltip>
+              {item?.customers?.length > 1 && (
+                <LightTooltip
+                  title={
+                    <div className="price-list-criteria-hover-container">
+                      <GetString
+                        text={`${item?.customers?.length - 1} Customers`}
+                        fontColor="#8C8C8C"
+                        fontSize="12px"
+                        style={{
+                          padding: '10px 16px',
+                          borderBottom: '1px solid  #F0F0F0',
+                        }}
+                      />
+                      {getListItems(
+                        item?.customers?.map((x) => ({
+                          title: x?.customerName,
+                          subTitle: '',
+                        })) ?? [],
+                        1,
+                        item?.customers?.length
+                      )}
+                    </div>
+                  }
+                  placement="bottom"
+                >
+                  <GetString
+                    text={` +${item?.customers?.length - 1}`}
+                    fontColor="#32A7E8"
+                    style={{
+                      ...globalStyles.mL8,
+                      cursor: 'pointer',
+                    }}
+                  />
+                </LightTooltip>
+              )}
             </div>
           ) : (
             '-'
@@ -450,7 +475,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
                 title={
                   <div className="price-list-criteria-hover-container">
                     <GetString
-                      text={`${item?.totalCount - 1} segments`}
+                      text={`${item?.segments?.length - 1} segments`}
                       fontColor="#8C8C8C"
                       fontSize="12px"
                       style={{
@@ -464,14 +489,14 @@ export const PriceListTable = (props: PriceListStackProps) => {
                         subTitle: '',
                       })) ?? [],
                       1,
-                      item?.totalCount - 1
+                      item?.segments?.length
                     )}
                   </div>
                 }
                 placement="bottom"
               >
                 <GetString
-                  text={` +${item?.totalCount - 1}`}
+                  text={` +${item?.segments?.length - 1}`}
                   fontColor="#32A7E8"
                   style={{
                     ...globalStyles.mL8,
@@ -493,7 +518,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
       rowPaddingLeft={32}
       columns={columns}
       data={getRowData() || []}
-      wrapperClassName={'fixActionColumn'}
+      wrapperClassName={'fixActionColumn priceList-data-table'}
     />
   );
 };

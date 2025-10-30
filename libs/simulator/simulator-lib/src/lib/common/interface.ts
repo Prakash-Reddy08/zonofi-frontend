@@ -1,4 +1,4 @@
-import { WidgetMessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 
 export interface MenuItem {
   title: string;
@@ -13,13 +13,4 @@ export interface ReplyData {
 export enum SimulatorScreenEnum {
   'WHATSAPP' = 'whatsapp',
   'ZONOMONEY' = 'zono_money',
-}
-
-export interface CountryObject {
-  name: string;
-  code: string;
-  flag: string;
-  dial_code: string;
-  currency_code: string;
-  time_zones: string[];
 }

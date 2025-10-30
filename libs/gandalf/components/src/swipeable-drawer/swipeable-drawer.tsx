@@ -18,6 +18,7 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
   closeDrawer,
   mobileBreakpoint = 600,
 }) => {
+  const drawerRef = useRef<HTMLDivElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [startY, setStartY] = useState(0);
   const [currentY, setCurrentY] = useState(0);
@@ -29,7 +30,7 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
     left: 0,
     width: 0,
   });
-  const drawerRef = useRef(null);
+  const [dockUp, setDockUp] = useState<boolean>(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -55,8 +56,20 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
 
         if (element && element.getBoundingClientRect) {
           const rect = element.getBoundingClientRect();
+
+          const dropdownHeight = 320; // fallback height
+          const spaceBelow = window.innerHeight - rect.bottom;
+          const spaceAbove = rect.top;
+
+          const shouldDockUp =
+            spaceBelow < dropdownHeight && spaceAbove > spaceBelow;
+
+          setDockUp(shouldDockUp);
+
           setAnchorPosition({
-            top: rect.bottom + window.scrollY,
+            top: shouldDockUp
+              ? rect.top + window.scrollY - dropdownHeight
+              : rect.bottom + window.scrollY,
             left: rect.left + window.scrollX,
             width: rect.width,
           });
@@ -115,7 +128,7 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
       ref={drawerRef}
       className={`drawer ${isMobile ? 'drawer-mobile' : 'drawer-desktop'} ${
         open ? 'open' : 'closed'
-      } ${isDragging ? 'dragging' : ''}`}
+      } ${isDragging ? 'dragging' : ''} ${dockUp ? 'dock-up' : 'dock-down'}`}
       style={
         !isMobile
           ? {
