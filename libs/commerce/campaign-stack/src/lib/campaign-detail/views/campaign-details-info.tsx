@@ -7,11 +7,12 @@ import {
   getWorkspaceId,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '@zonofi/shared';
+import { Chips, ChipsListItem, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
+import _ from 'lodash';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -32,6 +33,22 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   ]);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const teamMemberChips: ChipsListItem[] =
+    campaginDetails?.data?.teamMembers &&
+    campaginDetails?.data?.teamMembers.length > 0
+      ? campaginDetails?.data?.teamMembers?.map((item) => ({
+          backgroundColor: '#F5F5F5',
+          color: '#000',
+          text: item?.memberName,
+        }))
+      : [
+          {
+            backgroundColor: 'transparent',
+            color: '#000',
+            text: 'N.A',
+          },
+        ];
   return (
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
@@ -99,14 +116,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           {isRefreshing ? (
             <Skeleton width={150} />
           ) : (
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-              }}
-            >
-              <GetString text={'-'} />
-            </div>
+            <Chips tags={teamMemberChips} limit={2} />
           )}
         </div>
       </>
@@ -208,17 +218,17 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Team Member"
+          text="Bot Id"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
         />
         {isRefreshing ? (
           <Skeleton width={50} />
-        ) : campaginDetails?.data?.startDate ? (
-          <GetString
-            text={campaginDetails?.data?.teamMembers?.[0]?.memberName || '-'}
-          />
+        ) : campaginDetails?.data?.botId &&
+          !_.isNull(campaginDetails?.data?.botId) &&
+          !_.isEmpty(campaginDetails?.data?.botId) ? (
+          <GetString text={campaginDetails?.data?.botId || '-'} />
         ) : (
           <GetString text="-" />
         )}

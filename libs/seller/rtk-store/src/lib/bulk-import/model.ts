@@ -1319,4 +1319,5 @@ export enum ErpSystemsAppEnum {
   ZOHO = 'ZOHO',
   GOOGLESHEETS = 'GOOGLESHEETS',
   ZOTOKAPIS = 'ZOTOKAPIS',
+  THIRD_PARTY = 'THIRD_PARTY',
 }

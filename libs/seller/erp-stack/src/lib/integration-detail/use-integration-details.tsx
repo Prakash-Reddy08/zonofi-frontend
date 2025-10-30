@@ -4,6 +4,7 @@ import {
   AppListCodes,
   AppTabList,
   dispatch,
+  ErpSystemsAppEnum,
   ErrorVariants,
   GetAppsListResponse,
   getWorkspace,
@@ -383,7 +384,7 @@ export const useIntegrationDetail = ({
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
-  const onGenerateCredentials = (label: string) => {
+  const onGenerateCredentials = (label: ErpSystemsAppEnum) => {
     generateCredentials({
       body: {
         workspaceId: workspaceId,
@@ -562,6 +563,7 @@ export const useIntegrationDetail = ({
       getCredentials({
         params: {
           sellerWorkspaceId: workspaceId,
+          label: ErpSystemsAppEnum.THIRD_PARTY,
         },
       });
     }
@@ -576,6 +578,7 @@ export const useIntegrationDetail = ({
       getCredentials({
         params: {
           sellerWorkspaceId: workspaceId,
+          label: ErpSystemsAppEnum.THIRD_PARTY,
         },
       });
     }

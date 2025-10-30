@@ -53,6 +53,7 @@ import {
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
 import { appendCountryCode } from '@zonofi/common';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -281,7 +282,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        if (val.length <= 15)
+        const maxDigits =
+          digitCounts[i18nService.getCurrentCountryCode().toUpperCase()];
+        if (val.length <= maxDigits)
           setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
     },
@@ -386,8 +389,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails?.type === 'Member (Default)'
             ? 'M'
             : teamDetails?.type === 'Member'
-            ? 'M'
-            : teamDetails?.type,
+              ? 'M'
+              : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
@@ -566,14 +569,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 .map((y) => y?.name)
             : divisionsResponse?.data?.divisions?.map((y) => y.name)
           : searchInput.length > 0 && !clear
-          ? CFAResponse?.data?.cfas
-              ?.filter((x) =>
-                x.supplierName
-                  ?.toLowerCase()
-                  .includes(searchInput.toLowerCase())
-              )
-              .map((y) => y?.supplierName)
-          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+            ? CFAResponse?.data?.cfas
+                ?.filter((x) =>
+                  x.supplierName
+                    ?.toLowerCase()
+                    .includes(searchInput.toLowerCase())
+                )
+                .map((y) => y?.supplierName)
+            : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
       const names = clear
         ? list?.map((x) => x[key])
         : itemList?.map((x) => x[key]);
@@ -857,10 +860,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               inputItem[item?.name]?.errorType === 'required'
                 ? 'Required field'
                 : inputItem[item?.name]?.errorType === 'invalid'
-                ? 'Invalid'
-                : !isEmpty(inputItem[item?.name]?.errorType)
-                ? inputItem[item?.name]?.errorType
-                : null
+                  ? 'Invalid'
+                  : !isEmpty(inputItem[item?.name]?.errorType)
+                    ? inputItem[item?.name]?.errorType
+                    : null
             }
           />
         );

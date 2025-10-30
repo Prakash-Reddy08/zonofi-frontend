@@ -32,13 +32,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import {
-  emailValidate,
-  isPhoneNumberValid,
-  mobileNumberValidate,
-  splitPhoneNumber,
-} from '@zonofi/common';
-import { digitCounts, i18nService } from '@zonofi/i18n';
+import { emailValidate, getPhoneMaxLength } from '@zonofi/common';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -123,9 +117,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
-  const countryCode = i18nService.getCurrentCountryCode();
-
-  const digitCount = digitCounts[countryCode.toUpperCase()];
+  const digitCount = getPhoneMaxLength();
 
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
@@ -153,7 +145,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       message: 'Company Name Required',
     }),
     mobile: (val) => {
-      const validate = isPhoneNumberValid(val, countryCode);
+      const validate = val?.length === digitCount;
 
       return {
         error: !validate,

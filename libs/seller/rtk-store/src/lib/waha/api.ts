@@ -29,6 +29,7 @@ import {
   ToggleWhatsappCatalogueRequest,
   ReSyncWhatsappCatalogueRequest,
   UpdateFbmDetailsRequest,
+  UpdateCatalogueDetailsRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -209,7 +210,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
       ReSyncWhatsappCatalogueRequest
     >({
       query: (args) => ({
-        url: `hub/orgs/api/whatsapp-config/catalog-sync`,
+        url: `hub/orgs/api/whatsapp-config/catalog-sync/${args.params?.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,
@@ -220,6 +221,15 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
       query: (args) => ({
         url: `hub/orgs/api/whatsapp-config/fbm-details/update/${args.params.sellerWorkspaceId}`,
         method: 'POST',
+        body: args.body,
+        params: args.params,
+      }),
+    }),
+
+    updateCatalogDetails: builder.mutation<any, UpdateCatalogueDetailsRequest>({
+      query: (args) => ({
+        url: `hub/orgs/api/whatsapp-config/catalogue/update/${args.params.sellerWorkspaceId}`,
+        method: 'PUT',
         body: args.body,
         params: args.params,
       }),
@@ -264,4 +274,5 @@ export const {
   useToggleWhatsappCatalogueMutation,
   useApiLogsWhatsappMutation,
   useUpdateFBMDetailsMutation,
+  useUpdateCatalogDetailsMutation,
 } = getConnectedUsersDataApi;

@@ -500,12 +500,7 @@ complete the flow.`
                     disabled
                     value={
                       workspaceData?.businessDetails?.mobile
-                        ? `+${workspaceData?.businessDetails?.mobile?.slice(
-                            1,
-                            workspaceData?.businessDetails?.mobile?.length - 10
-                          )} ${workspaceData?.businessDetails?.mobile?.slice(
-                            3
-                          )}`
+                        ? `+${workspaceData?.businessDetails?.mobile}`
                         : '-'
                     }
                     placeholder="Enter your mobile number"

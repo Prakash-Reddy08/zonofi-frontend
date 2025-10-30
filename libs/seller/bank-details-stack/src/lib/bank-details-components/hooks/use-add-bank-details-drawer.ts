@@ -133,8 +133,8 @@ export const useAddBankDetailsDrawer = ({
   );
   const [cfaOptions, setCfaOptions] = useState<CFAOption[]>([]);
   const [selectedCfaOption, setSelectedCfaOption] = useState<CFAOption>({
-    name: 'All CFAs',
-    label: 'ALL',
+    name: 'ALL',
+    label: 'All CFAs',
   });
   const [changedBankDetails, setChangedBankDetails] = useState<BankDetails>({});
   const [changedUpiIdDetails, setChangedUpiIdDetails] = useState<UpiIds>({});
@@ -453,23 +453,25 @@ export const useAddBankDetailsDrawer = ({
     if (!hasErrors) {
       if (editDetails?.id) {
         if (bankDetailsState.addBankAccountDrawerOpen) {
+          const { cfa, ...rest } = changedBankDetails;
           createBankAccountReq({
             params: { sellerWorkspaceId: workspaceId },
             body: {
               id: editDetails?.id,
               workspaceId: workspaceId,
-              ...changedBankDetails,
+              ...rest,
               cfaCode: changedBankDetails?.cfa?.name,
             },
           }).unwrap();
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
+          const { cfa, ...rest } = changedUpiIdDetails;
           createUpiIdReq({
             body: {
               id: editDetails?.id,
               workspaceId: workspaceId,
-              ...changedUpiIdDetails,
+              ...rest,
               cfaCode: changedUpiIdDetails?.cfa?.name,
               ...(changedUpiIdDetails.mobileNo
                 ? {
@@ -615,7 +617,7 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (cfaResponse?.isSuccess) {
-      const allOption: CFAOption = { name: 'All CFAs', label: 'ALL' };
+      const allOption: CFAOption = { name: 'ALL', label: 'All CFAs' };
       const options = cfaResponse?.data?.cfas.map((cfa) => {
         return {
           name: cfa?.fulfillmentLocationCode,

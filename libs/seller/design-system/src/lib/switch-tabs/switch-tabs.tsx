@@ -224,43 +224,45 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
             </Popup>
           </TouchableOpacity>
         ) : (
-          <div
-            onClick={() => {
+          <TouchableOpacity
+            onPress={() => {
               setSelectedTab(index);
             }}
             style={{
+              height: 35,
               minWidth: 128,
               justifyContent: 'center',
               borderTopLeftRadius: index === 0 ? 4 : 0,
               borderBottomLeftRadius: index === 0 ? 4 : 0,
               borderTopRightRadius: index === tabs?.length - 1 ? 4 : 0,
               borderBottomRightRadius: index === tabs?.length - 1 ? 4 : 0,
-              fontWeight: selectedTab === index ? 600 : 400,
-              backgroundColor: selectedTab === index ? '#32A7E8' : '#F0F0F0',
+              borderWidth: 1,
+              borderColor:
+                selectedTab === index ? theme.selectedTab.color : '#DFE0E0',
               alignItems: 'center',
-              padding: '6px 16px',
+              paddingHorizontal: 8,
               flexDirection: 'row',
-              cursor: 'pointer',
               ...tabStyles,
             }}
             key={index}
           >
-            <div
+            <View
               style={{
                 borderColor:
                   selectedTab === index ? theme.selectedTab.color : '#DFE0E040',
               }}
             >
-              <div
+              <Text
                 style={{
-                  color: selectedTab === index ? '#fff' : '#000',
+                  color:
+                    selectedTab === index ? theme.selectedTab.color : '#808285',
+                  ...theme.fontConfig.bold,
                 }}
-                className="primary-font-regular"
               >
                 {tab}
-              </div>
-            </div>
-          </div>
+              </Text>
+            </View>
+          </TouchableOpacity>
         );
       })}
     </>

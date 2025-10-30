@@ -15,7 +15,7 @@ import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
-import { appendCountryCode } from '@zonofi/common';
+import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -47,6 +47,8 @@ export const useAddSalesTeamDrawer = (
   const [createTeamMember, createTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
 
+  const digitMaxCount = getPhoneMaxLength();
+
   useEffect(() => {
     fetchRole({ isSeller: true });
   }, []);
@@ -63,7 +65,7 @@ export const useAddSalesTeamDrawer = (
       message: 'Member Name Required',
     }),
     mobile: (val) => ({
-      error: val.length < 10,
+      error: val.length < digitMaxCount,
       message: 'Invalid Phone Number',
     }),
     email: (val) => {
@@ -235,5 +237,6 @@ export const useAddSalesTeamDrawer = (
     teamMemberDataValidation,
     submitForm,
     updateTeamMemberDataValidation,
+    digitMaxCount,
   };
 };

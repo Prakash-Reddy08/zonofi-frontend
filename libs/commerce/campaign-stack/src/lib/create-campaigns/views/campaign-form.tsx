@@ -31,10 +31,16 @@ import {
   TriggerOnWeekDay,
   FrequencyWeekDays,
   TriggerFinders,
+  AdSource,
+  useAppSelector,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
-import { getFileNameFromUrl } from '@zonofi/common';
+import { getConfigValue, getFileNameFromUrl } from '@zonofi/common';
 import dayjs from 'dayjs';
+import { BotList } from './bot-list';
+import { TeamMembers } from './team-members';
+import { TemMemberListState } from '../hooks/useTeamMembers';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -53,6 +59,10 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
   getCampaignFrequencyText: () => string;
+  setOpenTeamMemberDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openTeamMemberDrawer?: boolean;
+  teamMembers?: TemMemberListState[];
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
@@ -69,8 +79,26 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   currentStep,
   actionType,
   getCampaignFrequencyText,
+  openTeamMemberDrawer,
+  setOpenTeamMemberDrawer,
+  teamMembers,
+  setTeamMembers,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const env = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [copied, setCopied] = useState(false);
+  const link = `https://api-${env}.zono.digital/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -1206,84 +1234,228 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             )}
           </div>
         )}
+
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div>
-            {campaignData?.whatsAddEnabled && (
+            {campaignData?.adSource !== AdSource.INDIAMART
+              ? campaignData?.whatsAddEnabled && (
+                  <div
+                    className="campaign-ctwa-view"
+                    style={{
+                      height: 'max-content',
+                      padding: 16,
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <GetString
+                      text="Associate to Facebook Ad and Post"
+                      fontSize="16px"
+                      fontStyle="semibold"
+                    />
+                    <GetString
+                      text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                    />
+
+                    <div
+                      style={{
+                        ...globalStyles.mT10,
+                        width: '100%',
+                      }}
+                    >
+                      <ZoInputText
+                        name="Facebook Ad ID"
+                        title="Facebook Ad ID"
+                        value={campaignData.campaignName}
+                        inputFieldProps={{
+                          name: 'Facebook Ad ID',
+                          placeholder: 'Enter your Facebook Ad ID',
+                          value: campaignData.AddId,
+                          onChange: (e) => onChange('AddId', e.target.value),
+                          type: 'text',
+                        }}
+                        placeholder="Enter"
+                        required={true}
+                        onFocus={() => {}}
+                        onBlur={() => {}}
+                        extraTitle={
+                          <div>
+                            <Tooltip title="Add ID">
+                              <img src={SHARED_SVGS?.InfoIconBlack} />
+                            </Tooltip>
+                          </div>
+                        }
+                      />
+                    </div>
+                    <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                      <ZoInputText
+                        name="Facebook Post ID"
+                        title="Facebook Post ID"
+                        value={campaignData.campaignName}
+                        inputFieldProps={{
+                          name: 'Facebook Post ID',
+                          value: campaignData.postId,
+                          placeholder: 'Enter your Facebook Post ID',
+                          onChange: (e) => onChange('postId', e.target.value),
+                          type: 'text',
+                        }}
+                        placeholder="Enter"
+                        required={false}
+                        onFocus={() => {}}
+                        onBlur={() => {}}
+                        extraTitle={
+                          <div>
+                            <Tooltip title="Post ID">
+                              <img src={SHARED_SVGS?.InfoIconBlack} />
+                            </Tooltip>
+                          </div>
+                        }
+                      />
+                    </div>
+                  </div>
+                )
+              : campaignData?.adSource === AdSource.INDIAMART && (
+                  <div className="campaign-form-card">
+                    <div>
+                      <GetString
+                        text="India Mart"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Easily connect your IndiaMART account with ZöTok to receive and manage leads in real time. Automate notifications, speed up responses, and engage customers—all from one platform."
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+
+                      <div className="campaign-adSource-copy-link">
+                        <div className="campaign-adSource-copy-link__box">
+                          <GetString
+                            text={link}
+                            fontSize="14px"
+                            fontColor="#333"
+                            className="campaign-adSource-copy-link__text"
+                          />
+                          <button
+                            className="campaign-adSource-copy-link__button"
+                            onClick={handleCopy}
+                          >
+                            {copied ? 'Copied!' : 'Copy Link'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+          </div>
+        )}
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
               <div
-                className="campaign-ctwa-view"
                 style={{
-                  height: 'max-content',
-                  padding: 16,
-                  boxSizing: 'border-box',
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
                 }}
               >
                 <GetString
-                  text="Associate to Facebook Ad and Post"
-                  fontSize="16px"
+                  text="Assign Team Member"
+                  fontSize="14px"
                   fontStyle="semibold"
                 />
                 <GetString
-                  text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                  text="Optional"
                   fontSize="12px"
-                  fontColor="#8C8C8C"
-                />
-
-                <div
                   style={{
-                    ...globalStyles.mT10,
-                    width: '100%',
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
                   }}
-                >
-                  <ZoInputText
-                    name="Facebook Ad ID"
-                    title="Facebook Ad ID"
-                    value={campaignData.campaignName}
-                    inputFieldProps={{
-                      name: 'Facebook Ad ID',
-                      placeholder: 'Enter your Facebook Ad ID',
-                      value: campaignData.AddId,
-                      onChange: (e) => onChange('AddId', e.target.value),
-                      type: 'text',
-                    }}
-                    placeholder="Enter"
-                    required={true}
-                    onFocus={() => {}}
-                    onBlur={() => {}}
-                    extraTitle={
-                      <div>
-                        <Tooltip title="Add ID">
-                          <img src={SHARED_SVGS?.InfoIconBlack} />
-                        </Tooltip>
-                      </div>
-                    }
-                  />
-                </div>
-                <div style={{ ...globalStyles.mT10, width: '100%' }}>
-                  <ZoInputText
-                    name="Facebook Post ID"
-                    title="Facebook Post ID"
-                    value={campaignData.campaignName}
-                    inputFieldProps={{
-                      name: 'Facebook Post ID',
-                      value: campaignData.postId,
-                      placeholder: 'Enter your Facebook Post ID',
-                      onChange: (e) => onChange('postId', e.target.value),
-                      type: 'text',
-                    }}
-                    placeholder="Enter"
-                    required={false}
-                    onFocus={() => {}}
-                    onBlur={() => {}}
-                    extraTitle={
-                      <div>
-                        <Tooltip title="Post ID">
-                          <img src={SHARED_SVGS?.InfoIconBlack} />
-                        </Tooltip>
-                      </div>
-                    }
-                  />
-                </div>
+                />
               </div>
+
+              <Switch
+                value={campaignData?.teamMemberEnable}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.teamMemberEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  onChange('teamMemberEnable', !campaignData?.teamMemberEnable);
+                }}
+              />
+            </div>
+            <GetString
+              text={
+                'Enable this to automatically assign a team member to new customers in this campaign.'
+              }
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
+
+            {campaignData?.teamMemberEnable && (
+              <TeamMembers
+                campaignData={campaignData}
+                onChange={onChange}
+                setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
+                openTeamMemberDrawer={openTeamMemberDrawer}
+                teamMembers={teamMembers}
+                setTeamMembers={setTeamMembers}
+                actionType={actionType}
+              />
+            )}
+          </div>
+        )}
+
+        {campaignData?.botEnable && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Assign Bot"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
+              <Switch
+                value={campaignData?.botEnable}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  onChange('botEnable', !campaignData?.botEnable);
+                }}
+              />
+            </div>
+            <GetString
+              text={'Assign a bot and let it do the talking for your campaign.'}
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
+
+            {campaignData?.botEnable && (
+              <BotList campaignData={campaignData} onChange={onChange} />
             )}
           </div>
         )}
