@@ -1412,7 +1412,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         )}
 
-        {campaignData?.botEnable && (
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div className="campaign-preview-card">
             <div className="campaign-form-card-content">
               <div

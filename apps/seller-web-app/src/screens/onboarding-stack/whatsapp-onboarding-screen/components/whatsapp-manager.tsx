@@ -274,11 +274,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               onClick: (sessionId) => {
                 (async () => {
                   await onRefreshTemplate(item?.id);
-                  reSyncWhatsappCatalogue(
-                    item?.wabaId,
-                    item?.isCatalogueSyncEnable,
-                    item?.id
-                  );
+                  setTimeout(() => {
+                    reSyncWhatsappCatalogue(
+                      item?.wabaId,
+                      item?.isCatalogueSyncEnable,
+                      item?.id
+                    );
+                  }, 2000);
                 })();
               },
             },

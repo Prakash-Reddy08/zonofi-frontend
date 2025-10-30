@@ -606,32 +606,13 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       value: data?.fbmId,
                       onChange: (e: { target: { value: string } }) => {
                         const value = e.target.value.replace(/\D/g, '');
-                        const fbmIdRegex = /^\d{13,17}$/; // accepts 13–17 digits
-                        if (!fbmIdRegex.test(value)) {
-                          setErrorMsg({
-                            ...errorMsg,
-                            FBMId:
-                              'Invalid FBM ID. Please check and try again.',
-                          });
-                        } else {
-                          setErrorMsg({
-                            ...errorMsg,
-                            FBMId: '',
-                          });
-                        }
                         onChange('fbmId', value);
                       },
                       maxLength: 17,
                     }}
                     required={true}
                     endAdornment={
-                      !_.isEmpty(errorMsg?.FBMId) ? (
-                        renderInvalid()
-                      ) : fbmIdRegex.test(data?.fbmId ?? '') ? (
-                        renderVerified()
-                      ) : (
-                        <div />
-                      )
+                      !_.isEmpty(errorMsg?.FBMId) ? renderInvalid() : <div />
                     }
                     name="Facebook Business Manager ID"
                     onBlur={() => {}}
@@ -654,34 +635,13 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       value: data?.facebookPageId,
                       onChange: (e: { target: { value: string } }) => {
                         const value = e.target.value.replace(/\D/g, '');
-                        const facebookPageIdRegex = /^\d{10,17}$/; // 10–17 digits
-                        if (!facebookPageIdRegex.test(value)) {
-                          setErrorMsg({
-                            ...errorMsg,
-                            pageID:
-                              'Invalid Page ID. Please check and try again.',
-                          });
-                        } else {
-                          setErrorMsg({
-                            ...errorMsg,
-                            pageID: '',
-                          });
-                        }
                         onChange('facebookPageId', value);
                       },
                       maxLength: 17,
                     }}
                     required={true}
                     endAdornment={
-                      !_.isEmpty(errorMsg?.pageID) ? (
-                        renderInvalid()
-                      ) : facebookPageIdRegex.test(
-                          data?.facebookPageId ?? ''
-                        ) ? (
-                        renderVerified()
-                      ) : (
-                        <div />
-                      )
+                      !_.isEmpty(errorMsg?.pageID) ? renderInvalid() : <div />
                     }
                     name="Page ID"
                     onBlur={() => {}}
@@ -712,6 +672,11 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                         onClick={() => {
                           resetFBAccountValues();
                           setEditFBM(false);
+                          setErrorMsg({
+                            ...errorMsg,
+                            pageID: '',
+                            FBMId: '',
+                          });
                         }}
                       />
                     </div>
@@ -936,20 +901,20 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                         name: 'Catalogue ID',
                         value: data?.catalogueID,
                         onChange: (e: { target: { value: string } }) => {
-                          const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
-                          if (!whatsappCatalogIdRegex.test(e.target.value)) {
-                            console.error('Invalid WhatsApp Catalogue ID');
-                            setErrorMsg({
-                              ...errorMsg,
-                              pageID:
-                                'Invalid Catalogue ID. Please enter a valid one and try again.',
-                            });
-                          } else {
-                            setErrorMsg({
-                              ...errorMsg,
-                              pageID: '',
-                            });
-                          }
+                          // const whatsappCatalogIdRegex = /^[A-Za-z0-9]{15,20}$/;
+                          // if (!whatsappCatalogIdRegex.test(e.target.value)) {
+                          //   console.error('Invalid WhatsApp Catalogue ID');
+                          //   setErrorMsg({
+                          //     ...errorMsg,
+                          //     pageID:
+                          //       'Invalid Catalogue ID. Please enter a valid one and try again.',
+                          //   });
+                          // } else {
+                          //   setErrorMsg({
+                          //     ...errorMsg,
+                          //     pageID: '',
+                          //   });
+                          // }
                           onChange('catalogueID', e.target.value);
                         },
                         maxLength: 20,
@@ -958,10 +923,6 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                       endAdornment={
                         !_.isEmpty(errorMsg?.catalogueID) ? (
                           renderInvalid()
-                        ) : facebookPageIdRegex.test(
-                            data?.catalogueID ?? ''
-                          ) ? (
-                          renderVerified()
                         ) : (
                           <div />
                         )
@@ -995,6 +956,10 @@ export const WabaDetailsDrawer: React.FC<WabaDetailsDrawerProps> = ({
                           }
                           onClick={() => {
                             resetCatalogueValues();
+                            setErrorMsg({
+                              ...errorMsg,
+                              catalogueID: '',
+                            });
                             setEditCatalogue(false);
                           }}
                         />
