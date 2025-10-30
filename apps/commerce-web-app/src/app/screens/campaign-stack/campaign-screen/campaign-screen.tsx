@@ -88,6 +88,21 @@ export const CampaignScreen: React.FC<{}> = () => {
     setViewCampaignGraph,
   } = useCampaingScreen();
 
+  const getStatusTag = (status: boolean) => {
+    if (!status) {
+      return (
+        <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
+          <span className="seller-font-size-small">Inactive</span>
+        </div>
+      );
+    }
+    return (
+      <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
+        <span className="seller-font-size-small">Active</span>
+      </div>
+    );
+  };
+
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => {
       const format = item?.template?.components?.find(
@@ -281,7 +296,27 @@ export const CampaignScreen: React.FC<{}> = () => {
           : item?.audienceType === 'dynamic'
           ? 'Segments'
           : '',
-
+        assignedBot: (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <TexWithTruncate
+              title={item?.botDetails?.name || '-'}
+              truncateValue={20}
+              color={'#000'}
+              textWithHover={false}
+              fontSize={14}
+              fontStyle="regular"
+            />
+            <GetString text={} style={{ ...globalStyles.mR4 }} />
+            {item?.botDetails?.name &&
+              !_.isEmpty(item?.botDetails?.name) &&
+              getStatusTag(item?.botDetails?.isEnabled ?? false)}
+          </div>
+        ),
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
