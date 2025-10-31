@@ -145,8 +145,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
-    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+    if (
+      actionType === CampaignActionType.CREATE_CAMPAIGN &&
+      _.isUndefined(selectedDraftCampaign)
+    ) {
       setCurrentStep('Details');
+    }
+    if (selectedDraftCampaign) {
+      setCurrentStep('Template');
     }
     setOpenCustomerUploadDrawer(false);
     onClose && onClose();
