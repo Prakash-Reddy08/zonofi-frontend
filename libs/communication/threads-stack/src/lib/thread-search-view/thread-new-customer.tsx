@@ -109,13 +109,6 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     if (createCustomerThreadApiRes.isSuccess) {
       const customerCompanyName =
         createCustomerThreadApiRes?.data?.data?.customerDetails?.companyName;
-      // let customerNameRes = '';
-      // if (
-      //   createCustomerThreadApiRes?.data?.message
-      // ) {
-      //   const customerGroup = data?.createdCustomers || data?.updatedCustomers;
-
-      //   customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
       onClose();
       triggerToast({
         title: 'New Customer Added',
@@ -127,26 +120,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         poFileId: '',
         orderType: '',
       });
-      // } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
-      //   setErrorModal({
-      //     show: true,
-      //     message: createCustomerThreadApiRes?.data?.errors[0]?.message,
-      //   });
-      // }
 
-      // const thread = data?.customerThread;
-      // const { id: threadId } = thread || {};
-      // dispatch(
-      //   upsertChannel({
-      //     [threadId]: {
-      //       ...thread,
-      //       type: ChannelTypeEnum.CUSTOMERTHREAD,
-      //       customerId: inviteIdRes,
-      //       isActive: true,
-      //     },
-      //   })
-      // );
-      // dispatch(updateCurrentChannel(threadId));
       setSearchText && setSearchText();
     }
   }, [createCustomerThreadApiRes]);
