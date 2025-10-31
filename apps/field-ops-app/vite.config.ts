@@ -1,4 +1,5 @@
 /// <reference types='vitest' />
+import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
@@ -17,6 +18,14 @@ export default defineConfig({
   },
 
   plugins: [react(), nxViteTsPaths()],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: `@use "variables.scss" as *;`,
+        includePaths: [path.resolve(__dirname, 'src/styles')],
+      },
+    },
+  },
 
   // Uncomment this if you are using workers.
   // worker: {
