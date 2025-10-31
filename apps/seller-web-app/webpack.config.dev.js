@@ -223,7 +223,6 @@ module.exports = composePlugins(
             },
           ],
         },
-        // Import as URL with ?url query
         // Usage: import Icon from './icon.svg'
         {
           resourceQuery: { not: [/component/] },
