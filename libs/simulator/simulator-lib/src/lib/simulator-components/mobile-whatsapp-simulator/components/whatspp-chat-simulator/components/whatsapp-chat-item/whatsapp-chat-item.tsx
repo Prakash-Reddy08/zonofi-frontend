@@ -98,7 +98,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     }));
     dispatch(upsertMessage({ ...envelope, inputs: updatedInputs }));
     publishChatMessage(
-      (isPhoneNumber && dial_code ? dial_code : '') + inputValues[index] || ''
+      (isPhoneNumber && dial_code ? dial_code.slice(1, 10) : '') +
+        inputValues[index] || ''
     );
     setInputValues([]);
     setInputErrors([]);
