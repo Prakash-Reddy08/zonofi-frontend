@@ -52,7 +52,6 @@ export const SupportUserDrawer: React.FC<SupportUserDrawerProps> = ({
             </div>
             <div className="add-principal-modal-header-right">
               <SHARED_SVGS.EditIcon
-                title="edit"
                 width={24}
                 height={24}
                 onClick={() => {
