@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   colors,
   ThemeContext,
@@ -53,7 +53,7 @@ interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
   onChange: (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
+    name: string,
   ) => any;
   formDetails: any;
   tabIcons?: {
@@ -63,7 +63,7 @@ interface useDrawerProps {
   onChangeDropdown?: (e: SelectChangeEvent<string> | any, name: string) => any;
   onChangeCheckboxDropdown?: (
     e: SelectChangeEvent<string>,
-    name: string
+    name: string,
   ) => any;
   onChangeDate?: (e: any, name: string) => any;
   dropdownOptions?: Record<
@@ -135,6 +135,36 @@ export const useDrawer = ({
     id: '',
   });
   const [dropDownFocus, setDropDownFocus] = useState(false);
+  const phoneCountryCodesRef = useRef<Record<string, string>>({});
+  const isInternalChangeRef = useRef<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const newCodes: Record<string, string> = {};
+
+    Object.keys(drawerConfig).forEach((key) => {
+      const tabKey = key as DrawerKey;
+      const tabDetails = drawerConfig[tabKey];
+
+      tabDetails?.sections?.forEach((section) => {
+        section?.blocks?.forEach((block) => {
+          block?.inputs?.forEach((input) => {
+            if (
+              input?.prefixType === 'mobile' &&
+              !isInternalChangeRef.current[input?.name]
+            ) {
+              const phoneData = splitPhoneNumber(
+                formDetails[input?.name] || '',
+              );
+              newCodes[input.name] =
+                phoneData.dialCode ?? i18nService.getCurrentDialCode();
+            }
+          });
+        });
+      });
+    });
+
+    phoneCountryCodesRef.current = newCodes;
+  }, [drawerConfig, formDetails]);
 
   const onDelete = (val: string, drawerName: string) => {
     const filteredList = selectedOptions
@@ -235,31 +265,47 @@ export const useDrawer = ({
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       let prefix: string | JSX.Element = '';
-      if (drawerInput?.prefixType === 'mobile') {
+
+      const handleCountryCodeChange = (code: string) => {
+        phoneCountryCodesRef.current[drawerInput?.name] = code;
         const phoneData = splitPhoneNumber(
-          formDetails[drawerInput?.name] || ''
+          formDetails[drawerInput?.name] || '',
         );
+        const phoneNumberOnly = phoneData.phone || '';
+        const codeWithoutPlus = code.replace(/^\+/, '');
+        const fullPhone = `${codeWithoutPlus}${phoneNumberOnly}`;
+        if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
+          onPhoneBlur[drawerInput?.name](fullPhone);
+        }
+      };
 
-        const handleCountryCodeChange = (code: string) => {
-          const phoneNumberOnly = phoneData.phone || '';
-          const fullPhone = `${code}${phoneNumberOnly}`;
-
-          // Update parent state with full phone number
-          if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
-            onPhoneBlur[drawerInput?.name](fullPhone);
+      if (drawerInput?.prefixType === 'mobile') {
+        // Get current country code from ref or parse from formDetails
+        let currentCountryCode =
+          phoneCountryCodesRef.current[drawerInput?.name];
+        if (!isInternalChangeRef.current[drawerInput?.name]) {
+          const phoneData = splitPhoneNumber(
+            formDetails[drawerInput?.name] || '',
+          );
+          currentCountryCode = phoneData.dialCode || '';
+          if (currentCountryCode) {
+            phoneCountryCodesRef.current[drawerInput?.name] =
+              currentCountryCode;
           }
-        };
+        }
 
         prefix = (
           <CountryCodeSelector
-            initial={phoneData.dialCode}
+            initial={currentCountryCode}
             onChange={handleCountryCodeChange}
           />
         );
       }
+
       if (drawerInput?.prefixType === 'currency') {
         prefix = getCurrencySign();
       }
+
       const startAdornment = prefix ? (
         <InputAdornment position="start">
           {isString(prefix) ? (
@@ -277,12 +323,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength:
-                  drawerInput?.prefixType === 'mobile'
-                    ? digitCounts[
-                        i18nService.getCurrentCountryCode().toUpperCase()
-                      ]
-                    : 100,
+                maxLength: 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -296,24 +337,24 @@ export const useDrawer = ({
               placeholder={drawerInput?.placeholder || ''}
               required={drawerInput?.required}
               onChange={(e) => {
-                // For mobile inputs, only update the phone number part
                 if (drawerInput?.prefixType === 'mobile') {
-                  const phoneData = splitPhoneNumber(
-                    formDetails[drawerInput?.name] || ''
-                  );
-                  const countryCode = phoneData.dialCode?.slice(1) || '';
-                  const newValue = `${countryCode}${e.target.value}`;
+                  isInternalChangeRef.current[drawerInput?.name] = true;
+                  const inputValue = e.target.value;
+                  const currentCountryCode =
+                    i18nService.getCurrentCountryCode();
 
-                  onChange(
-                    { ...e, target: { ...e.target, value: newValue } },
-                    drawerInput?.name
-                  );
+                  if (inputValue.length <= digitCounts[currentCountryCode])
+                    onChange(
+                      { ...e, target: { ...e.target, value: inputValue } },
+                      drawerInput?.name,
+                    );
                 } else {
                   onChange(e, drawerInput?.name);
                 }
               }}
               value={
-                drawerInput?.prefixType === 'mobile'
+                drawerInput?.prefixType === 'mobile' &&
+                !isInternalChangeRef.current[drawerInput?.name]
                   ? splitPhoneNumber(formDetails[drawerInput?.name]).phone
                   : formDetails[drawerInput?.name]
               }
@@ -338,15 +379,24 @@ export const useDrawer = ({
               onBlur={(e) => {
                 // For mobile inputs, ensure full phone is sent on blur
                 if (drawerInput?.prefixType === 'mobile') {
+                  const currentCountryCode =
+                    i18nService.getCurrentCountryCode();
+                  const codeWithoutPlus =
+                    currentCountryCode?.replace(/^\+/, '') || '';
                   const phoneData = splitPhoneNumber(
-                    formDetails[drawerInput?.name] || ''
+                    formDetails[drawerInput?.name] || '',
                   );
-                  const countryCode = phoneData.dialCode?.slice(1) || '';
-                  const fullPhone = `${countryCode}${e.target.value}`;
+                  const phoneOnly = !isInternalChangeRef.current[
+                    drawerInput?.name
+                  ]
+                    ? phoneData.phone
+                    : e.target.value;
+                  const fullPhone = `${codeWithoutPlus}${phoneOnly}`;
 
                   if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
                     onPhoneBlur[drawerInput?.name](fullPhone);
                   }
+                  isInternalChangeRef.current[drawerInput?.name] = false;
                 }
               }}
             />
@@ -442,16 +492,6 @@ export const useDrawer = ({
                       )}
                     </MenuItem>
                   ))}
-                {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
-                  <MenuItem
-                    key={'new'}
-                    value={'new'}
-                    onClick={() => refreshIcon[drawerInput?.name]?.onClick()}
-                    sx={{ fontSize: 13, margin: 0 }}
-                  >
-                    + Add New {drawerInput?.label}
-                  </MenuItem>
-                ) : null} */}
               </Select>
               {errorInput === drawerInput?.name ? (
                 <FormHelperText>Required field</FormHelperText>
@@ -543,7 +583,7 @@ export const useDrawer = ({
                       <Checkbox
                         checked={
                           formDetails[drawerInput?.name].indexOf(
-                            option?.value
+                            option?.value,
                           ) > -1
                         }
                         style={{
@@ -716,7 +756,7 @@ export const useDrawer = ({
                             drawerInput?.subInputType &&
                             onOpenDropdown[drawerInput?.subInputType] &&
                             onOpenDropdown[drawerInput?.subInputType](
-                              option?.value
+                              option?.value,
                             );
                         }}
                       >
@@ -735,7 +775,7 @@ export const useDrawer = ({
                         sideDropdown?.id === option?.value &&
                         renderSubTypeDropdown(
                           drawerInput?.subInputType ?? '',
-                          option?.label
+                          option?.label,
                         )}
                     </div>
                   ))}
@@ -804,8 +844,8 @@ export const useDrawer = ({
                   selectedOptions[drawerInput?.name]?.length > 0 &&
                   selectedOptions[drawerInput?.name].map((item) =>
                     getTagItem(item.label, 12, theme?.enableEdit, false, () =>
-                      onDelete(item.value, drawerInput?.name)
-                    )
+                      onDelete(item.value, drawerInput?.name),
+                    ),
                   )}
               </View>
 
@@ -1100,7 +1140,7 @@ export const useDrawer = ({
     const invalidate = (
       type: 'required' | 'invalid_value',
       inputName: string,
-      inputLabel: string
+      inputLabel: string,
     ) => {
       isValid = false;
       inputErrorMessage =
@@ -1109,7 +1149,7 @@ export const useDrawer = ({
           : inputLabel + ' is invalid';
       setErrorInput(inputName);
       setErrorType(
-        type === 'required' ? ErrorTypes.REQUIRED : ErrorTypes.INVALID_VALUE
+        type === 'required' ? ErrorTypes.REQUIRED : ErrorTypes.INVALID_VALUE,
       );
     };
 
