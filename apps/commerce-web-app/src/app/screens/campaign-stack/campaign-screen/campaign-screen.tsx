@@ -116,7 +116,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              if (_.isNull(item?.audienceType)) {
+              if (_.isNull(item?.audienceType) && !item?.isCTWAEnabled) {
                 setSelectedDraftCampaign(item);
                 setOpenCreateCampaign(true);
               } else {
