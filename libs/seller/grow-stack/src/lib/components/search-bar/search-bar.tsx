@@ -7,7 +7,7 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
+import CrossIcon from '@zonofi/svg-icons/cross-icon.svg?component';
 import { isEmpty, isString } from 'lodash';
 import clsx from 'clsx';
 
