@@ -1,47 +1,96 @@
-/// <reference types='vitest' />
-import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
+import path from 'path';
+import svgr from 'vite-plugin-svgr';
+
+export const manifestForPlugIn: Partial<VitePWAOptions> = {
+  registerType: 'autoUpdate',
+  strategies: 'injectManifest',
+  srcDir: 'public',
+  filename: 'sw.js',
+  injectManifest: {
+    swSrc: 'apps/seller-hub-app/public/sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
+  includeAssets: [
+    'favicon.ico',
+    'favicon-16x16.png',
+    'favicon-32x32.png',
+    'apple-touch-icon.png',
+  ],
+  manifest: {
+    name: process.env['NX_SELLER_HUB_SHORTCUT'],
+    short_name: process.env['NX_SELLER_HUB_SHORTCUT'],
+    description: 'Seller Hub PWA App',
+    icons: [
+      {
+        src: '/seller/icon-192x192.png',
+        sizes: '192x192',
+        type: 'image/png',
+      },
+      {
+        src: '/seller/icon-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+      },
+      {
+        src: '/seller/apple-touch-icon.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+    ],
+    theme_color: '#ffffff',
+    background_color: '#ffffff',
+    start_url: '/seller/',
+    scope: '/seller/',
+    display: 'standalone',
+    orientation: 'portrait',
+  },
+  devOptions: {
+    enabled: true,
+    type: 'module',
+  },
+};
 
 export default defineConfig({
-  cacheDir: '../../node_modules/.vite/field-ops-app',
-
+  base: '/seller/',
   server: {
+    host: '0.0.0.0',
     port: 4200,
-    host: 'localhost',
-  },
-
-  preview: {
-    port: 4300,
-    host: 'localhost',
-  },
-
-  plugins: [react(), nxViteTsPaths()],
-  css: {
-    preprocessorOptions: {
-      scss: {
-        additionalData: `@use "variables.scss" as *;`,
-        includePaths: [path.resolve(__dirname, 'src/styles')],
-      },
+    fs: {
+      allow: [
+        path.resolve(__dirname, '../../libs'),
+        path.resolve(__dirname, '../../node_modules'),
+      ],
     },
   },
-
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
-
+  plugins: [
+    react(),
+    svgr({
+      svgrOptions: { exportType: 'named' },
+      include: ['**/svg-kit/src/icons/**/*.svg'],
+    }),
+    nxViteTsPaths(),
+    VitePWA({
+      ...manifestForPlugIn,
+    }),
+  ],
+  resolve: {
+    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
+  },
   define: {
     'import.meta.vitest': undefined,
+    'process.env': JSON.stringify(
+      Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
+      )
+    ),
+    __DEV__: process.env.NODE_ENV !== 'production',
   },
-  test: {
-    globals: true,
-    cache: {
-      dir: '../../node_modules/.vitest',
-    },
-    environment: 'jsdom',
-    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    includeSource: ['src/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+  optimizeDeps: {
+    include: ['survey-creator-core', 'survey-core'],
   },
 });
