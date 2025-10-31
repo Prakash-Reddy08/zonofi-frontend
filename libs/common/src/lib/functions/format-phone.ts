@@ -1,4 +1,8 @@
-import { i18nService, mobileNumberDigitsLimits } from '@zonofi/i18n';
+import {
+  digitCounts,
+  i18nService,
+  mobileNumberDigitsLimits,
+} from '@zonofi/i18n';
 import {
   parsePhoneNumberFromString,
   CountryCode,
