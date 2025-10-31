@@ -1,4 +1,8 @@
-@use '../../common/common-styles.scss' as *;
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
 
 @supports (-webkit-touch-callout: none) {
   input,
@@ -10,7 +14,7 @@
 
 .mobile-whatsapp-simulator {
   @include flexGap(column, 0px);
-  border-radius: 16px;
+  // border-radius: 16px;
   height: 100vh;
   // width: 420px;
   overflow: hidden;
@@ -18,102 +22,39 @@
   -webkit-font-smoothing: antialiased;
   box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
 
-  &-header {
-    @include flexGap(column, 0px);
-    align-items: flex-start;
-    align-self: stretch;
-    background: #f6f6f6;
-    box-shadow: 0px 0.33px 0px 0px #a6a6aa;
-    user-select: none;
+  .profile-bar {
+    @include flexGap(row, 12px);
+    padding: 10px 12px;
+    padding-right: 12px;
+    align-items: center;
     width: 100%;
     box-sizing: border-box;
-    z-index: 999;
+    background-color: #f5f1eb;
 
-    .status-bar {
-      @include flexGap(row, 0px);
-      justify-content: space-between;
-      padding: 12px 32px;
-      padding-bottom: 4px;
-      width: 100%;
-      box-sizing: border-box;
+    &-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50px;
+    }
 
-      &-left {
-        &-time {
-          width: 54px;
-          text-align: center;
-          color: #171717;
-          font-size: 15px;
-        }
+    &-details {
+      @include flexGap(column, 0px);
+
+      .details-heading {
+        font-size: 20px;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        width: 140px;
+        line-height: 22px;
       }
     }
 
-    .profile-bar {
-      @include flexGap(row, 0px);
-      padding: 8px 16px;
-      padding-right: 12px;
+    &-data {
+      @include flexGap(row, 8px);
       align-items: center;
-      width: 100%;
-      box-sizing: border-box;
-      background-color: #f5f1eb;
-
-      &-left {
-        @include flexGap(row, 8px);
-        flex: 1;
-        align-items: center;
-
-        &-back {
-          padding: 6px;
-          padding-right: 12px;
-          cursor: pointer;
-        }
-
-        &-data {
-          @include flexGap(row, 8px);
-          align-items: center;
-
-          &-icon {
-            width: 32px;
-            height: 32px;
-          }
-
-          &-details {
-            @include flexGap(column, 0px);
-
-            .details-heading {
-              font-size: 16px;
-              color: #000000;
-              letter-spacing: 0.3px;
-              text-overflow: ellipsis;
-              overflow: hidden;
-              white-space: nowrap;
-              width: 140px;
-            }
-
-            .details-description {
-              font-size: 10px;
-              color: #8e8e93;
-            }
-          }
-        }
-      }
-
-      &-right {
-        @include flexGap(row, 2px);
-        align-items: center;
-        cursor: pointer;
-
-        &-icon {
-          width: 20px;
-          height: 20px;
-        }
-
-        &-text {
-          font-size: 12px;
-          line-height: 16px;
-          letter-spacing: -0.24px;
-          color: #1dab62;
-        }
-      }
     }
   }
 
@@ -133,8 +74,9 @@
 
     .chat-bar {
       @include flexGap(row, 8px);
-      padding: 6px 12px;
+      padding: 10px 12px;
       align-items: flex-end;
+      min-height: 42px;
 
       &-add {
         margin-bottom: 10px;
@@ -146,8 +88,21 @@
       }
 
       &-send {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50px;
         margin-bottom: 2px;
+        position: relative;
+
+        &-icon {
+          position: absolute;
+          top: 11px;
+          left: 13px;
+        }
       }
     }
   }
@@ -184,16 +139,21 @@
 
 .reply-view-container {
   @include flexGap(row, 8px);
-  border-radius: 4px;
-  background: #0000001a;
+  border-radius: 8px;
+  background: #d9d9d9;
   padding: 12px;
   margin: 6px 6px 0;
   max-height: 75px;
+  border-left: 3px solid #589981;
 
   .reply-view {
     overflow: hidden;
     cursor: pointer;
     flex: 1;
+
+    .message-body {
+      color: #595959 !important;
+    }
 
     .message-container {
       display: flex;

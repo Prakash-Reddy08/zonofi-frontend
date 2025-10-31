@@ -8,11 +8,11 @@ import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers-tab/grow-custo
 import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab/grow-customer-info-tab';
 import { GrowCustomerNotes } from './tabs/grow-customer-notes-tab/grow-customer-notes-tab';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
-import { ReactComponent as Orders } from './icons/Order.svg';
-import { ReactComponent as Invoice } from './icons/invoice.svg';
-import { ReactComponent as Ledger } from './icons/Ledger.svg';
-import { ReactComponent as Info } from './icons/Info.svg';
-import { ReactComponent as Notes } from './icons/notepad.svg';
+import Orders from './icons/Order.svg?component';
+import Invoice from './icons/invoice.svg?component';
+import Ledger from './icons/Ledger.svg?component';
+import Info from './icons/Info.svg?component';
+import Notes from './icons/notepad.svg?component';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;

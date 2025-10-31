@@ -162,7 +162,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           <div
             className="image-modal-uploaded-container"
             style={{
-              backgroundImage: `url(${fileData?.uri ? fileData?.uri : campaignData.imageUri})`,
+              backgroundImage: `url(${
+                fileData?.uri ? fileData?.uri : campaignData.imageUri
+              })`,
             }}
           >
             <div className="close-icon">
@@ -210,8 +212,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       campaignData?.productView === 'LIST'
         ? 'Upload file here or Browse'
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-          ? 'Click here to upload file'
-          : 'Click here to upload video';
+        ? 'Click here to upload file'
+        : 'Click here to upload video';
     const icon =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST' ? (
@@ -1410,7 +1412,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         )}
 
-        {campaignData?.botEnable && (
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div className="campaign-preview-card">
             <div className="campaign-form-card-content">
               <div

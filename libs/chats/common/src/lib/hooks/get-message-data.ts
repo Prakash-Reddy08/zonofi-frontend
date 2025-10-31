@@ -164,6 +164,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     media = [],
     actionBy,
     reply,
+    chnType,
   } = message || {};
 
   const type =
@@ -463,6 +464,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       : undefined,
     isTextMessage,
     msgType: type,
+    chnType,
     text,
     timetoken: String(timetoken),
     bannerData,

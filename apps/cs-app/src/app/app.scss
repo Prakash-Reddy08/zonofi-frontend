@@ -8,58 +8,27 @@
   height: 100vh;
 }
 
-.primary-font-regular {
-  font-family: 'Segoe-UI-VF';
-}
-
-.primary-font-semibold {
-  font-family: 'Segoe-UI-VF';
-  font-weight: 600;
-}
-
-.primary-font-bold {
-  font-family: 'Segoe-UI-Bold';
-  font-weight: 700;
-}
-
-.primary-font-italic {
-  font-family: 'Segoe-UI-Italic';
-}
-
-.secondary-font-regular {
-  font-family: 'IBMPlexSans';
-}
-
-.secondary-font-semibold {
-  font-family: 'IBMPlexSans-SemiBold';
-}
-
-.secondary-font-bold {
-  font-family: 'IBMPlexSans-Bold';
-}
-
-.secondary-font-italic {
-  font-family: 'IBMPlexSans-Italic';
-}
-
 .tertiary-font-regular {
   font-family: 'SF-Pro-Display-Regular', -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 .tertiary-font-medium {
-  font-family: 'SF-Pro-Display-Medium', -apple-system, BlinkMacSystemFont,
+  font-family: 'SF-Pro-Display-Regular', -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+  font-weight: 500 !important;
 }
 
 .tertiary-font-semibold {
-  font-family: 'SF-Pro-Display-Semibold', -apple-system, BlinkMacSystemFont,
+  font-family: 'SF-Pro-Display-Regular', -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+  font-weight: 600 !important;
 }
 
 .tertiary-font-bold {
-  font-family: 'SF-Pro-Display-Bold', -apple-system, BlinkMacSystemFont,
+  font-family: 'SF-Pro-Display-Regular', -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+  font-weight: 700 !important;
 }
 
 @media screen and (max-width: 1366px) {
@@ -153,86 +122,4 @@
 
 .text-gray-800 {
   padding: 0rem !important;
-}
-
-// font styles
-
-.font-16-bold-black {
-  color: var(#000);
-  font-family: 'Segoe-UI-VF';
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 22px; /* 137.5% */
-}
-
-.font-12-regular-primary {
-  color: var(--Text-Primary-p-Primary, #454545);
-  font-family: 'Segoe-UI-VF';
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 16px; /* 137.5% */
-}
-.font-12-regular-red {
-  color: var(#dd360c);
-  font-family: 'Segoe-UI-VF';
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 16px; /* 137.5% */
-}
-
-.font-12-regular-quaternary {
-  color: var(--Text-Quaternary-p-Quaternary, #595959);
-  font-family: 'Segoe-UI-VF';
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 16px; /* 137.5% */
-}
-.font-14-regular-primary {
-  color: var(--Text-Primary-p-Primary, #454545);
-  font-family: 'Segoe-UI-VF';
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 20px; /* 137.5% */
-}
-
-.font-14-regular-tertiary {
-  color: var(--Text-Tertiary-p-Tertiary, #262626);
-  font-family: 'Segoe-UI-VF';
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 20px; /* 137.5% */
-}
-
-.font-14-bold-white {
-  color: var(#fff);
-  text-align: center;
-  font-family: 'Segoe-UI-VF';
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 20px; /* 142.857% */
-}
-
-.font-16-bold-tertiary {
-  color: var(--Text-Tertiary-p-Tertiary, #262626);
-  font-family: 'Segoe-UI-VF';
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 22px; /* 137.5% */
-}
-
-.font-14-bold-tertiary {
-  color: var(--Text-Tertiary-p-Tertiary, #262626);
-  font-family: 'Segoe-UI-VF';
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 20px; /* 142.857% */
 }

@@ -343,6 +343,14 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
               required: true,
               name: 'mobileNumber',
               type: 'number',
+              onChange: (e: { target: { value: string } }) => {
+                console.log('e.target.value', e.target.value.length);
+                const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                if (value.length <= 15) {
+                  // Allow only up to 10 digits
+                  handleInputChange('mobileNumber', value);
+                }
+              },
             }}
             endAdornment={
               <span className="phone-number primary-font-regular">

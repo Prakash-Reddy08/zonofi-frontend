@@ -223,8 +223,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         onClick: () => {
           (async () => {
             await onRefreshTemplate(item?.id);
+            setOpenWabaDetailsDrawer(true);
           })();
-          setOpenWabaDetailsDrawer(true);
         },
       },
 
@@ -262,21 +262,28 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ...(!isCoexistence && isCatalogueSynced
         ? [
             {
-              text: 'Resync WhatsApp Catalogue',
+              text: 'Resync',
               icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
-                reSyncWhatsappCatalogue(
-                  item?.wabaId,
-                  item?.isCatalogueSyncEnable,
-                  item?.id
-                );
+                (async () => {
+                  await onRefreshTemplate(item?.id);
+                  setTimeout(() => {
+                    reSyncWhatsappCatalogue(
+                      item?.wabaId,
+                      item?.isCatalogueSyncEnable,
+                      item?.id
+                    );
+                  }, 2000);
+                })();
               },
             },
           ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
-        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        icon: isActive
+          ? SHARED_SVGS.RemoveMinusRedIcon
+          : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (sessionId) => {
           if (isActive) {

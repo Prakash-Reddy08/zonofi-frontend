@@ -79,7 +79,9 @@ export const useFooter = (props: FooterProps) => {
               !_.isEmpty(campaignData?.campaignFrequency?.repeatType) &&
               !_.isEmpty(campaignData?.campaignFrequency?.endDate))) &&
           (!campaignData?.teamMemberEnable ||
-            !_.isEmpty(campaignData?.teamMembers))
+            !_.isEmpty(campaignData?.teamMembers)) &&
+          (!campaignData?.botEnable ||
+            !_.isEmpty(campaignData?.selectedBot?.botId))
         );
       default:
         return true;
@@ -99,6 +101,8 @@ export const useFooter = (props: FooterProps) => {
             _.isEmpty(campaignData?.campaignFrequency?.repeatType) ||
             _.isEmpty(campaignData?.campaignFrequency?.endDate))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
+        (campaignData?.botEnable &&
+          _.isEmpty(campaignData?.selectedBot?.botId)) ||
         (campaignData?.whatsAddEnabled &&
         campaignData?.adSource !== AdSource.INDIAMART
           ? _.isEmpty(campaignData?.AddId)
