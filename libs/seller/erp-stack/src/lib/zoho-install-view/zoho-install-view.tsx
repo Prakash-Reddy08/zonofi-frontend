@@ -186,12 +186,12 @@ export const ZohoInstallView = ({
     orderInboundLink,
   } = useMemo(() => {
     const appEnv = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
-    const customerLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/customers/${workspaceId}`;
-    const invoiceLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/invoices/${workspaceId}`;
-    const productsLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/products/${workspaceId}`;
-    const creditNotesLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/credit-notes/${workspaceId}`;
-    const paymentLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/payments/${workspaceId}`;
-    const orderInboundLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/zoho-books/order-inbound/${workspaceId}`;
+    const customerLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/webhooks/zoho-books/customers/${workspaceId}`;
+    const invoiceLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/webhooks/zoho-books/invoices/${workspaceId}`;
+    const productsLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/webhooks/zoho-books/products/${workspaceId}`;
+    const creditNotesLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/webhooks/zoho-books/credit-notes/${workspaceId}`;
+    const paymentLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/webhooks/zoho-books/payments/${workspaceId}`;
+    const orderInboundLink = `https://api-${appEnv}.zono.digital/erp-integration/api/zoho/webhooks/zoho-books/order-inbound/${workspaceId}`;
     return {
       customerLink,
       invoiceLink,
