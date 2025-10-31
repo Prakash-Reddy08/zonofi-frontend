@@ -13,7 +13,7 @@ frontend:
       commands:
         - 'echo "Building cs-app..."'
         - 'export NODE_OPTIONS="--max-old-space-size=6144"'
-        - 'yarn build-cs-app-zono-digital:qa'
+        - 'yarn build-field-ops-app-zono-digital:qa'
         - 'ls -la dist/apps/cs-app/assets/ | head -20'
     postBuild:
       commands:
@@ -29,7 +29,7 @@ frontend:
         - 'echo "_redirects content:"'
         - 'cat dist/apps/cs-app/_redirects'
   artifacts:
-    baseDirectory: dist/apps/cs-app
+    baseDirectory: dist/apps/field-ops-app
     files:
       - '**/*'
   cache:
