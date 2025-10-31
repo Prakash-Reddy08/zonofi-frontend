@@ -20,6 +20,7 @@ import {
   Product,
   campaignInitialState,
   AdSource,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -46,6 +47,7 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
+  selectedDraftCampaign?: CampaignItem;
 }
 
 export interface fileData {
@@ -67,6 +69,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     productRefresh,
     setActionType,
     setSuccessModal,
+    selectedDraftCampaign,
     successModal,
     setCampaignId,
     productsData,
@@ -112,7 +115,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
-      ? ''
+      ? selectedDraftCampaign
+        ? selectedDraftCampaign.id
+        : ''
       : location?.pathname?.split('/')?.at(-1) || '';
 
   const {
@@ -201,7 +206,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!uploadedFileDetails) return;
     if (uploadedFileDetails) {
       const { name, type } = uploadedFileDetails;
@@ -249,7 +254,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      setCurrentStep(steps[1]);
+      if (selectedDraftCampaign) {
+        setCurrentStep('Audience');
+      } else {
+        setCurrentStep(steps[1]);
+      }
     } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[1]);
@@ -563,6 +572,135 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
+  useEffect(() => {
+    if (selectedDraftCampaign) {
+      const data_ = selectedDraftCampaign;
+
+      if (
+        data_?.assets &&
+        !_.isEmpty(data_?.assets) &&
+        !_.isEmpty(data_?.assets?.[0]?.source)
+      ) {
+        setFileUploaded(true);
+      }
+      const campaign = data_?.template;
+      const campaignBody = campaign?.components?.find(
+        (x) => x?.type === 'BODY'
+      );
+
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
+
+      const buttons =
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
+
+      const headerDetails = {
+        campaignHeaderFormat: headerBody?.format ?? '',
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };
+
+      const carouselBody = campaign?.components?.find(
+        (x) => x?.type === 'CAROUSEL'
+      );
+
+      const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+      const campaignDescription =
+        campaignBody?.text.replace(
+          /\*?\{\{(\d)\}\}\*?/g,
+          (_, index) => bodyTextValues[index - 1]
+        ) ?? '';
+
+      const productList =
+        carouselBody?.cards?.map((x) => {
+          const imgUrl =
+            x?.components?.find((y) => y?.type === 'HEADER')?.example
+              ?.header_handle?.[0] ?? '';
+          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+
+          const productDescription =
+            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
+
+          return {
+            imgUrl,
+            productDescription: productDescription,
+            carouselButtons,
+            messages: bodyTextValues?.map((x, index) => ({
+              id: `message${index}`,
+              value: x,
+            })),
+          };
+        }) ?? [];
+
+      const messages = (bodyTextValues ?? []).map((value, index) => {
+        const key = value.replace(/^{{|}}$/g, '');
+
+        const isPredefined = Object.values(CampaignMessage).includes(
+          key as CampaignMessage
+        );
+
+        return {
+          id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+          value: isPredefined ? key : value,
+          msgId: `customTemplate${index}`,
+          isActive: false,
+        };
+      });
+
+      const productView = campaign?.isCustomized
+        ? 'CUSTOM'
+        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
+
+      setCampaignData({
+        ...campaignData,
+        campaignName: data_?.name ?? '',
+        campaignDescription: campaignDescription ?? '',
+        messages,
+        campaignType: data_.type,
+        productView: productView,
+        templateDescription: campaignBody?.text ?? '',
+        productsIds: [],
+        customersIds: [],
+        imageUri: data_?.assets?.[0]?.source ?? '',
+        status: data_?.status,
+        fileError: false,
+        publishNow: false,
+        headerDetails,
+        adSource: data_.adSource,
+        buttons,
+        footerText,
+        isfooterIncludes,
+        productList,
+        template: campaign,
+        ...(productsData && { productsData }),
+      });
+      setFileData({
+        uri: data_?.assets?.[0]?.source ?? '',
+        type: '',
+        data: '',
+        fileName: '',
+      });
+      setCampaignId && setCampaignId(data_.id);
+      setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
+    }
+  }, [selectedDraftCampaign]);
+
   const UploadFileToS3 = (campaignId: string) => {
     let presignedUrl: string = '';
     getPresignedUrl({
@@ -574,6 +712,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       },
     })
       .unwrap()
+
       .then(async (response) => {
         presignedUrl = response?.presignedUrl?.presignedUrl;
         try {
@@ -674,7 +813,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
           return;
         } else {
-          if (_.isUndefined(s3Url)) {
+          if (_.isUndefined(s3Url) && _.isUndefined(selectedDraftCampaign)) {
             createDraftCampaign({
               workspaceId: workspace.id,
               sellerWorkspaceId: workspace.id,
