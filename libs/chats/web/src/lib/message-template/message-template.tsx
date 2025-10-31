@@ -426,7 +426,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {waGroup && chnType === ChannelTypeEnum.CUSTOMERTHREAD && (
+        {waGroup && chnType === 'C' && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={async () => {
