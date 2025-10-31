@@ -33,56 +33,58 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
 
   return (
     <View style={[globalStyles.pV12, globalStyles.pH16, globalStyles.flex1]}>
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {`Published Date`}
-        </Text>
+      {formattedAttempts.length > 1 && (
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {`Published Date`}
+          </Text>
 
-        <View
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.borderWidth1,
-            {
-              width: ACTUAL_WIDTH * 0.6,
-              borderColor: colors['lightTheme'].mistGray,
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          <Dropdown
-            data={formattedAttempts}
-            labelField="label"
-            valueField="value"
-            value={attemptId}
-            onChange={(item) => {
-              resetPageNo();
-              setCampaignCustomers([]);
-              setAttemptId(item.value);
-            }}
-            style={[globalStyles.pH8, { height: 36 }]}
-            itemTextStyle={{
-              color: colors['lightTheme'].black,
-            }}
-            selectedTextStyle={{
-              color: colors['lightTheme'].jetBlack,
-            }}
-            activeColor={colors['lightTheme'].snowColor}
-            containerStyle={{
-              ...globalStyles.borderRd8,
-              backgroundColor: colors['lightTheme'].white,
-            }}
-            placeholder={formattedAttempts?.[0]?.label}
-            placeholderStyle={{
-              color: colors['lightTheme'].jetBlack,
-            }}
-          />
+          <View
+            style={[
+              globalStyles.borderRd8,
+              globalStyles.borderWidth1,
+              {
+                width: ACTUAL_WIDTH * 0.6,
+                borderColor: colors['lightTheme'].mistGray,
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <Dropdown
+              data={formattedAttempts}
+              labelField="label"
+              valueField="value"
+              value={attemptId}
+              onChange={(item) => {
+                resetPageNo();
+                setCampaignCustomers([]);
+                setAttemptId(item.value);
+              }}
+              style={[globalStyles.pH8, { height: 36 }]}
+              itemTextStyle={{
+                color: colors['lightTheme'].black,
+              }}
+              selectedTextStyle={{
+                color: colors['lightTheme'].jetBlack,
+              }}
+              activeColor={colors['lightTheme'].snowColor}
+              containerStyle={{
+                ...globalStyles.borderRd8,
+                backgroundColor: colors['lightTheme'].white,
+              }}
+              placeholder={formattedAttempts?.[0]?.label}
+              placeholderStyle={{
+                color: colors['lightTheme'].jetBlack,
+              }}
+            />
+          </View>
         </View>
-      </View>
+      )}
 
       <View style={[globalStyles.mV16]}>
         {loading ? (
