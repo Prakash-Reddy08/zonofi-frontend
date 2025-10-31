@@ -10,7 +10,7 @@ import {
   CampaignAudienceType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { isUndefined } from 'lodash';
+import { isNil, isUndefined } from 'lodash';
 
 export const useGetCampaignDetailsApi = (campaignId: string) => {
   const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
@@ -54,10 +54,11 @@ export const useGetCampaignDetailsApi = (campaignId: string) => {
             )
           : '-'
       );
-      setIsCTWEnabled(data?.isCTWAEnabled);
+      setIsCTWEnabled(data?.isCTWAEnabled || !isNil(data?.adSource));
 
-      const audienceType =
-        data?.audienceType === 'static'
+      const audienceType = data?.adSource
+        ? data?.adSource
+        : data?.audienceType === 'static'
           ? CampaignAudienceType.CUSTOMER
           : !isUndefined(data?.dynamicSegments[0]?.dynamicSegmentId)
             ? CampaignAudienceType.DYNAMIC_SEGMENTS

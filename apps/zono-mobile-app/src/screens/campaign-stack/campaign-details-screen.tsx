@@ -184,6 +184,7 @@ export const CampaignDetailsScreen: React.FC<
         onMenuOptionClick={
           campaignWritePermitted && !isCTWAEnabled && handleMenuToggle
         }
+        truncateText={false}
         extraHeaderTextAction={isCTWAEnabled && <SVGS.FacebookIcon />}
         extraHeaderTextStyle={[globalStyles.flexRowAlCenter, globalStyles.gap2]}
       />

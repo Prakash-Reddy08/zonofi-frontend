@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { View, Image } from 'react-native';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNil } from 'lodash';
 import { SVGS } from '../../../assets';
 import { Text, TouchableEvent } from '../../../common';
 import Icon from 'react-native-easy-icon';
@@ -84,13 +84,14 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   }, [item?.status]);
 
   const audienceType = useMemo(() => {
-    if (item?.isCTWAEnabled) {
+    if (!isNil(item?.adSource)) {
       return audienceTypeStyle['ctwa'];
+    } else if (item?.audienceType === 'dynamic') {
+      return audienceTypeStyle['dynamic'];
+    } else {
+      return audienceTypeStyle['static'];
     }
-    return item?.audienceType && audienceTypeStyle[item.audienceType]
-      ? audienceTypeStyle[item.audienceType]
-      : audienceTypeStyle['static'];
-  }, [item?.audienceType, item?.isCTWAEnabled]);
+  }, [item?.audienceType]);
 
   return (
     <View
@@ -205,16 +206,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                     globalStyles.pH4,
                     globalStyles.pV2,
                     globalStyles.borderRd4,
-                    { backgroundColor: audienceType.backgroundColor },
+                    { backgroundColor: audienceType?.backgroundColor },
                   ]}
                 >
                   <Text
                     style={[
                       globalStyles.ttHovesMedium12,
-                      { color: audienceType.textColor },
+                      { color: audienceType?.textColor },
                     ]}
                   >
-                    {audienceType.title}
+                    {audienceType?.title}
                   </Text>
                 </View>
                 <View
