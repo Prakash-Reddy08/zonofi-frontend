@@ -8,7 +8,6 @@ import { SUPER_SVGS } from '../assets';
 import { useAddPrincipalUser } from './useAddPrincipalUser';
 import { Check } from 'lucide-react';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { digitCounts, i18nService } from '@zonofi/i18n';
 import { getPhoneMaxLength } from '@zonofi/common';
 interface AddPrincipalUserModalProps {
   onClose: () => void;
