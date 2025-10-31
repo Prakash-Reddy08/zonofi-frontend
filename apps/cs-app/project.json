@@ -17,8 +17,14 @@
         "progress": true
       },
       "configurations": {
-        "production": {},
-        "development": {}
+        "production": {
+          "mode": "production",
+          "configFile": "apps/cs-app/vite.config.prod.ts"
+        },
+        "development": {
+          "mode": "development",
+          "configFile": "apps/cs-app/vite.config.qa.ts"
+        }
       }
     },
     "serve": {
