@@ -4,6 +4,7 @@ import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
 import { digitCounts, i18nService } from '@zonofi/i18n';
+import { getPhoneMaxLength } from '@zonofi/common';
 
 interface AddUpiIdDrawerBodyProps {
   companyName: string;
@@ -12,7 +13,7 @@ interface AddUpiIdDrawerBodyProps {
   onQRCodeImageUpload: () => void;
   handleUpiIdsChange: (
     field: keyof UpiIds,
-    val: File | string | boolean
+    val: File | string | boolean,
   ) => void;
 }
 
@@ -147,8 +148,14 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             }}
             inputFieldProps={{
               name: 'mobileNo',
-              maxLength:
-                digitCounts[i18nService.getCurrentCountryCode().toUpperCase()],
+              maxLength: getPhoneMaxLength(),
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                if (value.length <= 15) {
+                  // Allow only up to 10 digits
+                  handleUpiIdsChange('mobileNo', value);
+                }
+              },
             }}
           />
         </div>

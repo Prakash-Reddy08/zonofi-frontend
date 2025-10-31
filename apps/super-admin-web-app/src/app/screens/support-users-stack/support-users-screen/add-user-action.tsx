@@ -4,15 +4,8 @@ import {
   useLazyGetSupportUserQuery,
   useUpdateSupportUserMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  Button,
-  InputField,
-  Strings,
-  Theme,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import React, { useContext, useRef, useState } from 'react';
+import { Button, Theme, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import {
   emailValidate,
@@ -20,8 +13,8 @@ import {
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/common';
-import { Prev } from 'react-bootstrap/esm/PageItem';
 import { ZoInputText } from '@zonofi/zo-components';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 interface CreateUser {
   fullName: string;
@@ -109,7 +102,7 @@ export const AddUserAction: React.FC<Props> = ({
   const [userDetails, setUserDetails] =
     React.useState<CreateUser>(initialUserDetails);
   const [userInputError, setUserInputError] = React.useState(
-    initialUserInputError
+    initialUserInputError,
   );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
 
@@ -212,7 +205,7 @@ export const AddUserAction: React.FC<Props> = ({
       !userDetails.emailAdress ||
       !userDetails.fullName ||
       !userDetails.mobileNumber,
-    [userDetails]
+    [userDetails],
   );
 
   const inviteDetails = React.useMemo(
@@ -227,12 +220,12 @@ export const AddUserAction: React.FC<Props> = ({
         text: createUserResponse.data?.email ?? '',
       },
     ],
-    [createUserResponse]
+    [createUserResponse],
   );
 
   const validateError = (value: string, listValidation: any) => {
     const Error = listValidation?.some(
-      (each) => each(value)?.success === false
+      (each) => each(value)?.success === false,
     );
     return Error;
   };
@@ -279,7 +272,12 @@ export const AddUserAction: React.FC<Props> = ({
             required={true}
             name={''}
             onBlur={(value) => {
-              if (inputProps?.key === 'mobileNumber' && value.length > 15) {
+              const maxLength =
+                digitCounts[i18nService.getCurrentCountryCode()];
+              if (
+                inputProps?.key === 'mobileNumber' &&
+                value.length > maxLength
+              ) {
                 return;
               }
               setUserDetails((prevState) => ({
