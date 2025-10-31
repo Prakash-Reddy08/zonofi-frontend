@@ -17,6 +17,8 @@ export const BotSettings: React.FC = () => {
     chatWidgetSettings,
     closePrimaryColorPicker,
     colors,
+    copied,
+    copyTheScript,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -38,6 +40,7 @@ export const BotSettings: React.FC = () => {
     updatePrimaryColor,
     updatePrimaryColorPalette,
     updateWelcomeMessage,
+    widgetScript,
   } = useBotSettings();
 
   return (
@@ -294,7 +297,7 @@ export const BotSettings: React.FC = () => {
           </div>
         </div>
         <div className="bot-settings-section">
-          <div className="bot-settings-section-header">
+          <div className="bot-settings-section-header vertical-header">
             <span className="bot-settings-section-header-title primary-font-semibold">
               Launcher Position
             </span>
@@ -379,6 +382,40 @@ export const BotSettings: React.FC = () => {
             </div>
           </div>
         </div>
+        <div className="bot-settings-section">
+          <div className="bot-settings-section-header vertical-header">
+            <span className="bot-settings-section-header-title primary-font-semibold">
+              Almost Done
+            </span>
+            <span className="bot-settings-section-header-description primary-font-regular">
+              Now paste the code below at the end of your <b>&lt;body/&gt;</b>{' '}
+              tag on your website
+            </span>
+          </div>
+          <div className="bot-settings-section-block">
+            <div className="bot-settings-section-block-header">
+              <div className="bot-settings-section-block-header-left">
+                <div className="bot-settings-section-block-header-left-circle red-circle" />
+                <div className="bot-settings-section-block-header-left-circle yellow-circle" />
+                <div className="bot-settings-section-block-header-left-circle green-circle" />
+              </div>
+              <div className="bot-settings-section-block-header-right">
+                <ZoButton
+                  onClick={() => {
+                    copyTheScript();
+                  }}
+                  className="copy-btn tertiary-font-semibold"
+                  label={copied ? 'Copied' : 'Copy'}
+                />
+              </div>
+            </div>
+            <div className="bot-settings-section-block-script">
+              <span className="code-script tertiary-font-regular">
+                {widgetScript}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
       <div className="bot-settings-preview">
         <div className="bot-settings-preview-container">
@@ -423,11 +460,6 @@ export const BotSettings: React.FC = () => {
                 }}
               />
               <div className="bot-settings-preview-body-mobile-footer">
-                <img
-                  src={SHARED_SVGS.AddGreenIcon}
-                  alt=""
-                  className="add-icon"
-                />
                 <div className="chat-input">
                   <span className="chat-input-text tertiary-font-regular">
                     Ask me anything
