@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ListFilterKeys,
   MobileSiftScreen,
@@ -10,12 +10,14 @@ import {
   getSearchKey,
   dispatch,
   clearMobileAppliedFiltersByScreen,
+  CampaignAttemptCustomer,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { isEmpty, uniqBy } from 'lodash';
 import moment from 'moment';
 import { usePagination } from '../../../helpers';
 import { CampaignCustomerWithStat } from '../../../types';
+import { useGetCampaignDetailsApi } from '../use-get-campaign-details-api';
 
 export const useCampaignCustomersStats = (campaignId: string) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -26,6 +28,7 @@ export const useCampaignCustomersStats = (campaignId: string) => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS)
   );
+  const { isCTWAEnabled } = useGetCampaignDetailsApi(campaignId);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaignAttempt, campaignAttemptResponse] =
@@ -37,6 +40,9 @@ export const useCampaignCustomersStats = (campaignId: string) => {
   >([]);
   const [campaignCustomers, setCampaignCustomers] = useState<
     CampaignCustomerWithStat[]
+  >([]);
+  const [campaignCTWAData, setCampaignTWAData] = useState<
+    CampaignAttemptCustomer[]
   >([]);
 
   useEffect(() => {
@@ -111,28 +117,36 @@ export const useCampaignCustomersStats = (campaignId: string) => {
       const { customers = [] } = campaignAttemptResponse.data.data.attempts;
       if (customers.length === 0) return;
 
-      const mappedCustomers = customers.map((cust: any) => {
-        const stats = [
-          { key: 'sent', value: !!cust.stats?.MESSAGE_SENT },
-          { key: 'impression', value: !!cust.stats?.MESSAGE_SEEN },
-          { key: 'engaged', value: !!cust.stats?.engaged },
-          { key: 'ordered', value: !!cust.stats?.orderedCount },
-        ];
+      if (isCTWAEnabled) {
+        setCampaignTWAData((prev: any[]) => {
+          if (pageNo === 1) return customers;
+          return uniqBy([...prev, ...customers], 'conversationId');
+        });
+      } else {
+        const mappedCustomers = customers.map((cust: any) => {
+          const stats = [
+            { key: 'sent', value: !!cust.stats?.MESSAGE_SENT },
+            { key: 'impression', value: !!cust.stats?.MESSAGE_SEEN },
+            { key: 'engaged', value: !!cust.stats?.engaged },
+            { key: 'ordered', value: !!cust.stats?.orderedCount },
+          ];
 
-        return {
-          id: cust.id,
-          customerInfo: {
-            name: cust?.firstName || '-',
-            firmName: cust?.firmName || '-',
-            code: cust?.customerCode,
-          },
-          stats,
-        };
-      });
+          return {
+            id: cust.id,
+            customerInfo: {
+              name: cust?.firstName || '-',
+              firmName: cust?.firmName || '-',
+              code: cust?.customerCode,
+            },
+            stats,
+          };
+        });
 
-      setCampaignCustomers((prev) =>
-        uniqBy([...prev, ...mappedCustomers], 'id')
-      );
+        setCampaignCustomers((prev) => {
+          if (pageNo === 1) return uniqBy(mappedCustomers, 'id');
+          return uniqBy([...prev, ...mappedCustomers], 'id');
+        });
+      }
     }
   }, [campaignAttemptResponse, pageNo, config]);
 
@@ -155,8 +169,12 @@ export const useCampaignCustomersStats = (campaignId: string) => {
     }
   };
 
+  const flatListData = useMemo(
+    () => (isCTWAEnabled ? campaignCTWAData : campaignCustomers),
+    [isCTWAEnabled, campaignCTWAData, campaignCustomers]
+  );
+
   return {
-    campaignCustomers,
     formattedAttempts,
     attemptId,
     setAttemptId,
@@ -165,5 +183,7 @@ export const useCampaignCustomersStats = (campaignId: string) => {
     setCampaignCustomers,
     loading: pageNo === 1 && config.loading,
     pageLoading: pageNo !== 1 && config.paginatedLoading,
+    isCTWAEnabled,
+    flatListData,
   };
 };

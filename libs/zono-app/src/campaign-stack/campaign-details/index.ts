@@ -11,3 +11,4 @@ export * from './campaign-details-header-tabs';
 export * from './tabs-component';
 export * from './campaign-info-card';
 export * from './campaign-schedule-card';
+export * from './campaign-ctwa-stats-card';

@@ -1,5 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  View,
+  ListRenderItem,
+} from 'react-native';
 import { Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { Dropdown } from 'react-native-element-dropdown';
@@ -9,6 +14,7 @@ import { Strings } from '../../../locales';
 import { useCampaignCustomersStats } from '../../campiagn-hooks';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { CampaignCTWAStatsCard } from '../campaign-ctwa-stats-card';
 
 interface CampaignCustomerStatsProps {
   campaignId: string;
@@ -20,7 +26,6 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   campaignId,
 }) => {
   const {
-    campaignCustomers,
     formattedAttempts,
     attemptId,
     setAttemptId,
@@ -29,10 +34,25 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     setCampaignCustomers,
     loading,
     pageLoading,
+    isCTWAEnabled,
+    flatListData,
   } = useCampaignCustomersStats(campaignId);
 
+  const renderItem: ListRenderItem<any> = ({ item }) => {
+    if (isCTWAEnabled) {
+      return <CampaignCTWAStatsCard ctwaData={item} />;
+    }
+    return <CampaignCustomersStatsItem customer={item} />;
+  };
+
   return (
-    <View style={[globalStyles.pV12, globalStyles.pH16, globalStyles.flex1]}>
+    <View
+      style={[
+        formattedAttempts.length > 1 && globalStyles.pV12,
+        globalStyles.pH16,
+        globalStyles.flex1,
+      ]}
+    >
       {formattedAttempts.length > 1 && (
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
           <Text
@@ -111,23 +131,19 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
               {Strings.CUSTOMERS}
             </Text>
             <FlatList
-              data={campaignCustomers}
-              renderItem={({ item }) => (
-                <CampaignCustomersStatsItem customer={item} />
-              )}
-              keyExtractor={(item) => item.id}
+              data={flatListData}
+              renderItem={renderItem}
+              keyExtractor={(item) => item.id || item.conversationId}
               showsVerticalScrollIndicator={false}
               ListFooterComponent={
                 pageLoading ? (
                   <ActivityIndicator
-                    size={'small'}
+                    size="small"
                     color={colors['lightTheme'].secondaryBlack}
                   />
                 ) : null
               }
-              contentContainerStyle={{
-                paddingBottom: campaignCustomers.length > 10 ? 160 : 0,
-              }}
+              contentContainerStyle={[globalStyles.pB100]}
               onEndReachedThreshold={0.3}
               onEndReached={handleEndReached}
             />

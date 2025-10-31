@@ -1095,6 +1095,7 @@ export interface CampaignAudienceData {
 }
 
 export interface CampaignAttemptCustomer {
+  conversationId?: string;
   stats?: MetricData;
   firstName?: string;
   firmName?: string;
