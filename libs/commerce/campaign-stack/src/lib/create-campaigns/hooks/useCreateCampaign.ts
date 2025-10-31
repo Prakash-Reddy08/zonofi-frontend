@@ -152,6 +152,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCurrentStep('Details');
     }
     if (selectedDraftCampaign) {
+      setActionType && setActionType(CampaignActionType.TEMPLATE_VIEW);
       setCurrentStep('Template');
     }
     setOpenCustomerUploadDrawer(false);
