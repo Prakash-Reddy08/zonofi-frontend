@@ -87,6 +87,18 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+    } catch (e) {
+      console.log('handleLogout', e);
+    } finally {
+      setTimeout(() => {
+        dispatch(logOut());
+      }, 100);
+    }
+  };
+
   return (
     <Drawer
       anchor="left"
@@ -137,10 +149,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           canInstall={canInstall}
           handleInstall={handleInstall}
           onSwitchWorkspace={() => setSwitchWorkspace(true)}
-          onLogOutPress={() => {
-            dispatch(logOut());
-            logoutApi();
-          }}
+          onLogOutPress={handleLogout}
         />
       )}
     </Drawer>
