@@ -482,7 +482,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
-                  marginLeft: 12,
+                  marginLeft: 0,
+                  color: '#000',
                 }}
                 heading={{ text: 'Campaigns', fontSize: 16 }}
                 pagination={{
