@@ -39,7 +39,7 @@ export const splitPhoneNumber = (mobile: string): PhoneNumberMetadata => {
 
 export const isPhoneNumberValid = (
   mobileNumber: string,
-  countryCode: string
+  countryCode: string,
 ) => {
   const digits = mobileNumber.replace(/\D/g, '');
 
@@ -51,5 +51,5 @@ export const isPhoneNumberValid = (
 
 export const getPhoneMaxLength = (fallback = 15): number => {
   const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
-  return digitCounts[countryCode] ?? fallback;
+  return mobileNumberDigitsLimits[countryCode][1] ?? fallback;
 };
