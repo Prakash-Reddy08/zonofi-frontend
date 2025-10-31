@@ -1,4 +1,4 @@
-import { mobileNumberValidate } from '@zonofi/common';
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 import {
   AddPrincipalUserRequest,
   dispatch,
@@ -14,7 +14,7 @@ import {
   useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface FormState {
   gstin: string;
@@ -205,7 +205,7 @@ export const useAddPrincipalUser = ({
     }
 
     if (name === 'mobileNumber') {
-      if (mobileNumberValidate(value).success) {
+      if (value.length <= getPhoneMaxLength()) {
         setFormData((prev) => ({ ...prev, [name]: value }));
       }
       return;
@@ -265,8 +265,13 @@ export const useAddPrincipalUser = ({
 
     if (!formData.mobileNumber) {
       newErrors.mobileNumber = 'Mobile number is required';
-    } else if (formData.mobileNumber.length !== 10) {
-      newErrors.mobileNumber = 'Mobile number must be 10 digits';
+    } else if (formData.mobileNumber.length) {
+      const phone =
+        isOpen.text === 'Edit'
+          ? splitPhoneNumber(formData.mobileNumber).phone
+          : formData.mobileNumber;
+      if (phone.length !== getPhoneMaxLength())
+        newErrors.mobileNumber = `Mobile number must be ${getPhoneMaxLength()} digits`;
     }
 
     if (!formData.businessCategory) {
