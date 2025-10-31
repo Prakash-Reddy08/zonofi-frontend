@@ -1,4 +1,4 @@
-import { mobileNumberValidate } from '@zonofi/common';
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 import {
   AddPrincipalUserRequest,
   dispatch,
@@ -14,7 +14,7 @@ import {
   useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface FormState {
   gstin: string;
@@ -107,7 +107,7 @@ export const useAddPrincipalUser = ({
           'You sell products directly to end customers through a physical or online store.',
       },
     ],
-    []
+    [],
   );
 
   const accountStatusOption = useMemo(
@@ -125,7 +125,7 @@ export const useAddPrincipalUser = ({
         title: 'Hold',
       },
     ],
-    []
+    [],
   );
 
   const industries = useMemo(
@@ -171,7 +171,7 @@ export const useAddPrincipalUser = ({
         description: 'Any Industry',
       },
     ],
-    []
+    [],
   );
 
   const [showAddressFields, setShowAddressFields] = useState(false);
@@ -205,7 +205,7 @@ export const useAddPrincipalUser = ({
     }
 
     if (name === 'mobileNumber') {
-      if (mobileNumberValidate(value).success) {
+      if (value.length <= getPhoneMaxLength()) {
         setFormData((prev) => ({ ...prev, [name]: value }));
       }
       return;
@@ -265,8 +265,13 @@ export const useAddPrincipalUser = ({
 
     if (!formData.mobileNumber) {
       newErrors.mobileNumber = 'Mobile number is required';
-    } else if (formData.mobileNumber.length !== 10) {
-      newErrors.mobileNumber = 'Mobile number must be 10 digits';
+    } else if (formData.mobileNumber.length) {
+      const phone =
+        isOpen.text === 'Edit'
+          ? splitPhoneNumber(formData.mobileNumber).phone
+          : formData.mobileNumber;
+      if (phone.length !== getPhoneMaxLength())
+        newErrors.mobileNumber = `Mobile number must be ${getPhoneMaxLength()} digits`;
     }
 
     if (!formData.businessCategory) {
@@ -328,7 +333,7 @@ export const useAddPrincipalUser = ({
         if (formData.validTill) {
           payload.gstValidityEndDate = moment(
             formData.validTill,
-            'DD/MM/YYYY'
+            'DD/MM/YYYY',
           ).format('YYYY-MM-DD');
         }
       }
@@ -352,7 +357,7 @@ export const useAddPrincipalUser = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
       onClose();
       setFormData(initialFormData);
@@ -364,7 +369,7 @@ export const useAddPrincipalUser = ({
           message: (updatePrincipalUserResponse?.error as any)?.data?.message,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [updatePrincipalUserResponse]);
@@ -379,7 +384,7 @@ export const useAddPrincipalUser = ({
     if (fetchPrincipalUserResponse?.isSuccess) {
       const workspceDetails = fetchPrincipalUserResponse?.data?.workspace;
       const categoryList = categories.find(
-        (c) => c.id === workspceDetails?.businessCategory
+        (c) => c.id === workspceDetails?.businessCategory,
       )?.title;
       const statusMap = {
         IMP: 'Implementation',
@@ -428,7 +433,7 @@ export const useAddPrincipalUser = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
     } else if (createPrincipalUserAPIResponse?.isError) {
       console.log(createPrincipalUserAPIResponse);
@@ -439,7 +444,7 @@ export const useAddPrincipalUser = ({
             ?.message,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [createPrincipalUserAPIResponse]);
