@@ -20,17 +20,12 @@ import {
   Product,
   campaignInitialState,
   AdSource,
-  useLazyListMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import {
-  checkIsValidFile,
-  convertUTCToIST,
-  uploadVideoToS3,
-} from '@zonofi/common';
+import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
@@ -114,7 +109,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
-  const [getBotByIdAPI, getBotByIdResponse] = useLazyListMessageBotsQuery();
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -418,12 +412,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
             ? true
             : false,
-
         campaignFrequencyEnable:
           !_.isUndefined(data_.schedule?.repeatFrequency) &&
           !_.isNull(data_.schedule?.repeatFrequency)
             ? true
             : false,
+        ...(data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+          ? {
+              selectedBot: {
+                botName: data_.botDetails.name ?? '',
+                status: data_.botDetails.isEnabled,
+                triggers: data_.botDetails.startConditionDescription ?? '',
+                botId: data_.botDetails.id,
+              },
+            }
+          : {}),
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
@@ -462,16 +465,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dateError,
         ...(productsData && { productsData }),
       });
-
-      if (data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)) {
-        getBotByIdAPI({
-          sellerWorkspaceId: workspace.id,
-          includeAdditionalSettings: true,
-          includeAnalytics: true,
-          isPlatForm: false,
-          id: data_.botId,
-        });
-      }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
           (member: any) => ({
@@ -494,23 +487,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
   }, [getCampaignDetailsResponse]);
-
-  useEffect(() => {
-    if (getBotByIdResponse?.isSuccess && getBotByIdResponse?.data) {
-      setCampaignData({
-        ...campaignData,
-        selectedBot: {
-          botName: getBotByIdResponse?.data?.data?.[0].name,
-          status:
-            getBotByIdResponse?.data?.data?.[0]?.settings?.whatsApp?.isEnabled,
-          triggers:
-            getBotByIdResponse?.data?.data?.[0]?.settings.whatsApp
-              ?.startConditionDescription ?? '',
-          botId: getBotByIdResponse?.data?.data?.[0].id,
-        },
-      });
-    }
-  }, [getBotByIdResponse]);
 
   useEffect(() => {
     let dateError = '';
@@ -884,19 +860,27 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
       formData.append('botId', campaignData?.selectedBot?.botId);
+    } else if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT &&
+      getCampaignDetailsResponse?.data?.data?.botId &&
+      !_.isEmpty(getCampaignDetailsResponse?.data?.data?.botId)
+    ) {
+      //@ts-ignore
+      formData.append('botId', null);
     }
 
-    if (actionType === CampaignActionType.CUSTOMER_EDIT) {
-      // Filter out already assigned customer IDs
-      const newCustomerIds = campaignData.customersIds?.filter(
-        (id) => !campaignData.assignedCustomerIds?.includes(id)
-      );
-      if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-        newCustomerIds.forEach((id) => {
-          formData.append('customerIds[]', id);
-        });
+    if (campaignData?.selectedBot?.botId)
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        // Filter out already assigned customer IDs
+        const newCustomerIds = campaignData.customersIds?.filter(
+          (id) => !campaignData.assignedCustomerIds?.includes(id)
+        );
+        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+          newCustomerIds.forEach((id) => {
+            formData.append('customerIds[]', id);
+          });
+        }
       }
-    }
 
     if (actionType === CampaignActionType.PRODUCT_EDIT) {
       // Filter out already assigned product IDs

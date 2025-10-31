@@ -13,6 +13,7 @@ import moment from 'moment';
 import React from 'react';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { getStatusTag } from '../../create-campaigns/views/bot-list';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -218,17 +219,33 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Bot Id"
+          text="Bot Name"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
         />
         {isRefreshing ? (
           <Skeleton width={50} />
-        ) : campaginDetails?.data?.botId &&
-          !_.isNull(campaginDetails?.data?.botId) &&
-          !_.isEmpty(campaginDetails?.data?.botId) ? (
-          <GetString text={campaginDetails?.data?.botId || '-'} />
+        ) : campaginDetails?.data?.botDetails?.name &&
+          !_.isNull(campaginDetails?.data?.botDetails?.name) &&
+          !_.isEmpty(campaginDetails?.data?.botDetails?.name) ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <GetString
+              text={campaginDetails?.data?.botDetails?.name || '-'}
+              style={{ ...globalStyles.mR4 }}
+            />
+
+            {campaginDetails?.data?.botDetails?.name &&
+              !_.isEmpty(campaginDetails?.data?.botDetails?.name) &&
+              getStatusTag(
+                campaginDetails?.data?.botDetails?.isEnabled ?? false
+              )}
+          </div>
         ) : (
           <GetString text="-" />
         )}

@@ -275,6 +275,8 @@ export const commsSlice = createSlice({
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
             ? state.issueThreads
+            : type === ChannelTypeEnum.GROUPTHREAD
+            ? state.groupThreads
             : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
