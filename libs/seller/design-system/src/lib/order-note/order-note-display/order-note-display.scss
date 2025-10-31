@@ -10,7 +10,6 @@
     display: flex;
     flex-direction: row;
     gap: 20px;
-    justify-content: space-between;
     align-items: flex-start;
 
     &-key {
@@ -36,10 +35,17 @@
       gap: 12px;
       align-items: center;
       justify-content: flex-start;
-      min-width: 160px;
-      width: auto;
-      max-width: 100%;
-
+      min-width: 700px;
+      flex: 1;
+      max-width: 700px;
+      &.order-location {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        a {
+          color: #32a7e8;
+        }
+      }
       &-input {
         border: none;
         border-bottom: 0.5px solid #d9d9d9;
@@ -96,4 +102,50 @@
 
 .required {
   color: var(--secondary-red-p-r6);
+}
+.other-details-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: scroll;
+  &-section {
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
+    width: max-content;
+
+    &-header {
+      border-bottom: 1px solid #d9d9d9;
+      padding: 6px 16px;
+      background-color: #f5f5f5;
+      border-top-right-radius: 8px;
+      border-top-left-radius: 8px;
+    }
+    &-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+    }
+  }
+}
+.order-location-input-helper-text {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  width: 100%;
+}
+.collect-payment-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  &-right {
+    display: flex;
+    flex-direction: column;
+  }
 }
