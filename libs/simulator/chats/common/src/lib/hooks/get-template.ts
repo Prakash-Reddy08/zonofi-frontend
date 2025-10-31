@@ -23,7 +23,7 @@ import {
   templateParams,
   MessageType,
   ChatActionType,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessageActionType,
   PaymentInvoiceData,
   invoiceArraySchema,
@@ -68,7 +68,7 @@ interface ButtonPayload {
 
 const onButtonPress = (
   type: string,
-  props: MessageEnvelope | ButtonPayload
+  props: WidgetMessageEnvelope | ButtonPayload
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
@@ -86,7 +86,7 @@ const onButtonPress = (
     );
   }
   // else {
-  const payload = props as MessageEnvelope;
+  const payload = props as WidgetMessageEnvelope;
   dispatch(
     updateSelectedMessage({
       action: type as MessageActionType,
@@ -99,7 +99,7 @@ const onButtonPress = (
 
 const TemplateButtonsMap = (
   isDistrbutor: boolean,
-  props: MessageEnvelope | ButtonPayload,
+  props: WidgetMessageEnvelope | ButtonPayload,
   isLoading?: boolean,
   buttonText?: string
 ): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
@@ -151,8 +151,8 @@ const TemplateButtonsMap = (
     onPress: () =>
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['accpetPayment', 'rejectPayment'].includes(x)
+    disabled: Object.keys((props as WidgetMessageEnvelope).actions || {}).some(
+      (x) => ['accpetPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -161,8 +161,8 @@ const TemplateButtonsMap = (
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: !isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
+    disabled: Object.keys((props as WidgetMessageEnvelope).actions || {}).some(
+      (x) => ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -196,7 +196,7 @@ const updateTemplateTypeButtonsMap = (
 };
 
 export const useGetTemplateFromData = (
-  envelope: MessageEnvelope
+  envelope: WidgetMessageEnvelope
 ): {
   template: MsgTemplate;
   buttons: TemplateButtons[];
@@ -242,7 +242,7 @@ export const useGetTemplateFromData = (
 
   const buttonPropsMap: Record<
     TemplateButtonKeys,
-    MessageEnvelope | ButtonPayload
+    WidgetMessageEnvelope | ButtonPayload
   > = {
     view_order: isWeb()
       ? envelope

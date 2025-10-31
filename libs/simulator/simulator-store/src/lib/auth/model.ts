@@ -1,5 +1,3 @@
-import { Permission } from '../sent-team-invites/model';
-
 export enum AppName {
   SELLER = 'SELLER',
   FIELD_COLLECT = 'FIELD_COLLECT',
@@ -344,6 +342,17 @@ export interface Role {
   permissions: Permission[]; // Assuming permissions is an array of strings
 }
 
+export interface Slug {
+  id: string;
+  title: string;
+  slug: string;
+}
+
+export interface Permission {
+  code: string;
+  slugs: Slug[];
+}
+
 export type EntityViewType = 'dataView' | 'dataCreate' | 'dataEdit';
 
 export interface GetWorkspaceRolesResponse {
@@ -609,4 +618,15 @@ export interface WorkspaceAutResponse {
   workspacesDetails: workspacesDetails;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface CreateUserResponse {
+  firstName: string;
+  id: string;
+  email?: string;
+  updatedAt?: string;
+  isProfileUpdate?: boolean;
+  mobile?: string;
+  workspaceRoles: any;
+  role?: string;
 }

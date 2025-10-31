@@ -1,211 +1,165 @@
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
 import {
+  CountriesList,
   CustomInputTextArea,
   CustomSwipeableDrawer,
-  WelcomeMenu,
   WhatsappChatMenu,
 } from './components';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
-import { ReplyView } from '@zonofi/simulator-chats-web/message-template/reply-view';
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
+import { useWidgetContext } from './hooks/widget-context-provider';
 
-interface MobileWhatsappSimulatorProps {
-  branding: {
-    primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
-    headerBackground: string;
-  };
-  welcomeMessage: string;
-  launcher: {
-    position: string;
-    sideSpacing: number;
-    bottomSpacing: number;
-  };
-}
-
-export const MobileWhatsappSimulator: React.FC<
-  MobileWhatsappSimulatorProps
-> = ({
-  branding: { primaryColor, homeScreenLogo, launcherLogo, headerBackground },
-  welcomeMessage,
-  launcher: { position, sideSpacing, bottomSpacing },
-}) => {
+export const MobileWhatsappSimulator: React.FC = () => {
   const {
-    changeToZonoMoneySimulator,
-    chatContainerRef,
-    clickOnReplyMessage,
-    closeReplyToMessage,
+    closeCountriesDrawer,
     containerRef,
+    countryDrawerOpen,
     firmName,
-    groupedMessages,
     handleKeyDown,
+    hideInput,
     inputRef,
+    isUrlLoading,
     menuItems,
     msgText,
     onCloseMenu,
-    onCloseWelcomeMenu,
-    onMenuClick,
     onMenuItemClick,
-    onOpenWelcomeMenu,
     onSendMenuClick,
-    onSendWelcomeMenuOption,
     openMenu,
-    openWelcomeMenu,
-    publishQuickReply,
-    replyData,
-    scrollToItem,
+    selectedCountry,
     sendWhatsappMessage,
     setMsgText,
+    setSelectedCountry,
     setSimulatorScreen,
     simulatorScreen,
+    simulatorUrlDomain,
     quickReply,
     zonoMoneyUrl,
-  } = useMobileWhatsappSimulator();
+    chatWidgetTheme,
+  } = useWidgetContext();
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
-      <div className="mobile-whatsapp-simulator-header">
-        <div className="profile-bar">
-          <div className="profile-bar-left">
-            {/* <img
-              src={JTBD_SVGS.BackBlackIcon}
-              alt=""
-              className="profile-bar-left-back"
-              onClick={() => {
-                openConfirmationModal?.();
-              }}
-            /> */}
-            <div className="profile-bar-left-data">
-              <img
-                src={JTBD_PNGS.ProfileIcon}
-                alt=""
-                className="profile-bar-left-data-icon"
-              />
-              <div className="profile-bar-left-data-details">
-                <span className="details-heading tertiary-font-medium">
-                  {firmName}
-                </span>
-              </div>
-            </div>
-          </div>
+      <div
+        className="profile-bar"
+        style={{ background: chatWidgetTheme?.branding?.primaryColor }}
+      >
+        <img
+          src={
+            chatWidgetTheme?.branding?.homeScreenLogo ?? JTBD_PNGS.ProfileIcon
+          }
+          alt=""
+          className="profile-bar-icon"
+        />
+        <div className="profile-bar-details">
+          <span className="details-heading tertiary-font-bold">{firmName}</span>
         </div>
       </div>
       <div
         className="mobile-whatsapp-simulator-body"
         style={{
-          background: `url(${JTBD_PNGS.MobileWhatsappBackground})`,
+          background: chatWidgetTheme?.colors?.chatBackgroundColor,
         }}
         ref={containerRef}
       >
-        <WhatsappChatSimulator
-          changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-          chatContainerRef={chatContainerRef}
-          clickOnReplyMessage={clickOnReplyMessage}
-          groupedMessages={groupedMessages}
-          onMenuClick={onMenuClick}
-          publishQuickReply={publishQuickReply}
-          scrollToItem={scrollToItem}
-        />
+        <WhatsappChatSimulator />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
-        {replyData && (
-          <div className="reply-view-container">
-            <ReplyView
-              envelope={replyData?.replyForMessage}
-              replyData={replyData?.replyForMessage}
-              key={replyData?.key}
-              scrollToItem={scrollToItem}
-              msgId={replyData?.msgId}
-            />
-            <img
-              src={JTBD_SVGS.CloseBlackIcon}
-              alt=""
-              className="reply-view-container-close"
-              onClick={closeReplyToMessage}
-            />
-          </div>
-        )}
-        <div className="chat-bar">
-          <img
-            src={JTBD_SVGS.AddGreenIcon}
-            alt=""
-            className="chat-bar-add"
-            onClick={onOpenWelcomeMenu}
-          />
-          <div className="chat-bar-input">
-            <CustomInputTextArea
-              value={msgText}
-              onChange={(e) => {
-                setMsgText(e.target.value);
-              }}
-              minRows={1}
-              maxRows={4}
-              adornmentPosition="bottom"
-              inputTextAreaStyle={{
-                fontSize: '16px',
-                resize: 'none',
-                overflow: 'hidden',
-                outline: 'none',
-                lineHeight: '24px',
-                letterSpacing: '0.2px',
-              }}
-              inputFieldProps={{
-                onKeyDown: handleKeyDown,
-              }}
-              placeholder="Ask me anything"
-              ref={inputRef}
-            />
-          </div>
-          <img
-            src={JTBD_SVGS.SendGreenIcon}
-            alt=""
-            className="chat-bar-send"
-            height={38}
-            onClick={() => sendWhatsappMessage()}
-          />
+        <div
+          className="chat-bar"
+          style={{
+            background: chatWidgetTheme?.colors?.senderTextColor,
+          }}
+        >
+          {!hideInput && (
+            <>
+              <div className="chat-bar-input">
+                <CustomInputTextArea
+                  value={msgText}
+                  onChange={(e) => {
+                    setMsgText(e.target.value);
+                  }}
+                  minRows={1}
+                  maxRows={4}
+                  adornmentPosition="bottom"
+                  inputTextAreaStyle={{
+                    fontSize: '16px',
+                    background:
+                      chatWidgetTheme?.colors?.inputTextAreaBackgroundColor,
+                    resize: 'none',
+                    overflow: 'hidden',
+                    outline: 'none',
+                    lineHeight: '24px',
+                    letterSpacing: '0.2px',
+                    // marginLeft: '10px !important',
+                    margin: '0px !important',
+                    // padding: '0px 12px',
+                    borderRadius: '21px',
+                  }}
+                  inputFieldProps={{
+                    onKeyDown: handleKeyDown,
+                  }}
+                  placeholder="Ask me anything"
+                  ref={inputRef}
+                />
+              </div>
+              <div
+                className="chat-bar-send"
+                onClick={() => sendWhatsappMessage()}
+                style={{
+                  backgroundColor: chatWidgetTheme?.branding?.primaryColor,
+                }}
+              >
+                <img
+                  src={JTBD_SVGS.SendIcon}
+                  alt=""
+                  width={16}
+                  height={18}
+                  className="chat-bar-send-icon"
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
-      {openMenu && (
+      {
         <CustomSwipeableDrawer
-          open={openMenu}
+          open={countryDrawerOpen}
+          onClose={closeCountriesDrawer}
+          height="60%"
+          maxHeight="60%"
+        >
+          <CountriesList
+            closeCountriesDrawer={closeCountriesDrawer}
+            selectedCountry={selectedCountry}
+            setSelectedCountry={setSelectedCountry}
+            showCountryCode={true}
+          />
+        </CustomSwipeableDrawer>
+      }
+      <CustomSwipeableDrawer
+        open={openMenu}
+        onClose={onCloseMenu}
+        maxHeight="80%"
+        height="80%"
+      >
+        <WhatsappChatMenu
+          items={menuItems}
           onClose={onCloseMenu}
-          maxHeight="80%"
-          height="80%"
-        >
-          <WhatsappChatMenu
-            items={menuItems}
-            onMenuItemClick={onMenuItemClick}
-            onSendClick={onSendMenuClick}
-            quickReply={quickReply}
-          />
-        </CustomSwipeableDrawer>
-      )}
-      {openWelcomeMenu && (
-        <CustomSwipeableDrawer
-          open={openWelcomeMenu}
-          onClose={onCloseWelcomeMenu}
-          height="70%"
-          maxHeight="70%"
-          showHandle={false}
-        >
-          <WelcomeMenu
-            onClose={onCloseWelcomeMenu}
-            onMenuItemClick={onMenuItemClick}
-            onSendClick={onSendWelcomeMenuOption}
-            quickReply={quickReply}
-          />
-        </CustomSwipeableDrawer>
-      )}
+          onMenuItemClick={onMenuItemClick}
+          onSendClick={onSendMenuClick}
+          quickReply={quickReply}
+        />
+      </CustomSwipeableDrawer>
       <ZonoMoneySimulator
+        isLoading={isUrlLoading}
         onClose={() => {
           setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
         }}
         open={simulatorScreen === SimulatorScreenEnum.ZONOMONEY}
+        simulatorUrlDomain={simulatorUrlDomain}
         zonoMoneyUrl={zonoMoneyUrl}
       />
     </div>
