@@ -4,6 +4,7 @@ import {
   AppliedSiftFilterView,
   CustomHeader,
   CustomDateDropdown,
+  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -45,6 +46,7 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -536,8 +538,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                   open: openCalender,
                   setOpen: setOpenCalender,
                 }}
-                // Please Use Sift Filter
-                filter={{}}
+                filter={{
+                  stringInputItemOptions: [StringInputItemOptions.botName],
+                }}
                 SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
                 extraJSXElements={
                   isUserPermittedToCreateCampaign
@@ -552,6 +555,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <AppliedSiftFilterView
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
+              <AppliedSmartFilterView />
               <div className="campaign-screen-container-view-table-wrapper">
                 {campaignListResponse?.isUninitialized ||
                 campaignListResponse.isLoading ? (
