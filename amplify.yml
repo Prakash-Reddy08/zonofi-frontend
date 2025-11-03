@@ -11,10 +11,16 @@ frontend:
         - 'find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;'
     build:
       commands:
-        - 'echo "Building cs-app..."'
         - 'export NODE_OPTIONS="--max-old-space-size=6144"'
-        - 'yarn build-field-ops-app-zono-digital:qa'
-        - 'ls -la dist/apps/field-ops-app/assets/ | head -20'
+        - |
+          if [ "$USER_BRANCH" = "qa" ]; then
+            yarn build-cs-app-zono-digital:qa
+          elif [ "$USER_BRANCH" = "prod" ]; then
+            yarn build-cs-app-zono-digital:prod
+          else
+            echo "Unknown USER_BRANCH: $USER_BRANCH"
+            exit 1
+          fi
     postBuild:
       commands:
         - 'echo "Verifying asset file integrity..."'

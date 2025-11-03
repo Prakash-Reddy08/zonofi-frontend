@@ -95,7 +95,7 @@
       display: flex;
       gap: 20px;
       align-items: center;
-      margin-left: 17px;
+      margin-left: 0px;
       position: relative;
 
       &-imgTag {
@@ -228,4 +228,12 @@
     border-color: rgb(52, 167, 232);
   }
 
+}
+
+.fixActionColumn.product-data-table.tour-campaign-data-table table.generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.product-data-table.tour-campaign-data-table table.generic-table.table tr td:first-child {
+  padding-left: 16px !important;
 }

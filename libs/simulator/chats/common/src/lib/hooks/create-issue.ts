@@ -1,4 +1,4 @@
-import { MessageEnvelope, MessageType } from '@zonofi/simulator-common';
+import { WidgetMessageEnvelope, MessageType } from '@zonofi/simulator-common';
 import {
   ThreadMemberRole,
   CreateIssueThread,
@@ -17,7 +17,7 @@ import { usePublishMessage } from './publish-message';
 import { isArray } from 'lodash';
 
 export const useCreateIssueThread = (
-  envelope: MessageEnvelope,
+  envelope: WidgetMessageEnvelope,
   navigateToIssueThread: (threadId?: string) => void
 ) => {
   const pubnub = usePubNub();

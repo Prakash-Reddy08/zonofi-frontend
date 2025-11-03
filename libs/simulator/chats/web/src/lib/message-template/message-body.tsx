@@ -3,15 +3,23 @@ import { chatStyles, MessageBodyProps } from '@zonofi/simulator-chats-common';
 import { extractLinks, theme } from '@zonofi/simulator-common';
 import DOMPurify from 'dompurify';
 import Parser from 'html-react-parser';
+import { getChatWidgetTheme, useAppSelector } from '@zonofi/simulator-store';
 
-export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
+export const MessageBody: React.FC<MessageBodyProps> = ({ text, variant }) => {
   if (text.length === 0) return null;
   const parts = (text || '')?.split(/(\*.*?\*|_.*?_)/g) || [];
-
+  const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
+  console.log(variant, 'variant ==========>');
   return (
     <div
       className="message-body comms-font-size-regular"
-      style={chatStyles.fontRegular14Primary}
+      style={{
+        ...chatStyles.fontRegular14Primary,
+        color:
+          variant !== 'sender'
+            ? chatWidgetTheme?.colors?.senderTextColor
+            : chatWidgetTheme?.colors?.receiverTextColor,
+      }}
     >
       {parts.map((part, index) => {
         if (part.startsWith('*') && part.endsWith('*')) {
