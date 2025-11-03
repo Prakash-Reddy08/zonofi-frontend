@@ -176,7 +176,32 @@ export const ZohoInstallView = ({
       }) || []
     );
   };
+  const handleZohoAuth = () => {
+    const authUrl = `https://accounts.zoho.com/oauth/v2/auth?scope=ZohoBooks.fullaccess.ALL&client_id=1000.A75ZTUXDZF6O6N10ZQLQ66TGE8KZWE&state=${workspaceId}&response_type=code&redirect_uri=https%3A%2F%2Fapi-qa.zono.digital%2Ferp-integration%2Fapi%2Fzoho%2Foauth%2Fcallback%2F&access_type=offline&prompt=consent`;
 
+    // Open popup window centered on screen
+    const width = 600;
+    const height = 700;
+    const left = window.screenX + (window.outerWidth - width) / 2;
+    const top = window.screenY + (window.outerHeight - height) / 2;
+
+    const popup = window.open(
+      authUrl,
+      'ZohoAuth',
+      `width=${width},height=${height},left=${left},top=${top}`
+    );
+
+    if (!popup) {
+      alert('Please allow popups for this site.');
+      return;
+    }
+    const popupChecker = setInterval(() => {
+      if (popup.closed) {
+        clearInterval(popupChecker);
+        console.log('Popup closed — calling API...');
+      }
+    }, 500);
+  };
   const {
     customerLink,
     invoiceLink,
@@ -254,6 +279,21 @@ export const ZohoInstallView = ({
   return (
     <>
       <div className="zoho-install-view">
+        <div className="zoho-install-view-auth-container">
+          <div className="primary-font-semibold seller-font-size-medium">
+            Authentication
+          </div>
+          <div className="zoho-install-view-auth-container-content">
+            <div className="primary-font-regular seller-font-size-medium">
+              Sign In into Zoho Books to continue authentication
+            </div>
+            <ZoButton
+              onClick={handleZohoAuth}
+              className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+              label={'Authenticate'}
+            />
+          </div>
+        </div>
         <div className="zoho-install-view-credentials-container">
           <div className="primary-font-semibold seller-font-size-medium">
             API Key's
