@@ -1,3 +1,4 @@
+// ------- seller hub screens -------
 export * from './customer-screens';
 export * from './order-screens';
 export * from './unauthorized-screens';
@@ -10,3 +11,5 @@ export * from './invoices-screens';
 export * from './conversation-screens';
 export * from './choose-plan-screen';
 export * from './layout';
+
+// ------- field ops screens -------
