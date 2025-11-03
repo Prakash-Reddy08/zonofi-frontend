@@ -4,23 +4,16 @@ import {
   useLazyGetSupportUserQuery,
   useUpdateSupportUserMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  Button,
-  InputField,
-  Strings,
-  Theme,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import React, { useContext, useRef, useState } from 'react';
+import { Button, Theme, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import {
   emailValidate,
   getConfigValue,
+  getPhoneMaxLength,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/common';
-import { Prev } from 'react-bootstrap/esm/PageItem';
 import { ZoInputText } from '@zonofi/zo-components';
 
 interface CreateUser {
@@ -199,7 +192,7 @@ export const AddUserAction: React.FC<Props> = ({
       prefixStyles: {
         paddingTop: 10,
       },
-      maxLength: 10,
+      maxLength: getPhoneMaxLength(),
     },
     {
       label: 'Email',
@@ -271,6 +264,7 @@ export const AddUserAction: React.FC<Props> = ({
               style: {
                 width: '100%',
               },
+              maxLength: inputProps.maxLength,
             }}
             customZoInputContainerStyle={{
               marginBottom: 3,
@@ -279,9 +273,6 @@ export const AddUserAction: React.FC<Props> = ({
             required={true}
             name={''}
             onBlur={(value) => {
-              if (inputProps?.key === 'mobileNumber' && value.length > 15) {
-                return;
-              }
               setUserDetails((prevState) => ({
                 ...prevState,
                 [inputProps.key]: value,

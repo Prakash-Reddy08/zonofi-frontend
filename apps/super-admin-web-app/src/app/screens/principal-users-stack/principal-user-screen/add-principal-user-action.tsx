@@ -12,7 +12,6 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
-import Popup from 'reactjs-popup';
 import {
   emailValidate,
   getConfigValue,

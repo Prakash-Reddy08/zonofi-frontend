@@ -56,7 +56,7 @@ export function App() {
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
-        <BrowserRouter basename="/seller/">
+        <BrowserRouter basename="/seller">
           <NotificationToastProvider>
             <AppNavigator />
           </NotificationToastProvider>

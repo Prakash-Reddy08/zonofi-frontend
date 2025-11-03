@@ -12,6 +12,7 @@ import {
   updateActionToastData,
   useAppSelector,
   useLazyCloneMessageBotsQuery,
+  useDeleteBotFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
@@ -34,6 +35,8 @@ export const useMessageBotsList = ({
   const [cloneMessageBot, cloneMessageBotResponse] =
     useLazyCloneMessageBotsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [deleteBotCampaign, deleteBotCampaignResponse] =
+    useDeleteBotFromCampaignMutation();
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -185,7 +188,15 @@ export const useMessageBotsList = ({
       kebabOptions.push({
         icon: SHARED_SVGS.DeleteIcon,
         text: 'Delete',
-        onClick: () => deleteMessageBot(item?.id),
+        onClick: () => {
+          deleteBotCampaign({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              botIds: [item?.id],
+            },
+          });
+          deleteMessageBot(item?.id);
+        },
       });
 
       const onViewResults = () => {
