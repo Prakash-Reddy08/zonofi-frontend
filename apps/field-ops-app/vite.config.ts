@@ -1,9 +1,10 @@
-import { defineConfig } from 'vite';
+import { defineConfig, splitVendorChunkPlugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
+import { analyzer } from 'vite-bundle-analyzer';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
@@ -11,7 +12,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   srcDir: 'public',
   // filename: 'sw.js',
   // injectManifest: {
-  //   // swSrc: 'apps/fields-ops-app/public/sw.js',
+  //   swSrc: 'apps/fields-ops-app/public/sw.js',
   //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
   //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   // },
@@ -44,6 +45,8 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     ],
     theme_color: '#ffffff',
     background_color: '#ffffff',
+    start_url: '/',
+    scope: '/',
     display: 'standalone',
     orientation: 'portrait',
   },
@@ -54,6 +57,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
 };
 
 export default defineConfig({
+  base: '/',
   server: {
     host: '0.0.0.0',
     port: 4200,
@@ -74,7 +78,27 @@ export default defineConfig({
     VitePWA({
       ...manifestForPlugIn,
     }),
+    splitVendorChunkPlugin(),
+    // analyzer({
+    //   analyzerMode: 'json',
+    // }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            // extract package name dynamically from path
+            const parts = id.split('node_modules/')[1].split('/');
+            const pkgName = parts[0].startsWith('@')
+              ? parts.slice(0, 2).join('/')
+              : parts[0];
+            return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
+          }
+        },
+      },
+    },
+  },
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
   },

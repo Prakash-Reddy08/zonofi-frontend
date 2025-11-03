@@ -16,20 +16,22 @@
   }
 
   &-default-tag {
-    padding: 4px;
+    padding: 4px 8px;
     border-radius: 4px;
     background-color: #c2dbff;
+    text-transform: capitalize;
   }
 
   &-status-tag {
     display: flex;
-    padding: 4px;
+    padding: 4px 8px;
     border-radius: 4px;
 
     &-active {
       color: #135439;
       background-color: #ccefe0;
     }
+
     &-inactive {
       color: #631805;
       background-color: #f7cfc5;
@@ -41,4 +43,40 @@
     color: #34a7e8;
     cursor: pointer;
   }
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+  min-width: 40px !important;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.botsList-data-table .generic-table.table tr:hover td:last-child {
+  background-color: #ebf6fd !important;
 }

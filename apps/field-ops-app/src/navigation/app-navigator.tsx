@@ -1,20 +1,32 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
+  FIELD_OPS_ROUTES,
   LoadingScreen,
   NotificationToast,
-  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
+  getWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { LoginSignupScreen, UnauthorizedScreen } from '../screens';
+import { LoginSignupScreen } from '../screens';
+import { FieldOpsHomeScreen } from '../screens/home/home';
+import { useAppInitialization } from './app-initialization';
 
-const LOGIN_REDIRECT_PATHS = ['/', SELLER_WEBAPP_ROUTES.LOGIN] as const;
-const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
+const UnauthorizedScreen = lazy(() =>
+  import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
+    (m) => ({ default: m.UnauthorizedScreen })
+  )
+);
+
+const FieldOpsCustomerListScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/customer-screens/field-ops-customer-list/field-ops-customers-list'
+  ).then((m) => ({ default: m.FieldOpsCustomerListScreen }))
+);
 
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -22,9 +34,11 @@ export const AppNavigator: React.FC = () => {
 
   const location = useLocation();
 
+  const { isLoading } = useAppInitialization();
+
   const loginRedirect = (
     <Navigate
-      to={SELLER_WEBAPP_ROUTES.LOGIN}
+      to={FIELD_OPS_ROUTES.LOGIN}
       replace
       state={{
         replace: true,
@@ -34,28 +48,36 @@ export const AppNavigator: React.FC = () => {
   );
 
   return (
-    <>
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
         {!isEmpty(workspace) && isAuthenticated && (
           <>
             {/* Root and login redirects */}
-            {LOGIN_REDIRECT_PATHS.map((path) => (
-              <Route
-                key={path}
-                path={path}
-                element={
-                  <Navigate
-                    to={defaultRedirectPath}
-                    replace
-                    state={{
-                      replace: true,
-                      state: { refUrl: location.pathname + location.search },
-                    }}
-                  />
-                }
-              />
-            ))}
+            <Route
+              key={FIELD_OPS_ROUTES.LOGIN}
+              path={FIELD_OPS_ROUTES.LOGIN}
+              element={
+                <Navigate
+                  to={FIELD_OPS_ROUTES.HOME}
+                  replace
+                  state={{
+                    replace: true,
+                    state: { refUrl: location.pathname + location.search },
+                  }}
+                />
+              }
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.HOME}
+              element={<FieldOpsHomeScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
+              element={<FieldOpsCustomerListScreen />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
@@ -64,21 +86,18 @@ export const AppNavigator: React.FC = () => {
 
         {/* Loading state for authenticated users without workspace */}
         {isAuthenticated && isEmpty(workspace) && (
-          <Route
-            path={SELLER_WEBAPP_ROUTES.LOGIN}
-            element={<LoadingScreen />}
-          />
+          <Route path={FIELD_OPS_ROUTES.LOGIN} element={<LoadingScreen />} />
         )}
 
         {/* Unauthenticated routes */}
         {!isAuthenticated && (
           <>
             <Route
-              path={SELLER_WEBAPP_ROUTES.LOGIN}
+              path={FIELD_OPS_ROUTES.LOGIN}
               element={<LoginSignupScreen />}
             />
             <Route
-              path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
+              path={FIELD_OPS_ROUTES.ERROR_SCREEN}
               element={<UnauthorizedScreen />}
             />
             <Route path="/" element={loginRedirect} />
@@ -88,6 +107,6 @@ export const AppNavigator: React.FC = () => {
       </Routes>
 
       <NotificationToast />
-    </>
+    </Suspense>
   );
 };
