@@ -68,7 +68,9 @@ const CreateInvoiceSucessScreen = lazy(() =>
   }))
 );
 const CustomerDetailsScreen = lazy(() =>
-  import('@zonofi/seller-ops').then((m) => ({
+  import(
+    '@zonofi/seller-ops/customer-screens/customer-details/customer-details-screen'
+  ).then((m) => ({
     default: m.CustomerDetailsScreen,
   }))
 );
