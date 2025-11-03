@@ -97,5 +97,6 @@ export const zonoApi = createApi({
     'Rewards',
     'Profile',
     'Visits',
+    'FiledOps',
   ],
 });
