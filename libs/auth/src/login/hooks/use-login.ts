@@ -1,30 +1,11 @@
-import {
-  // Auth Slice
-  authenticate,
-  getEmailOtp,
-  getOtp,
-
-  // Auth API
-
-  // Store
-  dispatch,
-  useAppSelector,
-
-  // Workspace
-  onAuthSuccess,
-  AuthChannel,
-  updateUserRoles,
-  OnGuestUserAuthenticated,
-} from '@zonofi/zono-money-store';
-import { SellerDetails } from '@zonofi/zo-types';
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { isEmpty } from 'lodash';
 import { CountryObject } from '@zonofi/i18n';
-import { isPhoneNumberValid } from '@zonofi/common';
+import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 import {
+  AuthChannel,
   ResendOTPMutationState,
   ResendOTPRequest,
   ResendOTPResponse,
@@ -38,9 +19,18 @@ import {
 import { SerializedError } from '@reduxjs/toolkit';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 
+interface LoginDetails {
+  emailId: string;
+  isEmail: boolean;
+  phoneNumber: string;
+}
+
 export const useLogin = ({
-  onUpdateValue,
-  sellerDetails,
+  emailOtp,
+  dispatchAuthenticate,
+  dispatchGuestUser,
+  dispatchUserRoles,
+  mobileOtp,
   resendOTPApiRes,
   resendOTPApiReq,
   sendOTPAPI,
@@ -48,9 +38,11 @@ export const useLogin = ({
   verifyOTPApiRes,
   verifyOTPApiReq,
 }: {
-  onOtpVerified: () => void;
-  onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: Partial<SellerDetails>;
+  emailOtp: string;
+  dispatchAuthenticate: (val: UserData) => void;
+  dispatchGuestUser: (val: string) => void;
+  dispatchUserRoles: (val: string[]) => void;
+  mobileOtp: string;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
     arg: ResendOTPRequest
@@ -71,8 +63,11 @@ export const useLogin = ({
     { data: UserData } | { error: SerializedError | FetchBaseQueryError }
   >;
 }) => {
-  const otpFromStore = useAppSelector(getOtp);
-  const emailOtpFromStore = useAppSelector(getEmailOtp);
+  const [loginDetails, setLoginDetails] = useState<LoginDetails>({
+    phoneNumber: '',
+    emailId: '',
+    isEmail: false,
+  });
   const location = useLocation();
   const mobileInputRef = useRef<HTMLDivElement | null>(null);
   const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
@@ -111,11 +106,18 @@ export const useLogin = ({
     ).padStart(2, '0')}`;
   };
 
+  const onUpdateValue = (key: string, value: string | boolean) => {
+    setLoginDetails((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
   const handleInputChange = (e: { target: { value: string } }) => {
     const inputValue = e.target.value;
 
     // Only allow email on login screen
-    if (sellerDetails.isEmail && isLoginScreen) {
+    if (loginDetails.isEmail && isLoginScreen) {
       setLoginVal(inputValue);
     } else {
       // For non-login screens, only allow numeric input
@@ -173,7 +175,7 @@ export const useLogin = ({
     };
 
     // Only allow email validation on login screen
-    if (sellerDetails.isEmail && isLoginScreen) {
+    if (loginDetails.isEmail && isLoginScreen) {
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,
@@ -203,7 +205,7 @@ export const useLogin = ({
     let payload = {};
 
     // Only allow email on login screen
-    if (sellerDetails.isEmail && isLoginScreen) {
+    if (loginDetails.isEmail && isLoginScreen) {
       payload = {
         authChannel: 'email' as AuthChannel,
         email: loginVal,
@@ -220,11 +222,11 @@ export const useLogin = ({
     if (isValid) {
       sendOTPAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail, isLoginScreen, selectedCountry]);
+  }, [loginVal, loginDetails.isEmail, isLoginScreen, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
     // Only allow email on login screen
-    if (sellerDetails.isEmail && isLoginScreen) {
+    if (loginDetails.isEmail && isLoginScreen) {
       setIsLoading(true);
       verifyOTPApiReq({
         authChannel: 'email' as AuthChannel,
@@ -242,17 +244,17 @@ export const useLogin = ({
         mfaStatus: false,
       });
     }
-  }, [loginVal, otpToLogin, sellerDetails.isEmail, isLoginScreen]);
+  }, [loginVal, otpToLogin, loginDetails.isEmail, isLoginScreen]);
 
   const resendOTPInput = () => {
     // Only allow email on login screen
-    if (sellerDetails.isEmail && isLoginScreen) {
+    if (loginDetails.isEmail && isLoginScreen) {
       resendOTPApiReq({ authChannel: 'email' as AuthChannel, email: loginVal });
     } else {
       // For non-login screens, always use mobile
       resendOTPApiReq({
         authChannel: 'mobile' as AuthChannel,
-        mobile: `${selectedCountry}${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
       });
     }
     setOtpToLogin('');
@@ -280,27 +282,23 @@ export const useLogin = ({
 
   useEffect(() => {
     if (sendOTPAPIResponse.isSuccess && sendOTPAPIResponse?.data) {
-      if (sellerDetails.isEmail) {
+      if (loginDetails.isEmail) {
         if (sendOTPAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
-          dispatch(
-            OnGuestUserAuthenticated(sendOTPAPIResponse?.data?.temptoken)
-          );
+          dispatchGuestUser(sendOTPAPIResponse?.data?.temptoken);
         } else if (sendOTPAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOTPAPIResponse?.data?.email?.message);
         } else if (sendOTPAPIResponse?.data?.message) {
           setErrorMessage(sendOTPAPIResponse?.data?.message);
         }
-      } else if (!sellerDetails.isEmail) {
+      } else if (!loginDetails.isEmail) {
         if (sendOTPAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
-          dispatch(
-            OnGuestUserAuthenticated(sendOTPAPIResponse?.data?.temptoken)
-          );
+          dispatchGuestUser(sendOTPAPIResponse?.data?.temptoken);
         } else if (sendOTPAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOTPAPIResponse?.data?.mobile?.message);
         } else if (sendOTPAPIResponse?.data?.message) {
@@ -310,6 +308,11 @@ export const useLogin = ({
           });
         }
       }
+    } else if (sendOTPAPIResponse?.isError && sendOTPAPIResponse?.error) {
+      setInputErrors({
+        isError: true,
+        errorMsg: (sendOTPAPIResponse?.error as any)?.data?.message || '',
+      });
     }
   }, [sendOTPAPIResponse]);
 
@@ -328,19 +331,15 @@ export const useLogin = ({
         );
       } else {
         // Encrypt sensitive data before redirect
-        if (sellerDetails.isEmail) {
+        if (loginDetails.isEmail) {
           onUpdateValue('emailId', loginVal || '');
         }
 
         // Update user roles
         !isEmpty(verifyOTPApiRes?.data?.workspaceRoles) &&
-          dispatch(
-            updateUserRoles(verifyOTPApiRes?.data?.workspaceRoles ?? [])
-          );
+          dispatchUserRoles(verifyOTPApiRes?.data?.workspaceRoles ?? []);
 
         const dataToTransfer = verifyOTPApiRes?.data;
-        dispatch(onAuthSuccess(dataToTransfer));
-
         // Simple base64 encoding (use proper encryption in production)
         const encodedData = btoa(JSON.stringify(dataToTransfer));
 
@@ -350,21 +349,20 @@ export const useLogin = ({
         if (baseUrl.endsWith('/')) {
           baseUrl = baseUrl.slice(0, -1);
         }
-        // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
-        dispatch(authenticate());
+        dispatchAuthenticate(dataToTransfer);
       }
     }
   }, [verifyOTPApiRes]);
 
   useEffect(() => {
     // Only allow email on login screen
-    if (sellerDetails.isEmail && isLoginScreen) {
-      setOtpToLogin(emailOtpFromStore);
+    if (loginDetails.isEmail && isLoginScreen) {
+      setOtpToLogin(emailOtp);
     } else {
       // For non-login screens, always use mobile
-      setOtpToLogin(otpFromStore);
+      setOtpToLogin(mobileOtp);
     }
-  }, [otpFromStore, emailOtpFromStore, isLoginScreen]);
+  }, [mobileOtp, emailOtp, isLoginScreen]);
 
   useEffect(() => {
     if (showOtpInput) {
@@ -439,7 +437,7 @@ export const useLogin = ({
       //@ts-ignore
       if (resendOTPApiRes?.error?.status === 404) {
         // Only allow email on login screen
-        if (sellerDetails.isEmail && isLoginScreen) {
+        if (loginDetails.isEmail && isLoginScreen) {
           sendOTPAPI({ authChannel: 'email' as AuthChannel, email: loginVal });
         } else {
           // For non-login screens, always use mobile
@@ -457,25 +455,25 @@ export const useLogin = ({
   }, [resendOTPApiRes]);
 
   useEffect(() => {
-    if (sellerDetails.phoneNumber || (sellerDetails.emailId && isLoginScreen)) {
+    if (loginDetails.phoneNumber || (loginDetails.emailId && isLoginScreen)) {
       setShowOtpInput(true);
     }
   }, [
-    sellerDetails.isEmail,
-    sellerDetails.phoneNumber,
-    sellerDetails.emailId,
+    loginDetails.isEmail,
+    loginDetails.phoneNumber,
+    loginDetails.emailId,
     isLoginScreen,
   ]);
 
   useEffect(() => {
-    if (sellerDetails.phoneNumber) {
+    if (loginDetails.phoneNumber) {
       setShowOtpInput(true);
-      setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
+      setLoginVal(loginDetails.phoneNumber.replace('091', ''));
       onUpdateValue?.('isEmail', false);
-    } else if (sellerDetails?.emailId && isLoginScreen) {
+    } else if (loginDetails?.emailId && isLoginScreen) {
       // Only allow email on login screen
       setShowOtpInput(true);
-      setLoginVal(sellerDetails.emailId);
+      setLoginVal(loginDetails.emailId);
       onUpdateValue?.('isEmail', true);
     }
   }, [isLoginScreen]);
@@ -505,7 +503,7 @@ export const useLogin = ({
     setLoginVal,
     otpToLogin,
     setOtpToLogin,
-    isEmail: sellerDetails.isEmail,
+    isEmail: loginDetails.isEmail,
     onGenerateOtp,
     sendOTPAPIResponse,
     showOtpInput,

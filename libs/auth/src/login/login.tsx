@@ -1,11 +1,9 @@
 import React from 'react';
 import { ZoHubInputText } from '../zo-hub-input/zo_hub_input';
-import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import './login.scss';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
-import { SellerDetails } from '@zonofi/zo-types';
 import { useNavigate } from 'react-router-dom';
 import { CommonButton } from '../common-button/common-button';
 import { CountriesList } from '../countries-list/countries-list';
@@ -29,10 +27,11 @@ import {
 } from '../types/interface';
 
 interface SignUpNowProps {
-  isWorkspaceApiLoading: boolean;
-  onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: Partial<SellerDetails>;
-  onOtpVerified: () => void;
+  emailOtp: string;
+  dispatchAuthenticate: (val: UserData) => void;
+  dispatchGuestUser: (val: string) => void;
+  dispatchUserRoles: (val: string[]) => void;
+  mobileOtp: string;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
     arg: ResendOTPRequest
@@ -55,10 +54,11 @@ interface SignUpNowProps {
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
-  isWorkspaceApiLoading,
-  onUpdateValue,
-  sellerDetails,
-  onOtpVerified,
+  emailOtp,
+  dispatchAuthenticate,
+  dispatchGuestUser,
+  dispatchUserRoles,
+  mobileOtp,
   resendOTPApiRes,
   resendOTPApiReq,
   sendOTPAPI,
@@ -95,9 +95,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     closeCountriesDrawer,
     mobileInputRef,
   } = useLogin({
-    onOtpVerified,
-    onUpdateValue,
-    sellerDetails,
+    emailOtp,
+    dispatchAuthenticate,
+    dispatchGuestUser,
+    dispatchUserRoles,
+    mobileOtp,
     resendOTPApiRes,
     resendOTPApiReq,
     sendOTPAPI,
@@ -302,19 +304,24 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     Resend OTP in 0:00
                   </span>
                 )}
-                <ZoButton
+                <Button
                   onClick={resendOTPInput}
                   disabled={!resendEnabled}
-                  label={'Resend OTP'}
                   className="resend-otp-btn font-semibold"
-                  variant="secondary"
-                />
+                  style={{
+                    textTransform: 'none',
+                  }}
+                >
+                  <span className="font-semibold">Resend OTP</span>
+                </Button>
               </div>
-              <ZoButton
-                onClick={onVerifyOtp}
-                isLoading={verifyOTPApiRes?.isLoading || isWorkspaceApiLoading}
-                label={'Verify OTP'}
-                className="sign-up-now-btn font-semibold"
+              <CommonButton
+                onPress={onVerifyOtp}
+                loading={verifyOTPApiRes?.isLoading}
+                text={'Verify OTP'}
+                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
+                buttonStyle="sign-up-now-btn font-semibold"
+                spinnerColor="white"
                 disabled={isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading}
               />
             </>
