@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   FIELD_OPS_ROUTES,
@@ -9,16 +9,26 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
+  getWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { LoginSignupScreen, UnauthorizedScreen } from '../screens';
+import { LoginSignupScreen } from '../screens';
 import { FieldOpsHomeScreen } from '../screens/home/home';
+import { useAppInitialization } from './app-initialization';
+
+const UnauthorizedScreen = lazy(() =>
+  import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
+    (m) => ({ default: m.UnauthorizedScreen })
+  )
+);
 
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getWorkspaceId);
 
   const location = useLocation();
+
+  const { isLoading } = useAppInitialization();
 
   const loginRedirect = (
     <Navigate
