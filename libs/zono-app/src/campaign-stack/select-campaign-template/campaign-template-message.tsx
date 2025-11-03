@@ -101,9 +101,11 @@ export const CampaignTemplateMessageBody: React.FC<
           );
         } else {
           return (
-            <Text key={index} style={[styles.regular, customStyles?.regular]}>
-              {renderTextWithLinks(part)}
-            </Text>
+            <View>
+              <Text key={index} style={[styles.regular, customStyles?.regular]}>
+                {renderTextWithLinks(part)}
+              </Text>
+            </View>
           );
         }
       })}

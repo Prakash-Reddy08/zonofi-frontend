@@ -17,6 +17,7 @@ interface CampaignPublishedCardProps {
   mediafile: MediaFile | null;
   campaignData: CampaignData | null;
   template: TemplateComponent[];
+  isMediaVisible: boolean;
   isLoading?: boolean;
 }
 
@@ -47,6 +48,7 @@ export const CampaignPublishedCard: React.FC<CampaignPublishedCardProps> = ({
   mediafile,
   campaignData,
   template,
+  isMediaVisible,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [templateBodyPart, setTemplateBodyPart] = useState<TemplateComponent>();
@@ -84,40 +86,48 @@ export const CampaignPublishedCard: React.FC<CampaignPublishedCardProps> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      {isLoading ? (
-        renderShimmerPlaceholder(ACTUAL_HEIGHT * 0.192, ACTUAL_WIDTH * 0.858, {
-          ...globalStyles.mR6,
-          ...globalStyles.borderRd12,
-        })
-      ) : mediafile ? (
-        <DocumentView
-          item={mediafile}
-          needViewComponent={false}
-          imageWidth={ACTUAL_WIDTH * 0.858}
-          imageHeight={ACTUAL_HEIGHT * 0.192}
-          resizeMode="cover"
-          needCross={false}
-        />
-      ) : (
-        <View
-          style={[
-            globalStyles.pH12,
-            globalStyles.borderRd12,
-            globalStyles.borderWidth1plus,
-            globalStyles.alCentJcCenter,
-            globalStyles.pV44,
-            {
-              borderColor: colors['lightTheme'].ashGray,
-              backgroundColor: colors['lightTheme'].lightGray,
-            },
-          ]}
-        >
-          <SVGS.Photos
-            //@ts-ignore
-            width={80}
-            height={80}
-          />
-        </View>
+      {isMediaVisible && (
+        <>
+          {isLoading ? (
+            renderShimmerPlaceholder(
+              ACTUAL_HEIGHT * 0.192,
+              ACTUAL_WIDTH * 0.858,
+              {
+                ...globalStyles.mR6,
+                ...globalStyles.borderRd12,
+              }
+            )
+          ) : mediafile ? (
+            <DocumentView
+              item={mediafile}
+              needViewComponent={false}
+              imageWidth={ACTUAL_WIDTH * 0.858}
+              imageHeight={ACTUAL_HEIGHT * 0.192}
+              resizeMode="cover"
+              needCross={false}
+            />
+          ) : (
+            <View
+              style={[
+                globalStyles.pH12,
+                globalStyles.borderRd12,
+                globalStyles.borderWidth1plus,
+                globalStyles.alCentJcCenter,
+                globalStyles.pV44,
+                {
+                  borderColor: colors['lightTheme'].ashGray,
+                  backgroundColor: colors['lightTheme'].lightGray,
+                },
+              ]}
+            >
+              <SVGS.Photos
+                //@ts-ignore
+                width={80}
+                height={80}
+              />
+            </View>
+          )}
+        </>
       )}
 
       <View style={[globalStyles.pH8, globalStyles.mT12]}>

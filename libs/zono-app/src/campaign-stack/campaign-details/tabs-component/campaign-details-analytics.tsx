@@ -9,7 +9,13 @@ import { CampaignInfoCard } from '../campaign-info-card';
 import { CampaignScheduleCard } from '../campaign-schedule-card';
 import { useCampaignAnalytics } from '../../campiagn-hooks';
 
-export const CampaignDetailsAnalytics: React.FC = () => {
+interface CampaignDetailsAnalyticsProps {
+  isMediaVisible: boolean;
+}
+
+export const CampaignDetailsAnalytics: React.FC<
+  CampaignDetailsAnalyticsProps
+> = ({ isMediaVisible }) => {
   const {
     funnelData,
     campaignPublishedData,
@@ -43,6 +49,7 @@ export const CampaignDetailsAnalytics: React.FC = () => {
             mediafile={campaignPublishedData.mediafile}
             campaignData={campaignPublishedData.campaignData}
             template={campaignPublishedData.template}
+            isMediaVisible={isMediaVisible}
           />
         )}
       </View>

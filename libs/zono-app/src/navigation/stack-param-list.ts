@@ -772,7 +772,11 @@ export type BuyerToSellerStackNavProps<
  *
  */
 export type CampaignStackParamList = {
-  CampaignDetailsScreen: { id: string; fromScreen?: string; metric?: string };
+  CampaignDetailsScreen: {
+    id: string;
+    fromScreen?: string;
+    isMediaVisible?: boolean;
+  };
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };

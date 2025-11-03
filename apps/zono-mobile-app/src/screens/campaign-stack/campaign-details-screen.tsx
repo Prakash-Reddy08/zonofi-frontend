@@ -47,7 +47,11 @@ const DOWNLOAD_FORMAT = 'xlsx';
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
-  const { id: campaignId, fromScreen = '' } = route?.params ?? {};
+  const {
+    id: campaignId,
+    fromScreen = '',
+    isMediaVisible = false,
+  } = route?.params ?? {};
   const [activeTab, setActiveTab] = useState<CampaignTabEnums>(
     CampaignTabEnums.ANALYTICS
   );
@@ -113,7 +117,7 @@ export const CampaignDetailsScreen: React.FC<
         key: CampaignTabEnums.ANALYTICS,
         label: Strings.ANALYTICS,
         icon: <SVGS.CampaignGraph />,
-        component: <CampaignDetailsAnalytics />,
+        component: <CampaignDetailsAnalytics isMediaVisible={isMediaVisible} />,
       },
       {
         key: CampaignTabEnums.STATS,
