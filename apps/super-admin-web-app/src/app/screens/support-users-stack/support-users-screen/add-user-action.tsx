@@ -10,11 +10,11 @@ import { ClipBoardLine } from '@zonofi/super-admin-components';
 import {
   emailValidate,
   getConfigValue,
+  getPhoneMaxLength,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/common';
 import { ZoInputText } from '@zonofi/zo-components';
-import { digitCounts, i18nService } from '@zonofi/i18n';
 
 interface CreateUser {
   fullName: string;
@@ -192,7 +192,7 @@ export const AddUserAction: React.FC<Props> = ({
       prefixStyles: {
         paddingTop: 10,
       },
-      maxLength: 10,
+      maxLength: getPhoneMaxLength(),
     },
     {
       label: 'Email',
@@ -264,6 +264,7 @@ export const AddUserAction: React.FC<Props> = ({
               style: {
                 width: '100%',
               },
+              maxLength: inputProps.maxLength,
             }}
             customZoInputContainerStyle={{
               marginBottom: 3,
@@ -272,14 +273,6 @@ export const AddUserAction: React.FC<Props> = ({
             required={true}
             name={''}
             onBlur={(value) => {
-              const maxLength =
-                digitCounts[i18nService.getCurrentCountryCode()];
-              if (
-                inputProps?.key === 'mobileNumber' &&
-                value.length > maxLength
-              ) {
-                return;
-              }
               setUserDetails((prevState) => ({
                 ...prevState,
                 [inputProps.key]: value,
