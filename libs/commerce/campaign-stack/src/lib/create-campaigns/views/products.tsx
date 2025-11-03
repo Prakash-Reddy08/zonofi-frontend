@@ -31,6 +31,7 @@ interface ProductsListProps {
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addProductSuccess: () => void;
   actionType: CampaignActionType;
+  draftCampaignId?: string;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -41,6 +42,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setOpenProductUploadDrawer,
   addProductSuccess,
   actionType,
+  draftCampaignId,
 }) => {
   const { assignedParsedProductIds, assignedProductIds, draftProductIds } =
     campaignData;
@@ -78,6 +80,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     openProductsDrawer,
     openProductUploadDrawer,
     addProductSuccess,
+    draftCampaignId,
   });
 
   const getProductData = () => {

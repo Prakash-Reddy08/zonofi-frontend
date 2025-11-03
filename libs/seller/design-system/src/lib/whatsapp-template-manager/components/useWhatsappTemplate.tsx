@@ -421,8 +421,12 @@ export const useWhatsappTemplate = () => {
     if (selectedTab === 2) {
       consumptionMetrics({
         sellerWorkspaceId: workspaceId,
-        startDate: `${moment(metricDateSelectRange.startDate).format('YYYY/MM/DD')}`,
-        endDate: `${moment(metricDateSelectRange.endDate).format('YYYY/MM/DD')}`,
+        startDate: `${moment(metricDateSelectRange.startDate).format(
+          'YYYY/MM/DD'
+        )}`,
+        endDate: `${moment(metricDateSelectRange.endDate).format(
+          'YYYY/MM/DD'
+        )}`,
       });
     }
   }, [selectedTab, metricPageNo, metricPageSize, metricDateSelectRange]);
@@ -734,6 +738,15 @@ export const useWhatsappTemplate = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+    } else if (updateFBMDetailsResponse?.isError) {
+      //@ts-ignore
+      const errorMsg = updateFBMDetailsResponse?.error?.data?.message ?? '';
+      const isFbmIdError = errorMsg?.includes('FBM ID');
+
+      setErrorMsg({
+        ...errorMsg,
+        ...(isFbmIdError ? { FBMId: errorMsg } : { pageID: errorMsg }),
+      });
     }
   }, [updateFBMDetailsResponse]);
 
@@ -910,8 +923,8 @@ export const useWhatsappTemplate = () => {
               item?.uploadStatusMessage && item?.uploadStatusMessage !== 'NONE'
                 ? item?.uploadStatusMessage
                 : item?.uploadStatusMessage !== 'NONE'
-                  ? 'Rejection reason does not exist'
-                  : 'None'
+                ? 'Rejection reason does not exist'
+                : 'None'
             }
           >
             <div
@@ -1077,6 +1090,11 @@ export const useWhatsappTemplate = () => {
       '',
     catalogueStatus:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
+    isCoexistence:
+      getTemplateListDataRefreshResponse?.data?.data?.isCoexistence,
+    wabaId: getTemplateListDataRefreshResponse?.data?.data?.wabaId ?? '',
+    displayName:
+      getTemplateListDataRefreshResponse?.data?.data?.displayName ?? '',
   };
 
   return {

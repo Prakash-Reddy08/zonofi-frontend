@@ -16,6 +16,22 @@ interface BotListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
 }
+
+export const getStatusTag = (status: boolean) => {
+  if (!status) {
+    return (
+      <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
+        <span className="seller-font-size-small">Inactive</span>
+      </div>
+    );
+  }
+  return (
+    <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
+      <span className="seller-font-size-small">Active</span>
+    </div>
+  );
+};
+
 export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
   const {
     pageNo,
@@ -31,20 +47,6 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
     columns,
   } = useBotList();
 
-  const getStatusTag = (status: boolean) => {
-    if (!status) {
-      return (
-        <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
-          <span className="seller-font-size-small">Inactive</span>
-        </div>
-      );
-    }
-    return (
-      <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
-        <span className="seller-font-size-small">Active</span>
-      </div>
-    );
-  };
   return (
     <>
       {_.isEmpty(campaignData?.selectedBot?.botName) ? (

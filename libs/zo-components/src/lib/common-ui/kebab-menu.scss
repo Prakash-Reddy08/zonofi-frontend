@@ -3,17 +3,21 @@
   justify-content: center;
   align-items: center;
   background: transparent;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
   transition: all 0.3s ease-out;
   cursor: pointer;
   overflow: hidden;
+
   .kebab-menu-icon {
+    padding: 8px;
+
     &:hover {
       background-color: #ebf6fd;
     }
   }
+
   &-option-list {
     position: absolute;
     right: 0;
@@ -25,7 +29,7 @@
   }
 
   &-option {
-    padding: 12px;
+    padding: 10px 16px;
     width: 100%;
     cursor: pointer;
 
@@ -39,9 +43,11 @@
     }
   }
 }
+
 .kebab-menu-icon.menu-open {
   background-color: #ebf6fd;
 }
+
 .kebab-menu-each-option {
   border-bottom: 1px solid #f0f0f0;
 }

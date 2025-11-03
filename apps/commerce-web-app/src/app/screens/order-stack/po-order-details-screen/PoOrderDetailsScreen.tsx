@@ -1376,7 +1376,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unitPrice: line?.unitPrice,
             orderId: line?.orderId,
             customerId: response?.data?.customerId,
-          }) as UpdatedLine
+          } as UpdatedLine)
       ) ?? ([] as UpdatedLine[])
     );
   }, [response?.data?.lines, response?.data?.customerId]);
@@ -1613,6 +1613,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <OrderNoteDisplay
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
+            orderState={response?.data?.orderState}
             lines={orderNoteUpdatedLines}
             shippingAddress={response?.data?.shippingAddress}
             customerId={response?.data?.customerId}

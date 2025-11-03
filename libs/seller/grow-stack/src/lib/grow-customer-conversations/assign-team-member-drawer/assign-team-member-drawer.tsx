@@ -7,7 +7,7 @@ import React, { useMemo } from 'react';
 import { ConversationModalState, ModalContentItemData } from '../types';
 import { Avatar, SearchBar } from '../../components';
 import { useAssignTeamMember } from '../hooks';
-import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
+import UserFilled from '@zonofi/svg-icons/user-filled.svg?component';
 import { ConversationData } from '@zonofi/seller-rtk-store';
 import { ModalContentsList } from './assign-team-member-drawer-contents-list';
 
@@ -78,8 +78,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-              ? 'Member'
-              : userType
+            ? 'Member'
+            : userType
         } • ${teamMemberRole?.[0]?.title}`,
         type:
           selectedTeamMemberType?.id === id && selectedTeamMemberType?.type

@@ -14,7 +14,6 @@ import {
 } from '@zonofi/shared';
 import './survey-screen.scss';
 import { useSurveyScreen } from './use-survey-screen';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -43,14 +42,21 @@ export const SurveyScreen: React.FC = () => {
     setPageNo,
     preview,
     setPreview,
+    customMenuStyles,
   } = useSurveyScreen();
 
   const CreateFormBtn = () => {
     return (
       <Button
         variant="outlined"
-        startIcon={<AddCircleOutlineIcon />} // MUI Icon
-        className="product-button primary-font-medium"
+        startIcon={
+          <SHARED_SVGS.AddCircleUnfilled
+            color="#33a7e8"
+            width={18}
+            height={18}
+          />
+        }
+        className="product-button primary-font-semibold"
         onClick={() => {
           navigate(ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path);
         }}
@@ -73,7 +79,7 @@ export const SurveyScreen: React.FC = () => {
           },
         }}
       >
-        Create Form
+        <span className="primary-font-semibold">Create Form</span>
       </Button>
     );
   };
@@ -118,6 +124,7 @@ export const SurveyScreen: React.FC = () => {
         <AppliedSmartFilterView />
       </div>
       <div className="survey-screen-table">
+        {customMenuStyles}
         {isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : listSurveyFormsAPIResponse?.data?.data?.length === 0 ||

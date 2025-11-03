@@ -83,7 +83,12 @@
     "make-zo-sync-executable:mac": "npx nx make zo-sync-electron --platform=mac --arch=x64",
     "_14": "----------** CHAT WIDGET APP QA **----------",
     "start-cs-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve cs-app --configuration=development",
-    "build-cs-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build cs-app --configuration=development"
+    "build-cs-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build cs-app --configuration=development",
+    "preview-cs-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx preview cs-app --configuration=development",
+    "_15": "----------** CHAT WIDGET APP PROD **----------",
+    "start-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve cs-app --configuration=production",
+    "build-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build cs-app --configuration=production",
+    "preview-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx preview cs-app --configuration=production"
   },
   "private": true,
   "dependencies": {

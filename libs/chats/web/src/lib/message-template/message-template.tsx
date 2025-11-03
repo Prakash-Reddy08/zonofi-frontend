@@ -23,6 +23,7 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
+  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
   updateChatActionDrawer,
@@ -83,6 +84,7 @@ const MessageTemplateView = forwardRef(
       text,
       customerId,
       isInternalNote,
+      chnType,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderTemplateUi(
@@ -158,8 +160,8 @@ const MessageTemplateView = forwardRef(
           background: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-              ? msgTheme.background.failure
-              : msgTheme.background[variant],
+            ? msgTheme.background.failure
+            : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (
@@ -424,7 +426,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={async () => {

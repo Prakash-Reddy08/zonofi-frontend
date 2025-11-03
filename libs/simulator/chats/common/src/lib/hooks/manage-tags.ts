@@ -1,4 +1,7 @@
-import { MessageActionValue, MessageEnvelope } from '@zonofi/simulator-common';
+import {
+  MessageActionValue,
+  WidgetMessageEnvelope,
+} from '@zonofi/simulator-common';
 import { useCallback, useEffect, useRef } from 'react';
 import { MessageTagData } from '../types';
 import {
@@ -11,7 +14,7 @@ export const useManageTags = ({
   envelope,
   onSuccess,
 }: {
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
   onSuccess: () => void;
 }) => {
   const workspaceId = getWorkspaceId(store.getState());

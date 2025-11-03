@@ -33,6 +33,7 @@ import {
   listActionSchema,
 } from './interactive-template-schema';
 import { TemplateButtonTypeEnum } from './enum';
+import { widgetMessageSchema } from './widget-message-scheme';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -83,6 +84,8 @@ export type InteractiveCtaUrlAction = z.infer<typeof ctaUrlSchema>;
 export type InteractiveFlowAction = z.infer<typeof flowActionSchema>;
 
 export type Parameters = z.infer<typeof parameterSchema>;
+
+export type WidgetMessageEnvelope = z.infer<typeof widgetMessageSchema>;
 
 export interface MenuItem {
   title: string;

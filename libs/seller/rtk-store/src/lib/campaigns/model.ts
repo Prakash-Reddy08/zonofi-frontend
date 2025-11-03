@@ -232,6 +232,7 @@ interface Message {
   method: string;
   body: MessageBody;
 }
+
 export interface CampaignItem {
   id: string;
   createdDate: string;
@@ -241,6 +242,13 @@ export interface CampaignItem {
   postId?: string;
   endDate: string;
   code: string;
+  botId: string;
+  botDetails: {
+    id: string;
+    name: string;
+    isEnabled: boolean;
+    startConditionDescription: string;
+  };
   name: string;
   isCTWAEnabled?: boolean;
   customers?: customer[];
@@ -456,6 +464,12 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   template: WhatsappTemplateData;
+  botDetails: {
+    id: string;
+    name: string;
+    isEnabled: boolean;
+    startConditionDescription: string;
+  };
   teamMembers: {
     memberId: string;
     memberName: any;

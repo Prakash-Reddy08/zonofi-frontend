@@ -54,26 +54,20 @@ export function applyCommonConfig(
 
   const envObject = Object.keys(process.env)
     .filter((k) => k !== 'NX_MF_DEV_REMOTES')
-    .reduce(
-      (acc, key) => {
-        if (typeof key === 'string') {
-          acc[key] = process.env[key] ?? '';
-        }
-        return acc;
-      },
-      {} as Record<string, string>
-    );
+    .reduce((acc, key) => {
+      if (typeof key === 'string') {
+        acc[key] = process.env[key] ?? '';
+      }
+      return acc;
+    }, {} as Record<string, string>);
 
   config.plugins.push(
     new webpack.DefinePlugin({
       __DEV__: process.env.NODE_ENV !== 'production',
-      ...Object.keys(envObject).reduce(
-        (acc, key) => {
-          acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
-          return acc;
-        },
-        {} as Record<string, string>
-      ),
+      ...Object.keys(envObject).reduce((acc, key) => {
+        acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
+        return acc;
+      }, {} as Record<string, string>),
       __RUNTIME_CONFIG__: JSON.stringify(envObject),
     })
   );
@@ -96,6 +90,58 @@ export function applyCommonConfig(
       })
     );
   }
+
+  config.module = config.module || {};
+  config.module.rules = config.module.rules || [];
+
+  config.module.rules.push({
+    test: /\.svg$/,
+    oneOf: [
+      // Import as React Component (default for .tsx/.jsx files)
+      // Usage: import Icon from './icon.svg?component'
+      {
+        issuer: /\.[jt]sx?$/,
+        resourceQuery: /component/,
+        use: [
+          {
+            loader: '@svgr/webpack',
+            options: {
+              typescript: true,
+              ext: 'tsx',
+              ref: true,
+              svgoConfig: {
+                plugins: [
+                  {
+                    name: 'preset-default',
+                    params: {
+                      overrides: {
+                        removeViewBox: false, // Keep viewBox
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+      // Usage: import Icon from './icon.svg'
+      {
+        resourceQuery: { not: [/component/] },
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/svgs/[name].[contenthash][ext]',
+        },
+      },
+      // Fallback
+      {
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/svgs/[name].[contenthash][ext]',
+        },
+      },
+    ],
+  });
 
   return config;
 }

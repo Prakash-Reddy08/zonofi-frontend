@@ -306,7 +306,9 @@ export const useWhatsappManager = () => {
       body: {
         wabaId: wabaId,
         workspaceId: workspaceId,
-        catalogueName: workspaceData?.spaceName ?? '',
+        catalogueName:
+          getTemplateListDataRefreshResponse?.data?.catalogDetails
+            ?.catalogName ?? '',
         waConfigId,
         provider: 'redington',
         isCatalogueSyncEnable: enable,
@@ -514,6 +516,15 @@ export const useWhatsappManager = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+    } else if (updateFBMDetailsResponse?.isError) {
+      //@ts-ignore
+      const errorMsg = updateFBMDetailsResponse?.error?.data?.message ?? '';
+      const isFbmIdError = errorMsg?.includes('FBM ID');
+
+      setErrorMsg({
+        ...errorMsg,
+        ...(isFbmIdError ? { FBMId: errorMsg } : { pageID: errorMsg }),
+      });
     }
   }, [updateFBMDetailsResponse]);
 
@@ -804,7 +815,9 @@ export const useWhatsappManager = () => {
             wabaId:
               toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId,
             workspaceId: workspaceId,
-            catalogueName: workspaceData?.spaceName,
+            catalogueName:
+              getTemplateListDataRefreshResponse?.data?.catalogDetails
+                ?.catalogName ?? '',
             waConfigId:
               toggleWhatsappCatalogueAPIResponse?.originalArgs?.body.waConfigId,
             provider: 'redington',
@@ -882,6 +895,11 @@ export const useWhatsappManager = () => {
       '',
     catalogueStatus:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.status ?? '',
+    isCoexistence:
+      getTemplateListDataRefreshResponse?.data?.data?.isCoexistence,
+    wabaId: getTemplateListDataRefreshResponse?.data?.data?.wabaId ?? '',
+    displayName:
+      getTemplateListDataRefreshResponse?.data?.data?.displayName ?? '',
   };
 
   return {

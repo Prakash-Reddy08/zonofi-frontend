@@ -41,6 +41,7 @@ import {
   getUserPermissions,
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -128,6 +129,9 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [selectedDraftCampaign, setSelectedDraftCampaign] =
+    useState<CampaignItem>();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -348,12 +352,12 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#fdf3ec',
-        fontColor: '#F08943',
+        bgColor: '#FCEBE7',
+        fontColor: '#631805',
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const getAllCampaignList = () => {
@@ -605,5 +609,7 @@ export const useCampaingScreen = () => {
     setWarningModal,
     setViewCampaignGraph,
     viewCampaignGraph,
+    selectedDraftCampaign,
+    setSelectedDraftCampaign,
   };
 };

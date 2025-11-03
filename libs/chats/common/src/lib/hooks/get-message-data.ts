@@ -164,6 +164,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     media = [],
     actionBy,
     reply,
+    chnType,
   } = message || {};
 
   const type =
@@ -255,8 +256,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const variant = isInternalNote
     ? 'sender'
     : isIssue
-      ? 'receiver'
-      : getMessageVariant(sId || uuid || publisher, channel);
+    ? 'receiver'
+    : getMessageVariant(sId || uuid || publisher, channel);
 
   let label = '';
 
@@ -310,8 +311,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     const varName = val?.toLowerCase()?.includes('ledger')
       ? 'Legder balance'
       : val?.toLowerCase()?.includes('invoice')
-        ? 'Invoice records'
-        : 'Outstanding records';
+      ? 'Invoice records'
+      : 'Outstanding records';
 
     console.log('varName : ', varName);
 
@@ -463,6 +464,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       : undefined,
     isTextMessage,
     msgType: type,
+    chnType,
     text,
     timetoken: String(timetoken),
     bannerData,
