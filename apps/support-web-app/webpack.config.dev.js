@@ -146,7 +146,59 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
+    config.module.rules = (config.module.rules || []).filter(
+      (rule) => !(rule.test && rule.test.toString().includes('svg'))
+    );
 
+    // Add new SVG rules supporting both component and URL imports
+    config.module.rules.push({
+      test: /\.svg$/,
+      oneOf: [
+        // Import as React Component (default for .tsx/.jsx files)
+        // Usage: import Icon from './icon.svg?component'
+        {
+          issuer: /\.[jt]sx?$/,
+          resourceQuery: /component/,
+          use: [
+            {
+              loader: '@svgr/webpack',
+              options: {
+                typescript: true,
+                ext: 'tsx',
+                ref: true,
+                svgoConfig: {
+                  plugins: [
+                    {
+                      name: 'preset-default',
+                      params: {
+                        overrides: {
+                          removeViewBox: false, // Keep viewBox
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          ],
+        },
+        // Usage: import Icon from './icon.svg'
+        {
+          resourceQuery: { not: [/component/] },
+          type: 'asset/resource',
+          generator: {
+            filename: 'assets/svgs/[name].[contenthash][ext]',
+          },
+        },
+        // Fallback for other cases
+        {
+          type: 'asset/resource',
+          generator: {
+            filename: 'assets/svgs/[name].[contenthash][ext]',
+          },
+        },
+      ],
+    });
     return config;
   }
 );

@@ -16,7 +16,7 @@ export const Banner: React.FC<BannerProps> = ({ type, timetoken }) => {
   const Icon = ChatSVGS[icon];
   return (
     <div
-      className="banner primary-font-regular"
+      className="banner tertiary-font-regular"
       style={{ backgroundColor: color }}
     >
       <Icon />

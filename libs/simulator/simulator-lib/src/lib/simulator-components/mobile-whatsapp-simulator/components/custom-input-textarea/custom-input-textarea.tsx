@@ -50,8 +50,7 @@ const Textarea = styled(BaseTextareaAutosize)`
   box-sizing: border-box;
   width: 100%;
   font-size: 14px;
-  padding: 6px;
-  margin: 2px;
+  padding: 8px;
   color: #000000;
   background: transparent;
   border: none;
@@ -142,7 +141,7 @@ export const CustomInputTextArea = forwardRef<
 
           <Textarea
             className="tertiary-font-regular"
-            style={inputTextAreaStyle}
+            style={{ ...inputTextAreaStyle }}
             value={value || ''} // Use prop directly
             required={required}
             disabled={disabled}

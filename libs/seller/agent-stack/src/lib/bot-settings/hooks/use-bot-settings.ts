@@ -58,6 +58,7 @@ export const useBotSettings = () => {
   const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
     null
   );
+  const [copied, setCopied] = useState<boolean>(false);
   const [primaryColorPickerOpen, setPrimaryColorPickerOpen] =
     useState<boolean>(false);
   const [headerBackgroundPickerOpen, setHeaderBackgroundPickerOpen] =
@@ -68,6 +69,15 @@ export const useBotSettings = () => {
   const primaryColorRef = useRef<HTMLDivElement | null>(null);
   const [updateChatWidgetSettingsReq, updateChatWidgetSettingsRes] =
     useUpdateChatWidgetSettingsMutation();
+  const chatWidgetDomain = getConfigValue('CHAT_WIDGET_URL');
+  const chatWidgetUrl = useMemo(() => {
+    return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}${
+      getConfigValue('APP_ENV') === 'QA' && '&env=qa'
+    }`;
+  }, [chatWidgetDomain, workspaceId]);
+  const widgetScript = useMemo(() => {
+    return `<script src='${chatWidgetUrl}'></script>`;
+  }, [chatWidgetUrl]);
 
   const colors = [
     '#FF4500',
@@ -93,6 +103,19 @@ export const useBotSettings = () => {
 
   const closePrimaryColorPicker = () => {
     setPrimaryColorPickerOpen(false);
+  };
+
+  const copyTheScript = async () => {
+    try {
+      await navigator.clipboard.writeText(widgetScript);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 3000);
+    } catch (error) {
+      console.error('Error copying text:', error);
+      alert('Failed to copy link. Please try manually copying it.');
+    }
   };
 
   const fetchSettings = useCallback(async () => {
@@ -288,6 +311,8 @@ export const useBotSettings = () => {
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
     colors,
+    copied,
+    copyTheScript,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -314,5 +339,6 @@ export const useBotSettings = () => {
     updatePrimaryColor,
     updatePrimaryColorPalette,
     updateWelcomeMessage,
+    widgetScript,
   };
 };

@@ -51,8 +51,7 @@ import {
   ListItemIcon,
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
-import { appendCountryCode } from '@zonofi/common';
-import { digitCounts, i18nService } from '@zonofi/i18n';
+import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -281,8 +280,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        const maxDigits =
-          digitCounts[i18nService.getCurrentCountryCode().toUpperCase()];
+        const maxDigits = getPhoneMaxLength();
         if (val.length <= maxDigits)
           setTeamDetails({ ...teamDetails, mobileNumber: val });
       },

@@ -1,11 +1,26 @@
 .zoho-install-view {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   flex: 1;
   height: 100%;
+  &-auth-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    flex: 1;
+    &-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+  }
   &-credentials-container {
-    max-height: 50%;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -14,9 +29,9 @@
     border: 1px solid #d9d9d9;
     border-radius: 8px;
     overflow: hidden;
+    min-height: 30%;
   }
   &-webhook-container {
-    max-height: 50%;
     display: flex;
     flex-direction: column;
     gap: 16px;

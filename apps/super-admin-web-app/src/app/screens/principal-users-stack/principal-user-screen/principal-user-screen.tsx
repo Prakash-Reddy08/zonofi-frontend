@@ -45,7 +45,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
   >([]);
-  principalsRes;
+
   const actionToastData = useAppSelector(getActionToastData);
 
   const [open, setOpen] = React.useState<boolean>(false);

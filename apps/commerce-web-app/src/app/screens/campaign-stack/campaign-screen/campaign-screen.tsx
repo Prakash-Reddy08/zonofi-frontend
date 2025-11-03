@@ -4,6 +4,7 @@ import {
   AppliedSiftFilterView,
   CustomHeader,
   CustomDateDropdown,
+  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -45,6 +46,7 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -86,6 +88,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     warningModal,
     viewCampaignGraph,
     setViewCampaignGraph,
+    setSelectedDraftCampaign,
+    selectedDraftCampaign,
   } = useCampaingScreen();
 
   const getStatusTag = (status: boolean) => {
@@ -115,11 +119,17 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(`/admin/campaign/details/${item.id}`);
-              if (isTourActive && activeTourTooltipIndex === 1) {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+              if (_.isNull(item?.audienceType) && !item?.isCTWAEnabled) {
+                setSelectedDraftCampaign(item);
+                setOpenCreateCampaign(true);
+              } else {
+                setSelectedDraftCampaign(undefined);
+                navigate(`/admin/campaign/details/${item.id}`);
+                if (isTourActive && activeTourTooltipIndex === 1) {
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
+                }
               }
             }}
           >
@@ -301,11 +311,12 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
+              gap: 4,
             }}
           >
             <TexWithTruncate
               title={item?.botDetails?.name || '-'}
-              truncateValue={20}
+              truncateValue={16}
               color={'#000'}
               textWithHover={false}
               fontSize={14}
@@ -482,7 +493,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
-                  marginLeft: 12,
+                  marginLeft: 0,
+                  color: '#000',
                 }}
                 heading={{ text: 'Campaigns', fontSize: 16 }}
                 pagination={{
@@ -526,8 +538,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                   open: openCalender,
                   setOpen: setOpenCalender,
                 }}
-                // Please Use Sift Filter
-                filter={{}}
+                filter={{
+                  stringInputItemOptions: [StringInputItemOptions.botName],
+                }}
                 SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
                 extraJSXElements={
                   isUserPermittedToCreateCampaign
@@ -542,6 +555,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <AppliedSiftFilterView
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
+              <AppliedSmartFilterView />
               <div className="campaign-screen-container-view-table-wrapper">
                 {campaignListResponse?.isUninitialized ||
                 campaignListResponse.isLoading ? (
@@ -613,6 +627,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         ) : (
           <CreateCampaign
             onClose={() => {
+              setSelectedDraftCampaign(undefined);
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
@@ -622,6 +637,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             setSuccessModal={setSuccessModal}
             successModal={successModal}
             setPublishNow={setPublishNow}
+            selectedDraftCampaign={selectedDraftCampaign}
           />
         )}
       </div>
