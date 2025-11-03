@@ -39,7 +39,7 @@ export const splitPhoneNumber = (mobile: string): PhoneNumberMetadata => {
 
 export const isPhoneNumberValid = (
   mobileNumber: string,
-  countryCode: string,
+  countryCode: string
 ) => {
   const digits = mobileNumber.replace(/\D/g, '');
 

@@ -43,7 +43,7 @@ import {
   UnauthorizedScreen,
   ViewSelectedInvoicesScreen,
   ViewSelectedProductsScreen,
-} from '../screens';
+} from '@zonofi/seller-ops';
 
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
