@@ -19,6 +19,48 @@
       align-items: center;
       gap: 16px;
     }
+    &-authorized {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      &-card {
+        flex: 1;
+        border: 1px solid #d9d9d9;
+        background-color: #fcfcfc;
+        border-radius: 8px;
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        height: -webkit-fill-available;
+        &-logo {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: #0067ff;
+          padding: 8px;
+          border-radius: 6px;
+          height: max-content;
+        }
+        &-info {
+          flex: 1;
+          &-subtext {
+            color: #8c8c8c;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            span {
+              border: 0.5px solid #2abb7f;
+              display: flex;
+              align-items: center;
+              gap: 2px;
+              padding: 2px 4px;
+              border-radius: 4px;
+              background-color: #eaf8f2;
+            }
+          }
+        }
+      }
+    }
   }
   &-credentials-container {
     display: flex;
