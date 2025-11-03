@@ -1218,5 +1218,7 @@
   "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "उत्पाद की सभी दिशाओं से तस्वीरें अपलोड करें। हम इन तस्वीरों को स्कैन करके उत्पाद की जानकारी प्राप्त करेंगे।",
   "RESULTS": "परिणाम",
   "MESSAGING_STARTED": "मैसेजिंग बातचीत शुरू हुई",
-  "PUBLISHED_DATE": "प्रकाशित तिथि"
+  "PUBLISHED_DATE": "प्रकाशित तिथि",
+  "NO_SEGMENT": "कोई सेगमेंट नहीं मिला",
+  "SEGMENT_NAME": "सेगमेंट नाम"
 }

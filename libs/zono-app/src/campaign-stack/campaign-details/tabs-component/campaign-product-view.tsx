@@ -1,6 +1,11 @@
 import React from 'react';
 import { FlatList, View } from 'react-native';
-import { ListShimmerLoader, Text, TouchableEvent } from '../../../common';
+import {
+  EmptyStateView,
+  ListShimmerLoader,
+  Text,
+  TouchableEvent,
+} from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
@@ -176,6 +181,12 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
                   />
                 ) : null
               }
+              ListEmptyComponent={() => (
+                <EmptyStateView
+                  headerText={Strings.NO_PRODUCT}
+                  icon={<SVGS.NoProductColored />}
+                />
+              )}
             />
           </View>
         )}

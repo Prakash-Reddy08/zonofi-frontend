@@ -5,7 +5,7 @@ import {
   View,
   ListRenderItem,
 } from 'react-native';
-import { Text } from '../../../common';
+import { EmptyStateView, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { Dropdown } from 'react-native-element-dropdown';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
@@ -146,36 +146,42 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             >
               <Text
                 style={[
-                  globalStyles.ttHovesRegular14,
+                  globalStyles.ttHovesMedium14,
                   { color: colors['lightTheme'].black },
                 ]}
               >
                 {Strings.CUSTOMERS}
               </Text>
-              <View
-                style={[
-                  globalStyles.flexRowAlCenter,
-                  globalStyles.gap16,
-                  { marginRight: ACTUAL_WIDTH * 0.15 },
-                ]}
-              >
-                {stats.map((item) => {
-                  return (
-                    <View key={item.id} style={[globalStyles.flexRowAlCenter]}>
-                      {item.icon}
-                      <Text
-                        style={[
-                          globalStyles.ttHovesRegular10,
-                          { color: colors['lightTheme'].textSecondary },
-                        ]}
+              {isCTWAEnabled && flatListData.length > 0 && (
+                <View
+                  style={[
+                    globalStyles.flexRowAlCenter,
+                    globalStyles.gap16,
+                    { marginRight: ACTUAL_WIDTH * 0.15 },
+                  ]}
+                >
+                  {stats.map((item) => {
+                    return (
+                      <View
+                        key={item.id}
+                        style={[globalStyles.flexRowAlCenter]}
                       >
-                        {item.title}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
+                        {item.icon}
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium10,
+                            { color: colors['lightTheme'].textSecondary },
+                          ]}
+                        >
+                          {item.title}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
             </View>
+
             <FlatList
               data={flatListData}
               renderItem={renderItem}
@@ -192,6 +198,12 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
               contentContainerStyle={[globalStyles.pB100]}
               onEndReachedThreshold={0.3}
               onEndReached={handleEndReached}
+              ListEmptyComponent={() => (
+                <EmptyStateView
+                  headerText={Strings.NO_CUSTOMERS_FOUND}
+                  icon={<SVGS.NoCustomerColored />}
+                />
+              )}
             />
           </>
         )}

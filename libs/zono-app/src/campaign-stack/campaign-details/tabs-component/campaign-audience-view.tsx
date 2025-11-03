@@ -5,7 +5,7 @@ import {
   getSelectedItemsIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Text, TouchableEvent } from '../../../common';
+import { EmptyStateView, Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
@@ -164,7 +164,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                       >
                         {audienceType === CampaignAudienceType.CUSTOMER
                           ? Strings.SELECT_ALL
-                          : 'Segment Name'}
+                          : Strings.SEGMENT_NAME}
                       </Text>
                     )}
                   </TouchableEvent>
@@ -223,6 +223,16 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                 }}
                 onEndReachedThreshold={0.3}
                 onEndReached={handleEndReached}
+                ListEmptyComponent={() => (
+                  <EmptyStateView
+                    headerText={
+                      audienceType === CampaignAudienceType.CUSTOMER
+                        ? Strings.NO_CUSTOMERS_FOUND
+                        : Strings.NO_SEGMENT
+                    }
+                    icon={<SVGS.NoCustomerColored />}
+                  />
+                )}
               />
             </View>
           )}
