@@ -14,6 +14,48 @@ import { digitCounts } from '@zonofi/i18n';
 import { useLogin } from './hooks/use-login';
 import { SVGS } from '../assets';
 import { SignUpContainer } from '../sign-up-container';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
+import { SerializedError } from '@reduxjs/toolkit';
+
+interface SendOTPRequest {
+  mobile?: string;
+  authChannel?: any;
+  email?: string;
+  inviteId?: string;
+  doCreateUser?: boolean;
+  message?: string;
+}
+
+interface SendOTPResponse {
+  mfaStatus: boolean;
+  channel: any;
+  mobile: any;
+  email: any;
+  resendOtpCount?: number;
+  lastResendAttempt?: string;
+  uom?: string;
+  sendOtp?: boolean;
+  communicationUp?: boolean;
+  message?: string;
+  timeLeft?: number;
+  status?: string;
+  attemptsLeft?: number;
+  resendAttemptsLeft?: number;
+  loginAttemptsLeftMessage?: string;
+  otp: number;
+  temptoken: string;
+}
+
+interface SendOTPMutationState {
+  data?: SendOTPResponse;
+  error?: FetchBaseQueryError | SerializedError;
+  isLoading: boolean;
+  isUninitialized: boolean;
+  isSuccess: boolean;
+  isError: boolean;
+  status: 'uninitialized' | 'pending' | 'fulfilled' | 'rejected';
+  reset: () => void;
+}
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -23,6 +65,12 @@ interface SignUpNowProps {
   useResendOTPMutation: any;
   useSendOTPMutation: any;
   useVerifyOTPMutation: any;
+  sendOTPAPI: (
+    arg: SendOTPRequest
+  ) => Promise<
+    { data: SendOTPResponse } | { error: SerializedError | FetchBaseQueryError }
+  >;
+  sendOTPAPIResponse: SendOTPMutationState;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
@@ -33,6 +81,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
+  sendOTPAPI,
+  sendOTPAPIResponse,
 }) => {
   const navigator = useNavigate();
   const {

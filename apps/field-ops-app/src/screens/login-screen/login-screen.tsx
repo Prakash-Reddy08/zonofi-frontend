@@ -79,6 +79,8 @@ const LoginSignupScreen: React.FC = () => {
 
   // const { onUpdateValue, sellerDetails } = useLoginScreen();
 
+  const [sendOTPAPI, sendOTPAPIResponse] = useSendOTPMutation();
+
   return (
     <div
       className="sign-up"
@@ -103,6 +105,8 @@ const LoginSignupScreen: React.FC = () => {
           useResendOTPMutation={useResendOTPMutation}
           useSendOTPMutation={useSendOTPMutation}
           useVerifyOTPMutation={useVerifyOTPMutation}
+          sendOTPAPI={sendOTPAPI}
+          sendOTPAPIResponse={sendOTPAPIResponse}
         />
       )}
     </div>
