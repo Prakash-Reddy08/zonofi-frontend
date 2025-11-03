@@ -10,7 +10,6 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
-import 'react-modern-drawer/dist/index.css';
 import { v4 } from 'uuid';
 import {
   FormControl,

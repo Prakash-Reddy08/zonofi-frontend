@@ -281,8 +281,6 @@ export interface ThreadFilterResponse {
   customerStatus?: Record<string, number>;
   whatsapp?: Record<string, number>;
   type?: Record<string, number>;
-  dynamicSegment?: GroupData;
-  customerLifeCycle?: GroupData;
 }
 
 export type GroupData = Record<string, GroupDataNode>;
@@ -363,8 +361,6 @@ export interface ThreadsFilterRequest {
   type?: string[];
   customerStatus?: string[];
   whatsapp?: string[];
-  customerLifeCycle?: string[];
-  dynamicSegment?: string[];
 }
 
 export interface ThreadStatusFilterRequest {

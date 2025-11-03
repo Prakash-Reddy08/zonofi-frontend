@@ -108,8 +108,8 @@ export const InvoicesScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (publishToBotRes?.isSuccess) {

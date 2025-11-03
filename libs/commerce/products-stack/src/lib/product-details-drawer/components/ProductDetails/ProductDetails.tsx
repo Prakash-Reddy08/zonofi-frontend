@@ -22,6 +22,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductDetailsProps {
   onClose?: () => void;

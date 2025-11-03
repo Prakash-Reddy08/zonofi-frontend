@@ -624,7 +624,7 @@ import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 import FacebookSystemAccessToken from './pngs/Facebook-System-AccessToken.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
-import CloseRedIconRounded from './svgs/CloseRed.svg';
+import CloseRedIconRounded from './svgs/closeRed.svg';
 import DeleteNewIconComponent from './svgs/deleteNew.svg?component';
 import WalletComp from './svgs/Wallet.svg?component';
 import WelcomeCup from './pngs/welcome-cup.png';

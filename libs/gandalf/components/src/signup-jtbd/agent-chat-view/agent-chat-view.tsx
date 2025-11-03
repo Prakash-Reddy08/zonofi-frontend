@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { chatStyles } from '@zonofi/chats-common';
+import { chatStyles } from '@zonofi/chats-common/styles';
 import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
 import './agent-chat-view.scss';
 
