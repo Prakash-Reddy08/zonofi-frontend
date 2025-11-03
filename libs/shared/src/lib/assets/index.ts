@@ -873,6 +873,7 @@ import SearchIconBlack from './svgs/search-icon-black.svg';
 import PublishSendIconBlue from './svgs/publish-send-blue.svg';
 import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
+import ConnectIconWhite from './svgs/connect-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1740,6 +1741,7 @@ export const SHARED_SVGS = {
   WhiteTick,
   SearchIconBlack,
   PublishSendIconBlue,
+  ConnectIconWhite,
 };
 
 export * from './svgs/sidebar-icons';

@@ -15,3 +15,4 @@ export * from './invoice';
 export * from './conversations';
 export * from './payment-request';
 export * from './notification';
+export * from './lazy-load-component';

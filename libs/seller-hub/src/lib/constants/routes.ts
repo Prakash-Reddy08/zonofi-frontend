@@ -46,3 +46,9 @@ export const SELLER_WEBAPP_SHARE_ROUTES = {
   VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected`,
   SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template`,
 };
+
+export const FIELD_OPS_ROUTES = {
+  HOME: '/',
+  LOGIN: '/login',
+  ERROR_SCREEN: '/error-screen',
+};
