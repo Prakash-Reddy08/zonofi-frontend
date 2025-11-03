@@ -182,7 +182,10 @@ export const CampaignDetailsScreen: React.FC<
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onMenuOptionClick={
-          campaignWritePermitted && !isCTWAEnabled && handleMenuToggle
+          campaignWritePermitted &&
+          !isCTWAEnabled &&
+          activeTab === CampaignTabEnums.ANALYTICS &&
+          handleMenuToggle
         }
         truncateText={false}
         extraHeaderTextAction={isCTWAEnabled && <SVGS.FacebookIcon />}
