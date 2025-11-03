@@ -42,6 +42,7 @@ interface ProductListHookProps {
   openProductsDrawer: boolean;
   openProductUploadDrawer: boolean;
   addProductSuccess: () => void;
+  draftCampaignId?: string;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -53,6 +54,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     openProductsDrawer,
     openProductUploadDrawer,
     addProductSuccess,
+    draftCampaignId,
   } = props;
   const [skuCode, setSkuCode] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
@@ -80,7 +82,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
   const location = useLocation();
-  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+  const campaignId = draftCampaignId
+    ? draftCampaignId
+    : location?.pathname?.split('/')?.at(-1) || '';
 
   const productsData = [
     ...(campaignProductsResponse?.data?.data?.products ?? []),

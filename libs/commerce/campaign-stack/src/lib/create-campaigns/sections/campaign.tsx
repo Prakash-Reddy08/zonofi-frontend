@@ -50,6 +50,7 @@ interface CampaignProps {
   getCampaignFrequencyText: () => string;
   setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
   teamMembers: TemMemberListState[];
+  draftCampaignId?: string;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -80,6 +81,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   openTeamMemberDrawer,
   setTeamMembers,
   teamMembers,
+  draftCampaignId,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -166,6 +168,7 @@ export const Campaign: React.FC<CampaignProps> = ({
             setOpenProductUploadDrawer={setOpenProductUploadDrawer}
             addProductSuccess={addProductSuccess}
             actionType={actionType}
+            draftCampaignId={draftCampaignId}
           />
           <CampaignMobilePreview
             campaignData={campaignData}

@@ -1,4 +1,4 @@
-import { FileParams, MessageEnvelope } from '@zonofi/simulator-common';
+import { FileParams, WidgetMessageEnvelope } from '@zonofi/simulator-common';
 
 // CONVERSATION
 export interface ConversationProps {
@@ -41,7 +41,7 @@ export interface MessageListProps {
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
-  messages?: MessageEnvelope[];
+  messages?: WidgetMessageEnvelope[];
   showGroupMessages?: boolean;
   listRef?: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
@@ -50,7 +50,7 @@ export interface MessageListProps {
 // MESSAGE ITEM
 export interface MessageItemProps {
   isAppChannel: boolean;
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
   scrollToItemGroupMessage?: (msgId: string | null) => void;
@@ -82,7 +82,7 @@ export interface Reactions {
 }
 
 export interface MessageTemplateProps {
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
   replyData?: any;
@@ -122,7 +122,7 @@ export interface MessageActionProps {
     actionsSection2: MessageActionInterface[];
   };
   variant: MessageVariant;
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
 }
 
 export type MessageActionsData = Record<
@@ -149,6 +149,7 @@ export interface MessageLabelProps {
 
 export interface MessageBodyProps {
   text: string;
+  variant?: MessageVariant;
 }
 
 export interface ChannelUpdateMessageProps {

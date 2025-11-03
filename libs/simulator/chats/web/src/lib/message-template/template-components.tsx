@@ -64,7 +64,9 @@ export const TemplateComponents = (
       </div>
     );
   },
-  body: (_: string, text: string) => <MessageBody text={text} />,
+  body: (_: string, text: string) => (
+    <MessageBody variant={variant} text={text} />
+  ),
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
     <div>

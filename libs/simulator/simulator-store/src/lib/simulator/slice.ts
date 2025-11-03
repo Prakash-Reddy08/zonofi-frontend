@@ -1,20 +1,19 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Customer } from './model';
+import { RegisteredCustomer } from './model';
 
 export const SIMULATOR_FEATURE_KEY = 'simulator';
 
 interface SimulatorState {
   chatId?: string;
-  customer?: Customer;
+  customer?: RegisteredCustomer;
   gotCustomerDetails?: boolean;
   localhostPort?: string;
-  simulatorInviteId: string;
+  typebotId?: string;
+  typebotCustomerId?: string;
 }
 
-const initialSimulatorState: SimulatorState = {
-  simulatorInviteId: '',
-};
+const initialSimulatorState: SimulatorState = {};
 
 export const simulatorSlice = createSlice({
   name: SIMULATOR_FEATURE_KEY,
@@ -23,7 +22,13 @@ export const simulatorSlice = createSlice({
     updateChatId(state, action: PayloadAction<string>) {
       state.chatId = action.payload;
     },
-    updateCustomer(state, action: PayloadAction<Customer>) {
+    clearSimulatorData(state) {
+      state.chatId = undefined;
+      state.customer = undefined;
+      state.gotCustomerDetails = undefined;
+      state.localhostPort = undefined;
+    },
+    updateCustomer(state, action: PayloadAction<RegisteredCustomer>) {
       state.customer = action.payload;
     },
     updateGotCustomerDetails(state, action: PayloadAction<boolean>) {
@@ -32,18 +37,23 @@ export const simulatorSlice = createSlice({
     updateLocalhostPort(state, action: PayloadAction<string>) {
       state.localhostPort = action.payload;
     },
-    updateSimulatorInviteId(state, action: PayloadAction<string>) {
-      state.simulatorInviteId = action.payload;
+    updateTypebotId(state, action: PayloadAction<string>) {
+      state.typebotId = action.payload;
+    },
+    updateTypebotCustomerId(state, action: PayloadAction<string>) {
+      state.typebotCustomerId = action.payload;
     },
   },
 });
 
 export const {
   updateChatId,
+  clearSimulatorData,
   updateCustomer,
   updateGotCustomerDetails,
   updateLocalhostPort,
-  updateSimulatorInviteId,
+  updateTypebotId,
+  updateTypebotCustomerId,
 } = simulatorSlice.actions;
 
 export const simulatorSliceState = (rootState: RootState): SimulatorState =>
@@ -99,7 +109,12 @@ export const getSenderUserId = createSelector(
   (state) => state.customer?.senderUserId
 );
 
-export const getSimulatorInviteId = createSelector(
+export const getTypebotId = createSelector(
   simulatorSliceState,
-  (state) => state.simulatorInviteId
+  (state) => state.typebotId
+);
+
+export const getTypebotCustomerId = createSelector(
+  simulatorSliceState,
+  (state) => state.typebotCustomerId
 );

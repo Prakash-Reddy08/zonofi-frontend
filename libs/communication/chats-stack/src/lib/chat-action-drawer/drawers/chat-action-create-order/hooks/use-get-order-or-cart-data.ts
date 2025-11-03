@@ -241,6 +241,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalOrderValue: Number(fetchOrderResponse?.data?.total) || 0,
         grossOrderNumber: 0,
       });
+      setOrderNotes(fetchOrderResponse?.data?.notes as Record<string, any>);
+      setShippingAddress(fetchOrderResponse?.data?.shippingAddress);
       setRefOrderNumber(fetchOrderResponse?.data?.refOrderNumber || '');
     }
   }, [fetchOrderResponse]);
