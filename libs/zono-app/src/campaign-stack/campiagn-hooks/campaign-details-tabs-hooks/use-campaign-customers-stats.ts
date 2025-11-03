@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ListFilterKeys,
   MobileSiftScreen,
@@ -83,7 +83,6 @@ export const useCampaignCustomersStats = (campaignId: string) => {
     });
   }, [pageNo, campaignId, attemptId, appliedFilters]);
 
-  /** Format attempts for dropdown */
   useEffect(() => {
     if (
       campaignAttemptResponse?.isSuccess &&
@@ -105,7 +104,7 @@ export const useCampaignCustomersStats = (campaignId: string) => {
       );
       setFormattedAttempts(attempts);
     }
-  }, [campaignAttemptResponse, formattedAttempts]);
+  }, [campaignAttemptResponse, formattedAttempts.length]);
 
   useEffect(() => {
     if (
@@ -148,7 +147,7 @@ export const useCampaignCustomersStats = (campaignId: string) => {
         });
       }
     }
-  }, [campaignAttemptResponse, pageNo, config]);
+  }, [campaignAttemptResponse, pageNo, config, isCTWAEnabled]);
 
   useEffect(() => {
     paginate(
@@ -169,10 +168,7 @@ export const useCampaignCustomersStats = (campaignId: string) => {
     }
   };
 
-  const flatListData = useMemo(
-    () => (isCTWAEnabled ? campaignCTWAData : campaignCustomers),
-    [isCTWAEnabled, campaignCTWAData, campaignCustomers]
-  );
+  const flatListData = isCTWAEnabled ? campaignCTWAData : campaignCustomers;
 
   return {
     formattedAttempts,
