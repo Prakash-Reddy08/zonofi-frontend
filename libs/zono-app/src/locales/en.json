@@ -1215,5 +1215,8 @@
   "ANALYTICS": "Analytics",
   "CUSTOMER_STATS": "Customer Stats",
   "AUDIENCE": "Audience",
-  "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "Upload product images from all the direction. We will scan the images to fetch the product information."
+  "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "Upload product images from all the direction. We will scan the images to fetch the product information.",
+  "RESULTS": "Results",
+  "MESSAGING_STARTED": "Messaging conversations started",
+  "PUBLISHED_DATE": "Published Date"
 }

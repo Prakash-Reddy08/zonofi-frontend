@@ -1,11 +1,12 @@
-import { CampaignAttemptCustomer } from '@zonofi/seller-rtk-store';
+import { useState } from 'react';
 import { View } from 'react-native';
+import { CampaignAttemptCustomer } from '@zonofi/seller-rtk-store';
 import { Avatar, Divider, Text, TouchableEvent } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import moment from 'moment';
 import { ACTUAL_WIDTH } from '../../constants';
 import Icon from 'react-native-easy-icon';
-import { useState } from 'react';
+import { Strings } from '../../locales';
 
 interface CampaignCustomersStatsItemProps {
   ctwaData: CampaignAttemptCustomer;
@@ -14,7 +15,6 @@ interface CampaignCustomersStatsItemProps {
 export const CampaignCTWAStatsCard: React.FC<
   CampaignCustomersStatsItemProps
 > = ({ ctwaData }) => {
-  console.log('ctwaData=--=-=-=<>>>', ctwaData);
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -73,29 +73,29 @@ export const CampaignCTWAStatsCard: React.FC<
           </View>
 
           <View style={[globalStyles.flexRowAlCenter]}>
-            {/* <View
-            style={[
-              globalStyles.flexRowAlCenter,
-              { gap: ACTUAL_WIDTH * 0.125, paddingRight: ACTUAL_WIDTH * 0.025 },
-            ]}
-          >
-            {Array.from({ length: 2 }).map((_, index) => (
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                {
+                  gap: ACTUAL_WIDTH * 0.125,
+                  paddingRight: ACTUAL_WIDTH * 0.025,
+                },
+              ]}
+            >
               <Icon
-                key={index}
                 type={'feather'}
-                name={'check'}
+                name={ctwaData?.stats?.engaged ? 'check' : 'minus'}
                 color={colors['lightTheme'].jetBlack}
                 size={16}
               />
-                <Icon
-                  key={index}
-                  type={'octicon'}
-                  name={'dash'}
-                  color={colors['lightTheme'].jetBlack}
-                  size={16}
-                />
-            ))}
-          </View> */}
+              <Icon
+                type={'feather'}
+                name={ctwaData?.stats?.ordered ? 'check' : 'minus'}
+                color={colors['lightTheme'].jetBlack}
+                size={16}
+              />
+            </View>
+
             <View
               style={[
                 globalStyles.mH16,
@@ -129,14 +129,14 @@ export const CampaignCTWAStatsCard: React.FC<
                   { color: colors['lightTheme'].dimGray },
                 ]}
               >
-                {'Results'}
+                {Strings.RESULTS}
               </Text>
               <Text
                 style={[
                   globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].ironGray },
                 ]}
-              >{`${ctwaData?.results} Messaging conversations started`}</Text>
+              >{`${ctwaData?.results} ${Strings.MESSAGING_STARTED}`}</Text>
             </View>
           )}
 
@@ -148,7 +148,7 @@ export const CampaignCTWAStatsCard: React.FC<
                   { color: colors['lightTheme'].dimGray },
                 ]}
               >
-                {'Conversations'}
+                {Strings.CONVERSATIONS}
               </Text>
               <Text
                 style={[

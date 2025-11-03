@@ -78,7 +78,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`Published Date`}
+            {Strings.PUBLISHED_DATE}
           </Text>
 
           <View
