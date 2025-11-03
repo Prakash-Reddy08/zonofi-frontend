@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -15,6 +15,7 @@ import { useCampaignCustomersStats } from '../../campiagn-hooks';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { CampaignCTWAStatsCard } from '../campaign-ctwa-stats-card';
+import { SVGS } from 'libs/zono-app/src/assets';
 
 interface CampaignCustomerStatsProps {
   campaignId: string;
@@ -37,6 +38,22 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     isCTWAEnabled,
     flatListData,
   } = useCampaignCustomersStats(campaignId);
+
+  const stats = useMemo(
+    () => [
+      {
+        id: 0,
+        title: Strings.ENGAGED,
+        icon: <SVGS.EngagedPurple width={12} height={12} />,
+      },
+      {
+        id: 1,
+        title: Strings.ORDERED,
+        icon: <SVGS.OrderedGreen width={12} height={12} />,
+      },
+    ],
+    []
+  );
 
   const renderItem: ListRenderItem<any> = ({ item }) => {
     if (isCTWAEnabled) {
@@ -121,15 +138,44 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             ))
         ) : (
           <>
-            <Text
+            <View
               style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].black },
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mB8,
               ]}
             >
-              {Strings.CUSTOMERS}
-            </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {Strings.CUSTOMERS}
+              </Text>
+              <View
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.gap16,
+                  { marginRight: ACTUAL_WIDTH * 0.15 },
+                ]}
+              >
+                {stats.map((item) => {
+                  return (
+                    <View key={item.id} style={[globalStyles.flexRowAlCenter]}>
+                      {item.icon}
+                      <Text
+                        style={[
+                          globalStyles.ttHovesRegular10,
+                          { color: colors['lightTheme'].textSecondary },
+                        ]}
+                      >
+                        {item.title}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
             <FlatList
               data={flatListData}
               renderItem={renderItem}
