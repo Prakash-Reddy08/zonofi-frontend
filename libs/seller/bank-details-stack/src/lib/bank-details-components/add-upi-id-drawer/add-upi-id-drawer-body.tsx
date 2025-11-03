@@ -3,7 +3,6 @@ import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
-import { digitCounts, i18nService } from '@zonofi/i18n';
 import { getPhoneMaxLength } from '@zonofi/common';
 
 interface AddUpiIdDrawerBodyProps {

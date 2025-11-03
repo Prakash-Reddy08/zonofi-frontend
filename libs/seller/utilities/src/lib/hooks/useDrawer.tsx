@@ -39,10 +39,11 @@ import { View } from 'react-native';
 import {
   emailValidate,
   getCurrencySign,
+  getPhoneMaxLength,
   splitPhoneNumber,
 } from '@zonofi/common';
 import { CountryCodeSelector } from '@zonofi/zo-components';
-import { digitCounts, i18nService } from '@zonofi/i18n';
+import { i18nService } from '@zonofi/i18n';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -340,10 +341,8 @@ export const useDrawer = ({
                 if (drawerInput?.prefixType === 'mobile') {
                   isInternalChangeRef.current[drawerInput?.name] = true;
                   const inputValue = e.target.value;
-                  const currentCountryCode =
-                    i18nService.getCurrentCountryCode();
 
-                  if (inputValue.length <= digitCounts[currentCountryCode])
+                  if (inputValue.length <= getPhoneMaxLength())
                     onChange(
                       { ...e, target: { ...e.target, value: inputValue } },
                       drawerInput?.name

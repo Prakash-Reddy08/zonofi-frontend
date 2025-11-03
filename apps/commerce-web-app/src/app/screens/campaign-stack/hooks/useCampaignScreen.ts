@@ -41,6 +41,7 @@ import {
   getUserPermissions,
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -128,6 +129,9 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [selectedDraftCampaign, setSelectedDraftCampaign] =
+    useState<CampaignItem>();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -605,5 +609,7 @@ export const useCampaingScreen = () => {
     setWarningModal,
     setViewCampaignGraph,
     viewCampaignGraph,
+    selectedDraftCampaign,
+    setSelectedDraftCampaign,
   };
 };

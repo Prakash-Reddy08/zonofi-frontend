@@ -86,6 +86,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     warningModal,
     viewCampaignGraph,
     setViewCampaignGraph,
+    setSelectedDraftCampaign,
+    selectedDraftCampaign,
   } = useCampaingScreen();
 
   const getStatusTag = (status: boolean) => {
@@ -115,11 +117,17 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(`/admin/campaign/details/${item.id}`);
-              if (isTourActive && activeTourTooltipIndex === 1) {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+              if (_.isNull(item?.audienceType) && !item?.isCTWAEnabled) {
+                setSelectedDraftCampaign(item);
+                setOpenCreateCampaign(true);
+              } else {
+                setSelectedDraftCampaign(undefined);
+                navigate(`/admin/campaign/details/${item.id}`);
+                if (isTourActive && activeTourTooltipIndex === 1) {
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
+                }
               }
             }}
           >
@@ -301,11 +309,12 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
+              gap: 4,
             }}
           >
             <TexWithTruncate
               title={item?.botDetails?.name || '-'}
-              truncateValue={20}
+              truncateValue={16}
               color={'#000'}
               textWithHover={false}
               fontSize={14}
@@ -614,6 +623,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         ) : (
           <CreateCampaign
             onClose={() => {
+              setSelectedDraftCampaign(undefined);
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
@@ -623,6 +633,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             setSuccessModal={setSuccessModal}
             successModal={successModal}
             setPublishNow={setPublishNow}
+            selectedDraftCampaign={selectedDraftCampaign}
           />
         )}
       </div>
