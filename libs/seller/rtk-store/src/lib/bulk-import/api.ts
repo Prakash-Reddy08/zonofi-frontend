@@ -536,6 +536,25 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    addOrgId: builder.mutation<
+      any,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+        body: {
+          organizationId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/erp-integration/api/zoho/organization/${arg.params.sellerWorkspaceId}`,
+          method: 'PATCH',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -569,4 +588,5 @@ export const {
   useLazyGetColumnMappingStatusQuery,
   useUpdateRazorPayCredentialsMutation,
   useLazyGetRazorPayCredentialsQuery,
+  useAddOrgIdMutation,
 } = bulkImportApi;
