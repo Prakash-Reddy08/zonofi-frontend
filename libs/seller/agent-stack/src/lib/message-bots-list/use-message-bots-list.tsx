@@ -95,7 +95,7 @@ export const useMessageBotsList = ({
   const DefaultTag = ({ intent }: { intent: string }) => {
     return (
       <div>
-        <span className="message-bots-list-default-tag seller-font-size-mini">
+        <span className="message-bots-list-default-tag seller-font-size-small">
           {intent}
         </span>
       </div>
