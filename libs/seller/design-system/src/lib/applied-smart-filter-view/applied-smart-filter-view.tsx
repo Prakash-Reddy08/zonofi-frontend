@@ -603,7 +603,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
   const getSelectedStringInputFilters = () => {
     let hasSelectedValues = false;
-    loopOuter: for (const key in filterInputs.stringInputItem) {
+    loopOuter: for (const key in filterInputs?.stringInputItem) {
       const filter =
         filterInputs?.stringInputItem?.[key as keyof StringInputItem] || [];
       for (const item of filter) {
