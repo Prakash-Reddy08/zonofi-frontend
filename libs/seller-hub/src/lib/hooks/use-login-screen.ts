@@ -1,4 +1,9 @@
 import { SellerDetails } from '@zonofi/zo-types';
+import {
+  useResendOTPMutation,
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/zono-money-store';
 import { useState } from 'react';
 
 export const useLoginScreen = () => {
@@ -24,6 +29,10 @@ export const useLoginScreen = () => {
     utmMedium: '',
   });
 
+  const [sendOTPApiReq, sendOTPApiRes] = useSendOTPMutation();
+  const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
+  const [verifyOTPApiReq, verifyOTPApiRes] = useVerifyOTPMutation();
+
   //fuctions
   const onUpdateValue = (key: string, value: string | boolean) => {
     setSellerDetails((prev) => ({
@@ -34,6 +43,12 @@ export const useLoginScreen = () => {
 
   return {
     onUpdateValue,
+    resendOTPApiRes,
+    resendOTPApiReq,
     sellerDetails,
+    sendOTPApiRes,
+    sendOTPApiReq,
+    verifyOTPApiRes,
+    verifyOTPApiReq,
   };
 };

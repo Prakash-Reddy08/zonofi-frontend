@@ -16,61 +16,42 @@ import { SVGS } from '../assets';
 import { SignUpContainer } from '../sign-up-container';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { SerializedError } from '@reduxjs/toolkit';
-
-interface SendOTPRequest {
-  mobile?: string;
-  authChannel?: any;
-  email?: string;
-  inviteId?: string;
-  doCreateUser?: boolean;
-  message?: string;
-}
-
-interface SendOTPResponse {
-  mfaStatus: boolean;
-  channel: any;
-  mobile: any;
-  email: any;
-  resendOtpCount?: number;
-  lastResendAttempt?: string;
-  uom?: string;
-  sendOtp?: boolean;
-  communicationUp?: boolean;
-  message?: string;
-  timeLeft?: number;
-  status?: string;
-  attemptsLeft?: number;
-  resendAttemptsLeft?: number;
-  loginAttemptsLeftMessage?: string;
-  otp: number;
-  temptoken: string;
-}
-
-interface SendOTPMutationState {
-  data?: SendOTPResponse;
-  error?: FetchBaseQueryError | SerializedError;
-  isLoading: boolean;
-  isUninitialized: boolean;
-  isSuccess: boolean;
-  isError: boolean;
-  status: 'uninitialized' | 'pending' | 'fulfilled' | 'rejected';
-  reset: () => void;
-}
+import {
+  ResendOTPMutationState,
+  ResendOTPRequest,
+  ResendOTPResponse,
+  SendOTPMutationState,
+  SendOTPRequest,
+  SendOTPResponse,
+  UserData,
+  VerifyOTPMutationState,
+  VerifyOTPRequest,
+} from '../types/interface';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
   sellerDetails: Partial<SellerDetails>;
   onOtpVerified: () => void;
-  useResendOTPMutation: any;
-  useSendOTPMutation: any;
-  useVerifyOTPMutation: any;
+  resendOTPApiRes: ResendOTPMutationState;
+  resendOTPApiReq: (
+    arg: ResendOTPRequest
+  ) => Promise<
+    | { data: ResendOTPResponse }
+    | { error: SerializedError | FetchBaseQueryError }
+  >;
   sendOTPAPI: (
     arg: SendOTPRequest
   ) => Promise<
     { data: SendOTPResponse } | { error: SerializedError | FetchBaseQueryError }
   >;
   sendOTPAPIResponse: SendOTPMutationState;
+  verifyOTPApiRes: VerifyOTPMutationState;
+  verifyOTPApiReq: (
+    arg: VerifyOTPRequest
+  ) => Promise<
+    { data: UserData } | { error: SerializedError | FetchBaseQueryError }
+  >;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
@@ -78,11 +59,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   onUpdateValue,
   sellerDetails,
   onOtpVerified,
-  useResendOTPMutation,
-  useSendOTPMutation,
-  useVerifyOTPMutation,
+  resendOTPApiRes,
+  resendOTPApiReq,
   sendOTPAPI,
   sendOTPAPIResponse,
+  verifyOTPApiRes,
+  verifyOTPApiReq,
 }) => {
   const navigator = useNavigate();
   const {
@@ -92,11 +74,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setOtpToLogin,
     isEmail,
     onGenerateOtp,
-    sendOtpAPIResponse,
     setShowOtpInput,
     showOtpInput,
     onVerifyOtp,
-    verifyOtpAPIResponse,
     timer,
     formatTime,
     resendEnabled,
@@ -118,9 +98,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     onOtpVerified,
     onUpdateValue,
     sellerDetails,
-    useResendOTPMutation,
-    useSendOTPMutation,
-    useVerifyOTPMutation,
+    resendOTPApiRes,
+    resendOTPApiReq,
+    sendOTPAPI,
+    sendOTPAPIResponse,
+    verifyOTPApiRes,
+    verifyOTPApiReq,
   });
 
   return (
@@ -252,7 +235,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               )}
               <CommonButton
                 onPress={onGenerateOtp}
-                loading={sendOtpAPIResponse?.isLoading}
+                loading={sendOTPAPIResponse?.isLoading}
                 text="Continue"
                 style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
                 buttonStyle="sign-up-now-btn font-semibold"
@@ -279,8 +262,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   numInputs={4}
                   inputType="number"
                   shouldAutoFocus={
-                    sendOtpAPIResponse?.data?.mobile?.otp ||
-                    sendOtpAPIResponse?.data?.email?.otp
+                    sendOTPAPIResponse?.data?.mobile?.otp ||
+                    sendOTPAPIResponse?.data?.email?.otp
                       ? false
                       : true
                   }
@@ -329,22 +312,18 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </div>
               <ZoButton
                 onClick={onVerifyOtp}
-                isLoading={
-                  verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
-                }
+                isLoading={verifyOTPApiRes?.isLoading || isWorkspaceApiLoading}
                 label={'Verify OTP'}
                 className="sign-up-now-btn font-semibold"
-                disabled={
-                  isEmpty(otpToLogin) || verifyOtpAPIResponse?.isLoading
-                }
+                disabled={isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading}
               />
             </>
           )}
           {showOtpInput &&
-            sendOtpAPIResponse?.data?.message &&
-            sendOtpAPIResponse?.data?.message !==
+            sendOTPAPIResponse?.data?.message &&
+            sendOTPAPIResponse?.data?.message !==
               'We already found an account with the Mobile/email' &&
-            sendOtpAPIResponse?.data?.message !==
+            sendOTPAPIResponse?.data?.message !==
               `Sorry we couldn't find your details. please sign-up to experience zotok` && (
               <button
                 type="button"
