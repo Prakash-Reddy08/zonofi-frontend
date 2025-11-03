@@ -31,10 +31,12 @@ export function App() {
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
-        <BrowserRouter basename="/seller/">
-          <NotificationToastProvider>
-            <AppNavigator />
-          </NotificationToastProvider>
+        <BrowserRouter>
+          <div className="app-container">
+            <NotificationToastProvider>
+              <AppNavigator />
+            </NotificationToastProvider>
+          </div>
         </BrowserRouter>
       </PersistGate>
     </Provider>
