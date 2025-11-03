@@ -22,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -48,7 +48,6 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
 }) => {
   const filterInputs = useAppSelector(getAppliedFilters);
-  console.log('filterInputs', filterInputs);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
@@ -603,10 +602,11 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const getSelectedStringInputFilters = () => {
+    console.log('stringInputItem', filterInputs.stringInputItem);
     let hasSelectedValues = false;
     loopOuter: for (const key in filterInputs.stringInputItem) {
       const filter =
-        filterInputs.stringInputItem?.[key as keyof StringInputItem] || [];
+        filterInputs?.stringInputItem?.[key as keyof StringInputItem] || [];
       for (const item of filter) {
         if (item.trim().length > 0) {
           hasSelectedValues = true;
@@ -666,53 +666,46 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return hasSelectedValues;
   };
 
-  const canDisplayView = () => {
+  const canDisplayView = useMemo(() => {
     let appliedListInputItems = false;
     let appliedStringInputItems = false;
     let appliedCalendarInputItems = false;
     let appliedTreeInputItems = false;
     let appliedListInputItemsWithSearch = false;
-    Object.keys(filterInputs).forEach((input) => {
-      if (
-        filterInputs.listInputItem &&
-        isListInputItem(filterInputs[input as never])
-      ) {
+
+    Object.keys(filterInputs || {}).forEach((input) => {
+      const item = filterInputs[input as never];
+
+      if (filterInputs.listInputItem && isListInputItem(item)) {
         appliedListInputItems = getSelectedListItemFilters();
       }
-      if (
-        filterInputs.listInputItemWithSearch &&
-        isListInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.listInputItemWithSearch && isListInputItem(item)) {
         appliedListInputItemsWithSearch =
           getSelectedListItemWithSearchFilters();
       }
-      if (
-        filterInputs.listInputItem &&
-        isStringInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.listInputItem && isStringInputItem(item)) {
         appliedStringInputItems = getSelectedStringInputFilters();
       }
-      if (
-        filterInputs.listInputItem &&
-        isTreeInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.listInputItem && isTreeInputItem(item)) {
         appliedTreeInputItems = getSelectedTreeInputFilters();
       }
-      if (
-        filterInputs.calendarInputItem &&
-        isCalendarInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.calendarInputItem && isCalendarInputItem(item)) {
         appliedCalendarInputItems = getSelectedCalendarInputFilters();
       }
     });
+
     const showFilters =
       appliedListInputItems ||
-      appliedStringInputItems ||
+      getSelectedStringInputFilters() ||
       appliedCalendarInputItems ||
       appliedTreeInputItems ||
       appliedListInputItemsWithSearch;
     return showFilters;
-  };
+  }, [filterInputs]);
 
   const FilterOptions = (
     filterInputs:
@@ -730,7 +723,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return null;
   };
 
-  return canDisplayView() ? (
+  console.log('canDisplayView', canDisplayView);
+
+  return canDisplayView ? (
     <>
       <View
         style={{

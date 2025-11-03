@@ -306,6 +306,7 @@ export interface CampaignListRequest {
     imagePreview?: string[];
     adSource?: string[];
     audienceType?: string[];
+    botSearchKey?: string;
   };
   params?: {
     pageNo?: number;
