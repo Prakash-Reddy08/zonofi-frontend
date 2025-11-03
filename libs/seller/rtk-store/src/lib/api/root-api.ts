@@ -52,14 +52,15 @@ export const baseQueryWithReauth: BaseQueryFn<
   const workspaceId = getWorkspaceId(store.getState());
   const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
   const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
-    store.getState()
+    store.getState(),
   );
 
   const shouldAttemptRefresh =
     !isInvite &&
     (result.error?.status === 401 ||
       (result.error?.status === 'PARSING_ERROR' &&
-        result.error?.originalStatus === 401)) &&
+        result.error?.originalStatus === 401) ||
+      (isLoggedInOnBehalf && result.error?.status === 403)) &&
     api.endpoint !== 'verifyOTP';
 
   if (shouldAttemptRefresh) {
@@ -78,7 +79,7 @@ export const baseQueryWithReauth: BaseQueryFn<
         },
       },
       api,
-      extraOptions
+      extraOptions,
     );
     if (refreshResult.data) {
       //@ts-ignore
