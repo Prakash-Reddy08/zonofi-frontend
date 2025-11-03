@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import './loading-screen.scss';
 import { GIFS } from '../assets';
 export const LoadingScreen: React.FC = () => {

@@ -1,51 +1,47 @@
-import { SellerDetails } from '@zonofi/zo-types';
 import {
+  authenticate,
+  dispatch,
+  getEmailOtp,
+  getOtp,
+  onAuthSuccess,
+  OnGuestUserAuthenticated,
+  updateUserRoles,
+  useAppSelector,
+  UserData,
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/zono-money-store';
-import { useState } from 'react';
 
 export const useLoginScreen = () => {
-  const [sellerDetails, setSellerDetails] = useState<Partial<SellerDetails>>({
-    phoneNumber: '',
-    gstin: '',
-    tradeName: '',
-    companyName: '',
-    address: '',
-    city: '',
-    state: '',
-    pinCode: '',
-    contactName: '',
-    emailId: '',
-    category: undefined,
-    industry: undefined,
-    gstValidTill: '',
-    planCode: '',
-    isEmail: false,
-    selectedPlan: '',
-    utmSource: '',
-    utmCampaign: '',
-    utmMedium: '',
-  });
+  const emailOtp = useAppSelector(getEmailOtp);
+  const mobileOtp = useAppSelector(getOtp);
 
   const [sendOTPApiReq, sendOTPApiRes] = useSendOTPMutation();
   const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
   const [verifyOTPApiReq, verifyOTPApiRes] = useVerifyOTPMutation();
 
-  //fuctions
-  const onUpdateValue = (key: string, value: string | boolean) => {
-    setSellerDetails((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+  const dispatchAuthenticate = (val: UserData) => {
+    dispatch(onAuthSuccess(val));
+    dispatch(authenticate());
+  };
+
+  const dispatchGuestUser = (val: string) => {
+    dispatch(OnGuestUserAuthenticated(val));
+  };
+
+  const dispatchUserRoles = (val: string[]) => {
+    dispatch(updateUserRoles(val));
   };
 
   return {
-    onUpdateValue,
+    emailOtp,
+    dispatchAuthenticate,
+    dispatchGuestUser,
+    dispatchUserRoles,
+    mobileOtp,
     resendOTPApiRes,
     resendOTPApiReq,
-    sellerDetails,
     sendOTPApiRes,
     sendOTPApiReq,
     verifyOTPApiRes,

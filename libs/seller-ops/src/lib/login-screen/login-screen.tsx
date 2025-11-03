@@ -7,10 +7,13 @@ const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const {
-    onUpdateValue,
+    emailOtp,
+    dispatchAuthenticate,
+    dispatchGuestUser,
+    dispatchUserRoles,
+    mobileOtp,
     resendOTPApiRes,
     resendOTPApiReq,
-    sellerDetails,
     sendOTPApiRes,
     sendOTPApiReq,
     verifyOTPApiRes,
@@ -34,10 +37,11 @@ const LoginSignupScreen: React.FC = () => {
       />
       {imageLoaded && (
         <SignUpNow
-          isWorkspaceApiLoading={false}
-          onUpdateValue={onUpdateValue}
-          sellerDetails={sellerDetails}
-          onOtpVerified={() => {}}
+          emailOtp={emailOtp}
+          dispatchAuthenticate={dispatchAuthenticate}
+          dispatchGuestUser={dispatchGuestUser}
+          dispatchUserRoles={dispatchUserRoles}
+          mobileOtp={mobileOtp}
           resendOTPApiRes={resendOTPApiRes}
           resendOTPApiReq={resendOTPApiReq}
           sendOTPAPI={sendOTPApiReq}

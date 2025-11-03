@@ -2,11 +2,7 @@ import React, { useState } from 'react';
 import { SignUpNow } from '@zonofi/auth';
 import './login-screen.scss';
 import { CountryObject } from '@zonofi/i18n';
-import {
-  useResendOTPMutation,
-  useSendOTPMutation,
-  useVerifyOTPMutation,
-} from '@zonofi/zono-money-store';
+import { useLoginScreen } from './hooks/use-login-screen';
 
 export interface SellerDetails {
   isEmail: boolean;
@@ -40,46 +36,20 @@ export interface SellerDetails {
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
-    phoneNumber: '',
-    gstin: '',
-    tradeName: '',
-    companyName: '',
-    address: '',
-    city: '',
-    state: '',
-    pinCode: '',
-    contactName: '',
-    emailId: '',
-    gstValidTill: '',
-    planCode: '',
-    isEmail: false,
-    selectedPlan: '',
-    utmSource: '',
-    utmCampaign: '',
-    utmCampaignId: '',
-    x_ad_id: '',
-    x_fclid: '',
-    x_gclid: '',
-    utmMedium: '',
-    utmContent: '',
-    utmId: '',
-    utmTerm: '',
-    referenceLink: '',
-    dial_code: '+91',
-    selectedCountry: {
-      name: 'India',
-      flag: '🇮🇳',
-      code: 'IN',
-      dial_code: '+91',
-      currency_code: 'INR',
-      time_zones: ['Asia/Kolkata'],
-    },
-  });
 
-  // const { onUpdateValue, sellerDetails } = useLoginScreen();
-
-  const [sendOTPAPI, sendOTPAPIResponse] = useSendOTPMutation();
+  const {
+    emailOtp,
+    dispatchAuthenticate,
+    dispatchGuestUser,
+    dispatchUserRoles,
+    mobileOtp,
+    resendOTPApiRes,
+    resendOTPApiReq,
+    sendOTPApiRes,
+    sendOTPApiReq,
+    verifyOTPApiRes,
+    verifyOTPApiReq,
+  } = useLoginScreen();
 
   return (
     <div
@@ -98,15 +68,17 @@ const LoginSignupScreen: React.FC = () => {
       />
       {imageLoaded && (
         <SignUpNow
-          isWorkspaceApiLoading={false}
-          onUpdateValue={() => {}}
-          sellerDetails={sellerDetails}
-          onOtpVerified={() => {}}
-          useResendOTPMutation={useResendOTPMutation}
-          useSendOTPMutation={useSendOTPMutation}
-          useVerifyOTPMutation={useVerifyOTPMutation}
-          sendOTPAPI={sendOTPAPI}
-          sendOTPAPIResponse={sendOTPAPIResponse}
+          emailOtp={emailOtp}
+          dispatchAuthenticate={dispatchAuthenticate}
+          dispatchGuestUser={dispatchGuestUser}
+          dispatchUserRoles={dispatchUserRoles}
+          mobileOtp={mobileOtp}
+          resendOTPApiRes={resendOTPApiRes}
+          resendOTPApiReq={resendOTPApiReq}
+          sendOTPAPI={sendOTPApiReq}
+          sendOTPAPIResponse={sendOTPApiRes}
+          verifyOTPApiRes={verifyOTPApiRes}
+          verifyOTPApiReq={verifyOTPApiReq}
         />
       )}
     </div>
