@@ -70,3 +70,13 @@
   overflow: hidden;
   height: 100vh;
 }
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  :disabled {
+    cursor: default;
+  }
+}

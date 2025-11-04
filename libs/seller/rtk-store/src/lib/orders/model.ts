@@ -1058,6 +1058,8 @@ export interface PoListOrderResponse {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
+  deliveryTerms: string;
+  includePaymentLink: boolean;
 }
 
 export interface PoFile {
@@ -1376,6 +1378,7 @@ export interface PoOrderDetailsResponse {
   uploadedDate: string;
   importSource: string;
   poNumber: string;
+  streetLine1: string;
   customerName: string;
   customerFirmName?: string;
   total: string;
@@ -1391,8 +1394,10 @@ export interface PoOrderDetailsResponse {
   userName: string;
   companyName: string;
   orderedBy: string;
+  includePaymentLink?: boolean;
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
+  deliveryTerms?: string;
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
@@ -1737,6 +1742,14 @@ export interface UpdatedLine {
   discount?: number;
   discountType?: DiscountType;
   operator?: 'minus' | 'add';
+}
+
+export interface OtherAdditionState {
+  poNumber: string;
+  permanentAddress: string;
+  location: string;
+  paymentEnable: boolean;
+  termCondition: string;
 }
 
 export interface UpdateOrderResponse {

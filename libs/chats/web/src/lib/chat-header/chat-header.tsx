@@ -67,6 +67,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                 size={'small'}
                 title={channelName}
                 variant={locked ? 'locked' : 'user'}
+                isChannel={true}
               />
             ) : (
               <img

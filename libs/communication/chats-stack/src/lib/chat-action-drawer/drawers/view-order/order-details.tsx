@@ -355,6 +355,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               unitPrice: line?.price,
             } as UpdatedLine)
         )}
+        updateAdditionalSetting={() => {}}
         shippingAddress={data?.shippingAddress || {}}
       />
     ),

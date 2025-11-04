@@ -95,7 +95,7 @@ export const useMessageBotsList = ({
   const DefaultTag = ({ intent }: { intent: string }) => {
     return (
       <div>
-        <span className="message-bots-list-default-tag seller-font-size-mini">
+        <span className="message-bots-list-default-tag seller-font-size-small">
           {intent}
         </span>
       </div>
@@ -186,8 +186,9 @@ export const useMessageBotsList = ({
 
       // Delete option (always present)
       kebabOptions.push({
-        icon: SHARED_SVGS.DeleteIcon,
+        icon: SHARED_SVGS.DeleteNewIcon,
         text: 'Delete',
+        fontColor: '#DD360C',
         onClick: () => {
           deleteBotCampaign({
             sellerWorkspaceId: workspaceId,
@@ -266,7 +267,17 @@ export const useMessageBotsList = ({
             }}
           >
             {selectedTab === 1 || isIncludesSpecialIntent ? (
-              <KebabMenu options={kebabOptions} />
+              <KebabMenu
+                options={kebabOptions}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'right',
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'right',
+                }}
+              />
             ) : (
               '-'
             )}

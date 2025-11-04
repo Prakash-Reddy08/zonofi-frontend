@@ -7,7 +7,7 @@ import React from 'react';
 import { ReactComponent as FilterIcon } from '@zonofi/svg-icons/filter-icon.svg';
 import { hasAppliedFilters } from './helpers';
 
-interface FilterButtonProps {
+export interface FilterButtonProps {
   route: FilterRoute;
 }
 

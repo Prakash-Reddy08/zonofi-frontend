@@ -228,6 +228,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
               title={channelName || description || threadId || '#'}
               id={threadId}
               size={'small'}
+              isChannel={true}
             />
             {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
               <div className="avatar-icon-badge">

@@ -21,6 +21,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
+      "@zonofi/auth": ["libs/auth/src/index.ts"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],
@@ -122,6 +123,7 @@
         "libs/seller/onboarding-stack/src/index.ts"
       ],
       "@zonofi/seller-ops": ["libs/seller-ops/src/index.ts"],
+      "@zonofi/seller-ops/*": ["libs/seller-ops/src/lib/*"],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
       "@zonofi/seller-rtk-store/*": ["libs/seller/rtk-store/src/lib/*"],
       "@zonofi/seller-sign-up-stack": [
