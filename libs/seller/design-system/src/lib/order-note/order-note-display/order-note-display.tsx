@@ -37,7 +37,6 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   otherAdditionalState,
   updateAdditionalSetting,
 }) => {
-  console.log(orderState, 'return the OrderState');
   const {
     orderNoteFromEditor,
     updateOrderNoteValues,
