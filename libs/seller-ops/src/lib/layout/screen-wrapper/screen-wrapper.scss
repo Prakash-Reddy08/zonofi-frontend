@@ -23,6 +23,8 @@
   position: relative;
   padding-bottom: 16px;
   transition: transform 0.2s ease;
+
+  display: flex;
 }
 
 .refresh-loader-wrapper {
