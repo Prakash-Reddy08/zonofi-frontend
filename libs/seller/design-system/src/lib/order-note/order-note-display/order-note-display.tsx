@@ -37,6 +37,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   otherAdditionalState,
   updateAdditionalSetting,
 }) => {
+  console.log(orderState, 'return the OrderState');
   const {
     orderNoteFromEditor,
     updateOrderNoteValues,
@@ -64,6 +65,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     return ![
       OrderStatusEnum.DRAFT,
       OrderStatusEnum.SUBMITTED,
+      OrderStatusEnum.ADDING_ITEMS,
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
     ].includes(orderState);
   }, [orderState]);
