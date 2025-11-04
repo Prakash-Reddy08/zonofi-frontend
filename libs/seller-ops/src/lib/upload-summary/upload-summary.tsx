@@ -22,9 +22,9 @@ export const FieldOpsUploadSummaryScreen: React.FC = () => {
       screenProps={{}}
     >
       <div className="upload-summary font-regular">
-        {[1, 2, 4, 5].map((i) => {
+        {[1, 2, 4, 5].map((i, idx) => {
           return (
-            <Accordion className="upload-summary-accordion">
+            <Accordion className="upload-summary-accordion" key={idx}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <div className="upload-summary-accordion-summary">
                   <Avatar title="MK Traders" />
