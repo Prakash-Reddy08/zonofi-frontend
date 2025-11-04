@@ -25,9 +25,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
   const [orderProductsInCart, setOrderProductsInCart] = useState<POLineData[]>(
     []
   );
-  const [orderNotes, setOrderNotes] = useState<Record<string, any>>(
-    {} as Record<string, any>
-  );
+
   const [shippingAddress, setShippingAddress] = useState<any>({});
   const [refOrderNumber, setRefOrderNumber] = useState('');
   const [isFirstCall, setIsFirstCall] = useState(true);
@@ -59,6 +57,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     onChangePrice,
     otherDetails,
     setOtherDetails,
+    setOrderNotes,
+    orderNotes,
   } = useCart();
 
   const callOrderOrCartAPI = useCallback(() => {
@@ -179,6 +179,21 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalOrderValue: Number(fetchPoFileResponse?.data?.subTotal) || 0,
         grossOrderNumber: 0,
       });
+      setOtherDetails({
+        poNumber: fetchPoFileResponse?.data?.poNumber,
+        permanentAddress:
+          fetchPoFileResponse?.data?.shippingAddress?.streetLine1,
+        location: fetchPoFileResponse?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              fetchPoFileResponse?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(
+              fetchPoFileResponse?.data?.shippingAddress?.longitude
+            )}`
+          : '',
+        paymentEnable: fetchPoFileResponse?.data?.includePaymentLink ?? false,
+
+        termCondition: fetchPoFileResponse?.data?.deliveryTerms ?? '',
+      });
       setOrderNotes(fetchPoFileResponse?.data?.notes as Record<string, any>);
       setShippingAddress(fetchPoFileResponse?.data?.shippingAddress);
       setRefOrderNumber(fetchPoFileResponse?.data?.refOrderNumber || '');
@@ -254,6 +269,21 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         grossOrderNumber: 0,
       });
       setOrderNotes(fetchOrderResponse?.data?.notes as Record<string, any>);
+      setOtherDetails({
+        poNumber: fetchOrderResponse?.data?.poNumber ?? '',
+        permanentAddress:
+          fetchOrderResponse?.data?.shippingAddress?.streetLine1,
+        location: fetchOrderResponse?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              fetchOrderResponse?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(
+              fetchOrderResponse?.data?.shippingAddress?.longitude
+            )}`
+          : '',
+        paymentEnable: fetchOrderResponse?.data?.includePaymentLink ?? false,
+
+        termCondition: fetchOrderResponse?.data?.deliveryTerms ?? '',
+      });
       setShippingAddress(fetchOrderResponse?.data?.shippingAddress);
       setRefOrderNumber(fetchOrderResponse?.data?.refOrderNumber || '');
     }

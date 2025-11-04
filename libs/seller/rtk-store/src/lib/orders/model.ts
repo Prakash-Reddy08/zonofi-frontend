@@ -34,6 +34,8 @@ export interface CreateOrderResponse {
   cfaName: string;
   orderConfirmationETA: string;
   subTotal: string;
+  deliveryTerms: string;
+  includePaymentLink?: boolean;
   subTotalWithTax: string;
   total: string;
   totalWithTax: string;
@@ -50,6 +52,7 @@ export interface CreateOrderResponse {
   discount?: number;
   orderDiscount?: OrderDiscount;
   tax?: number;
+  poNumber?: string;
   subTotalWithTaxAmount: number;
   taxAmount: number;
   lines: LineData[];
@@ -1056,6 +1059,8 @@ export interface PoListOrderResponse {
   statusCode: number;
   poFileCount: number;
   totalRecords: number;
+  shippingAddress: any;
+  notes: Record<string, any>;
   startRecord: number;
   endRecord: number;
   deliveryTerms: string;
