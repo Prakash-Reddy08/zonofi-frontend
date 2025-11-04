@@ -117,7 +117,12 @@ export const CampaignDetailsScreen: React.FC<
         key: CampaignTabEnums.ANALYTICS,
         label: Strings.ANALYTICS,
         icon: <SVGS.CampaignGraph />,
-        component: <CampaignDetailsAnalytics isMediaVisible={isMediaVisible} />,
+        component: (
+          <CampaignDetailsAnalytics
+            isMediaVisible={isMediaVisible}
+            campaignId={campaignId}
+          />
+        ),
       },
       {
         key: CampaignTabEnums.STATS,
