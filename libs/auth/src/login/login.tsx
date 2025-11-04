@@ -28,6 +28,7 @@ import {
 
 interface SignUpNowProps {
   emailOtp: string;
+  isSellerApp?: boolean;
   mobileOtp: string;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
@@ -52,6 +53,7 @@ interface SignUpNowProps {
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
   emailOtp,
+  isSellerApp,
   mobileOtp,
   resendOTPApiRes,
   resendOTPApiReq,
@@ -101,12 +103,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
 
   return (
     <SignUpContainer
-      setErrorMessage={() => {}}
-      setInputErrors={() => {}}
-      setShowOtpInput={() => {}}
-      otpScreen={true}
-      setIsLoginScreen={setIsLoginScreen}
       isLoading={isLoading}
+      isSellerApp={isSellerApp}
+      otpScreen={showOtpInput}
     >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
