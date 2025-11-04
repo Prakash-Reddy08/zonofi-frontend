@@ -43,6 +43,7 @@ export const useLoginScreen = () => {
   const mobileOtp = useAppSelector(getOtp);
 
   const [firebaseLoading, setFirebaseLoading] = useState<boolean>(true);
+  const [areApisLoading, setAreApisLoading] = useState<boolean>(false);
 
   const [sendOTPApiReq, sendOTPApiRes] = useSendOTPMutation();
   const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
@@ -89,6 +90,7 @@ export const useLoginScreen = () => {
   };
 
   const onVerifyOtp = (data: UserData) => {
+    setAreApisLoading(true);
     dispatch(updateUserInviteId(data?.inviteId ?? ''));
     !_.isEmpty(data?.workspaceRoles) &&
       dispatch(updateUserRoles(data?.workspaceRoles ?? []));
@@ -174,11 +176,13 @@ export const useLoginScreen = () => {
       getAgentFlowProgress()?.finally(() => {
         console.log('setting firebaseloading to false');
         setFirebaseLoading(false);
+        setAreApisLoading(false);
       });
     }
   }, [workspacesResponse]);
 
   return {
+    areApisLoading,
     emailOtp,
     mobileOtp,
     onVerifyOtp,

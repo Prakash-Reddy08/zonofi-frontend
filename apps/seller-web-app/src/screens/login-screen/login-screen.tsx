@@ -7,6 +7,7 @@ const LoginScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const {
+    areApisLoading,
     emailOtp,
     mobileOtp,
     onVerifyOtp,
@@ -34,6 +35,7 @@ const LoginScreen: React.FC = () => {
       />
       {imageLoaded && (
         <SignUpNow
+          areApisLoading={areApisLoading}
           emailOtp={emailOtp}
           isSellerApp={true}
           mobileOtp={mobileOtp}

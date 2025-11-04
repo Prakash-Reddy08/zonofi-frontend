@@ -27,6 +27,7 @@ import {
 } from '../types/interface';
 
 interface SignUpNowProps {
+  areApisLoading?: boolean;
   emailOtp: string;
   isSellerApp?: boolean;
   mobileOtp: string;
@@ -53,6 +54,7 @@ interface SignUpNowProps {
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
+  areApisLoading,
   emailOtp,
   isSellerApp,
   mobileOtp,
@@ -105,7 +107,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
 
   return (
     <SignUpContainer
-      isLoading={isLoading}
+      isLoading={isLoading || areApisLoading}
       isSellerApp={isSellerApp}
       otpScreen={showOtpInput}
     >
