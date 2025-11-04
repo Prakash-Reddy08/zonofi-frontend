@@ -217,7 +217,7 @@ export const CreateCampaignViaTemplate: React.FC<
   useEffect(() => {
     const timeout = setTimeout(() => {
       setSkeletonLoader(false);
-    }, 2000);
+    }, 1000);
 
     return () => clearTimeout(timeout);
   }, []);
