@@ -60,17 +60,17 @@
 }
 
 .campaign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: scroll;
+
   &-wrapper {
     display: flex;
     flex-direction: column;
     gap: 8px;
     scrollbar-width: none;
   }
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: scroll;
 
   &-card {
     flex-direction: column;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   LoadingScreen,
@@ -13,37 +13,187 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
-import {
-  AcceptPaymentsScreen,
-  ActiveCustomersScreen,
-  AddProductScreen,
-  ChoosePlan,
-  CollectPaymentsScreen,
-  ConversationListScreen,
-  ConversationMessagesScreen,
-  CreateInvoiceSucessScreen,
-  CustomerDetailsScreen,
-  GeneralPricingScreen,
-  InvoiceDetailsScreen,
-  InvoiceListScreen,
-  LoginSignupScreen,
-  OrderDetailsScreen,
-  OrderListScreen,
-  PaymentDetailsScreen,
-  PaymentEditScreen,
-  PricingProductScreen,
-  PricingScreen,
-  ProductAvailablityScreen,
-  ProductShareScreen,
-  ReadyToDispatchScreen,
-  SelectTemplateScreen,
-  SendInvoicesScreen,
-  SendPaymentRequestScreen,
-  SurveyFormScreen,
-  UnauthorizedScreen,
-  ViewSelectedInvoicesScreen,
-  ViewSelectedProductsScreen,
-} from '../screens';
+
+// Lazy-load each screen from @zonofi/seller-ops
+const AcceptPaymentsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/payment-screens/accept-payment/accept-payments-screen'
+  ).then((m) => ({
+    default: m.AcceptPaymentsScreen,
+  }))
+);
+const ActiveCustomersScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/customer-screens/customers-list/active-customers-screen'
+  ).then((m) => ({
+    default: m.ActiveCustomersScreen,
+  }))
+);
+const AddProductScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/order-screens/add-product/add-product-screen'
+  ).then((m) => ({ default: m.AddProductScreen }))
+);
+const ChoosePlan = lazy(() =>
+  import('@zonofi/seller-ops/choose-plan-screen/choose-plan-screen').then(
+    (m) => ({ default: m.ChoosePlan })
+  )
+);
+const CollectPaymentsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/payment-screens/collect-payment/collect-payment-screen'
+  ).then((m) => ({
+    default: m.CollectPaymentsScreen,
+  }))
+);
+const ConversationListScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/conversation-screens/conversation-list/conversation-list-screen'
+  ).then((m) => ({
+    default: m.ConversationListScreen,
+  }))
+);
+const ConversationMessagesScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/conversation-screens/conversation-messages/conversation-messages-screen'
+  ).then((m) => ({
+    default: m.ConversationMessagesScreen,
+  }))
+);
+const CreateInvoiceSucessScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/order-screens/create-invoice-success/create-invoice-success'
+  ).then((m) => ({
+    default: m.CreateInvoiceSucessScreen,
+  }))
+);
+const CustomerDetailsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/customer-screens/customer-details/customer-details-screen'
+  ).then((m) => ({
+    default: m.CustomerDetailsScreen,
+  }))
+);
+const GeneralPricingScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/pricing-screens/general-pricing/general-pricing-screen'
+  ).then((m) => ({
+    default: m.GeneralPricingScreen,
+  }))
+);
+const InvoiceDetailsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/invoices-screens/invoice-details/invoice-details-screen'
+  ).then((m) => ({
+    default: m.InvoiceDetailsScreen,
+  }))
+);
+const InvoiceListScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/invoices-screens/invoice-list/invoices-list-screen'
+  ).then((m) => ({ default: m.InvoiceListScreen }))
+);
+const LoginSignupScreen = lazy(() =>
+  import('@zonofi/seller-ops/login-screen/login-screen').then((m) => ({
+    default: m.LoginSignupScreen,
+  }))
+);
+const OrderDetailsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/order-screens/order-details/order-details-screen'
+  ).then((m) => ({ default: m.OrderDetailsScreen }))
+);
+const OrderListScreen = lazy(() =>
+  import('@zonofi/seller-ops/order-screens/order-list/order-list-screen').then(
+    (m) => ({ default: m.OrderListScreen })
+  )
+);
+const PaymentDetailsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/payment-screens/payment-details/payment-details-screen'
+  ).then((m) => ({
+    default: m.PaymentDetailsScreen,
+  }))
+);
+const PaymentEditScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/payment-screens/payment-edit/payment-edit-screen'
+  ).then((m) => ({ default: m.PaymentEditScreen }))
+);
+const PricingProductScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/pricing-screens/pricing-products/pricing-products-screen'
+  ).then((m) => ({
+    default: m.PricingProductScreen,
+  }))
+);
+const PricingScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/pricing-screens/customer-cfa-pricing/pricing-screen'
+  ).then((m) => ({ default: m.PricingScreen }))
+);
+const ProductAvailablityScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/product-screens/product-availability/product-availability-screen'
+  ).then((m) => ({
+    default: m.ProductAvailablityScreen,
+  }))
+);
+const ProductShareScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/product-screens/product-share/product-share-screen'
+  ).then((m) => ({ default: m.ProductShareScreen }))
+);
+const ReadyToDispatchScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/order-screens/ready-to-dispatch/ready-to-dispatch-screen'
+  ).then((m) => ({
+    default: m.ReadyToDispatchScreen,
+  }))
+);
+const SelectTemplateScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/product-screens/select-template/select-template-screen'
+  ).then((m) => ({
+    default: m.SelectTemplateScreen,
+  }))
+);
+const SendInvoicesScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/invoices-screens/send-invoices/send-invoices-screen'
+  ).then((m) => ({ default: m.SendInvoicesScreen }))
+);
+const SendPaymentRequestScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/invoices-screens/send-payment-request/send-payment-request-screen'
+  ).then((m) => ({
+    default: m.SendPaymentRequestScreen,
+  }))
+);
+const SurveyFormScreen = lazy(() =>
+  import('@zonofi/seller-ops/survey-form-screen/survey-form-screen').then(
+    (m) => ({ default: m.SurveyFormScreen })
+  )
+);
+const UnauthorizedScreen = lazy(() =>
+  import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
+    (m) => ({ default: m.UnauthorizedScreen })
+  )
+);
+const ViewSelectedInvoicesScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/invoices-screens/view-selected-invoices/view-selected-invoice-screen'
+  ).then((m) => ({
+    default: m.ViewSelectedInvoicesScreen,
+  }))
+);
+const ViewSelectedProductsScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/product-screens/view-selected-products/view-selected-products-screen'
+  ).then((m) => ({
+    default: m.ViewSelectedProductsScreen,
+  }))
+);
 
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
@@ -78,7 +228,7 @@ export const AppNavigator: React.FC = () => {
   );
 
   return (
-    <>
+    <Suspense fallback={<div>Loading...</div>}>
       <Routes>
         {/* Authenticated routes with workspace */}
         {!isEmpty(workspace) && isAuthenticated && (
@@ -279,6 +429,6 @@ export const AppNavigator: React.FC = () => {
       </Routes>
 
       <NotificationToast />
-    </>
+    </Suspense>
   );
 };

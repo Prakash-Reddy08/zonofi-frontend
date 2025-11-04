@@ -88,7 +88,13 @@
     "_15": "----------** CHAT WIDGET APP PROD **----------",
     "start-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve cs-app --configuration=production",
     "build-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build cs-app --configuration=production",
-    "preview-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx preview cs-app --configuration=production"
+    "preview-cs-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx preview cs-app --configuration=production",
+    "_16": "----------** FIELD OPS QA **----------",
+    "start-field-ops-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve field-ops-app --configuration=development",
+    "build-field-ops-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build field-ops-app --configuration=development",
+    "_17": "----------** FIELD OPS PROD **----------",
+    "start-field-ops-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve field-ops-app --configuration=production",
+    "build-field-ops-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build field-ops-app --configuration=production"
   },
   "private": true,
   "dependencies": {

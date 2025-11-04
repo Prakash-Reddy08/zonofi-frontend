@@ -1,6 +1,7 @@
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import { createViteConfig } from '../../tools/vite.common';
+import { splitVendorChunkPlugin } from 'vite';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
@@ -70,6 +71,7 @@ const config = createViteConfig({
     VitePWA({
       ...manifestForPlugIn,
     }),
+    splitVendorChunkPlugin(),
   ],
   svgrPlugin: {
     svgrOptions: {
@@ -79,6 +81,22 @@ const config = createViteConfig({
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            // extract package name dynamically from path
+            const parts = id.split('node_modules/')[1].split('/');
+            const pkgName = parts[0].startsWith('@')
+              ? parts.slice(0, 2).join('/')
+              : parts[0];
+            return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
+          }
+        },
+      },
+    },
   },
 });
 

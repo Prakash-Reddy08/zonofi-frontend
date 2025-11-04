@@ -306,6 +306,7 @@ export interface CampaignListRequest {
     imagePreview?: string[];
     adSource?: string[];
     audienceType?: string[];
+    botSearchKey?: string;
   };
   params?: {
     pageNo?: number;
@@ -1207,6 +1208,13 @@ export interface DeleteCampaignTeamMemberRequest {
 }
 
 export interface DeleteCamapaignTeamMemberResponse {}
+
+export interface DeleteBotFromCampaignRequest {
+  sellerWorkspaceId: string;
+  body: {
+    botIds: string[];
+  };
+}
 
 export enum CampaignScheduleTimingEnum {
   SCHEDULE = 'schedule',

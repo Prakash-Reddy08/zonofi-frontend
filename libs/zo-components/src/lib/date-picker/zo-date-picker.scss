@@ -18,22 +18,22 @@
       padding-right: 10px;
     }
   }
+  // Font Family
+  .font-regular {
+    font-family: 'Segoe-UI-VF';
+    font-weight: 400;
+  }
+  .font-semiBold {
+    font-family: 'Segoe-UI-SemiBold';
+    font-weight: 600;
+  }
+  .font-bold {
+    font-family: 'Segoe-UI-Bold';
+    font-weight: 700;
+  }
 }
 .css-11ugeu2-MuiFormControl-root-MuiTextField-root .MuiOutlinedInput-root {
   padding-right: 16px;
-}
-// Font Family
-.font-regular {
-  font-family: 'Segoe-UI-VF';
-  font-weight: 400;
-}
-.font-semiBold {
-  font-family: 'Segoe-UI-SemiBold';
-  font-weight: 600;
-}
-.font-bold {
-  font-family: 'Segoe-UI-Bold';
-  font-weight: 700;
 }
 
 .datepicker_title__active {

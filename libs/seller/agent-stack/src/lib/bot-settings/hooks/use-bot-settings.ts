@@ -71,7 +71,9 @@ export const useBotSettings = () => {
     useUpdateChatWidgetSettingsMutation();
   const chatWidgetDomain = getConfigValue('CHAT_WIDGET_URL');
   const chatWidgetUrl = useMemo(() => {
-    return `${chatWidgetDomain}?workspaceId=${workspaceId}`;
+    return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}${
+      getConfigValue('APP_ENV') === 'QA' && '&env=qa'
+    }`;
   }, [chatWidgetDomain, workspaceId]);
   const widgetScript = useMemo(() => {
     return `<script src='${chatWidgetUrl}'></script>`;

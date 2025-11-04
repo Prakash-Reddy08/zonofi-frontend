@@ -197,18 +197,18 @@
     pointer-events: none;
     // opacity: 0.7;
   }
+  // Font Family
+  .font-regular {
+    font-family: 'Segoe-UI-VF';
+    font-weight: 400;
+  }
+  .font-semiBold {
+    font-family: 'Segoe-UI-SemiBold';
+    font-weight: 600;
+  }
+  .font-bold {
+    font-family: 'Segoe-UI-Bold';
+    font-weight: 700;
+  }
 }
 
-// Font Family
-.font-regular {
-  font-family: 'Segoe-UI-VF';
-  font-weight: 400;
-}
-.font-semiBold {
-  font-family: 'Segoe-UI-SemiBold';
-  font-weight: 600;
-}
-.font-bold {
-  font-family: 'Segoe-UI-Bold';
-  font-weight: 700;
-}

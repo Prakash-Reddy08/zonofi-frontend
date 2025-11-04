@@ -410,7 +410,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         wabaType: item?.isCoexistence ? 'Co-existence' : 'Cloud API',
         action: (
           <div className="whatsapp-manager-kebab-menu">
-            <KebabMenu options={wabakebabMenuOptions(item)} CamId={item?.id} />
+            <KebabMenu
+              iconProps={{ width: 32, height: 32 }}
+              options={wabakebabMenuOptions(item)}
+              CamId={item?.id}
+            />
           </div>
         ),
       })) ?? []
@@ -433,6 +437,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
+              iconProps={{ width: 32, height: 32 }}
             />
           </div>
         ),

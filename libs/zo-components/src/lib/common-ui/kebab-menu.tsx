@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { Divider, PopoverOrigin } from '@mui/material';
 
 export interface KebabMenuProps {
+  iconProps?: React.ImgHTMLAttributes<HTMLImageElement>;
   options: {
     text?: string;
     icon?: string;
@@ -18,6 +19,7 @@ export interface KebabMenuProps {
     disabled?: boolean;
     className?: string;
   }[];
+
   CamId?: string;
   payload?: any;
   styles?: React.CSSProperties;
@@ -30,6 +32,7 @@ export interface KebabMenuProps {
 }
 
 export interface KebabMenuCampaignProps {
+  iconProps?: React.ImgHTMLAttributes<HTMLImageElement>;
   options: {
     text?: string;
     icon?:
@@ -41,7 +44,7 @@ export interface KebabMenuCampaignProps {
         >;
     size?: number;
     fontColor?: string;
-    onClick?: ([campaignId]?: string, name?: string) => void;
+    onClick?: (campaignId?: string, name?: string) => void;
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
@@ -96,6 +99,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   transformOrigin,
   disabled,
   triggerElement,
+  iconProps,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
@@ -112,6 +116,8 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
       setSrc(SHARED_SVGS.KebabMenu);
     }
   }, [open]);
+
+  console.log(iconProps, Boolean(iconProps), 'iconProps');
 
   return (
     <div
@@ -130,12 +136,11 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
       ) : (
         <img
           alt="kebab"
+          {...(iconProps ? iconProps : { width: 20, height: 20 })}
           src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
           onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
           onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
           onClick={handleClick}
-          width={20}
-          height={20}
           style={{ cursor: !disabled ? 'pointer' : 'not-allowed' }}
           className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
         />
@@ -193,11 +198,11 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                       }
                     }
                   : option?.disabled
-                    ? () => {}
-                    : () => {
-                        option?.onClick!();
-                        handleClose();
-                      }
+                  ? () => {}
+                  : () => {
+                      option?.onClick!();
+                      handleClose();
+                    }
               }
             >
               <GetString
