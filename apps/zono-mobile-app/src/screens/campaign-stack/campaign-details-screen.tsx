@@ -21,6 +21,7 @@ import {
   CampaignAudienceView,
   CampaignProductView,
   useDownloadFile,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import {
   getWorkspaceId,
@@ -91,6 +92,11 @@ export const CampaignDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
         onPress: () => {
           setMenuOptionsOpen(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CAMPAIGN_EDIT_SCREEN,
+            params: { campaignId },
+          });
         },
       },
     ],

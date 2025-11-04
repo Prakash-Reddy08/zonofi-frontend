@@ -90,6 +90,7 @@ export const ZONOAPPROUTES = {
   CREATE_CAMPAIGN_VIA_TEMPLATE: 'CreateCampaignViaTemplate',
   CAMPAIGN_PRODUCT_SCREEN: 'CampaignProductScreen',
   CAMPAIGN_CUSTOMER_SCREEN: 'CampaignCustomerScreen',
+  CAMPAIGN_EDIT_SCREEN: 'CampaignEditScreen',
   CAMPAIGN_REVIEW_VIA_TEMPLATE: 'CampaignReviewScreenViaTemplate',
   UPLOAD_DISPATCH_SCREEN: 'UploadDispatchScreen',
   DISPATCH_DETAILS_SCREEN: 'DispatchDetailsScreen',
