@@ -32,10 +32,14 @@ export const FieldOpsUploadSummaryScreen: React.FC = () => {
                   </div>
                 </div>
               </AccordionSummary>
-              <AccordionDetails>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                Suspendisse malesuada lacus ex, sit amet blandit leo lobortis
-                eget.
+              <AccordionDetails
+                sx={{ p: 0, backgroundColor: '#f5f5f5', borderRadius: 10 }}
+              >
+                <div className="upload-summary-accordion-details">
+                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                  Suspendisse malesuada lacus ex, sit amet blandit leo lobortis
+                  eget.
+                </div>
               </AccordionDetails>
             </Accordion>
           );
