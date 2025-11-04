@@ -887,9 +887,7 @@ export const useWhatsappManager = () => {
       '',
     catalogueID:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogId ?? '',
-    productsSynced:
-      `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}` ??
-      '',
+    productsSynced: `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}`,
     lastSyncedDate:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.lastSyncedAt ??
       '',

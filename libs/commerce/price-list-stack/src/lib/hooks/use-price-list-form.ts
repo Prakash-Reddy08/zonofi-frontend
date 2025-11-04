@@ -394,7 +394,7 @@ export const usePriceListForm = (props: {
         field,
         isAllSelected
           ? (remainIds ?? [])
-          : ([...(allIds ?? []), ...(selectedIds ?? [])] ?? [])
+          : [...(allIds ?? []), ...(selectedIds ?? [])]
       );
 
       if (draftField) {
@@ -421,10 +421,7 @@ export const usePriceListForm = (props: {
           draftField === 'draftCustomerData'
             ? (priceListData?.draftCustomerData ?? [])
             : (priceListData?.draftCfaData ?? []);
-        onChange(
-          draftField,
-          isAllSelected ? data : ([...data, ...selectedData] ?? [])
-        );
+        onChange(draftField, isAllSelected ? data : [...data, ...selectedData]);
       }
     };
 

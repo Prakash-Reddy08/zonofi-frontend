@@ -32,7 +32,7 @@ import {
   highlight,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import Drawer from 'react-modern-drawer';
+import Drawer from '@mui/material/Drawer';
 import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { useSearchParams } from 'react-router-dom';
 import ProductSearchCard from '../product-search-card/product-search-card';
@@ -311,224 +311,223 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   }, [productsResponse, editableData]);
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={closeDrawer}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={closeDrawer}
+      anchor="right"
+      PaperProps={{
+        sx: {
           backgroundColor: theme.drawer.background,
           width: '70%',
           zIndex: 9999,
           display: 'flex',
           flexDirection: 'column',
+        },
+      }}
+    >
+      <View
+        style={{
+          paddingVertical: 20,
+          paddingHorizontal: 25,
+          flex: 1,
         }}
-        overlayOpacity={0.2}
       >
         <View
           style={{
-            paddingVertical: 20,
-            paddingHorizontal: 25,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+          }}
+        >
+          <View>
+            <Text
+              style={{
+                fontSize: 20,
+                marginBottom: 3,
+                ...theme.fontConfig.bold,
+              }}
+            >
+              Add Product to Order
+            </Text>
+            <Text
+              style={{
+                color: colors.gray.primary,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              Find a product you'd like to add. This will be added at the bottom
+              of the list.
+            </Text>
+          </View>
+          <img
+            src={SVGS.HoverActive}
+            onClick={() => closeDrawer()}
+            style={{ cursor: 'pointer', width: 25 }}
+          />
+        </View>
+        <View
+          style={{
+            borderColor: theme.table.highlight,
+            borderWidth: 2,
+            borderStyle: 'solid',
+            borderRadius: 6,
+            marginTop: 15,
             flex: 1,
           }}
         >
           <View
             style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
+              paddingVertical: 8,
+              paddingHorizontal: 12,
             }}
           >
-            <View>
-              <Text
-                style={{
-                  fontSize: 20,
-                  marginBottom: 3,
-                  ...theme.fontConfig.bold,
-                }}
-              >
-                Add Product to Order
-              </Text>
-              <Text
-                style={{
-                  color: colors.gray.primary,
-                  ...theme.fontConfig.regular,
-                }}
-              >
-                Find a product you'd like to add. This will be added at the
-                bottom of the list.
-              </Text>
-            </View>
-            <img
-              src={SVGS.HoverActive}
-              onClick={() => closeDrawer()}
-              style={{ cursor: 'pointer', width: 25 }}
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'pagination']}
+              // right={['search', 'filter', 'break', 'pagination']}
+              heading={{ text: 'Products' }}
+              pagination={{
+                startRecord: activeResponse?.startRecord ?? 0,
+                endRecord: activeResponse?.endRecord ?? 0,
+                totalRecords: activeResponse?.total ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage:
+                  activeResponse?.total && pageSize
+                    ? (Math.ceil(activeResponse?.total / pageSize) ?? 0)
+                    : 0,
+                setPageSize: onSelectPage,
+                pageSize: pageSize,
+              }}
+              search={{
+                renderSearchCard: renderSearchCard,
+                searchData: productSearchResponse?.data?.products,
+                handleKeyEnter: () => {},
+                showSearchCard: true,
+                isLoading: productSearchResponse?.isLoading,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText: 'Search by Product Name, SKU Code',
+                searchActiveScreen: 'addProductDrawer',
+              }}
+              filter={{
+                stringInputItemOptions: [
+                  StringInputItemOptions.skuCode,
+                  // StringInputItemOptions.composition,
+                ],
+                listInputItemOptions: [
+                  ListInputItemOptions.activeStatus,
+                  ListInputItemOptions.divisions,
+                  // ListInputItemOptions.collections,
+                  // ListInputItemOptions.cfaInventory,
+                  // ListInputItemOptions.stockLevel,
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.schemeType,
+                ],
+                sales: true,
+              }}
             />
+            <AppliedSmartFilterView />
           </View>
-          <View
-            style={{
-              borderColor: theme.table.highlight,
-              borderWidth: 2,
-              borderStyle: 'solid',
-              borderRadius: 6,
-              marginTop: 15,
+          <LinearGradientCard
+            cardStyle={{
+              borderRadius: 4,
+              zIndex: -1,
               flex: 1,
+              maxHeight: selectedIds?.length > 0 ? '80%' : '100%',
             }}
           >
-            <View
-              style={{
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-              }}
-            >
-              <CustomHeader
-                left={['heading']}
-                right={['search', 'pagination']}
-                // right={['search', 'filter', 'break', 'pagination']}
-                heading={{ text: 'Products' }}
-                pagination={{
-                  startRecord: activeResponse?.startRecord ?? 0,
-                  endRecord: activeResponse?.endRecord ?? 0,
-                  totalRecords: activeResponse?.total ?? 0,
-                  setPageNo: setPageNo,
-                  pageNo: pageNo,
-                  lastPage:
-                    activeResponse?.total && pageSize
-                      ? (Math.ceil(activeResponse?.total / pageSize) ?? 0)
-                      : 0,
-                  setPageSize: onSelectPage,
-                  pageSize: pageSize,
+            {productsResponse?.isLoading ? (
+              <TableSkeleton columnCount={5} />
+            ) : (
+              <ProductsList
+                data={productsData}
+                onOpenDrawer={(id: number) => {
+                  setIsOpen(true);
+                  setSelectedId(id);
                 }}
-                search={{
-                  renderSearchCard: renderSearchCard,
-                  searchData: productSearchResponse?.data?.products,
-                  handleKeyEnter: () => {},
-                  showSearchCard: true,
-                  isLoading: productSearchResponse?.isLoading,
-                  onCancelSearch: () => dispatch(updateSearchKey('')),
-                  placeholderText: 'Search by Product Name, SKU Code',
-                  searchActiveScreen: 'addProductDrawer',
-                }}
-                filter={{
-                  stringInputItemOptions: [
-                    StringInputItemOptions.skuCode,
-                    // StringInputItemOptions.composition,
-                  ],
-                  listInputItemOptions: [
-                    ListInputItemOptions.activeStatus,
-                    ListInputItemOptions.divisions,
-                    // ListInputItemOptions.collections,
-                    // ListInputItemOptions.cfaInventory,
-                    // ListInputItemOptions.stockLevel,
-                    ListInputItemOptions.cfa,
-                    ListInputItemOptions.schemeType,
-                  ],
-                  sales: true,
-                }}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                orderData={editableData}
+                setOrderData={updateEditableData}
+                columnConfig={columnConfig}
+                editOrder={true}
+                addingProductToOrder={addingProductToOrder}
               />
-              <AppliedSmartFilterView />
-            </View>
-            <LinearGradientCard
-              cardStyle={{
-                borderRadius: 4,
-                zIndex: -1,
-                flex: 1,
-                maxHeight: selectedIds?.length > 0 ? '80%' : '100%',
-              }}
-            >
-              {productsResponse?.isLoading ? (
-                <TableSkeleton columnCount={5} />
-              ) : (
-                <ProductsList
-                  data={productsData}
-                  onOpenDrawer={(id: number) => {
-                    setIsOpen(true);
-                    setSelectedId(id);
-                  }}
-                  selectedIds={selectedIds}
-                  setSelectedIds={setSelectedIds}
-                  selectedRows={selectedRows}
-                  setSelectedRows={setSelectedRows}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  orderData={editableData}
-                  setOrderData={updateEditableData}
-                  columnConfig={columnConfig}
-                  editOrder={true}
-                  addingProductToOrder={addingProductToOrder}
-                />
-              )}
-            </LinearGradientCard>
-          </View>
+            )}
+          </LinearGradientCard>
         </View>
+      </View>
 
-        {footer && (
-          <CustomFooter
-            left={
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+      {footer && (
+        <CustomFooter
+          left={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+            >{`${selectedIds.length} Products Selected`}</Text>
+          }
+          right={
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Pressable
+                style={{ marginRight: 10 }}
+                onPress={() => {
+                  setSelectedIds([]);
+                  setSelectedRows([]);
                 }}
-              >{`${selectedIds.length} Products Selected`}</Text>
-            }
-            right={
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Pressable
-                  style={{ marginRight: 10 }}
-                  onPress={() => {
-                    setSelectedIds([]);
-                    setSelectedRows([]);
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.steelBlue.color,
-                      fontSize: 16,
-                      ...theme.fontConfig.bold,
-                    }}
-                  >
-                    Cancel
-                  </Text>
-                </Pressable>
-                <TouchableOpacity
+              >
+                <Text
                   style={{
-                    backgroundColor: colors.steelBlue.color,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    borderRadius: 4,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                    minWidth: 160,
-                    justifyContent: 'center',
+                    color: colors.steelBlue.color,
+                    fontSize: 16,
+                    ...theme.fontConfig.bold,
                   }}
-                  disabled={false}
-                  onPress={() => onAddMultipleProducts()}
                 >
-                  {false ? (
-                    <LoadingSpinner size={'small'} color={colors.white.color} />
-                  ) : (
-                    <>
-                      <Text
-                        style={{
-                          ...theme.fontConfig.bold,
-                          fontSize: 16,
-                          color: false
-                            ? theme.disabledButton.text
-                            : colors.white.color,
-                        }}
-                      >
-                        Attach to Order
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              </View>
-            }
-          />
-        )}
-      </Drawer>
-    </Modal>
+                  Cancel
+                </Text>
+              </Pressable>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: colors.steelBlue.color,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderRadius: 4,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  minWidth: 160,
+                  justifyContent: 'center',
+                }}
+                disabled={false}
+                onPress={() => onAddMultipleProducts()}
+              >
+                {false ? (
+                  <LoadingSpinner size={'small'} color={colors.white.color} />
+                ) : (
+                  <>
+                    <Text
+                      style={{
+                        ...theme.fontConfig.bold,
+                        fontSize: 16,
+                        color: false
+                          ? theme.disabledButton.text
+                          : colors.white.color,
+                      }}
+                    >
+                      Attach to Order
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+          }
+        />
+      )}
+    </Drawer>
   );
 };

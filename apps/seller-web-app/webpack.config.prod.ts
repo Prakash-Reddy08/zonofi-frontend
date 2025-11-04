@@ -21,6 +21,8 @@ export default composePlugins(
 
     config = fromModuleFederation(config, { options, context });
 
-    return applyProdConfig(config, 'seller');
+    return applyProdConfig(config, 'seller', {
+      verifyCircularDependency: true,
+    });
   }
 );

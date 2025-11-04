@@ -126,7 +126,6 @@
         "libs/seller/sign-up-stack/src/index.ts"
       ],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
-      "@zonofi/seller-tour-stack/*": ["libs/seller/tour-stack/src/lib/*"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/shared/*": ["libs/shared/src/lib/*"],
