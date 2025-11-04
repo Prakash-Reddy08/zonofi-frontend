@@ -108,7 +108,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       otpScreen={showOtpInput}
     >
       <div className="sign-up-now">
-        <div className="sign-up-now-heading">
+        <div
+          className="sign-up-now-heading"
+          style={isSellerApp ? { width: '461px' } : {}}
+        >
           <span className="font-semibold seller-font-size-heading heading">
             Login to ZöTok!
           </span>
