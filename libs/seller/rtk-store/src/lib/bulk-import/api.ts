@@ -549,9 +549,32 @@ export const bulkImportApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/erp-integration/api/zoho/organization/${arg.params.sellerWorkspaceId}`,
+          url: `/hub/erp-integration/api/zoho/zoho-books/organization/${arg.params.sellerWorkspaceId}`,
           method: 'PATCH',
           body: arg.body,
+          params: arg.params,
+        };
+      },
+    }),
+    getZohoAuthState: builder.mutation<
+      {
+        isAuthorized: boolean;
+        id: string;
+        workspaceId: string;
+        organizationId: string;
+        orgName: string;
+      },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/zoho-books/account/${arg.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
         };
       },
     }),
@@ -589,4 +612,5 @@ export const {
   useUpdateRazorPayCredentialsMutation,
   useLazyGetRazorPayCredentialsQuery,
   useAddOrgIdMutation,
+  useGetZohoAuthStateMutation,
 } = bulkImportApi;
