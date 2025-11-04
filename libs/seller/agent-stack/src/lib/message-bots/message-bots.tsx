@@ -129,6 +129,7 @@ export const MessageBots: React.FC = () => {
                 Flows Library
               </span>
             </div>,
+            <div className="custom-header-break" />,
             createNewBotButton(),
           ]}
         />

@@ -185,7 +185,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             rows={1}
             value={text}
           ></textarea>
-          <View
+          {/* <View
             className={`message-input-container-input-right ${
               selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
                 ? 'notes'
@@ -198,7 +198,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
               width={18}
               height={18}
             />
-          </View>
+          </View> */}
         </View>
         <button
           aria-label="Send Message Button"

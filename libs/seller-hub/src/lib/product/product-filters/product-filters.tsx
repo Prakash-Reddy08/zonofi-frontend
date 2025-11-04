@@ -6,7 +6,7 @@ import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-filters.scss';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 
-interface ProductFiltersProps {
+export interface ProductFiltersProps {
   segments: ChipFilterSection[];
   categories: CategoryTreeItem;
   updateSelectedSegments: (val: string) => void;

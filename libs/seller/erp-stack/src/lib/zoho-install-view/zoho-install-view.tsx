@@ -12,15 +12,18 @@ import { zohoApisTableConfig } from './zoho-table-config';
 import {
   ErpSystemsAppEnum,
   getWorkspaceId,
+  useAddOrgIdMutation,
   useAppSelector,
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
+  useGetZohoAuthStateMutation,
   useLazyGetCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   KebabMenu,
   ZoAvatar,
   ZoButton,
+  ZoInputText,
   ZoTooltip,
 } from '@zonofi/zo-components';
 import { getConfigValue } from '@zonofi/common';
@@ -53,7 +56,12 @@ export const ZohoInstallView = ({
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
-
+  const [orgId, setOrgId] = useState('');
+  const [addOrgIdAPI, addOrgIdAPIResponse] = useAddOrgIdMutation();
+  const [getZohoAuthStateAPI, getZohoAuthStateAPIResponse] =
+    useGetZohoAuthStateMutation();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isOrgIdError, setIsOrgIdError] = useState(false);
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
@@ -176,7 +184,36 @@ export const ZohoInstallView = ({
       }) || []
     );
   };
+  const handleZohoAuth = () => {
+    const authUrl = `https://accounts.zoho.com/oauth/v2/auth?scope=ZohoBooks.fullaccess.ALL&client_id=1000.A75ZTUXDZF6O6N10ZQLQ66TGE8KZWE&state=${workspaceId}&response_type=code&redirect_uri=https%3A%2F%2Fapi-qa.zono.digital%2Ferp-integration%2Fapi%2Fzoho%2Foauth%2Fcallback%2F&access_type=offline&prompt=consent`;
 
+    // Open popup window centered on screen
+    const width = 600;
+    const height = 700;
+    const left = window.screenX + (window.outerWidth - width) / 2;
+    const top = window.screenY + (window.outerHeight - height) / 2;
+
+    const popup = window.open(
+      authUrl,
+      'ZohoAuth',
+      `width=${width},height=${height},left=${left},top=${top}`
+    );
+
+    if (!popup) {
+      alert('Please allow popups for this site.');
+      return;
+    }
+    const popupChecker = setInterval(() => {
+      if (popup.closed) {
+        clearInterval(popupChecker);
+        getZohoAuthStateAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
+    }, 500);
+  };
   const {
     customerLink,
     invoiceLink,
@@ -206,6 +243,16 @@ export const ZohoInstallView = ({
     onCopyToClipboard(link);
     setCopied(type);
     setTimeout(() => setCopied(''), 1500);
+  };
+  const handleVerifyAndSave = () => {
+    addOrgIdAPI({
+      body: {
+        organizationId: orgId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
   useEffect(() => {
     if (
@@ -251,9 +298,125 @@ export const ZohoInstallView = ({
       });
     }
   }, [changeApiKeyStatusResponse]);
+  useEffect(() => {
+    if (addOrgIdAPIResponse?.isSuccess) {
+      triggerToastMessage({
+        message: 'Organization ID Authenticated Successfully!',
+        type: 'success',
+      });
+    }
+    if (addOrgIdAPIResponse?.isError) {
+      setIsOrgIdError(true);
+    }
+  }, [addOrgIdAPIResponse]);
+  useEffect(() => {
+    getZohoAuthStateAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+  useEffect(() => {
+    if (getZohoAuthStateAPIResponse?.isSuccess) {
+      setIsAuthenticated(getZohoAuthStateAPIResponse?.data?.isAuthorized);
+      setOrgId(getZohoAuthStateAPIResponse?.data?.organizationId);
+    }
+  }, [getZohoAuthStateAPIResponse]);
   return (
     <>
       <div className="zoho-install-view">
+        <div className="zoho-install-view-auth-container">
+          <div className="primary-font-semibold seller-font-size-medium">
+            Authentication
+          </div>
+          {!isAuthenticated ? (
+            <div className="zoho-install-view-auth-container-content">
+              <div className="primary-font-regular seller-font-size-medium">
+                Sign In into Zoho Books to continue authentication
+              </div>
+              <ZoButton
+                onClick={handleZohoAuth}
+                className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                label={'Authenticate'}
+              />
+            </div>
+          ) : (
+            <div className="zoho-install-view-auth-container-authorized">
+              <div className="zoho-install-view-auth-container-authorized-card">
+                <div className="zoho-install-view-auth-container-authorized-card-logo">
+                  <img src={SHARED_SVGS.ConnectIconWhite} alt="" />
+                </div>
+                <div className="zoho-install-view-auth-container-authorized-card-info">
+                  <div className="primary-font-regular seller-font-size-medium">
+                    Zoho Books is connected with ZöTok
+                  </div>
+                  <div className="primary-font-regular seller-font-size-medium zoho-install-view-auth-container-authorized-card-info-subtext">
+                    on 28th Oct 2025
+                    <span>
+                      <img
+                        src={SHARED_SVGS.SuccessTickIcon}
+                        width={12}
+                        alt=""
+                      />
+                      Authorized
+                    </span>
+                  </div>
+                </div>
+                <ZoButton
+                  onClick={handleZohoAuth}
+                  variant="secondary"
+                  size="small"
+                  label={'Relink'}
+                  startIcon={<img src={SHARED_SVGS.ConnectBlueIcon} alt="" />}
+                />
+              </div>
+              <div className="zoho-install-view-auth-container-authorized-card org-id-container">
+                <ZoInputText
+                  required
+                  title="Organization ID"
+                  error={isOrgIdError}
+                  helperText={
+                    isOrgIdError
+                      ? 'Invalid organization ID. Please enter correct Zoho ID'
+                      : undefined
+                  }
+                  helperTextProps={{
+                    style: {
+                      color: '#DD360C',
+                    },
+                  }}
+                  inputFieldProps={{
+                    placeholder: 'Enter ID',
+                    onChange: (e) => {
+                      setIsOrgIdError(false);
+                      setOrgId(e.target.value);
+                    },
+                    value: orgId,
+                  }}
+                  name=""
+                  onBlur={(e) => {}}
+                  endAdornment={
+                    <ZoButton
+                      variant="secondary"
+                      size="small"
+                      label={'Save'}
+                      onClick={handleVerifyAndSave}
+                      style={{
+                        border: 'none',
+                      }}
+                    />
+                  }
+                />
+                {getZohoAuthStateAPIResponse?.data?.orgName && (
+                  <div className="org-connected-text primary-font-regular seller-font-size-small">
+                    Organization Name:{' '}
+                    {getZohoAuthStateAPIResponse?.data?.orgName}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
         <div className="zoho-install-view-credentials-container">
           <div className="primary-font-semibold seller-font-size-medium">
             API Key's

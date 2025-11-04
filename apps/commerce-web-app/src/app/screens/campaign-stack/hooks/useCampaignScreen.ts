@@ -42,6 +42,7 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
   CampaignItem,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -72,6 +73,11 @@ export const useCampaingScreen = () => {
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
+
+  const botName =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.botName];
+
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -378,6 +384,7 @@ export const useCampaingScreen = () => {
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(audienceType ? { audienceType } : {}),
         ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {
         pageNo: pageNo,
@@ -471,6 +478,7 @@ export const useCampaingScreen = () => {
     JSON.stringify(appliedSiftFilters),
     userViewPreference,
     getUserViewPreferenceResponse,
+    appliedFilters?.stringInputItem,
   ]);
 
   //   useEffect(() => {
