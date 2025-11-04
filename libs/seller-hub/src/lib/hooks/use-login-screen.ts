@@ -1,13 +1,7 @@
 import {
-  authenticate,
-  dispatch,
   getEmailOtp,
   getOtp,
-  onAuthSuccess,
-  OnGuestUserAuthenticated,
-  updateUserRoles,
   useAppSelector,
-  UserData,
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
@@ -21,24 +15,8 @@ export const useLoginScreen = () => {
   const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
   const [verifyOTPApiReq, verifyOTPApiRes] = useVerifyOTPMutation();
 
-  const dispatchAuthenticate = (val: UserData) => {
-    dispatch(onAuthSuccess(val));
-    dispatch(authenticate());
-  };
-
-  const dispatchGuestUser = (val: string) => {
-    dispatch(OnGuestUserAuthenticated(val));
-  };
-
-  const dispatchUserRoles = (val: string[]) => {
-    dispatch(updateUserRoles(val));
-  };
-
   return {
     emailOtp,
-    dispatchAuthenticate,
-    dispatchGuestUser,
-    dispatchUserRoles,
     mobileOtp,
     resendOTPApiRes,
     resendOTPApiReq,

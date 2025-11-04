@@ -28,9 +28,6 @@ import {
 
 interface SignUpNowProps {
   emailOtp: string;
-  dispatchAuthenticate: (val: UserData) => void;
-  dispatchGuestUser: (val: string) => void;
-  dispatchUserRoles: (val: string[]) => void;
   mobileOtp: string;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
@@ -55,9 +52,6 @@ interface SignUpNowProps {
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
   emailOtp,
-  dispatchAuthenticate,
-  dispatchGuestUser,
-  dispatchUserRoles,
   mobileOtp,
   resendOTPApiRes,
   resendOTPApiReq,
@@ -96,9 +90,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     mobileInputRef,
   } = useLogin({
     emailOtp,
-    dispatchAuthenticate,
-    dispatchGuestUser,
-    dispatchUserRoles,
     mobileOtp,
     resendOTPApiRes,
     resendOTPApiReq,

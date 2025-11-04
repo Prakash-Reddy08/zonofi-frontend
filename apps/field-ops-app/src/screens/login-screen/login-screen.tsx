@@ -39,9 +39,6 @@ const LoginSignupScreen: React.FC = () => {
 
   const {
     emailOtp,
-    dispatchAuthenticate,
-    dispatchGuestUser,
-    dispatchUserRoles,
     mobileOtp,
     resendOTPApiRes,
     resendOTPApiReq,
@@ -69,9 +66,6 @@ const LoginSignupScreen: React.FC = () => {
       {imageLoaded && (
         <SignUpNow
           emailOtp={emailOtp}
-          dispatchAuthenticate={dispatchAuthenticate}
-          dispatchGuestUser={dispatchGuestUser}
-          dispatchUserRoles={dispatchUserRoles}
           mobileOtp={mobileOtp}
           resendOTPApiRes={resendOTPApiRes}
           resendOTPApiReq={resendOTPApiReq}

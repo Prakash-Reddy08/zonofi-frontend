@@ -27,9 +27,6 @@ interface LoginDetails {
 
 export const useLogin = ({
   emailOtp,
-  dispatchAuthenticate,
-  dispatchGuestUser,
-  dispatchUserRoles,
   mobileOtp,
   resendOTPApiRes,
   resendOTPApiReq,
@@ -39,9 +36,6 @@ export const useLogin = ({
   verifyOTPApiReq,
 }: {
   emailOtp: string;
-  dispatchAuthenticate: (val: UserData) => void;
-  dispatchGuestUser: (val: string) => void;
-  dispatchUserRoles: (val: string[]) => void;
   mobileOtp: string;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
@@ -287,7 +281,6 @@ export const useLogin = ({
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
-          dispatchGuestUser(sendOTPAPIResponse?.data?.temptoken);
         } else if (sendOTPAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOTPAPIResponse?.data?.email?.message);
         } else if (sendOTPAPIResponse?.data?.message) {
@@ -298,7 +291,6 @@ export const useLogin = ({
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
-          dispatchGuestUser(sendOTPAPIResponse?.data?.temptoken);
         } else if (sendOTPAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOTPAPIResponse?.data?.mobile?.message);
         } else if (sendOTPAPIResponse?.data?.message) {
@@ -329,27 +321,6 @@ export const useLogin = ({
             verifyOTPApiRes.data?.message ||
             ''
         );
-      } else {
-        // Encrypt sensitive data before redirect
-        if (loginDetails.isEmail) {
-          onUpdateValue('emailId', loginVal || '');
-        }
-
-        // Update user roles
-        !isEmpty(verifyOTPApiRes?.data?.workspaceRoles) &&
-          dispatchUserRoles(verifyOTPApiRes?.data?.workspaceRoles ?? []);
-
-        const dataToTransfer = verifyOTPApiRes?.data;
-        // Simple base64 encoding (use proper encryption in production)
-        const encodedData = btoa(JSON.stringify(dataToTransfer));
-
-        // Store in localStorage for access in different flows
-        localStorage.setItem('authData', encodedData);
-        let baseUrl = getConfigValue('APP_ENDPOINT');
-        if (baseUrl.endsWith('/')) {
-          baseUrl = baseUrl.slice(0, -1);
-        }
-        dispatchAuthenticate(dataToTransfer);
       }
     }
   }, [verifyOTPApiRes]);
