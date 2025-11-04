@@ -9,10 +9,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
-  getWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { LoginSignupScreen } from '../screens';
 import { FieldOpsHomeScreen } from '../screens/home/home';
 import { useAppInitialization } from './app-initialization';
 
@@ -20,6 +18,12 @@ const UnauthorizedScreen = lazy(() =>
   import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
     (m) => ({ default: m.UnauthorizedScreen })
   )
+);
+
+const LoginSignupScreen = lazy(() =>
+  import('@zonofi/seller-ops/login-screen/login-screen').then((m) => ({
+    default: m.LoginSignupScreen,
+  }))
 );
 
 const FieldOpsCustomerListScreen = lazy(() =>
