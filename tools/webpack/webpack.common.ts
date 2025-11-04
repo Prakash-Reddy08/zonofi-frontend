@@ -54,20 +54,26 @@ export function applyCommonConfig(
 
   const envObject = Object.keys(process.env)
     .filter((k) => k !== 'NX_MF_DEV_REMOTES')
-    .reduce((acc, key) => {
-      if (typeof key === 'string') {
-        acc[key] = process.env[key] ?? '';
-      }
-      return acc;
-    }, {} as Record<string, string>);
+    .reduce(
+      (acc, key) => {
+        if (typeof key === 'string') {
+          acc[key] = process.env[key] ?? '';
+        }
+        return acc;
+      },
+      {} as Record<string, string>
+    );
 
   config.plugins.push(
     new webpack.DefinePlugin({
       __DEV__: process.env.NODE_ENV !== 'production',
-      ...Object.keys(envObject).reduce((acc, key) => {
-        acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
-        return acc;
-      }, {} as Record<string, string>),
+      ...Object.keys(envObject).reduce(
+        (acc, key) => {
+          acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
+          return acc;
+        },
+        {} as Record<string, string>
+      ),
       __RUNTIME_CONFIG__: JSON.stringify(envObject),
     })
   );
@@ -84,7 +90,7 @@ export function applyCommonConfig(
   if (customOptions.enableBundleAnalyzer) {
     config.plugins.push(
       new BundleAnalyzerPlugin({
-        analyzerMode: 'disabled', // don’t open browser
+        analyzerMode: 'disabled', // don't open browser
         generateStatsFile: true, // write stats.json
         statsFilename: 'stats.json',
       })
@@ -94,13 +100,13 @@ export function applyCommonConfig(
   config.module = config.module || {};
   config.module.rules = config.module.rules || [];
 
+  // SVG handling
   config.module.rules.push({
     test: /\.svg$/,
     oneOf: [
-      // Import as React Component (default for .tsx/.jsx files)
+      // Import as React Component with ?component query
       // Usage: import Icon from './icon.svg?component'
       {
-        issuer: /\.[jt]sx?$/,
         resourceQuery: /component/,
         use: [
           {
@@ -115,7 +121,7 @@ export function applyCommonConfig(
                     name: 'preset-default',
                     params: {
                       overrides: {
-                        removeViewBox: false, // Keep viewBox
+                        removeViewBox: false,
                       },
                     },
                   },
@@ -125,15 +131,8 @@ export function applyCommonConfig(
           },
         ],
       },
+      // Default: Import as URL/asset for images
       // Usage: import Icon from './icon.svg'
-      {
-        resourceQuery: { not: [/component/] },
-        type: 'asset/resource',
-        generator: {
-          filename: 'assets/svgs/[name].[contenthash][ext]',
-        },
-      },
-      // Fallback
       {
         type: 'asset/resource',
         generator: {
@@ -142,6 +141,18 @@ export function applyCommonConfig(
       },
     ],
   });
+
+  // Font handling
+  config.module.rules.push({
+    test: /\.(ttf|otf)$/i,
+    type: 'asset/resource',
+    generator: {
+      filename: 'static/media/[path][name][ext]',
+    },
+  } as RuleSetRule);
+
+  // Babel handling
+  config.module.rules.push(createBabelRule(customOptions.babel));
 
   return config;
 }

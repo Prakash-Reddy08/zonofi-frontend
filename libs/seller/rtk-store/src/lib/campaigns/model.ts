@@ -1209,6 +1209,8 @@ export interface DeleteCampaignTeamMemberRequest {
 
 export interface DeleteCamapaignTeamMemberResponse {}
 
+export interface DeleteBotFromCampaignResponse {}
+
 export interface DeleteBotFromCampaignRequest {
   sellerWorkspaceId: string;
   body: {
