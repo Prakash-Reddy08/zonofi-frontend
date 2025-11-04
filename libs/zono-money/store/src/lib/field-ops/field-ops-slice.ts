@@ -1,3 +1,4 @@
+import { RootState } from '../root/ReduxStore.store';
 import { FieldOpsCustomerListData } from './field-ops-model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 
@@ -27,9 +28,8 @@ export const fieldOpsReducer = fieldOpsSlice.reducer;
 
 export const { updateFieldOpsCustomerList } = fieldOpsSlice.actions;
 
-export const getFieldOpsState = (
-  rootState: FieldOpsInitialState
-): FieldOpsInitialState => rootState[FIELD_OPS_FEATURE_KEY];
+export const getFieldOpsState = (rootState: RootState): FieldOpsInitialState =>
+  rootState[FIELD_OPS_FEATURE_KEY];
 
 export const getFieldOpsCustomeList = createSelector(
   getFieldOpsState,
