@@ -67,5 +67,8 @@
     border-top-right-radius: 0;
     color: #000000;
     padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 }
