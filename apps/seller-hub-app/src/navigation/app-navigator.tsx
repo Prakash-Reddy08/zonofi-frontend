@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   LoadingScreen,
@@ -10,6 +10,9 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
+  dispatch,
+  updateAppType,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
@@ -226,6 +229,10 @@ export const AppNavigator: React.FC = () => {
       }}
     />
   );
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.SELLER_HUB));
+  }, []);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>

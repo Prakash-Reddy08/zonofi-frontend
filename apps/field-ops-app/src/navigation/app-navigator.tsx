@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   FIELD_OPS_ROUTES,
@@ -9,6 +9,9 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
+  dispatch,
+  updateAppType,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './app-initialization';
@@ -55,6 +58,10 @@ export const AppNavigator: React.FC = () => {
       }}
     />
   );
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
+  }, []);
 
   return (
     <Suspense fallback={<LoadingScreen />}>
