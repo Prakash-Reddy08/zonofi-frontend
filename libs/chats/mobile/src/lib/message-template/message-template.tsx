@@ -106,8 +106,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           backgroundColor: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         },
         variant === 'receiver'
           ? { borderBottomLeftRadius: 0 }
@@ -257,15 +257,15 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'list'
                       : type === TemplateButtonTypeEnum.URL
-                      ? 'launch'
-                      : 'reply'
+                        ? 'launch'
+                        : 'reply'
                   }
                   type={
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'feather'
                       : type === TemplateButtonTypeEnum.URL
-                      ? 'material'
-                      : 'entypo'
+                        ? 'material'
+                        : 'entypo'
                   }
                   size={16}
                   color={

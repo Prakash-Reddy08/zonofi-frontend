@@ -26,19 +26,19 @@ import { TemplateComponentsMap } from '../constants';
 
 const extractSubtype = (url: any): string => {
   if (typeof url === 'object') url = url?.[0]?.url;
+  if (typeof url !== 'string' || !url) return 'official';
 
-  let pathParts: string[] = [];
   try {
-    const parsedUrl = new URL(url, window.location.origin);
-    pathParts = parsedUrl.pathname.split('/');
+    const cleanedUrl = url.replace(/^[a-zA-Z]+:\/\//, '').split(/[?#]/)[0];
+    const pathParts = cleanedUrl.split('/').filter(Boolean);
+
+    const subtype = pathParts.find((part) =>
+      ['official', 'provisional'].includes(part.toLowerCase())
+    );
+    return subtype || 'official';
   } catch {
     return 'official';
   }
-
-  const subtype = pathParts.find((part) =>
-    ['official', 'provisional'].includes(part.toLowerCase())
-  );
-  return subtype || 'official';
 };
 
 export const generateMediaParams = (
