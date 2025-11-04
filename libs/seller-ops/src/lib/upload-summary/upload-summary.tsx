@@ -13,7 +13,6 @@ import {
 } from '@zonofi/seller-hub';
 
 export const FieldOpsUploadSummaryScreen: React.FC = () => {
-  console.log('home: ');
   return (
     <BaseLayout
       headerProps={{
