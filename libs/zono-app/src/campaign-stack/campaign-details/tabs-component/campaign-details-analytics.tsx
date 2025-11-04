@@ -45,16 +45,23 @@ export const CampaignDetailsAnalytics: React.FC<
   const [publishCampaignApi, publishCampaignApiResponse] =
     usePublishCampaignMutation();
 
+  const showAppToast = (message: string, status: 'Success' | 'Error') => {
+    let type = ErrorVariants.SUCCESS;
+    if (status === 'Error') type = ErrorVariants.DANGER;
+
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message,
+        responseStatus: status,
+        type,
+      })
+    );
+  };
+
   const onPublishCampaignPress = () => {
     if (isLockedCustomer) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.CUSTOMER_LOCKED,
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
-        })
-      );
+      showAppToast(Strings.CUSTOMER_LOCKED, 'Error');
     } else {
       publishCampaignApi({
         workspaceId,
@@ -75,27 +82,16 @@ export const CampaignDetailsAnalytics: React.FC<
       publishCampaignApiResponse.data
     ) {
       setTimeout(() => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: campaignPublishedData?.campaignData.publishedDate
-              ? Strings.CAMPAIGN_REPUBLISHED
-              : Strings.CAMPAIGN_SENT,
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
+        showAppToast(
+          campaignPublishedData?.campaignData.publishedDate
+            ? Strings.CAMPAIGN_REPUBLISHED
+            : Strings.CAMPAIGN_SENT,
+          'Success'
         );
       }, 100);
       navigation.goBack();
     } else if (publishCampaignApiResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.CAMPAIGN_FAILED,
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
+      showAppToast(Strings.CAMPAIGN_FAILED, 'Error');
     }
   }, [publishCampaignApiResponse]);
 
