@@ -51,4 +51,5 @@ export const FIELD_OPS_ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   ERROR_SCREEN: '/error-screen',
+  CUSTOMER_LIST: '/customers',
 };

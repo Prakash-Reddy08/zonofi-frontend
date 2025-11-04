@@ -45,8 +45,8 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     ],
     theme_color: '#ffffff',
     background_color: '#ffffff',
-    start_url: '/seller/',
-    scope: '/seller/',
+    start_url: '/',
+    scope: '/',
     display: 'standalone',
     orientation: 'portrait',
   },
@@ -57,7 +57,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
 };
 
 export default defineConfig({
-  base: '/seller/',
+  base: '/',
   server: {
     host: '0.0.0.0',
     port: 4200,
