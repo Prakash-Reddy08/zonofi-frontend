@@ -16,6 +16,7 @@ import {
   useAppSelector,
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
+  useGetZohoAuthStateMutation,
   useLazyGetCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -57,6 +58,9 @@ export const ZohoInstallView = ({
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [orgId, setOrgId] = useState('');
   const [addOrgIdAPI, addOrgIdAPIResponse] = useAddOrgIdMutation();
+  const [getZohoAuthStateAPI, getZohoAuthStateAPIResponse] =
+    useGetZohoAuthStateMutation();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
@@ -201,7 +205,11 @@ export const ZohoInstallView = ({
     const popupChecker = setInterval(() => {
       if (popup.closed) {
         clearInterval(popupChecker);
-        console.log('Popup closed — calling API...');
+        getZohoAuthStateAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
       }
     }, 500);
   };
@@ -303,6 +311,19 @@ export const ZohoInstallView = ({
       });
     }
   }, [addOrgIdAPIResponse]);
+  useEffect(() => {
+    getZohoAuthStateAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+  useEffect(() => {
+    if (getZohoAuthStateAPIResponse?.isSuccess) {
+      setIsAuthenticated(getZohoAuthStateAPIResponse?.data?.isAuthorized);
+      setOrgId(getZohoAuthStateAPIResponse?.data?.organizationId);
+    }
+  }, [getZohoAuthStateAPIResponse]);
   return (
     <>
       <div className="zoho-install-view">
@@ -310,7 +331,7 @@ export const ZohoInstallView = ({
           <div className="primary-font-semibold seller-font-size-medium">
             Authentication
           </div>
-          {false ? (
+          {!isAuthenticated ? (
             <div className="zoho-install-view-auth-container-content">
               <div className="primary-font-regular seller-font-size-medium">
                 Sign In into Zoho Books to continue authentication
@@ -351,7 +372,7 @@ export const ZohoInstallView = ({
                   startIcon={<img src={SHARED_SVGS.ConnectBlueIcon} alt="" />}
                 />
               </div>
-              <div className="zoho-install-view-auth-container-authorized-card">
+              <div className="zoho-install-view-auth-container-authorized-card org-id-container">
                 <ZoInputText
                   required
                   title="Organization ID"
@@ -376,6 +397,12 @@ export const ZohoInstallView = ({
                     />
                   }
                 />
+                {getZohoAuthStateAPIResponse?.data?.orgName && (
+                  <div className="org-connected-text primary-font-regular seller-font-size-small">
+                    Organization Name:{' '}
+                    {getZohoAuthStateAPIResponse?.data?.orgName}
+                  </div>
+                )}
               </div>
             </div>
           )}
