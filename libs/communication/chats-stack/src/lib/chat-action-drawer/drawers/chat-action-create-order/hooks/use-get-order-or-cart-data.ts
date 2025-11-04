@@ -25,9 +25,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
   const [orderProductsInCart, setOrderProductsInCart] = useState<POLineData[]>(
     []
   );
-  const [orderNotes, setOrderNotes] = useState<Record<string, any>>(
-    {} as Record<string, any>
-  );
+
   const [shippingAddress, setShippingAddress] = useState<any>({});
   const [refOrderNumber, setRefOrderNumber] = useState('');
   const [isFirstCall, setIsFirstCall] = useState(true);
@@ -59,6 +57,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     onChangePrice,
     otherDetails,
     setOtherDetails,
+    setOrderNotes,
+    orderNotes,
   } = useCart();
 
   const callOrderOrCartAPI = useCallback(() => {

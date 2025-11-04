@@ -360,7 +360,11 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 <img src={SHARED_SVGS.InfoIcon} alt="" width={16} />
                 <div className="primary-font-regular seller-font-size-regular">
                   Find location in maps.{' '}
-                  <a href="" target="_blank">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&amp;query=${otherAdditionalState?.location}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     click here
                   </a>
                 </div>

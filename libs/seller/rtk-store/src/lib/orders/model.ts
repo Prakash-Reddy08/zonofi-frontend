@@ -1056,6 +1056,8 @@ export interface PoListOrderResponse {
   statusCode: number;
   poFileCount: number;
   totalRecords: number;
+  shippingAddress: any;
+  notes: Record<string, any>;
   startRecord: number;
   endRecord: number;
   deliveryTerms: string;
