@@ -126,6 +126,19 @@ const TabContents: React.FC<{
     () => displayDateTime(latestMessageTimeToken, 'short'),
     [latestMessageTimeToken]
   );
+  let message;
+  let userName;
+  try {
+    const parsedMessage = JSON.parse(latestMessage);
+    if (parsedMessage?.text) {
+      message = parsedMessage.text;
+      userName = parsedMessage.username;
+    }
+  } catch (e) {
+    // latestMessage is not valid JSON, use it as-is
+    message = null;
+    userName = null;
+  }
   return (
     <div className="contents-column">
       <div className="contents-row">
@@ -164,7 +177,7 @@ const TabContents: React.FC<{
           }}
           className="comms-font-size-small thread-description text-ellipsis"
         >
-          {latestMessage}
+          {userName ? `${userName}: ${message}` : latestMessage}
         </div>
         <div
           style={{
