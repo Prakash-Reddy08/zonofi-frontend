@@ -3,7 +3,14 @@ import { BaseLayout } from '../layout';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import './upload-summary.scss';
-import { Avatar } from '@zonofi/seller-hub';
+import {
+  Avatar,
+  IssueCard,
+  OrderCard,
+  OrderCardComp,
+  PaymentCard,
+  PaymentCardComp,
+} from '@zonofi/seller-hub';
 
 export const FieldOpsUploadSummaryScreen: React.FC = () => {
   return (
@@ -35,9 +42,9 @@ export const FieldOpsUploadSummaryScreen: React.FC = () => {
                 sx={{ p: 0, backgroundColor: '#f5f5f5', borderRadius: 10 }}
               >
                 <div className="upload-summary-accordion-details">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Suspendisse malesuada lacus ex, sit amet blandit leo lobortis
-                  eget.
+                  <IssueCard />
+                  <OrderCardComp />
+                  <PaymentCardComp />
                 </div>
               </AccordionDetails>
             </Accordion>
