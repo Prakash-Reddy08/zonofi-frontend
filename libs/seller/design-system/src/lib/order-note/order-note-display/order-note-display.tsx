@@ -4,6 +4,7 @@ import { isEmpty } from 'lodash';
 import {
   convertSchemaToFields,
   OrderStatusEnum,
+  OtherAdditionState,
   SchemaFields,
   UpdatedLine,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +23,8 @@ interface OrderNoteDisplayProps {
   customerId?: string;
   shippingAddress?: any;
   orderState?: OrderStatusEnum;
+  otherAdditionalState?: OtherAdditionState;
+  updateAdditionalSetting: (key: string, value: any) => void;
 }
 export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   orderNoteData,
@@ -31,6 +34,8 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   customerId = '',
   shippingAddress = {},
   orderState,
+  otherAdditionalState,
+  updateAdditionalSetting,
 }) => {
   const {
     orderNoteFromEditor,
@@ -59,6 +64,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     return ![
       OrderStatusEnum.DRAFT,
       OrderStatusEnum.SUBMITTED,
+      OrderStatusEnum.ADDING_ITEMS,
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
     ].includes(orderState);
   }, [orderState]);
@@ -308,9 +314,9 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 name="-"
                 onBlur={(e) => {}}
                 inputFieldProps={{
-                  value: '',
+                  value: otherAdditionalState?.poNumber,
                   onChange: (e) => {
-                    // setPoNumber(e.target.value);
+                    updateAdditionalSetting('poNumber', e?.target.value);
                   },
                 }}
               />
@@ -324,11 +330,11 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
               <ZoInputTextArea
                 onBlur={(e) => {}}
                 inputFieldProps={{
-                  value: '',
+                  value: otherAdditionalState?.permanentAddress,
                 }}
                 minRows={2}
                 onChange={(e) => {
-                  //main
+                  updateAdditionalSetting('permanentAddress', e?.target?.value);
                 }}
               />
             </div>
@@ -343,9 +349,9 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 onBlur={(e) => {}}
                 startAdornment={<img src={SHARED_SVGS.MapIcon} alt="" />}
                 inputFieldProps={{
-                  value: '',
+                  value: otherAdditionalState?.location,
                   onChange: (e) => {
-                    // setPoNumber(e.target.value);
+                    updateAdditionalSetting('location', e?.target?.value);
                   },
                 }}
               />
@@ -353,7 +359,11 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 <img src={SHARED_SVGS.InfoIcon} alt="" width={16} />
                 <div className="primary-font-regular seller-font-size-regular">
                   Find location in maps.{' '}
-                  <a href="" target="_blank">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&amp;query=${otherAdditionalState?.location}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     click here
                   </a>
                 </div>
@@ -367,8 +377,23 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
           Additional Settings
         </div>
         <div className="other-details-wrapper-section-content">
-          <div className="collect-payment-section">
-            <img src={SHARED_SVGS.CheckBoxDefault} alt="" />
+          <div
+            className="collect-payment-section"
+            onClick={() =>
+              updateAdditionalSetting(
+                'paymentEnable',
+                !otherAdditionalState?.paymentEnable
+              )
+            }
+          >
+            <img
+              src={
+                otherAdditionalState?.paymentEnable
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              alt=""
+            />
             <div className="collect-payment-section-right">
               <div className="primary-font-semibold seller-font-size-medium">
                 Collect payment on order checkout
@@ -388,11 +413,11 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
               <ZoInputTextArea
                 onBlur={(e) => {}}
                 inputFieldProps={{
-                  value: '',
+                  value: otherAdditionalState?.termCondition,
                 }}
                 minRows={2}
                 onChange={(e) => {
-                  //main
+                  updateAdditionalSetting('termCondition', e?.target?.value);
                 }}
               />
             </div>
@@ -428,7 +453,12 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
         isLoading={updateOrderNoteValuesRes?.isLoading}
         disabled={isDisabled}
         onClick={() =>
-          updateOrderNoteValues(customerId, orderNotesKeyValue, lines)
+          updateOrderNoteValues(
+            customerId,
+            orderNotesKeyValue,
+            lines,
+            otherAdditionalState
+          )
         }
         style={{
           width: 'max-content',

@@ -6,7 +6,6 @@ import './upload-summary.scss';
 import { Avatar } from '@zonofi/seller-hub';
 
 export const FieldOpsUploadSummaryScreen: React.FC = () => {
-  console.log('home: ');
   return (
     <BaseLayout
       headerProps={{

@@ -1,0 +1,22 @@
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 470px;
+  padding-bottom: 50px;
+  img {
+    height: 120px;
+    width: 120px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .loading-container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+  }
+}

@@ -210,8 +210,9 @@ const MessageTemplateView = forwardRef(
                 ) : null}
               </div>
             )}
-            {(messageTag?.tag !== 'personal' ||
-              messageTag?.sub_tag !== 'null') &&
+            {Boolean(messageTag?.tag) &&
+              (messageTag?.tag !== 'personal' ||
+                messageTag?.sub_tag !== 'null') &&
               envelope?.uuid !== 'group-message' && (
                 <div
                   style={{
@@ -416,7 +417,7 @@ const MessageTemplateView = forwardRef(
             </span>
           </div>
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <div
             style={{
               width: '100%',

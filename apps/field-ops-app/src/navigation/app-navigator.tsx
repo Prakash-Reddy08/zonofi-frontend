@@ -11,13 +11,18 @@ import {
   getIsAuthenticated,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { LoginSignupScreen } from '../screens';
 import { useAppInitialization } from './app-initialization';
 
 const UnauthorizedScreen = lazy(() =>
   import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
     (m) => ({ default: m.UnauthorizedScreen })
   )
+);
+
+const LoginSignupScreen = lazy(() =>
+  import('@zonofi/seller-ops/login-screen/login-screen').then((m) => ({
+    default: m.LoginSignupScreen,
+  }))
 );
 
 const FieldOpsUploadSummaryScreen = lazy(() =>
@@ -63,7 +68,21 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={
                 <Navigate
-                  to={FIELD_OPS_ROUTES.HOME}
+                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  replace
+                  state={{
+                    replace: true,
+                    state: { refUrl: location.pathname + location.search },
+                  }}
+                />
+              }
+            />
+            <Route
+              key={FIELD_OPS_ROUTES.HOME}
+              path={FIELD_OPS_ROUTES.HOME}
+              element={
+                <Navigate
+                  to={FIELD_OPS_ROUTES.UPLOAD}
                   replace
                   state={{
                     replace: true,
@@ -86,11 +105,6 @@ export const AppNavigator: React.FC = () => {
           </>
         )}
 
-        {/* Loading state for authenticated users without workspace */}
-        {isAuthenticated && isEmpty(workspace) && (
-          <Route path={FIELD_OPS_ROUTES.LOGIN} element={<LoadingScreen />} />
-        )}
-
         {/* Unauthenticated routes */}
         {!isAuthenticated && (
           <>
@@ -98,14 +112,14 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={<LoginSignupScreen />}
             />
-            <Route
-              path={FIELD_OPS_ROUTES.ERROR_SCREEN}
-              element={<UnauthorizedScreen />}
-            />
-            <Route path="/" element={loginRedirect} />
             <Route path="*" element={loginRedirect} />
           </>
         )}
+
+        <Route
+          path={FIELD_OPS_ROUTES.ERROR_SCREEN}
+          element={<UnauthorizedScreen />}
+        />
       </Routes>
 
       <NotificationToast />

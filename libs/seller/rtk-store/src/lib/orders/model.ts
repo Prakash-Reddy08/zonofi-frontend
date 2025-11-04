@@ -34,6 +34,8 @@ export interface CreateOrderResponse {
   cfaName: string;
   orderConfirmationETA: string;
   subTotal: string;
+  deliveryTerms: string;
+  includePaymentLink?: boolean;
   subTotalWithTax: string;
   total: string;
   totalWithTax: string;
@@ -50,6 +52,7 @@ export interface CreateOrderResponse {
   discount?: number;
   orderDiscount?: OrderDiscount;
   tax?: number;
+  poNumber?: string;
   subTotalWithTaxAmount: number;
   taxAmount: number;
   lines: LineData[];
@@ -1056,8 +1059,12 @@ export interface PoListOrderResponse {
   statusCode: number;
   poFileCount: number;
   totalRecords: number;
+  shippingAddress: any;
+  notes: Record<string, any>;
   startRecord: number;
   endRecord: number;
+  deliveryTerms: string;
+  includePaymentLink: boolean;
 }
 
 export interface PoFile {
@@ -1376,6 +1383,7 @@ export interface PoOrderDetailsResponse {
   uploadedDate: string;
   importSource: string;
   poNumber: string;
+  streetLine1: string;
   customerName: string;
   customerFirmName?: string;
   total: string;
@@ -1391,8 +1399,10 @@ export interface PoOrderDetailsResponse {
   userName: string;
   companyName: string;
   orderedBy: string;
+  includePaymentLink?: boolean;
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
+  deliveryTerms?: string;
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
@@ -1737,6 +1747,14 @@ export interface UpdatedLine {
   discount?: number;
   discountType?: DiscountType;
   operator?: 'minus' | 'add';
+}
+
+export interface OtherAdditionState {
+  poNumber: string;
+  permanentAddress: string;
+  location: string;
+  paymentEnable: boolean;
+  termCondition: string;
 }
 
 export interface UpdateOrderResponse {
