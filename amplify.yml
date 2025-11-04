@@ -12,7 +12,7 @@ frontend:
     build:
       commands:
         - 'export NODE_OPTIONS="--max-old-space-size=6144"'
-        - 'yarn build-field-ops-app-zono-digital:qa'
+        - 'yarn build-field-ops-app:qa'
         - 'ls -la dist/apps/field-ops-app/assets/ | head -20'
     postBuild:
       commands:
