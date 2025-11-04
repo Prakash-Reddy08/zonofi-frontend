@@ -12,7 +12,8 @@ export const ChipFilters: React.FC<ChipFiltersProps> = ({
   sections,
   startElement,
 }) => {
-  if (sections.length === 0) return null;
+  console.log('sections : ', sections);
+  if (sections?.length === 0) return null;
 
   return (
     <div className="chip-filters">

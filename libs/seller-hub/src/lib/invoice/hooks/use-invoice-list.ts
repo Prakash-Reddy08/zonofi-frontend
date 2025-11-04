@@ -21,7 +21,11 @@ import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
-import { getInvoiceStatus, invoiceStatusList } from '../../helper';
+import {
+  getInvoiceStatus,
+  getTextFromRange,
+  invoiceStatusList,
+} from '../../helper';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import { debounce } from 'lodash';
 
@@ -58,10 +62,6 @@ export const useInvoiceList = () => {
     []
   );
 
-  useEffect(() => {
-    debouncedFunction(searchKey);
-  }, [searchKey]);
-
   const statusFilters = useMemo(() => {
     const statusList = invoiceStatusList ?? [];
     const filters = statusList.map((status) => ({
@@ -78,6 +78,27 @@ export const useInvoiceList = () => {
 
     return filters;
   }, [appliedStatus]);
+
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) =>
+          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
+  useEffect(() => {
+    debouncedFunction(searchKey);
+  }, [searchKey]);
 
   const onInvoiceItemPress = (invoice: Invoice) => {
     selectInvoice
@@ -231,5 +252,6 @@ export const useInvoiceList = () => {
     searchKey,
     onSearchCancel,
     isEndOfList,
+    chips,
   };
 };

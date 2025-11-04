@@ -15,6 +15,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
+import { useScroll } from '../../hooks';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
@@ -37,6 +38,7 @@ interface InvoiceScreenProps {
   showSearch: boolean;
   onSearchCancel: () => void;
   isEndOfList?: boolean;
+  onScroll?: () => void;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -51,8 +53,12 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   showSearch,
   onSearchCancel,
   isEndOfList,
+  onScroll = () => {},
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
 
   return isLoading ? (
     <ListSkeleton />
@@ -74,6 +80,11 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         className={`invoice-list-content ${
           selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
         }`}
+        onScroll={onScroll}
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         {isEmpty(invoiceData) ? (
           <EmptyStateView

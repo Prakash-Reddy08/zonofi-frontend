@@ -26,7 +26,8 @@ import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
 import { shallowEqual } from 'react-redux';
-import { getOrderStatusText } from '../../helper';
+import { getOrderStatusText, getTextFromRange } from '../../helper';
+import { ChipFilterSection } from '../../types';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
@@ -186,7 +187,7 @@ export const useOrderList = () => {
   }, [orderSearchApiResponse]);
 
   const statusFilter = useMemo(() => {
-    const status = statusMap[lastPath as string];
+    const status = statusMap[lastPath as string] || [];
     if (status.length !== 0) return status;
     return appliedStatus.length > 0 ? appliedStatus : [];
   }, [appliedStatus, lastPath]);
@@ -208,6 +209,22 @@ export const useOrderList = () => {
     });
     return filters;
   }, [lastPath, ordersFilterResponse?.data?.status, appliedStatus]);
+
+  const chips: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
 
   const cfaIds = appliedFilters.listFilter?.[ListFilterKey.Cfa] || [];
   const tagIds =
@@ -367,5 +384,6 @@ export const useOrderList = () => {
     filterPage,
     setFilterPage,
     isEndOfList,
+    chips,
   };
 };
