@@ -227,6 +227,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
             title={channelName || description || threadId || '#'}
             id={threadId}
             size={'small'}
+            isChannel={true}
           />
         ) : (
           <img
