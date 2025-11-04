@@ -77,6 +77,20 @@ export const AppNavigator: React.FC = () => {
                 />
               }
             />
+            <Route
+              key={FIELD_OPS_ROUTES.HOME}
+              path={FIELD_OPS_ROUTES.HOME}
+              element={
+                <Navigate
+                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  replace
+                  state={{
+                    replace: true,
+                    state: { refUrl: location.pathname + location.search },
+                  }}
+                />
+              }
+            />
 
             <Route
               path={FIELD_OPS_ROUTES.UPLOAD}
@@ -91,11 +105,6 @@ export const AppNavigator: React.FC = () => {
           </>
         )}
 
-        {/* Loading state for authenticated users without workspace */}
-        {isAuthenticated && isEmpty(workspace) && (
-          <Route path={FIELD_OPS_ROUTES.LOGIN} element={<LoadingScreen />} />
-        )}
-
         {/* Unauthenticated routes */}
         {!isAuthenticated && (
           <>
@@ -103,14 +112,14 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={<LoginSignupScreen />}
             />
-            <Route
-              path={FIELD_OPS_ROUTES.ERROR_SCREEN}
-              element={<UnauthorizedScreen />}
-            />
-            <Route path="/" element={loginRedirect} />
             <Route path="*" element={loginRedirect} />
           </>
         )}
+
+        <Route
+          path={FIELD_OPS_ROUTES.ERROR_SCREEN}
+          element={<UnauthorizedScreen />}
+        />
       </Routes>
 
       <NotificationToast />
