@@ -68,7 +68,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={
                 <Navigate
-                  to={FIELD_OPS_ROUTES.HOME}
+                  to={FIELD_OPS_ROUTES.UPLOAD}
                   replace
                   state={{
                     replace: true,
