@@ -18,6 +18,7 @@ import {
   useDeleteApiKeyMutation,
   useGetZohoAuthStateMutation,
   useLazyGetCredentialsQuery,
+  useLazyGetZohoAuthUrlQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   KebabMenu,
@@ -60,6 +61,7 @@ export const ZohoInstallView = ({
   const [addOrgIdAPI, addOrgIdAPIResponse] = useAddOrgIdMutation();
   const [getZohoAuthStateAPI, getZohoAuthStateAPIResponse] =
     useGetZohoAuthStateMutation();
+  const [getZohoAuthUrlAPI] = useLazyGetZohoAuthUrlQuery();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isOrgIdError, setIsOrgIdError] = useState(false);
   const onCopyToClipboard = (id: string) => {
@@ -185,8 +187,20 @@ export const ZohoInstallView = ({
     );
   };
   const handleZohoAuth = () => {
-    const authUrl = `https://accounts.zoho.com/oauth/v2/auth?scope=ZohoBooks.fullaccess.ALL&client_id=1000.A75ZTUXDZF6O6N10ZQLQ66TGE8KZWE&state=${workspaceId}&response_type=code&redirect_uri=https%3A%2F%2Fapi-qa.zono.digital%2Ferp-integration%2Fapi%2Fzoho%2Foauth%2Fcallback%2F&access_type=offline&prompt=consent`;
-
+    let authUrl = '';
+    getZohoAuthUrlAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    })
+      .unwrap()
+      .then((data) => {
+        authUrl = data.url;
+      })
+      .catch((error) => {
+        console.log('error', error);
+      });
+    if (!authUrl) return;
     // Open popup window centered on screen
     const width = 600;
     const height = 700;
