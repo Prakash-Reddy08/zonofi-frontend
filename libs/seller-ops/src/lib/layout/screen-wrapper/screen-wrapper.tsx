@@ -13,6 +13,7 @@ export interface ScreenWrapperProps {
   onScroll?: React.UIEventHandler<HTMLDivElement>;
   tabs?: ReactNode;
   onRefresh?: () => Promise<void> | void;
+  disableScroll?: boolean;
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -25,6 +26,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   onScroll,
   tabs,
   onRefresh,
+  disableScroll = false,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [pullDistance, setPullDistance] = useState(0);
@@ -63,8 +65,8 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
       <div className="screen-header">
         {headerProps && <Header {...headerProps} />}
         {selectCheckbox}
-        {chipFilters}
         {tabs}
+        {chipFilters}
       </div>
 
       <div
@@ -77,8 +79,10 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
       </div>
 
       <div
-        className={`screen-children ${childrenClassName}`}
-        ref={scrollRef}
+        className={`screen-children ${childrenClassName} ${
+          disableScroll ? 'no-scroll' : ''
+        }`}
+        ref={disableScroll ? undefined : scrollRef}
         onScroll={onScroll}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}

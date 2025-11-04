@@ -78,27 +78,27 @@ export default defineConfig({
     VitePWA({
       ...manifestForPlugIn,
     }),
-    splitVendorChunkPlugin(),
+    // splitVendorChunkPlugin(),
     // analyzer({
     //   analyzerMode: 'json',
     // }),
   ],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            // extract package name dynamically from path
-            const parts = id.split('node_modules/')[1].split('/');
-            const pkgName = parts[0].startsWith('@')
-              ? parts.slice(0, 2).join('/')
-              : parts[0];
-            return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
-          }
-        },
-      },
-    },
-  },
+  // build: {
+  //   rollupOptions: {
+  //     output: {
+  //       manualChunks(id) {
+  //         if (id.includes('node_modules')) {
+  //           // extract package name dynamically from path
+  //           const parts = id.split('node_modules/')[1].split('/');
+  //           const pkgName = parts[0].startsWith('@')
+  //             ? parts.slice(0, 2).join('/')
+  //             : parts[0];
+  //           return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
+  //         }
+  //       },
+  //     },
+  //   },
+  // },
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
   },
