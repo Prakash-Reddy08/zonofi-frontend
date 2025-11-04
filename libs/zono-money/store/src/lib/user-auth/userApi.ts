@@ -24,6 +24,7 @@ import {
   logOut,
   updateLogInTracked,
   updateUserRoles,
+  userAuthSlice,
 } from './userAuth.slice';
 import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
 import { RootState } from '../root/ReduxStore.store';
@@ -37,6 +38,20 @@ export const userApi = zonoApi.injectEndpoints({
           body: SendOTPRequest,
           method: 'POST',
         };
+      },
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+
+          if (data?.temptoken) {
+            dispatch(
+              userAuthSlice.actions.OnGuestUserAuthenticated(data.temptoken)
+            );
+          }
+        } catch (error) {
+          console.error('Error during sendOTP:', error);
+        }
       },
     }),
     resendOTP: build.mutation<ResendOTPResponse, ResendOTPRequest>({
@@ -55,6 +70,19 @@ export const userApi = zonoApi.injectEndpoints({
           body: VerifyOTPRequest,
           method: 'POST',
         };
+      },
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+
+          if (data) {
+            dispatch(userAuthSlice.actions.authenticate());
+            dispatch(userAuthSlice.actions.onAuthSuccess(data));
+          }
+        } catch (error) {
+          console.error('Error during verifyOTP:', error);
+        }
       },
     }),
     getUser: build.query<UserData, any>({

@@ -11,13 +11,18 @@ import {
   getIsAuthenticated,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { LoginSignupScreen } from '../screens';
 import { useAppInitialization } from './app-initialization';
 
 const UnauthorizedScreen = lazy(() =>
   import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
     (m) => ({ default: m.UnauthorizedScreen })
   )
+);
+
+const LoginSignupScreen = lazy(() =>
+  import('@zonofi/seller-ops/login-screen/login-screen').then((m) => ({
+    default: m.LoginSignupScreen,
+  }))
 );
 
 const FieldOpsUploadSummaryScreen = lazy(() =>
