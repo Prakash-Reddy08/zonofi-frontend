@@ -61,6 +61,7 @@ export const ZohoInstallView = ({
   const [getZohoAuthStateAPI, getZohoAuthStateAPIResponse] =
     useGetZohoAuthStateMutation();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isOrgIdError, setIsOrgIdError] = useState(false);
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
@@ -300,15 +301,12 @@ export const ZohoInstallView = ({
   useEffect(() => {
     if (addOrgIdAPIResponse?.isSuccess) {
       triggerToastMessage({
-        message: 'Organization Id added successfully',
+        message: 'Organization ID Authenticated Successfully!',
         type: 'success',
       });
     }
     if (addOrgIdAPIResponse?.isError) {
-      triggerToastMessage({
-        message: 'Failed to add Organization Id',
-        type: 'error',
-      });
+      setIsOrgIdError(true);
     }
   }, [addOrgIdAPIResponse]);
   useEffect(() => {
@@ -376,9 +374,21 @@ export const ZohoInstallView = ({
                 <ZoInputText
                   required
                   title="Organization ID"
+                  error={isOrgIdError}
+                  helperText={
+                    isOrgIdError
+                      ? 'Invalid organization ID. Please enter correct Zoho ID'
+                      : undefined
+                  }
+                  helperTextProps={{
+                    style: {
+                      color: '#DD360C',
+                    },
+                  }}
                   inputFieldProps={{
                     placeholder: 'Enter ID',
                     onChange: (e) => {
+                      setIsOrgIdError(false);
                       setOrgId(e.target.value);
                     },
                     value: orgId,
