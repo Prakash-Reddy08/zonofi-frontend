@@ -2,6 +2,7 @@ import {
   cartSummary,
   getChatActionDrawer,
   getWorkspaceId,
+  OtherAdditionState,
   POLineData,
   useAppSelector,
   useGetOrderDetailsMutation,
@@ -56,6 +57,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     addToCartAPIResponse,
     addToCartAPI,
     onChangePrice,
+    otherDetails,
+    setOtherDetails,
   } = useCart();
 
   const callOrderOrCartAPI = useCallback(() => {
@@ -92,6 +95,15 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         });
     setIsFirstCall(false);
   }, [customerId, isPoFile, orderId, orderStatus, workspaceId, isFirstCall]);
+
+  const updateDetails = (key: string, value: string) => {
+    setOtherDetails((prev) => {
+      return {
+        ...prev,
+        [key]: value,
+      };
+    });
+  };
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
@@ -275,5 +287,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    otherDetails,
+    updateDetails,
   };
 };
