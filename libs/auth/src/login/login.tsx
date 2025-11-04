@@ -30,6 +30,7 @@ interface SignUpNowProps {
   emailOtp: string;
   isSellerApp?: boolean;
   mobileOtp: string;
+  onVerifyOtpSuccess?: (data: UserData) => void;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
     arg: ResendOTPRequest
@@ -55,6 +56,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   emailOtp,
   isSellerApp,
   mobileOtp,
+  onVerifyOtpSuccess,
   resendOTPApiRes,
   resendOTPApiReq,
   sendOTPAPI,
@@ -82,7 +84,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     validateInput,
     isLoginScreen,
-    setIsLoginScreen,
     isLoading,
     selectedCountry,
     setSelectedCountry,
@@ -93,6 +94,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   } = useLogin({
     emailOtp,
     mobileOtp,
+    onVerifyOtpSuccess,
     resendOTPApiRes,
     resendOTPApiReq,
     sendOTPAPI,

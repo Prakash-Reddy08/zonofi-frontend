@@ -9,6 +9,7 @@ const LoginScreen: React.FC = () => {
   const {
     emailOtp,
     mobileOtp,
+    onVerifyOtp,
     resendOTPApiRes,
     resendOTPApiReq,
     sendOTPApiRes,
@@ -36,6 +37,7 @@ const LoginScreen: React.FC = () => {
           emailOtp={emailOtp}
           isSellerApp={true}
           mobileOtp={mobileOtp}
+          onVerifyOtpSuccess={onVerifyOtp}
           resendOTPApiRes={resendOTPApiRes}
           resendOTPApiReq={resendOTPApiReq}
           sendOTPAPI={sendOTPApiReq}
