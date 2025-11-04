@@ -28,6 +28,9 @@ export const useCart = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+  const [orderNotes, setOrderNotes] = useState<Record<string, any>>(
+    {} as Record<string, any>
+  );
 
   const [otherDetails, setOtherDetails] = useState<OtherAdditionState>({
     poNumber: '',
@@ -321,12 +324,20 @@ export const useCart = () => {
       });
       setOtherDetails({
         poNumber: cartAPIResponse?.data?.files[0]?.number,
-        permanentAddress: '',
-        location: '',
+        permanentAddress: cartAPIResponse?.data?.shippingAddress?.streetLine1,
+        location: cartAPIResponse?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              cartAPIResponse?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(
+              cartAPIResponse?.data?.shippingAddress?.longitude
+            )}`
+          : '',
         paymentEnable: cartAPIResponse?.data?.includePaymentLink,
 
         termCondition: cartAPIResponse?.data?.deliveryTerms,
       });
+
+      setOrderNotes(cartAPIResponse?.data?.notes as Record<string, any>);
     }
   }, [cartAPIResponse]);
 
@@ -350,5 +361,7 @@ export const useCart = () => {
     onChangePrice,
     setOtherDetails,
     otherDetails,
+    setOrderNotes,
+    orderNotes,
   };
 };
