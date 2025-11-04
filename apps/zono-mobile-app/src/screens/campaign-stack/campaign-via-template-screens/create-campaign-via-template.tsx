@@ -212,6 +212,8 @@ export const CreateCampaignViaTemplate: React.FC<
     return () => clearTimeout(timeout);
   }, []);
 
+  const onSaveCampaignPress = () => {};
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
@@ -219,6 +221,7 @@ export const CreateCampaignViaTemplate: React.FC<
       <HeaderWithSteps
         headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={2}
+        hideSteps={isEdit}
         onGoBack={onGoBack}
         subHeaderText={
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
@@ -267,6 +270,7 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
+
       {states.customMessageModal &&
         (Platform.OS === 'android' && Platform.Version > 34 ? (
           <View
@@ -322,8 +326,8 @@ export const CreateCampaignViaTemplate: React.FC<
             ]}
           >
             <GradientButton
-              onPress={onCreateCampaignPress}
-              text={Strings.CONTINUE}
+              onPress={isEdit ? onSaveCampaignPress : onCreateCampaignPress}
+              text={isEdit ? Strings.SAVE : Strings.CONTINUE}
               gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
               isLoading={createLoadingState}
             />

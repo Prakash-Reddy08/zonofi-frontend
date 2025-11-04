@@ -42,7 +42,7 @@ export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
 > = ({ navigation, route }) => {
   // Constants
-  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const { campaignId = '' } = route?.params ?? {};
 
   // Selectors and Hooks
   const channel = useAppSelector(getCurrentChannel);
@@ -56,7 +56,7 @@ export const CampaignProductScreen: React.FC<
 
   // API Hooks
   const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
-    useAllPaginatedProductList(isEdit);
+    useAllPaginatedProductList();
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
@@ -72,7 +72,7 @@ export const CampaignProductScreen: React.FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: routeName,
-      params: { campaignId, isEdit },
+      params: { campaignId },
     });
   };
 

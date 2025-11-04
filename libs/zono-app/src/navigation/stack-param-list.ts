@@ -781,10 +781,9 @@ export type CampaignStackParamList = {
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };
   CreateCampaignViaTemplate: { campaignId?: string; isEdit?: boolean };
-  CampaignProductScreen: { campaignId?: string; isEdit?: boolean };
-  CampaignCustomerScreen: { campaignId?: string; isEdit?: boolean };
-  CampaignReviewScreenViaTemplate: { campaignId?: string; isEdit?: boolean };
-  CampaignEditScreen: { campaignId: string };
+  CampaignProductScreen: { campaignId?: string };
+  CampaignCustomerScreen: { campaignId?: string };
+  CampaignReviewScreenViaTemplate: { campaignId?: string };
 };
 /**
  * @description

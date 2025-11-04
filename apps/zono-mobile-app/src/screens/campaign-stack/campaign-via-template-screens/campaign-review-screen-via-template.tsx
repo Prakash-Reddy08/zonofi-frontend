@@ -54,9 +54,9 @@ const recurrenceDaysByWeekOptions = [
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
 > = ({ navigation, route }) => {
-  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const { campaignId = '' } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
-  const { channelName } = channel || {};
+  const { channelName = '-' } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
   const onGoBack = () => navigation.goBack();
 
@@ -98,7 +98,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     >
       {/* Header */}
       <HeaderWithSteps
-        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
+        headerText={Strings.CREATE_CAMPAIGN}
         currentStep={channelName ? 4 : 5}
         onGoBack={onGoBack}
         subHeaderText={
