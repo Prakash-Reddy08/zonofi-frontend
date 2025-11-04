@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   FIELD_OPS_ROUTES,
@@ -22,6 +22,12 @@ const UnauthorizedScreen = lazy(() =>
   )
 );
 
+const FieldOpsCustomerListScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/customer-screens/field-ops-customer-list/field-ops-customers-list'
+  ).then((m) => ({ default: m.FieldOpsCustomerListScreen }))
+);
+
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getWorkspaceId);
@@ -42,7 +48,7 @@ export const AppNavigator: React.FC = () => {
   );
 
   return (
-    <>
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
         {!isEmpty(workspace) && isAuthenticated && (
@@ -66,6 +72,11 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.HOME}
               element={<FieldOpsHomeScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
+              element={<FieldOpsCustomerListScreen />}
             />
 
             {/* Catch-all for authenticated users with workspace */}
@@ -96,6 +107,6 @@ export const AppNavigator: React.FC = () => {
       </Routes>
 
       <NotificationToast />
-    </>
+    </Suspense>
   );
 };

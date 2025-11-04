@@ -32,6 +32,13 @@
         gap: 12px;
         padding: 16px;
         height: -webkit-fill-available;
+        &.org-id-container {
+          flex-direction: column;
+          gap: 4px;
+          .org-connected-text {
+            color: #008069;
+          }
+        }
         &-logo {
           display: flex;
           align-items: center;
