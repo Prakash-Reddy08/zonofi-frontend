@@ -22,8 +22,6 @@ import {
   CampaignProductView,
   useDownloadFile,
   ZONOAPPROUTES,
-  TemplateComponentTypeEnum,
-  TemplateTypeEnum,
 } from '@zonofi/zono-app';
 import {
   getWorkspaceId,
@@ -32,11 +30,6 @@ import {
   useGetIsUserPermitted,
   getMobileAppliedFilterByScreen,
   ListFilterKeys,
-  getCampaignDetailsData,
-  dispatch,
-  updateTemplateData,
-  WhatsappTemplateData,
-  updateTemplateCampaignType,
 } from '@zonofi/seller-rtk-store';
 
 const CAMPAIGN_FILTER_SCREEN = (): Record<
@@ -68,8 +61,6 @@ export const CampaignDetailsScreen: React.FC<
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS)
   );
-  const campaignData = useAppSelector(getCampaignDetailsData);
-  const { template } = campaignData || {};
   // Permissions
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
@@ -99,16 +90,6 @@ export const CampaignDetailsScreen: React.FC<
         text: Strings.EDIT,
         icon: <SVGS.EditBlack />,
         onPress: () => {
-          dispatch(updateTemplateData(template as WhatsappTemplateData));
-          const isTemplateCrousal = template?.components.some(
-            (item) => item.type === TemplateComponentTypeEnum.carousel
-          );
-
-          const templateCampaignType = isTemplateCrousal
-            ? TemplateTypeEnum.CAROUSAL
-            : TemplateTypeEnum.ONE_FORM;
-
-          dispatch(updateTemplateCampaignType(templateCampaignType));
           setMenuOptionsOpen(false);
 
           // @ts-ignore

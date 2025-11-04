@@ -17,17 +17,17 @@ export const useTemplateBody = (campaignDetails?: CampaignDetails) => {
 
     if (template) {
       try {
-        const parsedTemplate = JSON.parse(template);
-        bodyPart = parsedTemplate.components.find(
-          (item: { type: TemplateComponentTypeEnum }) =>
-            item.type === TemplateComponentTypeEnum.body
+        bodyPart = template?.components?.find(
+          (item) =>
+            item.type === (TemplateComponentTypeEnum.body as unknown as string)
         );
       } catch (error) {
-        console.error('Error parsing template:', error);
+        console.log('Error parsing template:', error);
       }
     } else {
-      bodyPart = templateState?.components.find(
-        (item) => item.type === TemplateComponentTypeEnum.body
+      bodyPart = templateState?.components?.find(
+        (item) =>
+          item.type === (TemplateComponentTypeEnum.body as unknown as string)
       );
     }
 

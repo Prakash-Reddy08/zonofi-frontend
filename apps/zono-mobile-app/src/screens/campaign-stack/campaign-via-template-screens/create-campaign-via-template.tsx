@@ -90,14 +90,24 @@ export const CreateCampaignViaTemplate: React.FC<
   });
 
   const showImageForTemplate = useMemo(() => {
-    return (
-      templateData?.components?.some(
-        (item) =>
-          upperCase(item.type) === TemplateComponentTypeEnum.header &&
-          upperCase(item.format) === TemplateComponentTypeEnum.image
-      ) ?? false
-    );
-  }, [templateData]);
+    if (templateData?.components) {
+      return (
+        templateData?.components?.some(
+          (item) =>
+            upperCase(item.type) === TemplateComponentTypeEnum.header &&
+            upperCase(item.format) === TemplateComponentTypeEnum.image
+        ) ?? false
+      );
+    } else if (campaignDetails?.template) {
+      return (
+        campaignDetails?.template?.components?.some(
+          (item) =>
+            upperCase(item.type) === TemplateComponentTypeEnum.header &&
+            upperCase(item.format) === TemplateComponentTypeEnum.image
+        ) ?? false
+      );
+    }
+  }, [templateData, campaignDetails?.template]);
 
   const { mediaFile, setMediaFile, onUploadImagePress } =
     useUploadCampaignImage(campaignDetails);
@@ -316,7 +326,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
       {!states.customMessageModal &&
         !states.isKeyboardShow &&
-        !isContinueButtonDisabled && (
+        (isEdit || !isContinueButtonDisabled) && (
           <View
             style={[
               globalStyles.posAbsolute,
