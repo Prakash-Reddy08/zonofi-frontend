@@ -1220,5 +1220,6 @@
   "MESSAGING_STARTED": "Messaging conversations started",
   "PUBLISHED_DATE": "Published Date",
   "NO_SEGMENT": "No Segment Found",
-  "SEGMENT_NAME": "Segment Name"
+  "SEGMENT_NAME": "Segment Name",
+  "CUSTOMER_LOCKED": "Customer is Locked"
 }

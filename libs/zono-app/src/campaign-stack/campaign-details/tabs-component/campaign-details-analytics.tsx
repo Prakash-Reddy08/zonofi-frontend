@@ -11,9 +11,11 @@ import { useCampaignAnalytics } from '../../campiagn-hooks';
 import {
   dispatch,
   ErrorVariants,
+  getCurrentChannel,
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useGetIsUserPermitted,
   usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
@@ -27,7 +29,11 @@ export const CampaignDetailsAnalytics: React.FC<
   CampaignDetailsAnalyticsProps
 > = ({ isMediaVisible, campaignId }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const channel = useAppSelector(getCurrentChannel);
+  const { isLockedCustomer } = channel || {};
+
   const navigation = useNavigation();
+  const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
 
   const {
     funnelData,
@@ -40,16 +46,27 @@ export const CampaignDetailsAnalytics: React.FC<
     usePublishCampaignMutation();
 
   const onPublishCampaignPress = () => {
-    publishCampaignApi({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      body: {
-        campaignId,
-        ...(campaignPublishedData?.campaignData.publishedDate
-          ? {}
-          : { sendAll: true }),
-      },
-    });
+    if (isLockedCustomer) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CUSTOMER_LOCKED,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else {
+      publishCampaignApi({
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        body: {
+          campaignId,
+          ...(campaignPublishedData?.campaignData.publishedDate
+            ? {}
+            : { sendAll: true }),
+        },
+      });
+    }
   };
 
   useEffect(() => {
@@ -124,25 +141,29 @@ export const CampaignDetailsAnalytics: React.FC<
         )}
       </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
-      >
-        <GradientButton
-          onPress={onPublishCampaignPress}
-          text={
-            campaignPublishedData?.campaignData.publishedDate
-              ? Strings.RESEND
-              : Strings.PUBLISH_NOW
-          }
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          isLoading={publishCampaignApiResponse?.isLoading}
-        />
-      </View>
+      {campaignPublishPermitted && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posBottom10,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+          ]}
+        >
+          <GradientButton
+            onPress={onPublishCampaignPress}
+            text={
+              campaignPublishedData?.campaignData.publishedDate
+                ? Strings.RESEND
+                : Strings.PUBLISH_NOW
+            }
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient
+            )}
+            isLoading={publishCampaignApiResponse?.isLoading}
+          />
+        </View>
+      )}
     </View>
   );
 };

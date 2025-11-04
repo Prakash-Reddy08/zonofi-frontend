@@ -23,8 +23,6 @@ import {
   useDownloadFile,
 } from '@zonofi/zono-app';
 import {
-  getCurrentChannel,
-  getUserData,
   getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
@@ -47,36 +45,24 @@ const DOWNLOAD_FORMAT = 'xlsx';
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
-  const {
-    id: campaignId,
-    fromScreen = '',
-    isMediaVisible = false,
-  } = route?.params ?? {};
+  const { id: campaignId, isMediaVisible = false } = route?.params ?? {};
+
+  const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
+  const [showSearchBar, setShowSearchBar] = useState(false);
   const [activeTab, setActiveTab] = useState<CampaignTabEnums>(
     CampaignTabEnums.ANALYTICS
   );
-  const [showSearchBar, setShowSearchBar] = useState(false);
 
   const filterRef = useRef<SmartFilterRef>(null);
 
   // Redux Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
-  const channel = useAppSelector(getCurrentChannel);
-  const { isLockedCustomer } = channel || {};
-
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS)
   );
 
-  const userData = useAppSelector(getUserData);
-  const { workspaceRoles } = userData || {};
-  const isAdmin = workspaceRoles?.[0] === 'adm';
-
   // Permissions
-  const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
-
-  const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
 
   // API Hooks
   const { headerText, subHeaderText, isCTWAEnabled } =
