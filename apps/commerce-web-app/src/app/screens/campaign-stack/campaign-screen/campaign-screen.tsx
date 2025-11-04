@@ -327,7 +327,10 @@ export const CampaignScreen: React.FC<{}> = () => {
               getStatusTag(item?.botDetails?.isEnabled ?? false)}
           </div>
         ),
-        target: item?.customersCount || '-',
+        target:
+          item?.isCTWAEnabled || !_.isNull(item?.adSource)
+            ? '-'
+            : item?.customersCount || '-',
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
         engaged: item?.metric?.engaged || '-',
