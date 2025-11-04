@@ -223,12 +223,19 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <Avatar
-            title={channelName || description || threadId || '#'}
-            id={threadId}
-            size={'small'}
-            isChannel={true}
-          />
+          <div className="avatar-with-icon">
+            <Avatar
+              title={channelName || description || threadId || '#'}
+              id={threadId}
+              size={'small'}
+              isChannel={true}
+            />
+            {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
+              <div className="avatar-icon-badge">
+                <img src={ChatSVGS.WhatsappIcon} alt="status" />
+              </div>
+            )}
+          </div>
         ) : (
           <img
             src={IssueAvatarMap?.[transactionType]}
