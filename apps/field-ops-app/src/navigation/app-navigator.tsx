@@ -9,17 +9,21 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
-  getWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { LoginSignupScreen } from '../screens';
-import { FieldOpsHomeScreen } from '../screens/home/home';
 import { useAppInitialization } from './app-initialization';
 
 const UnauthorizedScreen = lazy(() =>
   import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
     (m) => ({ default: m.UnauthorizedScreen })
   )
+);
+
+const FieldOpsUploadSummaryScreen = lazy(() =>
+  import('@zonofi/seller-ops/upload-summary/upload-summary').then((m) => ({
+    default: m.FieldOpsUploadSummaryScreen,
+  }))
 );
 
 const FieldOpsCustomerListScreen = lazy(() =>
@@ -70,15 +74,13 @@ export const AppNavigator: React.FC = () => {
             />
 
             <Route
-              path={FIELD_OPS_ROUTES.HOME}
-              element={<FieldOpsHomeScreen />}
+              path={FIELD_OPS_ROUTES.UPLOAD}
+              element={<FieldOpsUploadSummaryScreen />}
             />
-
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
               element={<FieldOpsCustomerListScreen />}
             />
-
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
           </>
