@@ -60,9 +60,9 @@ export const useFieldOpsCustomers = () => {
     ],
     paginationMeta: {
       startRecord:
-        getFieldOpsCustomerListResponse?.data?.pagination?.startRecord || 0,
+        getFieldOpsCustomerListResponse?.data?.pagination?.startIndex || 0,
       endRecord:
-        getFieldOpsCustomerListResponse?.data?.pagination?.endRecord || 0,
+        getFieldOpsCustomerListResponse?.data?.pagination?.endIndex || 0,
       totalCount:
         getFieldOpsCustomerListResponse?.data?.pagination?.totalItems || 0,
     },

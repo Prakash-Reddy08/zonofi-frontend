@@ -4,8 +4,11 @@ import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
 import PaymentIcon from '../../assets/svgs/payment.svg';
 import CustomersIcon from '../../assets/svgs/customers.svg';
+import DaybookIcon from '../../assets/svgs/daybook-icon.svg';
+import UploadSummaryIcon from '../../assets/svgs/upload-icon.svg';
 
 import {
+  FIELD_OPS_ROUTES,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -94,6 +97,51 @@ export const DRAWER_ITEMS: DrawerItems[] = [
       { label: 'Collect Payment', route: SELLER_WEBAPP_ROUTES.PAYMENT },
       { label: 'Accept Payment', route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS },
       { label: 'Send Invoices', route: SELLER_WEBAPP_ROUTES.INVOICES_LIST },
+    ],
+  },
+];
+
+export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
+  {
+    label: 'Upload Summary',
+    icon: UploadSummaryIcon,
+    route: FIELD_OPS_ROUTES.UPLOAD,
+  },
+  {
+    label: 'Customers',
+    icon: CustomersIcon,
+    route: FIELD_OPS_ROUTES.CUSTOMER_LIST,
+  },
+  {
+    label: 'Daybook',
+    icon: DaybookIcon,
+    isExpanded: false,
+    children: [
+      {
+        label: 'Orders',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.ORDERS_LIST,
+      },
+      {
+        label: 'Invoices',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.INVOICES_LIST,
+      },
+      {
+        label: 'Payments',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.PAYMENT,
+      },
+      {
+        label: 'Dispatch Notes',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.DISPATCH_NOTES,
+      },
+      {
+        label: 'Checkins',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.CHECKINS,
+      },
     ],
   },
 ];

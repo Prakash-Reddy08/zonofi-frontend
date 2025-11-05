@@ -13,8 +13,10 @@ import { paymentSlice } from '../payment/payment-slice';
 import { tourSlice } from '../tour';
 import { conversationSlice } from '../conversations';
 import { fieldOpsSlice } from '../field-ops';
+import { appSlice } from '../app';
 
 const appReducer = combineReducers({
+  [appSlice.name]: appSlice.reducer,
   [zonoApi.reducerPath]: zonoApi.reducer,
   [userAuthSlice.name]: userAuthSlice.reducer,
   [customerInviteSlice.name]: customerInviteSlice.reducer,

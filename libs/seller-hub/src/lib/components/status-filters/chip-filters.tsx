@@ -6,16 +6,19 @@ import { ChipFilterSection } from '../../types';
 interface ChipFiltersProps {
   sections: (ChipFilterSection | JSX.Element)[];
   startElement?: ReactNode;
+  chipFilterStyles?: React.CSSProperties;
 }
 
 export const ChipFilters: React.FC<ChipFiltersProps> = ({
   sections,
   startElement,
+  chipFilterStyles = {} as React.CSSProperties,
 }) => {
-  if (sections.length === 0) return null;
+  console.log('sections : ', sections);
+  if (sections?.length === 0) return null;
 
   return (
-    <div className="chip-filters">
+    <div className="chip-filters" style={{ ...chipFilterStyles }}>
       {startElement}
       {sections.map((section, index) => {
         // If it's a valid React element, just render it

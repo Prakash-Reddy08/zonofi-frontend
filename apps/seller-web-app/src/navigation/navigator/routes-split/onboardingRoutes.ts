@@ -36,7 +36,7 @@ const InviteLoadingScreen = lazy(() =>
   }))
 );
 const LoginScreen = lazy(() =>
-  import('../../../screens/onboarding-stack').then((m) => ({
+  import('../../../screens/login-screen').then((m) => ({
     default: m.LoginScreen,
   }))
 );
@@ -102,7 +102,7 @@ const onboardingRoutes = [
   },
   {
     value: '/login',
-    element: SignUp,
+    element: LoginScreen,
     permissions: [],
   },
   {
