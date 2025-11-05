@@ -4,7 +4,7 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import { SVGS, TouchableOpacity } from '@zonofi/seller-hub';
-import Logout from '../../assets/svgs/logout.svg';
+import Logout from '../../../assets/svgs/logout.svg';
 import { CurrentWorkspaceCard } from './current-workspace';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';

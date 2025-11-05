@@ -2,14 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
 import './daybook-screen.scss';
-
 import { FIELD_OPS_ROUTES, View, getTextFromRange } from '@zonofi/seller-hub';
-import { InvoiceListScreenContent } from '../invoices-screens';
-import {
-  AcceptPaymentScreenContent,
-  AcceptPaymentsScreen,
-} from '../payment-screens';
-import { OrderListScreenContent } from '../order-screens';
 import { useMemo } from 'react';
 
 export const DaybookScreen = () => {
@@ -53,16 +46,17 @@ export const DaybookScreen = () => {
   const renderTabContent = () => {
     console.log('path : ', path);
     switch (path) {
-      case FIELD_OPS_ROUTES.ORDERS_LIST:
-        return <OrderListScreenContent />;
-      case FIELD_OPS_ROUTES.INVOICES_LIST:
-        return <InvoiceListScreenContent />;
-      case FIELD_OPS_ROUTES.PAYMENT:
-        return <AcceptPaymentScreenContent />;
+      // case FIELD_OPS_ROUTES.ORDERS_LIST:
+      //   return <OrderListScreenContent />;
+      // case FIELD_OPS_ROUTES.INVOICES_LIST:
+      //   return <InvoiceListScreenContent />;
+      // case FIELD_OPS_ROUTES.PAYMENT:
+      //   return <AcceptPaymentScreenContent />;
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
         return <></>;
       default:
-        return <OrderListScreenContent />;
+        // return <OrderListScreenContent />;
+        return null;
     }
   };
 

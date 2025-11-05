@@ -1,11 +1,11 @@
-import ConversationsIcon from '../../assets/svgs/conversations.svg';
-import OrdersIcon from '../../assets/svgs/order.svg';
-import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
-import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
-import PaymentIcon from '../../assets/svgs/payment.svg';
-import CustomersIcon from '../../assets/svgs/customers.svg';
-import DaybookIcon from '../../assets/svgs/daybook-icon.svg';
-import UploadSummaryIcon from '../../assets/svgs/upload-icon.svg';
+import ConversationsIcon from '../../../assets/svgs/conversations.svg';
+import OrdersIcon from '../../../assets/svgs/order.svg';
+import OrdersDashboardIcon from '../../../assets/svgs/order-dashboard.svg';
+import ManagePriceIcon from '../../../assets/svgs/manage-price.svg';
+import PaymentIcon from '../../../assets/svgs/payment.svg';
+import CustomersIcon from '../../../assets/svgs/customers.svg';
+import DaybookIcon from '../../../assets/svgs/daybook-icon.svg';
+import UploadSummaryIcon from '../../../assets/svgs/upload-icon.svg';
 
 import {
   FIELD_OPS_ROUTES,
