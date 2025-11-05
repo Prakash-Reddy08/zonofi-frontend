@@ -1,0 +1,163 @@
+.side-drawer-root {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  &--workspace-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .side-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    &--text {
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    &--subtext {
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    &--subtext-v2 {
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+
+    &--left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+
+    &--check {
+      margin-right: 20px;
+    }
+  }
+
+  .side-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &-item {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+      font-size: 14px;
+      padding: 8px 4px;
+      justify-content: space-between;
+
+      &-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+
+    &-child {
+      display: flex;
+      flex-direction: column;
+
+      &-item {
+        font-size: 14px;
+        border-left: 2px solid #595959;
+        padding: 8px 32px;
+        margin: 0 12px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .side-drawer-workspaces {
+    padding: 6px 8px;
+    border: 1px solid #ffffff;
+    border-radius: 6px;
+    margin-top: 14px;
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    gap: 3px;
+
+    &--text {
+      font-size: 12px;
+      color: #ffffff;
+    }
+  }
+}
+
+.side-drawer-footer {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+
+  .contact-container {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .side-drawer-contact-link {
+      color: #fff;
+      text-decoration: none;
+    }
+  }
+
+  .install-btn {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    justify-content: flex-start;
+    align-items: center;
+    font-size: 14px;
+    padding: 8px 4px;
+    text-align: left;
+    gap: 8px;
+    display: flex;
+  }
+
+  .logout-btn {
+    font-size: 14px;
+    padding: 8px 4px;
+    text-align: left;
+    gap: 8px;
+    display: flex;
+  }
+}
+
+.side-drawer-divider {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    #132c45 10%,
+    #ffffff 50%,
+    #132c45 90%
+  );
+  margin: 16px 0;
+}
+
+.side-drawer-loader {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
