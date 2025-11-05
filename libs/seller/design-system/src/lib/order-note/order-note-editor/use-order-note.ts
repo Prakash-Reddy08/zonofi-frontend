@@ -53,7 +53,7 @@ export const useOrderNote = () => {
         lines,
         notes: notes,
         deliveryTerms: otherAdditionalState?.termCondition,
-        includePaymentLink: otherAdditionalState?.paymentEnable,
+        includePaymentLink: otherAdditionalState?.includePaymentLink,
         poNumber: otherAdditionalState?.poNumber,
         shippingAddress: {
           streetLine1: otherAdditionalState?.permanentAddress,
