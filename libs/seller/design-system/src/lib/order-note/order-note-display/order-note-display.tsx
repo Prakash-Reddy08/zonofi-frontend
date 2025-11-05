@@ -110,21 +110,14 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     lines
   );
 
-  useEffect(() => {
-    console.log('orderNoteKeyValue : ', orderNotesKeyValue);
-  }, [orderNotesKeyValue]);
-  useEffect(() => {
+  const prevOrderNotesEntries = useMemo(() => {
     const orderNotesEntries = Object.entries(orderNotes);
-    if (orderNotesEntries.length > 0) {
-      setOrderNotesKeyValue(
-        orderNotesEntries.reduce((acc, [key, value]) => {
-          return {
-            ...acc,
-            [key]: value,
-          };
-        }, {} as Record<string, any>)
-      );
-    }
+    return orderNotesEntries.reduce((acc, [key, value]) => {
+      return {
+        ...acc,
+        [key]: value,
+      };
+    }, {} as Record<string, any>);
   }, [orderNotes]);
   return !isEmpty(orderNotes) ? (
     <div className="other-details-wrapper">
@@ -467,7 +460,10 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
         onClick={() =>
           updateOrderNoteValues(
             customerId,
-            orderNotesKeyValue,
+            {
+              ...prevOrderNotesEntries,
+              ...orderNotesKeyValue,
+            },
             lines,
             otherAdditionalState
           )
