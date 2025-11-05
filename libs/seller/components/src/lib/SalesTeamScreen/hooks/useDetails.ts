@@ -277,5 +277,6 @@ export const useDetails = (props: UseDetailsProps) => {
     updateUserPhnEmail,
     updateUserTypeRoleAndName,
     updateCfaOrDivision,
+    setUserCountryCode,
   };
 };
