@@ -859,6 +859,9 @@ import SettingsIcon from './svgs/search-icon.svg';
 import SearchIconBlack from './svgs/search-icon-black.svg';
 import PublishSendIconBlue from './svgs/publish-send-blue.svg';
 import EmptyApiKeys from './pngs/empty-api-keys.png';
+import ConnectIconWhite from './svgs/connect-white.svg';
+import EditIconBlue from './svgs/edit-icon-blue.svg';
+import ConnectBlueIcon from './svgs/connect-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1713,6 +1716,9 @@ export const SHARED_SVGS = {
   WhiteTick,
   SearchIconBlack,
   PublishSendIconBlue,
+  ConnectIconWhite,
+  EditIconBlue,
+  ConnectBlueIcon,
 };
 
 export * from './svgs/sidebar-icons';
