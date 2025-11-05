@@ -35,6 +35,8 @@ import {
   getSelectedFilterIds,
   ScreenWrapper,
   clearAppliedFiltersByType,
+  EmptyStateView,
+  SVGS,
 } from '@zonofi/zono-app';
 import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -231,6 +233,12 @@ export const SelectCampaignTemplateScreen: React.FC<
           )}
           showsVerticalScrollIndicator={false}
           estimatedItemSize={350}
+          ListEmptyComponent={() => (
+            <EmptyStateView
+              headerText={'No Templates Available'}
+              icon={<SVGS.NoProduct />}
+            />
+          )}
         />
       )}
     </ScreenWrapper>

@@ -284,7 +284,7 @@ export const CampaignAllScheduleSection: React.FC<
                   name={'info'}
                   size={14}
                   color={colors['lightTheme'].black}
-                />{' '}
+                />
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,
