@@ -1191,6 +1191,8 @@ export const useProductsList = ({
                     text: variant.enabled ? '#135439' : '#631805',
                     borderColor: colors.transparent.color,
                     borderRadius: 4,
+                    paddingHorizontal: 8,
+                    paddingVertical: 4,
                   }}
                   isBold={false}
                   label={variant.enabled ? 'Enabled' : 'Disabled'}
