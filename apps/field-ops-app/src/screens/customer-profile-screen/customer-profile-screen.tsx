@@ -2,7 +2,8 @@ import React from 'react';
 import './customer-profile-screen.scss';
 import { useCustomerProfileScreen } from './hooks/use-customer-profile-screen';
 import { getFormattedAmount } from '@zonofi/common';
-import { PNGS, SVGS } from '../assets';
+import { PNGS } from '../../assets/pngs';
+import { SVGS } from '../../assets/svgs';
 
 export const CustomerProfileScreen: React.FC = () => {
   const {
