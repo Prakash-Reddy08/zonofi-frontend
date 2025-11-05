@@ -47,11 +47,11 @@ const FiledOpsDaybookScreen = lazy(() =>
 );
 
 const FieldOpsCustomerProfileScreen = lazy(() =>
-  import(
-    '@zonofi/seller-ops/customer-profile-screen/customer-profile-screen'
-  ).then((m) => ({
-    default: m.CustomerProfileScreen,
-  }))
+  import('../screens/customer-profile-screen/customer-profile-screen').then(
+    (m) => ({
+      default: m.CustomerProfileScreen,
+    })
+  )
 );
 
 const DAYBOOK_ROUTES = [
