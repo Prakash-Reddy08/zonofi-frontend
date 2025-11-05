@@ -152,20 +152,20 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
         </div>
       )}
 
-      {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channelType === ChannelTypeEnum.CUSTOMERTHREAD && (
-          <ThreadDetailsScreen
-            onClose={setDetailsDrawer}
-            isBackShow={viewportWidth <= 766}
-            onIdentifyPress={onIdentifyPress}
-          />
-        )}
+      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && (
+        <ThreadDetailsScreen
+          onClose={setDetailsDrawer}
+          isBackShow={viewportWidth <= 766}
+          onIdentifyPress={onIdentifyPress}
+          channelType={channelType as ChannelTypeEnum}
+        />
+      )}
 
-      {detailsDrawerState &&
+      {/* {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
         channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (
           <>
+          
             <AddChannelMembers
               open={openModal}
               onClose={() => {
@@ -182,7 +182,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
               screen="thread-issues"
             />
           </>
-        )}
+        )} */}
     </React.Fragment>
   );
 };
