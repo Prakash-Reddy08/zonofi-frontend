@@ -700,6 +700,7 @@ export const useTriggerBotDrawer = ({}: useTriggerBotProps) => {
           type: ErrorVariants.SUCCESS,
         })
       );
+      onCloseActionDrawer();
     } else if (updateBotDetailsAPIResponse?.isError) {
       dispatch(
         showToast({
@@ -775,5 +776,7 @@ export const useTriggerBotDrawer = ({}: useTriggerBotProps) => {
     onCancelSearch,
     actionDrawer,
     onCloseActionDrawer,
+    addedAudienceToastState,
+    setAddedAudienceToastState,
   };
 };

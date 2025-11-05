@@ -74,6 +74,7 @@ import HamburgerMenu from './HamburgerMenu.svg';
 import TagBlackOutline from './tag-black-outline.svg?component';
 import Send from './send-outline.svg';
 import FileUpload from './file-upload.svg';
+import AiAgent from './ai-agent.svg?component';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -93,6 +94,7 @@ export const ChatSVGS = {
   Spinner: SpinnerWeb,
   Issue: IssueWeb,
   Emoji,
+  Bot: AiAgent,
   Airplane: AirplaneWeb,
   Close: CloseWeb,
   AddButton: AddButtonWeb,

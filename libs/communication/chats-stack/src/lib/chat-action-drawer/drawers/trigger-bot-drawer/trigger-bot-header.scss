@@ -7,8 +7,10 @@
     margin-block: 4px;
     padding-left: 18px;
     padding-right: 24px;
-    padding-top: 20px;
-    padding-bottom: 15px;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    width: -webkit-fill-available;
     .header-content {
       display: flex;
       flex-direction: column;
@@ -29,6 +31,26 @@
     .bot-header-right {
       display: flex;
       align-items: center;
+      .trigger-bot-button {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-style: solid;
+        width: 80px;
+        background-color: #32A7E8;
+        border-color: transparent;
+        margin-right: 12px;
+        cursor: pointer;
+        .edit-bot-text {
+          color: #fff;
+          font-size: 16px;
+          margin-bottom: 3px;
+        }
+      }
       .header-close {
         display: flex;
         gap: 12px;

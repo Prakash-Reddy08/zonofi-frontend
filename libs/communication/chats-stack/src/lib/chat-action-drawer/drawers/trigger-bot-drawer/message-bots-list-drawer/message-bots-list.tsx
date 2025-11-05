@@ -33,7 +33,11 @@ export const MessageBotsList: React.FC<MessageBotsListProps> = ({
           subHeader={<>No bots found</>}
         />
       ) : (
-        <AllInclusiveTable columns={columns} data={getData(data) || []} />
+        <AllInclusiveTable
+          columns={columns}
+          data={getData(data) || []}
+          wrapperClassName={'fixActionColumn'}
+        />
       )}
     </div>
   );

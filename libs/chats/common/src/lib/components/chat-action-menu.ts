@@ -234,7 +234,7 @@ export const useGetChatActions = (
     ...(isWeb()
       ? {
           bot: {
-            title: i18next.t('TRIGGER_BOT'),
+            title: 'Trigger Bot',
             icon: 'Bot',
             onPress: () => actionPress(ChatActionType.TRIGGER_BOT),
             color: colors.azureishWhite,

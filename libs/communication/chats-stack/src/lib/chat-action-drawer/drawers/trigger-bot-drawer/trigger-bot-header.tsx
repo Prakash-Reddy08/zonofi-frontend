@@ -12,6 +12,7 @@ interface ChatDetailsHeader {
   title?: string;
   subTitle?: string;
   showBackIcon?: boolean;
+  onSaveChanges?: () => void;
 }
 
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
@@ -20,6 +21,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   title,
   subTitle,
   showBackIcon = true,
+  onSaveChanges,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
 
@@ -28,7 +30,10 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
       <section
         className="header-section"
         style={{
-          backgroundColor: 'transparent',
+          backgroundColor: showBackIcon ? '#fff' : 'transparent',
+          ...(showBackIcon
+            ? { ...globalStyles.pT12, ...globalStyles.pB12 }
+            : {}),
         }}
       >
         <div
@@ -43,7 +48,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
               style={{ ...globalStyles.mR10, cursor: 'pointer' }}
               onClick={onGoBack}
             >
-              <img src={SHARED_SVGS.ArrowLeft} alt="" />
+              <img src={SHARED_SVGS.LeftArrow} alt="" />
             </div>
           )}
 
@@ -72,7 +77,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
                     variant={'user'}
                   />
                   <span
-                    className="primary-font-regular"
+                    className="primary-font-semibold"
                     style={{
                       marginLeft: -4,
                     }}
@@ -85,6 +90,16 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
           </div>
         </div>
         <div className="bot-header-right">
+          {showBackIcon && (
+            <div
+              className="trigger-bot-button"
+              onClick={() => {
+                onSaveChanges && onSaveChanges();
+              }}
+            >
+              <div className="edit-bot-text primary-font-regular">Save</div>
+            </div>
+          )}
           <div className="header-close">
             <COMMS_SVGS.CloseCross
               height={22}
