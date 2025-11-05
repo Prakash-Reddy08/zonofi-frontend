@@ -3,6 +3,7 @@ import { globalStyles } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { DeleteModal } from '../delete-modal/delete-modal';
+import Icon from 'react-native-easy-icon';
 
 interface IndividualProductCustomerDeletionFooterProps {
   selectedIds: any[];
@@ -10,6 +11,8 @@ interface IndividualProductCustomerDeletionFooterProps {
   updatePreview: () => void;
   type: DeleteStatusEnum;
   deleteCustomers: () => void;
+  close?: boolean;
+  closeAction?: () => void;
 }
 
 export const IndividualProductCustomerDeletionFooter = ({
@@ -18,9 +21,12 @@ export const IndividualProductCustomerDeletionFooter = ({
   updatePreview,
   deleteCustomers,
   type,
+  close = false,
+  closeAction,
 }: IndividualProductCustomerDeletionFooterProps) => {
   const [openDeleteModal, setDeleteModal] = useState<boolean>(false);
   console.log(type, 'return the type');
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div className="search-select-customer-drawer-footer">
@@ -61,24 +67,49 @@ export const IndividualProductCustomerDeletionFooter = ({
           </>
         )}
       </div>
-      {type === DeleteStatusEnum.INDIVIDUALCUSTOMER ||
-      type === DeleteStatusEnum.INDIVIDUALPRODUCT ? (
-        <ZoButton
-          label={'Preview & Delete'}
-          onClick={() => {
-            updatePreview();
-          }}
-          style={{ width: '27%' }}
-        />
-      ) : (
-        <ZoButton
-          label={'Delete'}
-          onClick={() => {
-            setDeleteModal(true);
-          }}
-          style={{ width: '15%', backgroundColor: '#DD360C' }}
-        />
-      )}
+      <div style={{ display: 'flex', flexDirection: 'row' }}>
+        {type === DeleteStatusEnum.INDIVIDUALCUSTOMER ||
+        type === DeleteStatusEnum.INDIVIDUALPRODUCT ? (
+          <ZoButton
+            label={'Preview & Delete'}
+            onClick={() => {
+              updatePreview();
+            }}
+            style={{ width: '141px' }}
+          />
+        ) : (
+          <ZoButton
+            label={'Delete'}
+            onClick={() => {
+              setDeleteModal(true);
+            }}
+            style={{ width: '200px', backgroundColor: '#DD360C' }}
+          />
+        )}
+        {close && (
+          <button
+            className="close-btn btn"
+            style={{
+              marginRight: '16%',
+            }}
+            onClick={() => {
+              console.log('Close clicked');
+              closeAction?.();
+            }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {/* Close{' '} */}
+            {/* <Icon name="close" type="antdesign" size={30} color="#fff" /> */}
+            <Icon
+              name="close"
+              type="antdesign"
+              size={30}
+              color={isHovered ? '#32A7E8' : '#fff'}
+            />
+          </button>
+        )}
+      </div>
       {openDeleteModal && (
         <DeleteModal
           selectedCount={selectedIds.length}

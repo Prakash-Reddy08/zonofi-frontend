@@ -1646,6 +1646,11 @@ const Customers: React.FC = () => {
           deleteCustomers={() => {
             onDeleteCustomers();
           }}
+          close={true}
+          closeAction={() => {
+            setRemoveCustomers(false);
+            setSelectedRows([]);
+          }}
         />
       )}
       {showBulkUploadSuccessModal && (
