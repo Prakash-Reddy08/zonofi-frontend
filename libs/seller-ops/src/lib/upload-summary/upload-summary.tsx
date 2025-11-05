@@ -3,10 +3,16 @@ import { BaseLayout } from '../layout';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import './upload-summary.scss';
-import { Avatar } from '@zonofi/seller-hub';
+import {
+  Avatar,
+  IssueCard,
+  OrderCard,
+  OrderCardComp,
+  PaymentCard,
+  PaymentCardComp,
+} from '@zonofi/seller-hub';
 
 export const FieldOpsUploadSummaryScreen: React.FC = () => {
-  console.log('home: ');
   return (
     <BaseLayout
       headerProps={{
@@ -16,9 +22,9 @@ export const FieldOpsUploadSummaryScreen: React.FC = () => {
       screenProps={{}}
     >
       <div className="upload-summary font-regular">
-        {[1, 2, 4, 5].map((i) => {
+        {[1, 2, 4, 5].map((i, idx) => {
           return (
-            <Accordion className="upload-summary-accordion">
+            <Accordion className="upload-summary-accordion" key={idx}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <div className="upload-summary-accordion-summary">
                   <Avatar title="MK Traders" />
@@ -32,10 +38,14 @@ export const FieldOpsUploadSummaryScreen: React.FC = () => {
                   </div>
                 </div>
               </AccordionSummary>
-              <AccordionDetails>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                Suspendisse malesuada lacus ex, sit amet blandit leo lobortis
-                eget.
+              <AccordionDetails
+                sx={{ p: 0, backgroundColor: '#f5f5f5', borderRadius: 10 }}
+              >
+                <div className="upload-summary-accordion-details">
+                  <IssueCard />
+                  <OrderCardComp />
+                  <PaymentCardComp />
+                </div>
               </AccordionDetails>
             </Accordion>
           );

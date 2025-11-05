@@ -3,12 +3,12 @@
   justify-content: center;
   align-items: center;
   background-color: var(--gray-100);
+  gap: 10px;
 
   &-error-text {
     text-align: center;
     font-size: 16px;
     color: var(--black);
     white-space: pre-line;
-    margin-top: 6px;
   }
 }

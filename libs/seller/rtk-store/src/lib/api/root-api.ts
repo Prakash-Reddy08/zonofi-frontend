@@ -52,7 +52,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   const workspaceId = getWorkspaceId(store.getState());
   const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
   const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
-    store.getState(),
+    store.getState()
   );
 
   const shouldAttemptRefresh =
@@ -79,7 +79,7 @@ export const baseQueryWithReauth: BaseQueryFn<
         },
       },
       api,
-      extraOptions,
+      extraOptions
     );
     if (refreshResult.data) {
       //@ts-ignore

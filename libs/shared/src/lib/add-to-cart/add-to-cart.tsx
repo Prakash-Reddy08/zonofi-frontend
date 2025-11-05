@@ -216,7 +216,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               customerId,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileId: selectedOrder.poFileId,
-            source: product.importSource,
+            source: 'whatsapp',
             lines: [
               {
                 productVariantId: selectedOrder?.id,

@@ -15,6 +15,8 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
+import { useScroll } from '../../hooks';
+import { ChipFilterSection } from '../../types';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
@@ -37,6 +39,8 @@ interface InvoiceScreenProps {
   showSearch: boolean;
   onSearchCancel: () => void;
   isEndOfList?: boolean;
+  onScroll?: () => void;
+  chips?: ChipFilterSection[];
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -51,8 +55,13 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   showSearch,
   onSearchCancel,
   isEndOfList,
+  onScroll = () => {},
+  chips,
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
 
   return isLoading ? (
     <ListSkeleton />
@@ -74,7 +83,26 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         className={`invoice-list-content ${
           selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
         }`}
+        onScroll={onScroll}
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
+        {chips && (
+          <ChipFilters
+            sections={chips}
+            chipFilterStyles={{
+              marginTop: '-12px',
+              marginLeft: '-16px',
+              alignSelf: 'flex-start',
+              width: 'calc(100% + 32px)',
+              position: 'sticky',
+              top: '-16px',
+              left: '-16px',
+            }}
+          />
+        )}
         {isEmpty(invoiceData) ? (
           <EmptyStateView
             imageSrc={SVGS.NoInvoicesFound}

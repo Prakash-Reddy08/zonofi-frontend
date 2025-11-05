@@ -17,8 +17,11 @@ import {
   SurveyFormScreen,
 } from '../../screens';
 import {
+  APP_TYPE,
+  dispatch,
   getIsTourActive,
   getWorkspaceDefaults,
+  updateAppType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { TourController } from '@zonofi/zono-money-tour';
@@ -36,6 +39,10 @@ export const AppNavigator: React.FC = () => {
       });
     }
   }, [workspaceDefaults]);
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
+  }, []);
 
   return (
     <BrowserRouter>

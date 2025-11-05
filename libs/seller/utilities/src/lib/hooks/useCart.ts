@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ActionIntention,
   DiscountType,
+  OtherAdditionState,
   POLineData,
   SelectedLine,
   useCartSummaryMutation,
@@ -27,6 +28,17 @@ export const useCart = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+  const [orderNotes, setOrderNotes] = useState<Record<string, any>>(
+    {} as Record<string, any>
+  );
+
+  const [otherDetails, setOtherDetails] = useState<OtherAdditionState>({
+    poNumber: '',
+    permanentAddress: '',
+    location: '',
+    paymentEnable: false,
+    termCondition: '',
+  });
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
 
@@ -310,6 +322,22 @@ export const useCart = () => {
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
       });
+      setOtherDetails({
+        poNumber: cartAPIResponse?.data?.files[0]?.number,
+        permanentAddress: cartAPIResponse?.data?.shippingAddress?.streetLine1,
+        location: cartAPIResponse?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              cartAPIResponse?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(
+              cartAPIResponse?.data?.shippingAddress?.longitude
+            )}`
+          : '',
+        paymentEnable: cartAPIResponse?.data?.includePaymentLink,
+
+        termCondition: cartAPIResponse?.data?.deliveryTerms,
+      });
+
+      setOrderNotes(cartAPIResponse?.data?.notes as Record<string, any>);
     }
   }, [cartAPIResponse]);
 
@@ -331,5 +359,9 @@ export const useCart = () => {
     addToCartAPI,
     addToCartAPIResponse,
     onChangePrice,
+    setOtherDetails,
+    otherDetails,
+    setOrderNotes,
+    orderNotes,
   };
 };

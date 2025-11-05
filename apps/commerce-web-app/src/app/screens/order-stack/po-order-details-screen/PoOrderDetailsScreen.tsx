@@ -52,6 +52,7 @@ import {
   useUpdatePoFileMutation,
   SchemaFields,
   OrderDataLine,
+  OtherAdditionState,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -148,6 +149,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+  const [otherDetails, setOtherDetails] = useState<OtherAdditionState>({
+    poNumber: '',
+    permanentAddress: '',
+    location: '',
+    paymentEnable: false,
+    termCondition: '',
+  });
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -600,6 +608,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
+  const updateDetails = (key: string, value: string) => {
+    setOtherDetails((prev) => {
+      return {
+        ...prev,
+        [key]: value,
+      };
+    });
+  };
+
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
       navigate(
@@ -653,6 +670,18 @@ export const PoOrderDetailsScreen: React.FC = () => {
         orderStatus: response?.data?.orderState,
         poFileId: response?.data?.pofileId,
         poNumber: response?.data?.poNumber,
+      });
+      setOtherDetails({
+        poNumber: response?.data?.poNumber,
+        permanentAddress: response?.data?.shippingAddress?.streetLine1,
+        location: response?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              response?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(response?.data?.shippingAddress?.longitude)}`
+          : '',
+        paymentEnable: (response?.data?.includePaymentLink as unknown) === 1,
+
+        termCondition: response?.data?.deliveryTerms,
       });
     }
   }, [response, appliedFilters]);
@@ -1613,6 +1642,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
             orderState={response?.data?.orderState}
+            otherAdditionalState={otherDetails}
+            updateAdditionalSetting={updateDetails}
             lines={orderNoteUpdatedLines}
             shippingAddress={response?.data?.shippingAddress}
             customerId={response?.data?.customerId}
