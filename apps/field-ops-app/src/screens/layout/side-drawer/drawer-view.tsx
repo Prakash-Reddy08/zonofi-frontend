@@ -9,13 +9,16 @@ import { CurrentWorkspaceCard } from './current-workspace';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import {
+  APP_TYPE,
   dispatch,
+  getAppType,
   getRefreshToken,
   updateSearchKey,
   useAppSelector,
   Workspace,
 } from '@zonofi/zono-money-store';
 import { DrawerItems } from './drawer-items';
+import { CurrentUserCard } from './current-user';
 
 interface DrawerViewProps {
   drawerItems: DrawerItems[];
@@ -46,12 +49,17 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
 }) => {
   const navigate = useNavigate();
   const refreshToken = useAppSelector(getRefreshToken);
+  const appType = useAppSelector(getAppType);
 
   return (
     <React.Fragment>
       <div className="side-drawer-root">
         <div className="side-drawer-header">
-          <CurrentWorkspaceCard workspace={workspace} />
+          {appType === APP_TYPE.FIELDS_OPS ? (
+            <CurrentUserCard />
+          ) : (
+            <CurrentWorkspaceCard workspace={workspace} />
+          )}
           <IconButton onClick={onCrossPress} sx={{ color: '#fff' }}>
             <CloseIcon />
           </IconButton>

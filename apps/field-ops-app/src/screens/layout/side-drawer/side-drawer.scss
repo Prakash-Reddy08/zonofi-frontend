@@ -25,6 +25,11 @@
       color: #ffffff;
     }
 
+    &-text-container {
+      display: flex;
+      flex-direction: column;
+    }
+
     &--subtext-v2 {
       font-size: 14px;
       color: #ffffff;
