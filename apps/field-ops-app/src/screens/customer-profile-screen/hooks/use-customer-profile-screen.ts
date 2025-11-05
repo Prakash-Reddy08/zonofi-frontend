@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { SVGS } from '../../assets';
+import { SVGS } from '../../../assets';
 
 export const useCustomerProfileScreen = () => {
   const { id } = useParams();
