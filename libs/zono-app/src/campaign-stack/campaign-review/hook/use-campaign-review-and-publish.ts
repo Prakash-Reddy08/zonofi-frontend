@@ -88,22 +88,50 @@ export const useCampaignReviewAndPublish = ({
 
   useEffect(() => {
     if (isEdit && !isNil(scheduleDetails)) {
+      const {
+        endDate,
+        isActive,
+        repeatFrequency,
+        repeatType,
+        scheduleId,
+        startDate,
+        triggerOnDay,
+        weekDays,
+      } = scheduleDetails;
+
+      const localStart = startDate
+        ? moment.utc(startDate).local().toDate()
+        : null;
+      const localEnd = endDate ? moment.utc(endDate).local().toDate() : null;
+
+      if (isNull(endDate) && startDate) {
+        setCampaignScheduleType(CampaignScheduleTimingEnum.SCHEDULE);
+        setStartDate(localStart);
+        setScheduleTime(localStart);
+      } else if (startDate && endDate) {
+        setCampaignScheduleType(CampaignScheduleTimingEnum.RECURRENCE);
+        setStartDate(localStart);
+        setEndDate(localEnd);
+        setScheduleTime(localStart);
+      }
     }
   }, [isEdit, scheduleDetails]);
 
   // Reset states when type changes
   useEffect(() => {
-    setStartDate(null);
-    setEndDate(null);
-    setOpenTime(false);
-    setScheduleTime(null);
-    setRepeatCount('1');
-    setRecurrenceType(RecurrenceTypeEnum.DAY);
-    setRecurrenceDaysByWeek([]);
-    setMonthlyRecurrenceDayType('');
-    setMonthlyRecurrenceState({ weekNumber: '', dayOfWeek: '' });
-    setMonthlyRecurrenceInput('1');
-  }, [campaignScheduleType]);
+    if (!isEdit) {
+      setStartDate(null);
+      setEndDate(null);
+      setOpenTime(false);
+      setScheduleTime(null);
+      setRepeatCount('1');
+      setRecurrenceType(RecurrenceTypeEnum.DAY);
+      setRecurrenceDaysByWeek([]);
+      setMonthlyRecurrenceDayType('');
+      setMonthlyRecurrenceState({ weekNumber: '', dayOfWeek: '' });
+      setMonthlyRecurrenceInput('1');
+    }
+  }, [campaignScheduleType, isEdit]);
 
   // Handlers
   const onConfirmDate = useCallback(

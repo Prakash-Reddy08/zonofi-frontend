@@ -79,14 +79,16 @@ export const useCampaignAnalytics = () => {
     // 🔹 Schedule period
     const schedulePeriod = {
       startDate: campaignData?.startDate
-        ? moment(campaignData.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'DD MMM YYYY, hh:mm A'
-          )
+        ? moment
+            .utc(campaignData.startDate)
+            .local()
+            .format('DD MMM YYYY, hh:mm A')
         : '',
       endDate: campaignData?.endDate
-        ? moment(campaignData.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'DD MMM YYYY, hh:mm A'
-          )
+        ? moment
+            .utc(campaignData.endDate)
+            .local()
+            .format('DD MMM YYYY, hh:mm A')
         : '',
     };
 

@@ -363,7 +363,9 @@ export const CampaignAllScheduleSection: React.FC<
         visible={openTime}
         onDismiss={() => setOpenTime(false)}
         onConfirm={onConfirmTime}
-        hours={new Date().getHours()}
+        hours={
+          scheduleTime ? moment(scheduleTime).hours() : new Date().getHours()
+        }
         minutes={0}
         autoFocusMinutes={false}
         enableSubmitFocus={false}
