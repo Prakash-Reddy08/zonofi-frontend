@@ -137,11 +137,11 @@ export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
         icon: DaybookIcon,
         route: FIELD_OPS_ROUTES.DISPATCH_NOTES,
       },
-      {
-        label: 'Checkins',
-        icon: DaybookIcon,
-        route: FIELD_OPS_ROUTES.CHECKINS,
-      },
+      // {
+      //   label: 'Checkins',
+      //   icon: DaybookIcon,
+      //   route: FIELD_OPS_ROUTES.CHECKINS,
+      // },
     ],
   },
 ];
