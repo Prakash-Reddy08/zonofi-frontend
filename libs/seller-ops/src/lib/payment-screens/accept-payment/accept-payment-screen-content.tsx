@@ -37,6 +37,18 @@ export const AcceptPaymentScreenContent: React.FC = () => {
       onTouchEnd={handleTouchEnd}
       onScroll={onScroll}
     >
+      <ChipFilters
+        sections={chips}
+        chipFilterStyles={{
+          marginTop: '-12px',
+          marginLeft: '-16px',
+          alignSelf: 'flex-start',
+          width: 'calc(100% + 32px)',
+          position: 'sticky',
+          top: '-16px',
+          left: '-16px',
+        }}
+      />
       {isLoading ? (
         <ListSkeleton />
       ) : isEmpty(paymentsData) ? (

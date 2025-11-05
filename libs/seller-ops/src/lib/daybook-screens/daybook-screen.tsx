@@ -3,13 +3,14 @@ import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
 import './daybook-screen.scss';
 
-import { FIELD_OPS_ROUTES, View } from '@zonofi/seller-hub';
+import { FIELD_OPS_ROUTES, View, getTextFromRange } from '@zonofi/seller-hub';
 import { InvoiceListScreenContent } from '../invoices-screens';
 import {
   AcceptPaymentScreenContent,
   AcceptPaymentsScreen,
 } from '../payment-screens';
 import { OrderListScreenContent } from '../order-screens';
+import { useMemo } from 'react';
 
 export const DaybookScreen = () => {
   const navigate = useNavigate();
@@ -58,8 +59,6 @@ export const DaybookScreen = () => {
         return <InvoiceListScreenContent />;
       case FIELD_OPS_ROUTES.PAYMENT:
         return <AcceptPaymentScreenContent />;
-      case FIELD_OPS_ROUTES.CHECKINS:
-        return <></>;
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
         return <></>;
       default:

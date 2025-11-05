@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import './order-list-screen.scss';
 import {
   View,
@@ -7,6 +7,7 @@ import {
   SpinnerLoader,
   EmptyStateView,
   useScroll,
+  ChipFilters,
 } from '@zonofi/seller-hub';
 import { useOrderList } from '@zonofi/seller-hub';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
@@ -25,8 +26,9 @@ export const OrderListScreenContent: React.FC<
     searchResult,
     lastPath,
     isLoading,
-    onScroll: childOnScroll,
+    onScroll,
     isEndOfList,
+    chips,
   } = useOrderList();
 
   const dataToRender =
@@ -46,8 +48,20 @@ export const OrderListScreenContent: React.FC<
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      onScroll={childOnScroll}
+      onScroll={onScroll}
     >
+      <ChipFilters
+        sections={chips}
+        chipFilterStyles={{
+          marginTop: '-12px',
+          marginLeft: '-16px',
+          alignSelf: 'flex-start',
+          width: 'calc(100% + 32px)',
+          position: 'sticky',
+          top: '-16px',
+          left: '-16px',
+        }}
+      />
       {isLoading ? (
         <SpinnerLoader />
       ) : dataToRender?.length ? (

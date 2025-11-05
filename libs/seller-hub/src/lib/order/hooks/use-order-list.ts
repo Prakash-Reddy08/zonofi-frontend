@@ -68,6 +68,7 @@ export const useOrderList = () => {
   });
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+  console.log('pathname ; ', pathname);
 
   const statusMap: Record<string, string[]> = {
     submitted: ['SubmittedByCustomer'],
@@ -89,6 +90,7 @@ export const useOrderList = () => {
       pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
+      // TODO : need app based navigation
       navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
     }
   };
