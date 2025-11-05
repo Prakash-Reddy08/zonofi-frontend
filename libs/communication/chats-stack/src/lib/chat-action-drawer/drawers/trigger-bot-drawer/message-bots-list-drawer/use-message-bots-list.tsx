@@ -1,0 +1,176 @@
+import { Tooltip, Typography } from '@mui/material';
+import {
+  ColumnConfig,
+  ListMessageBotsData,
+  ListMessageBotsResponse,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import moment from 'moment';
+import React, { Dispatch, SetStateAction } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+interface UseMessageBotsListProps {
+  setSelectedBotDetails: Dispatch<
+    SetStateAction<{
+      botId: string;
+      intent: string;
+    }>
+  >;
+}
+export const useMessageBotsList = ({
+  setSelectedBotDetails,
+}: UseMessageBotsListProps) => {
+  const navigate = useNavigate();
+
+  const columnConfig: Record<any, ColumnConfig> = {
+    botName: {
+      name: 'Bot Name',
+      isComponent: true,
+    },
+    trigger: {
+      name: 'Triggers',
+    },
+    totalSessions: {
+      name: 'Total Sessions',
+    },
+    completedSessions: {
+      name: 'Completed Sessions',
+    },
+    status: {
+      name: 'Status',
+    },
+    lastUpdated: {
+      name: 'Last Updated On',
+    },
+    responses: {
+      name: 'Responses',
+      field: 'component',
+    },
+    action: {
+      name: 'Actions',
+      field: 'component',
+      alignment: 'center',
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    ''
+  );
+
+  const getStatusTag = (status: boolean) => {
+    if (!status) {
+      return (
+        <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
+          <span className="seller-font-size-small">Inactive</span>
+        </div>
+      );
+    }
+    return (
+      <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
+        <span className="seller-font-size-small">Active</span>
+      </div>
+    );
+  };
+
+  const DefaultTag = ({ intent }: { intent: string }) => {
+    return (
+      <div>
+        <span className="message-bots-list-default-tag seller-font-size-mini">
+          {intent}
+        </span>
+      </div>
+    );
+  };
+
+  const onClickSettings = (item: ListMessageBotsData) => {
+    setSelectedBotDetails({
+      botId: item.id ?? '',
+      intent: item?.intent ?? '',
+    });
+  };
+
+  const getData = (data?: ListMessageBotsResponse) => {
+    return data?.data?.map((item, index) => {
+      const onViewResults = () => {
+        navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
+      };
+      const startConditionDescription =
+        item?.settings.whatsApp?.startConditionDescription || '';
+      const isLong = startConditionDescription.length > 20;
+      const displayText = isLong
+        ? startConditionDescription.slice(0, 20) + '...'
+        : startConditionDescription;
+
+      return {
+        botName: (
+          <div className="message-bots-list-name">
+            <span className={`message-bots-list-name primary-font-regular`}>
+              {item?.name}
+            </span>{' '}
+            {item?.intent && <DefaultTag intent={item?.intent} />}
+          </div>
+        ),
+        trigger: (
+          <Tooltip
+            title={isLong ? startConditionDescription : ''}
+            disableHoverListener={!isLong}
+            arrow
+          >
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{
+                maxWidth: 200,
+                cursor: isLong ? 'pointer' : 'default',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {displayText}
+            </Typography>
+          </Tooltip>
+        ),
+        totalSessions: item?.analytics?.totalSessions,
+        completedSessions: item?.analytics?.completedSessions,
+        status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
+        lastUpdated: moment(item?.updatedAt).fromNow(),
+        responses: (
+          <span
+            className="message-bots-list-view-link primary-font-regular"
+            onClick={onViewResults}
+          >
+            View
+          </span>
+        ),
+        action: (
+          <div
+            style={{
+              cursor: 'pointer',
+              ...globalStyles.displayFlex,
+              ...globalStyles.justifyContentFlexEnd,
+              ...globalStyles.mR10,
+            }}
+            onClick={() => {
+              onClickSettings(item);
+            }}
+          >
+            <img
+              src={SHARED_SVGS.ArrowRightBlue}
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
+        ),
+      };
+    });
+  };
+
+  return {
+    columns,
+    getData,
+  };
+};
