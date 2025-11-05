@@ -1,16 +1,11 @@
 import React from 'react';
-import './order-list-screen.scss';
-import {
-  View,
-  Text,
-  OrderCard,
-  SpinnerLoader,
-  EmptyStateView,
-  useScroll,
-  ChipFilters,
-} from '@zonofi/seller-hub';
-import { useOrderList } from '@zonofi/seller-hub';
+import './order-list-screen-content.scss';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
+import { useScroll } from '../../hooks';
+import { Text } from '../../common';
+import { ChipFilters, EmptyStateView, SpinnerLoader } from '../../components';
+import { OrderCard } from '../order-card';
+import { useOrderList } from '../hooks';
 
 export interface OrderListScreenContentProps {}
 
@@ -42,7 +37,7 @@ export const OrderListScreenContent: React.FC<
     useScroll();
 
   return (
-    <View
+    <div
       className="order-list-content"
       ref={scrollRef}
       onTouchStart={handleTouchStart}
@@ -82,6 +77,6 @@ export const OrderListScreenContent: React.FC<
       )}
       <div ref={lastItemRef} />
       {isEndOfList && <Text>No more orders</Text>}
-    </View>
+    </div>
   );
 };
