@@ -1,6 +1,8 @@
-import { InvoiceList, useInvoiceList } from '@zonofi/seller-hub';
-import { getSendInvoiceType, useAppSelector } from '@zonofi/zono-money-store';
 import React from 'react';
+import { getSendInvoiceType, useAppSelector } from '@zonofi/zono-money-store';
+import { InvoiceList } from '../invoice-list/invoice-list';
+import { useInvoiceList } from '../hooks';
+import './invoice-list-screen-content.scss';
 
 export const InvoiceListScreenContent: React.FC = () => {
   const sendInvoicesType = useAppSelector(getSendInvoiceType);

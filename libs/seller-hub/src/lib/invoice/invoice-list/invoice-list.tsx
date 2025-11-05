@@ -1,5 +1,4 @@
 import React from 'react';
-import { View } from '../../common';
 import {
   ChipFilters,
   EmptyStateView,
@@ -79,7 +78,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         </div>
       )}
 
-      <View
+      <div
         className={`invoice-list-content ${
           selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
         }`}
@@ -125,7 +124,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             {isEndOfList && <EndListView />}
           </>
         )}
-      </View>
+      </div>
     </>
   );
 };

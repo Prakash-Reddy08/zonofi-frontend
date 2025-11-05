@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import './payment-card.scss';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { Payment } from '@zonofi/zono-money-store';
 import { Divider, KeyValuePair, StatusBadge } from '../../components';
 import { getPaymentStatusStyle, getPaymentStatusText } from '../../helper';
@@ -48,33 +48,33 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
       className="payment-card-container"
       onPress={() => onCardPress?.(item)}
     >
-      <View className="payment-card-view-v1">
-        <View className="payment-card-view-v1--left">
+      <div className="payment-card-view-v1">
+        <div className="payment-card-view-v1--left">
           <img src={getPaymentStatusIcon(item?.status ?? '')} alt="" />
-          <View className="payment-card-text">
-            <Text className="payment-card-text--ref font-semibold">
+          <div className="payment-card-text">
+            <span className="payment-card-text--ref font-semibold">
               {item?.paymentRefCode}
-            </Text>
+            </span>
             {item?.customerName && (
-              <Text className="payment-card-text--customer font-semibold">{`By ${item?.customerName}`}</Text>
+              <span className="payment-card-text--customer font-semibold">{`By ${item?.customerName}`}</span>
             )}
-          </View>
-        </View>
+          </div>
+        </div>
         <StatusBadge
           status={getPaymentStatusText(item?.status ?? '')}
           style={getPaymentStatusStyle(item?.status ?? '')}
         />
-      </View>
+      </div>
       <Divider
         colorVariant={DividerColorVariant.SECONDARY}
         className="divider-style"
       />
 
-      <View className="payment-card-view-v2">
+      <div className="payment-card-view-v2">
         {paymentValueInfo.map((info) => (
           <KeyValuePair key={info.id} title={info.title} value={info.value} />
         ))}
-      </View>
+      </div>
     </TouchableOpacity>
   );
 };

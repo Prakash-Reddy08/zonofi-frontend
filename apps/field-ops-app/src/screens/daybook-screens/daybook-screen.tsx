@@ -2,8 +2,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
 import './daybook-screen.scss';
-import { FIELD_OPS_ROUTES, View, getTextFromRange } from '@zonofi/seller-hub';
-import { useMemo } from 'react';
+import {
+  FIELD_OPS_ROUTES,
+  OrderListScreenContent,
+  InvoiceListScreenContent,
+  AcceptPaymentScreenContent,
+} from '@zonofi/seller-hub';
 
 export const DaybookScreen = () => {
   const navigate = useNavigate();
@@ -28,35 +32,34 @@ export const DaybookScreen = () => {
   const selectedTab = tabs.findIndex((t) => t.route === location.pathname);
 
   const renderTabs = () => (
-    <View className="daybook-navigation-tabs font-regular">
+    <div className="daybook-navigation-tabs font-regular">
       {tabs.map((tab, idx) => (
-        <View
+        <div
           key={tab.route}
           className={`daybook-navigation-tab ${
             selectedTab === idx ? 'active' : ''
           }`}
-          onPress={() => navigate(tab.route)}
+          onClick={() => navigate(tab.route)}
         >
           {tab.title}
-        </View>
+        </div>
       ))}
-    </View>
+    </div>
   );
 
   const renderTabContent = () => {
     console.log('path : ', path);
     switch (path) {
-      // case FIELD_OPS_ROUTES.ORDERS_LIST:
-      //   return <OrderListScreenContent />;
-      // case FIELD_OPS_ROUTES.INVOICES_LIST:
-      //   return <InvoiceListScreenContent />;
-      // case FIELD_OPS_ROUTES.PAYMENT:
-      //   return <AcceptPaymentScreenContent />;
+      case FIELD_OPS_ROUTES.ORDERS_LIST:
+        return <OrderListScreenContent />;
+      case FIELD_OPS_ROUTES.INVOICES_LIST:
+        return <InvoiceListScreenContent />;
+      case FIELD_OPS_ROUTES.PAYMENT:
+        return <AcceptPaymentScreenContent />;
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
         return <></>;
       default:
-        // return <OrderListScreenContent />;
-        return null;
+        return <OrderListScreenContent />;
     }
   };
 

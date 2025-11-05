@@ -1,2 +1,2 @@
 export * from './accept-payments-screen';
-export * from './accept-payment-screen-content';
+export * from '../../../../../../libs/seller-hub/src/lib/payment/accept-payment-screen-content/accept-payment-screen-content';

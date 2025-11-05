@@ -157,32 +157,32 @@ export const Header: React.FC<HeaderProps> = ({
 
     return (
       <>
-        <View className="header-container-left">
+        <div className="header-container-left">
           <TouchableOpacity onPress={onLeftPress}>
             {renderLeftIcon()}
           </TouchableOpacity>
 
-          <View className="header-container-left-text">
+          <div className="header-container-left-text">
             <Text className="header-title font-semibold">{title}</Text>
             {subtitle && (
               <Text className="header-subtitle font-regular">{subtitle}</Text>
             )}
-          </View>
-        </View>
+          </div>
+        </div>
 
         {rightIcons.length > 0 && (
-          <View className="header-container--right">
+          <div className="header-container--right">
             {rightIcons.map(renderRightIcon)}
-          </View>
+          </div>
         )}
       </>
     );
   };
 
   return (
-    <View className="header">
-      <View className="header-container">{renderHeaderContent()}</View>
+    <div className="header">
+      <div className="header-container">{renderHeaderContent()}</div>
       {showSearchWindow && searchResults}
-    </View>
+    </div>
   );
 };
