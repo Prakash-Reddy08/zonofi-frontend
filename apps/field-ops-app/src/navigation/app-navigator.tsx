@@ -46,6 +46,14 @@ const FiledOpsDaybookScreen = lazy(() =>
   }))
 );
 
+const FieldOpsCustomerProfileScreen = lazy(() =>
+  import(
+    '@zonofi/seller-ops/customer-profile-screen/customer-profile-screen'
+  ).then((m) => ({
+    default: m.CustomerProfileScreen,
+  }))
+);
+
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
   FIELD_OPS_ROUTES.INVOICES_LIST,
@@ -120,6 +128,11 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
               element={<FieldOpsCustomerListScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE}
+              element={<FieldOpsCustomerProfileScreen />}
             />
 
             {DAYBOOK_ROUTES.map((route) => (
