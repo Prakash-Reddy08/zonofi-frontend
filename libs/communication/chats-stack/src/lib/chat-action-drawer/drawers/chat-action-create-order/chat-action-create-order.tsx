@@ -125,6 +125,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    otherDetails,
+    updateDetails,
   } = useChatActionCreateOrder();
 
   return (
@@ -175,6 +177,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                     onReplace={onReplace}
                     orderNotes={orderNotes}
                     setOrderNotes={setOrderNotes}
+                    otherDetails={otherDetails}
+                    updateDetails={updateDetails}
                     shippingAddress={shippingAddress}
                     onChangeQuantity={onChangeQuantity}
                     editOrderResponse={editOrderResponse}

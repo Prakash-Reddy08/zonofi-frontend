@@ -53,4 +53,9 @@ export const FIELD_OPS_ROUTES = {
   ERROR_SCREEN: '/error-screen',
   CUSTOMER_LIST: '/customers',
   UPLOAD: '/upload',
+  DAYBOOK: '/daybook',
+  DISPATCH_NOTES: '/daybook/dispatch-notes',
+  ORDERS_LIST: '/daybook/orders',
+  INVOICES_LIST: '/daybook/invoices',
+  PAYMENT: '/daybook/payments',
 };

@@ -16,6 +16,7 @@ import { isUndefined } from 'lodash';
 import {
   ActionIntention,
   DiscountType,
+  OtherAdditionState,
   POLineData,
   SelectedLine,
   UpdatedLine,
@@ -86,8 +87,11 @@ interface CreateOrderWorkbookProps {
   setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
   replaceUnmappedProductAPIResponse: any;
   orderNotes: Record<string, any>;
+
   setOrderNotes: (val: Record<string, any>) => void;
   shippingAddress: any;
+  otherDetails?: OtherAdditionState;
+  updateDetails: (key: string, value: string) => void;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -112,6 +116,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   orderNotes,
   setOrderNotes,
   shippingAddress,
+  otherDetails,
+  updateDetails,
 }) => {
   const {
     dataRows,
@@ -540,8 +546,13 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                 quantity: line?.quantity,
                 productVariantId: line?.productVariantId,
                 unitPrice: line?.unitPrice,
+
+                orderId: line?.orderId,
+                customerId: customerId,
               } as UpdatedLine)
           )}
+          otherAdditionalState={otherDetails}
+          updateAdditionalSetting={updateDetails}
           shippingAddress={shippingAddress}
         />
       )}
