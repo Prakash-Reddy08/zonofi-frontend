@@ -59,4 +59,7 @@ export const FIELD_OPS_ROUTES = {
   ORDERS_LIST: '/daybook/orders',
   INVOICES_LIST: '/daybook/invoices',
   PAYMENT: '/daybook/payments',
+  ORDER_DETAILS: '/daybook/orders/:orderId',
+  INVOICE_DETAILS: '/daybook/invoices/:orderId',
+  PAYMENT_DETAILS: '/daybook/payments/:orderId',
 };
