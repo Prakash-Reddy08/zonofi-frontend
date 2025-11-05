@@ -288,6 +288,8 @@ export const CreateCampaignViaTemplate: React.FC<
             <CampaignAllScheduleSection
               campaignId={campaignId}
               showPublishButton={false}
+              scheduleDetails={campaignDetails?.schedule}
+              isEdit={isEdit}
             />
           </View>
         )}

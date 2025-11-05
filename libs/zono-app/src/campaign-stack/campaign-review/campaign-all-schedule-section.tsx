@@ -6,6 +6,7 @@ import {
   CampaignScheduleTimingEnum,
   ActiveDateFieldEnum,
   RecurrenceTypeEnum,
+  CampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { useCampaignReviewAndPublish } from './hook';
@@ -39,11 +40,18 @@ const recurrenceDaysByWeekOptions = [
 interface CampaignAllScheduleSectionProps {
   campaignId: string;
   showPublishButton?: boolean;
+  scheduleDetails?: CampaignScheduleDetails;
+  isEdit?: boolean;
 }
 
 export const CampaignAllScheduleSection: React.FC<
   CampaignAllScheduleSectionProps
-> = ({ campaignId, showPublishButton = true }) => {
+> = ({
+  campaignId,
+  showPublishButton = true,
+  scheduleDetails,
+  isEdit = false,
+}) => {
   const {
     campaignScheduleType,
     setCampaignScheduleType,
@@ -74,7 +82,7 @@ export const CampaignAllScheduleSection: React.FC<
     isPublishEnabled,
     createCampaignResponse,
     onPublishCampaignPress,
-  } = useCampaignReviewAndPublish(campaignId);
+  } = useCampaignReviewAndPublish({ campaignId, scheduleDetails, isEdit });
 
   return (
     <View style={[globalStyles.gap16]}>

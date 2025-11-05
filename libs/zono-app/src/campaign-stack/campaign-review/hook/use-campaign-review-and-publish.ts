@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import moment from 'moment';
-import { upperCase } from 'lodash';
+import { isNil, upperCase } from 'lodash';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -14,6 +14,7 @@ import {
   ErrorVariants,
   updateSelectedIds,
   updatedBuyerSelectedIds,
+  CampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../locales';
 import { ZONOAPPROUTES } from '../../../constants';
@@ -34,7 +35,17 @@ export const monthlyWeeklyScheduleFinders = {
   Saturday: '6',
 };
 
-export const useCampaignReviewAndPublish = (campaignId: string) => {
+interface CampaignReviewAndPublishProps {
+  campaignId: string;
+  scheduleDetails?: CampaignScheduleDetails;
+  isEdit?: boolean;
+}
+
+export const useCampaignReviewAndPublish = ({
+  campaignId = '',
+  scheduleDetails,
+  isEdit = false,
+}: CampaignReviewAndPublishProps) => {
   const navigation = useNavigation();
   const channel = useAppSelector(getCurrentChannel);
   const { sellerWorkspaceId } = channel || {};
@@ -74,6 +85,11 @@ export const useCampaignReviewAndPublish = (campaignId: string) => {
   });
   const [monthlyRecurrenceInput, setMonthlyRecurrenceInput] =
     useState<string>('1');
+
+  useEffect(() => {
+    if (isEdit && !isNil(scheduleDetails)) {
+    }
+  }, [isEdit, scheduleDetails]);
 
   // Reset states when type changes
   useEffect(() => {
