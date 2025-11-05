@@ -12,6 +12,7 @@ import {
   OtherAdditionState,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
+import { triggerToastMessage } from './toast-utils';
 
 interface useOrderNoteProps {
   otherAdditionalState?: OtherAdditionState;
@@ -105,6 +106,20 @@ export const useOrderNote = () => {
     }
   }, [orderNoteRes]);
 
+  useEffect(() => {
+    if (updateOrderNoteValuesRes?.isError) {
+      triggerToastMessage({
+        message: (updateOrderNoteValuesRes?.error as any)?.data?.message
+          ?.message,
+        type: 'error',
+      });
+    } else if (updateOrderNoteValuesRes?.isSuccess) {
+      triggerToastMessage({
+        message: 'Order Details updated successfully',
+        type: 'success',
+      });
+    }
+  }, [updateOrderNoteValuesRes]);
   return {
     updateOrderNote,
     orderNoteFromEditor,
