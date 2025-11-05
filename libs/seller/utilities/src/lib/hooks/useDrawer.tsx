@@ -101,7 +101,6 @@ interface useDrawerProps {
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
   disabledInputs?: Record<any, boolean>;
-  onPhoneBlur?: Record<any, (val: string) => void>;
 }
 
 export const useDrawer = ({
@@ -124,7 +123,6 @@ export const useDrawer = ({
   selectedOptions,
   customDropdown,
   onChangeSelectedOptions,
-  onPhoneBlur,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -269,15 +267,14 @@ export const useDrawer = ({
 
       const handleCountryCodeChange = (code: string) => {
         phoneCountryCodesRef.current[drawerInput?.name] = code;
-        const phoneData = splitPhoneNumber(
-          formDetails[drawerInput?.name] || ''
-        );
-        const phoneNumberOnly = phoneData.phone || '';
-        const codeWithoutPlus = code.replace(/^\+/, '');
-        const fullPhone = `${codeWithoutPlus}${phoneNumberOnly}`;
-        if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
-          onPhoneBlur[drawerInput?.name](fullPhone);
-        }
+        const syntheticEvent = {
+          target: {
+            value: '',
+            name: drawerInput?.name,
+          },
+        } as React.ChangeEvent<HTMLInputElement>;
+
+        onChange(syntheticEvent, drawerInput?.name);
       };
 
       if (drawerInput?.prefixType === 'mobile') {
@@ -378,19 +375,6 @@ export const useDrawer = ({
               onBlur={(e) => {
                 // For mobile inputs, ensure full phone is sent on blur
                 if (drawerInput?.prefixType === 'mobile') {
-                  const currentCountryCode =
-                    phoneCountryCodesRef.current[drawerInput?.name];
-                  const codeWithoutPlus =
-                    currentCountryCode?.replace(/^\+/, '') || '';
-                  const phoneData = splitPhoneNumber(
-                    formDetails[drawerInput?.name] || ''
-                  );
-                  const phoneOnly = phoneData.phone || e.target.value;
-                  const fullPhone = `${codeWithoutPlus}${phoneOnly}`;
-
-                  if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
-                    onPhoneBlur[drawerInput?.name](fullPhone);
-                  }
                   isInternalChangeRef.current[drawerInput?.name] = false;
                 }
               }}
@@ -1179,8 +1163,7 @@ export const useDrawer = ({
               } else if (
                 inputValueType === 'mobileNumber' &&
                 (isNaN(Number(enteredValue)) ||
-                  enteredValue?.length < 10 ||
-                  enteredValue?.length > 15)
+                  enteredValue?.length < getPhoneMaxLength())
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (

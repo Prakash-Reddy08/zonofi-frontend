@@ -53,6 +53,7 @@ export const Details = (props: DetailsProps) => {
     updateUserPhnEmail,
     updateUserTypeRoleAndName,
     updateCfaOrDivision,
+    setUserCountryCode,
   } = useDetails({ salesManData });
   const inputLabelStyle = {
     fontWeight: '500',
@@ -164,7 +165,13 @@ export const Details = (props: DetailsProps) => {
                   onBlur={() => {}}
                   textFeildStyleProps={{ minWidth: '400px' }}
                   startAdornment={
-                    <CountryCodeSelector initial={userCountryCode} />
+                    <CountryCodeSelector
+                      initial={userCountryCode}
+                      onChange={(code) => {
+                        setUserCountryCode(code);
+                        setUserMobile('');
+                      }}
+                    />
                   }
                 />
               </div>
