@@ -40,15 +40,17 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
       let foundCountry: CountryObject | undefined;
 
       if (initial) {
-        foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === initial);
+        const code = initial.startsWith('+') ? initial : `+${initial}`;
+        foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === code);
       } else {
         const defaultCountryCode = i18nService.getDefaultCountryCode();
         foundCountry = COUNTRIES_DATA.find(
-          (x) => x.code === defaultCountryCode
+          (x) => x.code === defaultCountryCode,
         );
       }
 
       if (foundCountry) {
+        i18nService.setCurrentCountryCode(foundCountry.code);
         setSelectedCountry(foundCountry);
       }
     };
@@ -105,7 +107,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
         onChange(country.dial_code.slice(1));
       }
     },
-    [onChange]
+    [onChange],
   );
 
   const handleToggle = useCallback(() => {

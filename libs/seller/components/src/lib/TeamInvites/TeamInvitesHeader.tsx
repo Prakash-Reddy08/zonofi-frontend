@@ -51,7 +51,7 @@ import {
   ListItemIcon,
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
-import { appendCountryCode } from '@zonofi/common';
+import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -99,7 +99,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   const [teamDetails, setTeamDetails] = useState<TeamDetails>(
-    teamDetailsInitialState
+    teamDetailsInitialState,
   );
   const [toast, setToast] = useState(false);
   const userTypeOptions = ['CFA', 'Member'];
@@ -184,13 +184,13 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         y === 'Order Manager' ||
         y === 'Order Operator' ||
         y === 'CRM User' ||
-        y === 'Finance Manager'
+        y === 'Finance Manager',
     );
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
       const id = rolesResponse?.data?.roles?.find((x) =>
-        teamDetails?.roles?.includes(x?.title)
+        teamDetails?.roles?.includes(x?.title),
       ).id;
       setRoles([id]);
     }
@@ -280,7 +280,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        if (val.length <= 15)
+        const maxDigits = getPhoneMaxLength();
+        if (val.length <= maxDigits)
           setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
     },
@@ -385,8 +386,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails?.type === 'Member (Default)'
             ? 'M'
             : teamDetails?.type === 'Member'
-            ? 'M'
-            : teamDetails?.type,
+              ? 'M'
+              : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
@@ -406,7 +407,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     itemList,
     setItemList,
     selectedItems,
-    setSelectedItems
+    setSelectedItems,
   ) => {
     const itemsList = itemList.filter((x) => x?.id !== id);
     setItemList(itemsList);
@@ -552,7 +553,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     dropDownShown,
     setDropDownShown,
     selectedItems,
-    setSelectedItems
+    setSelectedItems,
   ) => {
     const setDropDown = (clear, list) => {
       const dropDownList =
@@ -560,25 +561,25 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           ? searchInput.length > 0 && !clear
             ? divisionsResponse?.data?.divisions
                 ?.filter((x) =>
-                  x.name?.toLowerCase().includes(searchInput.toLowerCase())
+                  x.name?.toLowerCase().includes(searchInput.toLowerCase()),
                 )
                 .map((y) => y?.name)
             : divisionsResponse?.data?.divisions?.map((y) => y.name)
           : searchInput.length > 0 && !clear
-          ? CFAResponse?.data?.cfas
-              ?.filter((x) =>
-                x.supplierName
-                  ?.toLowerCase()
-                  .includes(searchInput.toLowerCase())
-              )
-              .map((y) => y?.supplierName)
-          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+            ? CFAResponse?.data?.cfas
+                ?.filter((x) =>
+                  x.supplierName
+                    ?.toLowerCase()
+                    .includes(searchInput.toLowerCase()),
+                )
+                .map((y) => y?.supplierName)
+            : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
       const names = clear
         ? list?.map((x) => x[key])
         : itemList?.map((x) => x[key]);
 
       setDropDownList(
-        dropDownList?.map((y) => y).filter((y) => !names.includes(y))
+        dropDownList?.map((y) => y).filter((y) => !names.includes(y)),
       );
     };
 
@@ -620,9 +621,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 itemList,
                 setItemList,
                 selectedItems,
-                setSelectedItems
-              )
-            )
+                setSelectedItems,
+              ),
+            ),
           )}
         </ScrollView>
         <SelectDropDown
@@ -674,8 +675,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             type === 'Division' &&
               setSelectedItems(
                 [...selectedItems, item.id].filter(
-                  (each, index, array) => array.indexOf(each) === index
-                )
+                  (each, index, array) => array.indexOf(each) === index,
+                ),
               );
 
             type !== 'Division' && setSelectedItems([item.id]); // use this only for single selection
@@ -725,12 +726,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         {renderContent(
           'Mobile Number (Login Id)',
           appendCountryCode(teamDetails.mobileNumber),
-          true
+          true,
         )}
         {renderContent(
           'Email Address (Login Id)',
           teamDetails.emailAdress,
-          true
+          true,
         )}
         {renderContent('Role', teamDetails?.roles.join(', '), false)}
       </View>
@@ -856,10 +857,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               inputItem[item?.name]?.errorType === 'required'
                 ? 'Required field'
                 : inputItem[item?.name]?.errorType === 'invalid'
-                ? 'Invalid'
-                : !isEmpty(inputItem[item?.name]?.errorType)
-                ? inputItem[item?.name]?.errorType
-                : null
+                  ? 'Invalid'
+                  : !isEmpty(inputItem[item?.name]?.errorType)
+                    ? inputItem[item?.name]?.errorType
+                    : null
             }
           />
         );
@@ -926,8 +927,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   inputItem[item?.name]?.value?.length > 0 &&
                   inputItem[item?.name]?.value?.map((x) =>
                     getTagItem(x, 12, theme?.enableEdit, true, () =>
-                      onDelete_(x)
-                    )
+                      onDelete_(x),
+                    ),
                   )}
               </View>
             )}
@@ -967,7 +968,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   } else {
                     if (val?.includes(e?.target?.value)) {
                       item?.onChange(
-                        val?.filter((x) => x !== e?.target?.value)
+                        val?.filter((x) => x !== e?.target?.value),
                       );
                     } else {
                       const value = val?.filter((x) => x !== 'Admin');
@@ -1181,7 +1182,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               CFADropDownShown,
               setCFADropDownShown,
               selectedCFAS,
-              setSelectedCFAS
+              setSelectedCFAS,
             )}
         </View>
         <TouchableOpacity style={{ height: 44, width: 414 }}>

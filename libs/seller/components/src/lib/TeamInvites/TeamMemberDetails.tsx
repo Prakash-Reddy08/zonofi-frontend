@@ -35,7 +35,7 @@ import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { mobileNumberValidate } from '@zonofi/common';
+import { getPhoneMaxLength, mobileNumberValidate } from '@zonofi/common';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -130,7 +130,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     if (!_.isEmpty(emailStatus?.message)) {
       const emailTimerId = setTimeout(
         () => setEmailStatus({ message: '', isError: false }),
-        15000
+        15000,
       );
       //@ts-ignore
       setEmailTimeId(emailTimerId);
@@ -141,7 +141,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     if (!_.isEmpty(phoneStatus?.message)) {
       const phoneTimerId = setTimeout(
         () => setPhoneStatus({ message: '', isError: false }),
-        15000
+        15000,
       );
       //@ts-ignore
       setPhoneTimeId(phoneTimerId);
@@ -255,7 +255,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   React.useEffect(() => {
     const obj = rolesResponse?.data?.roles
       ?.filter(
-        (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase()
+        (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase(),
       )
       .map((y) => y.id);
     setRoles(obj);
@@ -289,7 +289,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           teamMember?.teamMemberRole
             ?.map((x) => x?.title)
             ?.filter((y) => y?.length > 0),
-          teamDetails?.roles
+          teamDetails?.roles,
         ) &&
         teamMember?.userType === teamDetails?.type) ||
       teamDetails?.roles?.length === 0 ||
@@ -467,7 +467,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               value={teamDetails?.mobileNumber ?? ''}
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                setTeamDetails({ ...teamDetails, mobileNumber: v });
+                const maxDigits = getPhoneMaxLength();
+                if (v.length <= maxDigits)
+                  setTeamDetails({ ...teamDetails, mobileNumber: v });
               }}
               titleActiveSize={14}
               titleInActiveSize={18}

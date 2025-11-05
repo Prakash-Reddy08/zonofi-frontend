@@ -10,7 +10,6 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
-  WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
   RepeatTypeEnum,
@@ -406,9 +405,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
-        campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
-          ? true
-          : false,
+        adSource: data_.adSource,
+        campaignFrequencyEnable:
+          !_.isUndefined(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.repeatFrequency)
+            ? true
+            : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
@@ -432,6 +434,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.startDate) &&
           !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
@@ -656,45 +659,50 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.audienceType === 'ctwa' ||
-      campaignData?.whatsAddEnabled
+      currentStep === 'Audience' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', true);
-      formData.append('adSource', campaignData?.adSource ?? '');
-      if (campaignData?.adSource !== AdSource.INDIAMART) {
-        formData.append('adId', campaignData?.AddId?.trim() || '');
-        formData.append('postId', campaignData?.postId?.trim() || '');
-      }
-    } else {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
-      campaignData?.audienceType &&
-        formData.append('audienceType', campaignData?.audienceType);
-
-      if (campaignData?.audienceType === 'dynamic') {
-        if (campaignData?.selectedTab === 0) {
-          campaignData?.dynamicSegmentIds?.map((id) => {
-            formData.append('dynamicSegmentIds[]', id);
-          });
+      if (
+        campaignData?.audienceType === 'ctwa' ||
+        campaignData?.whatsAddEnabled
+      ) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
+        formData.append('adSource', campaignData?.adSource ?? '');
+        if (campaignData?.adSource !== AdSource.INDIAMART) {
+          formData.append('adId', campaignData?.AddId?.trim() || '');
+          formData.append('postId', campaignData?.postId?.trim() || '');
         }
+      } else {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+        campaignData?.audienceType &&
+          formData.append('audienceType', campaignData?.audienceType);
 
-        if (campaignData?.selectedTab === 1) {
-          campaignData?.customerSegmentIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'segments' })
-            );
-          });
-        }
+        if (campaignData?.audienceType === 'dynamic') {
+          if (campaignData?.selectedTab === 0) {
+            campaignData?.dynamicSegmentIds?.map((id) => {
+              formData.append('dynamicSegmentIds[]', id);
+            });
+          }
 
-        if (campaignData?.selectedTab === 2) {
-          campaignData?.routeIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'routes' })
-            );
-          });
+          if (campaignData?.selectedTab === 1) {
+            campaignData?.customerSegmentIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'segments' })
+              );
+            });
+          }
+
+          if (campaignData?.selectedTab === 2) {
+            campaignData?.routeIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'routes' })
+              );
+            });
+          }
         }
       }
     }
@@ -707,7 +715,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      console.log('check47', campaignData?.scheduleEnable);
       if (campaignData?.scheduleEnable) {
         //@ts-ignore
         formData.append('isRecurring', true);
@@ -937,6 +944,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+      }
+      console.log('currentStep', currentStep);
+      if (currentStep === 'Audience') {
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+        setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
       }
       if (currentStep === 'Settings') {
         previewCompletedFn();
