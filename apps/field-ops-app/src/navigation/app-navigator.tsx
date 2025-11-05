@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   FIELD_OPS_ROUTES,
@@ -15,44 +15,12 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './app-initialization';
-
-const UnauthorizedScreen = lazy(() =>
-  import('../screens/unauthorized-screens/unauthorized-sreen').then((m) => ({
-    default: m.UnauthorizedScreen,
-  }))
-);
-
-const LoginSignupScreen = lazy(() =>
-  import('../screens/login-screen/login-screen').then((m) => ({
-    default: m.LoginSignupScreen,
-  }))
-);
-
-const FieldOpsUploadSummaryScreen = lazy(() =>
-  import('../screens/upload-summary/upload-summary').then((m) => ({
-    default: m.FieldOpsUploadSummaryScreen,
-  }))
-);
-
-const FieldOpsCustomerListScreen = lazy(() =>
-  import('../screens/field-ops-customer-list/field-ops-customers-list').then(
-    (m) => ({ default: m.FieldOpsCustomerListScreen })
-  )
-);
-
-const FiledOpsDaybookScreen = lazy(() =>
-  import('../screens/daybook-screens/daybook-screen').then((m) => ({
-    default: m.DaybookScreen,
-  }))
-);
-
-const FieldOpsCustomerProfileScreen = lazy(() =>
-  import('../screens/customer-profile-screen/customer-profile-screen').then(
-    (m) => ({
-      default: m.CustomerProfileScreen,
-    })
-  )
-);
+import { FieldOpsUploadSummaryScreen } from '../screens/upload-summary/upload-summary';
+import { FieldOpsCustomerListScreen } from '../screens/field-ops-customer-list';
+import { CustomerProfileScreen } from '../screens/customer-profile-screen/customer-profile-screen';
+import { DaybookScreen } from '../screens/daybook-screens';
+import { UnauthorizedScreen } from '../screens/unauthorized-screens';
+import { LoginSignupScreen } from '../screens/login-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -60,6 +28,11 @@ const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.PAYMENT,
   FIELD_OPS_ROUTES.DISPATCH_NOTES,
 ] as const;
+
+// const DAYBOOK_DETAILS_ROUTES = [
+//   {[FIELD_OPS_ROUTES.ORDER_DETAILS] : <OrderDetails />},
+
+// ]
 
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -131,11 +104,11 @@ export const AppNavigator: React.FC = () => {
 
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE}
-              element={<FieldOpsCustomerProfileScreen />}
+              element={<CustomerProfileScreen />}
             />
 
             {DAYBOOK_ROUTES.map((route) => (
-              <Route path={route} element={<FiledOpsDaybookScreen />} />
+              <Route path={route} element={<DaybookScreen />} />
             ))}
 
             <Route
