@@ -26,6 +26,7 @@ export type ChatActions =
   | 'template'
   | 'ledger'
   | 'campaign'
+  | 'bot'
   | 'priceList'
   | 'dispatch'
   | 'sendDispatch'
@@ -230,6 +231,18 @@ export const useGetChatActions = (
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CAMPAIGN,
     },
+    ...(isWeb()
+      ? {
+          bot: {
+            title: i18next.t('TRIGGER_BOT'),
+            icon: 'Bot',
+            onPress: () => actionPress(ChatActionType.TRIGGER_BOT),
+            color: colors.azureishWhite,
+            disabled: isMember,
+            eventType: TrackEventType.CLICKS_BOT,
+          },
+        }
+      : {}),
     uploadPayment: {
       title: isWeb()
         ? i18next.t('chats:UPLOAD_PAYMENT')

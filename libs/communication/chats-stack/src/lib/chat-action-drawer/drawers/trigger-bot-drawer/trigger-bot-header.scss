@@ -1,0 +1,38 @@
+.bot-avtar-font {
+  font-size: 10px !important;
+}
+
+.trigger-bot-header {
+  .header-section {
+    margin-block: 4px;
+    padding-left: 18px;
+    padding-right: 24px;
+    padding-top: 20px;
+    padding-bottom: 15px;
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      .title {
+        font-size: 12px;
+        line-height: 20px;
+        letter-spacing: -0.12px;
+        color: #676769;
+        display: flex;
+        align-items: center;
+      }
+      .customer {
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+      }
+    }
+    .bot-header-right {
+      display: flex;
+      align-items: center;
+      .header-close {
+        display: flex;
+        gap: 12px;
+      }
+    }
+  }
+}
