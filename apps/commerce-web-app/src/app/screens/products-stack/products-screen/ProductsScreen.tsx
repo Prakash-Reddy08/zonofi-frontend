@@ -540,15 +540,17 @@ export const ProductsScreen: React.FC = () => {
             selectedSegments={selectedIds.length}
           />
         ) : deleteProducts ? (
-          <IndividualProductCustomerDeletionFooter
-            selectedIds={selectedIds ?? []}
-            setSelectedIds={() => setSelectedIds([])}
-            updatePreview={() => {}}
-            type={DeleteStatusEnum.PREVIEWPRODUCT}
-            deleteCustomers={() => {
-              onDeleteProducts();
-            }}
-          />
+          selectedIds?.length > 0 && (
+            <IndividualProductCustomerDeletionFooter
+              selectedIds={selectedIds ?? []}
+              setSelectedIds={() => setSelectedIds([])}
+              updatePreview={() => {}}
+              type={DeleteStatusEnum.PREVIEWPRODUCT}
+              deleteCustomers={() => {
+                onDeleteProducts();
+              }}
+            />
+          )
         ) : shareCatalogueOpen ? (
           <CustomFooter
             bgColor={'#132C45'}
