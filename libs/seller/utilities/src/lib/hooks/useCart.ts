@@ -38,6 +38,7 @@ export const useCart = () => {
     location: '',
     paymentEnable: false,
     termCondition: '',
+    includePaymentLink: false,
   });
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
@@ -335,6 +336,7 @@ export const useCart = () => {
         paymentEnable: cartAPIResponse?.data?.includePaymentLink,
 
         termCondition: cartAPIResponse?.data?.deliveryTerms,
+        includePaymentLink: cartAPIResponse?.data?.includePaymentLink,
       });
 
       setOrderNotes(cartAPIResponse?.data?.notes as Record<string, any>);

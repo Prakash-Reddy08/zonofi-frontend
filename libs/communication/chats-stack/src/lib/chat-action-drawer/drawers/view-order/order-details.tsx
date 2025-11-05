@@ -360,6 +360,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           location: '',
           paymentEnable: false,
           termCondition: '',
+          includePaymentLink: false,
         }}
         updateAdditionalSetting={() => {}}
         shippingAddress={data?.shippingAddress || {}}
