@@ -18,6 +18,7 @@ export const InvoiceListScreenContent: React.FC = () => {
     onSearchCancel,
     isEndOfList,
     onScroll,
+    chips,
   } = useInvoiceList();
 
   return (
@@ -36,6 +37,7 @@ export const InvoiceListScreenContent: React.FC = () => {
       onSearchCancel={onSearchCancel}
       isEndOfList={isEndOfList}
       onScroll={onScroll}
+      chips={chips}
     />
   );
 };

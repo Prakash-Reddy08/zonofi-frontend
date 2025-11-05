@@ -54,7 +54,6 @@ export const FIELD_OPS_ROUTES = {
   CUSTOMER_LIST: '/customers',
   UPLOAD: '/upload',
   DAYBOOK: '/daybook',
-  CHECKINS: '/daybook/checkins',
   DISPATCH_NOTES: '/daybook/dispatch-notes',
   ORDERS_LIST: '/daybook/orders',
   INVOICES_LIST: '/daybook/invoices',
