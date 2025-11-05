@@ -27,6 +27,7 @@ export enum MessageType {
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
   CONTACTS = 'contacts',
+  LOCATION = 'location',
 }
 
 export const ImageFileExtentions = [
