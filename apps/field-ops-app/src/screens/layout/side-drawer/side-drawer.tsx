@@ -16,9 +16,11 @@ import {
   useRegenerateTokenMutation,
   Workspace,
   logOut,
+  getAppType,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 
-import { useGetLoggedInUserType, useInstaller } from '@zonofi/seller-hub';
+import { useInstaller } from '@zonofi/seller-hub';
 
 import './side-drawer.scss';
 import { isEmpty } from 'lodash';
@@ -42,7 +44,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const [regenerateToken] = useRegenerateTokenMutation();
   const [logoutApi] = useLogoutMutation();
   const { canInstall, handleInstall } = useInstaller();
-  const loggedInUserType = useGetLoggedInUserType();
+  const appType = useAppSelector(getAppType);
 
   const [items, setItems] = useState(DRAWER_ITEMS);
   const [switchWorkspace, setSwitchWorkspace] = useState(false);
@@ -69,10 +71,10 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   }, [currentPath, open]);
 
   useEffect(() => {
-    if (loggedInUserType && loggedInUserType === 'sales') {
+    if (appType === APP_TYPE.FIELDS_OPS) {
       setItems(FIELD_OPS_DRAWER_ITEMS);
     }
-  }, [loggedInUserType]);
+  }, [appType]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);
