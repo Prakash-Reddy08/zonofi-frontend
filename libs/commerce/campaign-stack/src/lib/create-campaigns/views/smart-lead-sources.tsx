@@ -32,7 +32,7 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
   const [copied, setCopied] = useState(false);
   const [expandInstructions, setExpandInstructions] = useState(false);
   const [expandWebHook, setExpandWebHook] = useState(false);
-  const link = `https://api-${env}.zono.digital/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
+  const link = `https://api-${env}.zono.digital/hub/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
   const tabs = [
     {
       tabName: 'CTWA / Meta Lead gen',
