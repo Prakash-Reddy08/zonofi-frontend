@@ -110,10 +110,15 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     lines
   );
 
-  useEffect(() => {
-    console.log('orderNoteKeyValue : ', orderNotesKeyValue);
-  }, [orderNotesKeyValue]);
-
+  const prevOrderNotesEntries = useMemo(() => {
+    const orderNotesEntries = Object.entries(orderNotes);
+    return orderNotesEntries.reduce((acc, [key, value]) => {
+      return {
+        ...acc,
+        [key]: value,
+      };
+    }, {} as Record<string, any>);
+  }, [orderNotes]);
   return !isEmpty(orderNotes) ? (
     <div className="other-details-wrapper">
       <div className="other-details-wrapper-section">
@@ -360,7 +365,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                 <div className="primary-font-regular seller-font-size-regular">
                   Find location in maps.{' '}
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&amp;query=${otherAdditionalState?.location}`}
+                    href={`https://www.google.com/maps/search/?api=1&amp&query=${otherAdditionalState?.location}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -381,14 +386,14 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
             className="collect-payment-section"
             onClick={() =>
               updateAdditionalSetting(
-                'paymentEnable',
-                !otherAdditionalState?.paymentEnable
+                'includePaymentLink',
+                !otherAdditionalState?.includePaymentLink
               )
             }
           >
             <img
               src={
-                otherAdditionalState?.paymentEnable
+                otherAdditionalState?.includePaymentLink
                   ? SHARED_SVGS.CheckBoxZonoBlue
                   : SHARED_SVGS.CheckBoxDefault
               }
@@ -455,7 +460,10 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
         onClick={() =>
           updateOrderNoteValues(
             customerId,
-            orderNotesKeyValue,
+            {
+              ...prevOrderNotesEntries,
+              ...orderNotesKeyValue,
+            },
             lines,
             otherAdditionalState
           )

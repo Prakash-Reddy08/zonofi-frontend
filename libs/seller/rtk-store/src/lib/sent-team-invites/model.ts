@@ -626,6 +626,9 @@ export type AddPrincipalUserRequest = {
   accountStatus?: string;
   gstValidityEndDate?: string;
   isTrialDataNeeded?: boolean;
+  isoCountryCode?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
 };
 
 export type AddPrincipalUserResponse = {

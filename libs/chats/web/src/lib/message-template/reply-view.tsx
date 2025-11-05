@@ -138,4 +138,6 @@ const TemplateComponents: TemplateComponentsProps = {
   ),
   banner: (_x: string, _y: string) => null,
   button: (_x: string, _y: string) => null,
+  location: (_: string, text: string) => <MessageBody text={text} />,
+  contact: (_: string, text: string) => <MessageBody text={text} />,
 };

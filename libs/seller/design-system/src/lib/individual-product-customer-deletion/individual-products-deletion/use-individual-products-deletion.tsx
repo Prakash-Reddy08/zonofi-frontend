@@ -21,6 +21,7 @@ import React, { useState, useEffect } from 'react';
 import { ProductTitleWithImage } from '../../product-title-with-image/product-title-with-image';
 import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
+import { triggerToastMessage } from '@zonofi/seller-design-system';
 
 interface useIndividualProductsDeletionProps {
   type: DeleteStatusEnum;
@@ -40,7 +41,7 @@ export const useIndividualProductsDeletionProps = ({
   >([]);
   const [showSelect, setShowSelect] = useState<boolean>(false);
 
-  const [deleteProducts] = useLazyDataFlushQuery();
+  const [deleteProducts, deleteProductResponse] = useLazyDataFlushQuery();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [filtersSkuCode, setFilterSkuCode] = useState('');
@@ -110,6 +111,20 @@ export const useIndividualProductsDeletionProps = ({
       setProductsData([]);
     }
   };
+  useEffect(() => {
+    if (deleteProductResponse?.isSuccess) {
+      triggerToastMessage({
+        message: `${selectedProductVariants?.length} Products deleted scuccessfully`,
+        type: 'success',
+      });
+      setSelectedProductVariants([]);
+    } else if (deleteProductResponse?.isError) {
+      triggerToastMessage({
+        message: `Products deletion failed`,
+        type: 'error',
+      });
+    }
+  }, [deleteProductResponse]);
 
   const onDeleteProducts = () => {
     const paramsPayload = {

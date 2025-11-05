@@ -1,4 +1,5 @@
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
+import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
 import {
   AddPrincipalUserRequest,
   dispatch,
@@ -192,6 +193,8 @@ export const useAddPrincipalUser = ({
   const [fetchPrincipalUser, fetchPrincipalUserResponse] =
     useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>();
+  const dialCode = i18nService.getCurrentDialCode();
 
   const handleInputChange = (name: keyof FormState, value: string) => {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -290,6 +293,13 @@ export const useAddPrincipalUser = ({
     return Object.keys(newErrors).length === 0;
   };
 
+  useEffect(() => {
+    const current = COUNTRIES_DATA.find(
+      (x) => x.dial_code === dialCode || x.code === 'IN'
+    );
+    setSelectedCountry(current);
+  }, [dialCode]);
+
   const submitForm = async () => {
     setIsSubmitting(true);
 
@@ -320,6 +330,9 @@ export const useAddPrincipalUser = ({
           pincode: formData.pinCode,
         },
         isTrialDataNeeded: formData.isTrialDataNeeded,
+        isoCountryCode: selectedCountry?.code,
+        defaultCurrencyCode: selectedCountry?.currency_code,
+        timeZone: selectedCountry?.time_zones?.[0],
       };
 
       // Only add GST-related fields if GST toggle is on and GST number exists
