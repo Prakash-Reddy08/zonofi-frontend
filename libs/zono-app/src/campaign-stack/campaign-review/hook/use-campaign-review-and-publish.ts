@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import moment from 'moment';
-import { isNil, upperCase } from 'lodash';
+import { isNil, isNull, upperCase } from 'lodash';
 import {
   useAppSelector,
   getCurrentChannel,
