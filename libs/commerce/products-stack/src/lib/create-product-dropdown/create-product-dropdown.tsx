@@ -39,6 +39,7 @@ interface CreateProductDropdownProps {
   downloadProductList: () => void;
   setEnableProducts: (val: boolean) => void;
   setDisableProducts: (val: boolean) => void;
+  setDeleteProducts: (val: boolean) => void;
   goToUploadProductHistory: () => void;
   setIsOpenDownloads: (val: boolean) => void;
   setShareCatalogueOpen?: (val: boolean) => void;
@@ -55,6 +56,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   downloadProductList,
   setEnableProducts,
   setDisableProducts,
+  setDeleteProducts,
   goToUploadProductHistory,
   setIsOpenDownloads,
   setShareCatalogueOpen,
@@ -394,6 +396,35 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Disable Products
             </Text>
           </div> */}
+          <div
+            className="primary-font-regular create-product-pop-up-item"
+            onClick={() => {
+              setDeleteProducts(true);
+              setEnableProducts(false);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              //@ts-ignore
+              svg={SVGS.DeleteNewIconComponent}
+              colors={{}}
+              height={18}
+              width={18}
+            />
+
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Delete Products
+            </Text>
+          </div>
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {

@@ -11,7 +11,7 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import './product-screen.scss';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   getSearchActive,
@@ -29,6 +29,7 @@ import {
   getCurrentTooltipIndex,
   getCurrentTooltipId,
   getIsJTBDTourActive,
+  DeleteStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -36,6 +37,7 @@ import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
   CustomHeader,
+  IndividualProductsDeletions,
   SegmentActionsFooter,
 } from '@zonofi/seller-design-system';
 import {
@@ -61,6 +63,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
+import { IndividualProductCustomerDeletionFooter } from 'libs/seller/design-system/src/lib/individual-product-customer-deletion/components/individual-product-customer-deletion.footer';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -164,6 +167,12 @@ export const ProductsScreen: React.FC = () => {
     isGenerationFailed,
     setIsGenerationFailed,
     setIsGenerationSuccess,
+    deleteProducts,
+    setDeleteProducts,
+    selectedDeleteIds,
+    setSelectedDeleteIds,
+    deletionStatus,
+    setDeletionStatus,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -178,6 +187,9 @@ export const ProductsScreen: React.FC = () => {
   const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
   const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+
+  const [showDeleteDrawer, setShowDeleteDrawer] = React.useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
@@ -242,6 +254,22 @@ export const ProductsScreen: React.FC = () => {
       setPopup(true);
     }
   }, [currentTooltipId, currentTooltipIndex, isJTBDTourActive]);
+
+  // const handleDeleteProducts = async (ids: number[]) => {
+  //   try {
+  //     // call your delete API here
+  //     console.log('Deleting products: ', ids);
+
+  //     // ✅ trigger success toast
+  //     setShowToastMessage(`${ids.length} product(s) deleted successfully`);
+
+  //     // refresh the list
+  //     getProducts();
+  //   } catch (error) {
+  //     // ❌ trigger error toast
+  //     setShowToastMessage('Failed to delete products');
+  //   }
+  // };
 
   return (
     <>
@@ -364,6 +392,7 @@ export const ProductsScreen: React.FC = () => {
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
+                        setDeleteProducts={setDeleteProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
                         setIsOpenDownloads={setIsOpenDownloads}
                         setShareCatalogueOpen={setShareCatalogueOpen}
@@ -421,6 +450,9 @@ export const ProductsScreen: React.FC = () => {
               onClickDisableEnable={onClickDisableEnable}
               enableProducts={enableProducts}
               disableProducts={disableProducts}
+              deleteProducts={deleteProducts}
+              selectedDeleteIds={selectedDeleteIds}
+              setSelectedDeleteIds={setSelectedDeleteIds}
               setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
               productsResponse={productsResponse?.data?.products ?? []}
               onClickParentSKU={onClickParentSKU}
@@ -474,6 +506,7 @@ export const ProductsScreen: React.FC = () => {
                   downloadProductList={downloadProductList}
                   setEnableProducts={setEnableProducts}
                   setDisableProducts={setDisableProducts}
+                  setDeleteProducts={setDeleteProducts}
                   goToUploadProductHistory={goToUploadProductHistory}
                   setIsOpenDownloads={setIsOpenDownloads}
                 />
@@ -532,6 +565,35 @@ export const ProductsScreen: React.FC = () => {
             bgColor="#132C45"
             selectedSegments={selectedIds.length}
           />
+        ) : deleteProducts ? (
+          <>
+            {selectedIds.length > 0 && (
+              <IndividualProductCustomerDeletionFooter
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                updatePreview={() => {
+                  setShowDeleteDrawer(true);
+                  setDeletionStatus(DeleteStatusEnum.PREVIEWPRODUCT);
+                }}
+                deleteCustomers={() => {}}
+                type={DeleteStatusEnum.INDIVIDUALPRODUCT}
+              />
+            )}
+
+            <IndividualProductsDeletions
+              drawerOpen={showDeleteDrawer}
+              onClose={() => {
+                setShowDeleteDrawer(false);
+                setDeleteProducts(false);
+                setSelectedIds([]);
+              }}
+              type={deletionStatus}
+              // 🔥 Trigger the delete modal from here
+              setDeletionStatus={() => {
+                setShowDeleteModal(true);
+              }}
+            />
+          </>
         ) : shareCatalogueOpen ? (
           <CustomFooter
             bgColor={'#132C45'}
@@ -688,6 +750,24 @@ export const ProductsScreen: React.FC = () => {
         onClose={() => setIsGenerationSuccess(false)}
         link={generatedPdfLink}
       />
+
+      {/* {
+        showDeleteModal && (
+          <ConfirmDeleteModal
+            open={showDeleteModal}
+            onClose={() => setShowDeleteModal(false)}
+            onConfirm={() => {
+              // 🔥 Delete logic here
+              handleDeleteProducts(selectedIds);
+              setShowDeleteModal(false);
+              setShowDeleteDrawer(false);
+              setDeleteProducts(false);
+              setSelectedIds([]);
+            }}
+            selectedCount={selectedIds.length}
+          />
+        )
+      } */}
     </>
   );
 };
@@ -741,3 +821,28 @@ const styles = EStyleSheet.create({
     borderStyle: 'solid',
   },
 });
+
+const ConfirmDeleteModal = ({ open, onClose, onConfirm, selectedCount }) => (
+  <div className="confirm-delete-modal">
+    <div className="modal-backdrop" onClick={onClose}></div>
+    <div className="modal-content">
+      <h3>Delete Products</h3>
+      <p>
+        Are you sure you want to delete <b>{selectedCount}</b> product
+        {selectedCount > 1 ? 's' : ''}? This action cannot be undone.
+      </p>
+      <div className="modal-actions">
+        <ZoButton
+          label="Cancel"
+          onClick={onClose}
+          className="cancel-btn primary-font-semibold"
+        />
+        <ZoButton
+          label="Delete"
+          onClick={onConfirm}
+          className="delete-btn primary-font-semibold"
+        />
+      </div>
+    </div>
+  </div>
+);

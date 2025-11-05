@@ -50,6 +50,7 @@ import {
   isOpenDrawerParentProps,
   useGenerateCatalogPDFMutation,
   SelectedTemplateType,
+  DeleteStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
@@ -80,6 +81,9 @@ export const useProductScreen = ({ extraComponents }) => {
     getUserViewPreferenceResponse,
     pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.PRODUCT_LIST);
+  const [deletionStatus, setDeletionStatus] = useState<DeleteStatusEnum>(
+    DeleteStatusEnum.INDIVIDUALCUSTOMER
+  );
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
@@ -154,6 +158,9 @@ export const useProductScreen = ({ extraComponents }) => {
   const [enableProducts, setEnableProducts] = useState(false);
   const [disableProducts, setDisableProducts] = useState(false);
   const [showToastMessage, setShowToastMessage] = useState<null | string>(null);
+
+  const [deleteProducts, setDeleteProducts] = useState(false);
+  const [selectedDeleteIds, setSelectedDeleteIds] = useState<number[]>([]);
 
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
@@ -717,6 +724,44 @@ export const useProductScreen = ({ extraComponents }) => {
       },
     });
   };
+
+  // const handleDeleteProducts = async () => {
+  //   if (selectedDeleteIds.length === 0) return;
+
+  //   const confirmDelete = window.confirm(
+  //     `Are you sure you want to delete ${selectedDeleteIds.length} product(s)?`
+  //   );
+  //   if (!confirmDelete) return;
+
+  //   try {
+  //     await Promise.all(
+  //       selectedDeleteIds.map((id) =>
+  //         deleteProduct({
+  //           id,
+  //           workspaceId,
+  //           sellerWorkspaceId,
+  //         }).unwrap()
+  //       )
+  //     );
+  //     setToastMsg({
+  //       toast: true,
+  //       toastType: ToastType.SUCCESS,
+  //       msg: 'Products deleted successfully',
+  //       title: ToastType.SUCCESS,
+  //     });
+  //     setDeleteProducts(false);
+  //     setSelectedDeleteIds([]);
+  //     getData();
+  //   } catch (error) {
+  //     setToastMsg({
+  //       toast: true,
+  //       toastType: ToastType.ERROR,
+  //       msg: 'Failed to delete products',
+  //       title: ToastType.ERROR,
+  //     });
+  //   }
+  // };
+
   const onOpenDrawer = (id: number, productId?: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
@@ -1149,5 +1194,12 @@ export const useProductScreen = ({ extraComponents }) => {
     setIsGenerationFailed,
     setIsGenerationSuccess,
     generatedPdfLink: generateCatalogPDFRes?.data,
+    deleteProducts,
+    setDeleteProducts,
+    selectedDeleteIds,
+    setSelectedDeleteIds,
+    deletionStatus,
+    setDeletionStatus,
+    // handleDeleteProducts,
   };
 };

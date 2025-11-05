@@ -47,6 +47,9 @@ export interface ProductsListProps {
   selectedVariantsIds?: number[];
   setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
   shareCatalogueOpen?: boolean;
+  deleteProducts?: boolean;
+  selectedDeleteIds?: number[];
+  setSelectedDeleteIds?: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -77,6 +80,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedVariantsIds,
   setSelectedVariantIds,
   shareCatalogueOpen,
+  deleteProducts,
+  selectedDeleteIds,
+  setSelectedDeleteIds,
 }) => {
   const { columns, tableParams, getRowCellDataMap, getGroupedProductTableMap } =
     useProductsList({
@@ -106,6 +112,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       selectedVariantsIds,
       setSelectedVariantIds,
       shareCatalogueOpen,
+      deleteProducts,
+      selectedDeleteIds,
+      setSelectedDeleteIds,
     });
 
   if (productsResponse) {

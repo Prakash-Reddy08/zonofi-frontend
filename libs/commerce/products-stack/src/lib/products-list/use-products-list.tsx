@@ -82,6 +82,9 @@ interface UseProductsListProps {
   selectedVariantsIds?: number[];
   setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
   shareCatalogueOpen?: boolean;
+  deleteProducts: boolean;
+  selectedDeleteIds: number[];
+  setSelectedDeleteIds: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
 export const useProductsList = ({
@@ -111,6 +114,9 @@ export const useProductsList = ({
   selectedVariantsIds,
   setSelectedVariantIds,
   shareCatalogueOpen,
+  deleteProducts,
+  selectedDeleteIds,
+  setSelectedDeleteIds,
 }: UseProductsListProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -633,6 +639,7 @@ export const useProductsList = ({
               productWithImage:
                 categoryEdit ||
                 enableProducts ||
+                deleteProducts ||
                 disableProducts ||
                 shareCatalogueOpen ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
