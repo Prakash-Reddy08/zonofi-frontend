@@ -9,6 +9,32 @@
 
 .message-bots-header {
   padding: 0 16px;
+
+  .switch-tab-button-container {
+    padding: 4px !important;
+    margin: 0;
+    border-radius: 6px;
+    background-color: #f0f0f0;
+
+    .swicth-tab-button {
+      height: 30px !important;
+
+      .comms-font-size-medium {
+        margin: 0 !important;
+      }
+    }
+
+    .swicth-active-tab-button {
+      background-color: #2c9ad9;
+      height: 30px !important;
+      border-radius: 6px;
+
+      .comms-font-size-medium {
+        color: #fff !important;
+        margin: 0 !important;
+      }
+    }
+  }
 }
 
 .bot-more-action {

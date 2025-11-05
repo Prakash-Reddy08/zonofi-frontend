@@ -30,6 +30,7 @@ interface CreateCustomerDropdownProps {
   goToSyncCustomers: () => void;
   goToUploadCustomersHistory: () => void;
   downloadCustomerList: () => void;
+  setRemoveCustomers?: React.Dispatch<React.SetStateAction<boolean>>;
   setAssignSegments: React.Dispatch<React.SetStateAction<boolean>>;
   setBulkInvite: React.Dispatch<React.SetStateAction<boolean>>;
   setRemoveSegments: React.Dispatch<React.SetStateAction<boolean>>;
@@ -56,6 +57,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   openCustomFieldsDrawer,
   onClickDownloadHistory,
   navigateToBeatPlans,
+  setRemoveCustomers,
 }) => {
   const dropdownRef = useRef(null);
 
@@ -388,6 +390,47 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               ]}
             >
               Assign Segments/Routes
+            </Text>
+          </div>
+          <div
+            className="primary-font-regular create-product-pop-up-item"
+            onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.RemoveCustomers
+                  ? ''
+                  : CustomerActions.RemoveCustomers
+              );
+              setRemoveCustomers &&
+                setRemoveCustomers(
+                  selectedAction === CustomerActions.RemoveCustomers
+                    ? false
+                    : true
+                );
+              setBulkInvite(false);
+              setAssignSegments(false);
+
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              //@ts-ignore
+              svg={SVGS.DeleteNewIconComponent}
+              colors={{}}
+              height={18}
+              width={18}
+            />
+
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Delete Customers
             </Text>
           </div>
           <div

@@ -97,6 +97,8 @@ interface CustomerListProps {
   setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
   setAssignSegments?: React.Dispatch<React.SetStateAction<boolean>>;
   setRemoveSegments?: React.Dispatch<React.SetStateAction<boolean>>;
+  removeCustomers?: boolean;
+  setRemoveCustomers?: React.Dispatch<React.SetStateAction<boolean>>;
   assignSegments?: boolean;
   removeSegments?: boolean;
   refreshCustomerScreen?: () => void;
@@ -130,6 +132,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setAssignSegments,
   setRemoveSegments,
   assignSegments,
+  setRemoveCustomers,
+  removeCustomers,
   removeSegments,
   refreshCustomerScreen,
   setSelectedAction,
@@ -494,7 +498,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               ]}
             />
           </TouchableOpacity>
-        ) : assignSegments || removeSegments ? (
+        ) : assignSegments || removeSegments || removeCustomers ? (
           <div
             onClick={() => {
               if (isChecked) {
