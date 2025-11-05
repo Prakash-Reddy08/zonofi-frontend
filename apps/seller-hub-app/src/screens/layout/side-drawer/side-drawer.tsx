@@ -16,13 +16,14 @@ import {
   useRegenerateTokenMutation,
   Workspace,
   logOut,
+  // getAppState,
 } from '@zonofi/zono-money-store';
 
-import { useGetLoggedInUserType, useInstaller } from '@zonofi/seller-hub';
+import { useInstaller } from '@zonofi/seller-hub';
 
 import './side-drawer.scss';
 import { isEmpty } from 'lodash';
-import { DRAWER_ITEMS, FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
+import { DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
 
@@ -42,7 +43,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const [regenerateToken] = useRegenerateTokenMutation();
   const [logoutApi] = useLogoutMutation();
   const { canInstall, handleInstall } = useInstaller();
-  const loggedInUserType = useGetLoggedInUserType();
 
   const [items, setItems] = useState(DRAWER_ITEMS);
   const [switchWorkspace, setSwitchWorkspace] = useState(false);
@@ -54,6 +54,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const filteredWorkspaces = useMemo(() => {
     return workspacesList?.filter((w) => w.id !== currentWorkspace?.id);
   }, [workspacesList, currentWorkspace?.id]);
+
+  // const currentApp = useAppSelector(getAppState)
 
   useEffect(() => {
     if (!open) return;
@@ -68,11 +70,11 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     );
   }, [currentPath, open]);
 
-  useEffect(() => {
-    if (loggedInUserType && loggedInUserType === 'sales') {
-      setItems(FIELD_OPS_DRAWER_ITEMS);
-    }
-  }, [loggedInUserType]);
+  // useEffect(() => {
+  //   if (loggedInUserType && loggedInUserType === 'sales') {
+  //     setItems(FIELD_OPS_DRAWER_ITEMS);
+  //   }
+  // }, [loggedInUserType]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);

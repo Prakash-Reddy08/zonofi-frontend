@@ -1,18 +1,17 @@
+import { isEmpty } from 'lodash';
+import React from 'react';
 import {
   ChipFilters,
   EmptyStateView,
   EndListView,
   ListSkeleton,
-  PaymentCard,
-  SVGS,
   SpinnerLoader,
-  View,
-  usePaymentList,
-  useScroll,
-} from '@zonofi/seller-hub';
-import { isEmpty } from 'lodash';
-import React from 'react';
-import './accept-payment-screen.scss';
+} from '../../components';
+import { useScroll } from '../../hooks';
+import { usePaymentList } from '../hooks';
+import { SVGS } from '../../assets';
+import { PaymentCard } from '../payment-card';
+import './accept-payment-screen-content.scss';
 
 export const AcceptPaymentScreenContent: React.FC = () => {
   const {
@@ -25,11 +24,13 @@ export const AcceptPaymentScreenContent: React.FC = () => {
     isEndOfList,
   } = usePaymentList();
 
+  console.log('Accept payment screen contentcalled');
+
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
   return (
-    <View
+    <div
       className="payment-list-content"
       ref={scrollRef}
       onTouchStart={handleTouchStart}
@@ -70,6 +71,6 @@ export const AcceptPaymentScreenContent: React.FC = () => {
           {isEndOfList && <EndListView />}
         </>
       )}
-    </View>
+    </div>
   );
 };

@@ -5,10 +5,9 @@ import './daybook-screen.scss';
 import {
   FIELD_OPS_ROUTES,
   OrderListScreenContent,
-  View,
-  getTextFromRange,
+  InvoiceListScreenContent,
+  AcceptPaymentScreenContent,
 } from '@zonofi/seller-hub';
-import { useMemo } from 'react';
 
 export const DaybookScreen = () => {
   const navigate = useNavigate();
@@ -53,10 +52,10 @@ export const DaybookScreen = () => {
     switch (path) {
       case FIELD_OPS_ROUTES.ORDERS_LIST:
         return <OrderListScreenContent />;
-      // case FIELD_OPS_ROUTES.INVOICES_LIST:
-      //   return <InvoiceListScreenContent />;
-      // case FIELD_OPS_ROUTES.PAYMENT:
-      //   return <AcceptPaymentScreenContent />;
+      case FIELD_OPS_ROUTES.INVOICES_LIST:
+        return <InvoiceListScreenContent />;
+      case FIELD_OPS_ROUTES.PAYMENT:
+        return <AcceptPaymentScreenContent />;
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
         return <></>;
       default:

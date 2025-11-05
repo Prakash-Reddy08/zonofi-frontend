@@ -1,2 +1,2 @@
 export * from './invoices-list-screen';
-export * from './invoice-list-screen-content';
+export * from '../../../../../../libs/seller-hub/src/lib/invoice/invoice-list-screen-content/invoice-list-screen-content';
