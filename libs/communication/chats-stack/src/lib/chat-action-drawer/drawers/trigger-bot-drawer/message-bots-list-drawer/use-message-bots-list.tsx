@@ -1,13 +1,22 @@
 import { Tooltip, Typography } from '@mui/material';
 import {
+  useGetCurrentChannelData,
+  usePublishMessage,
+} from '@zonofi/chats-common';
+import {
   ColumnConfig,
   ListMessageBotsData,
   ListMessageBotsResponse,
+  getCurrentChannel,
+  getSelectedMessage,
+  getWorkspaceId,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import moment from 'moment';
 import React, { Dispatch, SetStateAction } from 'react';
+import { usePubNub } from 'pubnub-react';
 import { useNavigate } from 'react-router-dom';
 
 interface UseMessageBotsListProps {
@@ -17,11 +26,22 @@ interface UseMessageBotsListProps {
       intent: string;
     }>
   >;
+  onCloseActionDrawer: () => void;
 }
 export const useMessageBotsList = ({
   setSelectedBotDetails,
+  onCloseActionDrawer,
 }: UseMessageBotsListProps) => {
+  const { publishBotMessage } = usePublishMessage();
+  const currentChannel = useAppSelector(getCurrentChannel);
   const navigate = useNavigate();
+  const { channelId, sellerWorkspaceId, customerId, customerDetails } =
+    useGetCurrentChannelData();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const pubnub = usePubNub();
+  const { action, envelope } = useAppSelector(getSelectedMessage) || {};
+  const { channel, timetoken, message } = envelope || {};
+  const { _id: messageId, data } = message || {};
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -87,11 +107,39 @@ export const useMessageBotsList = ({
     );
   };
 
-  const onClickSettings = (item: ListMessageBotsData) => {
-    setSelectedBotDetails({
-      botId: item.id ?? '',
-      intent: item?.intent ?? '',
-    });
+  const onClickSettings = async (item: ListMessageBotsData) => {
+    const botMsgData: any = {
+      conversation: { id: customerId || '' },
+      channelId: currentChannel?.id || '',
+      inviteId: currentChannel?.customerId || '',
+      workspaceId,
+      text: item?.settings?.whatsApp?.startConditionDescription?.match(
+        /"([^"]+)"/
+      )?.[1],
+    };
+    const onSuccess = () => {
+      pubnub.addMessageAction(
+        {
+          channel: channelId,
+          messageTimetoken: timetoken as string,
+          action: {
+            type: `bot`,
+            value: messageId || '',
+          },
+        },
+        function (status, response) {
+          console.log(status, response);
+        }
+      );
+    };
+
+    await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+    onCloseActionDrawer();
+
+    // setSelectedBotDetails({
+    //   botId: item.id ?? '',
+    //   intent: item?.intent ?? '',
+    // });
   };
 
   const getData = (data?: ListMessageBotsResponse) => {

@@ -14,14 +14,19 @@ interface MessageBotsListProps {
       intent: string;
     }>
   >;
+  onCloseActionDrawer: () => void;
 }
 
 export const MessageBotsList: React.FC<MessageBotsListProps> = ({
   isLoading,
   data,
   setSelectedBotDetails,
+  onCloseActionDrawer,
 }) => {
-  const { columns, getData } = useMessageBotsList({ setSelectedBotDetails });
+  const { columns, getData } = useMessageBotsList({
+    setSelectedBotDetails,
+    onCloseActionDrawer,
+  });
   return (
     <div className="message-bots-list">
       {isLoading ? (

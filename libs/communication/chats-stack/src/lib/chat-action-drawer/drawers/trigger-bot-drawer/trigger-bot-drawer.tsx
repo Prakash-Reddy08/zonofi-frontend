@@ -839,6 +839,7 @@ export const TriggerBotDrawer: React.FC = () => {
               }
               data={listBotsAPIResponse?.data}
               setSelectedBotDetails={setSelectedBotDetails}
+              onCloseActionDrawer={onCloseActionDrawer}
             />
           </div>
         )}
