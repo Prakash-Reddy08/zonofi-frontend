@@ -115,6 +115,33 @@ export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
   {
     label: 'Daybook',
     icon: DaybookIcon,
-    route: FIELD_OPS_ROUTES.DAYBOOK,
+    isExpanded: false,
+    children: [
+      {
+        label: 'Orders',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.ORDERS_LIST,
+      },
+      {
+        label: 'Invoices',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.INVOICES_LIST,
+      },
+      {
+        label: 'Payments',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.PAYMENT,
+      },
+      {
+        label: 'Dispatch Notes',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.DISPATCH_NOTES,
+      },
+      {
+        label: 'Checkins',
+        icon: DaybookIcon,
+        route: FIELD_OPS_ROUTES.CHECKINS,
+      },
+    ],
   },
 ];

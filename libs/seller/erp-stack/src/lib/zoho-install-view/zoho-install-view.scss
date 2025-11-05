@@ -32,6 +32,9 @@
         gap: 12px;
         padding: 16px;
         height: -webkit-fill-available;
+        .zo-button__label {
+          width: max-content;
+        }
         &.org-id-container {
           flex-direction: column;
           gap: 4px;
@@ -63,6 +66,7 @@
               padding: 2px 4px;
               border-radius: 4px;
               background-color: #eaf8f2;
+              color: #262626;
             }
           }
         }
@@ -72,13 +76,19 @@
   &-credentials-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 4px;
     padding: 24px 20px;
     background-color: #ffffff;
     border: 1px solid #d9d9d9;
     border-radius: 8px;
     overflow: hidden;
     min-height: 30%;
+    .empty-view-new {
+      gap: 4px;
+    }
+    .empty-view-new-image {
+      width: 95px;
+    }
   }
   &-webhook-container {
     display: flex;
@@ -131,6 +141,37 @@
         border-top-right-radius: 6px;
         border-bottom-right-radius: 6px;
         border-right: 1px solid #d9d9d9;
+      }
+    }
+  }
+}
+
+.org-id-verified {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  &-left {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 2px;
+    &-label {
+      color: #8c8c8c;
+    }
+    &-value {
+      color: #262626;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      span {
+        border: 0.5px solid #2abb7f;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        background-color: #eaf8f2;
       }
     }
   }
