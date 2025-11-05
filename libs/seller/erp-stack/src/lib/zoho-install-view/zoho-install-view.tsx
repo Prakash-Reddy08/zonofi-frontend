@@ -64,6 +64,7 @@ export const ZohoInstallView = ({
   const [getZohoAuthUrlAPI] = useLazyGetZohoAuthUrlQuery();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isOrgIdError, setIsOrgIdError] = useState(false);
+  const [isEditOrgId, setIsEditOrgId] = useState(false);
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
@@ -186,9 +187,9 @@ export const ZohoInstallView = ({
       }) || []
     );
   };
-  const handleZohoAuth = () => {
+  const handleZohoAuth = async () => {
     let authUrl = '';
-    getZohoAuthUrlAPI({
+    await getZohoAuthUrlAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
@@ -259,6 +260,7 @@ export const ZohoInstallView = ({
     setTimeout(() => setCopied(''), 1500);
   };
   const handleVerifyAndSave = () => {
+    if (!orgId) return;
     addOrgIdAPI({
       body: {
         organizationId: orgId,
@@ -318,6 +320,11 @@ export const ZohoInstallView = ({
         message: 'Organization ID Authenticated Successfully!',
         type: 'success',
       });
+      getZohoAuthStateAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     }
     if (addOrgIdAPIResponse?.isError) {
       setIsOrgIdError(true);
@@ -334,6 +341,9 @@ export const ZohoInstallView = ({
     if (getZohoAuthStateAPIResponse?.isSuccess) {
       setIsAuthenticated(getZohoAuthStateAPIResponse?.data?.isAuthorized);
       setOrgId(getZohoAuthStateAPIResponse?.data?.organizationId);
+      if (getZohoAuthStateAPIResponse?.data?.organizationId) {
+        setIsEditOrgId(false);
+      }
     }
   }, [getZohoAuthStateAPIResponse]);
   return (
@@ -385,46 +395,76 @@ export const ZohoInstallView = ({
                 />
               </div>
               <div className="zoho-install-view-auth-container-authorized-card org-id-container">
-                <ZoInputText
-                  required
-                  title="Organization ID"
-                  error={isOrgIdError}
-                  helperText={
-                    isOrgIdError
-                      ? 'Invalid organization ID. Please enter correct Zoho ID'
-                      : undefined
-                  }
-                  helperTextProps={{
-                    style: {
-                      color: '#DD360C',
-                    },
-                  }}
-                  inputFieldProps={{
-                    placeholder: 'Enter ID',
-                    onChange: (e) => {
-                      setIsOrgIdError(false);
-                      setOrgId(e.target.value);
-                    },
-                    value: orgId,
-                  }}
-                  name=""
-                  onBlur={(e) => {}}
-                  endAdornment={
+                {isEditOrgId ||
+                !getZohoAuthStateAPIResponse?.data?.organizationId ? (
+                  <ZoInputText
+                    required
+                    title="Organization ID"
+                    error={isOrgIdError}
+                    helperText={
+                      isOrgIdError
+                        ? 'Invalid organization ID. Please enter correct Zoho ID'
+                        : undefined
+                    }
+                    helperTextProps={{
+                      style: {
+                        color: '#DD360C',
+                      },
+                    }}
+                    inputFieldProps={{
+                      placeholder: 'Enter ID',
+                      onChange: (e) => {
+                        setIsOrgIdError(false);
+                        setOrgId(e.target.value);
+                      },
+                      value: orgId,
+                    }}
+                    name=""
+                    onBlur={(e) => {}}
+                    endAdornment={
+                      <ZoButton
+                        variant="secondary"
+                        size="small"
+                        label={'Verify Id'}
+                        onClick={handleVerifyAndSave}
+                        isLoading={addOrgIdAPIResponse?.isLoading}
+                        style={{
+                          border: 'none',
+                        }}
+                      />
+                    }
+                  />
+                ) : (
+                  // {getZohoAuthStateAPIResponse?.data?.orgName && (
+                  //   <div className="org-connected-text primary-font-regular seller-font-size-small">
+                  //     Organization Name:{' '}
+                  //     {getZohoAuthStateAPIResponse?.data?.orgName}
+                  //   </div>
+                  // )}}
+                  <div className="org-id-verified">
+                    <div className="org-id-verified-left">
+                      <div className="org-id-verified-left-label primary-font-regular seller-font-size-small">
+                        Organization ID <span className="required">*</span>
+                      </div>
+                      <div className="org-id-verified-left-value primary-font-regular seller-font-size-medium">
+                        {getZohoAuthStateAPIResponse?.data?.organizationId}
+                        <span>
+                          <img
+                            src={SHARED_SVGS.SuccessTickIcon}
+                            width={12}
+                            alt=""
+                          />
+                          Verified
+                        </span>
+                      </div>
+                    </div>
                     <ZoButton
                       variant="secondary"
                       size="small"
-                      label={'Save'}
-                      onClick={handleVerifyAndSave}
-                      style={{
-                        border: 'none',
-                      }}
+                      label={'Edit'}
+                      startIcon={<img src={SHARED_SVGS.EditIconBlue} alt="" />}
+                      onClick={() => setIsEditOrgId(true)}
                     />
-                  }
-                />
-                {getZohoAuthStateAPIResponse?.data?.orgName && (
-                  <div className="org-connected-text primary-font-regular seller-font-size-small">
-                    Organization Name:{' '}
-                    {getZohoAuthStateAPIResponse?.data?.orgName}
                   </div>
                 )}
               </div>
@@ -452,6 +492,9 @@ export const ZohoInstallView = ({
                   isLoading={generateCredentialsResponse?.isLoading}
                 />
               }
+              textContainerStyles={{
+                gap: '4px',
+              }}
             />
           ) : (
             <AllInclusiveTable
