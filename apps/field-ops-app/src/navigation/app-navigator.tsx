@@ -17,31 +17,31 @@ import { isEmpty } from 'lodash';
 import { useAppInitialization } from './app-initialization';
 
 const UnauthorizedScreen = lazy(() =>
-  import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
-    (m) => ({ default: m.UnauthorizedScreen })
-  )
+  import('../screens/unauthorized-screens/unauthorized-sreen').then((m) => ({
+    default: m.UnauthorizedScreen,
+  }))
 );
 
 const LoginSignupScreen = lazy(() =>
-  import('@zonofi/seller-ops/login-screen/login-screen').then((m) => ({
+  import('../screens/login-screen/login-screen').then((m) => ({
     default: m.LoginSignupScreen,
   }))
 );
 
 const FieldOpsUploadSummaryScreen = lazy(() =>
-  import('@zonofi/seller-ops/upload-summary/upload-summary').then((m) => ({
+  import('../screens/upload-summary/upload-summary').then((m) => ({
     default: m.FieldOpsUploadSummaryScreen,
   }))
 );
 
 const FieldOpsCustomerListScreen = lazy(() =>
-  import(
-    '@zonofi/seller-ops/customer-screens/field-ops-customer-list/field-ops-customers-list'
-  ).then((m) => ({ default: m.FieldOpsCustomerListScreen }))
+  import('../screens/field-ops-customer-list/field-ops-customers-list').then(
+    (m) => ({ default: m.FieldOpsCustomerListScreen })
+  )
 );
 
 const FiledOpsDaybookScreen = lazy(() =>
-  import('@zonofi/seller-ops/daybook-screens/daybook-screen').then((m) => ({
+  import('../screens/daybook-screens/daybook-screen').then((m) => ({
     default: m.DaybookScreen,
   }))
 );
@@ -59,7 +59,6 @@ const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.INVOICES_LIST,
   FIELD_OPS_ROUTES.PAYMENT,
   FIELD_OPS_ROUTES.DISPATCH_NOTES,
-  FIELD_OPS_ROUTES.CHECKINS,
 ] as const;
 
 export const AppNavigator: React.FC = () => {

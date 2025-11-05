@@ -28,6 +28,7 @@ interface LoginDetails {
 export const useLogin = ({
   emailOtp,
   mobileOtp,
+  onVerifyOtpSuccess,
   resendOTPApiRes,
   resendOTPApiReq,
   sendOTPAPI,
@@ -37,6 +38,7 @@ export const useLogin = ({
 }: {
   emailOtp: string;
   mobileOtp: string;
+  onVerifyOtpSuccess?: (data: UserData) => void;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
     arg: ResendOTPRequest
@@ -322,6 +324,7 @@ export const useLogin = ({
             ''
         );
       }
+      onVerifyOtpSuccess && onVerifyOtpSuccess(verifyOTPApiRes?.data);
     }
   }, [verifyOTPApiRes]);
 

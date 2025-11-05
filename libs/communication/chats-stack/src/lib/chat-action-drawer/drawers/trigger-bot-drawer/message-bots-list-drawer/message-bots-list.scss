@@ -1,0 +1,44 @@
+.message-bots-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+
+  &-name {
+    display: flex;
+    gap: 5px;
+
+    &-link {
+      color: #34a7e8;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
+
+  &-default-tag {
+    padding: 4px;
+    border-radius: 4px;
+    background-color: #c2dbff;
+  }
+
+  &-status-tag {
+    display: flex;
+    padding: 4px;
+    border-radius: 4px;
+
+    &-active {
+      color: #135439;
+      background-color: #ccefe0;
+    }
+    &-inactive {
+      color: #631805;
+      background-color: #f7cfc5;
+    }
+  }
+
+  &-view-link {
+    text-decoration: underline;
+    color: #34a7e8;
+    cursor: pointer;
+  }
+}

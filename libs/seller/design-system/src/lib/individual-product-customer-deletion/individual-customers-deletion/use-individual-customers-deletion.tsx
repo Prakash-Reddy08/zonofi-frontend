@@ -23,6 +23,7 @@ import React, { useState } from 'react';
 import _ from 'lodash';
 import { GetString } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
+import { triggerToastMessage } from '@zonofi/seller-design-system';
 
 interface UseIndividualCustomersDeletionProps {
   type: DeleteStatusEnum;
@@ -36,7 +37,8 @@ export const useIndividualCustomersDeletion = ({
 
   const [selectedList, setSelectedList] = useState<CustomerData[]>([]);
 
-  const [deleteSelectedCustomer] = useLazyDataFlushQuery();
+  const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
+    useLazyDataFlushQuery();
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [customerDetails, setCustomerDetails] = useState<CustomerData[]>([]);
   console.log(customerDetails, 'customerDetails');
@@ -430,6 +432,21 @@ export const useIndividualCustomersDeletion = ({
       // }
     },
   };
+
+  React.useEffect(() => {
+    if (deleteSelectedCustomerResponse?.isSuccess) {
+      triggerToastMessage({
+        message: `${selectedList?.length} Customers deleted scuccessfully`,
+        type: 'success',
+      });
+      setSelectedList([]);
+    } else if (deleteSelectedCustomerResponse?.isError) {
+      triggerToastMessage({
+        message: `Customers deletion failed`,
+        type: 'error',
+      });
+    }
+  }, [deleteSelectedCustomerResponse]);
 
   const onDeleteCustomers = async () => {
     const paramsPayload = {

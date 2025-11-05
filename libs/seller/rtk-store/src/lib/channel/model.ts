@@ -699,14 +699,14 @@ export interface UpdateMessageBotSettingRequest {
         isEnabled?: boolean;
         sessionExpiryTimeout?: number;
         startCondition?: {
-          logicalOperator: string;
+          logicalOperator: string | null;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
         audience?: {
           operator: DefaultBotOperatorEnum;
-          segments: { id: string; name: string }[];
-          channels: { id: string; name: string }[];
-          customers: {
+          segments?: { id: string; name: string }[];
+          channels?: { id: string; name: string }[];
+          customers?: {
             id: string;
             name: string;
             phoneNumber: string;

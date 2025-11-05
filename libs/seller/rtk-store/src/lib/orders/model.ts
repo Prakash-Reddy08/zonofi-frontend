@@ -1755,6 +1755,7 @@ export interface OtherAdditionState {
   location: string;
   paymentEnable: boolean;
   termCondition: string;
+  includePaymentLink: boolean;
 }
 
 export interface UpdateOrderResponse {

@@ -27,8 +27,11 @@ import {
 } from '../types/interface';
 
 interface SignUpNowProps {
+  areApisLoading?: boolean;
   emailOtp: string;
+  isSellerApp?: boolean;
   mobileOtp: string;
+  onVerifyOtpSuccess?: (data: UserData) => void;
   resendOTPApiRes: ResendOTPMutationState;
   resendOTPApiReq: (
     arg: ResendOTPRequest
@@ -51,8 +54,11 @@ interface SignUpNowProps {
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
+  areApisLoading,
   emailOtp,
+  isSellerApp,
   mobileOtp,
+  onVerifyOtpSuccess,
   resendOTPApiRes,
   resendOTPApiReq,
   sendOTPAPI,
@@ -80,7 +86,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     validateInput,
     isLoginScreen,
-    setIsLoginScreen,
     isLoading,
     selectedCountry,
     setSelectedCountry,
@@ -91,6 +96,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   } = useLogin({
     emailOtp,
     mobileOtp,
+    onVerifyOtpSuccess,
     resendOTPApiRes,
     resendOTPApiReq,
     sendOTPAPI,
@@ -101,15 +107,15 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
 
   return (
     <SignUpContainer
-      setErrorMessage={() => {}}
-      setInputErrors={() => {}}
-      setShowOtpInput={() => {}}
-      otpScreen={true}
-      setIsLoginScreen={setIsLoginScreen}
-      isLoading={isLoading}
+      isLoading={isLoading || areApisLoading}
+      isSellerApp={isSellerApp}
+      otpScreen={showOtpInput}
     >
       <div className="sign-up-now">
-        <div className="sign-up-now-heading">
+        <div
+          className="sign-up-now-heading"
+          style={isSellerApp ? { width: '461px' } : {}}
+        >
           <span className="font-semibold seller-font-size-heading heading">
             Login to ZöTok!
           </span>

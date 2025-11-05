@@ -193,6 +193,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         paymentEnable: fetchPoFileResponse?.data?.includePaymentLink ?? false,
 
         termCondition: fetchPoFileResponse?.data?.deliveryTerms ?? '',
+        includePaymentLink:
+          fetchPoFileResponse?.data?.includePaymentLink ?? false,
       });
       setOrderNotes(fetchPoFileResponse?.data?.notes as Record<string, any>);
       setShippingAddress(fetchPoFileResponse?.data?.shippingAddress);
@@ -283,6 +285,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         paymentEnable: fetchOrderResponse?.data?.includePaymentLink ?? false,
 
         termCondition: fetchOrderResponse?.data?.deliveryTerms ?? '',
+        includePaymentLink:
+          fetchOrderResponse?.data?.includePaymentLink ?? false,
       });
       setShippingAddress(fetchOrderResponse?.data?.shippingAddress);
       setRefOrderNumber(fetchOrderResponse?.data?.refOrderNumber || '');

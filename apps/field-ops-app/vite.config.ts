@@ -75,9 +75,9 @@ export default defineConfig({
       include: ['**/svg-kit/src/icons/**/*.svg'],
     }),
     nxViteTsPaths(),
-    VitePWA({
-      ...manifestForPlugIn,
-    }),
+    // VitePWA({
+    //   ...manifestForPlugIn,
+    // }),
     // splitVendorChunkPlugin(),
     // analyzer({
     //   analyzerMode: 'json',

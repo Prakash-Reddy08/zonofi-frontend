@@ -80,7 +80,7 @@ export const MessageBots: React.FC = () => {
     <div className="message-bots">
       <div className="message-bots-header">
         <CustomHeader
-          left={['tabs']}
+          left={['newTabs']}
           right={['search', 'other', 'break', 'pagination']}
           heading={{
             text: 'Message Bots',
@@ -89,6 +89,20 @@ export const MessageBots: React.FC = () => {
             setSelectedTab: setSelectedTab,
             selectedTab: selectedTab,
             tabContent: tabs,
+            tabButtonContainerStyles: {
+              paddingLeft: 0,
+              marginLeft: 0,
+              paddingBottom: 0,
+            },
+            tabTextStyle: {
+              fontSize: '16px',
+              lineHeight: '22px',
+            },
+            tabButtonStyle: {
+              minWidth: '195px',
+              height: '58px',
+            },
+            tabHeight: 58,
           }}
           pagination={{
             startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,
