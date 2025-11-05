@@ -18,12 +18,12 @@ export const CampaignScheduleCard: React.FC<CampaignScheduleCardProps> = ({
       {
         key: 0,
         label: 'Schedule From',
-        value: startDate,
+        value: startDate || '-',
       },
       {
         key: 1,
         label: 'Schedule To',
-        value: endDate,
+        value: endDate || '-',
       },
     ],
     [startDate, endDate]

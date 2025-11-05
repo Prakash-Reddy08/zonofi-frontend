@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../locales';
 import { ZONOAPPROUTES } from '../../../constants';
+import { useNavigation } from '@react-navigation/native';
 
 export const monthlyWeeklyScheduleFinders = {
   FIRST: '1',
@@ -33,10 +34,8 @@ export const monthlyWeeklyScheduleFinders = {
   Saturday: '6',
 };
 
-export const useCampaignReviewAndPublish = ({
-  campaignId,
-  navigation,
-}: any) => {
+export const useCampaignReviewAndPublish = (campaignId: string) => {
+  const navigation = useNavigation();
   const channel = useAppSelector(getCurrentChannel);
   const { sellerWorkspaceId } = channel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -264,7 +263,7 @@ export const useCampaignReviewAndPublish = ({
         showToast({
           canDisplay: true,
           message:
-            createCampaignResponse?.error?.data?.message ??
+            createCampaignResponse?.error?.data?.message ||
             Strings.CAMPAIGN_FAILED,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,

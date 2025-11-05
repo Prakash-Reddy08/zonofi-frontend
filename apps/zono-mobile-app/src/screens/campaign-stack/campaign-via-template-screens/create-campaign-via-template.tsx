@@ -40,6 +40,7 @@ import {
   TemplateTypeEnum,
   TemplateComponentTypeEnum,
   useCreateCampaignApi,
+  CampaignAllScheduleSection,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -269,7 +270,7 @@ export const CreateCampaignViaTemplate: React.FC<
         <View
           style={[
             globalStyles.pH16,
-            !states.isKeyboardShow && globalStyles.pB100,
+            !states.isKeyboardShow && !isEdit && globalStyles.pB100,
           ]}
         >
           {/* Campaign details */}
@@ -279,6 +280,17 @@ export const CreateCampaignViaTemplate: React.FC<
             showLoader={skeletonLoader}
           />
         </View>
+
+        {isEdit && (
+          <View
+            style={[globalStyles.pH16, globalStyles.pT16, globalStyles.pB100]}
+          >
+            <CampaignAllScheduleSection
+              campaignId={campaignId}
+              showPublishButton={false}
+            />
+          </View>
+        )}
       </KeyboardAwareScrollView>
 
       {states.customMessageModal &&
