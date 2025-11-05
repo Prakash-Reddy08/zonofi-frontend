@@ -1,4 +1,4 @@
-import { Avatar, View } from '@zonofi/seller-hub';
+import { Avatar } from '@zonofi/seller-hub';
 import { getUserData, useAppSelector } from '@zonofi/zono-money-store';
 
 export const CurrentUserCard: React.FC = () => {
@@ -11,11 +11,11 @@ export const CurrentUserCard: React.FC = () => {
         title={userData.firstName}
         size={40}
       />
-      <View>
+      <div className="side-drawer-header-text-container">
         <span className="side-drawer-header--text font-semibold">
           {userData.firstName}
         </span>
-      </View>
+      </div>
     </div>
   );
 };
