@@ -21,6 +21,7 @@ import {
   getCheckoutNotes,
   ShippingAddress,
   useContinueChatMutation,
+  useCancelOrderMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -71,7 +72,7 @@ export const useOrderDetailsScreen = () => {
   const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [checkoutAPI, checkoutAPIResponse] = useCheckoutOrdersMutation();
   const [continueChatAPI, continueChatAPIResponse] = useContinueChatMutation();
-
+  const [cancelOrderAPI, cancelOrderAPIResponse] = useCancelOrderMutation();
   const [error, setError] = useState({
     show: false,
     msg: '',
@@ -150,6 +151,12 @@ export const useOrderDetailsScreen = () => {
     return (
       (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
         orderDetails?.status?.toLowerCase()?.includes('submitted')) &&
+      !['C', 'Customer'].includes(orderDetails?.userType)
+    );
+  }, [orderDetails]);
+  const showCancelBtn = useMemo(() => {
+    return (
+      orderDetails?.status?.toLowerCase()?.includes('submitted') &&
       !['C', 'Customer'].includes(orderDetails?.userType)
     );
   }, [orderDetails]);
@@ -295,6 +302,19 @@ export const useOrderDetailsScreen = () => {
         // billingAddress: shippingAddress,
       }),
       ...(checkoutNotes && { notes: checkoutNotes }),
+    });
+  };
+
+  const onCancelOrder = () => {
+    const orderId = (
+      isPoFile ? fetchPoFileResponse : fetchOrderResponse
+    )?.data?.lines?.find((x) => x.orderId)?.orderId;
+    if (!orderId) return;
+    cancelOrderAPI({
+      workspaceId: seller?.workspaceId,
+      sellerWorkspaceId: seller?.workspaceId,
+      orderId,
+      customerId: inviteId,
     });
   };
 
@@ -609,7 +629,14 @@ export const useOrderDetailsScreen = () => {
       setOrderDetails(data);
     }
   }, [cartAPIResponse, cartSummaryAPIResponse]);
-
+  useEffect(() => {
+    if (cancelOrderAPIResponse?.isSuccess) {
+      onClickBackToWhatsapp({
+        whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+        workspaceId: seller?.workspaceId,
+      });
+    }
+  }, [cancelOrderAPIResponse]);
   return {
     orderDetails,
     setOrderDetails,
@@ -639,5 +666,7 @@ export const useOrderDetailsScreen = () => {
     selectedSection,
     setSelectedSection,
     formatShippingAddress,
+    showCancelBtn,
+    onCancelOrder,
   };
 };
