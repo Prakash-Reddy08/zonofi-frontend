@@ -74,3 +74,5 @@ export * from './lib/order-note';
 
 export * from './lib/individual-product-customer-deletion';
 export * from './lib/whatsapp-template-manager/components/wabaDetailsDrawer';
+export * from './lib/individual-product-customer-deletion/components/individual-product-customer-deletion.footer';
+export * from './lib/trigger-toast-msg/triggr-toast-msg';
