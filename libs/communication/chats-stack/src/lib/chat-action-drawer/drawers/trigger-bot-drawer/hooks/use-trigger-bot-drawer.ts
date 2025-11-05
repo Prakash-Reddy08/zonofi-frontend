@@ -18,6 +18,7 @@ import {
   getSearchKey,
   getChatActionDrawer,
   closeChatActionDrawer,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
@@ -48,6 +49,7 @@ export const useTriggerBotDrawer = ({}: useTriggerBotProps) => {
     botId: '',
     intent: '',
   });
+
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
