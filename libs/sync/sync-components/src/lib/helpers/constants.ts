@@ -561,10 +561,14 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'CREDIT NOTE',
       'DEBIT NOTE',
       'RECEIPT',
+      'PAYMENT',
+      'PURCHASE',
       'Sales',
       'Credit Note',
       'Debit Note',
       'Receipt',
+      'Payment',
+      'Purchase',
     ]);
 
     const voucherTypeNamesSet = new Set<string>();
