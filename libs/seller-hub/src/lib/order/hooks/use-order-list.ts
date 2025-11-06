@@ -94,11 +94,17 @@ export const useOrderList = () => {
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
     if (
-      pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
+      ![
+        SELLER_WEBAPP_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.ORDERS_LIST,
+      ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
-      // TODO : need app based navigation
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      const baseRouteToNavigateTo =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      navigate(baseRouteToNavigateTo.ORDERS_LIST);
     }
   };
 
