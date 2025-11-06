@@ -321,6 +321,11 @@ export const useOrderDetailsScreen = () => {
         generateRazorpayLinkAPIResponse?.data?.short_url
       ) {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
+      } else {
+        onClickBackToWhatsapp({
+          whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+          workspaceId: seller?.workspaceId,
+        });
         return;
       }
     }
