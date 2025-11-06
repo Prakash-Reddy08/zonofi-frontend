@@ -14,7 +14,7 @@ export const getMediaTemplateFromObject = (
   text: string,
   fileUrl?: string
 ): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, url, path, cntType, name }) => ({
+  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
     parameters: [
       cntType?.includes('image') || ImageFileExtentions.includes(cntType)
@@ -25,7 +25,7 @@ export const getMediaTemplateFromObject = (
         : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
         ? {
             type: 'audio',
-            audio: { link: path || cUrl || url || fileUrl, filename: name },
+            audio: { link: path || cUrl || fileUrl, filename: name },
           }
         : {
             type: 'document',

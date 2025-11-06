@@ -71,7 +71,6 @@ export const mediaSchema = z.object({
   path: z.string().optional(),
   cUrl: z.string().optional(),
   text: z.string().optional(),
-  url: z.string().optional(),
   caption: z.string().optional(),
   provider: z.string().optional(),
   waConfigId: z.string().optional(),
