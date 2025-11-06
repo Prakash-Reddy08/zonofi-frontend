@@ -1,5 +1,8 @@
 import { TemplateParams } from '../../schema/message/template-schema';
-import { ImageFileExtentions } from '../../schema/message/enum';
+import {
+  AudioFileExtensions,
+  ImageFileExtentions,
+} from '../../schema/message/enum';
 import {
   Media,
   MsgTemplate,
@@ -11,13 +14,18 @@ export const getMediaTemplateFromObject = (
   text: string,
   fileUrl?: string
 ): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
+  const mediaParams = media.map(({ cUrl, url, path, cntType, name }) => ({
     type: 'header',
     parameters: [
       cntType?.includes('image') || ImageFileExtentions.includes(cntType)
         ? {
             type: 'image',
             image: { link: path || cUrl || fileUrl, filename: name },
+          }
+        : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
+        ? {
+            type: 'audio',
+            audio: { link: path || cUrl || url || fileUrl, filename: name },
           }
         : {
             type: 'document',
@@ -31,6 +39,8 @@ export const getMediaTemplateFromObject = (
           type: 'HEADER',
           format: 'IMAGE',
         }
+      : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
+      ? { type: 'HEADER', format: 'AUDIO' }
       : { type: 'HEADER', format: 'DOCUMENT' }
   ) as TemplateComponents;
 
