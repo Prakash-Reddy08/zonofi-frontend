@@ -83,8 +83,7 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <ThemeContextProvider>
               <Router>
-                TEST
-                {/* <Routes /> */}
+                <Routes />
                 <Controller />
               </Router>
             </ThemeContextProvider>

@@ -21,7 +21,7 @@ import React, { useState, useEffect } from 'react';
 import { ProductTitleWithImage } from '../../product-title-with-image/product-title-with-image';
 import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
-import { triggerToastMessage } from '@zonofi/seller-design-system';
+import { triggerToastMessage } from '../../trigger-toast-msg/triggr-toast-msg';
 
 interface useIndividualProductsDeletionProps {
   type: DeleteStatusEnum;
