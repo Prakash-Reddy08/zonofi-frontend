@@ -341,3 +341,56 @@ export interface GetAccountsReponse {
 export type PaymentAccountsMethodType =
   | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
   | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);
+
+export type GenerateRazorpayLinkRequest = {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    amount: string;
+    orderId: string;
+    refOrderNumber: string;
+    customer: {
+      name: string;
+      contact: string;
+      id: string;
+    };
+    redirect_url: string;
+  };
+};
+
+export type GenerateRazorpayLinkResponse = {
+  accept_partial: boolean;
+  amount: number;
+  amount_paid: number;
+  cancelled_at: number;
+  created_at: number;
+  currency: string;
+  customer: {
+    contact: string;
+    name: string;
+  };
+  description: string;
+  expire_by: number;
+  expired_at: number;
+  first_min_partial_amount: number;
+  id: string;
+  notes: {
+    customerId: string;
+  };
+  notify: {
+    email: boolean;
+    sms: boolean;
+    whatsapp: boolean;
+  };
+  payments: any;
+  reference_id: string;
+  reminder_enable: boolean;
+  reminders: Array<any>;
+  short_url: string;
+  status: string;
+  updated_at: number;
+  upi_link: boolean;
+  user_id: string;
+  whatsapp_link: boolean;
+};
