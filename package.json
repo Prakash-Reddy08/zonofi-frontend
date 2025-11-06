@@ -467,7 +467,8 @@
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
     "**/@types/react": "18.3.18",
-    "**/@types/react-dom": "18.3.5"
+    "**/@types/react-dom": "18.3.5",
+    "redux": "^5.0.1"
   },
   "nx": {
     "includedScripts": []

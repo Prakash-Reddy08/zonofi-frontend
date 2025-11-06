@@ -68,50 +68,6 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
     downloadOrderDetailsResponse.isLoading ||
     downloadOrderDetailsResponse.isFetching;
 
-  // function downloadPdfFromString(pdfString, fileName) {
-  //   // Convert the PDF string to an array of bytes
-  //   const byteNumbers = new Array(pdfString.length);
-  //   for (let i = 0; i < pdfString.length; i++) {
-  //     byteNumbers[i] = pdfString.charCodeAt(i);
-  //   }
-  //   console.log('Byte numbers:', byteNumbers);
-
-  //   // Create a Uint8Array from the byte numbers
-  //   const byteArray = new Uint8Array(byteNumbers);
-  //   console.log('Uint8Array:', byteArray);
-
-  //   // Create a blob from the Uint8Array
-  //   const blob = new Blob([byteArray], { type: 'application/pdf' });
-  //   console.log('Blob:', blob);
-  //   console.log('Blob size:', blob.size);
-
-  //   // Create a link to download the PDF
-  //   const link = document.createElement('a');
-  //   const url = URL.createObjectURL(blob);
-  //   link.href = url;
-  //   link.download = fileName;
-
-  //   // Add the link to the document body and trigger the download
-  //   document.body.appendChild(link);
-  //   link.click();
-  //   document.body.removeChild(link);
-
-  //   // Revoke the URL to free up memory
-  //   URL.revokeObjectURL(url);
-  // }
-
-  // React.useEffect(() => {
-  //   if (downloadOrderDetailsResponse?.isSuccess) {
-  //     try {
-  //       const pdfString = downloadOrderDetailsResponse.data;
-  //       const fileName = `${refOrderNumber}.pdf`;
-  //       downloadPdfFromString(pdfString, fileName);
-  //     } catch (error) {
-  //       console.error('Error downloading PDF:', error);
-  //     }
-  //   }
-  // }, [downloadOrderDetailsResponse]);
-
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':

@@ -24,7 +24,11 @@ import {
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
+import {
+  CreateCampaign,
+  DayWiseReport,
+  RevenueBreakdown,
+} from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
 import {
   GetStatus,
@@ -33,10 +37,6 @@ import {
   ZoButton,
 } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
-import {
-  DayWiseReport,
-  RevenueBreakdown,
-} from '@zonofi/commerce-campaign-stack';
 import {
   PublishStatus,
   SiftScreenEnum,
@@ -52,6 +52,7 @@ import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 import Popup from 'reactjs-popup';
 import { SVGS } from '@zonofi/commerce-design-system';
+
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);

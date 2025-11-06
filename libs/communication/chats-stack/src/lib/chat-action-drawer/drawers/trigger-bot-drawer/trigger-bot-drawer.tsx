@@ -808,8 +808,7 @@ export const TriggerBotDrawer: React.FC = () => {
                   text: 'Message Bots',
                 }}
                 pagination={{
-                  startRecord:
-                    (listBotsAPIResponse?.data?.meta?.skip || 0) + 1 ?? 0,
+                  startRecord: (listBotsAPIResponse?.data?.meta?.skip ?? 0) + 1,
                   endRecord: endRecord ?? 0,
                   totalRecords: listBotsAPIResponse?.data?.meta?.total ?? 0,
                   setPageNo: setPageNo,

@@ -145,10 +145,9 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      Navigator
-      {/* {isAuthenticated && workspacesDetails?.role && <PaymentNudge />} */}
-      {/* <Navigator /> */}
-      {/* {isPaymentModalOpen && (
+      {isAuthenticated && workspacesDetails?.role && <PaymentNudge />}
+      <Navigator />
+      {isPaymentModalOpen && (
         <PaymentModal
           onSetupWaba={() => {
             dispatch(updateIsPaymentModalOpen(false));
@@ -156,8 +155,8 @@ function Routes() {
           }}
           setIsOpen={() => dispatch(updateIsPaymentModalOpen(false))}
         />
-      )} */}
-      {/* {isWabaSetupDrawerOpen && (
+      )}
+      {isWabaSetupDrawerOpen && (
         <WabaSetupDrawerNew
           isOpen={isWabaSetupDrawerOpen}
           onClose={() => dispatch(updateIsWabaSetupDrawerOpen(false))}
@@ -175,7 +174,7 @@ function Routes() {
           isEmbeddedSignupScreenOpen={isEmbeddedSignupScreenOpen}
           onClose={() => dispatch(updateIsEmbeddedSignupScreenOpen(false))}
         />
-      )} */}
+      )}
     </PubNubProvider>
   );
 }
