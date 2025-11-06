@@ -117,7 +117,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 
   const onChange = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string,
+    name: string
   ) => {
     setFormEdited(true);
     setCfaDetails((prevState) => {
@@ -153,7 +153,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         if (option?.value === e.target.value) {
           selectedOption = option;
         }
-      },
+      }
     );
     setFormEdited(true);
     setCfaDetails((prevState) => {
@@ -240,7 +240,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       country: 'IN',
       workspaceId: workspaceId ?? '',
       cityName: cfaDetails?.city ?? '',
-      phone: cfaDetails?.phone ?? '',
+      phone: cfaDetails?.phone ? `91${cfaDetails?.phone}` : '',
       email: cfaDetails?.email ?? '',
       physicalAddress: {
         address1:
@@ -259,7 +259,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
 
     const payloadBody = Object.fromEntries(
-      Object.entries(newCfa).filter(([, v]) => !isEmpty(v)),
+      Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
     ) as CfaUpdateRequest;
 
     console.log('CfaAddDrawer', payloadBody);
@@ -311,7 +311,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         ...prevState,
         name: cfaResponse?.supplierName,
         code: cfaResponse?.fulfillmentLocationCode,
-        phone: cfaResponse?.phone,
+        phone: cfaResponse?.phone.slice(2),
         email: cfaResponse?.email,
         address: cfaResponse?.fulfillmentAddress,
         pin: cfaResponse?.postalCode,
@@ -391,7 +391,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
-            }),
+            })
           );
         } else {
           dispatch(
@@ -400,7 +400,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
-            }),
+            })
           );
         }
         onCloseAddCfaDrawer(true);
