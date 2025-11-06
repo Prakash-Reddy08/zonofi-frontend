@@ -21,7 +21,10 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Threads',
       section: 'section1',
-      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
+      activePaths: [
+        ALL_ROUTES.THREAD_BASE_ROUTE.path,
+        ALL_ROUTES.THREAD_GROUPS_ROUTE.path,
+      ],
     },
     {
       key: 'grow',
