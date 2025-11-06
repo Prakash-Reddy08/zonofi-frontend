@@ -152,8 +152,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           onSecondaryButtonClick={onUninstall}
           isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
           showGenerateButton={
-            [AppListCodes.ZOTOKAPIS, AppListCodes.ZOHO].includes(id) &&
-            installed
+            [AppListCodes.ZOTOKAPIS].includes(id) && installed
           }
           onGenerateButtonClick={() => {
             onGenerateCredentials(
