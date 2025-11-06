@@ -10,6 +10,7 @@ import {
   SortDirection,
   VisitsV2Res,
   getCurrentTripId,
+  getFieldAutomationConfig,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -46,6 +47,7 @@ export const useSalesHomeData = (
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
   const tripId = useAppSelector(getCurrentTripId);
+  const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
@@ -88,7 +90,7 @@ export const useSalesHomeData = (
         }).unwrap();
       }
 
-      if (tripId) {
+      if (fieldAutomationConfig.enableTripStockEntry && tripId) {
         await tripStockList({
           tripId,
           sellerWorkspaceId: workspaceId,
@@ -97,7 +99,7 @@ export const useSalesHomeData = (
     } catch (error) {
       console.log('Error in additional API calls:', error);
     }
-  }, [teamMemberId, tripId]);
+  }, [teamMemberId, tripId, fieldAutomationConfig]);
 
   const fetchSalesHomeApis = useCallback(async () => {
     const payload = {
