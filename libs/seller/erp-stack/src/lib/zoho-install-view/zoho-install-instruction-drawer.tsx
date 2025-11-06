@@ -1,5 +1,5 @@
 import { Drawer } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React from 'react';
 import './zoho-install-instruction-drawer.scss';
 export const ZohoInstallInstructionDrawer = ({
@@ -25,12 +25,16 @@ export const ZohoInstallInstructionDrawer = ({
     >
       <div className="zoho-install-instruction-drawer-header primary-font-semibold seller-font-size-medium">
         Instructions
-        <img
-          alt=""
-          src={SHARED_SVGS.CloseCrossIcon}
-          onClick={onClose}
-          style={{ cursor: 'pointer' }}
-        />
+        <Tooltip title="Close" arrow>
+          <div className="drawer-close-button">
+            <img
+              alt=""
+              src={SHARED_SVGS.CloseCrossIcon}
+              onClick={onClose}
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
+        </Tooltip>
       </div>
       <div className="zoho-install-instruction-drawer-content">
         <div className="primary-font-bold seller-font-size-regular">

@@ -15,9 +15,11 @@ export interface DrawerInput {
   label: string;
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
+  prefixValue?: string;
   inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
   customBlock?: boolean;
   subInputType?: string;
+  maxLength?: number;
 }
 
 export interface DrawerBlock {

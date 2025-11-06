@@ -214,10 +214,6 @@ export const AppNavigator: React.FC = () => {
   const { isLoading } = useAppInitialization();
   const location = useLocation();
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-
   const loginRedirect = (
     <Navigate
       to={SELLER_WEBAPP_ROUTES.LOGIN}
@@ -233,8 +229,12 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.SELLER_HUB));
   }, []);
 
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
         {!isEmpty(workspace) && isAuthenticated && (

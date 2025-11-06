@@ -149,8 +149,9 @@ const TabContents: React.FC<{
                 ? theme.fontConfig.semiBoldRegFW
                 : theme.fontConfig.regular),
               color: theme.text.primary,
+              fontSize: 16,
             }}
-            className="comms-font-size-regular thread-title text-ellipsis"
+            className="thread-title text-ellipsis"
           >
             {channelName || description || '-'}
             {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
@@ -174,9 +175,10 @@ const TabContents: React.FC<{
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.tertiary,
+            fontSize: 14,
             lineHeight: type === ChannelTypeEnum.GROUPTHREAD ? 'unset' : '20px',
           }}
-          className={`comms-font-size-small thread-description ${
+          className={` thread-description ${
             type === ChannelTypeEnum.GROUPTHREAD
               ? 'text-ellipsis-two-lines'
               : 'text-ellipsis'
