@@ -418,6 +418,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/onboarding',
     permissions: [],
   },
+  WHATSAPP_BOT_SETTING: {
+    path: '/admin/whatsapp/botSetting',
+    Permissions: [],
+  },
   WHATSAPP_TEMPLATE_DETAILS: {
     path: '/admin/whatsapp/template',
     permissions: [],

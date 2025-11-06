@@ -56,7 +56,7 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
       permissions: [],
       displayText: 'AI Agent',
-      icon: 'AiAgent',
+      icon: 'ChatWidgetIcon',
       section: 'section1',
       activePaths: [
         ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
@@ -314,6 +314,15 @@ export const SecondarySidebar: Record<
       icon: 'Whatsapp',
       path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
       activePaths: [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path],
+    },
+    {
+      key: 'botSetting',
+      section: 'section1',
+      displayText: 'Chat Widget',
+      permissions: [],
+      icon: 'AiAgent',
+      path: ALL_ROUTES.WHATSAPP_BOT_SETTING.path,
+      activePaths: [ALL_ROUTES.WHATSAPP_BOT_SETTING.path],
     },
     {
       key: 'import',

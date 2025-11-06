@@ -6,6 +6,7 @@ import {
   CampaignTypeSelectionScreen,
   CampaignJTBDWhatsappSimulatorScreen,
   CampaignJTBDCreation,
+  SellerChatWidget,
 } from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
@@ -115,6 +116,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     element: WhatsAppOnboardingScreen,
     permissions: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.WHATSAPP_BOT_SETTING.path,
+    element: SellerChatWidget,
+    permissions: ALL_ROUTES.WHATSAPP_BOT_SETTING.permission,
   },
   {
     value: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
