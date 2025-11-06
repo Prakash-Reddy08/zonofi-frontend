@@ -83,9 +83,8 @@ export const useSellerHomeData = (
     };
 
     try {
-      await fetchConversationStatuses({ sellerWorkspaceId: workspaceId });
-
       await Promise.allSettled([
+        fetchConversationStatuses({ sellerWorkspaceId: workspaceId }),
         fetchZoAiReport({
           dueDate: new Date().toISOString(),
           sellerWorkspaceId: workspaceId,
