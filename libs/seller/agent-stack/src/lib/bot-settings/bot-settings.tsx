@@ -1,6 +1,7 @@
 import React from 'react';
 import './bot-settings.scss';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { Copy, Check } from 'lucide-react';
 import {
   ZoButton,
   ZoInputText,
@@ -392,28 +393,23 @@ export const BotSettings: React.FC = () => {
               tag on your website
             </span>
           </div>
-          <div className="bot-settings-section-block">
-            <div className="bot-settings-section-block-header">
-              <div className="bot-settings-section-block-header-left">
-                <div className="bot-settings-section-block-header-left-circle red-circle" />
-                <div className="bot-settings-section-block-header-left-circle yellow-circle" />
-                <div className="bot-settings-section-block-header-left-circle green-circle" />
-              </div>
-              <div className="bot-settings-section-block-header-right">
-                <ZoButton
-                  onClick={() => {
-                    copyTheScript();
-                  }}
-                  className="copy-btn tertiary-font-semibold"
-                  label={copied ? 'Copied' : 'Copy'}
-                />
-              </div>
+          <div className="code-snippet-container">
+            <div className="code-snippet-header">
+              <span></span>
+              <button
+                className="copy-btn"
+                onClick={copyTheScript}
+                title="Copy to clipboard"
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span className="copy-text">
+                  {copied ? 'Copied' : 'Copy code'}
+                </span>
+              </button>
             </div>
-            <div className="bot-settings-section-block-script">
-              <span className="code-script tertiary-font-regular">
-                {widgetScript}
-              </span>
-            </div>
+            <pre className="code-snippet-body">
+              <code>{widgetScript}</code>
+            </pre>
           </div>
         </div>
       </div>

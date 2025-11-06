@@ -263,7 +263,7 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix: string | JSX.Element = '';
+      let prefix: string | JSX.Element = drawerInput?.prefixValue ?? '';
 
       const handleCountryCodeChange = (code: string) => {
         phoneCountryCodesRef.current[drawerInput?.name] = code;
@@ -321,7 +321,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: 100,
+                maxLength: drawerInput?.maxLength ?? 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -1147,9 +1147,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                  inputType === 'checkboxDropdownInput'
-                ? formDetails[inputName]?.value
-                : 'valid';
+                    inputType === 'checkboxDropdownInput'
+                  ? formDetails[inputName]?.value
+                  : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&
