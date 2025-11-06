@@ -177,6 +177,14 @@ export const useOrderDetailsScreen = () => {
       !['C', 'Customer'].includes(orderDetails?.userType)
     );
   }, [orderDetails]);
+  const showFooter = useMemo(() => {
+    return (
+      showOrderEdit ||
+      [OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
+        orderDetails?.status as any
+      )
+    );
+  }, [showOrderEdit, orderDetails]);
   const showCancelBtn = useMemo(() => {
     return (
       orderDetails?.status?.toLowerCase()?.includes('submitted') &&
@@ -748,5 +756,6 @@ export const useOrderDetailsScreen = () => {
     formatShippingAddress,
     showCancelBtn,
     onCancelOrder,
+    showFooter,
   };
 };
