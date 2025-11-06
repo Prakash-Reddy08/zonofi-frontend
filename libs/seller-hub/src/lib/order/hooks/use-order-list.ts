@@ -1,4 +1,3 @@
-import { APP_TYPE } from './../../../../../zono-money/store/src/lib/app/app.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
@@ -20,6 +19,7 @@ import {
   FilterRoute,
   ListFilterKey,
   getAppState,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
