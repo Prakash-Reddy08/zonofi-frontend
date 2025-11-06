@@ -1,24 +1,55 @@
-.shareBar {
+:global(.catalog-tool) {
+  .shareBar {
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
-    background: #2b5cff;
+    background: #32A7E8;
     color: #fff;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     padding: 12px 16px;
     font-weight: 600;
     border-radius: 16px 16px 0 0;
     font-family: 'Segoe-UI-VF';
-    button {
-      background: #fff;
-      color: #2b5cff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 16px;
-      font-weight: 600;
-      font-family: 'Segoe-UI-VF';
-    }
+    z-index: 3;
   }
-  
+
+  .shareCta {
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-family: 'Segoe-UI-VF';
+  }
+
+  .shareIcon { color: #2b5cff; }
+
+  .sheet {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .sheetContent {
+    width: 100%;
+    background: #1e1e1e;
+    color: #fff;
+    border-radius: 12px 12px 0 0;
+    padding: 16px;
+  }
+
+  .sheetHeader { font-weight: 700; margin-bottom: 12px; }
+
+  .sheetButtons { display: flex; gap: 10px; }
+
+  .cancelBtn { background: #ffffff33; color: #fff; }
+}
