@@ -1,43 +1,37 @@
 import {
-  CommonButton,
-  DiscountModal,
-  EmptyStateView,
-  OrderDiscountLevel,
-  OrderInfoCard,
-  OrderNoteDisplay,
-  OrderStatusEnum,
-  ProductLineCard,
-  SVGS,
-  StatusBadge,
-  Text,
-  TouchableOpacity,
-  View,
-  getOrderStatusStyle,
-  getOrderStatusText,
-  useOrderDetailsApi,
-  useOrderDetailsInfo,
-} from '@zonofi/seller-hub';
-import {
   OrderDataLine,
   OrderDataSummary,
   PoOrderDetailsResponse,
-  ProductCardVariant,
   ScreenOrientationType,
-  dispatch,
   getOrderStatus,
   getScreenOrientation,
-  updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
+import { CommonButton, EmptyStateView, StatusBadge } from '../../components';
+import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
+import { OrderInfoCard } from './order-info-card';
+import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
+import { useOrderDetailsApi, useOrderDetailsInfo } from '../hooks';
+import { SVGS } from '../../assets';
+import { ProductLineCard } from '../order-line-card';
+import { OrderNoteDisplay } from '../order-note';
+import { TouchableOpacity } from '../../common';
+import { DiscountModal } from '../discount-modal';
+import { useScroll } from '../../hooks';
+import './order-details-screen-content.scss';
 
-export const OrderDetailsScreenContent = () => {
-  const navigate = useNavigate();
+interface OrderDetailsScreenContentProps {
+  selectedTab?: number;
+}
+
+export const OrderDetailsScreenContent: React.FC<
+  OrderDetailsScreenContentProps
+> = ({ selectedTab = 0 }) => {
   const { orderId } = useParams();
-  const [searchParams] = useSearchParams();
   //   const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
@@ -57,7 +51,6 @@ export const OrderDetailsScreenContent = () => {
     onReplacePress,
   } = useOrderDetailsApi({ orderId });
 
-  const [selectedTab, setSelectedTab] = useState<number>(0);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
@@ -113,26 +106,33 @@ export const OrderDetailsScreenContent = () => {
     setShowDiscountModal(true);
   };
 
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
+
   return (
     <>
       {selectedTab === 0 ? (
-        <View
+        <div
           className={
-            screenOrientation === ScreenOrientationType.PORTRAIT
-              ? 'order-details-container'
-              : undefined
+            // screenOrientation === ScreenOrientationType.PORTRAIT
+            'order-details-container'
+            // : undefined
           }
+          ref={scrollRef}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
         >
-          <View className="order-details-summary-card">
+          <div className="order-details-summary-card">
             {poDetailsData?.orderState && (
               <StatusBadge
                 status={getOrderStatusText(poDetailsData?.orderState ?? '')}
                 style={getOrderStatusStyle(poDetailsData?.status ?? '')}
               />
             )}
-            <Text className="order-details-summary-card-heading font-semibold">
+            <span className="order-details-summary-card-heading font-semibold">
               {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
-            </Text>
+            </span>
 
             {orderRelatedInfo?.map((item) => (
               <OrderInfoCard
@@ -142,9 +142,9 @@ export const OrderDetailsScreenContent = () => {
                 value={item.value}
               />
             ))}
-          </View>
+          </div>
 
-          <View className="order-details-product-card">
+          <div className="order-details-product-card">
             {isEmpty(poDetailsData?.lines) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoProductIcon}
@@ -152,11 +152,11 @@ export const OrderDetailsScreenContent = () => {
               />
             ) : (
               <>
-                <Text className="order-details-product-card-title font-semibold">
+                <span className="order-details-product-card-title font-semibold">
                   {`${poDetailsData?.lines.length} Products`}
-                </Text>
+                </span>
 
-                <View className="order-details-products-wrapper">
+                <div className="order-details-products-wrapper">
                   {poDetailsData?.lines.map((lineItem, index) => (
                     <ProductLineCard
                       key={`${lineItem.productVariantId}-${index}`}
@@ -174,11 +174,11 @@ export const OrderDetailsScreenContent = () => {
                       onReplacePress={onReplacePress}
                     />
                   ))}
-                </View>
+                </div>
               </>
             )}
-          </View>
-        </View>
+          </div>
+        </div>
       ) : (
         <OrderNoteDisplay
           orderNoteData={poDetailsData?.notes as Record<string, any>}
@@ -187,12 +187,12 @@ export const OrderDetailsScreenContent = () => {
         />
       )}
       {selectedTab === 0 && !isEmpty(poDetailsData) && (
-        <View className="order-details-bottom-container">
-          <View className="order-details-bottom-container-view">
+        <div className="order-details-bottom-container">
+          <div className="order-details-bottom-container-view">
             <TouchableOpacity onPress={onShowOrderSummary}>
-              <Text className="order-details-bottom-container-text font-medium">
+              <span className="order-details-bottom-container-text font-medium">
                 {'View Order Summary'}
-              </Text>
+              </span>
             </TouchableOpacity>
 
             {(
@@ -202,16 +202,16 @@ export const OrderDetailsScreenContent = () => {
               ] as string[]
             ).includes(orderStatus) && (
               <>
-                <View className="order-details-bottom-container-border" />
+                <div className="order-details-bottom-container-border" />
                 <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-                  <Text className="order-details-bottom-container-text font-medium">
+                  <span className="order-details-bottom-container-text font-medium">
                     {'+ Add Order Level Discount'}
-                  </Text>
+                  </span>
                 </TouchableOpacity>
               </>
             )}
-          </View>
-          <View
+          </div>
+          <div
             className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
           >
             {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
@@ -266,8 +266,8 @@ export const OrderDetailsScreenContent = () => {
                 }}
               />
             )}
-          </View>
-        </View>
+          </div>
+        </div>
       )}
       <DiscountModal
         open={showDiscountModal}
