@@ -1,6 +1,7 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { SalesTeamScreen } from '@zonofi/seller-components';
 import { lazy } from 'react';
+
 const TeamMembersListLayout = lazy(() =>
   import('../../../screens/team-members-list/team-list').then((m) => ({
     default: m.TeamMembersListLayout,
@@ -105,6 +106,12 @@ const CampaignJTBDCreation = lazy(() =>
   }))
 );
 
+const SellerChatWidget = lazy(() =>
+  import('../../../screens/chat-widget/seller-chat-widget').then((m) => ({
+    default: m.SellerChatWidget,
+  }))
+);
+
 const settingsRoutes = [
   {
     value: ALL_ROUTES.FIRM_DETAILS.path,
@@ -155,6 +162,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     element: WhatsAppOnboardingScreen,
     permissions: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.WHATSAPP_BOT_SETTING.path,
+    element: SellerChatWidget,
+    permissions: ALL_ROUTES.WHATSAPP_BOT_SETTING.permissions,
   },
   {
     value: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,

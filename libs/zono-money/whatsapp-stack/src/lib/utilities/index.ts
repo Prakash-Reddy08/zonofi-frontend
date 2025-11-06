@@ -23,6 +23,21 @@ export const onClickBackToWhatsapp = ({
     window.location.href = getConfigValue('WAPP_REDIRECT');
   }
 };
+export const getBackToWhatsappLink = ({
+  whatsappPhoneNo,
+  workspaceId,
+}: {
+  whatsappPhoneNo?: string;
+  workspaceId?: string;
+}) => {
+  if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
+    return `https://wa.me/${whatsappPhoneNo}`;
+  } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
+    return getConfigValue('WAPP_REDIRECT_BJ_GROUP');
+  } else {
+    return getConfigValue('WAPP_REDIRECT');
+  }
+};
 
 export const onClickRaiseRequest = ({
   title,

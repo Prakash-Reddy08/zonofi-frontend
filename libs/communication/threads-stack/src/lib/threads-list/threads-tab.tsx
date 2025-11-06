@@ -174,8 +174,13 @@ const TabContents: React.FC<{
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.tertiary,
+            lineHeight: type === ChannelTypeEnum.GROUPTHREAD ? 'unset' : '20px',
           }}
-          className="comms-font-size-small thread-description text-ellipsis"
+          className={`comms-font-size-small thread-description ${
+            type === ChannelTypeEnum.GROUPTHREAD
+              ? 'text-ellipsis-two-lines'
+              : 'text-ellipsis'
+          }`}
         >
           {userName ? `${userName}: ${message}` : latestMessage}
         </div>

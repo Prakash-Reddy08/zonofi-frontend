@@ -7,7 +7,8 @@
 .bot-settings {
   @include flexGap(row, 12px);
   overflow: hidden;
-
+  margin: 8px;
+  justify-content: center;
   &-container {
     @include flexGap(column, 8px);
     overflow: auto;
@@ -356,5 +357,83 @@
         }
       }
     }
+  }
+}
+
+.code-snippet-container {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+
+  font-family: 'Source Code Pro', monospace;
+
+  .code-snippet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .copy-btn {
+    background: none;
+    border: none;
+    color: #94a3b8; // default (muted gray like ChatGPT)
+    cursor: pointer;
+    gap: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #94a3b8; // bright blue like ChatGPT hover
+    }
+
+    &.copied {
+      color: #94a3b8; // green success color
+      animation: pop 0.2s ease;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .code-snippet-body {
+    margin: 0;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-break: break-all;
+
+    code {
+      display: block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: 'Fira Code', 'Source Code Pro', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+      overflow-x: auto;
+    }
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
   }
 }

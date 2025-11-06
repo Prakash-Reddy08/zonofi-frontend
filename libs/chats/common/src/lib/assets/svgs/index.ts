@@ -75,10 +75,14 @@ import TagBlackOutline from './tag-black-outline.svg?component';
 import Send from './send-outline.svg';
 import FileUpload from './file-upload.svg';
 import AiAgent from './ai-agent.svg?component';
+import NotePad from './note-pad.svg';
+import UserSmall from './user-small.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
   BackIcon,
+  NotePad,
+  UserSmall,
   Dispatch: DispatchIconWeb,
   InfoIcon: InfoIconWeb,
   WhatsappIcon,
