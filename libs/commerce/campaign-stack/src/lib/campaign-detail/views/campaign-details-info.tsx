@@ -64,8 +64,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         ) : (
           <GetString
             text={
-              campaginDetails?.data?.isCTWAEnabled
-                ? campaginDetails?.data?.adSource ?? ''
+              !_.isNull(campaginDetails?.data?.eventTriggers)
+                ? campaginDetails?.data?.eventTriggers
+                : !_.isNull(campaginDetails?.data?.adSource)
+                ? campaginDetails?.data?.adSource
                 : campaginDetails?.data?.audienceType === 'static'
                 ? 'Standard'
                 : campaginDetails?.data?.audienceType === 'dynamic'

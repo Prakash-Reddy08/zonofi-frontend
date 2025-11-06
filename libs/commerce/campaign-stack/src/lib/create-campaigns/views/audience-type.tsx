@@ -54,17 +54,17 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
         onChange('adSource', 'CTWA');
       },
     },
-    // {
-    //   icon: SHARED_SVGS.EventsIcon,
-    //   heading: 'Events',
-    //   value: 'events',
-    //   content:
-    //     'Target customers whenever there is a new product launch/new pricelist',
-    //   checked: campaignData.audienceType === 'events',
-    //   onclick: () => {
-    //     onChange('audienceType', 'events');
-    //   },
-    // },
+    {
+      icon: SHARED_SVGS.EventsIcon,
+      heading: 'Events',
+      value: 'events',
+      content:
+        'Target customers whenever there is a new product launch/new pricelist',
+      checked: campaignData.audienceType === 'events',
+      onclick: () => {
+        onChange('audienceType', 'events');
+      },
+    },
   ];
   return (
     <div className="campaign-audience-type">
