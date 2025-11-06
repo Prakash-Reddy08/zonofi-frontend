@@ -131,9 +131,9 @@ export const ALL_ROUTES: any = {
     method: () => '/admin/thread',
   },
   THREAD_GROUPS_ROUTE: {
-    path: '/admin/groups',
+    path: '/admin/thread/groups',
     permissions: [],
-    method: () => '/admin/groups',
+    method: () => '/admin/thread/groups',
   },
   CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {
