@@ -14,7 +14,7 @@ import {
 } from '@zonofi/zono-app';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { i18nService } from '@zonofi/i18n';
-
+import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -58,6 +58,14 @@ const App = () => {
       i18nService.initialize({});
     }
   }, []);
+
+  useNetworkActivityDevTools({
+    inspectors: {
+      http: true,
+      websocket: false,
+      sse: false,
+    },
+  });
 
   return (
     <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>

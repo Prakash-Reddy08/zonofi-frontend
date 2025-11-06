@@ -243,6 +243,7 @@ export interface CampaignItem {
   endDate: string;
   code: string;
   botId: string;
+  eventTriggers: string;
   botDetails: {
     id: string;
     name: string;
@@ -471,6 +472,7 @@ export interface CampaignDetails {
     isEnabled: boolean;
     startConditionDescription: string;
   };
+  eventTriggers: string;
   teamMembers: {
     memberId: string;
     memberName: any;
@@ -996,6 +998,7 @@ export interface CampaignDataProps {
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];
+  eventTriggers?: string;
   draftProductIds?: number[];
   draftTeamMemberIds?: string[];
   teamMembers?: { name: string; id: string }[];
@@ -1215,6 +1218,8 @@ export interface DeleteCampaignTeamMemberRequest {
 }
 
 export interface DeleteCamapaignTeamMemberResponse {}
+
+export interface DeleteBotFromCampaignResponse {}
 
 export interface DeleteBotFromCampaignRequest {
   sellerWorkspaceId: string;

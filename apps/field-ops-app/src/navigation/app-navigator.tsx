@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   FIELD_OPS_ROUTES,
@@ -9,33 +9,30 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
+  dispatch,
+  updateAppType,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './app-initialization';
+import { FieldOpsUploadSummaryScreen } from '../screens/upload-summary/upload-summary';
+import { FieldOpsCustomerListScreen } from '../screens/field-ops-customer-list';
+import { CustomerProfileScreen } from '../screens/customer-profile-screen/customer-profile-screen';
+import { DaybookScreen } from '../screens/daybook-screens';
+import { UnauthorizedScreen } from '../screens/unauthorized-screens';
+import { LoginSignupScreen } from '../screens/login-screen';
 
-const UnauthorizedScreen = lazy(() =>
-  import('@zonofi/seller-ops/unauthorized-screens/unauthorized-sreen').then(
-    (m) => ({ default: m.UnauthorizedScreen })
-  )
-);
+const DAYBOOK_ROUTES = [
+  FIELD_OPS_ROUTES.ORDERS_LIST,
+  FIELD_OPS_ROUTES.INVOICES_LIST,
+  FIELD_OPS_ROUTES.PAYMENT,
+  FIELD_OPS_ROUTES.DISPATCH_NOTES,
+] as const;
 
-const LoginSignupScreen = lazy(() =>
-  import('@zonofi/seller-ops/login-screen/login-screen').then((m) => ({
-    default: m.LoginSignupScreen,
-  }))
-);
+// const DAYBOOK_DETAILS_ROUTES = [
+//   {[FIELD_OPS_ROUTES.ORDER_DETAILS] : <OrderDetails />},
 
-const FieldOpsUploadSummaryScreen = lazy(() =>
-  import('@zonofi/seller-ops/upload-summary/upload-summary').then((m) => ({
-    default: m.FieldOpsUploadSummaryScreen,
-  }))
-);
-
-const FieldOpsCustomerListScreen = lazy(() =>
-  import(
-    '@zonofi/seller-ops/customer-screens/field-ops-customer-list/field-ops-customers-list'
-  ).then((m) => ({ default: m.FieldOpsCustomerListScreen }))
-);
+// ]
 
 export const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -55,6 +52,10 @@ export const AppNavigator: React.FC = () => {
       }}
     />
   );
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
+  }, []);
 
   return (
     <Suspense fallback={<LoadingScreen />}>
@@ -77,6 +78,20 @@ export const AppNavigator: React.FC = () => {
                 />
               }
             />
+            <Route
+              key={FIELD_OPS_ROUTES.HOME}
+              path={FIELD_OPS_ROUTES.HOME}
+              element={
+                <Navigate
+                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  replace
+                  state={{
+                    replace: true,
+                    state: { refUrl: location.pathname + location.search },
+                  }}
+                />
+              }
+            />
 
             <Route
               path={FIELD_OPS_ROUTES.UPLOAD}
@@ -86,14 +101,33 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
               element={<FieldOpsCustomerListScreen />}
             />
+
+            <Route
+              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE}
+              element={<CustomerProfileScreen />}
+            />
+
+            {DAYBOOK_ROUTES.map((route) => (
+              <Route path={route} element={<DaybookScreen />} />
+            ))}
+
+            <Route
+              path={FIELD_OPS_ROUTES.DAYBOOK}
+              element={
+                <Navigate
+                  to={FIELD_OPS_ROUTES.ORDERS_LIST}
+                  replace
+                  state={{
+                    replace: true,
+                    state: { refUrl: location.pathname + location.search },
+                  }}
+                />
+              }
+            />
+
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
           </>
-        )}
-
-        {/* Loading state for authenticated users without workspace */}
-        {isAuthenticated && isEmpty(workspace) && (
-          <Route path={FIELD_OPS_ROUTES.LOGIN} element={<LoadingScreen />} />
         )}
 
         {/* Unauthenticated routes */}
@@ -103,14 +137,14 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={<LoginSignupScreen />}
             />
-            <Route
-              path={FIELD_OPS_ROUTES.ERROR_SCREEN}
-              element={<UnauthorizedScreen />}
-            />
-            <Route path="/" element={loginRedirect} />
             <Route path="*" element={loginRedirect} />
           </>
         )}
+
+        <Route
+          path={FIELD_OPS_ROUTES.ERROR_SCREEN}
+          element={<UnauthorizedScreen />}
+        />
       </Routes>
 
       <NotificationToast />

@@ -6,7 +6,13 @@ import {
   getTagItem,
   Strings,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   View,
   Text,
@@ -157,6 +163,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [isCreated, setIsCreated] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>();
 
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -347,7 +354,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   useEffect(() => {
     if (
       teamDetails?.fullName?.length > 2 &&
-      teamDetails.mobileNumber?.length === 10 &&
+      teamDetails.mobileNumber?.length === getPhoneMaxLength() &&
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
       !isEmpty(teamDetails?.roles) &&
@@ -387,8 +394,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails?.type === 'Member (Default)'
             ? 'M'
             : teamDetails?.type === 'Member'
-            ? 'M'
-            : teamDetails?.type,
+              ? 'M'
+              : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
@@ -567,14 +574,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 .map((y) => y?.name)
             : divisionsResponse?.data?.divisions?.map((y) => y.name)
           : searchInput.length > 0 && !clear
-          ? CFAResponse?.data?.cfas
-              ?.filter((x) =>
-                x.supplierName
-                  ?.toLowerCase()
-                  .includes(searchInput.toLowerCase())
-              )
-              .map((y) => y?.supplierName)
-          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+            ? CFAResponse?.data?.cfas
+                ?.filter((x) =>
+                  x.supplierName
+                    ?.toLowerCase()
+                    .includes(searchInput.toLowerCase())
+                )
+                .map((y) => y?.supplierName)
+            : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
       const names = clear
         ? list?.map((x) => x[key])
         : itemList?.map((x) => x[key]);
@@ -785,10 +792,25 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     );
   };
 
+  const handleCountryCodeChange = useCallback(
+    (code: string) => {
+      setPhoneCountryCode(code);
+      // Clear the phone input when country code changes
+      setTeamDetails({ ...teamDetails, mobileNumber: '' });
+    },
+    [teamDetails]
+  );
+
   const renderInput = (item, inputType) => {
     let prefix: string | JSX.Element = '';
+
     if (inputType === 'mobile') {
-      prefix = <CountryCodeSelector />;
+      prefix = (
+        <CountryCodeSelector
+          initial={phoneCountryCode}
+          onChange={handleCountryCodeChange}
+        />
+      );
     }
     const startAdornment = prefix ? (
       <InputAdornment position="start">
@@ -858,10 +880,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               inputItem[item?.name]?.errorType === 'required'
                 ? 'Required field'
                 : inputItem[item?.name]?.errorType === 'invalid'
-                ? 'Invalid'
-                : !isEmpty(inputItem[item?.name]?.errorType)
-                ? inputItem[item?.name]?.errorType
-                : null
+                  ? 'Invalid'
+                  : !isEmpty(inputItem[item?.name]?.errorType)
+                    ? inputItem[item?.name]?.errorType
+                    : null
             }
           />
         );

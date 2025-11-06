@@ -119,7 +119,11 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              if (_.isNull(item?.audienceType) && !item?.isCTWAEnabled) {
+              if (
+                _.isNull(item?.audienceType) &&
+                !item?.isCTWAEnabled &&
+                _.isNull(item?.eventTriggers)
+              ) {
                 setSelectedDraftCampaign(item);
                 setOpenCreateCampaign(true);
               } else {
@@ -299,13 +303,15 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: !_.isNull(item?.adSource)
-          ? `${item?.adSource}`
-          : item?.audienceType === 'static'
-            ? 'Standard'
-            : item?.audienceType === 'dynamic'
-              ? 'Segments'
-              : '',
+        type: !_.isNull(item?.eventTriggers)
+          ? item?.eventTriggers
+          : !_.isNull(item?.adSource)
+            ? `${item?.adSource}`
+            : item?.audienceType === 'static'
+              ? 'Standard'
+              : item?.audienceType === 'dynamic'
+                ? 'Segments'
+                : '',
         assignedBot: (
           <div
             style={{

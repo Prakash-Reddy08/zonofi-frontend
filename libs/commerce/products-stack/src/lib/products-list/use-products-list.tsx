@@ -73,6 +73,7 @@ interface UseProductsListProps {
   categoryEdit: any;
   categoryActionType: any;
   onSelect: any;
+  deleteProducts: boolean;
   enableProducts: any;
   disableProducts: any;
   setIsOpenDetailsDrawer: any;
@@ -104,6 +105,7 @@ export const useProductsList = ({
   onSelect,
   enableProducts,
   disableProducts,
+  deleteProducts,
   setIsOpenDetailsDrawer,
   productsResponse,
   selectedVariantsIds,
@@ -631,6 +633,7 @@ export const useProductsList = ({
               productWithImage:
                 categoryEdit ||
                 enableProducts ||
+                deleteProducts ||
                 disableProducts ||
                 shareCatalogueOpen ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1186,6 +1189,8 @@ export const useProductsList = ({
                     text: variant.enabled ? '#135439' : '#631805',
                     borderColor: colors.transparent.color,
                     borderRadius: 4,
+                    paddingHorizontal: 8,
+                    paddingVertical: 4,
                   }}
                   isBold={false}
                   label={variant.enabled ? 'Enabled' : 'Disabled'}

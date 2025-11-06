@@ -575,6 +575,24 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getZohoAuthUrl: builder.query<
+      {
+        url: string;
+      },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/auth/url/${arg.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -610,4 +628,5 @@ export const {
   useLazyGetRazorPayCredentialsQuery,
   useAddOrgIdMutation,
   useGetZohoAuthStateMutation,
+  useLazyGetZohoAuthUrlQuery,
 } = bulkImportApi;

@@ -146,6 +146,8 @@ export const useChatActionCreateOrder = () => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    otherDetails,
+    updateDetails,
   } = useGetOrderOrCartData({ customerId });
 
   const isOpen = useMemo(
@@ -279,7 +281,9 @@ export const useChatActionCreateOrder = () => {
         if ('data' in res) {
           dispatch(
             showToast({
-              message: `Order ${res?.data?.refOrderNumber || ''} Approved successfully`,
+              message: `Order ${
+                res?.data?.refOrderNumber || ''
+              } Approved successfully`,
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
@@ -756,5 +760,7 @@ export const useChatActionCreateOrder = () => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    updateDetails,
+    otherDetails,
   };
 };

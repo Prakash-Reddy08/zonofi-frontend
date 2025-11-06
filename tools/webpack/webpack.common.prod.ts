@@ -3,11 +3,7 @@ import TerserPlugin from 'terser-webpack-plugin';
 import LodashModuleReplacementPlugin from 'lodash-webpack-plugin';
 import WebpackObfuscator from 'webpack-obfuscator';
 const CircularDependencyPlugin = require('circular-dependency-plugin');
-import {
-  applyCommonConfig,
-  createBabelRule,
-  CustomWebpackOptions,
-} from './webpack.common';
+import { applyCommonConfig, CustomWebpackOptions } from './webpack.common';
 
 /**
  * Production webpack configuration
@@ -17,7 +13,43 @@ export function applyProdConfig(
   appName: string,
   customOptions: CustomWebpackOptions = {}
 ): Configuration {
-  // Apply base common configuration
+  // IMPORTANT: Remove conflicting Nx rules BEFORE applying common config
+  config.module = config.module || { rules: [] };
+  config.module.rules = config.module.rules || [];
+
+  config.module.rules = config.module.rules.filter(
+    (rule: any) =>
+      !(
+        // Remove babel-loader rules
+        (
+          (rule.loader &&
+            typeof rule.loader === 'string' &&
+            rule.loader.includes('babel-loader')) ||
+          // Remove SVG rules
+          (rule.test && rule.test.toString().includes('svg'))
+        )
+      )
+  );
+
+  // Add production-specific babel plugins BEFORE applying common config
+  customOptions.babel = customOptions.babel || {};
+  customOptions.babel.plugins = [
+    ...(Array.isArray(customOptions.babel.plugins)
+      ? customOptions.babel.plugins
+      : []),
+    ['transform-remove-console'],
+    [
+      'babel-plugin-import',
+      {
+        libraryName: '@mui/material',
+        libraryDirectory: '',
+        camel2DashComponentName: false,
+      },
+      'core',
+    ],
+  ];
+
+  // NOW apply base common configuration (which adds SVG, fonts, and babel rules)
   config = applyCommonConfig(
     config,
     `prod webpack - ${appName}`,
@@ -99,49 +131,6 @@ export function applyProdConfig(
       }),
     ];
   }
-
-  // Add rules for fonts
-  config.module = config.module || { rules: [] };
-  config.module.rules = config.module.rules || [];
-  config.module.rules.push({
-    test: /\.(ttf|otf)$/i,
-    loader: require.resolve('file-loader'),
-    options: {
-      esModule: false,
-      name: 'static/media/[path][name].[ext]',
-    },
-  });
-
-  // Babel plugins
-  customOptions.babel = customOptions.babel || {};
-  customOptions.babel.plugins = [
-    ...(Array.isArray(customOptions.babel.plugins)
-      ? customOptions.babel.plugins
-      : []),
-    ['transform-remove-console'],
-    [
-      'babel-plugin-import',
-      {
-        libraryName: '@mui/material',
-        libraryDirectory: '',
-        camel2DashComponentName: false,
-      },
-      'core',
-    ],
-  ];
-
-  // Remove Nx’s babel-loader rule
-  config.module.rules = config.module.rules.filter(
-    (rule: any) =>
-      !(
-        rule.loader &&
-        typeof rule.loader === 'string' &&
-        rule.loader.includes('babel-loader')
-      )
-  );
-
-  // Add babel rule
-  config.module.rules.push(createBabelRule(customOptions.babel));
 
   return config;
 }

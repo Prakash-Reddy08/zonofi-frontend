@@ -45,8 +45,8 @@ const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
     salesLeaderBoardData,
     customerByTopOrderValue,
     customerByBottomOrderValue,
-    isLoading,
     currentConversation,
+    isLoading,
   } = useSellerHomeData(dateRange, isRefetch);
 
   return isLoading ? (

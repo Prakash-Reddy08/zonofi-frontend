@@ -18,6 +18,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import { getCurrencySign, splitPhoneNumber } from '@zonofi/common';
 import { CountryCodeSelector } from './country-code-selector';
+import { i18nService } from '@zonofi/i18n';
 
 type InputVariants = 'default' | 'currency' | 'phone';
 
@@ -235,8 +236,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
 
       // Store country code separately
       const dialCode = phoneData.dialCode || '';
-      if (dialCode !== currentCountryCode) {
+      if (dialCode && dialCode !== currentCountryCode) {
         setCurrentCountryCode(dialCode);
+      } else {
+        setCurrentCountryCode(i18nService.getCurrentDialCode());
       }
 
       // Store only phone number in val
@@ -314,10 +317,11 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     (code: string) => {
       setCurrentCountryCode(code);
       // Always pass full phone number with country code
-      onBlur(`${code}${String(val)}`);
+      setVal('');
+      onBlur('');
       // isInternalChange.current = true;
     },
-    [val, onBlur]
+    [onBlur]
   );
 
   // Memoize merged input styles
@@ -378,23 +382,6 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     }),
     [endAdornment, inputStyles, getPrefix]
   );
-
-  // Helper: Get prefix based on variant
-
-  // Memoize title classes
-  const titleClassName = useMemo(() => {
-    const classes = ['input_text__title'];
-    if (error) classes.push('input_text__error');
-    else if (isFocused) classes.push('input_text__focused');
-    return classes.join(' ');
-  }, [error, isFocused]);
-
-  // Memoize helper text classes
-  const helperClassName = useMemo(() => {
-    const classes = ['input_text__helper'];
-    if (error) classes.push('input_text__helper--error');
-    return classes.join(' ');
-  }, [error]);
 
   return (
     <div
