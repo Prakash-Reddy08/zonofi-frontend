@@ -312,8 +312,8 @@ export const useOrderDetailsScreen = () => {
         generateRazorpayLinkAPIResponse?.data?.short_url
       ) {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
+        return;
       }
-      return;
     }
     if (
       (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
@@ -714,7 +714,7 @@ export const useOrderDetailsScreen = () => {
     if (generateRazorpayLinkAPIResponse?.isSuccess) {
       setPrimaryBtnText('Make Payment');
     } else if (generateRazorpayLinkAPIResponse?.isError) {
-      setPrimaryBtnText('Generate Payment Advice');
+      setPrimaryBtnText('Back To Whatsapp');
     }
   }, [generateRazorpayLinkAPIResponse]);
   return {
