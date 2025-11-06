@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import moment from 'moment';
-import { isNil, isNull, upperCase } from 'lodash';
+import { isNil, upperCase } from 'lodash';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -21,11 +21,11 @@ import { ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 
 export const monthlyWeeklyScheduleFinders = {
-  FIRST: '1',
-  SECOND: '2',
-  THIRD: '3',
-  FOURTH: '4',
-  LAST: '5',
+  FIRST: 1,
+  SECOND: 2,
+  THIRD: 3,
+  FOURTH: 4,
+  LAST: 5,
   Sunday: '0',
   Monday: '1',
   Tuesday: '2',
@@ -104,7 +104,7 @@ export const useCampaignReviewAndPublish = ({
         : null;
       const localEnd = endDate ? moment.utc(endDate).local().toDate() : null;
 
-      if (isNull(endDate) && startDate) {
+      if (startDate && !endDate) {
         setCampaignScheduleType(CampaignScheduleTimingEnum.SCHEDULE);
         setStartDate(localStart);
         setScheduleTime(localStart);
@@ -113,6 +113,42 @@ export const useCampaignReviewAndPublish = ({
         setStartDate(localStart);
         setEndDate(localEnd);
         setScheduleTime(localStart);
+        setRepeatCount(repeatFrequency?.toString?.() || '1');
+        setRecurrenceType(
+          repeatType?.toLowerCase?.() || RecurrenceTypeEnum.DAY
+        );
+
+        if (repeatType?.toLowerCase?.() === RecurrenceTypeEnum.WEEK) {
+          const selectedDays: string[] = [];
+          if (weekDays) {
+            Object.entries(monthlyWeeklyScheduleFinders).forEach(
+              ([key, val]) => {
+                if (weekDays?.includes(val) && isNaN(Number(key))) {
+                  selectedDays.push(key);
+                }
+              }
+            );
+          }
+          setRecurrenceDaysByWeek(selectedDays);
+        } else if (repeatType?.toLowerCase?.() === RecurrenceTypeEnum.MONTH) {
+          if (triggerOnDay && !weekDays) {
+            setMonthlyRecurrenceDayType('on_day');
+            setMonthlyRecurrenceInput(String(triggerOnDay));
+          } else if (triggerOnDay && weekDays) {
+            const weekNumberKey = Object.entries(
+              monthlyWeeklyScheduleFinders
+            ).find(([_, val]) => val === triggerOnDay)?.[0];
+            const dayOfWeekKey = Object.entries(
+              monthlyWeeklyScheduleFinders
+            ).find(([_, val]) => val === weekDays)?.[0];
+
+            setMonthlyRecurrenceDayType('on_the');
+            setMonthlyRecurrenceState({
+              weekNumber: weekNumberKey || '',
+              dayOfWeek: dayOfWeekKey || '',
+            });
+          }
+        }
       }
     }
   }, [isEdit, scheduleDetails]);
@@ -261,15 +297,19 @@ export const useCampaignReviewAndPublish = ({
         } else {
           formData.append(
             'triggerOnDay',
-            monthlyWeeklyScheduleFinders[
-              monthlyRecurrenceState?.weekNumber as keyof typeof monthlyWeeklyScheduleFinders
-            ]
+            String(
+              monthlyWeeklyScheduleFinders[
+                monthlyRecurrenceState?.weekNumber as keyof typeof monthlyWeeklyScheduleFinders
+              ]
+            )
           );
           formData.append(
             'weekDays',
-            monthlyWeeklyScheduleFinders[
-              monthlyRecurrenceState?.dayOfWeek as keyof typeof monthlyWeeklyScheduleFinders
-            ]
+            String(
+              monthlyWeeklyScheduleFinders[
+                monthlyRecurrenceState?.dayOfWeek as keyof typeof monthlyWeeklyScheduleFinders
+              ]
+            )
           );
         }
       }

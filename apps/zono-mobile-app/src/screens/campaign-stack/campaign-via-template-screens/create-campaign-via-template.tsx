@@ -338,25 +338,23 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         ))}
 
-      {!states.customMessageModal &&
-        !states.isKeyboardShow &&
-        (isEdit || !isContinueButtonDisabled) && (
-          <View
-            style={[
-              globalStyles.posAbsolute,
-              globalStyles.posLeft16,
-              globalStyles.posRight16,
-              isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
-            ]}
-          >
-            <GradientButton
-              onPress={isEdit ? onSaveCampaignPress : onCreateCampaignPress}
-              text={isEdit ? Strings.SAVE : Strings.CONTINUE}
-              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-              isLoading={createLoadingState}
-            />
-          </View>
-        )}
+      {!states.customMessageModal && !isContinueButtonDisabled && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
+          ]}
+        >
+          <GradientButton
+            onPress={isEdit ? onSaveCampaignPress : onCreateCampaignPress}
+            text={isEdit ? Strings.SAVE : Strings.CONTINUE}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            isLoading={createLoadingState}
+          />
+        </View>
+      )}
 
       <CampaignHighlightOptionModal
         highlightedMessageOptionData={highlightedMessageData}
