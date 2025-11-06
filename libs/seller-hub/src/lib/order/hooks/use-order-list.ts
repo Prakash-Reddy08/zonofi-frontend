@@ -1,3 +1,4 @@
+import { APP_TYPE } from './../../../../../zono-money/store/src/lib/app/app.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
@@ -18,8 +19,13 @@ import {
   getAppliedFilters,
   FilterRoute,
   ListFilterKey,
+  getAppState,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
 import { searchCriterias } from '../constants';
@@ -33,6 +39,7 @@ export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
@@ -102,8 +109,12 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    const baseRouteToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES;
     navigate(
-      `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
+      `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
     );
   };
 
