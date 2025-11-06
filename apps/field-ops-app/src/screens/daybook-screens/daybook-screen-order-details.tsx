@@ -90,7 +90,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: 'Daybook',
+        title: 'Order Details',
         // ...(poDetailsData?.orderState === 'Approved' ||
         // poDetailsData?.orderState === 'Billed'
         //   ? {}

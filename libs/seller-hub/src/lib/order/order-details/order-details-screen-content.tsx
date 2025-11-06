@@ -114,9 +114,9 @@ export const OrderDetailsScreenContent: React.FC<
       {selectedTab === 0 ? (
         <div
           className={
-            // screenOrientation === ScreenOrientationType.PORTRAIT
-            'order-details-container'
-            // : undefined
+            screenOrientation === ScreenOrientationType.PORTRAIT
+              ? 'order-details-container'
+              : undefined
           }
           ref={scrollRef}
           onTouchStart={handleTouchStart}
