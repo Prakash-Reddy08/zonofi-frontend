@@ -549,6 +549,11 @@ export const ProductsScreen: React.FC = () => {
               deleteCustomers={() => {
                 onDeleteProducts();
               }}
+              close={true}
+              closeAction={() => {
+                setDeleteProducts(false);
+                setSelectedIds([]);
+              }}
             />
           )
         ) : shareCatalogueOpen ? (

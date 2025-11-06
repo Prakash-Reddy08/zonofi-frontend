@@ -1,5 +1,4 @@
 import React from 'react';
-import { View, Text } from '../../common';
 import './rupee-input-field.scss';
 import {
   getCurrencySign,
@@ -26,13 +25,13 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
   inputHeight,
 }) => {
   return (
-    <View className="rupee-input-container">
-      <Text
+    <div className="rupee-input-container">
+      <span
         className="rupee-input-container-text font-medium"
         style={{ color: inputColor }}
       >
         {getCurrencySign()}
-      </Text>
+      </span>
       <input
         type="number"
         className="rupee-input-view font-medium"
@@ -48,6 +47,6 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
         onBlur={onInputBlur}
         inputMode="numeric"
       />
-    </View>
+    </div>
   );
 };

@@ -1,12 +1,6 @@
 import React, { ReactNode } from 'react';
 import './header.scss';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  SearchBar,
-  Avatar,
-} from '@zonofi/seller-hub';
+import { TouchableOpacity, SearchBar, Avatar } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
@@ -157,32 +151,32 @@ export const Header: React.FC<HeaderProps> = ({
 
     return (
       <>
-        <View className="header-container-left">
+        <div className="header-container-left">
           <TouchableOpacity onPress={onLeftPress}>
             {renderLeftIcon()}
           </TouchableOpacity>
 
-          <View className="header-container-left-text">
-            <Text className="header-title font-semibold">{title}</Text>
+          <div className="header-container-left-text">
+            <span className="header-title font-semibold">{title}</span>
             {subtitle && (
-              <Text className="header-subtitle font-regular">{subtitle}</Text>
+              <span className="header-subtitle font-regular">{subtitle}</span>
             )}
-          </View>
-        </View>
+          </div>
+        </div>
 
         {rightIcons.length > 0 && (
-          <View className="header-container--right">
+          <div className="header-container--right">
             {rightIcons.map(renderRightIcon)}
-          </View>
+          </div>
         )}
       </>
     );
   };
 
   return (
-    <View className="header">
-      <View className="header-container">{renderHeaderContent()}</View>
+    <div className="header">
+      <div className="header-container">{renderHeaderContent()}</div>
       {showSearchWindow && searchResults}
-    </View>
+    </div>
   );
 };

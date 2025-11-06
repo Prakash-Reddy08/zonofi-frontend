@@ -64,7 +64,8 @@ export const useFooter = (props: FooterProps) => {
             : campaignData?.selectedTab === 1
             ? !_.isEmpty(campaignData?.customerSegmentIds)
             : !_.isEmpty(campaignData?.routeIds)
-          : campaignData?.adSource === AdSource.INDIAMART
+          : campaignData?.adSource === AdSource.INDIAMART ||
+            campaignData?.audienceType === 'events'
           ? true
           : !_.isEmpty(campaignData?.AddId);
       case 'Settings':
@@ -120,13 +121,6 @@ export const useFooter = (props: FooterProps) => {
           campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
           _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
-
-  console.log(
-    'getPrimaryButtonStatus',
-    primaryButtonStatus,
-    campaignData?.adSource === AdSource.INDIAMART,
-    campaignData?.adSource
-  );
 
   return {
     openAddProductDrawer,

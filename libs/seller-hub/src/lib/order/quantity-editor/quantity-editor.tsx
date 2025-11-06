@@ -31,10 +31,10 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   hideQuantity = false,
 }) => {
   return (
-    <View>
-      <View className="quantity-editor-container">
+    <div className="quantity-editor-card">
+      <div className="quantity-editor-container">
         {!hideQuantity && (
-          <View className="quantity-editor-controls">
+          <div className="quantity-editor-controls">
             <TouchableOpacity
               className="quantity-editor-minus"
               onPress={onMinusPress}
@@ -58,7 +58,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
             >
               <img src={SVGS.PlusIcon} />
             </TouchableOpacity>
-          </View>
+          </div>
         )}
 
         {showRemoveLine && (
@@ -69,12 +69,12 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
             <img src={SVGS.DeleteIcon} />
           </TouchableOpacity>
         )}
-      </View>
+      </div>
       {!isUndefined(price) && (
-        <Text className="quantity-editor-container-text font-medium">
+        <span className="quantity-editor-container-text font-medium">
           {`Total: ${getFormattedAmount((quantity ?? 1) * Number(price))}`}
-        </Text>
+        </span>
       )}
-    </View>
+    </div>
   );
 };
