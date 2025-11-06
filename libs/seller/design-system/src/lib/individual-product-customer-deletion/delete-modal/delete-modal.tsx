@@ -46,7 +46,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         <div className="delete-modal-input">
           <span className="delete-modal-input-text">
             {`Type in`}{' '}
-            <span className="primary-font-semibold">{`"Delete selected ${lowerCaseText}"`}</span>{' '}
+            <span className="primary-font-semibold">{`"Delete`}</span>{' '}
             {'to confirm'}
           </span>
           <ZoInputText
@@ -76,7 +76,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
           />
           <ZoButton
             onClick={() => {
-              if (inputVal === `Delete selected ${lowerCaseText}`) {
+              if (inputVal === `Delete`) {
                 onDeleteClick();
                 setInputError({
                   isError: false,
