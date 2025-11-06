@@ -21,6 +21,8 @@ import {
   getCheckoutNotes,
   ShippingAddress,
   useContinueChatMutation,
+  useCancelOrderMutation,
+  useGenerateRazorpayLinkMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -35,7 +37,10 @@ import {
   useCart,
 } from '@zonofi/zono-money-helpers';
 import { isEmpty } from 'lodash';
-import { onClickBackToWhatsapp } from '@zonofi/zono-money-whatsapp-stack';
+import {
+  getBackToWhatsappLink,
+  onClickBackToWhatsapp,
+} from '@zonofi/zono-money-whatsapp-stack';
 
 export const useOrderDetailsScreen = () => {
   const navigate = useNavigate();
@@ -70,8 +75,8 @@ export const useOrderDetailsScreen = () => {
   ] = useLazyPoFileDetailsByIdQuery();
   const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [checkoutAPI, checkoutAPIResponse] = useCheckoutOrdersMutation();
-  const [continueChatAPI] = useContinueChatMutation();
-
+  const [continueChatAPI, continueChatAPIResponse] = useContinueChatMutation();
+  const [cancelOrderAPI, cancelOrderAPIResponse] = useCancelOrderMutation();
   const [error, setError] = useState({
     show: false,
     msg: '',
@@ -79,6 +84,9 @@ export const useOrderDetailsScreen = () => {
   const [moqError, setMoqError] = useState({ isError: false, quantity: 0 });
   const [orderDetails, setOrderDetails] = useState<OrderData>();
   const [selectedSection, setSelectedSection] = useState<number>(0);
+  const [generateRazorpayLinkAPI, generateRazorpayLinkAPIResponse] =
+    useGenerateRazorpayLinkMutation();
+  const [primaryBtnText, setPrimaryBtnText] = useState('');
   const {
     callCartAPI,
     cartAPIResponse,
@@ -96,7 +104,23 @@ export const useOrderDetailsScreen = () => {
   const isPoFile = useMemo(() => {
     return isNaN(Number(orderId));
   }, [orderId]);
-
+  const includePaymentLink = useMemo(() => {
+    if (
+      !orderDetails ||
+      [
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.CREATED,
+      ].includes(orderDetails?.status as any)
+    ) {
+      return false;
+    }
+    if (isPoFile) {
+      return fetchPoFileResponse?.data?.includePaymentLink;
+    } else {
+      return fetchOrderResponse?.data?.includePaymentLink;
+    }
+  }, [orderDetails, isPoFile, fetchPoFileResponse, fetchOrderResponse]);
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
       if (
@@ -140,8 +164,8 @@ export const useOrderDetailsScreen = () => {
   ]);
 
   const isSubmitting = useMemo(() => {
-    return checkoutAPIResponse?.isLoading;
-  }, [checkoutAPIResponse]);
+    return checkoutAPIResponse?.isLoading || continueChatAPIResponse?.isLoading;
+  }, [checkoutAPIResponse, continueChatAPIResponse]);
 
   const showOrderEdit = useMemo(() => {
     if (orderDetails?.status === OrderStatusEnum.ADDING_ITEMS) {
@@ -153,8 +177,17 @@ export const useOrderDetailsScreen = () => {
       !['C', 'Customer'].includes(orderDetails?.userType)
     );
   }, [orderDetails]);
+  const showCancelBtn = useMemo(() => {
+    return (
+      orderDetails?.status?.toLowerCase()?.includes('submitted') &&
+      !['C', 'Customer'].includes(orderDetails?.userType)
+    );
+  }, [orderDetails]);
 
   const primaryActionBtnText = useMemo(() => {
+    if (includePaymentLink && primaryBtnText) {
+      return primaryBtnText;
+    }
     if (
       (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
         orderDetails?.status?.toLowerCase()?.includes('submitted')) &&
@@ -163,7 +196,12 @@ export const useOrderDetailsScreen = () => {
       return 'Back To Whatsapp';
     }
     return 'Checkout';
-  }, [orderDetails?.status, orderDetails?.userType]);
+  }, [
+    orderDetails?.status,
+    orderDetails?.userType,
+    includePaymentLink,
+    primaryBtnText,
+  ]);
 
   const getOrder = () => {
     if (isCart) {
@@ -268,6 +306,15 @@ export const useOrderDetailsScreen = () => {
   };
 
   const onConfirm = () => {
+    if (includePaymentLink) {
+      if (
+        generateRazorpayLinkAPIResponse?.isSuccess &&
+        generateRazorpayLinkAPIResponse?.data?.short_url
+      ) {
+        window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
+      }
+      return;
+    }
     if (
       (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
         orderDetails?.status?.toLowerCase()?.includes('submitted')) &&
@@ -295,6 +342,19 @@ export const useOrderDetailsScreen = () => {
         // billingAddress: shippingAddress,
       }),
       ...(checkoutNotes && { notes: checkoutNotes }),
+    });
+  };
+
+  const onCancelOrder = () => {
+    const orderId = (
+      isPoFile ? fetchPoFileResponse : fetchOrderResponse
+    )?.data?.lines?.find((x) => x.orderId)?.orderId;
+    if (!orderId) return;
+    cancelOrderAPI({
+      workspaceId: seller?.workspaceId,
+      sellerWorkspaceId: seller?.workspaceId,
+      orderId,
+      customerId: inviteId,
     });
   };
 
@@ -609,7 +669,54 @@ export const useOrderDetailsScreen = () => {
       setOrderDetails(data);
     }
   }, [cartAPIResponse, cartSummaryAPIResponse]);
+  useEffect(() => {
+    if (cancelOrderAPIResponse?.isSuccess) {
+      onClickBackToWhatsapp({
+        whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+        workspaceId: seller?.workspaceId,
+      });
+    }
+  }, [cancelOrderAPIResponse]);
+  useEffect(() => {
+    if (
+      !fetchPoFileResponse?.isLoading &&
+      !fetchOrderResponse?.isLoading &&
+      (fetchOrderResponse?.isSuccess || fetchPoFileResponse?.isSuccess) &&
+      includePaymentLink
+    ) {
+      const data = (isPoFile ? fetchPoFileResponse : fetchOrderResponse)?.data;
+      const orderId = data?.lines?.find((x) => x.orderId)?.orderId;
+      const totalAmountWithTax = data?.totalWithTax;
+      const redirectUrl = getBackToWhatsappLink({
+        workspaceId: seller?.workspaceId,
+        whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+      });
+      generateRazorpayLinkAPI({
+        params: {
+          sellerWorkspaceId: seller?.workspaceId,
+        },
+        body: {
+          amount: totalAmountWithTax,
+          customer: {
+            name: buyer?.name,
+            contact: buyer?.phone,
+            id: inviteId,
+          },
+          orderId: orderId?.toString(),
+          refOrderNumber: data?.refOrderNumber,
+          redirect_url: redirectUrl,
+        },
+      });
+    }
+  }, [includePaymentLink, fetchOrderResponse, fetchPoFileResponse, isPoFile]);
 
+  useEffect(() => {
+    if (generateRazorpayLinkAPIResponse?.isSuccess) {
+      setPrimaryBtnText('Make Payment');
+    } else if (generateRazorpayLinkAPIResponse?.isError) {
+      setPrimaryBtnText('Generate Payment Advice');
+    }
+  }, [generateRazorpayLinkAPIResponse]);
   return {
     orderDetails,
     setOrderDetails,
@@ -639,5 +746,7 @@ export const useOrderDetailsScreen = () => {
     selectedSection,
     setSelectedSection,
     formatShippingAddress,
+    showCancelBtn,
+    onCancelOrder,
   };
 };

@@ -59,7 +59,8 @@ export const baseQueryWithReauth: BaseQueryFn<
     !isInvite &&
     (result.error?.status === 401 ||
       (result.error?.status === 'PARSING_ERROR' &&
-        result.error?.originalStatus === 401)) &&
+        result.error?.originalStatus === 401) ||
+      (isLoggedInOnBehalf && result.error?.status === 403)) &&
     api.endpoint !== 'verifyOTP';
 
   if (shouldAttemptRefresh) {

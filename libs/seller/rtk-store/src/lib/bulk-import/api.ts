@@ -42,6 +42,10 @@ import {
   UpdateInvoicePdfTemplateMappingRequest,
   GetSFTPCredentialsResponse,
   GetColumnMappingStatusResponse,
+  UpdateRazorPayCredentialsRequest,
+  GetRazorPayCredentialsResponse,
+  GetRazorPayCredentialsRequest,
+  ErpSystemsAppEnum,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -329,6 +333,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         params: {
           sellerWorkspaceId: string;
+          label?: ErpSystemsAppEnum;
         };
       }
     >({
@@ -345,6 +350,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         body: {
           workspaceId: string;
+          label: ErpSystemsAppEnum;
         };
       }
     >({
@@ -505,6 +511,91 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateRazorPayCredentials: builder.mutation<
+      any,
+      UpdateRazorPayCredentialsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/activateRazorPay`,
+          method: 'POST',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+          body: arg,
+        };
+      },
+    }),
+    getRazorPayCredentials: builder.query<
+      GetRazorPayCredentialsResponse,
+      GetRazorPayCredentialsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/razorPayDetails`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    addOrgId: builder.mutation<
+      any,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+        body: {
+          organizationId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/zoho-books/organization/${arg.params.sellerWorkspaceId}`,
+          method: 'PATCH',
+          body: arg.body,
+          params: arg.params,
+        };
+      },
+    }),
+    getZohoAuthState: builder.mutation<
+      {
+        isAuthorized: boolean;
+        id: string;
+        workspaceId: string;
+        organizationId: string;
+        orgName: string;
+      },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/zoho-books/account/${arg.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getZohoAuthUrl: builder.query<
+      {
+        url: string;
+      },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/auth/url/${arg.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -536,4 +627,9 @@ export const {
   useGenerateSFTPPasswordMutation,
   useLazyGetSFTPCredentialsQuery,
   useLazyGetColumnMappingStatusQuery,
+  useUpdateRazorPayCredentialsMutation,
+  useLazyGetRazorPayCredentialsQuery,
+  useAddOrgIdMutation,
+  useGetZohoAuthStateMutation,
+  useLazyGetZohoAuthUrlQuery,
 } = bulkImportApi;

@@ -1,13 +1,14 @@
-import React from 'react';
 import './select-template-screen.scss';
 import {
   BottomModal,
   GeneratePDFContent,
   SelectedTemplate,
   useSelectTemplate,
+  View,
+  Text,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import { BaseLayout } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 export const SelectTemplateScreen = () => {
@@ -24,7 +25,7 @@ export const SelectTemplateScreen = () => {
 
   return (
     <>
-      <BaseLayout
+      <ScreenWrapper
         headerProps={{
           title: 'Select Template',
           leftIcon: {
@@ -34,15 +35,22 @@ export const SelectTemplateScreen = () => {
             },
           },
         }}
-        screenProps={{}}
       >
         <SelectedTemplate
           selectedTemplate={selectedTemplate}
           onSelectTemplate={handleSelectTemplate}
-          onGeneratePDF={onGeneratePDF}
-          generatePdfResponse={generatePDFResponse}
         />
-      </BaseLayout>
+      </ScreenWrapper>
+      <View className="select-template-screen-footer">
+        <View
+          className="select-template-screen-footer-btn"
+          onPress={onGeneratePDF}
+        >
+          <Text className="select-template-screen-footer-btn-text font-semibold">
+            Generate PDF
+          </Text>
+        </View>
+      </View>
       <BottomModal
         isVisible={showPDFDrawer}
         showHeader={false}

@@ -1,10 +1,27 @@
-@use '../../../../common/common-styles.scss' as *;
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
 
 .whatsapp-chat-simulator {
   @include flexGap(column-reverse, 10px);
   overflow: auto !important;
   padding: 12px;
   flex: 1;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 2px;
+  }
 
   .dateSeparator {
     display: flex;
@@ -22,13 +39,13 @@
 .bouncing-loader {
   display: flex;
   justify-content: center;
-  margin: 4px auto;
+  margin: 10px 10px;
 }
 
 .bouncing-loader > div {
-  width: 4px;
-  height: 4px;
-  margin: 3px 6px;
+  width: 6px;
+  height: 6px;
+  margin: 3px 3px;
   border-radius: 50%;
   background-color: #000000;
   opacity: 1;

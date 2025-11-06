@@ -5,7 +5,7 @@ import {
   useListOrdersMutation,
   OrderDataResponse,
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   updateOrderStatus,
   useOrdersFiltersMutation,
@@ -18,21 +18,29 @@ import {
   getAppliedFilters,
   FilterRoute,
   ListFilterKey,
+  getAppState,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
 import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
 import { shallowEqual } from 'react-redux';
-import { getOrderStatusText } from '../../helper';
+import { getOrderStatusText, getTextFromRange } from '../../helper';
+import { ChipFilterSection } from '../../types';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const appState = useAppSelector(getAppState);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Order),
@@ -67,6 +75,7 @@ export const useOrderList = () => {
   });
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+  console.log('pathname ; ', pathname);
 
   const statusMap: Record<string, string[]> = {
     submitted: ['SubmittedByCustomer'],
@@ -85,10 +94,17 @@ export const useOrderList = () => {
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
     if (
-      pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
+      ![
+        SELLER_WEBAPP_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.ORDERS_LIST,
+      ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      const baseRouteToNavigateTo =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      navigate(baseRouteToNavigateTo.ORDERS_LIST);
     }
   };
 
@@ -99,8 +115,12 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    const baseRouteToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES;
     navigate(
-      `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
+      `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
     );
   };
 
@@ -186,7 +206,7 @@ export const useOrderList = () => {
   }, [orderSearchApiResponse]);
 
   const statusFilter = useMemo(() => {
-    const status = statusMap[lastPath as string];
+    const status = statusMap[lastPath as string] || [];
     if (status.length !== 0) return status;
     return appliedStatus.length > 0 ? appliedStatus : [];
   }, [appliedStatus, lastPath]);
@@ -208,6 +228,22 @@ export const useOrderList = () => {
     });
     return filters;
   }, [lastPath, ordersFilterResponse?.data?.status, appliedStatus]);
+
+  const chips: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
 
   const cfaIds = appliedFilters.listFilter?.[ListFilterKey.Cfa] || [];
   const tagIds =
@@ -266,6 +302,7 @@ export const useOrderList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
     apiResponseData: memoizedOrderData,
@@ -279,6 +316,11 @@ export const useOrderList = () => {
       appliedFilters,
     ],
     isError: ordersApiResponse.isError,
+    paginationMeta: {
+      startRecord: ordersApiResponse?.data?.startRecord || 0,
+      endRecord: ordersApiResponse?.data?.endRecord || 0,
+      totalCount: ordersApiResponse?.data?.totalRecords || 0,
+    },
   });
 
   const titleMap: Record<string, string> = {
@@ -360,5 +402,7 @@ export const useOrderList = () => {
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
     filterPage,
     setFilterPage,
+    isEndOfList,
+    chips,
   };
 };

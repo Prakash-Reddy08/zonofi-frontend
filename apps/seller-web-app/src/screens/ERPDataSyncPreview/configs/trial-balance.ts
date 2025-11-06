@@ -4,7 +4,7 @@ export const ERPDataSyncTrialBalanceConfig: Record<any, ColumnConfig> = {
     name: 'S.No',
   },
   updateData: {
-    name: 'Update Data',
+    name: '',
     field: 'component',
   },
   customerCode: {

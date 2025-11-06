@@ -7,7 +7,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
-  useSalesLeaderClockinsReportMutation,
+  useSalesLeaderboardReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
 import {
@@ -34,11 +34,11 @@ export const useSalesLeaderboardReport = () => {
 
   const [inviteId, setInviteId] = useState('');
   const [salesLeaderboardReq, salesLeaderboardResponse] =
-    useSalesLeaderClockinsReportMutation();
+    useSalesLeaderboardReportMutation();
   const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
-    useSalesLeaderClockinsReportMutation();
+    useSalesLeaderboardReportMutation();
   const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
-    useSalesLeaderClockinsReportMutation();
+    useSalesLeaderboardReportMutation();
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
@@ -150,10 +150,10 @@ export const useSalesLeaderboardReport = () => {
       value:
         reportSummaryCurrencyValue(
           salesLeaderboardResponse?.data?.totalPaymentCollected
-            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
-                100
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
-          'Total Payments Collected'
+          'Total Payments Collected',
+          true
         ) ?? 0,
     },
   ];
@@ -250,7 +250,8 @@ export const useSalesLeaderboardReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -266,7 +267,8 @@ export const useSalesLeaderboardReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -282,7 +284,8 @@ export const useSalesLeaderboardReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,

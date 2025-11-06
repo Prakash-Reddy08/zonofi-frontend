@@ -46,3 +46,20 @@ export const SELLER_WEBAPP_SHARE_ROUTES = {
   VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected`,
   SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template`,
 };
+
+export const FIELD_OPS_ROUTES = {
+  HOME: '/',
+  LOGIN: '/login',
+  ERROR_SCREEN: '/error-screen',
+  CUSTOMER_LIST: '/customers',
+  CUSTOMER_PROFILE: '/customers/:id',
+  UPLOAD: '/upload',
+  DAYBOOK: '/daybook',
+  DISPATCH_NOTES: '/daybook/dispatch-notes',
+  ORDERS_LIST: '/daybook/orders',
+  INVOICES_LIST: '/daybook/invoices',
+  PAYMENT: '/daybook/payments',
+  ORDER_DETAILS: '/daybook/orders/details',
+  INVOICE_DETAILS: '/daybook/invoices/:invoiceId',
+  PAYMENT_DETAILS: '/daybook/payments/:paymentId',
+};

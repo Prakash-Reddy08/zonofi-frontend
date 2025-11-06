@@ -15,7 +15,7 @@ import {
   ProductCardVariant,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
@@ -25,9 +25,7 @@ export const AddProductScreen: React.FC = () => {
 
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onAddProductPress,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
@@ -44,6 +42,7 @@ export const AddProductScreen: React.FC = () => {
     showSearch,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   } = useProductByCustomerList();
 
   return (
@@ -89,9 +88,7 @@ export const AddProductScreen: React.FC = () => {
       <ProductList
         data={productsData}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
         onScroll={onScroll}
-        isPageLoading={isPageLoading}
         variant={orderInfo?.variantType as ProductCardVariant}
         total={total}
         searchKey={searchKey as string}
@@ -103,6 +100,7 @@ export const AddProductScreen: React.FC = () => {
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
+        isEndOfList={isEndOfList}
       />
     </ScreenWrapper>
   );

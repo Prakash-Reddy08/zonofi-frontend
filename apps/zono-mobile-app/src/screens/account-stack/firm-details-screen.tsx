@@ -138,7 +138,7 @@ export const FirmDetailsScreen: React.FC<
       companyName: workSpaceDetails?.businessDetails?.legalName ?? 'N.A',
       spaceName: workSpaceDetails?.spaceName ?? 'N.A',
       companyEmail: workSpaceDetails?.businessDetails?.companyEmail ?? 'N.A',
-      companyPhone1: `+91 ${workSpaceDetails?.user?.mobile.slice(3)}` ?? 'N.A',
+      companyPhone1: `+${workSpaceDetails?.user?.mobile}` ?? 'N.A',
     };
     setFirmdetails(firmData);
 

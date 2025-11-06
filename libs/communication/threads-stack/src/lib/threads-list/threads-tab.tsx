@@ -126,6 +126,19 @@ const TabContents: React.FC<{
     () => displayDateTime(latestMessageTimeToken, 'short'),
     [latestMessageTimeToken]
   );
+  let message;
+  let userName;
+  try {
+    const parsedMessage = JSON.parse(latestMessage);
+    if (parsedMessage?.text) {
+      message = parsedMessage.text;
+      userName = parsedMessage.username;
+    }
+  } catch (e) {
+    // latestMessage is not valid JSON, use it as-is
+    message = null;
+    userName = null;
+  }
   return (
     <div className="contents-column">
       <div className="contents-row">
@@ -161,10 +174,15 @@ const TabContents: React.FC<{
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.tertiary,
+            lineHeight: type === ChannelTypeEnum.GROUPTHREAD ? 'unset' : '20px',
           }}
-          className="comms-font-size-small thread-description text-ellipsis"
+          className={`comms-font-size-small thread-description ${
+            type === ChannelTypeEnum.GROUPTHREAD
+              ? 'text-ellipsis-two-lines'
+              : 'text-ellipsis'
+          }`}
         >
-          {latestMessage}
+          {userName ? `${userName}: ${message}` : latestMessage}
         </div>
         <div
           style={{
@@ -223,11 +241,19 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <Avatar
-            title={channelName || description || threadId || '#'}
-            id={threadId}
-            size={'small'}
-          />
+          <div className="avatar-with-icon">
+            <Avatar
+              title={channelName || description || threadId || '#'}
+              id={threadId}
+              size={'small'}
+              isChannel={true}
+            />
+            {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
+              <div className="avatar-icon-badge">
+                <img src={ChatSVGS.WhatsappIcon} alt="status" />
+              </div>
+            )}
+          </div>
         ) : (
           <img
             src={IssueAvatarMap?.[transactionType]}

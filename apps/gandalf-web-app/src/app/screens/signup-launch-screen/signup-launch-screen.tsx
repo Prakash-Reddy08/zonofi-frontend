@@ -3,7 +3,13 @@ import React, { useState } from 'react';
 import './signup-launch-screen.scss';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import { getConfigValue } from '@zonofi/common';
-import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
+import {
+  finService,
+  getRefreshToken,
+  getToken,
+  TrackEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const SignupLaunchScreen: React.FC = () => {
   const encodedData = localStorage.getItem('authData');
@@ -11,6 +17,15 @@ export const SignupLaunchScreen: React.FC = () => {
   const whatsappText = 'Hi ZöTok team, I need help activating my account.';
 
   const [copied, setCopied] = useState<boolean>(false);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+
+  const decodedData = atob(encodedData);
+  const decodedDataObj = JSON.parse(decodedData);
+  decodedDataObj.token = token;
+  decodedDataObj.refreshToken = refreshToken;
+  decodedDataObj.userRoles = ['adm'];
+  const newEncodedData = btoa(JSON.stringify(decodedDataObj));
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -18,7 +33,7 @@ export const SignupLaunchScreen: React.FC = () => {
 
     try {
       await navigator.clipboard.writeText(
-        `${baseUrl}/login?data=${encodedData}`
+        `${baseUrl}/login?data=${newEncodedData}`
       );
       setCopied(true);
       setTimeout(() => {
@@ -39,7 +54,7 @@ export const SignupLaunchScreen: React.FC = () => {
         await navigator.share({
           title: 'ZoTok App Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: `${baseUrl}/login?data=${encodedData}`,
+          url: `${baseUrl}/login?data=${newEncodedData}`,
         });
       } catch (error) {
         console.error('Error sharing:', error);
@@ -104,7 +119,7 @@ export const SignupLaunchScreen: React.FC = () => {
             </span>
             <div className="signup-launch-screen-link-section-body-box primary-font-regular">
               <a
-                href={`${baseUrl}/login?data=${encodedData}`}
+                href={`${baseUrl}/login?data=${newEncodedData}`}
                 target="_blank"
                 rel="noreferrer"
               >

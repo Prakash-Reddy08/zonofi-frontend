@@ -4,7 +4,7 @@ import {
   FilterRoute,
   getAppliedFilters,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   ListFilterKey,
   Payment,
   updatePaymentCustomerInfo,
@@ -31,7 +31,7 @@ export const usePaymentList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Payment),
@@ -118,6 +118,7 @@ export const usePaymentList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<any>({
     fetchDataApiCall: fetchPaymentList,
     apiResponseData: memoizedPaymentData,
@@ -131,6 +132,11 @@ export const usePaymentList = () => {
       debouncedSearchValue,
     ],
     isError: getPaymentListApiResponse.isError,
+    paginationMeta: {
+      startRecord: getPaymentListApiResponse?.data?.startRecord || 0,
+      endRecord: getPaymentListApiResponse?.data?.endRecord || 0,
+      totalCount: getPaymentListApiResponse?.data?.total || 0,
+    },
   });
 
   const chips = useMemo(
@@ -196,5 +202,6 @@ export const usePaymentList = () => {
         getPaymentListApiResponse?.isLoading ||
         isSearching),
     onPaymentCardPress,
+    isEndOfList,
   };
 };

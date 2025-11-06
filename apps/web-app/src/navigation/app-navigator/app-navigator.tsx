@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import {
@@ -16,11 +16,33 @@ import {
   EmbeddedSignupScreen,
   SurveyFormScreen,
 } from '../../screens';
-import { getIsTourActive, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  APP_TYPE,
+  dispatch,
+  getIsTourActive,
+  getWorkspaceDefaults,
+  updateAppType,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { TourController } from '@zonofi/zono-money-tour';
+import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 
 export const AppNavigator: React.FC = () => {
   const isTourActive = useAppSelector(getIsTourActive);
+  const workspaceDefaults = useAppSelector(getWorkspaceDefaults);
+
+  useEffect(() => {
+    if (workspaceDefaults) {
+      i18nService.updateConfig({
+        currency: workspaceDefaults.currency as SupportedCurrency,
+        timezone: workspaceDefaults.timezone,
+      });
+    }
+  }, [workspaceDefaults]);
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
+  }, []);
 
   return (
     <BrowserRouter>

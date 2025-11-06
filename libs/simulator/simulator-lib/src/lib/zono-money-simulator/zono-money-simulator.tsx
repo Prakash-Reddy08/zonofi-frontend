@@ -5,14 +5,18 @@ import { CustomSwipeableDrawer } from '../simulator-components/mobile-whatsapp-s
 // import { JTBD_PNGS } from '../assets';
 
 interface ZonoMoneySimulatorProps {
+  isLoading: boolean;
   onClose: () => void;
   open: boolean;
+  simulatorUrlDomain: string;
   zonoMoneyUrl: string;
 }
 
 export const ZonoMoneySimulator: React.FC<ZonoMoneySimulatorProps> = ({
+  isLoading,
   onClose,
   open,
+  simulatorUrlDomain,
   zonoMoneyUrl,
 }) => {
   const zonoMoneyRef = useRef<HTMLIFrameElement | null>(null);
@@ -26,9 +30,11 @@ export const ZonoMoneySimulator: React.FC<ZonoMoneySimulatorProps> = ({
     >
       <div className="zono-money-simulator">
         <div className="zono-money-simulator-header">
-          <span className="zono-money-simulator-header-text tertiary-font-regular">
-            mobile.zotok.ai
-          </span>
+          <div className="zono-money-simulator-header-url">
+            <span className="zono-money-simulator-header-url-text tertiary-font-regular">
+              {isLoading ? 'Loading...' : simulatorUrlDomain}
+            </span>
+          </div>
           <img
             src={JTBD_SVGS.CloseGreyIcon}
             alt=""

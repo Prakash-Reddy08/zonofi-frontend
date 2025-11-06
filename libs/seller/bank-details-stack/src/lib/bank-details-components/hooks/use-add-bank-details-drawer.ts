@@ -23,7 +23,11 @@ import {
 } from '../common/interface';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
-import { UploadToS3 } from '@zonofi/common';
+import {
+  getPhoneMaxLength,
+  mobileNumberValidate,
+  UploadToS3,
+} from '@zonofi/common';
 
 const addBankDetailsDataInitialState: BankDetails = {
   accountHolderName: '',
@@ -133,8 +137,8 @@ export const useAddBankDetailsDrawer = ({
   );
   const [cfaOptions, setCfaOptions] = useState<CFAOption[]>([]);
   const [selectedCfaOption, setSelectedCfaOption] = useState<CFAOption>({
-    name: 'All CFAs',
-    label: 'ALL',
+    name: 'ALL',
+    label: 'All CFAs',
   });
   const [changedBankDetails, setChangedBankDetails] = useState<BankDetails>({});
   const [changedUpiIdDetails, setChangedUpiIdDetails] = useState<UpiIds>({});
@@ -333,9 +337,8 @@ export const useAddBankDetailsDrawer = ({
       success: val.length > 0,
     }),
     mobileNo: (val) => ({
-      error:
-        val.length === 0 ? 'Phone Number Required' : 'Invalid Phone Number',
-      success: val.length === 10,
+      success: val.length !== getPhoneMaxLength(),
+      error: 'Invalid Phone Number',
     }),
     qrCodeImage: (_, state) => ({
       error: 'QR Code Image Required',
@@ -439,24 +442,31 @@ export const useAddBankDetailsDrawer = ({
     if (!hasErrors) {
       if (editDetails?.id) {
         if (bankDetailsState.addBankAccountDrawerOpen) {
+          const { cfa, ...rest } = changedBankDetails;
           createBankAccountReq({
             params: { sellerWorkspaceId: workspaceId },
             body: {
               id: editDetails?.id,
               workspaceId: workspaceId,
-              ...changedBankDetails,
+              ...rest,
               cfaCode: changedBankDetails?.cfa?.name,
             },
           }).unwrap();
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
+          const { cfa, ...rest } = changedUpiIdDetails;
           createUpiIdReq({
             body: {
               id: editDetails?.id,
               workspaceId: workspaceId,
-              ...changedUpiIdDetails,
+              ...rest,
               cfaCode: changedUpiIdDetails?.cfa?.name,
+              ...(changedUpiIdDetails.mobileNo
+                ? {
+                    mobileNo: changedUpiIdDetails.mobileNo,
+                  }
+                : {}),
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
@@ -596,7 +606,7 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (cfaResponse?.isSuccess) {
-      const allOption: CFAOption = { name: 'All CFAs', label: 'ALL' };
+      const allOption: CFAOption = { name: 'ALL', label: 'All CFAs' };
       const options = cfaResponse?.data?.cfas.map((cfa) => {
         return {
           name: cfa?.fulfillmentLocationCode,

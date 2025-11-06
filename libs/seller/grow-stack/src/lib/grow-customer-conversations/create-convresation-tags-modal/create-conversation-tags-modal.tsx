@@ -27,19 +27,21 @@ export const CreateConversationTagsModal: React.FC<
     <>
       <div className="create-conversation-tags-modal-container">
         <div className="create-conversation-tags-modal-header">
-          <span className="font-12-bold-tertiary">
+          <span className="font-14-bold-tertiary">
             {tagToEdit ? 'Edit' : 'Create New'} Tag
           </span>
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            width={16}
-            height={16}
-            alt="close create tag modal icon"
-            onClick={onClose}
-          />
+          <span className="closeIcon">
+            <img
+              src={SHARED_SVGS.CloseIconNew}
+              width={16}
+              height={16}
+              alt="close create tag modal icon"
+              onClick={onClose}
+            />
+          </span>
         </div>
         <div className="create-conversation-tags-modal-input seller-font-size-regular primary-font-regular">
-          <span className="font-10-regular-tertiary">
+          <span className="font-12-regular-tertiary">
             Tag Name<span className="required">*</span>
           </span>
           <ZoInputText
@@ -47,7 +49,7 @@ export const CreateConversationTagsModal: React.FC<
             value={inputTag}
             placeholder="Enter Tag Name"
             startAdornment={
-              <SHARED_SVGS.PriceTag width={16} height={16} color="#262626" />
+              <SHARED_SVGS.PriceTag width={18} height={18} color="#262626" />
             }
             containerStyles={{
               borderRadius: '6px',
@@ -70,6 +72,7 @@ export const CreateConversationTagsModal: React.FC<
             variant="secondary"
             className="create-conversation-tags-modal-footer-cancel seller-font-size-medium primary-font-semibold"
             label={'Cancel'}
+            style={{ height: '38px' }}
           />
           <ZoButton
             onClick={() => {
@@ -83,6 +86,7 @@ export const CreateConversationTagsModal: React.FC<
             variant="primary"
             className="create-conversation-tags-modal-footer-create seller-font-size-medium primary-font-semibold"
             label={'Create'}
+            style={{ height: '38px' }}
           />
         </div>
       </div>

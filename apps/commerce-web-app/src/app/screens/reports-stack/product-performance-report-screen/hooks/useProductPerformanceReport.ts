@@ -152,8 +152,7 @@ export const useProductPerformanceReport = () => {
       title: 'Total Sales Value',
       value: reportSummaryCurrencyValue(
         productPerformanceReportAPIResponse?.data?.totalSalesValue
-          ? Number(productPerformanceReportAPIResponse?.data?.totalSalesValue) /
-              100
+          ? Number(productPerformanceReportAPIResponse?.data?.totalSalesValue)
           : 0,
         'Total Sales Value'
       ),

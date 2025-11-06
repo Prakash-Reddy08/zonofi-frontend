@@ -15,6 +15,10 @@ export const AppNavigator = () => {
         path={ALL_ROUTES.THREAD_BASE_ROUTE.path}
         element={<ThreadsListScreen />}
       />
+      <Route
+        path={ALL_ROUTES.THREAD_GROUPS_ROUTE.path}
+        element={<ThreadsListScreen />}
+      />
       {/* <Route
         path={ALL_ROUTES.CAMPAIGNS_BASE_ROUTE.path}
         element={<Campaigns />}

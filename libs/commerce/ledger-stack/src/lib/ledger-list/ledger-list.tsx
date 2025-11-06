@@ -74,25 +74,22 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
     return ledgers?.map((ledger) => {
       return {
-        documentNumber:
-          (
-            <div
-              style={{ display: 'flex', flexDirection: 'column', margin: 0 }}
+        documentNumber: (
+          <div style={{ display: 'flex', flexDirection: 'column', margin: 0 }}>
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                color: theme.text.primary,
+                marginBottom: 2,
+                marginTop: 0,
+              }}
             >
-              <p
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  marginBottom: 2,
-                  marginTop: 0,
-                }}
-              >
-                {ledger?.docNumber}
-              </p>
-              {ledger?.isProvisional && getReconFlag()}
-            </div>
-          ) ?? '-',
+              {ledger?.docNumber}
+            </p>
+            {ledger?.isProvisional && getReconFlag()}
+          </div>
+        ),
         date: ledger?.transactionDate
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',
@@ -109,7 +106,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             }}
           >
             {' '}
-            {getFormattedAmount(ledger?.creditAmount)}
+            {getFormattedAmount(ledger?.creditAmount, true)}
           </Text>
         ),
         debited: (
@@ -122,7 +119,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               ...textStyle,
             }}
           >
-            {getFormattedAmount(ledger?.debitAmount)}
+            {getFormattedAmount(ledger?.debitAmount, true)}
           </Text>
         ),
         referenceNumber: ledger?.chequeNumber ?? '-',
@@ -131,7 +128,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           : '-',
         balance: (
           <Text style={{ color: theme.text.primary, ...textStyle }}>
-            {getFormattedAmount(ledger.balance)}
+            {getFormattedAmount(ledger.balance, true)}
           </Text>
         ),
         action:

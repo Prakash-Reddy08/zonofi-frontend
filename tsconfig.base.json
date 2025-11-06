@@ -21,6 +21,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
+      "@zonofi/auth": ["libs/auth/src/index.ts"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],

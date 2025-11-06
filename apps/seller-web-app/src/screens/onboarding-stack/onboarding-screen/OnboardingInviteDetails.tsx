@@ -178,7 +178,7 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
         <View style={styles.detailsRow3}>
           {renderItem(
             'Mobile Number',
-            formatNumber('+91 ' + inviteDetails?.buyer?.phone?.slice(3)),
+            formatNumber('+' + inviteDetails?.buyer?.phone),
             '48%'
           )}
           {renderItem(

@@ -19,6 +19,7 @@ import {
   FilterButton,
   useCustomDateRange,
   getSearchResultString,
+  EndListView,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -26,15 +27,13 @@ import {
   FilterRoute,
   OrderDataResponse,
 } from '@zonofi/zono-money-store';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
   const {
     ordersData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     lastPath,
     onOrderItemPress,
     titleMap,
@@ -60,6 +59,7 @@ export const OrderListScreen: React.FC = () => {
     isLoading,
     filterPage,
     setFilterPage,
+    isEndOfList,
   } = useOrderList();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
@@ -181,24 +181,26 @@ export const OrderListScreen: React.FC = () => {
                 {searchParameter?.parameterId?.length >= 0 ||
                 (searchParameter?.parameterId === 'searchKeyword' &&
                   searchParameter?.value?.length === 0) ? (
-                  (dataToRender as OrderDataResponse[])?.map(
-                    (orderItem: OrderDataResponse) => (
-                      <OrderCard
-                        key={orderItem.id}
-                        orderItem={orderItem}
-                        onOrderItemPress={onOrderItemPress}
-                      />
-                    )
-                  )
+                  <>
+                    {(dataToRender as OrderDataResponse[])?.map(
+                      (orderItem: OrderDataResponse) => (
+                        <OrderCard
+                          key={orderItem.id}
+                          orderItem={orderItem}
+                          onOrderItemPress={onOrderItemPress}
+                        />
+                      )
+                    )}
+                    <div ref={lastItemRef} />
+                    {!isEndOfList && <SpinnerLoader />}
+                    {isEndOfList && <EndListView />}
+                  </>
                 ) : (
                   <EmptyStateView
                     imageSrc={emptyStateMap[lastPath as string]?.image}
                     message={emptyStateMap[lastPath as string]?.message}
                   />
                 )}
-
-                <View ref={lastItemRef} />
-                {pageNo > 1 && isPageLoading && <SpinnerLoader />}
               </View>
             )}
           </>

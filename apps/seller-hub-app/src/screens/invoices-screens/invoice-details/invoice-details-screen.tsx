@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import './invoice-details-screen.scss';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate } from 'react-router-dom';
 import {

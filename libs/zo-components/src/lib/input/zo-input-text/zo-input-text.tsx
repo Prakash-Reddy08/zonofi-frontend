@@ -7,13 +7,20 @@ import {
 import React, {
   CSSProperties,
   InputHTMLAttributes,
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
+import { getCurrencySign, splitPhoneNumber } from '@zonofi/common';
+import { CountryCodeSelector } from './country-code-selector';
+import { i18nService } from '@zonofi/i18n';
+
+type InputVariants = 'default' | 'currency' | 'phone';
 
 export interface InputTextProps {
   /**
@@ -150,6 +157,8 @@ export interface InputTextProps {
   maxLength?: number;
   containerStyles?: CSSProperties;
   inputStyles?: CSSProperties;
+
+  inputVariant?: InputVariants;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -173,7 +182,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   textFeildStyleProps,
   inputFieldProps,
   key,
-  ref,
+  ref: externalRef,
   onKeyDown,
   focusInput = false,
   onFocus,
@@ -190,15 +199,23 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   maxLength,
   containerStyles,
   inputStyles,
+  inputVariant = 'default',
 }) => {
-  if (!ref) {
-    ref = useRef<HTMLInputElement>(null);
-  }
+  const internalRef = useRef<HTMLInputElement>(null);
+  const ref = externalRef || internalRef;
+  const isInternalChange = useRef(false);
 
   const [val, setVal] = useState<string | number | null>(
     inputType === 'number' && value ? Number(value) : value || ''
   );
   const [isFocused, setIsFocused] = useState(false);
+  const [currentCountryCode, setCurrentCountryCode] = useState<
+    string | undefined
+  >();
+
+  useEffect(() => {
+    setVal(inputType === 'number' && value ? Number(value) : value || '');
+  }, [value, inputType]);
 
   useEffect(() => {
     if (focusInput) {
@@ -209,50 +226,162 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }, [focusInput]);
 
   useEffect(() => {
-    setVal(inputType === 'number' && value ? Number(value) : value || '');
-  }, [value, inputType]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value;
-
-    if (inputType === 'number') {
-      if (inputValue === '') {
-        setVal('');
+    if (inputVariant === 'phone') {
+      if (isInternalChange.current) {
+        isInternalChange.current = false;
         return;
       }
+      const initialValue = (value ?? '') as string;
+      const phoneData = splitPhoneNumber(initialValue);
 
-      if (!/^\d+$/.test(inputValue)) return;
-
-      if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
-
-      const numericValue = Number(inputValue);
-
-      if (!_.isUndefined(min) && numericValue < min) {
-        setVal(min);
-        return;
+      // Store country code separately
+      const dialCode = phoneData.dialCode || '';
+      if (dialCode && dialCode !== currentCountryCode) {
+        setCurrentCountryCode(dialCode);
+      } else {
+        setCurrentCountryCode(i18nService.getCurrentDialCode());
       }
 
-      if (!_.isUndefined(max) && numericValue > max) {
-        setVal(max);
-        return;
+      // Store only phone number in val
+      const newPhone = phoneData.phone || '';
+      if (val !== newPhone) {
+        setVal(newPhone);
       }
-
-      setVal(numericValue);
-    } else {
-      setVal(inputValue);
     }
-  };
+  }, [inputVariant, value, currentCountryCode]);
 
-  const mergedStyles = {
-    height: 'auto',
-    padding: '10px 0px',
-    fontSize: '16px',
-    fontFamily: 'Segoe-UI-VF',
-    outline: 'none',
-    zIndex: 99,
-    borderRadius: 6,
-    ...(inputFieldProps?.style || {}),
-  };
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const inputValue = e.target.value;
+      isInternalChange.current = true;
+
+      if (inputType === 'number') {
+        if (inputValue === '') {
+          setVal('');
+          return;
+        }
+
+        if (!/^\d+$/.test(inputValue)) return;
+
+        if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
+
+        const numericValue = Number(inputValue);
+
+        if (!_.isUndefined(min) && numericValue < min) {
+          setVal(min);
+          return;
+        }
+
+        if (!_.isUndefined(max) && numericValue > max) {
+          setVal(max);
+          return;
+        }
+
+        setVal(numericValue);
+      } else {
+        setVal(inputValue);
+      }
+    },
+    [inputType, max, maxLength, min]
+  );
+
+  const handleBlur = useCallback(
+    (e: React.FocusEvent<HTMLInputElement>) => {
+      setIsFocused(false);
+      if (inputVariant === 'phone') {
+        const codeWithoutPlus = currentCountryCode?.replace(/^\+/, '');
+        onBlur(`${codeWithoutPlus}${String(val)}`);
+        isInternalChange.current = false;
+      } else {
+        onBlur(e?.target?.value);
+      }
+    },
+    [onBlur, inputVariant, currentCountryCode, val]
+  );
+  const handleFocus = useCallback(
+    (e: React.FocusEvent<HTMLInputElement>) => {
+      setIsFocused(true);
+      onFocus?.(e);
+    },
+    [onFocus]
+  );
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(e, ref?.current?.value || '');
+    },
+    [onKeyDown, ref]
+  );
+
+  const handleCountryCodeChange = useCallback(
+    (code: string) => {
+      setCurrentCountryCode(code);
+      // Always pass full phone number with country code
+      setVal('');
+      onBlur('');
+      // isInternalChange.current = true;
+    },
+    [onBlur]
+  );
+
+  // Memoize merged input styles
+  const getPrefix = useCallback(() => {
+    if (inputVariant === 'currency') {
+      return (
+        <span className="custom-adornment-class">{getCurrencySign()}</span>
+      );
+    }
+    if (inputVariant === 'phone') {
+      return (
+        <span className="custom-adornment-class">
+          <CountryCodeSelector
+            initial={currentCountryCode}
+            disabled={disabled}
+            onChange={handleCountryCodeChange}
+          />
+        </span>
+      );
+    }
+    if (startAdornment) {
+      return <span className="custom-adornment-class">{startAdornment}</span>;
+    }
+    return undefined;
+  }, [
+    inputVariant,
+    currentCountryCode,
+    disabled,
+    startAdornment,
+    handleCountryCodeChange,
+  ]);
+
+  const mergedStyles = useMemo(
+    () => ({
+      height: 'auto',
+      padding: '10px 0px',
+      fontSize: '16px',
+      fontFamily: 'Segoe-UI-VF',
+      outline: 'none',
+      zIndex: 99,
+      borderRadius: 6,
+      ...(inputFieldProps?.style || {}),
+    }),
+    [inputFieldProps?.style]
+  );
+
+  const inputProps = useMemo(
+    () => ({
+      style: {
+        paddingLeft: 12,
+        paddingRight: 12,
+        fontSize: 16,
+        fontFamily: 'Segoe-UI-VF',
+        ...(inputStyles || {}),
+      },
+      startAdornment: getPrefix(),
+      endAdornment: endAdornment || undefined,
+    }),
+    [endAdornment, inputStyles, getPrefix]
+  );
 
   return (
     <div
@@ -291,14 +420,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         placeholder={placeholder}
         variant={varient}
         onChange={handleInputChange}
-        onFocus={(e) => {
-          setIsFocused(true);
-          onFocus && onFocus(e);
-        }}
-        onBlur={(e) => {
-          setIsFocused(false);
-          onBlur(e?.target?.value);
-        }}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         style={{ ...(containerStyles || {}) }}
         required={required}
         disabled={disabled}
@@ -332,22 +455,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           shrink: true,
           className: 'input_text__label',
         }}
-        InputProps={{
-          style: {
-            paddingLeft: 12,
-            paddingRight: 12,
-            fontSize: 16,
-            fontFamily: 'Segoe-UI-VF',
-            ...(inputStyles || {}),
-          },
-          startAdornment: startAdornment && (
-            <span className="custom-adornment-class">{startAdornment}</span>
-          ),
-          endAdornment: endAdornment && endAdornment,
-        }}
+        InputProps={inputProps}
         inputProps={{
-          type: inputType, // Dynamically set the input type
-          onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
+          type: inputType,
+          onKeyDown: handleKeyDown,
           dir: textDirection,
           ...inputFieldProps,
           style: mergedStyles,

@@ -1,3 +1,5 @@
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
+import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
 import {
   AddPrincipalUserRequest,
   dispatch,
@@ -13,7 +15,7 @@ import {
   useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface FormState {
   gstin: string;
@@ -191,6 +193,8 @@ export const useAddPrincipalUser = ({
   const [fetchPrincipalUser, fetchPrincipalUserResponse] =
     useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>();
+  const dialCode = i18nService.getCurrentDialCode();
 
   const handleInputChange = (name: keyof FormState, value: string) => {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -204,7 +208,7 @@ export const useAddPrincipalUser = ({
     }
 
     if (name === 'mobileNumber') {
-      if (/^\d{0,10}$/.test(value)) {
+      if (value.length <= getPhoneMaxLength()) {
         setFormData((prev) => ({ ...prev, [name]: value }));
       }
       return;
@@ -264,8 +268,13 @@ export const useAddPrincipalUser = ({
 
     if (!formData.mobileNumber) {
       newErrors.mobileNumber = 'Mobile number is required';
-    } else if (formData.mobileNumber.length !== 10) {
-      newErrors.mobileNumber = 'Mobile number must be 10 digits';
+    } else if (formData.mobileNumber.length) {
+      const phone =
+        isOpen.text === 'Edit'
+          ? splitPhoneNumber(formData.mobileNumber).phone
+          : formData.mobileNumber;
+      if (phone.length !== getPhoneMaxLength())
+        newErrors.mobileNumber = `Mobile number must be ${getPhoneMaxLength()} digits`;
     }
 
     if (!formData.businessCategory) {
@@ -283,6 +292,13 @@ export const useAddPrincipalUser = ({
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
+  useEffect(() => {
+    const current = COUNTRIES_DATA.find(
+      (x) => x.dial_code === dialCode || x.code === 'IN'
+    );
+    setSelectedCountry(current);
+  }, [dialCode]);
 
   const submitForm = async () => {
     setIsSubmitting(true);
@@ -306,7 +322,7 @@ export const useAddPrincipalUser = ({
         accountStatus:
           accountStatusOption?.find((i) => i.title === formData?.accountStatus)
             ?.id || formData?.accountStatus,
-        mobile: '091' + formData.mobileNumber,
+        mobile: formData.mobileNumber,
         address: {
           address1: formData.addressLine1,
           city: formData.city,
@@ -314,6 +330,9 @@ export const useAddPrincipalUser = ({
           pincode: formData.pinCode,
         },
         isTrialDataNeeded: formData.isTrialDataNeeded,
+        isoCountryCode: selectedCountry?.code,
+        defaultCurrencyCode: selectedCountry?.currency_code,
+        timeZone: selectedCountry?.time_zones?.[0],
       };
 
       // Only add GST-related fields if GST toggle is on and GST number exists
@@ -395,7 +414,7 @@ export const useAddPrincipalUser = ({
         state: workspceDetails?.businessDetails?.physicalAddress?.state,
         pinCode: workspceDetails?.businessDetails?.physicalAddress?.pincode,
         contactName: workspceDetails?.user?.firstName,
-        mobileNumber: workspceDetails?.user?.mobile.substring(3),
+        mobileNumber: workspceDetails?.user?.mobile,
         email: workspceDetails?.user?.email,
         accountStatus: workspceDetails?.businessDetails?.accountStatus
           ? statusMap[workspceDetails.businessDetails.accountStatus] || 'Hold'

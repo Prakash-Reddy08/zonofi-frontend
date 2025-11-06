@@ -5,7 +5,12 @@ import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
-import { AppListCodes, AppTabList, MasterEnum } from '@zonofi/seller-rtk-store';
+import {
+  AppListCodes,
+  AppTabList,
+  ErpSystemsAppEnum,
+  MasterEnum,
+} from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
@@ -15,6 +20,7 @@ import moment from 'moment';
 import { ZoSyncInstallView } from '../zo-sync-install-view/zo-sync-install-view';
 import { SFTPCredentialsDrawer } from '../sftp-credentials-drawer/sftp-credentials-drawer';
 import { RazorPayInstallView } from '../razorpay-install-view/razorpay-install-view';
+import { ZohoInstallView } from '../zoho-install-view/zoho-install-view';
 
 interface MetadataItemProps {
   label: string;
@@ -95,6 +101,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setShowSFTPCredentialsDrawer,
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
+    triggerToastMessage,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -144,8 +151,17 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           secondaryButtonText="Uninstall"
           onSecondaryButtonClick={onUninstall}
           isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
-          showGenerateButton={id === AppListCodes.ZOTOKAPIS && installed}
-          onGenerateButtonClick={onGenerateCredentials}
+          showGenerateButton={
+            [AppListCodes.ZOTOKAPIS, AppListCodes.ZOHO].includes(id) &&
+            installed
+          }
+          onGenerateButtonClick={() => {
+            onGenerateCredentials(
+              id === AppListCodes.ZOTOKAPIS
+                ? ErpSystemsAppEnum.THIRD_PARTY
+                : ErpSystemsAppEnum.ZOHO
+            );
+          }}
           isGenerateLoading={generateCredentialsResponse?.isLoading}
           primaryButtonIcon={
             [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
@@ -240,6 +256,13 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             />
           )}
           {installed && AppListCodes.RAZORPAY === id && <RazorPayInstallView />}
+          {installed && AppListCodes.ZOHO === id && (
+            <ZohoInstallView
+              generateCredentialsResponse={generateCredentialsResponse}
+              onGenerateButtonClick={onGenerateCredentials}
+              triggerToastMessage={triggerToastMessage}
+            />
+          )}
         </DetailWrapper>
       )}
       {isInstallModalOpen && (

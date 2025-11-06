@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: 14px;
   align-items: flex-start;
-  padding: 18px 20px;
+  padding: 16px;
   box-sizing: border-box;
   background: #ffffff;
   border-bottom: 1px solid #f0f0f0;
@@ -64,7 +64,7 @@
     &-btn {
       display: flex;
       flex-direction: row;
-      gap: 2px;
+      gap: 4px;
       padding: 2px 4px;
       border-radius: 2px;
       box-sizing: border-box;
@@ -98,6 +98,7 @@
       top: 30px;
       left: 0;
       z-index: 999;
+      width: 168px;
 
       &-header {
         align-self: flex-start;
@@ -155,9 +156,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 4.5px 4.5px;
+    padding: 2px 2px;
     box-sizing: border-box;
-    background-color: #32a7e8;
+    background-color: #EBF6FD;
     border-radius: 4px;
     cursor: pointer;
   }
@@ -216,6 +217,7 @@
         fill: #ceeaf9 !important;
         color: #ceeaf9 !important;
       }
+
       &-delete:hover {
         background-color: #f7cfc5;
       }
@@ -224,7 +226,7 @@
     &-add {
       display: flex;
       flex-direction: row;
-      gap: 2px;
+      gap: 4px;
       padding: 2px 4px;
       background-color: #32a7e8;
       align-items: center;
@@ -280,6 +282,7 @@
     &-header {
       color: #262626;
     }
+
     &-description {
       color: #595959;
     }

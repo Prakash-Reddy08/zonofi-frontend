@@ -10,3 +10,4 @@ export * from './payment-modal';
 export * from './payment-invoice';
 export * from './action-view';
 export * from './payment-input';
+export * from './accept-payment-screen-content';

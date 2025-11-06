@@ -658,6 +658,9 @@ export interface AdditionalSetting {
 
 export interface Settings {
   type: string;
+  agentSettings?: {
+    enableB2COrderAgent?: boolean;
+  };
   menuOptions: MenuOption[];
   welcomeMessage: WelcomeMessage;
   salesParentMenuOptions?: MenuOption[];
@@ -690,19 +693,20 @@ export interface UpdateMessageBotSettingRequest {
   };
   body: {
     name?: string;
+    intent?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;
         sessionExpiryTimeout?: number;
         startCondition?: {
-          logicalOperator: string;
+          logicalOperator: string | null;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
         audience?: {
           operator: DefaultBotOperatorEnum;
-          segments: { id: string; name: string }[];
-          channels: { id: string; name: string }[];
-          customers: {
+          segments?: { id: string; name: string }[];
+          channels?: { id: string; name: string }[];
+          customers?: {
             id: string;
             name: string;
             phoneNumber: string;
@@ -722,6 +726,9 @@ export interface UpdateMessageBotSettingRequest {
         welcomeMessage?: {
           en?: string;
           hi?: string;
+        };
+        agentSettings?: {
+          enableB2COrderAgent: boolean;
         };
         menuOptions?: {
           title: {
@@ -761,6 +768,7 @@ export interface UpdateMessageBotSettingRequest {
         salesCheckInFormId?: string;
       };
     }[];
+
     scheduleOptions?: {
       occurrence: 'one-off' | 'recurring';
       recurringType?: 'rate' | 'cron';

@@ -328,9 +328,9 @@
 
   .message-body {
     font-size: 16px !important;
-    padding: 6px;
+    padding: 4px 6px 0px 6px !important;
     padding-bottom: 2px;
-    line-height: 24px;
+    // line-height: 24px;
     word-wrap: break-word;
   }
 
@@ -384,6 +384,43 @@
     }
   }
 
+  .inputs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+
+    .input-item {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+
+      .input-dial-code {
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+
+      &-send {
+        width: 40px;
+        height: 40px;
+        border-radius: 50px;
+        position: relative;
+        flex-shrink: 0;
+        cursor: pointer;
+
+        &-icon {
+          position: absolute;
+          top: 11px;
+          left: 13px;
+        }
+      }
+    }
+  }
+
   .group-info-container {
     display: flex;
     flex-direction: row;
@@ -397,7 +434,7 @@
       display: flex;
       flex-direction: column;
       color: #000;
-      font-family: var(--Typeface-Family-Body-1, 'Segoe-UI-VF');
+      font-family: 'SF-Pro-Display-Regular';
       font-size: 14px;
       line-height: 20px;
       text-overflow: ellipsis;
@@ -408,7 +445,7 @@
         font-size: 10px;
         line-height: 14px;
         color: #8c8c8c;
-        font-family: var(--Typeface-Family-Body-1, 'Segoe-UI-VF');
+        font-family: 'SF-Pro-Display-Regular';
       }
     }
 

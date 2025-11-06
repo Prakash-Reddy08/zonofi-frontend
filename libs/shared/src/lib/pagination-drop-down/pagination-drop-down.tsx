@@ -51,14 +51,15 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         borderRadius: 6,
         boxShadow: '0 3px 8px rgba(0,0,0,0.15)',
         background: theme.dropDown.background,
+        padding: '4px 0',
       }}
     >
-      {options.map((item) => (
+      {/* {options.map((item) => (
         <div
           key={item.id}
           onClick={() => onItemPress(item.id)}
           style={{
-            padding: '6px 10px',
+            padding: '6px 16px',
             color: theme.text.primary,
             fontFamily: theme.fontConfig.regular.fontFamily,
             cursor: 'pointer',
@@ -67,7 +68,29 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         >
           {item.mainText}
         </div>
-      ))}
+      ))} */}
+      {options.map((item) => {
+        const [isHovered, setIsHovered] = useState(false);
+        return (
+          <div
+            key={item.id}
+            onClick={() => onItemPress(item.id)}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            style={{
+              padding: '6px 30px 6px 10px',
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              cursor: 'pointer',
+              backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
+              transition: 'background-color 0.2s ease',
+            }}
+            id="custom-header-pagination"
+          >
+            {item.mainText}
+          </div>
+        );
+      })}
     </div>
   );
 
@@ -150,6 +173,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         border: 'none',
         background: 'transparent',
         zIndex: 99999,
+        margin: '2px 5px',
       }}
     >
       {renderDropdown()}

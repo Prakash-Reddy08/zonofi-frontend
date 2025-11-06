@@ -164,6 +164,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     media = [],
     actionBy,
     reply,
+    chnType,
   } = message || {};
 
   const type =
@@ -217,7 +218,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     mobile,
   } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
@@ -463,6 +464,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       : undefined,
     isTextMessage,
     msgType: type,
+    chnType,
     text,
     timetoken: String(timetoken),
     bannerData,

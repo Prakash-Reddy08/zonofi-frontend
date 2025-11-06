@@ -3,6 +3,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
+import { getPhoneMaxLength } from '@zonofi/common';
 
 interface AddUpiIdDrawerBodyProps {
   companyName: string;
@@ -128,10 +129,9 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="phoneNumber"
+            value={addUpiIdsData.mobileNo}
             onBlur={(val) => handleUpiIdsChange('mobileNo', val)}
-            startAdornment={
-              <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
-            }
+            inputVariant="phone"
             placeholder="Enter Phone Number"
             error={!addUpiIdsErrors.mobileNo?.success}
             showIcon={!addUpiIdsErrors.mobileNo?.success}
@@ -145,17 +145,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
                 color: 'red',
               },
             }}
-            inputFieldProps={{
-              name: 'mobileNo',
-              value: addUpiIdsData.mobileNo,
-              onChange: (e: { target: { value: string } }) => {
-                const value = e.target.value
-                  .replace(/[^0-9\s]/g, '')
-                  .toUpperCase();
-                value.length <= 10 && handleUpiIdsChange('mobileNo', value);
-              },
-              maxLength: 10,
-            }}
+            maxLength={getPhoneMaxLength()}
           />
         </div>
       </div>

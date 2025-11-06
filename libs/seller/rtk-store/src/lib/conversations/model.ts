@@ -73,6 +73,7 @@ export interface ConversationData {
   workspaceId: string;
   customerId: string;
   summary?: string;
+  chatId?: string;
 }
 
 export interface ConversationMetadata {
@@ -196,6 +197,8 @@ export interface ConversationMessage {
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;
+  isWidgetChat?: boolean;
+  chatId?: string;
 }
 
 export interface MessageMediaRequest {

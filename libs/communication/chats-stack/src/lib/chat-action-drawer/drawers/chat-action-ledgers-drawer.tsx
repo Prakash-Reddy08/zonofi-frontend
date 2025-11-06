@@ -84,8 +84,8 @@ export const ChatActionsLedgersDrawer: React.FC<
     return date_.setDate(date_.getDate() + 1);
   };
   const defaultInitialDates = {
-    startDate: new Date(moment().subtract(30, 'days').format()),
-    endDate: new Date(addDays(currentDate)),
+    startDate: moment().subtract(30, 'days').startOf('day').toDate(), // 30 days ago, 00:00:00
+    endDate: moment().endOf('day').toDate(), // today, 23:59:59
   };
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
@@ -124,15 +124,15 @@ export const ChatActionsLedgersDrawer: React.FC<
             : 'Payment Transaction',
         credited: (
           <span style={{ color: '#EA0500' }}>
-            {getFormattedAmount(ledger?.creditAmount)}
+            {getFormattedAmount(ledger?.creditAmount, true)}
           </span>
         ),
         debit: (
           <span style={{ color: '#6BBE4E' }}>
-            {getFormattedAmount(ledger?.debitAmount)}
+            {getFormattedAmount(ledger?.debitAmount, true)}
           </span>
         ),
-        balance: getFormattedAmount(ledger?.balance),
+        balance: getFormattedAmount(ledger?.balance, true),
         referenceNo: ledger?.paymentId ?? '-',
       };
     });

@@ -25,19 +25,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     currentScreen,
     setCurrentScreen,
     currency,
-    setCurrency,
-    activeCustomers,
-    setActiveCustomers,
     selectedPlan,
     plans,
     features,
     handlePlanSelect,
-    formatPrice,
     subscribeAPIResponse,
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
     handleSignAgreement,
+    isEnterprisePlan,
+    getPlansIcon,
   } = usePaymentModal();
 
   useEffect(() => {
@@ -105,33 +103,22 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               handleSignAgreement={handleSignAgreement}
             />
           ) : currentScreen === 'planSelection' ? (
-            <>
-              {/* {!isPaymentScreen && (
-                <div className="subscription-status primary-font-regular">
-                  <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
-                  You don't have a active plan to publish campaign
-                </div>
-              )} */}
-              <PricingScreen
-                plans={plans}
-                features={features}
-                activeCustomers={activeCustomers}
-                setIsOpen={setIsOpen}
-                formatPrice={formatPrice}
-                currency={currency}
-                setCurrency={setCurrency}
-                handlePlanSelect={handlePlanSelect}
-                setActiveCustomers={setActiveCustomers}
-                handleSuggestPlan={handleSuggestPlan}
-                isLoading={subscribeAPIResponse?.isLoading}
-                selectedPlan={selectedPlan}
-                isPaymentScreen={donstShowOverlay}
-                currentPlan={currentPlan}
-              />
-            </>
+            <PricingScreen
+              plans={plans}
+              features={features}
+              setIsOpen={setIsOpen}
+              currency={currency}
+              handlePlanSelect={handlePlanSelect}
+              handleSuggestPlan={handleSuggestPlan}
+              isLoading={subscribeAPIResponse?.isLoading}
+              selectedPlan={selectedPlan}
+              isPaymentScreen={donstShowOverlay}
+              currentPlan={currentPlan}
+              isEnterprisePlan={isEnterprisePlan}
+              getPlansIcon={getPlansIcon}
+            />
           ) : currentScreen === 'purchasePlan' ? (
             <PurchasePlan
-              formatPrice={formatPrice}
               paymentPageUrl={subscribeAPIResponse?.data?.url || ''}
               setCurrentScreen={setCurrentScreen}
               setIsOpen={setIsOpen}

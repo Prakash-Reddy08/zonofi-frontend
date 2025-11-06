@@ -30,7 +30,7 @@ export const MessagesReactions: React.FC<MessagesReactionsWebProps> = ({
           <Emoji unified={reaction?.emoji} size={16} />
         </div>
         {reaction?.count > 1 && (
-          <span className="primary-font-regular reaction-count">
+          <span className="tertiary-font-regular reaction-count">
             {reaction.count}
           </span>
         )}

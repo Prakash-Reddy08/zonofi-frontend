@@ -1,11 +1,18 @@
 import React from 'react';
 import './unauthorized-screen.scss';
-import { useLocation } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES, SVGS, Text, View } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../layout';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  CommonButton,
+  SELLER_WEBAPP_ROUTES,
+  SVGS,
+  Text,
+  View,
+} from '@zonofi/seller-hub';
+import { ScreenWrapper } from '../layout';
 
 export const UnauthorizedScreen: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isError = location.pathname === SELLER_WEBAPP_ROUTES.ERROR_SCREEN;
 
   return (
@@ -21,6 +28,18 @@ export const UnauthorizedScreen: React.FC = () => {
             ? 'Link is valid for 24 hours only. To get a fresh link, please message us again on WhatsApp.'
             : `The requested URL\n“${location.pathname}”\n was not found on this server.`}
         </Text>
+        <View>
+          <CommonButton
+            text="Home"
+            onPress={() => {
+              navigate(SELLER_WEBAPP_ROUTES.LOGIN);
+            }}
+            style={{
+              width: 100,
+              padding: '10px 0',
+            }}
+          />
+        </View>
       </View>
     </ScreenWrapper>
   );

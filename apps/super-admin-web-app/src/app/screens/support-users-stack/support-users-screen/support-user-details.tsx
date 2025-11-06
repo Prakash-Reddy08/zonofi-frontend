@@ -92,7 +92,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
     fullName: `${teamMember?.firstName ? teamMember?.firstName : ''} ${
       teamMember?.lastName ? teamMember?.lastName : ''
     }`,
-    mobileNumber: teamMember?.mobile?.slice(3, teamMember?.mobile?.length),
+    mobileNumber: teamMember?.mobile,
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
@@ -169,8 +169,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
       });
     } else if (updateMobileResponse?.isError) {
       if (
-        teamMember?.mobile?.slice(3, teamMember?.mobile?.length) !==
-          teamDetails?.mobileNumber &&
+        teamMember?.mobile !== teamDetails?.mobileNumber &&
         //@ts-ignore
         updateMobileResponse?.error?.data?.message?.includes('mobile')
       ) {
@@ -417,10 +416,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
       if (teamDetails?.emailAdress !== teamMember?.email) {
         updateEmailId();
       }
-      if (
-        teamDetails?.mobileNumber !==
-        teamMember?.mobile?.slice(3, teamMember?.mobile?.length)
-      ) {
+      if (teamDetails?.mobileNumber !== teamMember?.mobile) {
         updateMobileNumber();
       }
     }
@@ -681,7 +677,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
                 // placeHolderText="Enter Mobile Number"
                 title="Mobile Number*"
                 isMobileNumber
-                countryCode={'+91 '}
+                countryCode={'+'}
                 // isCopy
                 disabled={!isMobileEdit}
                 editable={true}

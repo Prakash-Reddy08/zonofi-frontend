@@ -349,7 +349,8 @@ export const useSyncNowCustom = () => {
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: sellerWorkspaceIdUserData || workspaceId,
+          sellerWorkspaceId:
+            configDataOrder?.userData?.workspaceId || sellerWorkspaceId,
           timestamp: epochTime,
         },
       }).unwrap();

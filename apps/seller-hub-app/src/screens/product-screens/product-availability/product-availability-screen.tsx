@@ -5,7 +5,7 @@ import {
   ProductList,
   useProductList,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   dispatch,
   ProductCardVariant,
@@ -20,9 +20,7 @@ import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 export const ProductAvailablityScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -44,6 +42,7 @@ export const ProductAvailablityScreen: React.FC = () => {
     setSharing,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   } = useProductList();
 
   return (
@@ -106,8 +105,6 @@ export const ProductAvailablityScreen: React.FC = () => {
         data={productsData}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
         variant={
           sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
         }
@@ -121,6 +118,7 @@ export const ProductAvailablityScreen: React.FC = () => {
         showFilter={showFilter}
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
+        isEndOfList={isEndOfList}
       />
     </BaseLayout>
   );

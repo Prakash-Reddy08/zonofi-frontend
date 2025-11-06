@@ -67,6 +67,10 @@ import {
   CampaignAttemptsRequest,
   DeleteCampaignAudienceResponse,
   DeleteCampaignAudienceRequest,
+  DeleteCamapaignTeamMemberResponse,
+  DeleteCampaignTeamMemberRequest,
+  DeleteBotFromCampaignResponse,
+  DeleteBotFromCampaignRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
@@ -356,7 +360,14 @@ export const campaginsApi = Api.injectEndpoints({
                 selected: false,
               })
             );
-            const typeArray = data?.type?.map((type) => ({
+            const audienceTypeArray = data?.audienceType?.map((type) => ({
+              id: type,
+              name: type,
+              eitherOr: true,
+              selected: false,
+            }));
+
+            const adSourceArray = data?.adSource?.map((type) => ({
               id: type,
               name: type,
               eitherOr: true,
@@ -377,11 +388,20 @@ export const campaginsApi = Api.injectEndpoints({
               'false'
             )?.filter((x: any) => x?.value);
 
-            const typeList = mapDataToInputItems(
-              typeArray,
+            const audienceTypeList = mapDataToInputItems(
+              audienceTypeArray,
               'id',
               'name',
-              'false'
+              'false',
+              true
+            )?.filter((x: any) => x?.value);
+
+            const adSourceList = mapDataToInputItems(
+              adSourceArray,
+              'id',
+              'name',
+              'false',
+              true
             )?.filter((x: any) => x?.value);
 
             dispatch(
@@ -390,7 +410,8 @@ export const campaginsApi = Api.injectEndpoints({
                 filters: {
                   campaignStatus: statusList,
                   imagePreview: imagePreviewList,
-                  type: typeList,
+                  audienceType: audienceTypeList,
+                  adSource: adSourceList,
                 },
               })
             );
@@ -400,7 +421,8 @@ export const campaginsApi = Api.injectEndpoints({
                 filters: {
                   campaignStatus: statusList,
                   imagePreview: imagePreviewList,
-                  type: typeList,
+                  audienceType: audienceTypeList,
+                  adSource: adSourceList,
                 },
               })
             );
@@ -420,7 +442,7 @@ export const campaginsApi = Api.injectEndpoints({
                 filterKey: ListFilterKeys.CampaignStatus,
               },
               {
-                dataKey: 'type',
+                dataKey: 'audienceType',
                 idKey: '',
                 valueKey: '',
                 filterKey: ListFilterKeys.CampaignType,
@@ -633,6 +655,34 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    deleteCampaignTeamMember: builder.mutation<
+      DeleteCamapaignTeamMemberResponse,
+      DeleteCampaignTeamMemberRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/commerce-v2/campaigns/team-member/${args.workspaceId}/${args.campaignId}`,
+          method: 'DELETE',
+          params: { sellerWorkspaceId: args.workspaceId },
+          body: args.body,
+        };
+      },
+    }),
+
+    deleteBotFromCampaign: builder.mutation<
+      DeleteBotFromCampaignResponse,
+      DeleteBotFromCampaignRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/api-qa.zono.digital/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId: args.sellerWorkspaceId },
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -659,4 +709,6 @@ export const {
   useLazyGetCampaignAudienceQuery,
   useLazyGetCampaignAttemptsQuery,
   useDeleteCampaignAudienceMutation,
+  useDeleteCampaignTeamMemberMutation,
+  useDeleteBotFromCampaignMutation,
 } = campaginsApi;

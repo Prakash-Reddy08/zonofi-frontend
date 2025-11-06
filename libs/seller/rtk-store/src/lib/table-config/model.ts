@@ -1050,7 +1050,9 @@ export type SalesTeamClockInReportColumnKey =
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'paymentsCollectedByCheque'
+  | 'clockInLocation'
+  | 'clockOutLocation';
 
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'

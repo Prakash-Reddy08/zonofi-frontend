@@ -52,6 +52,7 @@ import {
   useUpdatePoFileMutation,
   SchemaFields,
   OrderDataLine,
+  OtherAdditionState,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -87,7 +88,11 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import {
+  getConfigValue,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -144,6 +149,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+  const [otherDetails, setOtherDetails] = useState<OtherAdditionState>({
+    poNumber: '',
+    permanentAddress: '',
+    location: '',
+    paymentEnable: false,
+    termCondition: '',
+    includePaymentLink: false,
+  });
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -596,6 +609,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
+  const updateDetails = (key: string, value: string) => {
+    setOtherDetails((prev) => {
+      return {
+        ...prev,
+        [key]: value,
+      };
+    });
+  };
+
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
       navigate(
@@ -649,6 +671,19 @@ export const PoOrderDetailsScreen: React.FC = () => {
         orderStatus: response?.data?.orderState,
         poFileId: response?.data?.pofileId,
         poNumber: response?.data?.poNumber,
+      });
+      setOtherDetails({
+        poNumber: response?.data?.poNumber,
+        permanentAddress: response?.data?.shippingAddress?.streetLine1,
+        location: response?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              response?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(response?.data?.shippingAddress?.longitude)}`
+          : '',
+        paymentEnable: (response?.data?.includePaymentLink as unknown) === 1,
+
+        termCondition: response?.data?.deliveryTerms,
+        includePaymentLink: response?.data?.includePaymentLink,
       });
     }
   }, [response, appliedFilters]);
@@ -776,7 +811,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (updatedLineData?.price) {
       lines = {
         ...lines,
-        ...{ unitPrice: updatedLineData?.price },
+        ...{
+          unitPrice: toMinorCurrency(updatedLineData?.price),
+        },
       };
     }
     if (oldLineData) {
@@ -827,13 +864,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onAddNewProduct = (selectedProduct: EditLineData) => {
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: [
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: selectedProduct?.unitPrice * 100,
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -850,12 +887,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });
 
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
       orderId: orderId,
@@ -1606,6 +1643,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <OrderNoteDisplay
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
+            orderState={response?.data?.orderState}
+            otherAdditionalState={otherDetails}
+            updateAdditionalSetting={updateDetails}
             lines={orderNoteUpdatedLines}
             shippingAddress={response?.data?.shippingAddress}
             customerId={response?.data?.customerId}

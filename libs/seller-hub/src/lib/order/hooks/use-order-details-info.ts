@@ -14,7 +14,9 @@ export const useOrderDetailsInfo = (poDetailsData: PoOrderDetailsResponse) => {
         title: 'Order ID',
         value: `#${poDetailsData.refOrderNumber ?? 'N/A'} • ${
           poDetailsData.skuCount ?? 0
-        } SKU’s • ${getCalculatedAmount(poDetailsData.total ?? 0) ?? 'N/A'}`,
+        } SKU’s • ${
+          getCalculatedAmount(poDetailsData.totalWithTax ?? 0) ?? 'N/A'
+        }`,
       },
       {
         id: 1,

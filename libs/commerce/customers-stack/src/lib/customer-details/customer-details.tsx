@@ -351,7 +351,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 <div
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <span>+91 {customerDetails?.phoneNumber?.substring(3)}</span>
+                  <span>+{customerDetails?.phoneNumber}</span>
                   <ZoTooltip
                     title={copiedMobile ? 'Copied!' : 'Copy'}
                     arrowDirection="top"
@@ -365,7 +365,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                       }}
                       onClick={() =>
                         copyMobileToClipboard(
-                          `+91 ${customerDetails?.phoneNumber?.substring(3)}`
+                          `+${customerDetails?.phoneNumber}`
                         )
                       }
                     >
@@ -399,9 +399,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                       gap: '8px',
                     }}
                   >
-                    <span>
-                      +91 {customerDetails?.phoneNumber2?.substring(3)}
-                    </span>
+                    <span>+{customerDetails?.phoneNumber2}</span>
                     <ZoTooltip
                       title={copiedMobile2 ? 'Copied!' : 'Copy'}
                       arrowDirection="top"
@@ -415,7 +413,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         }}
                         onClick={() =>
                           copyMobile2ToClipboard(
-                            `+91 ${customerDetails?.phoneNumber2?.substring(3)}`
+                            `+${customerDetails?.phoneNumber2}`
                           )
                         }
                       >
@@ -651,7 +649,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 heading={'Credit Limit'}
                 value={
                   customerDetails?.creditLimit
-                    ? getFormattedAmount(customerDetails?.creditLimit)
+                    ? getFormattedAmount(customerDetails?.creditLimit, true)
                     : '-'
                 }
               />

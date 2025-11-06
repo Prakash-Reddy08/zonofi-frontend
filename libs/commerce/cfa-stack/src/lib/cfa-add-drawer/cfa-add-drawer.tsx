@@ -258,12 +258,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       };
     }
 
-    createCfaAPI({
-      workspaceId: workspaceId,
-      body: Object.fromEntries(
-        Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
-      ) as CfaUpdateRequest,
-    });
+    const payloadBody = Object.fromEntries(
+      Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
+    ) as CfaUpdateRequest;
+
+    console.log('CfaAddDrawer', payloadBody);
+
+    // createCfaAPI({
+    //   workspaceId: workspaceId,
+    //   body: payloadBody,
+    // });
   };
 
   const onBulkEditSave = () => {

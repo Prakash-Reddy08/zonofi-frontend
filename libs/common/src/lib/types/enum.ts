@@ -15,11 +15,11 @@ export enum DispatchStatus {
 }
 
 export enum DispatchNoteEnum {
-  INVOICE = 'invoice',
-  LORRY_RECEIPT = 'lorry_receipt',
-  COURIER_RECEIPT = 'courier_receipt',
-  E_WAY_BILL = 'e_way_bill',
-  DELIVERY_CHALLAN = 'delivery_challan',
+  INVOICE = 'Invoice',
+  LORRY_RECEIPT = 'Lorry Receipt',
+  COURIER_RECEIPT = 'Courier Receipt',
+  E_WAY_BILL = 'E Way Bill',
+  DELIVERY_CHALLAN = 'Delivery Challan',
 }
 
 export enum VisitLocationStatus {
