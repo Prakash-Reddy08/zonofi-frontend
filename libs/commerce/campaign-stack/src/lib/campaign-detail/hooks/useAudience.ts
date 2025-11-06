@@ -163,6 +163,13 @@ export const useAudienceList = (props: AudienceListProps) => {
         currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
       }
     },
+    options: [
+      { text: 'Select this Page', onClick: () => console.log('Page selected') },
+      {
+        text: 'Select all customers',
+        onClick: () => console.log('All selected'),
+      },
+    ],
   };
 
   const audienceType: 'Customers' | 'Segments' | 'Dynamic Segments' | 'Routes' =

@@ -1532,3 +1532,11 @@ export interface ColumnConfig {
   status?: string[];
   paddingLeft?: number;
 }
+
+export interface checkBoxOptionsList {
+  text: string;
+  disabled?: boolean;
+  onClick?: () => void;
+  fontColor?: string;
+  size?: number;
+}

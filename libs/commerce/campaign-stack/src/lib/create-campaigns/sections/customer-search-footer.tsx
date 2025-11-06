@@ -9,16 +9,20 @@ interface CustomerSearchFooterProps {
   searchAddCustomers: () => void;
   assignedCustomerIds: string[];
   isMappingLoading: boolean;
+  selectedAllCustomers?: boolean;
+  onClearSelection?: () => void;
 }
 
 export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   selectedIds,
   searchAddCustomers,
   setSelectedIds,
+  selectedAllCustomers,
   isMappingLoading,
   assignedCustomerIds,
+  onClearSelection,
 }) => {
-  const isContinueDisabled = _.isEmpty(selectedIds);
+  const isContinueDisabled = _.isEmpty(selectedIds) && !selectedAllCustomers;
   const newCustomerIds = selectedIds?.filter(
     (id) => !assignedCustomerIds?.includes(id)
   );
@@ -28,14 +32,17 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         <GetString
-          text={`${newCustomerIds?.length} Customers Selected`}
+          text={`${
+            selectedAllCustomers ? 'All' : newCustomerIds?.length
+          } Customers Selected`}
           fontColor="#fff"
           fontSize="12px"
         />
-        {selectedIds?.length > 0 ? (
+        {selectedIds?.length > 0 || selectedAllCustomers ? (
           <div
             onClick={() => {
               setSelectedIds([]);
+              onClearSelection && onClearSelection();
             }}
             style={{ ...globalStyles.mL16, cursor: 'ponter' }}
           >

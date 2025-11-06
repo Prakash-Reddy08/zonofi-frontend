@@ -84,6 +84,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     handleSearchSelectCancelSearch,
     isCampaignCustomersLoading,
     isSearchAddCustomersLoading,
+    selectedAllCustomers,
+    onClearSelection,
+    parsedSelectedCustomers,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -157,9 +160,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                assignedParsedCustomerIds?.includes(item.inviteId)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck
+                parsedSelectedCustomers
+                  ? SHARED_SVGS?.CheckBoxBlueSVG
+                  : assignedParsedCustomerIds?.includes(item.inviteId)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
@@ -389,10 +394,12 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setOpenCustomersDrawer(false);
         }}
         columns={columns}
+        selectedAllCustomers={selectedAllCustomers}
         assignedCustomerIds={customersIds}
         getStatus={getStatus}
         customersIds={draftCustomerIds ?? []}
         onChange={onChange}
+        onClearSelection={onClearSelection}
         customersListResponse={customersListResponse}
         setPageNo={setSearchAddPageNo}
         pageNo={searchAddPageNo}

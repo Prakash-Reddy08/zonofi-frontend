@@ -26,6 +26,7 @@ interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   columns: any;
+  selectedAllCustomers?: boolean;
   customersListResponse: any;
   setPageNo: React.Dispatch<React.SetStateAction<number>>;
   pageNo: number;
@@ -44,6 +45,7 @@ interface SearchSelectCustomeersDrawerProps {
   onSearchSelectEnter: () => void;
   handleSearchSelectCancelSearch: () => void;
   isSearchAddCustomersLoading: boolean;
+  onClearSelection?: () => void;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
@@ -66,6 +68,8 @@ export const SearchSelectCustomersDrawer: React.FC<
   onSearchSelectEnter,
   handleSearchSelectCancelSearch,
   isSearchAddCustomersLoading,
+  selectedAllCustomers,
+  onClearSelection,
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
@@ -88,8 +92,10 @@ export const SearchSelectCustomersDrawer: React.FC<
         image: (
           <img
             src={
-              assignedCustomerIds?.includes(item.id)
-                ? SVGS.CheckBoxGrey
+              selectedAllCustomers
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : assignedCustomerIds?.includes(item.id)
+                ? SHARED_SVGS.ChechBoxGreySVG
                 : item?.isActive === 0
                 ? SVGS.Neutral
                 : customersIds?.includes(item.id)
@@ -256,8 +262,10 @@ export const SearchSelectCustomersDrawer: React.FC<
           setSelectedIds={(ids) => {
             onChange('draftCustomerIds', ids);
           }}
+          selectedAllCustomers={selectedAllCustomers}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={isMappingLoading}
+          onClearSelection={onClearSelection}
           assignedCustomerIds={assignedCustomerIds ?? []}
         />
       </div>
