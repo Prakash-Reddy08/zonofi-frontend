@@ -38,7 +38,6 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
     dispatch(updateCurrentChannel(''));
     dispatch(clearAllMessageData());
     dispatch(closeChatActionDrawer());
-
     if (isString(path)) {
       navigate(path);
     } else {

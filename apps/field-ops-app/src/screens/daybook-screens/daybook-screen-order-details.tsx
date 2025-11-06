@@ -1,8 +1,15 @@
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
-import { BaseLayout, ScreenWrapper } from '../layout';
+import {
+  PoOrderDetailsResponse,
+  ProductCardVariant,
+  dispatch,
+  updateExtraDetails,
+} from '@zonofi/zono-money-store';
+import { ScreenWrapper } from '../layout';
 import { useState } from 'react';
-import { OrderDetailsScreenContent } from '@zonofi/seller-hub';
-import { useNavigate } from 'react-router-dom';
+import {
+  OrderDetailsScreenContent,
+  TouchableOpacity,
+} from '@zonofi/seller-hub';
 import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.svg';
 import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
 
@@ -12,34 +19,32 @@ interface Tabs {
 }
 
 export const DaybookOrderDetailsScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const workspace = useAppSelector(getWorkspace);
-
+  const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
 
-  // const onAddComponentPress = () => {
-  //   dispatch(
-  //     updateExtraDetails({
-  //       customerName: poDetailsData?.customerFirmName ?? 'N/A',
-  //       orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
-  //       customerId: poDetailsData?.customerId ?? '',
-  //       variantType: ProductCardVariant.ORDER_ADD,
-  //       poFileId: poDetailsData?.pofileId,
-  //     })
-  //   );
-  //   // navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
-  // };
+  const onAddComponentPress = () => {
+    dispatch(
+      updateExtraDetails({
+        customerName: orderData?.customerFirmName ?? 'N/A',
+        orderRefCode: orderData?.refOrderNumber ?? 'N/A',
+        customerId: orderData?.customerId ?? '',
+        variantType: ProductCardVariant.ORDER_ADD,
+        poFileId: orderData?.pofileId,
+      })
+    );
+    // navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+  };
 
-  // const RightAddComponent = () => (
-  //   <TouchableOpacity
-  //     className="header-right-container"
-  //     onPress={onAddComponentPress}
-  //   >
-  //     <span className="header-right-container-text font-semibold">
-  //       {'+ Add'}
-  //     </span>
-  //   </TouchableOpacity>
-  // );
+  const RightAddComponent = () => (
+    <TouchableOpacity
+      className="header-right-container"
+      onPress={onAddComponentPress}
+    >
+      <span className="header-right-container-text font-semibold">
+        {'+ Add'}
+      </span>
+    </TouchableOpacity>
+  );
 
   const tabs: Tabs[] = [
     {
@@ -90,20 +95,23 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: 'Daybook',
-        // ...(poDetailsData?.orderState === 'Approved' ||
-        // poDetailsData?.orderState === 'Billed'
-        //   ? {}
-        //   : {
-        //       rightIcons: [
-        //         { icon: <RightAddComponent />, allowCustomStyle: true },
-        //       ],
-        //     }),
+        title: 'Order Details',
+        ...(orderData?.orderState === 'Approved' ||
+        orderData?.orderState === 'Billed'
+          ? {}
+          : {
+              rightIcons: [
+                { icon: <RightAddComponent />, allowCustomStyle: true },
+              ],
+            }),
       }}
       tabs={renderTabs(tabs)}
       disableScroll={true}
     >
-      <OrderDetailsScreenContent selectedTab={selectedTab} />
+      <OrderDetailsScreenContent
+        selectedTab={selectedTab}
+        setOrderData={setOrderData}
+      />
     </ScreenWrapper>
   );
 };

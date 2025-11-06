@@ -7,7 +7,6 @@ import {
   hideToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { View, Text } from '../../common';
 import { SVGS } from '../../assets';
 
 const ToastVariantConfig = {
@@ -44,11 +43,11 @@ export const Toast: React.FC = () => {
   }, [canDisplay]);
 
   return (
-    <View className={`toast-container ${showToast ? 'visible' : ''}`}>
-      <View className={`toast-container-card ${toast?.type?.toLowerCase()}`}>
+    <div className={`toast-container ${showToast ? 'visible' : ''}`}>
+      <div className={`toast-container-card ${toast?.type?.toLowerCase()}`}>
         <img src={icon} alt="" />
-        <Text className="toast-container-text font-regular">{message}</Text>
-      </View>
-    </View>
+        <span className="toast-container-text font-regular">{message}</span>
+      </div>
+    </div>
   );
 };

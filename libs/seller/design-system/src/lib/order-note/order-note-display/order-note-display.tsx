@@ -113,10 +113,13 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   const prevOrderNotesEntries = useMemo(() => {
     const orderNotesEntries = Object.entries(orderNotes);
     return orderNotesEntries.reduce((acc, [key, value]) => {
-      return {
-        ...acc,
-        [key]: value,
-      };
+      if (typeof value === 'string') {
+        return {
+          ...acc,
+          [key]: value,
+        };
+      }
+      return acc;
     }, {} as Record<string, any>);
   }, [orderNotes]);
   return !isEmpty(orderNotes) ? (

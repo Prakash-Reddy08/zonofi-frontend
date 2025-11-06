@@ -8,7 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { CommonButton, EmptyStateView, StatusBadge } from '../../components';
@@ -26,11 +26,12 @@ import './order-details-screen-content.scss';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
+  setOrderData?: (state: PoOrderDetailsResponse) => void;
 }
 
 export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
-> = ({ selectedTab = 0 }) => {
+> = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const { orderId } = useParams();
   //   const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
@@ -109,14 +110,21 @@ export const OrderDetailsScreenContent: React.FC<
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
+  useEffect(() => {
+    if (!isEmpty(poDetailsData)) {
+      setOrderData(poDetailsData);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [poDetailsData]);
+
   return (
     <>
       {selectedTab === 0 ? (
         <div
           className={
-            // screenOrientation === ScreenOrientationType.PORTRAIT
-            'order-details-container'
-            // : undefined
+            screenOrientation === ScreenOrientationType.PORTRAIT
+              ? 'order-details-container'
+              : undefined
           }
           ref={scrollRef}
           onTouchStart={handleTouchStart}
@@ -181,6 +189,7 @@ export const OrderDetailsScreenContent: React.FC<
         </div>
       ) : (
         <OrderNoteDisplay
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           orderNoteData={poDetailsData?.notes as Record<string, any>}
           customerId={poDetailsData?.customerId}
           shippingAddress={poDetailsData?.shippingAddress}

@@ -36,6 +36,7 @@ import Surveys from './survey-icon.svg?component';
 import FileManager from './file-manager.svg?component';
 import DynamicSegments from './dynamic-segments.svg?component';
 import AiAgent from './ai-agent.svg?component';
+import ChatWidgetIcon from './chat-widget.svg?component';
 import FieldOps from './fields-app-tab-icon.svg?component';
 import Grow from './growth-icon.svg?component';
 export const SidebarIcons = {
@@ -79,4 +80,5 @@ export const SidebarIcons = {
   DynamicSegments,
   AiAgent,
   Grow,
+  ChatWidgetIcon,
 };

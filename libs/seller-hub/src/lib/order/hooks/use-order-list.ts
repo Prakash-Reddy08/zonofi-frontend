@@ -1,4 +1,3 @@
-import { APP_TYPE } from './../../../../../zono-money/store/src/lib/app/app.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
@@ -20,6 +19,7 @@ import {
   FilterRoute,
   ListFilterKey,
   getAppState,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -94,11 +94,17 @@ export const useOrderList = () => {
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
     if (
-      pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
+      ![
+        SELLER_WEBAPP_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.ORDERS_LIST,
+      ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
-      // TODO : need app based navigation
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      const baseRouteToNavigateTo =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      navigate(baseRouteToNavigateTo.ORDERS_LIST);
     }
   };
 
