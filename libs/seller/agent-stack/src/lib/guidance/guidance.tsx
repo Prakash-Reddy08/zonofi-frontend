@@ -22,6 +22,7 @@ import { ChatPreview } from '../chat-preview/chat-preview';
 import Skeleton from '@mui/material/Skeleton';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 
 export const Guidance: React.FC = () => {
   const {
@@ -65,7 +66,20 @@ export const Guidance: React.FC = () => {
         },
         {} as AgentGuidance
       );
-      setAgentGuidance(guidanceItems);
+      const emptyGuidance: AgentGuidance = {
+        order: [],
+        service_agent: [],
+        communication_style: [],
+        handover_escalation: [],
+      };
+      const finalGuidance = Object.entries(guidanceItems)?.reduce(
+        (acc, [key, val]) => {
+          acc[key as GuidanceAssistantId] = val;
+          return acc;
+        },
+        emptyGuidance
+      );
+      setAgentGuidance(finalGuidance);
       const guidanceEntries = Object.fromEntries(
         Object.entries(assistantIdToTaskIdMap).map(([key, val]) => {
           const assistantId = key as GuidanceAssistantId;
@@ -164,6 +178,8 @@ export const Guidance: React.FC = () => {
     setAgentGuidance(updatedAgentGuidance as AgentGuidance);
   };
 
+  console.log('AgentGuidance, newGuidance : ', agentGuidance, newGuidance);
+
   return (
     <div className="agent-section-view">
       <div className="container left-panel guidance">
@@ -230,18 +246,36 @@ export const Guidance: React.FC = () => {
                       </Popup>
                     )}
                   </div>
-                  {val?.map((item, index) => (
-                    <GuidanceItem
-                      {...item}
-                      key={index}
-                      assistantId={assistantId}
-                      setExpanded={setExpanded}
-                      updatePrompt={updatePrompt}
-                      addNewPrompt={addNewPrompt}
-                      deletePrompt={deletePrompt}
-                      deleteGuidance={deleteGuidance}
+                  {val?.length === 0 ? (
+                    <EmptyView
+                      image={Z_SVGS.EmptyGuidance}
+                      header="No Guidance Added"
+                      EmptyViewHeaderStyle={{
+                        fontSize: 14,
+                        lineHeight: 20,
+                        color: '#454545',
+                      }}
+                      EmptyViewContainerStyle={{
+                        backgroundColor: '#F5F5F5',
+                        border: '1px solid #F0F0F0',
+                        borderRadius: '8px',
+                        paddingBlock: '12px',
+                      }}
                     />
-                  ))}
+                  ) : (
+                    val?.map((item, index) => (
+                      <GuidanceItem
+                        {...item}
+                        key={index}
+                        assistantId={assistantId}
+                        setExpanded={setExpanded}
+                        updatePrompt={updatePrompt}
+                        addNewPrompt={addNewPrompt}
+                        deletePrompt={deletePrompt}
+                        deleteGuidance={deleteGuidance}
+                      />
+                    ))
+                  )}
                 </div>
               );
             })}

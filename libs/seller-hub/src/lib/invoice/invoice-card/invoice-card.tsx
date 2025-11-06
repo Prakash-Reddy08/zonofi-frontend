@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './invoice-card.scss';
-import { Text, TouchableOpacity, View } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
 import { Divider, StatusBadge } from '../../components';
 import {
   DividerColorVariant,
   InvoiceStatusEnum,
   MessageStatus,
-  SELLER_WEBAPP_ROUTES,
 } from '../../constants';
 import {
   dispatch,
@@ -22,7 +21,6 @@ import { InvoiceSeenStatus } from '../invoice-seen-status';
 import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
-import { useInvoiceCard } from './use-invoice-card';
 import { useLocation } from 'react-router-dom';
 
 interface InvoiceCardProps {
@@ -43,17 +41,10 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   isDisable = false,
   onInvoiceItemPress = () => {},
   onDeletePress = () => {},
-  setSelectInvoice = () => {},
-  selectionModeEnabled = false,
 }) => {
   const location = useLocation();
   const path = location.pathname;
   console.log('path : ', path);
-
-  const { handleStart, handleEnd } = useInvoiceCard(
-    invoiceItem,
-    setSelectInvoice
-  );
 
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const isSelected = selctedInvoiceItems.some(
@@ -83,25 +74,11 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
       }}
       disabled={isDisable}
       allowAnimation={false}
-      // onTouchStart={handleStart}
-      // onTouchEnd={handleEnd}
-      // onTouchCancel={handleEnd}
     >
-      {/* {false && (
-        <View className="invoice-card-issue">
-          <View className="invoice-card-issue-info">
-            <Text className="invoice-card-issue-info-text font-semibold">
-              Issue No: #6567
-            </Text>
-            <InvoiceIssueStatus invoiceStatus="open" />
-          </View>
-          <ArrowRight color="#262626" width={16} height={16} />
-        </View>
-      )} */}
-      <View className="invoice-card-content">
-        <View className="invoice-card-content-header">
-          <View className="invoice-card-content-header-top">
-            <View className="invoice-card-content-header-top-left">
+      <div className="invoice-card-content">
+        <div className="invoice-card-content-header">
+          <div className="invoice-card-content-header-top">
+            <div className="invoice-card-content-header-top-left">
               {showSelection &&
                 (isSelected ? (
                   <Checked
@@ -134,16 +111,16 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                 width={36}
                 height={36}
               />
-              <View className="invoice-card-content-header-top-left-info">
-                <Text className="invoice-card-content-header-top-left-info-number font-semibold">
+              <div className="invoice-card-content-header-top-left-info">
+                <span className="invoice-card-content-header-top-left-info-number font-semibold">
                   {invoiceItem?.docNumber}
-                </Text>
-                <Text className="invoice-card-content-header-top-left-info-issue font-regular">
+                </span>
+                <span className="invoice-card-content-header-top-left-info-issue font-regular">
                   {invoiceItem?.customerName}
-                </Text>
-              </View>
-            </View>
-            <View className="invoice-card-content-header-top-right">
+                </span>
+              </div>
+            </div>
+            <div className="invoice-card-content-header-top-right">
               <StatusBadge
                 status={getInvoiceStatus(invoiceItem?.invoiceStatus ?? '')}
                 style={getInvoiceStatusStyle(invoiceItem?.invoiceStatus ?? '')}
@@ -159,44 +136,44 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                   />
                 </TouchableOpacity>
               )}
-            </View>
-          </View>
-          <View className="invoice-card-content-header-bottom">
-            <View className="invoice-card-content-header-bottom-status">
+            </div>
+          </div>
+          <div className="invoice-card-content-header-bottom">
+            <div className="invoice-card-content-header-bottom-status">
               <InvoiceSeenStatus
                 messageStatus={messageStatus}
                 key={invoiceItem?.id}
               />
-            </View>
-          </View>
-        </View>
+            </div>
+          </div>
+        </div>
 
         <Divider
           className="invoice-card-content-divider"
           colorVariant={DividerColorVariant.PRIMARY}
         />
 
-        <View className="invoice-card-content-data">
-          <Text className="invoice-card-content-data-key font-semibold">
+        <div className="invoice-card-content-data">
+          <span className="invoice-card-content-data-key font-semibold">
             Date:{' '}
-            <Text className="invoice-card-content-data-key-value font-regular">
+            <span className="invoice-card-content-data-key-value font-regular">
               {moment(invoiceItem?.invoiceDate).format('Do MMM, YYYY')}
-            </Text>
-          </Text>
-          <Text className="invoice-card-content-data-key font-semibold">
+            </span>
+          </span>
+          <span className="invoice-card-content-data-key font-semibold">
             Amt:{' '}
-            <Text className="invoice-card-content-data-key-value font-regular">
+            <span className="invoice-card-content-data-key-value font-regular">
               {getFormattedAmount(invoiceItem?.invoiceAmount, true)}
-            </Text>
-          </Text>
-          <Text className="invoice-card-content-data-key font-semibold">
+            </span>
+          </span>
+          <span className="invoice-card-content-data-key font-semibold">
             Due:{' '}
-            <Text className="invoice-card-content-data-key-value font-regular">
+            <span className="invoice-card-content-data-key-value font-regular">
               {moment(invoiceItem?.dueDate).format('Do MMM, YYYY')}
-            </Text>
-          </Text>
-        </View>
-      </View>
+            </span>
+          </span>
+        </div>
+      </div>
     </TouchableOpacity>
   );
 };

@@ -12,7 +12,7 @@ import {
 } from '../types/interface';
 import { isNull, startCase } from 'lodash';
 import { replacePlaceholders } from '../functions/replace-placeholders';
-import { MessageType } from '../schema';
+import { MessageType } from '../schema/message/enum';
 
 type TemplateComponentsType =
   | 'video'
@@ -22,7 +22,9 @@ type TemplateComponentsType =
   | 'document'
   | 'banner'
   | 'footer'
-  | 'button';
+  | 'button'
+  | 'location'
+  | 'contact';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -91,9 +93,43 @@ export const useRenderTemplateUi = (
   msgType?: MessageType,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
-  ) => GenerateLinkParams
+  ) => GenerateLinkParams,
+  locationData?: {
+    thumbnail?: string;
+    latitude?: number;
+    longitude?: number;
+  },
+  contactData?: {
+    displayName?: string;
+    vcard?: string;
+    phoneNumber?: string;
+  }
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
+    // Handle location messages with empty template
+    if (msgType === MessageType.LOCATION && locationData?.thumbnail) {
+      const locationElement = templateUI['location'](
+        '',
+        '',
+        locationData as any // Location data passed as extra parameter
+      );
+      return locationElement ? [locationElement] : [];
+    }
+
+    // Handle contact messages with empty template
+    // Handle both 'contact' (singular) and 'contacts' (plural) message types
+    if (
+      (msgType === MessageType.CONTACTS || String(msgType) === 'contact') &&
+      contactData
+    ) {
+      const contactElement = templateUI['contact'](
+        '',
+        '',
+        contactData as any // Contact data passed as extra parameter
+      );
+      return contactElement ? [contactElement] : [];
+    }
+
     const templateValues = Object.entries(template)?.[0];
     const temp = templateValues?.[0] || '';
     const templateName = temp.split('_').map(startCase).join(' ');
@@ -167,7 +203,7 @@ export const useRenderTemplateUi = (
     });
 
     return ui;
-  }, [bannerData, template, templateUI, msgType]); // ✅ include msgType in deps
+  }, [bannerData, template, templateUI, msgType, locationData, contactData]); // ✅ include msgType, locationData, and contactData in deps
 
   return renderComponent;
 };

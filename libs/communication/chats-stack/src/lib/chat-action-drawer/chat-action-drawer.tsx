@@ -35,6 +35,7 @@ import {
   ChatActionSendPaymentReceipt,
   SurveyDetailsDrawer,
   CreateDispatchNote,
+  TriggerBotDrawer,
 } from './drawers';
 import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
 import './chat-action-drawer.scss';
@@ -144,6 +145,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:
       return <ChatDrawerForCreateCampaign />;
+    case ChatActionType.TRIGGER_BOT:
+      return <TriggerBotDrawer />;
     case ChatActionType.VIEW_CAMPAIGN:
       return <ChatActionViewCampaignDrawer isWindowComponent={true} />;
     case ChatActionType.CREATE_ORDER:

@@ -351,7 +351,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               quantity: line?.quantity,
               productVariantId: line?.productVariantId,
               unitPrice: line?.price,
-            } as UpdatedLine)
+            }) as UpdatedLine
         )}
         otherAdditionalState={{
           poNumber: 'saitereadsdfa',
@@ -359,6 +359,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           location: '',
           paymentEnable: false,
           termCondition: '',
+          includePaymentLink: false,
         }}
         updateAdditionalSetting={() => {}}
         shippingAddress={data?.shippingAddress || {}}

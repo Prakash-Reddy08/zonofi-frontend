@@ -369,6 +369,7 @@ export enum CustomerActions {
   BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
+  RemoveCustomers = 'Remove Customers',
   SyncFromWhatApp = 'Sync from WhatsApp',
 }
 

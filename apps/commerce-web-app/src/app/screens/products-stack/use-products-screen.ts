@@ -51,8 +51,13 @@ import {
   useGenerateCatalogPDFMutation,
   SelectedTemplateType,
   useGetIsUserPermitted,
+  useLazyDataFlushQuery,
 } from '@zonofi/seller-rtk-store';
-import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
+import {
+  HeaderFeatures,
+  ToastType,
+  triggerToastMessage,
+} from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
   useUserViewPreferenceUtils,
@@ -152,10 +157,13 @@ export const useProductScreen = ({ extraComponents }) => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [categoryEdit, setCategoryEdit] = useState(false);
   const [enableProducts, setEnableProducts] = useState(false);
+  const [deleteProducts, setDeleteProducts] = useState(false);
   const [disableProducts, setDisableProducts] = useState(false);
   const [showToastMessage, setShowToastMessage] = useState<null | string>(null);
 
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
+  const [deleteProductsAction, deleteProductActionResponse] =
+    useLazyDataFlushQuery();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [selectedTab, setSelectedTab] = useState(
@@ -195,6 +203,22 @@ export const useProductScreen = ({ extraComponents }) => {
   const principalProductsWithEdit = useAppSelector(
     getConfigByTableKey('principalProducts')
   );
+
+  const onDeleteProducts = () => {
+    const paramsPayload = {
+      type: 'SELECTIVEPRODUCTS',
+      sellerWorkspaceId: workspaceId,
+    };
+
+    deleteProductsAction({
+      body: {
+        productVariantIds: (selectedIds ?? []).map(String),
+      },
+      params: paramsPayload,
+    });
+    setDeleteProducts(false);
+    dispatch(updateSearchKey(''));
+  };
 
   let tempColumnConfig = useMemo(() => {
     if (
@@ -1024,6 +1048,21 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [location.state]);
 
   useEffect(() => {
+    if (deleteProductActionResponse?.isSuccess) {
+      triggerToastMessage({
+        message: `${selectedIds?.length} Products deleted scuccessfully`,
+        type: 'success',
+      });
+      setSelectedIds([]);
+    } else if (deleteProductActionResponse?.isError) {
+      triggerToastMessage({
+        message: `Products deletion failed`,
+        type: 'error',
+      });
+    }
+  }, [deleteProductActionResponse]);
+
+  useEffect(() => {
     if (disableEnableProductResponse.isSuccess) {
       setTimeout(() => {
         getProducts();
@@ -1149,5 +1188,8 @@ export const useProductScreen = ({ extraComponents }) => {
     setIsGenerationFailed,
     setIsGenerationSuccess,
     generatedPdfLink: generateCatalogPDFRes?.data,
+    setDeleteProducts,
+    deleteProducts,
+    onDeleteProducts,
   };
 };

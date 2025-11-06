@@ -155,6 +155,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     location: '',
     paymentEnable: false,
     termCondition: '',
+    includePaymentLink: false,
   });
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
@@ -684,6 +685,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         paymentEnable: (response?.data?.includePaymentLink as unknown) === 1,
 
         termCondition: response?.data?.deliveryTerms,
+        includePaymentLink: response?.data?.includePaymentLink,
       });
     }
   }, [response, appliedFilters]);
@@ -1406,7 +1408,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unitPrice: line?.unitPrice,
             orderId: line?.orderId,
             customerId: response?.data?.customerId,
-          } as UpdatedLine)
+          }) as UpdatedLine
       ) ?? ([] as UpdatedLine[])
     );
   }, [response?.data?.lines, response?.data?.customerId]);
