@@ -98,6 +98,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.SALES_TEAM_SCREEN.path,
       ALL_ROUTES.CREDENTIALS.path,
       ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+      ALL_ROUTES.WHATSAPP_BOT_SETTING.path,
       ALL_ROUTES.WHATSAPP_TEMPLATE_MANAGER.path,
       ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path,
       ALL_ROUTES.IMPORTS.path,

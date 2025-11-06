@@ -7,7 +7,7 @@
 .bot-settings {
   @include flexGap(row, 12px);
   overflow: hidden;
-
+  margin: 8px;
   &-container {
     @include flexGap(column, 8px);
     overflow: auto;
