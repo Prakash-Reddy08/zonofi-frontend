@@ -12,6 +12,7 @@ import {
   SettingsTag,
 } from '@zonofi/bank-details-stack';
 import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
+import { CreateGroupDrawer } from '@zonofi/seller-components';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
@@ -168,6 +169,7 @@ export const BankDetailsScreen: React.FC = () => {
           setSuccessToast={setSuccessToast}
         />
       )}
+      <CreateGroupDrawer open={true} onClose={() => {}} />
       <ZoToast
         displayToast={successToast.isSuccess}
         toastMessage={successToast.toastMessage}
