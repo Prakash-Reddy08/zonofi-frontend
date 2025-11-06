@@ -111,7 +111,7 @@ export const useBotSettings = () => {
       setCopied(true);
       setTimeout(() => {
         setCopied(false);
-      }, 3000);
+      }, 2000);
     } catch (error) {
       console.error('Error copying text:', error);
       alert('Failed to copy link. Please try manually copying it.');
