@@ -22,6 +22,7 @@ import { CustomerProfileScreen } from '../screens/customer-profile-screen/custom
 import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
+  DaybookScreenInvoiceDetails,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
@@ -135,6 +136,11 @@ export const AppNavigator: React.FC = () => {
             >
               <Route path=":orderId" element={<OrderDetailsScreenContent />} />
             </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.INVOICE_DETAILS}
+              element={<DaybookScreenInvoiceDetails />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
