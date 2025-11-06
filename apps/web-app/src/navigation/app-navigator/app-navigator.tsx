@@ -15,6 +15,7 @@ import {
   GstScreen,
   EmbeddedSignupScreen,
   SurveyFormScreen,
+  GalleryViewScreen,
 } from '../../screens';
 import {
   APP_TYPE,
@@ -94,6 +95,10 @@ export const AppNavigator: React.FC = () => {
         </Route>
         <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
           <Route path=":formId" element={<SurveyFormScreen />} />
+        </Route>
+
+        <Route path={WEBROUTES.CATALOG_TOOL} element={<GalleryViewScreen />}>
+          <Route path=":folderId" element={<GalleryViewScreen />} />
         </Route>
 
         <Route
