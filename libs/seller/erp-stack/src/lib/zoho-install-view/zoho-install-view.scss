@@ -4,7 +4,6 @@
   gap: 16px;
   flex: 1;
   height: 100%;
-
   &-auth-container {
     display: flex;
     flex-direction: column;
@@ -14,19 +13,16 @@
     border: 1px solid #d9d9d9;
     border-radius: 8px;
     flex: 1;
-
     &-content {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 16px;
     }
-
     &-authorized {
       display: flex;
       align-items: center;
       gap: 16px;
-
       &-card {
         flex: 1;
         border: 1px solid #d9d9d9;
@@ -49,7 +45,6 @@
             color: #008069;
           }
         }
-
         &-logo {
           display: flex;
           align-items: center;
@@ -68,7 +63,6 @@
             display: flex;
             gap: 4px;
             align-items: center;
-
             span {
               border: 0.5px solid #2abb7f;
               display: flex;
@@ -84,7 +78,6 @@
       }
     }
   }
-
   &-credentials-container {
     display: flex;
     flex-direction: column;
@@ -226,7 +219,6 @@
   align-items: center;
   gap: 12px;
   justify-content: space-between;
-
   &-left {
     display: flex;
     flex-direction: column;
@@ -242,7 +234,6 @@
       display: flex;
       align-items: center;
       gap: 4px;
-
       span {
         border: 0.5px solid #2abb7f;
         display: flex;
