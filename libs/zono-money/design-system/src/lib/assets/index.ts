@@ -148,6 +148,10 @@ import CarouselViewIcon from './svgs/carousel-view.svg';
 import BackIcon from './svgs/back-icon.svg';
 import CloseIcon from './svgs/close-icon.svg';
 import ForwardIcon from './svgs/forward-icon.svg';
+import ProductIcon from './svgs/product-img.svg';
+import SkuTag from './svgs/sku-tag.svg';
+import PriceTag from './svgs/price-tag.svg';
+import linkIcon from './svgs/share-link.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -284,6 +288,10 @@ export const SVGS = {
   CloseIcon,
   BackIcon,
   ForwardIcon,
+  ProductIcon,
+  SkuTag,
+  PriceTag,
+  linkIcon,
 };
 
 export const PNGS = {

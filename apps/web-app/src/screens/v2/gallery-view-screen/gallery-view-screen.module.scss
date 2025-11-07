@@ -208,7 +208,7 @@
     .previewSelectBtn {
       position: absolute;
       top: 14px;
-      right: 14px;
+      right: 25px;
       border-radius: 50%;
       width: 36px;
       height: 36px;
@@ -337,4 +337,38 @@
   .shareSheetHeader { font-weight: 700; margin-bottom: 12px; }
   .shareSheetButtons { display: flex; gap: 10px; }
   .cancelBtn { background: #ffffff33; color: #fff; }
+  .actionBarRight {
+    position: absolute;
+    right: 16px;
+    top: 22%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 6;
+  }
+  
+  .actionBtn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: #303030;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s ease, background 0.2s ease;
+  
+    &:hover {
+      background: #444;
+      transform: scale(1.05);
+    }
+  
+    img {
+      width: 22px;
+      height: 22px;
+    }
+  }
 }
