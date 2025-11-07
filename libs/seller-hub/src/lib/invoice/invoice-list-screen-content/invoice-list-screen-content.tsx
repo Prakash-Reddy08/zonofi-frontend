@@ -1,5 +1,9 @@
 import React, { useEffect } from 'react';
 import {
+  APP_TYPE,
+  Invoice,
+  getAppState,
+  getSearchKey,
   getSelectedItemIds,
   getSendInvoiceType,
   useAppSelector,
@@ -8,6 +12,7 @@ import { useInvoiceList } from '../hooks';
 import './invoice-list-screen-content.scss';
 import {
   ChipFilters,
+  CommonButton,
   EmptyStateView,
   EndListView,
   ListSkeleton,
@@ -17,46 +22,59 @@ import { useScroll } from '../../hooks';
 import { SVGS } from '../../assets';
 import { InvoiceCard } from '../invoice-card';
 import { isEmpty } from 'lodash';
+import { FIELD_OPS_ROUTES, SELLER_WEBAPP_ROUTES } from '../../constants';
+import { useNavigate } from 'react-router-dom';
 
-export const InvoiceListScreenContent: React.FC = () => {
+interface InvoiceListScreenContentProps {
+  showSearch?: boolean;
+  setInvoiceData?: React.Dispatch<React.SetStateAction<Invoice[]>>;
+  selectInvoice?: boolean;
+  setSelectInvoice?: (value: boolean) => void;
+}
+
+export const InvoiceListScreenContent: React.FC<
+  InvoiceListScreenContentProps
+> = ({
+  showSearch = false,
+  setInvoiceData = () => {},
+  selectInvoice = false,
+  setSelectInvoice = () => {},
+}) => {
+  const navigate = useNavigate();
+
   const {
     isLoading,
     invoiceData,
     onInvoiceItemPress,
     lastItemRef,
-    setSelectInvoice,
-    searchKey,
-    showSearch,
     onSearchCancel,
     isEndOfList,
     onScroll,
     chips,
-  } = useInvoiceList();
+  } = useInvoiceList({ selectInvoice, setSelectInvoice });
 
+  const appState = useAppSelector(getAppState);
+  const searchKey = useAppSelector(getSearchKey);
   const sendInvoicesType = useAppSelector(getSendInvoiceType);
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
+  const onContinuePress = () => {
+    const routeToNavigate =
+      appState === APP_TYPE.SELLER_HUB
+        ? SELLER_WEBAPP_ROUTES
+        : FIELD_OPS_ROUTES;
+    navigate(routeToNavigate.VIEW_SELECTED_INVOICES);
+  };
+
   useEffect(() => {
-    console.log('isLoading : ', isLoading);
-  }, [isLoading]);
+    setInvoiceData(invoiceData ?? []);
+  }, [invoiceData]);
 
   return (
     <>
-      {!showSearch && searchKey.length > 0 && (
-        <div className="invoice-search-info font-regular">
-          <div>
-            RESULTS FOR{' '}
-            <span className="font-semibold">{`"${searchKey}"`}</span>
-          </div>
-          <div className="clear-btn font-semibold" onClick={onSearchCancel}>
-            CLEAR
-          </div>
-        </div>
-      )}
-
       <div
         className={`invoice-list-content ${
           selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
@@ -81,6 +99,17 @@ export const InvoiceListScreenContent: React.FC = () => {
             }}
           />
         )}
+        {!showSearch && searchKey.length > 0 && (
+          <div className="invoice-search-info font-regular">
+            <span className="">
+              RESULTS FOR{' '}
+              <span className="font-semibold">{`"${searchKey}"`}</span>
+            </span>
+            <span className="clear-btn font-semibold" onClick={onSearchCancel}>
+              CLEAR
+            </span>
+          </div>
+        )}
         {isLoading ? (
           <ListSkeleton className="invoice-list-screen-skeleton" />
         ) : isEmpty(invoiceData) ? (
@@ -104,6 +133,14 @@ export const InvoiceListScreenContent: React.FC = () => {
         {!isEndOfList && <SpinnerLoader />}
         {isEndOfList && <EndListView />}
       </div>
+      {selectedInvoiceIds?.length > 0 && (
+        <div className="continue-bottom-button">
+          <CommonButton
+            text="View Selected Invoices"
+            onPress={onContinuePress}
+          />
+        </div>
+      )}
     </>
   );
 };

@@ -32,7 +32,13 @@ import {
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import { debounce } from 'lodash';
 
-export const useInvoiceList = () => {
+export const useInvoiceList = ({
+  selectInvoice,
+  setSelectInvoice,
+}: {
+  selectInvoice: boolean;
+  setSelectInvoice: (value: boolean) => void;
+}) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -48,10 +54,6 @@ export const useInvoiceList = () => {
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
-  const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
-  const [showFilter, setShowFilter] = useState(false);
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
     useState<boolean>(false);
@@ -240,24 +242,15 @@ export const useInvoiceList = () => {
     onInvoiceItemPress,
     onScroll,
     statusFilters,
-    showFilter,
-    setShowFilter,
-    showSearch,
-    setShowSearch,
     isLoading:
       pageNo === 1 &&
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
-    filterPage,
-    setFilterPage,
-    selectInvoice,
-    setSelectInvoice,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
     sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
-    searchKey,
     onSearchCancel,
     isEndOfList,
     chips,
