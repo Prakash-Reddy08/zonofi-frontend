@@ -81,7 +81,7 @@ export const useInvoiceList = () => {
     });
 
     return filters;
-  }, [appliedStatus]);
+  }, [appliedStatus, lastPath]);
 
   const chips = useMemo(
     () => [
