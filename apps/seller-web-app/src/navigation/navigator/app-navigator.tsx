@@ -310,6 +310,13 @@ const AppNavigator: React.FC = () => {
               }
             />
           ))}
+          {noAuthRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
           {miscSellerAppRoutes.map((route) => (
             <Route
               key={route.value}
