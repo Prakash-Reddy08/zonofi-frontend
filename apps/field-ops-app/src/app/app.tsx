@@ -13,6 +13,7 @@ import {
 
 import { useEffect, useState } from 'react';
 import { i18nService } from '@zonofi/i18n';
+import { ErrorBoundary } from './error-boundry';
 
 export function App() {
   useInstaller();
@@ -34,7 +35,9 @@ export function App() {
         <BrowserRouter>
           <div className="app-container">
             <NotificationToastProvider>
-              <AppNavigator />
+              <ErrorBoundary>
+                <AppNavigator />
+              </ErrorBoundary>
             </NotificationToastProvider>
           </div>
         </BrowserRouter>

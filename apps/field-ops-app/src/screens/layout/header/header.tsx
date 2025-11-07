@@ -1,12 +1,6 @@
 import React, { ReactNode } from 'react';
 import './header.scss';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  SearchBar,
-  Avatar,
-} from '@zonofi/seller-hub';
+import { TouchableOpacity, Text, SearchBar, Avatar } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
@@ -172,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {rightIcons.length > 0 && (
           <div className="header-container--right">
-            {rightIcons.map(renderRightIcon)}
+            {rightIcons?.filter(Boolean)?.map(renderRightIcon)}
           </div>
         )}
       </>
