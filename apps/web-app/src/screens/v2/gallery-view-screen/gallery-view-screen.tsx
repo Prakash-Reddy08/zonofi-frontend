@@ -40,9 +40,7 @@ export const GalleryViewScreen: React.FC = () => {
     } else if (selected.length > 0) {
       const idx = imgs.findIndex((i) => i.src === selected[0]);
       setActiveIndex(idx >= 0 ? idx : 0);
-    } else {
-      setActiveIndex(0);
-    }
+    } else setActiveIndex(0);
     setIsPreviewOpen(true);
   };
 
@@ -76,7 +74,6 @@ export const GalleryViewScreen: React.FC = () => {
     window.open(fbUrl, '_blank', 'noopener');
   };
 
-  // If there is no folder selected, show the folder list view
   if (!folderId) {
     return (
       <div className="catalog-tool">
@@ -85,7 +82,6 @@ export const GalleryViewScreen: React.FC = () => {
     );
   }
 
-  // Render a simple masonry column layout with our custom selection button
   const Masonry = () => (
     <div className={styles.masonry} role="list">
       {imgs.map((img) => {
@@ -110,19 +106,11 @@ export const GalleryViewScreen: React.FC = () => {
                   handleToggleSelect(img.src);
                 }}
               >
-                {isSelected ? (
-                  <img
-                    src={SVGS.CheckBoxTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                ) : (
-                  <img
-                    src={SVGS.CheckBoxUnTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                )}
+                <img
+                  src={isSelected ? SVGS.CheckBoxTick : SVGS.CheckBoxUnTick}
+                  alt="check"
+                  className={styles.customSelectIcon}
+                />
               </button>
             </div>
           </div>
@@ -143,7 +131,6 @@ export const GalleryViewScreen: React.FC = () => {
         >
           <img src={SVGS.CloseIcon} aria-label="Close preview" />
         </button>
-        {/* Top-right select/unselect control for the active image */}
         {active &&
           (() => {
             const isSelected = selected.includes(active.src);
@@ -160,22 +147,15 @@ export const GalleryViewScreen: React.FC = () => {
                   handleToggleSelect(active.src);
                 }}
               >
-                {isSelected ? (
-                  <img
-                    src={SVGS.CheckBoxTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                ) : (
-                  <img
-                    src={SVGS.CheckBoxUnTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                )}
+                <img
+                  src={isSelected ? SVGS.CheckBoxTick : SVGS.CheckBoxUnTick}
+                  alt="check"
+                  className={styles.customSelectIcon}
+                />
               </button>
             );
           })()}
+
         <div className={styles.headerContent}>
           {selected.length > 0 ? (
             <>
@@ -187,13 +167,30 @@ export const GalleryViewScreen: React.FC = () => {
           ) : (
             <>
               <div className={styles.headerTitle}>{active?.name}</div>
-              <div className={styles.headerSub}>Folder:{folderMeta?.name}</div>
+              <div className={styles.headerSub}>Folder: {folderMeta?.name}</div>
             </>
           )}
         </div>
         {active && (
           <img className={styles.previewImage} src={active.src} alt="preview" />
         )}
+
+        {/* Right-side Floating Action Buttons */}
+        <div className={styles.actionBarRight}>
+          <button className={styles.actionBtn}>
+            <img src={SVGS.ProductIcon} alt="Product" />
+          </button>
+          <button className={styles.actionBtn}>
+            <img src={SVGS.SkuTag} alt="Sku" />
+          </button>
+          <button className={styles.actionBtn}>
+            <img src={SVGS.PriceTag} alt="Price" />
+          </button>
+          <button className={styles.actionBtn}>
+            <img src={SVGS.linkIcon} alt="Link" />
+          </button>
+        </div>
+
         <div className={styles.fabStack}>
           <button
             className={styles.fab}
@@ -245,19 +242,11 @@ export const GalleryViewScreen: React.FC = () => {
                     handleToggleSelect(im.src);
                   }}
                 >
-                  {isSelected ? (
-                    <img
-                      src={SVGS.CheckBoxTick}
-                      alt="check"
-                      className={styles.customSelectIcon}
-                    />
-                  ) : (
-                    <img
-                      src={SVGS.CheckBoxUnTick}
-                      alt="check"
-                      className={styles.customSelectIcon}
-                    />
-                  )}
+                  <img
+                    src={isSelected ? SVGS.CheckBoxTick : SVGS.CheckBoxUnTick}
+                    alt="check"
+                    className={styles.customSelectIcon}
+                  />
                 </button>
               </div>
             );
