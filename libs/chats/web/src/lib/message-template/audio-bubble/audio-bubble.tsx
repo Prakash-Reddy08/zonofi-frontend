@@ -107,7 +107,7 @@ export const AudioBubble: React.FC<FileParams> = ({
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio) return () => {};
 
     const updateTime = () => setCurrentTime(audio.currentTime);
     const setAudioData = () => setDuration(audio.duration);

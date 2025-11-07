@@ -142,10 +142,10 @@ const TemplateComponents: TemplateComponentsProps = {
       <div className="message-container" style={theme.fontConfig.regular}>
         <Icon
           type={'material-community'}
-          name={'file'}
+          name={'audio'}
           color={theme.text.secondary}
         />
-        {file?.length > 1 ? `${file.length} Documents` : 'Document'}
+        {file?.length > 1 ? `${file.length} Audio Files` : 'Audio File'}
       </div>
     </div>
   ),
