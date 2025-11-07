@@ -59,7 +59,7 @@ export const usePaymentDetailsData = () => {
     const modeKey = Object.keys(PaymentModeType).find(
       (key) => key === paymentData.paymentMode.toUpperCase()
     ) as keyof typeof PaymentModeType;
-    const mode = PaymentModeType[modeKey];
+    const mode = PaymentModeType[modeKey] || modeKey;
 
     // Extract and format time from paymentDate
     let paymentTime = 'N/A';
