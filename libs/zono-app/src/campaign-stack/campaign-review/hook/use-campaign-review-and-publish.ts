@@ -90,10 +90,8 @@ export const useCampaignReviewAndPublish = ({
     if (isEdit && !isNil(scheduleDetails)) {
       const {
         endDate,
-        isActive,
         repeatFrequency,
         repeatType,
-        scheduleId,
         startDate,
         triggerOnDay,
         weekDays,
