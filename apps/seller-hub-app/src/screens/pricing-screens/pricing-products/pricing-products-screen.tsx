@@ -11,7 +11,7 @@ import {
   ProductFilters,
 } from '@zonofi/seller-hub';
 import '../general-pricing/general-pricing-screen.scss';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';

@@ -10,7 +10,7 @@ import {
   useProductList,
   View,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   CategoryTreeItem,
   dispatch,

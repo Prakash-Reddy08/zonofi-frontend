@@ -102,7 +102,7 @@ export const AddUserAction: React.FC<Props> = ({
   const [userDetails, setUserDetails] =
     React.useState<CreateUser>(initialUserDetails);
   const [userInputError, setUserInputError] = React.useState(
-    initialUserInputError,
+    initialUserInputError
   );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
 
@@ -192,7 +192,7 @@ export const AddUserAction: React.FC<Props> = ({
       prefixStyles: {
         paddingTop: 10,
       },
-      maxLength: 10,
+      maxLength: getPhoneMaxLength(),
     },
     {
       label: 'Email',
@@ -205,7 +205,7 @@ export const AddUserAction: React.FC<Props> = ({
       !userDetails.emailAdress ||
       !userDetails.fullName ||
       !userDetails.mobileNumber,
-    [userDetails],
+    [userDetails]
   );
 
   const inviteDetails = React.useMemo(
@@ -220,12 +220,12 @@ export const AddUserAction: React.FC<Props> = ({
         text: createUserResponse.data?.email ?? '',
       },
     ],
-    [createUserResponse],
+    [createUserResponse]
   );
 
   const validateError = (value: string, listValidation: any) => {
     const Error = listValidation?.some(
-      (each) => each(value)?.success === false,
+      (each) => each(value)?.success === false
     );
     return Error;
   };
@@ -264,6 +264,7 @@ export const AddUserAction: React.FC<Props> = ({
               style: {
                 width: '100%',
               },
+              maxLength: inputProps.maxLength,
             }}
             customZoInputContainerStyle={{
               marginBottom: 3,
@@ -272,13 +273,6 @@ export const AddUserAction: React.FC<Props> = ({
             required={true}
             name={''}
             onBlur={(value) => {
-              const maxLength = getPhoneMaxLength();
-              if (
-                inputProps?.key === 'mobileNumber' &&
-                value.length > maxLength
-              ) {
-                return;
-              }
               setUserDetails((prevState) => ({
                 ...prevState,
                 [inputProps.key]: value,

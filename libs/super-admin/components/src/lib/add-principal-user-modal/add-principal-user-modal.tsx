@@ -48,20 +48,11 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     <Drawer
       open={isOpen?.isOpen}
       onClose={() => {
-        onClose();
         setFormData(initialFormData);
         setGstToggle(false); // Reset form data when modal is closed
+        onClose();
       }}
       anchor="right"
-      //   PaperProps={{
-      //     sx: {
-      //       width: '35%',
-      //       height: '100vh',
-      //       overflowX: 'hidden',
-      //       zIndex: 999999,
-      //       backgroundColor: 'none',
-      //     },
-      //   }}
       className="add-principal-modal"
     >
       <div className="add-principal-modal-header">
@@ -192,34 +183,8 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 value: category.title,
               }))}
             />
-            {/* {!!errors.businessCategory && (
-              <div className="other-details-error primary-font-regular">
-                <img src={SHARED_SVGS.InputInfoError} alt="info" />{' '}
-                {errors.businessCategory}
-              </div>
-            )} */}
           </div>
 
-          {/* <ZoInputText
-            title="Company Code"
-            name="companyCode"
-            required
-            onBlur={() => {}}
-            startAdornment={<img src={SHARED_SVGS.BusinessCard} alt="" />}
-            inputFieldProps={{
-              name: 'companyCode',
-              placeholder: 'Enter Company Code',
-              onChange: (e: { target: { value: string } }) => {
-                handleInputChange('companyCode', e.target.value);
-              },
-              value: formData.companyCode,
-              required: true,
-            }}
-            showIcon
-            error={!!errors.companyCode}
-            helperText={errors.companyCode}
-            helperTextProps={{ style: errorTextStyle }}
-          /> */}
           <div className="divider" />
           <div
             className="company-address-toggler primary-font-semibold"
@@ -278,8 +243,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                     handleInputChange('state', val);
                   }}
                   options={states}
-                  // helperText={errors.state}
-                  // helperTextProps={{ style: errorTextStyle }}
                 />
               </div>
               <ZoInputText
@@ -338,13 +301,14 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             placeholder="Enter Mobile Number"
             value={formData.mobileNumber}
             onBlur={(val) => {
-              handleInputChange('mobileNumber', val);
+              // handleInputChange('mobileNumber', val);
             }}
             required={true}
             inputFieldProps={{
               required: true,
               name: 'mobileNumber',
               type: 'number',
+              value: formData.mobileNumber,
               onChange: (e: { target: { value: string } }) => {
                 const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                 if (value.length <= 15) {

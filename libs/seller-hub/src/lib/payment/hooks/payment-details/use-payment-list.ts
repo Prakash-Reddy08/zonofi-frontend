@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  APP_TYPE,
   dispatch,
   FilterRoute,
   getAppliedFilters,
+  getAppState,
   getSearchKey,
   getWorkspaceId,
   ListFilterKey,
@@ -18,7 +20,11 @@ import { camelCase, debounce, isEmpty, startCase } from 'lodash';
 import { shallowEqual } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { usePaginatedList, useUrlDateRange } from '../../../hooks';
-import { PaymentStatusEnum, SELLER_WEBAPP_ROUTES } from '../../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  PaymentStatusEnum,
+  SELLER_WEBAPP_ROUTES,
+} from '../../../constants';
 import { getTextFromRange } from '../../../helper';
 
 export const usePaymentList = () => {
@@ -31,6 +37,7 @@ export const usePaymentList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
 
+  const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
@@ -168,7 +175,11 @@ export const usePaymentList = () => {
         status: item?.status,
       })
     );
-    navigate(`${SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}/${item?.id}`);
+    const routeToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES;
+    navigate(`${routeToNavigate.PAYMENT_DETAILS}/${item?.id}`);
   };
 
   useEffect(() => {

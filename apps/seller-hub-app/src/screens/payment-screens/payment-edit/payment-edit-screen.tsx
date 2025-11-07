@@ -22,7 +22,7 @@ import {
   ListSkeleton,
   PaymentModalGroup,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { useParams } from 'react-router-dom';
 import {
   dispatch,

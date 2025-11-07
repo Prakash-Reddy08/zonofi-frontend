@@ -31,7 +31,7 @@ import {
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
@@ -53,7 +53,6 @@ export const InvoiceListScreen: React.FC = () => {
     lastPath,
     onInvoiceItemPress,
     onScroll,
-    statusFilters,
     showFilter,
     setShowFilter,
     showSearch,
@@ -63,32 +62,15 @@ export const InvoiceListScreen: React.FC = () => {
     setFilterPage,
     setSelectInvoice,
     handleSendBulkInvoice,
-    setAppliedStatus,
     handleSelectAll,
     searchKey,
     onSearchCancel,
     isEndOfList,
+    chips,
   } = useInvoiceList();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
-
-  const chips = useMemo(
-    () => [
-      {
-        items: [
-          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
-        ],
-        onItemPress: () => {},
-      },
-      {
-        items: statusFilters,
-        onItemPress: ({ id }: { id: string }) =>
-          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
-      },
-    ],
-    [appliedDateRange, statusFilters]
-  );
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);

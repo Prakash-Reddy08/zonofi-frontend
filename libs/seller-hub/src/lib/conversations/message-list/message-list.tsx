@@ -42,7 +42,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             chatId,
             isWidgetChat,
           },
-          index,
+          index
         ) => (
           <MessageCard
             key={`${timetoken}-${index}`}
@@ -54,7 +54,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             isWidgetChat={isWidgetChat}
             chatId={chatId}
           />
-        ),
+        )
       )}
     </div>
   );

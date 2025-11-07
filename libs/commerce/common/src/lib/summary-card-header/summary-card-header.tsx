@@ -79,7 +79,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
                 module={heading}
               />
             </View>
-          ),
+          )
         )}
       </View>
     </View>

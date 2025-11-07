@@ -1,6 +1,7 @@
 import React from 'react';
 import './bot-settings.scss';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { Copy, Check } from 'lucide-react';
 import {
   ZoButton,
   ZoInputText,
@@ -17,6 +18,8 @@ export const BotSettings: React.FC = () => {
     chatWidgetSettings,
     closePrimaryColorPicker,
     colors,
+    copied,
+    copyTheScript,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -38,6 +41,7 @@ export const BotSettings: React.FC = () => {
     updatePrimaryColor,
     updatePrimaryColorPalette,
     updateWelcomeMessage,
+    widgetScript,
   } = useBotSettings();
 
   return (
@@ -294,7 +298,7 @@ export const BotSettings: React.FC = () => {
           </div>
         </div>
         <div className="bot-settings-section">
-          <div className="bot-settings-section-header">
+          <div className="bot-settings-section-header vertical-header">
             <span className="bot-settings-section-header-title primary-font-semibold">
               Launcher Position
             </span>
@@ -379,6 +383,37 @@ export const BotSettings: React.FC = () => {
             </div>
           </div>
         </div>
+        <div className="bot-settings-section">
+          <div className="bot-settings-section-header vertical-header">
+            <span className="bot-settings-section-header-title primary-font-semibold">
+              Embed Chat Widget
+            </span>
+            <span className="bot-settings-section-header-description primary-font-regular">
+              Add the following script to your website to enable the chat
+              launcher. <b>Where to place it?:</b> Paste the code{' '}
+              <b>just before the closing</b> <b>&lt;body/&gt;</b> tag on your
+              website
+            </span>
+          </div>
+          <div className="code-snippet-container">
+            <div className="code-snippet-header">
+              <span></span>
+              <button
+                className="copy-btn"
+                onClick={copyTheScript}
+                title="Copy to clipboard"
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span className="copy-text">
+                  {copied ? 'Copied' : 'Copy code'}
+                </span>
+              </button>
+            </div>
+            <pre className="code-snippet-body">
+              <code>{widgetScript}</code>
+            </pre>
+          </div>
+        </div>
       </div>
       <div className="bot-settings-preview">
         <div className="bot-settings-preview-container">
@@ -423,11 +458,6 @@ export const BotSettings: React.FC = () => {
                 }}
               />
               <div className="bot-settings-preview-body-mobile-footer">
-                <img
-                  src={SHARED_SVGS.AddGreenIcon}
-                  alt=""
-                  className="add-icon"
-                />
                 <div className="chat-input">
                   <span className="chat-input-text tertiary-font-regular">
                     Ask me anything

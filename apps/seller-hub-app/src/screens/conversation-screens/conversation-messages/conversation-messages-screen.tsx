@@ -1,4 +1,4 @@
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';

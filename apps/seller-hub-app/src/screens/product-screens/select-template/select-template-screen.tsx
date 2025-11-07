@@ -8,7 +8,7 @@ import {
   Text,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 export const SelectTemplateScreen = () => {

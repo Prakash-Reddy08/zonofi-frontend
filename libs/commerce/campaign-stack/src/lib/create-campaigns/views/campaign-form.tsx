@@ -38,6 +38,9 @@ import {
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 import { getConfigValue, getFileNameFromUrl } from '@zonofi/common';
 import dayjs from 'dayjs';
+import { BotList } from './bot-list';
+import { TeamMembers } from './team-members';
+import { TemMemberListState } from '../hooks/useTeamMembers';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -56,6 +59,10 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
   getCampaignFrequencyText: () => string;
+  setOpenTeamMemberDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openTeamMemberDrawer?: boolean;
+  teamMembers?: TemMemberListState[];
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
@@ -72,6 +79,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   currentStep,
   actionType,
   getCampaignFrequencyText,
+  openTeamMemberDrawer,
+  setOpenTeamMemberDrawer,
+  teamMembers,
+  setTeamMembers,
 }) => {
   const { theme } = useContext(ThemeContext);
   const env = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
@@ -1225,6 +1236,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             )}
           </div>
         )}
+
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div>
             {campaignData?.adSource !== AdSource.INDIAMART
@@ -1338,6 +1350,115 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     </div>
                   </div>
                 )}
+          </div>
+        )}
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Assign Team Member"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
+              <Switch
+                value={campaignData?.teamMemberEnable}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.teamMemberEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  onChange('teamMemberEnable', !campaignData?.teamMemberEnable);
+                }}
+              />
+            </div>
+            <GetString
+              text={
+                'Enable this to automatically assign a team member to new customers in this campaign.'
+              }
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
+
+            {campaignData?.teamMemberEnable && (
+              <TeamMembers
+                campaignData={campaignData}
+                onChange={onChange}
+                setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
+                openTeamMemberDrawer={openTeamMemberDrawer}
+                teamMembers={teamMembers}
+                setTeamMembers={setTeamMembers}
+                actionType={actionType}
+              />
+            )}
+          </div>
+        )}
+
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Assign Bot"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
+              <Switch
+                value={campaignData?.botEnable}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  onChange('botEnable', !campaignData?.botEnable);
+                }}
+              />
+            </div>
+            <GetString
+              text={'Assign a bot and let it do the talking for your campaign.'}
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
+
+            {campaignData?.botEnable && (
+              <BotList campaignData={campaignData} onChange={onChange} />
+            )}
           </div>
         )}
       </div>

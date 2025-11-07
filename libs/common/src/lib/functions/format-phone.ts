@@ -1,5 +1,13 @@
-import { digitCounts, i18nService } from '@zonofi/i18n';
-import { parsePhoneNumberFromString } from 'libphonenumber-js/mobile';
+import {
+  digitCounts,
+  i18nService,
+  mobileNumberDigitsLimits,
+} from '@zonofi/i18n';
+import {
+  parsePhoneNumberFromString,
+  CountryCode,
+} from 'libphonenumber-js/mobile';
+import { isValidPhoneNumber } from 'libphonenumber-js';
 
 export const appendCountryCode = (mobile: string): string => {
   if (mobile.length === 0) return '';
@@ -35,13 +43,15 @@ export const isPhoneNumberValid = (
 ) => {
   const digits = mobileNumber.replace(/\D/g, '');
 
-  const requiredDigits = digitCounts[countryCode.toUpperCase()];
+  return (
+    digits.trim().length >= mobileNumberDigitsLimits[countryCode][0] &&
+    digits.trim().length <= mobileNumberDigitsLimits[countryCode][1]
+  );
+};
 
-  if (requiredDigits === undefined) {
-    return false;
-  }
-
-  return digits.length === requiredDigits;
+export const getPhoneMaxLength = (fallback = 15): number => {
+  const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
+  return mobileNumberDigitsLimits[countryCode][1] ?? fallback;
 };
 
 export const getPhoneMaxLength = (fallback = 15): number => {

@@ -16,6 +16,7 @@
 
 .product-title-with-image:hover {
   cursor: pointer;
+
   .product-title-with-image-name {
     color: #32a7e8;
   }
@@ -40,6 +41,7 @@
   font-size: 12px;
   line-height: 16px;
   text-wrap: nowrap;
+
   p {
     margin: 0 !important;
   }
@@ -63,11 +65,7 @@
   color: #595959;
 }
 
-.fixActionColumn.product-data-table
-  .generic-table.table
-  tr:hover
-  .product-title-with-image
-  .proImage {
+.fixActionColumn.product-data-table .generic-table.table tr:hover .product-title-with-image .proImage {
   border: 1px solid #d9d9d9;
 }
 
@@ -75,6 +73,7 @@
   .product-title-with-image-name {
     font-size: 14px;
   }
+
   .product-title-with-image:hover {
     .product-title-with-image-name {
       font-size: 14px;
@@ -86,12 +85,14 @@
   .product-title-with-image-name {
     font-size: 16px;
   }
+
   .product-title-with-image:hover {
     .product-title-with-image-name {
       font-size: 16px;
     }
   }
 }
+
 .product-title-with-image-facets {
   color: #595959;
   font-size: 12px;
@@ -101,6 +102,14 @@
   display: flex;
   gap: 4px;
 }
+
 .product-title-with-image-sku-dot {
-  color: #595959;
+  width: 3px;
+  height: 3px;
+  display: flex;
+  align-items: center;
+  border-radius: 50px;
+  font-size: 0;
+  background: #595959;
+  margin: 0 1px;
 }

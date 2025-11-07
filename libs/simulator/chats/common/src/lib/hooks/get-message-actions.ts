@@ -3,7 +3,7 @@ import {
   ImageFileExtentions,
   isWeb,
   MessageActionValue,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessageType,
 } from '@zonofi/simulator-common';
 import {
@@ -84,7 +84,7 @@ const getLatestTagForMessage = (
   }
 };
 
-export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
+export const useGetMessageActionsMap = (envelope: WidgetMessageEnvelope) => {
   const {
     message,
     actions,

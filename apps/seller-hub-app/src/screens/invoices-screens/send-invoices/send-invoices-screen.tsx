@@ -6,7 +6,7 @@ import {
   useInvoiceList,
   ViewSelectedInvoices,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { useNavigate } from 'react-router-dom';
 import {
   clearSelectedItemIds,

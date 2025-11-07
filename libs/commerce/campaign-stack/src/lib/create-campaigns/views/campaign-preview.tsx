@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React from 'react';
 import {
   GetString,
   ZoDatePicker,
@@ -29,6 +29,7 @@ import {
 import { Radio, Tooltip } from '@mui/material';
 import { TeamMembers } from './team-members';
 import { TemMemberListState } from '../hooks/useTeamMembers';
+import { BotList } from './bot-list';
 
 interface CampaignPreviewProps {
   campaignData: CampaignDataProps;
@@ -48,8 +49,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   setTeamMembers,
   teamMembers,
 }) => {
-  const { theme } = useContext(ThemeContext);
-  const workspace = useAppSelector(getWorkspace);
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
       <img
@@ -61,7 +60,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
       />
     );
   };
-
   React.useEffect(() => {
     onChange('teamMemberEnable', false);
   }, []);
@@ -744,123 +742,56 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
           )}
         </div>
 
-        {/* <div className="campaign-preview-card">
-          <GetString text="Details" fontStyle="semibold" fontSize="16px" />
-
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-            }}
-          >
-            <div style={{ width: '50%' }}>
-              <GetString
-                text={'Campaign Name'}
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                style={{ ...globalStyles.mT12 }}
-              />
-
-              <GetString
-                text={campaignData?.campaignName}
-                fontSize="12px"
-                fontStyle="regular"
-              />
-            </div>
-
-            <div style={{ width: '50%' }}>
-              <GetString
-                text={'Campaign Type'}
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                style={{ ...globalStyles.mT12 }}
-              />
-
-              <GetString
-                text={
-                  campaignData?.campaignType === 'ORDER'
-                    ? 'Book Order'
-                    : 'ENQUIRY'
-                }
-                fontSize="12px"
-                fontStyle="regular"
-              />
-            </div>
-          </div>
-
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-            }}
-          >
-            <div style={{ width: '50%' }}>
-              <GetString
-                text={'Total Products'}
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                style={{ ...globalStyles.mT12 }}
-              />
-
-              <GetString
-                text={campaignData?.totalProducts?.toString() ?? ''}
-                fontSize="12px"
-                fontStyle="regular"
-              />
-            </div>
-
-            <div style={{ width: '50%' }}>
-              <GetString
-                text={'Total Customers'}
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                style={{ ...globalStyles.mT12 }}
-              />
-
-              <GetString
-                text={campaignData?.totalCustomers?.toString() ?? ''}
-                fontSize="12px"
-                fontStyle="regular"
-              />
-            </div>
-          </div>
-        </div>
-
-        {campaignData?.whatsAddEnabled && (
+        {(campaignData?.audienceType === 'static' ||
+          campaignData?.audienceType === 'dynamic') && (
           <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Assign Bot"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
+              <Switch
+                value={campaignData?.botEnable}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  onChange('botEnable', !campaignData?.botEnable);
+                }}
+              />
+            </div>
             <GetString
-              text="Enable Click to Whatsapp Ads(CTWA)"
-              fontStyle="semibold"
-              fontSize="16px"
+              text={'Assign a bot and let it do the talking for your campaign.'}
+              fontSize="14px"
+              fontColor="#8C8C8C"
             />
 
-            <GetString
-              text={'Ad ID'}
-              fontColor="#afafaf"
-              fontSize="12px"
-              style={{ ...globalStyles.mT12 }}
-            />
-
-            <GetString
-              text={campaignData?.AddId ?? ''}
-              fontSize="12px"
-              fontStyle="regular"
-            />
-
-            <GetString
-              text={'Post ID'}
-              fontColor="#afafaf"
-              fontSize="12px"
-              style={{ ...globalStyles.mT12 }}
-            />
-
-            <GetString
-              text={campaignData?.postId ?? ''}
-              fontSize="12px"
-              fontStyle="regular"
-            />
+            {campaignData?.botEnable && (
+              <BotList campaignData={campaignData} onChange={onChange} />
+            )}
           </div>
-        )} */}
+        )}
       </div>
     </div>
   );

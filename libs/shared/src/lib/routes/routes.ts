@@ -130,6 +130,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
     method: () => '/admin/thread',
   },
+  THREAD_GROUPS_ROUTE: {
+    path: '/admin/thread/groups',
+    permissions: [],
+    method: () => '/admin/thread/groups',
+  },
   CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {
     path: '/channels/channelDetails',
@@ -412,6 +417,10 @@ export const ALL_ROUTES: any = {
   WHATSAPP_ONBOARDING_SCREEN: {
     path: '/admin/whatsapp/onboarding',
     permissions: [],
+  },
+  WHATSAPP_BOT_SETTING: {
+    path: '/admin/whatsapp/botSetting',
+    Permissions: [],
   },
   WHATSAPP_TEMPLATE_DETAILS: {
     path: '/admin/whatsapp/template',

@@ -1,4 +1,4 @@
-import { MessageAction, MessageEnvelope } from '@zonofi/simulator-common';
+import { MessageAction, WidgetMessageEnvelope } from '@zonofi/simulator-common';
 import { usePubNub } from 'pubnub-react';
 import { useCallback } from 'react';
 
@@ -53,7 +53,7 @@ export const useSetMessageStatus = () => {
     [pubnub]
   );
 
-  const setMessageDelivered = (envelope: MessageEnvelope) => {
+  const setMessageDelivered = (envelope: WidgetMessageEnvelope) => {
     const { publisher, uuid, actions, channel, timetoken } = envelope || {};
     const isSender = getIsSender(publisher || uuid || '');
     const isDelivered = getIsDelivered(actions);
@@ -63,7 +63,7 @@ export const useSetMessageStatus = () => {
   };
 
   const setMessageSeen = (
-    envelope: MessageEnvelope,
+    envelope: WidgetMessageEnvelope,
     currentChannel: string
   ) => {
     const { publisher, uuid, actions, channel, timetoken } = envelope || {};

@@ -1,4 +1,4 @@
-import { MessageEnvelope } from '@zonofi/simulator-common';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 import {
   getWaConfigId,
   getWorkspaceId,
@@ -9,7 +9,7 @@ import {
 import { useCallback, useEffect, useRef } from 'react';
 import { isEmpty } from 'lodash';
 
-export const useManageReaction = (envelope: MessageEnvelope) => {
+export const useManageReaction = (envelope: WidgetMessageEnvelope) => {
   const workspaceId = getWorkspaceId(store.getState());
   const {
     actions,

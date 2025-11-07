@@ -18,7 +18,7 @@ import {
 import { isUndefined } from 'lodash';
 import { conversationStyles } from '../styles';
 import { Text } from '../text';
-import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
+import { useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
 import { TouchableEvent } from '../touchable-event';
 

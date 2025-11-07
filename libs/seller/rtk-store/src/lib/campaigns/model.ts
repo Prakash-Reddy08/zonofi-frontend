@@ -232,6 +232,7 @@ interface Message {
   method: string;
   body: MessageBody;
 }
+
 export interface CampaignItem {
   id: string;
   createdDate: string;
@@ -241,6 +242,14 @@ export interface CampaignItem {
   postId?: string;
   endDate: string;
   code: string;
+  botId: string;
+  eventTriggers: string;
+  botDetails: {
+    id: string;
+    name: string;
+    isEnabled: boolean;
+    startConditionDescription: string;
+  };
   name: string;
   isCTWAEnabled?: boolean;
   customers?: customer[];
@@ -298,6 +307,7 @@ export interface CampaignListRequest {
     imagePreview?: string[];
     adSource?: string[];
     audienceType?: string[];
+    botSearchKey?: string;
   };
   params?: {
     pageNo?: number;
@@ -456,12 +466,20 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   template: WhatsappTemplateData;
+  botDetails: {
+    id: string;
+    name: string;
+    isEnabled: boolean;
+    startConditionDescription: string;
+  };
+  eventTriggers: string;
   teamMembers: {
     memberId: string;
     memberName: any;
   }[];
   adSource?: AdSource;
   source: string;
+  botId: string;
   audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
@@ -978,6 +996,7 @@ export interface CampaignDataProps {
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];
+  eventTriggers?: string;
   draftProductIds?: number[];
   draftTeamMemberIds?: string[];
   teamMembers?: { name: string; id: string }[];
@@ -1006,10 +1025,17 @@ export interface CampaignDataProps {
   buttons?: string[];
   productsData?: Product[];
   adSource?: AdSource;
+  botEnable?: boolean;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
+  };
+  selectedBot?: {
+    botName: string;
+    status: boolean;
+    triggers: string;
+    botId: string;
   };
   audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
   footerText?: string;
@@ -1172,5 +1198,25 @@ export interface DeleteCampaignAudienceRequest {
     customerGroupIds?: string[];
     dynamicSegmentIds?: string[];
     customerIds?: string[];
+  };
+}
+
+export interface DeleteCampaignTeamMemberRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: {
+    teamMemberIds: string[];
+  };
+}
+
+export interface DeleteCamapaignTeamMemberResponse {}
+
+export interface DeleteBotFromCampaignResponse {}
+
+export interface DeleteBotFromCampaignRequest {
+  sellerWorkspaceId: string;
+  body: {
+    botIds: string[];
   };
 }

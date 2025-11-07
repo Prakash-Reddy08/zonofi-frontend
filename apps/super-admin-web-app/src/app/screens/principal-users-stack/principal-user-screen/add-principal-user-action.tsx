@@ -158,7 +158,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
   const [userDetails, setUserDetails] =
     React.useState<CreateUser>(initialUserDetails);
   const [userInputError, setUserInputError] = React.useState(
-    initialUserInputError,
+    initialUserInputError
   );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
   const appUrl = getConfigValue('LOGIN');
@@ -283,7 +283,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
       !userInputError.companyName ||
       !userInputError.code ||
       !userInputError.gstin,
-    [userInputError],
+    [userInputError]
   );
 
   const inviteDetails = React.useMemo(
@@ -298,7 +298,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
         text: createPrincipalRes?.data?.businessDetails?.companyEmail ?? '',
       },
     ],
-    [createPrincipalRes],
+    [createPrincipalRes]
   );
 
   const createUserContent = () => {

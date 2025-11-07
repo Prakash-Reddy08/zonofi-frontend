@@ -104,6 +104,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   deleteWabaAccountApi,
   deleteWabaAccountApiResponse,
   toggleWhatsappCatalogue,
+  setOpenWabaDetailsDrawer,
+  onRefreshTemplate,
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
@@ -222,6 +224,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
     return [
+      {
+        text: 'View Other Details',
+        icon: SHARED_SVGS.ViewEye,
+        onClick: () => {
+          (async () => {
+            await onRefreshTemplate(item?.id);
+            setOpenWabaDetailsDrawer(true);
+          })();
+        },
+      },
+
       ...(isActive
         ? [
             {
@@ -256,17 +269,28 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ...(!isCoexistence && isCatalogueSynced
         ? [
             {
-              text: 'Resync WhatsApp Catalogue',
+              text: 'Resync',
               icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
-                reSyncWhatsappCatalogue(item?.wabaId);
+                (async () => {
+                  await onRefreshTemplate(item?.id);
+                  setTimeout(() => {
+                    reSyncWhatsappCatalogue(
+                      item?.wabaId,
+                      item?.isCatalogueSyncEnable,
+                      item?.id
+                    );
+                  }, 2000);
+                })();
               },
             },
           ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
-        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        icon: isActive
+          ? SHARED_SVGS.RemoveMinusRedIcon
+          : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (sessionId) => {
           if (isActive) {
@@ -393,7 +417,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         wabaType: item?.isCoexistence ? 'Co-existence' : 'Cloud API',
         action: (
           <div className="whatsapp-manager-kebab-menu">
-            <KebabMenu options={wabakebabMenuOptions(item)} CamId={item?.id} />
+            <KebabMenu
+              iconProps={{ width: 32, height: 32 }}
+              options={wabakebabMenuOptions(item)}
+              CamId={item?.id}
+            />
           </div>
         ),
       })) ?? []
@@ -416,6 +444,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
+              iconProps={{ width: 32, height: 32 }}
             />
           </div>
         ),
@@ -805,13 +834,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
-        className="whatsapp-manager__title primary-font-semibold"
+        className="whatsapp-manager__title"
         sx={{
           fontFamily: 'Segoe-UI-VF',
-          fontWeight: 600,
+          fontWeight: 700,
           marginLeft: '8px',
           fontSize: '20px',
           lineHeight: '28px',
+          color: '#000',
         }}
       >
         WhatsApp Account Manager

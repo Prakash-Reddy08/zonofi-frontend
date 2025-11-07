@@ -54,7 +54,7 @@ interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
   onChange: (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string,
+    name: string
   ) => any;
   formDetails: any;
   tabIcons?: {
@@ -64,7 +64,7 @@ interface useDrawerProps {
   onChangeDropdown?: (e: SelectChangeEvent<string> | any, name: string) => any;
   onChangeCheckboxDropdown?: (
     e: SelectChangeEvent<string>,
-    name: string,
+    name: string
   ) => any;
   onChangeDate?: (e: any, name: string) => any;
   dropdownOptions?: Record<
@@ -101,7 +101,6 @@ interface useDrawerProps {
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
   disabledInputs?: Record<any, boolean>;
-  onPhoneBlur?: Record<any, (val: string) => void>;
 }
 
 export const useDrawer = ({
@@ -124,7 +123,6 @@ export const useDrawer = ({
   selectedOptions,
   customDropdown,
   onChangeSelectedOptions,
-  onPhoneBlur,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -154,7 +152,7 @@ export const useDrawer = ({
               !isInternalChangeRef.current[input?.name]
             ) {
               const phoneData = splitPhoneNumber(
-                formDetails[input?.name] || '',
+                formDetails[input?.name] || ''
               );
               newCodes[input.name] =
                 phoneData.dialCode ?? i18nService.getCurrentDialCode();
@@ -265,19 +263,18 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix: string | JSX.Element = '';
+      let prefix: string | JSX.Element = drawerInput?.prefixValue ?? '';
 
       const handleCountryCodeChange = (code: string) => {
         phoneCountryCodesRef.current[drawerInput?.name] = code;
-        const phoneData = splitPhoneNumber(
-          formDetails[drawerInput?.name] || '',
-        );
-        const phoneNumberOnly = phoneData.phone || '';
-        const codeWithoutPlus = code.replace(/^\+/, '');
-        const fullPhone = `${codeWithoutPlus}${phoneNumberOnly}`;
-        if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
-          onPhoneBlur[drawerInput?.name](fullPhone);
-        }
+        const syntheticEvent = {
+          target: {
+            value: '',
+            name: drawerInput?.name,
+          },
+        } as React.ChangeEvent<HTMLInputElement>;
+
+        onChange(syntheticEvent, drawerInput?.name);
       };
 
       if (drawerInput?.prefixType === 'mobile') {
@@ -286,7 +283,7 @@ export const useDrawer = ({
           phoneCountryCodesRef.current[drawerInput?.name];
         if (!isInternalChangeRef.current[drawerInput?.name]) {
           const phoneData = splitPhoneNumber(
-            formDetails[drawerInput?.name] || '',
+            formDetails[drawerInput?.name] || ''
           );
           currentCountryCode = phoneData.dialCode || '';
           if (currentCountryCode) {
@@ -324,7 +321,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: 100,
+                maxLength: drawerInput?.maxLength ?? 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -345,7 +342,7 @@ export const useDrawer = ({
                   if (inputValue.length <= getPhoneMaxLength())
                     onChange(
                       { ...e, target: { ...e.target, value: inputValue } },
-                      drawerInput?.name,
+                      drawerInput?.name
                     );
                 } else {
                   onChange(e, drawerInput?.name);
@@ -378,23 +375,6 @@ export const useDrawer = ({
               onBlur={(e) => {
                 // For mobile inputs, ensure full phone is sent on blur
                 if (drawerInput?.prefixType === 'mobile') {
-                  const currentCountryCode =
-                    i18nService.getCurrentCountryCode();
-                  const codeWithoutPlus =
-                    currentCountryCode?.replace(/^\+/, '') || '';
-                  const phoneData = splitPhoneNumber(
-                    formDetails[drawerInput?.name] || '',
-                  );
-                  const phoneOnly = !isInternalChangeRef.current[
-                    drawerInput?.name
-                  ]
-                    ? phoneData.phone
-                    : e.target.value;
-                  const fullPhone = `${codeWithoutPlus}${phoneOnly}`;
-
-                  if (onPhoneBlur && onPhoneBlur[drawerInput?.name]) {
-                    onPhoneBlur[drawerInput?.name](fullPhone);
-                  }
                   isInternalChangeRef.current[drawerInput?.name] = false;
                 }
               }}
@@ -582,7 +562,7 @@ export const useDrawer = ({
                       <Checkbox
                         checked={
                           formDetails[drawerInput?.name].indexOf(
-                            option?.value,
+                            option?.value
                           ) > -1
                         }
                         style={{
@@ -755,7 +735,7 @@ export const useDrawer = ({
                             drawerInput?.subInputType &&
                             onOpenDropdown[drawerInput?.subInputType] &&
                             onOpenDropdown[drawerInput?.subInputType](
-                              option?.value,
+                              option?.value
                             );
                         }}
                       >
@@ -774,7 +754,7 @@ export const useDrawer = ({
                         sideDropdown?.id === option?.value &&
                         renderSubTypeDropdown(
                           drawerInput?.subInputType ?? '',
-                          option?.label,
+                          option?.label
                         )}
                     </div>
                   ))}
@@ -843,8 +823,8 @@ export const useDrawer = ({
                   selectedOptions[drawerInput?.name]?.length > 0 &&
                   selectedOptions[drawerInput?.name].map((item) =>
                     getTagItem(item.label, 12, theme?.enableEdit, false, () =>
-                      onDelete(item.value, drawerInput?.name),
-                    ),
+                      onDelete(item.value, drawerInput?.name)
+                    )
                   )}
               </View>
 
@@ -1139,7 +1119,7 @@ export const useDrawer = ({
     const invalidate = (
       type: 'required' | 'invalid_value',
       inputName: string,
-      inputLabel: string,
+      inputLabel: string
     ) => {
       isValid = false;
       inputErrorMessage =
@@ -1148,7 +1128,7 @@ export const useDrawer = ({
           : inputLabel + ' is invalid';
       setErrorInput(inputName);
       setErrorType(
-        type === 'required' ? ErrorTypes.REQUIRED : ErrorTypes.INVALID_VALUE,
+        type === 'required' ? ErrorTypes.REQUIRED : ErrorTypes.INVALID_VALUE
       );
     };
 
@@ -1167,9 +1147,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                    inputType === 'checkboxDropdownInput'
-                  ? formDetails[inputName]?.value
-                  : 'valid';
+                  inputType === 'checkboxDropdownInput'
+                ? formDetails[inputName]?.value
+                : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&
@@ -1183,8 +1163,7 @@ export const useDrawer = ({
               } else if (
                 inputValueType === 'mobileNumber' &&
                 (isNaN(Number(enteredValue)) ||
-                  enteredValue?.length < 10 ||
-                  enteredValue?.length > 15)
+                  enteredValue?.length < getPhoneMaxLength())
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (

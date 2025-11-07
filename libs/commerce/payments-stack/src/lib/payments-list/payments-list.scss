@@ -1,0 +1,34 @@
+.fixActionColumn.payments-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr:hover td:last-child {
+  background-color: #ebf6fd !important;
+}

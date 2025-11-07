@@ -5,9 +5,9 @@ import {
 } from '@zonofi/simulator-store';
 import { usePublishMessage } from './publish-message';
 import { updateMessageOnAction } from '../functions';
-import { MessageEnvelope } from '@zonofi/simulator-common';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 
-export const useForwardMessage = (envelope: MessageEnvelope) => {
+export const useForwardMessage = (envelope: WidgetMessageEnvelope) => {
   const { channel = '' } = envelope || {};
   const currentChannel = useAppSelector(getChannelById(channel));
   const { type: channelType } = currentChannel || {};

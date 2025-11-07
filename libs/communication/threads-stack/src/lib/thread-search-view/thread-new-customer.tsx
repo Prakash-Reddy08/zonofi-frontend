@@ -55,7 +55,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   // onChange function for the inputs
   const onChange = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string,
+    name: string
   ) => {
     setFormEdited(true);
     setNewMemberDetails((prevState) => {
@@ -65,7 +65,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
 
   // getting the drawerConfig
   const drawerConfig = useAppSelector(
-    getConfigByDrawerKey('ThreadNewCustomerConfig'),
+    getConfigByDrawerKey('ThreadNewCustomerConfig')
   );
 
   const { tabs, inputValidator } = useDrawer({

@@ -20,3 +20,5 @@ export * from './lib/payment';
 export * from './lib/channel';
 export * from './lib/conversations';
 export * from './lib/tour';
+export * from './lib/field-ops';
+export * from './lib/app';

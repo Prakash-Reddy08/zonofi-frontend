@@ -27,6 +27,7 @@ export interface AvatarProps {
   emojiId?: string;
   imgUrl?: string;
   className?: string;
+  isChannel?: boolean;
 }
 
 // UNREAD COUNT BUBBLE

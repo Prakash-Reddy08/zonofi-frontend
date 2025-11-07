@@ -136,16 +136,6 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
   };
 
-  const handlePhoneBlur = (fieldName: string) => (fullPhoneNumber: string) => {
-    setFormEdited(true);
-    setCfaDetails((prevState) => {
-      return {
-        ...prevState,
-        [fieldName]: fullPhoneNumber,
-      };
-    });
-  };
-
   const dropdownOptions = {
     state: stateOptions,
   };
@@ -227,9 +217,6 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     disabledInputs: {
       country: true,
     },
-    onPhoneBlur: {
-      phone: handlePhoneBlur('phone'),
-    },
   });
 
   const onSave = () => {
@@ -253,7 +240,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       country: 'IN',
       workspaceId: workspaceId ?? '',
       cityName: cfaDetails?.city ?? '',
-      phone: cfaDetails?.phone ?? '',
+      phone: cfaDetails?.phone ? `91${cfaDetails?.phone}` : '',
       email: cfaDetails?.email ?? '',
       physicalAddress: {
         address1:
@@ -271,11 +258,15 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       };
     }
 
+    const payloadBody = Object.fromEntries(
+      Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
+    ) as CfaUpdateRequest;
+
+    console.log('CfaAddDrawer', payloadBody);
+
     createCfaAPI({
       workspaceId: workspaceId,
-      body: Object.fromEntries(
-        Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
-      ) as CfaUpdateRequest,
+      body: payloadBody,
     });
   };
 
@@ -320,7 +311,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         ...prevState,
         name: cfaResponse?.supplierName,
         code: cfaResponse?.fulfillmentLocationCode,
-        phone: cfaResponse?.phone,
+        phone: cfaResponse?.phone.slice(2),
         email: cfaResponse?.email,
         address: cfaResponse?.fulfillmentAddress,
         pin: cfaResponse?.postalCode,
