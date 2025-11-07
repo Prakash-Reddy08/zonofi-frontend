@@ -13,9 +13,10 @@ import { paymentSlice } from '../payment/payment-slice';
 import { commonDataSlice } from '../common';
 import { tourSlice } from '../tour';
 import { conversationSlice } from '../conversations';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 const persistConfig = {
-  key: 'root',
+  key: `root-${process.env[getConfigValue('APP_ID')]}`,
   storage: localAppStorage,
   whitelist: [
     'zonoAPI',

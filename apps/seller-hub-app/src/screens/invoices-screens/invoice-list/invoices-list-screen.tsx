@@ -188,7 +188,7 @@ export const InvoiceListScreen: React.FC = () => {
             onSearchAction: () => setShowSearch(false),
           },
         }}
-        screenProps={{ onScroll }}
+        screenProps={{ onScroll, disableScroll: true }}
         filterProps={{
           chipFilters: <ChipFilters sections={chips} />,
           ...(sendInvoicesType?.length !== 0 && {
