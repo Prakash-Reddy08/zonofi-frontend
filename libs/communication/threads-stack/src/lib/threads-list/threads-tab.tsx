@@ -13,7 +13,7 @@ import {
   ThreadTagListItem,
   getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
-import { displayDateTime } from '@zonofi/common';
+import { displayDateTime, convertToTitleCase } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
 import Popup from 'reactjs-popup';
@@ -153,7 +153,7 @@ const TabContents: React.FC<{
             }}
             className="thread-title text-ellipsis"
           >
-            {channelName || description || '-'}
+            {convertToTitleCase(channelName || description || '-')}
             {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
           </div>
           {type === ChannelTypeEnum.ISSUETHREAD && (
