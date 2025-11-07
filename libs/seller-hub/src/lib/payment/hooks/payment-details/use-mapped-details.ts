@@ -47,7 +47,8 @@ export const useMappedDetails = () => {
     // Payment mode from enum
     const modeKey =
       paymentData.paymentMode?.toUpperCase() as keyof typeof PaymentModeType;
-    const mode = PaymentModeType[modeKey] as PaymentModeType | undefined;
+    const mode =
+      (PaymentModeType[modeKey] as PaymentModeType) || paymentData?.paymentMode;
 
     // Format time in IST
     const paymentTime = formatTimeIST(paymentData.paymentDate);
