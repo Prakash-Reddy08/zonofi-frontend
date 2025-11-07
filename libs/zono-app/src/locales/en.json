@@ -1219,7 +1219,7 @@
   "RESULTS": "Results",
   "MESSAGING_STARTED": "Messaging conversations started",
   "PUBLISHED_DATE": "Published Date",
-  "NO_SEGMENT": "No Segment Found",
+  "NO_AUDIENCE": "No Audience Found",
   "SEGMENT_NAME": "Segment Name",
   "CUSTOMER_LOCKED": "Customer is Locked"
 }

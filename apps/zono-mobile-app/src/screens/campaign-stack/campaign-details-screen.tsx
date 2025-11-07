@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -6,7 +6,6 @@ import {
   Strings,
   TopHeader,
   ACTUAL_WIDTH,
-  CampaignMenuModal,
   useGetCampaignDetailsApi,
   CampaignStackNavProps,
   ScreenWrapper,
@@ -21,13 +20,11 @@ import {
   CampaignAudienceView,
   CampaignProductView,
   useDownloadFile,
-  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import {
   getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
-  useGetIsUserPermitted,
   getMobileAppliedFilterByScreen,
   ListFilterKeys,
 } from '@zonofi/seller-rtk-store';

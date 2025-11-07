@@ -6,6 +6,7 @@ import {
 import { Strings } from '../../../locales';
 import moment from 'moment';
 import { CampaignAnalyticsState } from '../../../types';
+import { camelCase, startCase } from 'lodash';
 
 export const useCampaignAnalytics = () => {
   const campaignData = useAppSelector(getCampaignDetailsData);
@@ -66,7 +67,7 @@ export const useCampaignAnalytics = () => {
 
     // 🔹 Campaign info data
     const campaignInfoData: CampaignAnalyticsState['campaignInfoData'] = {
-      audienceType: campaignData?.audienceType || '-',
+      audienceType: startCase(camelCase(campaignData?.audienceType || '-')),
       assignTo: '-',
       publishedDate: campaignData?.publishedDate
         ? moment(campaignData.publishedDate).format('Do MMM, YYYY')

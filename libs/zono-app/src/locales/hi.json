@@ -1219,7 +1219,7 @@
   "RESULTS": "परिणाम",
   "MESSAGING_STARTED": "मैसेजिंग बातचीत शुरू हुई",
   "PUBLISHED_DATE": "प्रकाशित तिथि",
-  "NO_SEGMENT": "कोई सेगमेंट नहीं मिला",
+  "NO_AUDIENCE": "कोई ऑडियंस नहीं मिला",
   "SEGMENT_NAME": "सेगमेंट नाम",
   "CUSTOMER_LOCKED": "ग्राहक लॉक है"
 }

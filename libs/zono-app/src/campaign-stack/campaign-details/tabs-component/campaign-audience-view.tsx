@@ -225,11 +225,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
                 onEndReached={handleEndReached}
                 ListEmptyComponent={() => (
                   <EmptyStateView
-                    headerText={
-                      audienceType === CampaignAudienceType.CUSTOMER
-                        ? Strings.NO_CUSTOMERS_FOUND
-                        : Strings.NO_SEGMENT
-                    }
+                    headerText={Strings.NO_AUDIENCE}
                     icon={<SVGS.NoCustomerColored />}
                   />
                 )}
