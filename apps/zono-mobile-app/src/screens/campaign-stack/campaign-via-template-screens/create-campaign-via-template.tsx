@@ -41,8 +41,6 @@ import {
   TemplateTypeEnum,
   TemplateComponentTypeEnum,
   useCreateCampaignApi,
-  CampaignAllScheduleSection,
-  useCampaignReviewAndPublish,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -52,7 +50,7 @@ import { isIos } from '@zonofi/common';
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
-  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const { campaignId = '' } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
@@ -61,7 +59,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const subHeaderText = useGetHeaderText().subHeaderText;
 
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const [skeletonLoader, setSkeletonLoader] = useState(isEdit);
+  const [skeletonLoader, setSkeletonLoader] = useState(true);
 
   const onGoBack = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -222,7 +220,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const { createLoadingState, onCreateCampaignPress } = useCreateCampaignApi({
     campaignName,
     mediaFile,
-    isEdit,
   });
 
   useEffect(() => {
@@ -233,36 +230,13 @@ export const CreateCampaignViaTemplate: React.FC<
     return () => clearTimeout(timeout);
   }, []);
 
-  useEffect(() => {
-    if (isEdit && campaignDetails?.schedule) {
-      dispatch(updateCampaignScheduleDetails(campaignDetails?.schedule));
-    }
-  }, [isEdit, campaignDetails]);
-
-  const {
-    campaignScheduleType,
-    startDate,
-    endDate,
-    scheduleTime,
-    repeatCount,
-    recurrenceType,
-    recurrenceDaysByWeek,
-    monthlyRecurrenceDayType,
-    monthlyRecurrenceState,
-    monthlyRecurrenceInput,
-    isPublishEnabled,
-  } = useCampaignReviewAndPublish({ campaignId, isEdit });
-
-  const onSaveCampaignPress = () => {};
-
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
-        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
+        headerText={Strings.CREATE_CAMPAIGN}
         currentStep={2}
-        hideSteps={isEdit}
         onGoBack={onGoBack}
         subHeaderText={
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
@@ -300,7 +274,7 @@ export const CreateCampaignViaTemplate: React.FC<
         <View
           style={[
             globalStyles.pH16,
-            !states.isKeyboardShow && !isEdit && globalStyles.pB100,
+            !states.isKeyboardShow && globalStyles.pB100,
           ]}
         >
           {/* Campaign details */}
@@ -310,17 +284,6 @@ export const CreateCampaignViaTemplate: React.FC<
             showLoader={skeletonLoader}
           />
         </View>
-
-        {isEdit && (
-          <View
-            style={[globalStyles.pH16, globalStyles.pT16, globalStyles.pB100]}
-          >
-            <CampaignAllScheduleSection
-              campaignId={campaignId}
-              isEdit={isEdit}
-            />
-          </View>
-        )}
       </KeyboardAwareScrollView>
 
       {states.customMessageModal &&
@@ -366,25 +329,23 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         ))}
 
-      {!states.customMessageModal &&
-        !isContinueButtonDisabled &&
-        (!isEdit || (isEdit && isPublishEnabled)) && (
-          <View
-            style={[
-              globalStyles.posAbsolute,
-              globalStyles.posLeft16,
-              globalStyles.posRight16,
-              isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
-            ]}
-          >
-            <GradientButton
-              onPress={isEdit ? onSaveCampaignPress : onCreateCampaignPress}
-              text={isEdit ? Strings.SAVE : Strings.CONTINUE}
-              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-              isLoading={createLoadingState}
-            />
-          </View>
-        )}
+      {!states.customMessageModal && !isContinueButtonDisabled && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
+          ]}
+        >
+          <GradientButton
+            onPress={onCreateCampaignPress}
+            text={Strings.CONTINUE}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            isLoading={createLoadingState}
+          />
+        </View>
+      )}
 
       <CampaignHighlightOptionModal
         highlightedMessageOptionData={highlightedMessageData}

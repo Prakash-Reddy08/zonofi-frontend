@@ -47,8 +47,6 @@ export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
   const { id: campaignId, isMediaVisible = false } = route?.params ?? {};
-
-  const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [showSearchBar, setShowSearchBar] = useState(false);
   const [activeTab, setActiveTab] = useState<CampaignTabEnums>(
     CampaignTabEnums.ANALYTICS
@@ -61,8 +59,6 @@ export const CampaignDetailsScreen: React.FC<
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS)
   );
-  // Permissions
-  const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   // API Hooks
   const { headerText, subHeaderText, isCTWAEnabled } =
@@ -79,29 +75,6 @@ export const CampaignDetailsScreen: React.FC<
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
-
-  const handleMenuToggle = useCallback(() => {
-    setMenuOptionsOpen((prev) => !prev);
-  }, []);
-
-  const menuOptionsData = useMemo(
-    () => [
-      {
-        text: Strings.EDIT,
-        icon: <SVGS.EditBlack />,
-        onPress: () => {
-          setMenuOptionsOpen(false);
-
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-            screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
-            params: { campaignId, isEdit: true },
-          });
-        },
-      },
-    ],
-    [campaignId]
-  );
 
   const tabs = useMemo(() => {
     return [
@@ -182,12 +155,6 @@ export const CampaignDetailsScreen: React.FC<
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={
-          campaignWritePermitted &&
-          !isCTWAEnabled &&
-          activeTab === CampaignTabEnums.ANALYTICS &&
-          handleMenuToggle
-        }
         truncateText={false}
         extraHeaderTextAction={isCTWAEnabled && <SVGS.FacebookIcon />}
         extraHeaderTextStyle={[globalStyles.flexRowAlCenter, globalStyles.gap2]}
@@ -213,12 +180,6 @@ export const CampaignDetailsScreen: React.FC<
 
       <View style={[globalStyles.flex1]}>{renderTabContent}</View>
       <SmartFilter ref={filterRef} screen={filterScreen as MobileSiftScreen} />
-
-      <CampaignMenuModal
-        menuOptionsOpen={menuOptionsOpen}
-        onRequestClose={handleMenuToggle}
-        menuOptionsData={menuOptionsData}
-      />
     </ScreenWrapper>
   );
 };

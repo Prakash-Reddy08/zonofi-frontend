@@ -25,13 +25,11 @@ import { Strings } from '../../../locales';
 interface useCreateCampaignApiProps {
   campaignName: string;
   mediaFile: { path: string; type: string } | null;
-  isEdit?: boolean;
 }
 
 export const useCreateCampaignApi = ({
   campaignName,
   mediaFile,
-  isEdit = false,
 }: useCreateCampaignApiProps) => {
   const navigation = useNavigation();
   const [createLoadingState, setCreateLoadingState] = useState(false);
@@ -119,7 +117,7 @@ export const useCreateCampaignApi = ({
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
         screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
-        params: { campaignId: createCampaignResponse.data?.id, isEdit },
+        params: { campaignId: createCampaignResponse.data?.id },
       });
       setCreateLoadingState(false);
     };
@@ -134,7 +132,7 @@ export const useCreateCampaignApi = ({
     } else if (
       createCampaignResponse.isSuccess &&
       createCampaignResponse.data &&
-      isMediaUploaded
+      (isNull(mediaFile) || isMediaUploaded)
     ) {
       handleNavigation();
     } else if (createCampaignResponse.isError) {

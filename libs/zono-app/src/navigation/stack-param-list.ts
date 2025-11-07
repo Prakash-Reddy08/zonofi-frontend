@@ -780,7 +780,7 @@ export type CampaignStackParamList = {
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };
-  CreateCampaignViaTemplate: { campaignId?: string; isEdit?: boolean };
+  CreateCampaignViaTemplate: { campaignId?: string };
   CampaignProductScreen: { campaignId?: string };
   CampaignCustomerScreen: { campaignId?: string };
   CampaignReviewScreenViaTemplate: { campaignId?: string };
