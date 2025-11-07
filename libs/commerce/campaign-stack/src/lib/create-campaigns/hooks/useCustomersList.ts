@@ -113,6 +113,20 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     return selectedItems;
   };
 
+  const updateIntoSelectedPage = (id: string) => {
+    const currentPageIds =
+      customersListResponse?.data?.customers
+        ?.filter(
+          (x) =>
+            x.id !== id &&
+            !assignedCustomerIds?.includes(x?.id) &&
+            !(x?.isActive === 0)
+        )
+        ?.map((item) => item.id) || [];
+    onChange('draftCustomerIds', currentPageIds);
+    setSelectedAllCustomers(false);
+  };
+
   const checkboxData = {
     checkboxIcon: (() => {
       if (selectedAllCustomers) return SHARED_SVGS.CheckBoxZonoBlue;
@@ -168,7 +182,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
                 !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
             )
             ?.map((item) => item.id) ?? [];
-        const newSelectedIds = [...(draftCustomerIds ?? []), ...currentPageIds];
+        const newSelectedIds = Array.from(
+          new Set([...(draftCustomerIds ?? []), ...currentPageIds])
+        );
 
         onChange('draftCustomerIds', newSelectedIds);
       }
@@ -177,7 +193,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       {
         text: 'Select this Page',
         onClick: () => {
-          setSelectedAllCustomers(false);
           const currentPageIds =
             customersListResponse?.data?.customers
               ?.filter(
@@ -185,12 +200,20 @@ export const useCustomersList = (props: CustomersListHookProps) => {
                   !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
               )
               ?.map((item) => item.id) ?? [];
-          const newSelectedIds = [
-            ...(draftCustomerIds ?? []),
-            ...currentPageIds,
-          ];
+          if (selectedAllCustomers) {
+            onChange('draftCustomerIds', currentPageIds);
+          } else {
+            const newSelectedIds = [
+              ...(draftCustomerIds ?? []),
+              ...currentPageIds.filter(
+                (id) => !(draftCustomerIds ?? []).includes(id)
+              ),
+            ];
 
-          onChange('draftCustomerIds', newSelectedIds);
+            onChange('draftCustomerIds', newSelectedIds);
+          }
+
+          setSelectedAllCustomers(false);
         },
       },
       {
@@ -216,6 +239,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
     if (selectedAllCustomers) {
       formData.append('isSelectAllCustomers', 'true');
+      formData.append('filters', JSON.stringify({}));
     } else if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
         !_.isUndefined(id) && formData.append('customerIds[]', id);
@@ -615,9 +639,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     await FetchCustomerList(payloadObj);
   };
 
-  const onClearSelection = () => {
-    setSelectedAllCustomers(false);
-    setParsedSelectedCustomers(false);
+  const onClearSelection = (status: boolean) => {
+    if (openCustomersDrawer) {
+      setSelectedAllCustomers(!status);
+      onChange('draftCustomerIds', []);
+    } else {
+      setParsedSelectedCustomers(!status);
+      onChange('customersIds', []);
+    }
+
+    // setParsedSelectedCustomers(!status);
   };
 
   const getStatus = (status: number | undefined) => {
@@ -740,5 +771,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     selectedAllCustomers,
     onClearSelection,
     parsedSelectedCustomers,
+    updateIntoSelectedPage,
   };
 };
