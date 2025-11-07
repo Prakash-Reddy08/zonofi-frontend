@@ -23,6 +23,7 @@ import {
   TemMemberListState,
 } from '../hooks/useTeamMembers';
 import './search-select-team-members-drawer.scss';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SearchSelectTeamMembersDrawerProps {
   drawerOpen: boolean;
@@ -118,8 +119,8 @@ export const SearchSelectTeamMembersDrawer: React.FC<
             <img
               src={
                 teamMemberIds && teamMemberIds?.includes(item?.id ?? '')
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}

@@ -399,9 +399,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
-              setDeleteProducts && setDeleteProducts(true);
               setEnableProducts(false);
+              setCategoryEdit(false);
+
               setPopup(false);
+              setDeleteProducts && setDeleteProducts(true);
             }}
           >
             <CustomSvg

@@ -8,6 +8,7 @@ import {
   ZoInputTextArea,
   ZoSelect,
   ZoSwitch,
+  ZoTooltip,
 } from '@zonofi/zo-components';
 import { useBotSettings } from './hooks/use-bot-settings';
 import Menu from '@mui/material/Menu';
@@ -20,6 +21,8 @@ export const BotSettings: React.FC = () => {
     colors,
     copied,
     copyTheScript,
+    deleteHomeScreenLogo,
+    deleteLauncherLogo,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -158,16 +161,46 @@ export const BotSettings: React.FC = () => {
                 header.
               </span>
             </div>
-            <div
-              className="bot-settings-section-item-logo"
-              onClick={handleHomeScreenLogoSelect}
-            >
-              <img
-                src={chatWidgetSettings?.branding?.homeScreenLogo}
-                alt=""
-                width={48}
-                height={48}
-              />
+            <div className="bot-settings-section-item-logo">
+              {chatWidgetSettings?.branding?.homeScreenLogo ? (
+                <ZoTooltip
+                  title={
+                    <div className="logo-tooltip">
+                      <img
+                        src={SHARED_SVGS.CloudUploadIcon}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="logo-tooltip-icon"
+                        onClick={handleHomeScreenLogoSelect}
+                      />
+                      <img
+                        src={SHARED_SVGS.DeleteWhiteIcon}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="logo-tooltip-icon"
+                        onClick={deleteHomeScreenLogo}
+                      />
+                    </div>
+                  }
+                  hideIcon={true}
+                >
+                  <img
+                    src={chatWidgetSettings?.branding?.homeScreenLogo}
+                    alt=""
+                    width={48}
+                    height={48}
+                  />
+                </ZoTooltip>
+              ) : (
+                <ZoButton
+                  label={'Upload Logo'}
+                  startIcon={<SHARED_SVGS.CloudUpload />}
+                  onClick={handleHomeScreenLogoSelect}
+                  className="upload-logo-btn"
+                />
+              )}
             </div>
             <input
               type="file"
@@ -188,16 +221,47 @@ export const BotSettings: React.FC = () => {
                 JPG, or GIF 72×72px) with transparent backgrounds work best.
               </span>
             </div>
-            <div
-              className="bot-settings-section-item-logo"
-              onClick={handleLauncherLogoSelect}
-            >
-              <img
-                src={chatWidgetSettings?.branding?.launcherLogo}
-                alt=""
-                width={48}
-                height={48}
-              />
+            <div className="bot-settings-section-item-logo">
+              {chatWidgetSettings?.branding?.launcherLogo ? (
+                <ZoTooltip
+                  title={
+                    <div className="logo-tooltip">
+                      <img
+                        src={SHARED_SVGS.CloudUploadIcon}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="logo-tooltip-icon"
+                        onClick={handleLauncherLogoSelect}
+                      />
+                      <img
+                        src={SHARED_SVGS.DeleteWhiteIcon}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="logo-tooltip-icon"
+                        onClick={deleteLauncherLogo}
+                      />
+                    </div>
+                  }
+                  hideIcon={true}
+                >
+                  <img
+                    src={chatWidgetSettings?.branding?.launcherLogo}
+                    alt=""
+                    width={48}
+                    height={48}
+                  />
+                </ZoTooltip>
+              ) : (
+                <div className="upload-btn" onClick={handleLauncherLogoSelect}>
+                  <img
+                    src={SHARED_SVGS.CloudUploadBlue}
+                    alt=""
+                    className="upload-btn-icon"
+                  />
+                </div>
+              )}
             </div>
             <input
               type="file"
@@ -289,11 +353,7 @@ export const BotSettings: React.FC = () => {
                 fontSize: '14px',
                 height: '80px',
                 transition: 'all 0.3s ease-in-out',
-                ...(chatWidgetSettings?.launchMessage?.enabled
-                  ? { backgroundColor: '#F5F5F5' }
-                  : {}),
               }}
-              disabled={chatWidgetSettings?.launchMessage?.enabled}
             />
           </div>
         </div>
@@ -386,11 +446,13 @@ export const BotSettings: React.FC = () => {
         <div className="bot-settings-section">
           <div className="bot-settings-section-header vertical-header">
             <span className="bot-settings-section-header-title primary-font-semibold">
-              Almost Done
+              Embed Chat Widget
             </span>
             <span className="bot-settings-section-header-description primary-font-regular">
-              Now paste the code below at the end of your <b>&lt;body/&gt;</b>{' '}
-              tag on your website
+              Add the following script to your website to enable the chat
+              launcher. <b>Where to place it?:</b> Paste the code{' '}
+              <b>just before the closing</b> <b>&lt;body/&gt;</b> tag on your
+              website
             </span>
           </div>
           <div className="code-snippet-container">

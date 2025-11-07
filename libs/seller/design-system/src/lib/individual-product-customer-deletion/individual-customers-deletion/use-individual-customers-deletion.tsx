@@ -37,8 +37,7 @@ export const useIndividualCustomersDeletion = ({
 
   const [selectedList, setSelectedList] = useState<CustomerData[]>([]);
 
-  const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
-    useLazyDataFlushQuery();
+  const [deleteSelectedCustomer] = useLazyDataFlushQuery();
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [customerDetails, setCustomerDetails] = useState<CustomerData[]>([]);
   console.log(customerDetails, 'customerDetails');
@@ -433,34 +432,34 @@ export const useIndividualCustomersDeletion = ({
     },
   };
 
-  React.useEffect(() => {
-    if (deleteSelectedCustomerResponse?.isSuccess) {
-      triggerToastMessage({
-        message: `${selectedList?.length} Customers deleted scuccessfully`,
-        type: 'success',
-      });
-      setSelectedList([]);
-    } else if (deleteSelectedCustomerResponse?.isError) {
-      triggerToastMessage({
-        message: `Customers deletion failed`,
-        type: 'error',
-      });
-    }
-  }, [deleteSelectedCustomerResponse]);
-
   const onDeleteCustomers = async () => {
     const paramsPayload = {
       type: 'SELECTIVECUSTOMERS',
       sellerWorkspaceId: workspaceId,
     };
-    deleteSelectedCustomer({
-      body: {
-        inviteIds: selectedList.map((item) => item.id) ?? [] ?? [],
-      },
-      params: paramsPayload,
-    });
-    dispatch(updateSearchKey(''));
+
+    try {
+      await deleteSelectedCustomer({
+        body: {
+          inviteIds: selectedList.map((item) => item.id) ?? [],
+        },
+        params: paramsPayload,
+      }).unwrap();
+      triggerToastMessage({
+        message: `${selectedList?.length} Customers deleted successfully`,
+        type: 'success',
+      });
+
+      setSelectedList([]);
+      dispatch(updateSearchKey(''));
+    } catch (error) {
+      triggerToastMessage({
+        message: `Customers deletion failed`,
+        type: 'error',
+      });
+    }
   };
+
   const customerDeleteConfig: Record<any, ColumnConfig> = {
     customerName: {
       name: 'Firm Name',

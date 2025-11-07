@@ -135,9 +135,16 @@ export const useDrawer = ({
   });
   const [dropDownFocus, setDropDownFocus] = useState(false);
   const phoneCountryCodesRef = useRef<Record<string, string>>({});
+  const hasInitializedRef = useRef(false);
   const isInternalChangeRef = useRef<Record<string, boolean>>({});
 
   useEffect(() => {
+    hasInitializedRef.current = false;
+  }, [formDetails.id]); // or [isOpen] or [recordId]
+
+  useEffect(() => {
+    if (hasInitializedRef.current) return;
+
     const newCodes: Record<string, string> = {};
 
     Object.keys(drawerConfig).forEach((key) => {
@@ -163,6 +170,7 @@ export const useDrawer = ({
     });
 
     phoneCountryCodesRef.current = newCodes;
+    hasInitializedRef.current = true;
   }, [drawerConfig, formDetails]);
 
   const onDelete = (val: string, drawerName: string) => {
@@ -281,7 +289,10 @@ export const useDrawer = ({
         // Get current country code from ref or parse from formDetails
         let currentCountryCode =
           phoneCountryCodesRef.current[drawerInput?.name];
-        if (!isInternalChangeRef.current[drawerInput?.name]) {
+        if (
+          !isInternalChangeRef.current[drawerInput?.name] &&
+          !hasInitializedRef.current
+        ) {
           const phoneData = splitPhoneNumber(
             formDetails[drawerInput?.name] || ''
           );
@@ -350,7 +361,8 @@ export const useDrawer = ({
               }}
               value={
                 drawerInput?.prefixType === 'mobile' &&
-                !isInternalChangeRef.current[drawerInput?.name]
+                !isInternalChangeRef.current[drawerInput?.name] &&
+                !hasInitializedRef.current
                   ? splitPhoneNumber(formDetails[drawerInput?.name]).phone
                   : formDetails[drawerInput?.name]
               }
@@ -1147,9 +1159,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                    inputType === 'checkboxDropdownInput'
-                  ? formDetails[inputName]?.value
-                  : 'valid';
+                  inputType === 'checkboxDropdownInput'
+                ? formDetails[inputName]?.value
+                : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&

@@ -177,6 +177,15 @@ export const useOrderDetailsScreen = () => {
       !['C', 'Customer'].includes(orderDetails?.userType)
     );
   }, [orderDetails]);
+  const showFooter = useMemo(() => {
+    return (
+      showOrderEdit ||
+      [OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
+        orderDetails?.status as any
+      ) ||
+      orderDetails?.status?.toLowerCase()?.includes('submitted')
+    );
+  }, [showOrderEdit, orderDetails]);
   const showCancelBtn = useMemo(() => {
     return (
       orderDetails?.status?.toLowerCase()?.includes('submitted') &&
@@ -312,8 +321,11 @@ export const useOrderDetailsScreen = () => {
         generateRazorpayLinkAPIResponse?.data?.short_url
       ) {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
+        return;
+      } else {
+        navigate(`${WEBROUTES.PAYMENT_ADVICE}/${orderId}`);
+        return;
       }
-      return;
     }
     if (
       (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
@@ -748,5 +760,6 @@ export const useOrderDetailsScreen = () => {
     formatShippingAddress,
     showCancelBtn,
     onCancelOrder,
+    showFooter,
   };
 };

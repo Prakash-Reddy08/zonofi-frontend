@@ -34,10 +34,11 @@ import { useUpdateNavigateMethodsInStore } from './utils/update-navigate-methods
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
+import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
+import noAuthRoutes from './routes-split/no-auth-routes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from './utils/apply-sift-from-redux-store';
-import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
 import { getConfigValue } from '@zonofi/common';
@@ -51,6 +52,7 @@ import {
   determineShouldSuperAdminAppBeRendered,
   determineShouldSupportAppBeRendered,
 } from './utils/determine-app-render';
+
 const PageNotFoundLayout = lazy(() =>
   import('../../screens/PageNotFound/page-not-found').then(
     ({ PageNotFoundLayout }) => ({
@@ -158,6 +160,9 @@ const AppNavigator: React.FC = () => {
     const isOnboardingPath = onboardingRoutes
       .map((route) => route.value)
       .includes(location.pathname);
+    const noAuthPath = noAuthRoutes
+      .map((route) => route.value)
+      .includes(location.pathname);
 
     if (isAuthenticated && isOnboardingPath) {
       if (loggedInUserType === 'super-admin') {
@@ -170,7 +175,7 @@ const AppNavigator: React.FC = () => {
           state: { refUrl: location.pathname + location.search },
         });
       }
-    } else if (!isAuthenticated && !isOnboardingPath) {
+    } else if (!isAuthenticated && !isOnboardingPath && !noAuthPath) {
       navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
         state: { refUrl: location.pathname + location.search },
@@ -206,7 +211,8 @@ const AppNavigator: React.FC = () => {
 
   if (
     !isAuthenticated &&
-    !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
+    !onboardingRoutes.map(({ value }) => value).includes(location.pathname) &&
+    !noAuthRoutes.map(({ value }) => value).includes(location.pathname)
   ) {
     return (
       <Navigate
@@ -244,6 +250,13 @@ const AppNavigator: React.FC = () => {
               element={permissions(route.permissions, route.element)}
             />
           ))}
+          {noAuthRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
         </Routes>
       ) : shouldCommerceAppBeRendered ? (
         <Layout>
@@ -270,6 +283,13 @@ const AppNavigator: React.FC = () => {
               element={
                 <Layout>{permissions(route.permissions, route.element)}</Layout>
               }
+            />
+          ))}
+          {noAuthRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
             />
           ))}
           {miscSellerAppRoutes.map((route) => (

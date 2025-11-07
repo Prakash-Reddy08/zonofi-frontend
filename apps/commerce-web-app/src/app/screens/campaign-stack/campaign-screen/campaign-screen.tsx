@@ -305,14 +305,14 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         ),
         type: !_.isNull(item?.eventTriggers)
-          ? item?.eventTriggers
+          ? 'Event'
           : !_.isNull(item?.adSource)
-            ? `${item?.adSource}`
-            : item?.audienceType === 'static'
-              ? 'Standard'
-              : item?.audienceType === 'dynamic'
-                ? 'Segments'
-                : '',
+          ? `${item?.adSource}`
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
         assignedBot: (
           <div
             style={{
@@ -487,8 +487,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                               ? SHARED_SVGS?.CampaignGraphHideHoverIcon
                               : SHARED_SVGS?.CampaignGraphHideIcon
                             : isHovered
-                              ? SHARED_SVGS?.CampaignGraphShowHoverIcon
-                              : SHARED_SVGS?.CampaignGraphShowIcon
+                            ? SHARED_SVGS?.CampaignGraphShowHoverIcon
+                            : SHARED_SVGS?.CampaignGraphShowIcon
                         }
                         alt="CampaignGraphView"
                         style={{

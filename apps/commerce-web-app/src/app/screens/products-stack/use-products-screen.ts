@@ -223,7 +223,7 @@ export const useProductScreen = ({ extraComponents }) => {
   let tempColumnConfig = useMemo(() => {
     if (
       userType === 'principal' &&
-      (categoryEdit || enableProducts || disableProducts)
+      (categoryEdit || enableProducts || disableProducts || deleteProducts)
     ) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...productsConfig,
@@ -248,7 +248,7 @@ export const useProductScreen = ({ extraComponents }) => {
     } else {
       return productsConfig;
     }
-  }, [categoryEdit, enableProducts, disableProducts]);
+  }, [categoryEdit, enableProducts, disableProducts, deleteProducts]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
@@ -756,8 +756,8 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-        ? ['search', 'filter', 'other', 'break', 'pagination']
-        : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+      ? ['search', 'filter', 'other', 'break', 'pagination']
+      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };
@@ -1078,7 +1078,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [disableEnableProductResponse]);
   useEffect(() => {
     setSelectedIds([]);
-  }, [enableProducts, disableProducts, shareCatalogueOpen]);
+  }, [enableProducts, disableProducts, shareCatalogueOpen, deleteProducts]);
 
   useEffect(() => {
     if (generateCatalogPDFRes?.isSuccess) {

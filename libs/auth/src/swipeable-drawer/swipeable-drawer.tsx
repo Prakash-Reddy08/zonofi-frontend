@@ -113,9 +113,9 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
   return (
     <div
       ref={drawerRef}
-      className={`drawer ${isMobile ? 'drawer-mobile' : 'drawer-desktop'} ${
-        open ? 'open' : 'closed'
-      } ${isDragging ? 'dragging' : ''}`}
+      className={`swipeable-drawer ${
+        isMobile ? 'drawer-mobile' : 'drawer-desktop'
+      } ${open ? 'open' : 'closed'} ${isDragging ? 'dragging' : ''}`}
       style={
         !isMobile
           ? {

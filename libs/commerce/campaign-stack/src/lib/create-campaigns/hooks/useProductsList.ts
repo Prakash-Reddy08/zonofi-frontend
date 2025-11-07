@@ -29,6 +29,7 @@ import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { useLocation } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ProductListHookProps {
   campaignData: CampaignDataProps;
@@ -127,7 +128,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!campaignData.draftProductIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
 
       const currentPageIds =
@@ -146,12 +147,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
@@ -187,7 +188,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const parsedCheckboxData = {
     checkboxIcon: (() => {
       if (!assignedParsedProductIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
 
       const currentPageIds =
@@ -198,12 +199,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =

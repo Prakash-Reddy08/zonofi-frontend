@@ -369,6 +369,7 @@ import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import SendArrowComponent from './svgs/sendArrowBlack.svg?component';
 import Delete from './pngs/delete.png';
+import DeleteWhiteIcon from './svgs/delete-white-icon.svg';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
 import ConnectBlueIcon from './svgs/connect-blue.svg';
@@ -385,6 +386,8 @@ import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import CloudUpload from './svgs/cloudUplaod.svg?component';
+import CloudUploadBlue from './svgs/cloud-upload-blue.svg';
+import CloudUploadIcon from './svgs/cloud-upload-icon.svg';
 import VerificationSuccess from './svgs/verification-success.svg?component';
 import VerificationSuccessIcon from './svgs/verification-success.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg?component';
@@ -1239,6 +1242,8 @@ export const SHARED_SVGS = {
   ConnectBlueIcon,
   CloseGrey: CloseGrey,
   CloudUpload: CloudUpload,
+  CloudUploadBlue,
+  CloudUploadIcon,
   VerificationSuccess: VerificationSuccess,
   PromotionPurple,
   PromotionPurplePath,
@@ -1262,6 +1267,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  DeleteWhiteIcon,
   SuspendAccessIcon: SuspendAccessIcon,
   FallbackIcon: FallbackIcon,
   MinusComponent,

@@ -51,7 +51,7 @@ export const AcceptPaymentScreenContent: React.FC = () => {
         }}
       />
       {isLoading ? (
-        <ListSkeleton />
+        <ListSkeleton className="payment-list-screen-skeleton" />
       ) : isEmpty(paymentsData) ? (
         <EmptyStateView
           imageSrc={SVGS.NoPaymentIcon}
