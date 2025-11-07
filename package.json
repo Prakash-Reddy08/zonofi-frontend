@@ -222,6 +222,7 @@
     "lottie-react": "^2.4.1",
     "lottie-react-native": "^6.2.0",
     "lucide-react": "^0.455.0",
+    "marked": "^17.0.0",
     "mixpanel-browser": "^2.65.0",
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.38",
