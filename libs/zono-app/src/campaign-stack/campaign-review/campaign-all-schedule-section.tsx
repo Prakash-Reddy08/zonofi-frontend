@@ -39,13 +39,12 @@ const recurrenceDaysByWeekOptions = [
 
 interface CampaignAllScheduleSectionProps {
   campaignId: string;
-  scheduleDetails?: CampaignScheduleDetails;
   isEdit?: boolean;
 }
 
 export const CampaignAllScheduleSection: React.FC<
   CampaignAllScheduleSectionProps
-> = ({ campaignId, scheduleDetails, isEdit = false }) => {
+> = ({ campaignId, isEdit }) => {
   const {
     campaignScheduleType,
     setCampaignScheduleType,
@@ -73,7 +72,7 @@ export const CampaignAllScheduleSection: React.FC<
     onConfirmDate,
     onConfirmTime,
     getRecurrenceText,
-  } = useCampaignReviewAndPublish({ campaignId, scheduleDetails, isEdit });
+  } = useCampaignReviewAndPublish({ campaignId, isEdit });
 
   return (
     <View style={[globalStyles.gap16]}>

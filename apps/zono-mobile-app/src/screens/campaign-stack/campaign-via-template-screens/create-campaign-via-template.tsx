@@ -14,6 +14,7 @@ import {
   updateTemplateCampaignData,
   getTemplateData,
   getTemplateCampaignType,
+  updateCampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -63,7 +64,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const [skeletonLoader, setSkeletonLoader] = useState(isEdit);
 
   const onGoBack = useCallback(() => {
-    dispatch(updateTemplateCampaignData({}));
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -78,6 +78,15 @@ export const CreateCampaignViaTemplate: React.FC<
       );
 
       return () => backHandler.remove();
+    }, [onGoBack])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateTemplateCampaignData({}));
+        dispatch(updateCampaignScheduleDetails(undefined));
+      };
     }, [onGoBack])
   );
 
@@ -224,6 +233,12 @@ export const CreateCampaignViaTemplate: React.FC<
     return () => clearTimeout(timeout);
   }, []);
 
+  useEffect(() => {
+    if (isEdit && campaignDetails?.schedule) {
+      dispatch(updateCampaignScheduleDetails(campaignDetails?.schedule));
+    }
+  }, [isEdit, campaignDetails]);
+
   const {
     campaignScheduleType,
     startDate,
@@ -302,7 +317,6 @@ export const CreateCampaignViaTemplate: React.FC<
           >
             <CampaignAllScheduleSection
               campaignId={campaignId}
-              scheduleDetails={campaignDetails?.schedule}
               isEdit={isEdit}
             />
           </View>

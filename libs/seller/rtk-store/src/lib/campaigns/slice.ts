@@ -8,6 +8,7 @@ import {
   CampaignDetails,
   RepeatTypeEnum,
   CampaignAudienceType,
+  CampaignScheduleDetails,
 } from './model';
 
 export interface campaignState {
@@ -27,6 +28,7 @@ export interface campaignState {
   campaignData: CampaignDataProps;
   campaignDetailsData: CampaignDetails | undefined;
   campaignAudienceType: CampaignAudienceType;
+  campaignScheduleDetails: CampaignScheduleDetails | undefined;
 }
 
 export const campaignInitialState: CampaignDataProps = {
@@ -112,7 +114,8 @@ export const initialcampaignState: campaignState = {
   screenRoute: '',
   campaignData: campaignInitialState,
   campaignDetailsData: undefined,
-  campaignAudienceType: '',
+  campaignAudienceType: CampaignAudienceType.CUSTOMER,
+  campaignScheduleDetails: undefined,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -213,6 +216,12 @@ export const campaignSlice = createSlice({
     ) {
       state.campaignAudienceType = action.payload;
     },
+    updateCampaignScheduleDetails(
+      state,
+      action: PayloadAction<CampaignScheduleDetails | undefined>
+    ) {
+      state.campaignScheduleDetails = action.payload;
+    },
   },
 });
 
@@ -231,6 +240,7 @@ export const {
   onChangeCampaignData,
   updateCampaignDetailsData,
   updateCampaignAudienceType,
+  updateCampaignScheduleDetails,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -299,4 +309,9 @@ export const getCampaignDetailsData = createSelector(
 export const getCampaignAudienceType = createSelector(
   getcampaignState,
   (state) => state.campaignAudienceType
+);
+
+export const getCampaignScheduleDetails = createSelector(
+  getcampaignState,
+  (state) => state.campaignScheduleDetails
 );

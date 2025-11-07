@@ -14,7 +14,7 @@ import {
   ErrorVariants,
   updateSelectedIds,
   updatedBuyerSelectedIds,
-  CampaignScheduleDetails,
+  getCampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../locales';
 import { ZONOAPPROUTES } from '../../../constants';
@@ -37,19 +37,18 @@ export const monthlyWeeklyScheduleFinders = {
 
 interface CampaignReviewAndPublishProps {
   campaignId: string;
-  scheduleDetails?: CampaignScheduleDetails;
   isEdit?: boolean;
 }
 
 export const useCampaignReviewAndPublish = ({
   campaignId = '',
-  scheduleDetails,
   isEdit = false,
 }: CampaignReviewAndPublishProps) => {
   const navigation = useNavigation();
   const channel = useAppSelector(getCurrentChannel);
   const { sellerWorkspaceId } = channel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
+  const scheduleDetails = useAppSelector(getCampaignScheduleDetails);
 
   // API
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
