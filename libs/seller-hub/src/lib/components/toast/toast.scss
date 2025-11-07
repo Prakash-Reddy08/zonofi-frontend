@@ -20,6 +20,7 @@
   }
 
   &-card {
+    display: flex;
     flex-direction: row;
     padding: 16px 32px;
     gap: 8px;

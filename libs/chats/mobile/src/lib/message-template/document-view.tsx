@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  chatStyles,
-  isRedingtonMedia,
-  useHandleMediaDownload,
-} from '@zonofi/chats-common';
+import { chatStyles, useHandleMediaDownload } from '@zonofi/chats-common';
 import {
   GestureResponderEvent,
   Linking,
@@ -25,6 +21,7 @@ interface DocumentViewParams extends FileParams {
 
 export const DocumentView: React.FC<DocumentViewParams> = ({
   filename = '',
+  link,
   onLongPress = () => {},
   generateLinkParams,
 }) => {
@@ -54,6 +51,8 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const getDocLink = async (action: 'open' | 'download') => {

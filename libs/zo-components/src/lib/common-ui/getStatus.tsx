@@ -19,7 +19,7 @@ export const GetStatus = (props: getStatusProps) => {
         backgroundColor: `${bgColor}`,
         color: `${fontColor}`,
         fontSize: '12px',
-        padding: '2px 4px',
+        padding: '4px 8px',
         borderRadius: '4px',
         display: 'flex',
         alignItems: 'center',

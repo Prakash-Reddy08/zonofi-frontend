@@ -21,6 +21,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
+      "@zonofi/auth": ["libs/auth/src/index.ts"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],
@@ -163,14 +164,21 @@
       "@zonofi/zono-money-design-system": [
         "libs/zono-money/design-system/src/index.ts"
       ],
+
       "@zonofi/zono-money-helpers": ["libs/zono-money/helpers/src/index.ts"],
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-tour": ["libs/zono-money/tour/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
+      "@zonofi/zono-money-catalog-tool-stack": [
+        "libs/zono-money/catalog-tool-stack/src/index.ts"
+      ],
       "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
-      "groups-stack": ["commerce/src/index.ts"]
+      "groups-stack": ["commerce/src/index.ts"],
+      "zono-money/catalog-tool-stack": [
+        "libs/zono-money/catalog-tool-stack/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -5,7 +5,7 @@ import {
   ErrorVariants,
   getCustomerInvite,
   getPaymentCustomerInfo,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   Invoice,
   PaymentDetailsState,
   showToast,
@@ -23,7 +23,7 @@ import { FileUploadOutput } from '@zonofi/common/types/interface';
 export function usePaymentDetails() {
   const { paymentId } = useParams();
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails;
 
@@ -80,7 +80,7 @@ export function usePaymentDetails() {
       paymentDetailsByIdResponse.data
     ) {
       const { mappedDetails } = detailsDataMapping({
-        paymentData: paymentDetailsByIdResponse.data,
+        paymentData: paymentDetailsByIdResponse?.data,
       });
 
       setMappedPaymentDetails(mappedDetails);

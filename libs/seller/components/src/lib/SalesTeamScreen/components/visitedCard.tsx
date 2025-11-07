@@ -147,7 +147,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   color: '#758195',
                 }}
               >
-                {`+91 ${visits?.customerDetails?.phone?.slice(3)}`}
+                {`+${visits?.customerDetails?.phone}`}
               </span>
             )}
             <GetString

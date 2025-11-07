@@ -1,0 +1,340 @@
+:global(.catalog-tool) {
+  .galleryView {
+    background: #111;
+    min-height: 100vh;
+    padding-bottom: 70px;
+  }
+
+  .headerBar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.20) 100%), 
+                linear-gradient(180deg, #2C95CE 0%, #164B68 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px;
+
+    .button {
+      background-color: transparent;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+    }
+
+    .headerContent { 
+      flex: 1; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: flex-start; 
+      text-align: left; 
+      padding-left: 6px;
+    }
+  }
+
+  .headerRight { width: 36px; height: 36px; }
+  .headerTitle { font-size: 18px; font-weight: 600; }
+  .headerSub { font-size: 12px; opacity: 0.9; }
+
+  .headerTitleRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .titleTextGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .folderIcon { font-size: 20px; }
+
+  .selectWrapper {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    pointer-events: auto;
+  }
+
+  .selectBtn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: rgba(0,0,0,0.35);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .selectBtnSelected {
+    background: #2b5cff;
+    border-color: #2b5cff;
+    color: #ffffff;
+  }
+
+  .thumbRoot {
+    position: relative;
+  }
+
+  .customSelectBtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    background: rgba(0,0,0,0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    background-color: #303030;
+    cursor: pointer;
+  }
+
+  .customSelectBtnSelected {
+    background-color: #fff !important;
+    border: 2px solid #ffffff;
+    width: 29px;
+    height: 29px;
+  }
+
+  .customSelectIcon {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  .masonry {
+    column-count: 2;
+    column-gap: 10px;
+    padding: 8px;
+  }
+
+  @media (min-width: 768px) {
+    .masonry { column-count: 3; }
+  }
+
+  @media (min-width: 1200px) {
+    .masonry { column-count: 4; }
+  }
+
+  .masonryItem {
+    break-inside: avoid;
+    margin-bottom: 10px;
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    display: block;
+    background: #fff;
+    box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.25);
+  }
+
+  .tile[aria-selected="true"] {
+    outline: 3px solid #2b5cff;
+    outline-offset: -3px;
+  }
+
+  .tile img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  :global(.ReactGridGallery_tile-icon-bar) {
+    display: none !important;
+  }
+
+  .uncheckedDot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  .previewFab {
+    position: fixed;
+    right: 16px;
+    bottom: 88px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+
+    img { width: 26px; height: 26px; }
+  }
+
+  .previewOverlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+
+    .closeBtn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      border: none;
+      background-color: transparent;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .previewSelectBtn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      background: #303030;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      cursor: pointer;
+      z-index: 6;
+    }
+
+    .previewSelectBtnActive {
+      background-color: #fff;
+    }
+
+    .headerContent { 
+      flex: 1; 
+      top: 14px;
+      left: 54px;
+      display: flex; 
+      position: absolute;
+      color: #fff;
+      flex-direction: column; 
+      align-items: flex-start; 
+      text-align: left; 
+      padding-left: 6px;
+    }
+  }
+
+  .previewImage {
+    height: 100%;
+  }
+
+  .fabStack {
+    position: absolute;
+    right: 16px;
+    bottom: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fab {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: #303030;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    img { width: 24px; height: 24px; }
+  }
+
+  .thumbStrip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    padding: 10px 8px;
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+  }
+
+  .thumbItem {
+    border: 2px solid transparent;
+    border-radius: 50px;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+
+    img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .customSelectBtn {
+      top: 2px;
+      right: 2px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      background-color: #303030;
+    }
+
+    .customSelectBtnSelected {
+      width: 22px;
+      height: 22px;
+      background-color: #fff;
+    }
+
+    .customSelectIcon {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .thumbActive { border-color: #32A7E8; }
+
+  .shareSheet {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 6;
+  }
+
+  .shareSheetContent {
+    width: 100%;
+    background: #1e1e1e;
+    color: #fff;
+    border-radius: 12px 12px 0 0;
+    padding: 16px;
+  }
+
+  .shareSheetHeader { font-weight: 700; margin-bottom: 12px; }
+  .shareSheetButtons { display: flex; gap: 10px; }
+  .cancelBtn { background: #ffffff33; color: #fff; }
+}

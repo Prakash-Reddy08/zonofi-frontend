@@ -13,6 +13,7 @@ import {
 import {
   AllInclusiveTable,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  CustomFooter,
   CustomSvg,
   EmptyViewNew,
   Hoverable,
@@ -25,7 +26,7 @@ import {
   WarningModal,
   globalStyles,
 } from '@zonofi/shared';
-import { GetString } from '@zonofi/zo-components';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import moment from 'moment';
 import { convertUTCtoISTISOString, titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
@@ -110,7 +111,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   const getColumnData = () => {
     return segementsData?.data?.map((item, index) => ({
       sNo: {
-        title: startRecord + index,
+        title: `${startRecord + index}`,
         image: (
           <img
             src={
@@ -190,7 +191,11 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   return (
     <div
       className="campaign-dynamic-segments-screen"
-      style={{ ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}) }}
+      style={{
+        flex: 1,
+        overflow: 'hidden',
+        ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}),
+      }}
     >
       <div
         style={{
@@ -319,7 +324,45 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
           />
         )}
       </div>
-
+      {dynamicSegmentIds && dynamicSegmentIds?.length > 0 && (
+        <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
+          marginLeft={'0px'}
+          left={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <GetString
+                text={`${dynamicSegmentIds?.length} dynamic segments Selected`}
+                fontColor="#FFFFFF"
+                fontSize="14px"
+                fontStyle="regular"
+                style={{ marginRight: 6 }}
+              />
+              <div
+                onClick={() => {
+                  onChange('dynamicSegmentIds', []);
+                }}
+                style={{ cursor: 'ponter' }}
+              >
+                <GetString
+                  text={'Clear Selection'}
+                  fontColor="#DD360C"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              </div>
+            </div>
+          }
+          right={<div />}
+        />
+      )}
       {actionToastData.visibility && (
         <SuccessModal
           open={actionToastData.visibility}

@@ -19,13 +19,16 @@ import {
   OrderStatusEnum,
 } from '../../constants';
 import { SVGS } from '../../assets';
-import { View, Text, TouchableOpacity } from '../../common';
+import { TouchableOpacity } from '../../common';
 import {
   AddDiscount,
   LineDiscountCard,
   PromotionChips,
 } from '../order-details';
-import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import {
+  getFormattedAmount,
+  toMajorCurrency,
+} from '@zonofi/common/functions/format-amount';
 import { camelCase, startCase } from 'lodash';
 import { RupeeInputField } from '../../components';
 import { QuantityEditorCard } from '../quantity-editor';
@@ -166,11 +169,20 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     [lineItem]
   );
 
+  const price = editState.price
+    ? inputState.price
+    : toMajorCurrency(
+        Number(String(Math.ceil(Number(lineItem?.discountedUnitPrice))))
+      ).toString();
+
   return (
-    <View key={lineItem.productVariantId}>
-      <View className="order-details-product-line-card">
+    <div
+      key={lineItem.productVariantId}
+      className="order-details-product-line-card-container"
+    >
+      <div className="order-details-product-line-card">
         {showImageViaConfig && (
-          <View
+          <div
             className={
               lineItem.productVariant?.assetUrl
                 ? 'order-details-image'
@@ -190,13 +202,13 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               }
               alt=""
             />
-          </View>
+          </div>
         )}
 
-        <View className="order-details-product-info">
-          <View>
-            <View className="order-details-product-info-header">
-              <Text
+        <div className="order-details-product-info">
+          <div className="order-details-product-info-container">
+            <div className="order-details-product-info-header">
+              <span
                 className={`order-details-product-info-${
                   lineItem?.productVariantId ? 'title' : 'unmapped-title'
                 } font-medium`}
@@ -204,7 +216,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 {lineItem?.productVariantId
                   ? lineItem.productVariant?.translations?.[0]?.name
                   : 'Unmapped'}
-              </Text>
+              </span>
 
               {canEditLine && (
                 <TouchableOpacity
@@ -221,14 +233,14 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   <img src={SVGS.ReplaceIcon} />
                 </TouchableOpacity>
               )}
-            </View>
+            </div>
             {!lineItem?.productVariantId && (
-              <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
+              <span className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
                 camelCase(lineItem?.uploadedProductName)
-              )}`}</Text>
+              )}`}</span>
             )}
 
-            <View className="order-details-promotions">
+            <div className="order-details-promotions">
               {lineItem?.promotionNames?.length > 0 && (
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
@@ -257,9 +269,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     }
                   />
                 )}
-            </View>
+            </div>
             {lineItem?.lineDiscount?.discount && (
-              <View className="order-details-discount-card">
+              <div className="order-details-discount-card">
                 <LineDiscountCard
                   discount={Number(lineItem?.lineDiscount?.discount)}
                   linePrice={Number(lineItem?.linePrice)}
@@ -275,31 +287,30 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     },
                   })}
                 />
-              </View>
+              </div>
             )}
-          </View>
+          </div>
 
           {!canEditLine ? (
-            <View className="order-details-accept-info">
+            <div className="order-details-accept-info">
               {acceptedOrderInfo.map((item) => (
-                <View key={item.id}>
-                  <Text className="order-details-accept-info-title font-medium">
+                <div
+                  key={item.id}
+                  className="order-details-accept-info-container"
+                >
+                  <span className="order-details-accept-info-title font-medium">
                     {item.title}
-                  </Text>
-                  <Text className="order-details-accept-info-value font-medium">
+                  </span>
+                  <span className="order-details-accept-info-value font-medium">
                     {item.value}
-                  </Text>
-                </View>
+                  </span>
+                </div>
               ))}
-            </View>
+            </div>
           ) : (
-            <View className="order-product-botttom-view">
+            <div className="order-product-botttom-view">
               <RupeeInputField
-                value={
-                  editState.price
-                    ? inputState.price
-                    : String(Math.ceil(Number(lineItem?.discountedUnitPrice)))
-                }
+                value={price}
                 onChange={(val) => {
                   setEditState((prev) => ({ ...prev, price: true }));
                   setInputState((prev) => ({ ...prev, price: val }));
@@ -334,10 +345,10 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 }
                 hideQuantity={!lineItem?.productVariantId}
               />
-            </View>
+            </div>
           )}
-        </View>
-      </View>
-    </View>
+        </div>
+      </div>
+    </div>
   );
 };

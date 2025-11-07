@@ -3,7 +3,7 @@ import './order-card.scss';
 import moment from 'moment';
 import { SVGS } from '../../assets';
 import { Divider, KeyValuePair, StatusBadge, TagChip } from '../../components';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity, Text } from '../../common';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { DividerColorVariant } from '../../constants';
@@ -52,11 +52,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       className="order-card"
       onPress={() => onOrderItemPress?.(orderItem)}
     >
-      <View className="order-card-content">
-        <View className="order-card-header">
-          <View className="order-card-header-lefview">
+      <div className="order-card-content">
+        <div className="order-card-header">
+          <div className="order-card-header-lefview">
             <img src={SVGS.OrderWhatsAppSource} alt="" />
-            <View className="order-card-customer-details">
+            <div className="order-card-customer-details">
               <Text className="order-card-customer-name font-medium">
                 {orderItem?.customerFirmName ||
                   orderItem?.customerName ||
@@ -65,35 +65,35 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               <Text className="order-card-reference-number font-medium">
                 {`Order #${orderItem?.orderMetaData?.refOrderNumber || 'N/A'}`}
               </Text>
-            </View>
-          </View>
+            </div>
+          </div>
 
           <StatusBadge
             status={getOrderStatusText(orderItem?.status ?? '')}
             style={getOrderStatusStyle(orderItem?.status ?? '')}
           />
-        </View>
+        </div>
 
         <Divider
           colorVariant={DividerColorVariant.PRIMARY}
           className="divider-view"
         />
 
-        <View className="order-card-values-card">
+        <div className="order-card-values-card">
           {orderValueInfo.map((info) => (
             <KeyValuePair key={info.id} title={info.title} value={info.value} />
           ))}
-        </View>
+        </div>
 
         {orderItem?.tags?.length > 0 && (
-          <View className="order-card-tags-view">
+          <div className="order-card-tags-view">
             {orderItem.tags.slice(0, TAGS_SHOW_COUNT).map((tag: any) => (
               <TagChip key={tag?.id} tagName={tag?.name} />
             ))}
             {extraTagsCount > 0 && <TagChip tagName={`+${extraTagsCount}`} />}
-          </View>
+          </div>
         )}
-      </View>
+      </div>
     </TouchableOpacity>
   );
 };

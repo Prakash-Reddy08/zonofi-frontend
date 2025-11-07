@@ -146,6 +146,8 @@ export const useChatActionCreateOrder = () => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    otherDetails,
+    updateDetails,
   } = useGetOrderOrCartData({ customerId });
 
   const isOpen = useMemo(
@@ -758,5 +760,7 @@ export const useChatActionCreateOrder = () => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    updateDetails,
+    otherDetails,
   };
 };

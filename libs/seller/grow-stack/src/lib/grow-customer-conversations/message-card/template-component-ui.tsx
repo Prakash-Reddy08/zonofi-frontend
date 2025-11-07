@@ -39,6 +39,8 @@ export const TemplateComponents: TemplateComponentsProps = {
   banner: () => null,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   button: () => null,
+  location: (_: string, text: string) => <MessageBody text={text} />,
+  contact: (_: string, text: string) => <MessageBody text={text} />,
 };
 
 interface MessageBodyProps {

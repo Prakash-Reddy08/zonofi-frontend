@@ -100,7 +100,7 @@ export interface SendOTPRequest {
   authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
-  isSelfOnboarding?: boolean;
+  doCreateUser?: boolean;
   message?: string;
 }
 export interface ResendOTPRequest {
@@ -430,6 +430,7 @@ export enum TrackEventType {
   CLICKS_ADD_PRODUCT = 'clicks_add_product',
   CLICKS_ADD_MEMBER = 'clicks_add_member',
   CLICKS_CAMPAIGN = 'clicks_campaign',
+  CLICKS_BOT = 'clicks_bot',
   CLICKS_CHECKOUT_PRODUCTS = 'clicks_checkout_products',
   CLICKS_CREATE_ORDER = 'clicks_create_order',
   CLICKS_DETAILS = 'clicks_details',

@@ -117,8 +117,8 @@ export const LedgerCustomerScreen: React.FC = () => {
           />
         ),
         customerCode: item?.customerCode,
-        creditLimit: getFormattedAmount(item?.creditLimit),
-        outstandingAmt: getFormattedAmount(item?.outstandingAmount),
+        creditLimit: getFormattedAmount(item?.creditLimit, true),
+        outstandingAmt: getFormattedAmount(item?.outstandingAmount, true),
         lastUpdatedDate: !isNaN(new Date(item?.lastUpdatedDate)?.getTime())
           ? moment(item?.lastUpdatedDate).format('DD/MM/YYYY')
           : '-',
@@ -244,7 +244,7 @@ export const LedgerCustomerScreen: React.FC = () => {
           <AllInclusiveTable
             columns={columns}
             data={getData() || []}
-            wrapperClassName={'fixActionColumn'}
+            wrapperClassName={'fixActionColumn ledger-data-table'}
           />
         )}
       </div>

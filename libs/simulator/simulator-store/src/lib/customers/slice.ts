@@ -25,7 +25,7 @@ import { RootState } from '../root';
 import moment from 'moment-timezone';
 import _, { isEmpty, isNull } from 'lodash';
 import { customersApi } from './api';
-import { LoaderStateKeys, LoaderStates } from '../division';
+import { LoaderStateKeys, LoaderStates } from './model';
 
 export const CUSTOMER_FEATURE_KEY = 'customerData';
 

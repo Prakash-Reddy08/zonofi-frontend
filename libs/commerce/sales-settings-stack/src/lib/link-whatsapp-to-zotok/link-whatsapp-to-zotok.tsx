@@ -143,11 +143,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
-                              startAdornment={
-                                <span className="primary-font-regular">
-                                  {'+91 '}
-                                </span>
-                              }
+                              inputVariant="phone"
                               endAdornment={
                                 <span
                                   className="whatsapp-connect__input-mobile-field primary-font-regular"
@@ -158,13 +154,13 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                                     color: '#8c8c8c',
                                   }}
                                 >
-                                  {mobileNumber?.length}/10
+                                  {mobileNumber?.length}/15
                                 </span>
                               }
                               // error={error.state}
                               disabled={inputDisabled}
                               inputFieldProps={{
-                                maxLength: 10,
+                                maxLength: 15,
                                 value: mobileNumber,
                                 type: 'string',
                                 onChange: (e: {
@@ -174,7 +170,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                                     /\D/g,
                                     ''
                                   ); // Remove non-numeric characters
-                                  value.length <= 10 && setMobileNumber(value);
+                                  value.length <= 15 && setMobileNumber(value);
                                 },
                               }}
                             />

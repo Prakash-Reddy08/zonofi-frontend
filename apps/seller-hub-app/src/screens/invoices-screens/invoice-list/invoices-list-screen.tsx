@@ -31,7 +31,7 @@ import {
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
@@ -49,13 +49,10 @@ export const InvoiceListScreen: React.FC = () => {
 
   const {
     invoiceData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     lastPath,
     onInvoiceItemPress,
     onScroll,
-    statusFilters,
     showFilter,
     setShowFilter,
     showSearch,
@@ -65,31 +62,15 @@ export const InvoiceListScreen: React.FC = () => {
     setFilterPage,
     setSelectInvoice,
     handleSendBulkInvoice,
-    setAppliedStatus,
     handleSelectAll,
     searchKey,
     onSearchCancel,
+    isEndOfList,
+    chips,
   } = useInvoiceList();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
-
-  const chips = useMemo(
-    () => [
-      {
-        items: [
-          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
-        ],
-        onItemPress: () => {},
-      },
-      {
-        items: statusFilters,
-        onItemPress: ({ id }: { id: string }) =>
-          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
-      },
-    ],
-    [appliedDateRange, statusFilters]
-  );
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
@@ -221,8 +202,6 @@ export const InvoiceListScreen: React.FC = () => {
           lastPath={lastPath}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}
-          pageNo={pageNo}
-          isPageLoading={isPageLoading}
           setSelectInvoice={setSelectInvoice}
           handleSendBulkInvoice={handleSendBulkInvoice}
           showSelection={sendInvoicesType?.length !== 0}
@@ -230,16 +209,17 @@ export const InvoiceListScreen: React.FC = () => {
           searchKey={searchKey}
           showSearch={showSearch}
           onSearchCancel={onSearchCancel}
+          isEndOfList={isEndOfList}
         />
-        {selectedInvoiceIds?.length > 0 && (
-          <View className="continue-bottom-button">
-            <CommonButton
-              text="View Selected Invoices"
-              onPress={onContinuePress}
-            />
-          </View>
-        )}
       </BaseLayout>
+      {selectedInvoiceIds?.length > 0 && (
+        <View className="continue-bottom-button">
+          <CommonButton
+            text="View Selected Invoices"
+            onPress={onContinuePress}
+          />
+        </View>
+      )}
       <FilterModal
         route={FilterRoute.Invoice}
         onClose={() => setShowFilter(false)}

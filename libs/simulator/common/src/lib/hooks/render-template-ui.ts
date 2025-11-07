@@ -1,4 +1,4 @@
-import { ReactNode, useMemo } from 'react';
+import React, { ReactNode, useMemo } from 'react';
 import {
   MappedTemplate,
   MsgTemplate,
@@ -12,6 +12,7 @@ import {
 } from '../types/interface';
 import { isNull, startCase } from 'lodash';
 import { replacePlaceholders } from '../functions/replace-placeholders';
+import { getChatWidgetTheme, useAppSelector } from '@zonofi/simulator-store';
 
 type TemplateComponentsType =
   | 'video'
@@ -91,6 +92,7 @@ export const useRenderTemplateUi = (
     mimeType: 'image' | 'document'
   ) => GenerateLinkParams
 ): ReactNode[] => {
+  const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
   const renderComponent = useMemo(() => {
     const templateValues = Object.entries(template)?.[0];
     const temp = templateValues?.[0] || '';

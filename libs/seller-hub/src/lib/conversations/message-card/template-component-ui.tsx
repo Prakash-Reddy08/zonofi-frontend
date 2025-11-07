@@ -13,14 +13,16 @@ export const TemplateComponents: TemplateComponentsProps = {
         ))}
       </div>
     ) : null,
-  image: (_x: string, _y: string, file?: FileParams[]) =>
-    file ? (
+  image: (_x: string, _y: string, file?: FileParams[]) => {
+    console.log('Rendering image template:', { file });
+    return file ? (
       <div className="msg-contents-node">
-        {file.map(({ link, filename }) => (
-          <img src={link} alt={filename} />
+        {file.map(({ link, filename }, index) => (
+          <img key={index} src={link} alt={filename} />
         ))}
       </div>
-    ) : null,
+    ) : null;
+  },
   header: (_: string, text: string) => <MessageBody text={text} />,
   body: (templateName: string, text: string) => (
     <MessageBody text={text} templateName={templateName} />
@@ -38,6 +40,8 @@ export const TemplateComponents: TemplateComponentsProps = {
   banner: () => null,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   button: () => null,
+  location: (_: string, text: string) => <MessageBody text={text} />,
+  contact: (_: string, text: string) => <MessageBody text={text} />,
 };
 
 interface MessageBodyProps {

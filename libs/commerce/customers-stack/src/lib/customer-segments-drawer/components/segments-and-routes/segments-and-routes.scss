@@ -1,4 +1,9 @@
 .customer-segments-routes-drawer {
+  background: #ecf0f4;
+  min-width: 466px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   &-header {
     display: flex;
     justify-content: space-between;
@@ -6,11 +11,6 @@
     padding: 16px;
     background-color: #ffffff;
   }
-  background: #ecf0f4;
-  min-width: 466px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
   &-secondary-header {
     background-color: #ffffff;
     height: 44px;

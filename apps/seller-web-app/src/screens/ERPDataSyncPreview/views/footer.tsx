@@ -1,6 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface FooterProps {
   progressBar?: {
@@ -47,7 +48,7 @@ export const Footer: React.FC<FooterProps> = (props) => {
             style={{
               ...theme.fontConfig.regular,
               fontSize: '14px',
-              color: '#414854',
+              color: '#fff',
               whiteSpace: 'nowrap',
             }}
           >
@@ -73,7 +74,7 @@ export const Footer: React.FC<FooterProps> = (props) => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '14px',
-              color: '#9295A5',
+              color: '#fff',
             }}
           >
             {percentage}%
@@ -87,22 +88,27 @@ export const Footer: React.FC<FooterProps> = (props) => {
         style={theme.fontConfig.semiBold}
       >
         {firstButtonText && (
-          <div
-            className="erp-footer-btn-secondary"
+          <ZoButton
+            variant="secondary"
+            label={firstButtonText}
             onClick={() => !isBtnsDisabled && onClickFirstButton()}
-          >
-            {firstButtonText}
-          </div>
+            style={{
+              width: 'max-content',
+              minWidth: '110px',
+            }}
+          />
         )}
         {secondButtonText && (
-          <div
-            className={`erp-footer-btn-primary ${
-              secondButtonDisabled && 'erp-footer-btn-primary-disabled'
-            }`}
+          <ZoButton
+            variant="primary"
+            label={secondButtonText}
             onClick={() => !isBtnsDisabled && onClickSecondButton()}
-          >
-            {secondButtonText}
-          </div>
+            disabled={secondButtonDisabled}
+            style={{
+              width: 'max-content',
+              minWidth: '110px',
+            }}
+          />
         )}
       </div>
     </div>

@@ -292,7 +292,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           textOverflowLimit: 25,
         },
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
-        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount, true),
         action: isPayentRequestSuccess ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <p

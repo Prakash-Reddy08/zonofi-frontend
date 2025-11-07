@@ -14,7 +14,6 @@ import {
   getToken,
   useLazyGetWorkspaceQuery,
   updateWorkspace,
-  getSellerWorkspaceId,
   useGetConfigDetailsMutation,
   ConfigModule,
   updateCatalogConfig,
@@ -25,15 +24,22 @@ import {
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
   updateWorkspaces,
-  useLogoutMutation,
+  getWorkspace,
+  logOut,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
+import {
+  i18nService,
+  SupportedCurrency,
+  SupportedLanguage,
+} from '@zonofi/i18n';
 
 export const useAppInitialization = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const token = useAppSelector(getToken);
-  const workspace = useAppSelector(getSellerWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const workspace = workspaceDetails?.id ?? '';
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,7 +48,6 @@ export const useAppInitialization = () => {
   const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
-  const [logoutApi] = useLogoutMutation();
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
@@ -115,7 +120,7 @@ export const useAppInitialization = () => {
       if (!originalUrlPath.current) {
         originalUrlPath.current = location.pathname;
       }
-      logoutApi();
+      dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryParams.token));
       setShouldClearParamsAfterAuth(true);
       dispatch(authenticate());
@@ -197,6 +202,16 @@ export const useAppInitialization = () => {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
+
+  useEffect(() => {
+    if (workspaceDetails) {
+      i18nService.updateConfig({
+        currency: workspaceDetails.defaultCurrencyCode as SupportedCurrency,
+        language: workspaceDetails.isoLanguageCode as SupportedLanguage,
+        timezone: workspaceDetails.timeZone,
+      });
+    }
+  }, [workspaceDetails]);
 
   return {
     isLoading:

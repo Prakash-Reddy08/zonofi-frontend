@@ -14,7 +14,7 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
 import { useWhatsappManager } from './hooks/use-whatsapp-manager';
-import { MultiToast } from '@zonofi/seller-design-system';
+import { MultiToast, WabaDetailsDrawer } from '@zonofi/seller-design-system';
 import {
   MultiToastType,
   dispatch,
@@ -65,6 +65,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setWahaLinkQRCode,
     connectedUserData,
     isDataLoading,
+    isListDataLoading,
     wabaColumns,
     wabaCloudAccountCatalogColumn,
     wahaColumns,
@@ -90,6 +91,21 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     deleteWabaAccountApiResponse,
     reSyncWhatsappCatalogue,
     toggleWhatsappCatalogue,
+    onRefreshTemplate,
+    apiResponseData,
+    onChangeList,
+    wabaTemplateList,
+    editFBM,
+    setEditFBM,
+    editCatalogue,
+    setEditCatalogue,
+    errorMsg,
+    setErrorMsg,
+    onSyncCatalogue,
+    onSaveCatalogue,
+    onSaveFbm,
+    isCatalogueSyncLoading,
+    isFbmLoading,
   } = useWhatsappManager();
 
   const navigate = useNavigate();
@@ -100,6 +116,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isOnboarded, setIsOnboarded] = useState(false);
 
   const [isToastOpen, setIsToastOpen] = useState(false);
+  const [openWabaDetailsDrawer, setOpenWabaDetailsDrawer] = useState(false);
 
   // Whatsapp-WABA-Drawer States
   const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
@@ -222,6 +239,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         deleteWabaAccountApiResponse={deleteWabaAccountApiResponse}
         reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
         toggleWhatsappCatalogue={toggleWhatsappCatalogue}
+        setOpenWabaDetailsDrawer={setOpenWabaDetailsDrawer}
+        onRefreshTemplate={onRefreshTemplate}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -304,6 +323,29 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
               showButton: false,
             },
           ]}
+        />
+      )}
+      {openWabaDetailsDrawer && (
+        <WabaDetailsDrawer
+          isOpen={openWabaDetailsDrawer}
+          onClose={() => {
+            setOpenWabaDetailsDrawer(false);
+          }}
+          apiResponseData={apiResponseData}
+          data={wabaTemplateList}
+          editFBM={editFBM}
+          setEditFBM={setEditFBM}
+          editCatalogue={editCatalogue}
+          setEditCatalogue={setEditCatalogue}
+          errorMsg={errorMsg}
+          setErrorMsg={setErrorMsg}
+          onChange={onChangeList}
+          isFbmLoading={isFbmLoading}
+          onSaveFbm={onSaveFbm}
+          isDataLoading={isListDataLoading}
+          isCatalogueSyncLoading={isCatalogueSyncLoading}
+          onSaveCatalogue={onSaveCatalogue}
+          onSyncCatalogue={onSyncCatalogue}
         />
       )}
     </>

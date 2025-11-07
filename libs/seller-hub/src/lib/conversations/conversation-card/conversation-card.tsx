@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import {
   ConversationData,
   ConversationStatusGroup,
   dispatch,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   updateChannel,
   updateCurrentConversation,
   useAppSelector,
@@ -43,16 +43,26 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [], customerType },
+    metadata,
     conversationId,
     summary,
     customerId,
+    chatId,
+    isWidgetChat,
   } = item;
+
+  const { assignedTo = [], tags = [], customerType } = metadata ?? {};
+
   const navigate = useNavigate();
 
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
+
+  const islockedWidgetChat = useMemo(
+    () => isWidgetChat && chatId === customerId,
+    [isWidgetChat, chatId, customerId]
+  );
 
   const options: OptionButtonsProps[] = [
     {
@@ -96,15 +106,18 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         onPress: () => {},
         buttonWidth: 180,
       }}
+      isSwipeDisabled={islockedWidgetChat}
     >
       <div
         className="conversation-card"
         onClick={() => {
           handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
-          navigate(
-            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
-          );
+          if (!islockedWidgetChat) {
+            navigate(
+              `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
+            );
+          }
         }}
       >
         <div className="conversation-metadata font-semibold">
@@ -114,6 +127,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               <div className={`marker ${statusClassName}`} />
               {startCase(status)}
             </div>
+            {islockedWidgetChat && (
+              <img src={SVGS.LockIcon} height={12} width={12} />
+            )}
             {assignedTo?.length > 0 && (
               <div className="assignee-details">
                 <UserFilled color="#249F6C" />

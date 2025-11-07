@@ -78,7 +78,6 @@ export const getChannel = createSelector(
   (state) => state.channel
 );
 
-export const getWaConfig = createSelector(
-  getConversationSliceState,
-  (state) => state.waConfig?.[0]
+export const getWaConfig = createSelector(getConversationSliceState, (state) =>
+  state.waConfig?.find((x) => x.isDefault)
 );

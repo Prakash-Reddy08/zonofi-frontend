@@ -28,6 +28,10 @@ import {
   getCustomerThreads,
   SiftScreenEnum,
   getAppliedFiltersByScreen,
+  updateAppliedFiltersByScreen,
+  updateIndividualSiftByKeyAndScreen,
+  InputItem,
+  clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -51,11 +55,12 @@ interface AttemptsProps {
       onClick: () => void;
     }>
   >;
+  selectedStatusFilter: string;
   campaginDetails?: CampaignDetails;
 }
 
 export const useAttempts = (props: AttemptsProps) => {
-  const { setWarningModal, campaginDetails } = props;
+  const { setWarningModal, campaginDetails, selectedStatusFilter } = props;
   const navigate = useNavigate();
   const [currentChannel, setCurrentChannel] = useState<string>('');
   const customerThreads = useAppSelector(getCustomerThreads);
@@ -130,6 +135,41 @@ export const useAttempts = (props: AttemptsProps) => {
     });
   };
 
+  useEffect(() => {
+    if (attemptId && !_.isEmpty(attemptId)) {
+      console.log('triggered');
+      const currentPath = location.pathname;
+      navigate({
+        pathname: currentPath,
+        search: '',
+      });
+      dispatch(
+        clearAppliedFiltersByScreen({
+          screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+        })
+      );
+    }
+  }, [attemptId]);
+
+  useEffect(() => {
+    if (selectedStatusFilter) {
+      const value = selectedStatusFilter?.split(',')?.[0];
+      const id = selectedStatusFilter?.split(',')?.[1];
+      dispatch(
+        updateIndividualSiftByKeyAndScreen({
+          value: [{ id, value, selected: true }],
+          key: 'campaignStatus',
+          screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+        })
+      );
+      dispatch(
+        updateAppliedFiltersByScreen({
+          screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+        })
+      );
+    }
+  }, [selectedStatusFilter]);
+
   const downloadXLSX = (data: any, name: string) => {
     const url = window.URL.createObjectURL(new Blob([data]));
     const link = document.createElement('a');
@@ -146,6 +186,7 @@ export const useAttempts = (props: AttemptsProps) => {
     pageNo,
     pageSize,
     attemptId,
+    selectedStatusFilter,
     !_.isUndefined(appliedSiftFilters) ? appliedSiftFilters : null,
   ]);
 
@@ -201,6 +242,9 @@ export const useAttempts = (props: AttemptsProps) => {
       pageNo: pageNo,
       pageSize,
       campaignId,
+      ...(stats.includes('ERROR')
+        ? { attemptId: attemptId || dates[0]?.id }
+        : {}),
       ...(searchKey ? { searchKey } : {}),
       filters: {
         ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),

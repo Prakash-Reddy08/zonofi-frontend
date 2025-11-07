@@ -102,10 +102,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             </View>
 
             <Text className="customer-details-phone font-regular">
-              {showCountryCode && customer?.phone && `+91 `}
-              {customer?.phone?.startsWith('091')
-                ? customer?.phone?.slice(3)
-                : customer?.phone}
+              {customer?.phone ? `+${customer?.phone}` : 'N/A'}
             </Text>
           </View>
           <ArrowLeft color="#ffffff" width={20} height={20} />

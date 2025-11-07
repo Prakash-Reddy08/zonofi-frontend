@@ -5,6 +5,8 @@ import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
+import './payments-list.scss';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -58,17 +60,40 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         InstrumentNo: item?.instrumentNumber ?? '-',
         referenceTransactionNumber: item?.referenceTransactionNumber ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
-        customerName: {
-          companyName: item?.customerName ? item.customerName : '-',
-          profilePic: '',
-          status: '',
-          isHyperLink: false,
-          onClick: () => {},
-          textOverflowLimit: 25,
-        },
+        // customerName: {
+        //   companyName: item?.customerName ? item.customerName : '-',
+        //   profilePic: '',
+        //   status: '',
+        //   isHyperLink: false,
+        //   onClick: () => { },
+        //   textOverflowLimit: 25,
+        // },
+
+        customerName: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ZoAvatar
+              title={item?.customerName ? item.customerName : ''}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <span
+              style={{
+                fontSize: '16px',
+                color: '#454545',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                maxWidth: 180,
+              }}
+            >
+              {item?.customerName ?? '-'}
+            </span>
+          </div>
+        ),
+
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
-        amount: getFormattedAmount(Number(item?.amountPaid)),
+        amount: getFormattedAmount(Number(item?.amountPaid), true),
         status: <PaymentStatusTags paymentStatus={item?.status} />,
         action: (
           <div
@@ -112,7 +137,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getRowCellDataMap(paymentsList ?? []) ?? []}
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn payments-data-table"
       minHeight={'76vh'}
       maxHeight={'76vh'}
     />

@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   useAppSelector,
   useLazyGetOrderNoteQuery,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   JsonSchema,
 } from '@zonofi/zono-money-store';
 
 export const useOrderNote = () => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [orderNoteFromEditor, setOrderNoteFromEditor] = useState<JsonSchema>({
     type: 'object',

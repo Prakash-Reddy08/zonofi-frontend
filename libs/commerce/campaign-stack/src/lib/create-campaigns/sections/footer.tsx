@@ -42,7 +42,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
-    getPrimaryButtonStatus,
+    primaryButtonStatus,
     isSaveDisabled,
   } = useFooter({ currentStep, campaignData, fileData, error, actionType });
 
@@ -176,8 +176,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 },
                 font: 'semibold',
                 borderRadius: '4px',
-                disabled: !getPrimaryButtonStatus(),
-                backgroundColor: !getPrimaryButtonStatus()
+                disabled: !primaryButtonStatus,
+                backgroundColor: !primaryButtonStatus
                   ? '#7EC8F1'
                   : '#32A7E8',
               }}

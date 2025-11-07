@@ -1,4 +1,3 @@
-export * from './get-current-channel-data';
 export * from './get-message-data';
 export * from './pubnub-listener';
 export * from './forward-message';

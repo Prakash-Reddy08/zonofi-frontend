@@ -3,7 +3,7 @@ import {
   useAppSelector,
   getExtraDetails,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useEditOrderMutation,
   dispatch,
   updateProductLineItems,
@@ -36,11 +36,11 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { customerId } = useParams();
+  const { orderId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
@@ -175,6 +175,7 @@ export const useProductByCustomerList = () => {
     resetAll,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -187,6 +188,11 @@ export const useProductByCustomerList = () => {
       selectedSegment,
     ],
     isError: getProductsListApiResponse.isError,
+    paginationMeta: {
+      startRecord: getProductsListApiResponse?.data?.startRecord || 0,
+      endRecord: getProductsListApiResponse?.data?.endRecord || 0,
+      totalCount: getProductsListApiResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
@@ -207,7 +213,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId: customerId,
+        orderId: orderId,
         lines: [
           {
             ...(operator && { operator }),
@@ -259,7 +265,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId: customerId,
+        orderId: orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -270,7 +276,7 @@ export const useProductByCustomerList = () => {
     if (
       editRemoveOrderResponse.isSuccess &&
       editRemoveOrderResponse.data &&
-      editRemoveOrderResponse.data.orderLines.length > 0
+      editRemoveOrderResponse.data?.orderLines?.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
         (line) => ({
@@ -297,6 +303,14 @@ export const useProductByCustomerList = () => {
       }
 
       if (lastActionRef.current === 'replaceProduct') {
+        dispatch(
+          showToast({
+            message: 'Product replaced successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
         navigate(-1);
       }
 
@@ -482,5 +496,6 @@ export const useProductByCustomerList = () => {
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   };
 };

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
   isOpenDrawerProps,
   CampaignDataProps,
+  AdSource,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
@@ -30,7 +31,7 @@ export const useFooter = (props: FooterProps) => {
       type: 'new',
     });
 
-  const getPrimaryButtonStatus = () => {
+  const primaryButtonStatus = useMemo(() => {
     switch (currentStep) {
       case 'Details':
         return (
@@ -53,16 +54,19 @@ export const useFooter = (props: FooterProps) => {
             campaignData?.messages?.every((x) => !_.isEmpty(x?.value)))
         );
       case 'Products':
-        return !isEmpty(productsIds);
+        return !_.isEmpty(productsIds);
       case 'Audience':
         return campaignData?.audienceType === 'static'
-          ? !isEmpty(customersIds)
+          ? !_.isEmpty(customersIds)
           : campaignData?.audienceType === 'dynamic'
           ? campaignData?.selectedTab === 0
             ? !_.isEmpty(campaignData?.dynamicSegmentIds)
             : campaignData?.selectedTab === 1
             ? !_.isEmpty(campaignData?.customerSegmentIds)
             : !_.isEmpty(campaignData?.routeIds)
+          : campaignData?.adSource === AdSource.INDIAMART ||
+            campaignData?.audienceType === 'events'
+          ? true
           : !_.isEmpty(campaignData?.AddId);
       case 'Settings':
         return (
@@ -76,12 +80,14 @@ export const useFooter = (props: FooterProps) => {
               !_.isEmpty(campaignData?.campaignFrequency?.repeatType) &&
               !_.isEmpty(campaignData?.campaignFrequency?.endDate))) &&
           (!campaignData?.teamMemberEnable ||
-            !_.isEmpty(campaignData?.teamMembers))
+            !_.isEmpty(campaignData?.teamMembers)) &&
+          (!campaignData?.botEnable ||
+            !_.isEmpty(campaignData?.selectedBot?.botId))
         );
       default:
         return true;
     }
-  };
+  }, [currentStep, campaignData, error, fileData, productsIds, customersIds]);
 
   const isSaveDisabled =
     actionType === CampaignActionType.CAMPAIGN_EDIT
@@ -96,7 +102,10 @@ export const useFooter = (props: FooterProps) => {
             _.isEmpty(campaignData?.campaignFrequency?.repeatType) ||
             _.isEmpty(campaignData?.campaignFrequency?.endDate))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
-        (campaignData?.whatsAddEnabled
+        (campaignData?.botEnable &&
+          _.isEmpty(campaignData?.selectedBot?.botId)) ||
+        (campaignData?.whatsAddEnabled &&
+        campaignData?.adSource !== AdSource.INDIAMART
           ? _.isEmpty(campaignData?.AddId)
           : false) ||
         (_.isEmpty(fileData?.uri) &&
@@ -118,7 +127,7 @@ export const useFooter = (props: FooterProps) => {
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
-    getPrimaryButtonStatus,
+    primaryButtonStatus,
     isSaveDisabled,
   };
 };

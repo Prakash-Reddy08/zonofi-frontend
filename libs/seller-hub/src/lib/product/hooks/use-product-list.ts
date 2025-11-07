@@ -6,8 +6,9 @@ import {
   ErrorVariants,
   FilterRoute,
   getAppliedFilters,
+  getCatalogConfig,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   ProductVariant,
   showToast,
   updateSearchKey,
@@ -18,7 +19,11 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty, isNil } from 'lodash';
-import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
+import {
+  CatalogueView,
+  SELLER_WEBAPP_SHARE_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import {
   ChipDataItem,
@@ -34,12 +39,14 @@ export const useProductList = () => {
   const path = location.pathname;
 
   const searchKey = useAppSelector(getSearchKey);
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
     useCreateUpdateProductMutation();
   const [buldUpdateProduct, bulkUpdateProductResponse] =
     useBulkUpdateProductsMutation();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
@@ -183,6 +190,7 @@ export const useProductList = () => {
     onScroll,
     resetAll,
     isPageLoading,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -195,6 +203,11 @@ export const useProductList = () => {
       selectedSegment,
     ],
     isError: productsResponse.isError,
+    paginationMeta: {
+      startRecord: productsResponse?.data?.startRecord || 0,
+      endRecord: productsResponse?.data?.endRecord || 0,
+      totalCount: productsResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
@@ -330,6 +343,11 @@ export const useProductList = () => {
     setSegmentFilters(filterData);
   }, [productsResponse.data?.segmentsSummary, selectedSegment]);
 
+  const showImage = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -365,5 +383,7 @@ export const useProductList = () => {
     setSharing,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
+    showImage,
   };
 };

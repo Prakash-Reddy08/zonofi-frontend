@@ -104,6 +104,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   deleteWabaAccountApi,
   deleteWabaAccountApiResponse,
   toggleWhatsappCatalogue,
+  setOpenWabaDetailsDrawer,
+  onRefreshTemplate,
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
@@ -222,6 +224,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
     return [
+      {
+        text: 'View Other Details',
+        icon: SHARED_SVGS.ViewEye,
+        onClick: () => {
+          (async () => {
+            await onRefreshTemplate(item?.id);
+            setOpenWabaDetailsDrawer(true);
+          })();
+        },
+      },
+
       ...(isActive
         ? [
             {
@@ -256,17 +269,28 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ...(!isCoexistence && isCatalogueSynced
         ? [
             {
-              text: 'Resync WhatsApp Catalogue',
+              text: 'Resync',
               icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
-                reSyncWhatsappCatalogue(item?.wabaId);
+                (async () => {
+                  await onRefreshTemplate(item?.id);
+                  setTimeout(() => {
+                    reSyncWhatsappCatalogue(
+                      item?.wabaId,
+                      item?.isCatalogueSyncEnable,
+                      item?.id
+                    );
+                  }, 2000);
+                })();
               },
             },
           ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
-        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        icon: isActive
+          ? SHARED_SVGS.RemoveMinusRedIcon
+          : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (sessionId) => {
           if (isActive) {
@@ -379,7 +403,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           </div>
         ),
         displayName: item?.displayName ?? '-',
-        whatsAppNumber: item?.whatsappPhoneNo ?? '-',
+        whatsAppNumber: item?.whatsappPhoneNo
+          ? `+${item?.whatsappPhoneNo}`
+          : '-',
         messageLimit: item?.messageLimit ?? '-',
         qualityRating: item?.qualityRating
           ? item.qualityRating.charAt(0).toUpperCase() +
@@ -391,7 +417,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         wabaType: item?.isCoexistence ? 'Co-existence' : 'Cloud API',
         action: (
           <div className="whatsapp-manager-kebab-menu">
-            <KebabMenu options={wabakebabMenuOptions(item)} CamId={item?.id} />
+            <KebabMenu
+              iconProps={{ width: 32, height: 32 }}
+              options={wabakebabMenuOptions(item)}
+              CamId={item?.id}
+            />
           </div>
         ),
       })) ?? []
@@ -402,7 +432,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     return (
       data?.map((item) => ({
         accountName: item?.displayName,
-        mobileNumber: item?.whatsappPhoneNo,
+        mobileNumber: item?.whatsappPhoneNo ? `+${item?.whatsappPhoneNo}` : '-',
         status: getStatusTag(item?.status),
         action: (
           <div className="whatsapp-manager-kebab-menu">
@@ -414,6 +444,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
+              iconProps={{ width: 32, height: 32 }}
             />
           </div>
         ),
@@ -803,56 +834,18 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
-        className="whatsapp-manager__title primary-font-semibold"
+        className="whatsapp-manager__title"
         sx={{
           fontFamily: 'Segoe-UI-VF',
-          fontWeight: 600,
+          fontWeight: 700,
           marginLeft: '8px',
           fontSize: '20px',
           lineHeight: '28px',
+          color: '#000',
         }}
       >
         WhatsApp Account Manager
       </Typography>
-
-      {/* <section className="whatsapp-manager__usage font-primary">
-        <span className="primary-font-semibold">Usage</span>
-        <div className="whatsapp-manager__usage-grid">
-          <UsageCard
-            title="Marketing Central Balance"
-            amount={usageData.marketingCentralBalance}
-          />
-          <UsageCard
-            title="Marketing Template Credit Usage"
-            amount={usageData.marketingTemplateCredit}
-          />
-          <UsageCard
-            title="Utility Central Balance Usage"
-            amount={usageData.utilityCentralBalance}
-          />
-          <UsageCard
-            title="Utility Template Credit Usage"
-            amount={usageData.utilityTemplateCredit}
-          />
-          <UsageCard
-            title="Auth Central Balance Usage"
-            amount={usageData.authCentralBalance}
-          />
-          <UsageCard
-            title="Auth Template Credit Usage"
-            amount={usageData.authTemplateCredit}
-          />
-          <UsageCard
-            title="Service Central Balance Usage"
-            amount={usageData.serviceCentralBalance}
-          />
-          <UsageCard
-            title="Service Template Credit Usage"
-            amount={usageData.serviceTemplateCredit}
-          />
-        </div>
-      </section> */}
-
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
@@ -868,20 +861,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               <CustomBeacon style={{ top: '25%', left: '70%' }} />
             )}
           </div>
-          {/* <div
-            className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
-            onClick={() => {
-              setIsWabaOpen(true);
-            }}
-          >
-            <img src={SHARED_SVGS.RefreshIconCampaign} alt="add" height={20} width={20} />
-            <GetString
-              text={'Add WABA'}
-              fontSize="16px"
-              fontColor="#32A7E8"
-              fontStyle="semibold"
-            />
-          </div> */}
           {isWabaSetupDrawerOpen && (
             <WabaSetupDrawer
               isOpen={isWabaSetupDrawerOpen}

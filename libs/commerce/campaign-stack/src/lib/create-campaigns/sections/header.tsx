@@ -28,7 +28,7 @@ import {
   updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 
-import _ from 'lodash';
+import _, { template } from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
@@ -64,6 +64,7 @@ interface CampaignHeaderProps {
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   isSendCampaignLoading?: boolean;
+  isDraft?: boolean;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -87,6 +88,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
   isSendCampaignLoading,
+  isDraft,
 }) => {
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -97,7 +99,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
-    getPrimaryButtonStatus,
+    primaryButtonStatus,
     isSaveDisabled,
   } = useFooter({ currentStep, campaignData, fileData, error, actionType });
 
@@ -146,7 +148,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <>
             <div className="create-campaign-header-back-icon-header">
-              {currentStep !== 'Template' ? (
+              {currentStep === 'Template' ||
+              (currentStep === 'Details' && isDraft) ? (
+                renderColseIcon()
+              ) : (
                 <img
                   alt="back-btn"
                   src={SHARED_SVGS.LeftArrowIcon}
@@ -166,17 +171,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     cursor: isSendCampaignLoading ? 'default' : 'pointer',
                   }}
                 />
-              ) : (
-                // <img
-                //   alt="right"
-                //   src={SHARED_SVGS.CloseCrossSvg}
-                //   style={{
-                //     cursor: 'pointer',
-                //   }}
-                //   width={'24px'}
-                //   height={'24px'}
-
-                renderColseIcon()
               )}
 
               <GetString
@@ -190,10 +184,14 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               activeStep={currentStep ?? ''}
               setCurrentStep={(val: string) => {
                 if (!isSendCampaignLoading) {
-                  setCurrentStep && setCurrentStep(val);
+                  if (!(val === 'Template' && isDraft)) {
+                    setCurrentStep?.(val);
+                  }
                   if (val === 'Template') {
-                    setActionType &&
-                      setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    if (!isDraft) {
+                      setActionType &&
+                        setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    }
                   }
                 }
               }}
@@ -332,6 +330,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
+                    } else if (currentStep === 'Audience') {
+                      onClickPublish(false);
                     } else {
                       if (isTourActive) {
                         if (activeTourStepIndex === 10) {
@@ -366,10 +366,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   isSendButton: currentStep === 'Preview' ? true : false,
                   font: 'semibold',
                   borderRadius: '4px',
-                  disabled: !getPrimaryButtonStatus(),
-                  backgroundColor: !getPrimaryButtonStatus()
-                    ? '#7EC8F1'
-                    : '#32A7E8',
+                  disabled: !primaryButtonStatus,
+                  backgroundColor: !primaryButtonStatus ? '#7EC8F1' : '#32A7E8',
                 }}
                 secondary={undefined}
               />

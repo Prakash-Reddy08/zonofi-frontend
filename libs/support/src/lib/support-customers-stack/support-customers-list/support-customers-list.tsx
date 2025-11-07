@@ -68,9 +68,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
 
               <span className="support-customer-container-right-mobile primary-font-regular">
                 {workspaceRole?.workspace?.businessDetails?.mobile &&
-                  `+91 ${workspaceRole.workspace.businessDetails.mobile
-                    .replace(/^0?91/, '')
-                    .replace(/^(\d{5})(\d{5})$/, '$1 $2')}`}
+                  `+${workspaceRole.workspace.businessDetails.mobile}`}
               </span>
             </div>
           </div>

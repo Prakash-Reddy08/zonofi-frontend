@@ -124,6 +124,7 @@ export enum ListInputItemOptionsWithSearch {
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
   skuCode = 'SKU Code',
+  botName = 'Bot Name',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
@@ -305,6 +306,7 @@ export enum SiftScreenEnum {
   BEAT_PLANS_SCREEN = 'BEAT_PLANS_SCREEN',
   CAMPAIGN_ATTEMPTS = 'CAMPAIGN_ATTEMPTS',
   TYPEBOT_USER_RESPONSES = 'TYPEBOT_USER_RESPONSES',
+  PRICE_LIST_SCREEN = 'PRICE_LIST_SCREEN',
 }
 
 type SiftScreenValueType = {

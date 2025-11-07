@@ -13,6 +13,7 @@ import {
   updateWaGroupMessageData,
   getChannelById,
   RedingtonMediaRequest,
+  getChatWidgetTheme,
 } from '@zonofi/simulator-store';
 import {
   ActionData,
@@ -20,7 +21,7 @@ import {
   GenerateLinkParams,
   MessageActionType,
   MessageActionValue,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessageType,
   OrderMessage,
   PaymentMessage,
@@ -28,7 +29,6 @@ import {
   displayDateTime,
   hash,
   theme,
-  titleTruncate,
 } from '@zonofi/simulator-common';
 import {
   camelCase,
@@ -47,7 +47,6 @@ import {
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
-import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
 import { ThreadInfo } from '../types';
 
@@ -138,7 +137,7 @@ const processReactions = (reaction: MessageActionValue): ReactionList[] => {
 
 const MSG_ACTIONS_QUICK: MessageActionKeys[] = ['reply', 'forward'];
 
-export const useGetMessageData = (envelope: MessageEnvelope) => {
+export const useGetMessageData = (envelope: WidgetMessageEnvelope) => {
   const {
     channel,
     message,
@@ -146,6 +145,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     publisher = '',
     actions,
     timetoken = 0,
+    inputs,
   } = envelope || {};
   const {
     _id: msgId,
@@ -167,12 +167,12 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const type =
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
+  const chatWidgetTheme = useAppSelector(getChatWidgetTheme);
 
-  const { customerId } = useGetCurrentChannelData();
   const messages = getAllMessages(store.getState());
   const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
-  ) as MessageEnvelope;
+  ) as WidgetMessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
     useGetMessageActionsMap(envelope);
@@ -215,7 +215,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     mobile,
   } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
@@ -246,7 +246,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const connectedThread = getThreadInfo(threadsActions);
 
   const msgTime = displayDateTime(String(timetoken), 'time');
-  const shortText = titleTruncate(startCase(text || type), 50);
 
   const isForwarded = type === MessageType.FORWARD;
   const isIssue = type === MessageType.ISSUE;
@@ -273,13 +272,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       updateSelectedMessage({
         action: type as MessageActionType,
         envelope,
-      })
-    );
-    dispatch(
-      updateChatActionDrawer({
-        open: true,
-        type: type as ChatActionType,
-        customerId,
       })
     );
   };
@@ -417,7 +409,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgTime,
     buttons,
     systemButtons,
-    shortText,
     template,
     isForwarded,
     isIssue,
@@ -450,8 +441,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     reactions: reactionList,
     channelId: channel,
     generateFileUrlPayload,
-    customerId,
     intent,
     reply,
+    chatWidgetTheme,
+    inputs,
   };
 };

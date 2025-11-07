@@ -1,7 +1,7 @@
 import { Media } from '@zonofi/simulator-common/schema/message/inferface';
 import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
 import { PnGcmMessageType } from '@zonofi/simulator-common/schema/message/enum';
-import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
 
 import {
   AddInfoChannelInfo,
@@ -32,7 +32,7 @@ import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import {
   formatChannelMetaData,
-  getPresignedUrl,
+  // getPresignedUrl,
   isOwnMessage,
 } from '../functions';
 // import { useSetMessageStatus } from './set-message-status';
@@ -72,13 +72,13 @@ export const usePubnubListener = () => {
         return await Promise.all(
           media.map(async (file) => {
             const f = { name: file.name, cntType: file.cntType };
-            const presignedUrl = await getPresignedUrl(
-              channelId,
-              messageId,
-              f,
-              'get'
-            );
-            return { ...file, cUrl: presignedUrl };
+            // const presignedUrl = await getPresignedUrl(
+            //   channelId,
+            //   messageId,
+            //   f,
+            //   'get'
+            // );
+            return { ...file, cUrl: '' };
           })
         );
       } catch (error) {
@@ -90,7 +90,7 @@ export const usePubnubListener = () => {
   );
 
   // Batch process messages
-  const processMessage = useCallback((envelope: MessageEnvelope) => {
+  const processMessage = useCallback((envelope: WidgetMessageEnvelope) => {
     try {
       dispatch(upsertMessage(envelope));
       // setMessageDelivered(envelope);
@@ -103,7 +103,10 @@ export const usePubnubListener = () => {
   const handleMessage = useCallback(
     async (
       envelope: Required<
-        Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
+        Pick<
+          WidgetMessageEnvelope,
+          'channel' | 'message' | 'timetoken' | 'publisher'
+        >
       >
     ) => {
       console.log('pubnub-listener Debug: handleMessage function: ', envelope);
@@ -139,7 +142,7 @@ export const usePubnubListener = () => {
         message.text = isString(message.text) ? message.text : '';
         envelope.message = message;
 
-        processMessage(envelope as MessageEnvelope);
+        processMessage(envelope as WidgetMessageEnvelope);
         console.log('pubnub-listener Debug: message: ', message);
         const isMyMessage = isOwnMessage(message?.sId);
         // Update unread count and channel details
@@ -228,7 +231,7 @@ export const usePubnubListener = () => {
           );
         }
 
-        dispatch(upsertMessage(message as MessageEnvelope));
+        dispatch(upsertMessage(message as WidgetMessageEnvelope));
       } catch (error) {
         console.error('Error handling action:', error);
       }
@@ -280,7 +283,7 @@ export const usePubnubListener = () => {
       message: (
         m: Required<
           Pick<
-            MessageEnvelope,
+            WidgetMessageEnvelope,
             'channel' | 'message' | 'timetoken' | 'publisher'
           >
         >

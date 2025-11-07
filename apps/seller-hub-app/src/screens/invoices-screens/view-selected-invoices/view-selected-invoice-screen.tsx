@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { SELLER_WEBAPP_ROUTES, ViewSelectedInvoices } from '@zonofi/seller-hub';
 import { getSendInvoiceType, useAppSelector } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';

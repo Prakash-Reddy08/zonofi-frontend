@@ -66,6 +66,7 @@ type SettingsMenuKey =
   | 'account'
   | 'myTeam'
   | 'whatsApp'
+  | 'botSetting'
   | 'import'
   | 'cfa'
   | 'divisions'

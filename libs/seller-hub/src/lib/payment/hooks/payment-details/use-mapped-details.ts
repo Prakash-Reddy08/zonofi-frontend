@@ -39,9 +39,9 @@ export const useMappedDetails = () => {
 
     // Process invoices
     if (paymentData.paymentInvoiceMap?.length) {
-      updates.paymentInvoice = paymentData.paymentInvoiceMap.map(
-        (item) => item.invoice
-      ) as Invoice[];
+      updates.paymentInvoice = paymentData.paymentInvoiceMap
+        .map((item) => item.invoice)
+        ?.filter(Boolean) as Invoice[];
     }
 
     // Payment mode from enum
@@ -75,7 +75,7 @@ export const useMappedDetails = () => {
             break;
 
           case PaymentFieldKeys.AMOUNT_PAID:
-            value = value ? getFormattedAmount(value) : '';
+            value = value ? getFormattedAmount(value, true) : '';
             break;
 
           case PaymentFieldKeys.PAYMENT_DATE:

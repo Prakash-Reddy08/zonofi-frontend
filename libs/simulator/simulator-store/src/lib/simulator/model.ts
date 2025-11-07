@@ -1,4 +1,4 @@
-export interface Customer {
+export interface RegisteredCustomer {
   channelId?: string;
   companyName?: string;
   id?: string;
@@ -8,6 +8,6 @@ export interface Customer {
   };
   refreshToken?: string;
   senderUserId?: string;
-  senderWorkspace?: {};
+  senderWorkspace?: { id?: string };
   token?: string;
 }

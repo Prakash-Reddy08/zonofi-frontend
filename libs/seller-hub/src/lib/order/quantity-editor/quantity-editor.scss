@@ -1,4 +1,10 @@
+.quantity-editor-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .quantity-editor-container {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 6px;
