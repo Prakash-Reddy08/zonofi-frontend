@@ -56,6 +56,7 @@ import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
 import { getConfigValue } from '@zonofi/common';
+import noAuthRoutes from './routes-split/no-auth-routes';
 
 const PageNotFoundLayout = lazy(() =>
   import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
@@ -169,6 +170,9 @@ const AppNavigator: React.FC = () => {
     const isOnboardingPath = onboardingRoutes
       .map((route) => route.value)
       .includes(location.pathname);
+    const noAuthPath = noAuthRoutes
+      .map((route) => route.value)
+      .includes(location.pathname);
 
     if (isAuthenticated && isOnboardingPath) {
       if (loggedInUserType === 'super-admin') {
@@ -181,7 +185,7 @@ const AppNavigator: React.FC = () => {
           state: { refUrl: location.pathname + location.search },
         });
       }
-    } else if (!isAuthenticated && !isOnboardingPath) {
+    } else if (!isAuthenticated && !isOnboardingPath && !noAuthPath) {
       navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
         state: { refUrl: location.pathname + location.search },
@@ -232,7 +236,8 @@ const AppNavigator: React.FC = () => {
 
   if (
     !isAuthenticated &&
-    !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
+    !onboardingRoutes.map(({ value }) => value).includes(location.pathname) &&
+    !noAuthRoutes.map(({ value }) => value).includes(location.pathname)
   ) {
     return (
       <Navigate
@@ -264,6 +269,13 @@ const AppNavigator: React.FC = () => {
       {!isAuthenticated ? (
         <Routes>
           {onboardingRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
+          {noAuthRoutes.map((route) => (
             <Route
               key={route.value}
               path={route.value}
