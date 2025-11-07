@@ -386,11 +386,13 @@ export const BotSettings: React.FC = () => {
         <div className="bot-settings-section">
           <div className="bot-settings-section-header vertical-header">
             <span className="bot-settings-section-header-title primary-font-semibold">
-              Almost Done
+              Embed Chat Widget
             </span>
             <span className="bot-settings-section-header-description primary-font-regular">
-              Now paste the code below at the end of your <b>&lt;body/&gt;</b>{' '}
-              tag on your website
+              Add the following script to your website to enable the chat
+              launcher. <b>Where to place it?:</b> Paste the code{' '}
+              <b>just before the closing</b> <b>&lt;body/&gt;</b> tag on your
+              website
             </span>
           </div>
           <div className="code-snippet-container">
