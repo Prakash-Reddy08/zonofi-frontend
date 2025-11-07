@@ -323,10 +323,7 @@ export const useOrderDetailsScreen = () => {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
         return;
       } else {
-        onClickBackToWhatsapp({
-          whatsappPhoneNo: waConfig?.whatsappPhoneNo,
-          workspaceId: seller?.workspaceId,
-        });
+        navigate(`${WEBROUTES.PAYMENT_ADVICE}/${orderId}`);
         return;
       }
     }
@@ -729,7 +726,7 @@ export const useOrderDetailsScreen = () => {
     if (generateRazorpayLinkAPIResponse?.isSuccess) {
       setPrimaryBtnText('Make Payment');
     } else if (generateRazorpayLinkAPIResponse?.isError) {
-      setPrimaryBtnText('Back To Whatsapp');
+      setPrimaryBtnText('Generate Payment Advice');
     }
   }, [generateRazorpayLinkAPIResponse]);
   return {

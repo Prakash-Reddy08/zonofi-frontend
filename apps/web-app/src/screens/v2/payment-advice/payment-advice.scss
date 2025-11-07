@@ -1,0 +1,173 @@
+.payment-advice-screen {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 100vh;
+  &-navbar {
+    background-color: #ffffff;
+    border-bottom: 0.4px solid #d9d9d9;
+    padding: 19px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 2;
+  }
+  &-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: auto;
+    padding: 12px 16px;
+    gap: 12px;
+    background-color: #f1f2f4;
+    margin-top: 60px;
+    &-order-details {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0px 4px 6px 0px #0000001a, 0px 2px 4px 0px #0000000f;
+      background-color: #000000;
+      border-radius: 8px;
+      padding: 24px 16px;
+      &-top {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: center;
+        justify-content: center;
+        &-amount {
+          font-size: 24px;
+          line-height: 24px;
+          color: #fff;
+        }
+        &-label {
+          font-size: 12px;
+          line-height: 16px;
+          color: #fff;
+        }
+      }
+      &-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: center;
+        justify-content: center;
+        &-title {
+          font-size: 16px;
+          line-height: 24px;
+          color: #fff;
+        }
+        &-sub-title {
+          font-size: 12px;
+          line-height: 16px;
+          color: #fff;
+        }
+      }
+    }
+
+    &-upi-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      &-title {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        line-height: 16px;
+        color: #000;
+      }
+      &-content {
+        display: flex;
+        box-shadow: 0px 4px 6px 0px #0000001a, 0px 2px 4px 0px #0000000f;
+        background-color: #fff;
+        padding: 16px 20px;
+        border-radius: 8px;
+        flex-direction: column;
+        gap: 16px;
+        &-label {
+          color: #1f1f1f;
+          font-size: 14px;
+          text-align: center;
+        }
+        &-qr-image {
+          display: flex;
+          flex: 1;
+          justify-content: center;
+        }
+        &-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          &-left-name {
+            font-size: 16px;
+            line-height: 20px;
+          }
+          &-left-id {
+            font-size: 12px;
+            line-height: 12px;
+            color: #595959;
+          }
+        }
+      }
+    }
+    &-bank-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      &-title {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        line-height: 16px;
+        color: #000;
+      }
+      &-content {
+        display: flex;
+        flex-direction: column;
+        padding-block: 16px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.06),
+          0 4px 6px 0 rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: flex-start;
+        align-self: stretch;
+        .horizontal-line {
+          border-bottom: 1px solid #f0f0f0;
+          margin-block: 12px;
+          width: 100%;
+        }
+        &-item {
+          display: flex;
+          padding: 0 12px 0 16px;
+          align-items: flex-start;
+          justify-content: space-between;
+          align-self: stretch;
+          &-left {
+            color: #1f1f1f;
+            font-size: 14px;
+          }
+          &-right {
+            color: #595959;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+        }
+      }
+    }
+  }
+}
+
+.payment-advice-loading {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
