@@ -21,6 +21,7 @@ import {
   SHARED_SVGS,
   globalStyles,
 } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface GroupsSidebarPanelProps {
   foldersData: {
@@ -151,8 +152,8 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                   <img
                     src={
                       groupIds?.includes(cg?.id)
-                        ? SHARED_SVGS.CheckBoxZonoBlue
-                        : SHARED_SVGS.CheckBoxDefault
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
                     }
                     style={{
                       width: 18,

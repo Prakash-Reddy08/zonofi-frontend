@@ -28,6 +28,7 @@ import './search-select-products-drawer.scss';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount } from '@zonofi/common';
+import { SVGS } from '@zonofi/commerce-design-system';
 interface SearchSelectProductsDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -229,13 +230,13 @@ export const SearchSelectProductsDrawer: React.FC<
             >
               <img
                 src={
-                  assignedProductIds?.includes(product?.id?.toString())
-                    ? SHARED_SVGS.ChechBoxGreySVG
+                  assignedProductIds?.includes((product?.id ?? '')?.toString())
+                    ? SVGS.CheckBoxGrey
                     : !product?.enabled
-                    ? SHARED_SVGS.NeutralGrey
-                    : productIds?.includes(product.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
+                    ? SVGS.Neutral
+                    : productIds?.includes(product.id ?? 0)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
                 }
                 width={'15px'}
                 height={'15px'}
@@ -243,8 +244,9 @@ export const SearchSelectProductsDrawer: React.FC<
                   paddingLeft: '4px',
                   paddingRight: '12px',
                   cursor:
-                    assignedProductIds?.includes(product?.id?.toString()) ||
-                    !product?.enabled
+                    assignedProductIds?.includes(
+                      (product?.id ?? '')?.toString()
+                    ) || !product?.enabled
                       ? 'default'
                       : 'pointer',
                 }}
@@ -325,7 +327,7 @@ export const SearchSelectProductsDrawer: React.FC<
           }}
         >
           <CustomHeader
-            left={['heading']}
+            left={['action', 'heading']}
             right={['search', 'filter', 'break', 'pagination']}
             heading={{ text: 'Select Products', fontSize: 14 }}
             pagination={{
@@ -340,6 +342,7 @@ export const SearchSelectProductsDrawer: React.FC<
               setPageSize: setPageSize,
               pageSize: pageSize,
             }}
+            actionJsxElement={renderColseIcon()}
             search={{
               placeholderText: 'Search by Product Name',
               searchActiveScreen: 'campaignAddProducts',
