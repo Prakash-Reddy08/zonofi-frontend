@@ -1648,7 +1648,6 @@ const Customers: React.FC = () => {
           }}
           close={true}
           closeAction={() => {
-            setRemoveCustomers(false);
             setSelectedRows([]);
           }}
         />

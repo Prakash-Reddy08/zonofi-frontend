@@ -13,6 +13,6 @@ export const Divider: React.FC<DividerProps> = ({
   className = '',
 }) => {
   return (
-    <View className={`divider-container ${colorVariant} ${className}`.trim()} />
+    <div className={`divider-container ${colorVariant} ${className}`.trim()} />
   );
 };

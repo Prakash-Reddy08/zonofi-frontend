@@ -1,4 +1,5 @@
 import { GetSalesOrderResponse } from '../../../../sync-store/src/lib/mdm';
+import { toMajorCurrency } from '@zonofi/common';
 
 export function getTallyVoucherRequestPayload(alterId: string): string {
   return `
@@ -427,10 +428,12 @@ export const getTallySalesOrderInsert = (
                                         <STOCKITEMNAME>${escapeXml(
                                           item?.name || ''
                                         )}</STOCKITEMNAME>
-                                        <RATE>${item?.listPrice}${
-                                          item?.uom || ''
-                                        }</RATE>
-                                        <AMOUNT>-${item?.linePrice}</AMOUNT>
+                                        <RATE>${toMajorCurrency(
+                                          Number(item?.listPrice)
+                                        )}${item?.uom || ''}</RATE>
+                                        <AMOUNT>-${toMajorCurrency(
+                                          Number(item?.linePrice)
+                                        )}</AMOUNT>
                                         <ACTUALQTY>${item?.quantity}${
                                           item?.uom || ''
                                         }</ACTUALQTY>
@@ -441,7 +444,9 @@ export const getTallySalesOrderInsert = (
                                             <GODOWNNAME>${
                                               order?.cfaCode
                                             }</GODOWNNAME>
-                                            <AMOUNT>-${item?.linePrice}</AMOUNT>
+                                            <AMOUNT>-${toMajorCurrency(
+                                              Number(item?.linePrice)
+                                            )}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
                                           item?.uom || ''
                                         }</ACTUALQTY>
@@ -461,7 +466,9 @@ export const getTallySalesOrderInsert = (
                                           order?.customerFirmName || ''
                                         )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-                                        <AMOUNT>-${order?.total}</AMOUNT>
+                                        <AMOUNT>-${toMajorCurrency(
+                                          Number(order?.total)
+                                        )}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
                                 </VOUCHER>
                             </TALLYMESSAGE>

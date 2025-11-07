@@ -1,17 +1,21 @@
 .payment-card-container {
-  display: block;
+  display: block !important;
   background-color: var(--white);
+  box-sizing: border-box;
   padding: 16px;
+  width: 100%;
   border-radius: 12px;
 }
 
 .payment-card-view-v1 {
+  display: flex;
   flex: 1;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 
   &--left {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 16px;
@@ -19,6 +23,8 @@
 }
 
 .payment-card-text {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
   &--ref {
     font-size: 16px;
@@ -32,6 +38,7 @@
 }
 
 .payment-card-view-v2 {
+  display: flex;
   flex: 1;
   flex-direction: row;
   align-items: center;

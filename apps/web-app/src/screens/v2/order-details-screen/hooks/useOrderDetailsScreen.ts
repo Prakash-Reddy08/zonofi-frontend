@@ -177,6 +177,15 @@ export const useOrderDetailsScreen = () => {
       !['C', 'Customer'].includes(orderDetails?.userType)
     );
   }, [orderDetails]);
+  const showFooter = useMemo(() => {
+    return (
+      showOrderEdit ||
+      [OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
+        orderDetails?.status as any
+      ) ||
+      orderDetails?.status?.toLowerCase()?.includes('submitted')
+    );
+  }, [showOrderEdit, orderDetails]);
   const showCancelBtn = useMemo(() => {
     return (
       orderDetails?.status?.toLowerCase()?.includes('submitted') &&
@@ -312,8 +321,13 @@ export const useOrderDetailsScreen = () => {
         generateRazorpayLinkAPIResponse?.data?.short_url
       ) {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
+      } else {
+        onClickBackToWhatsapp({
+          whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+          workspaceId: seller?.workspaceId,
+        });
+        return;
       }
-      return;
     }
     if (
       (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
@@ -714,7 +728,7 @@ export const useOrderDetailsScreen = () => {
     if (generateRazorpayLinkAPIResponse?.isSuccess) {
       setPrimaryBtnText('Make Payment');
     } else if (generateRazorpayLinkAPIResponse?.isError) {
-      setPrimaryBtnText('Generate Payment Advice');
+      setPrimaryBtnText('Back To Whatsapp');
     }
   }, [generateRazorpayLinkAPIResponse]);
   return {
@@ -748,5 +762,6 @@ export const useOrderDetailsScreen = () => {
     formatShippingAddress,
     showCancelBtn,
     onCancelOrder,
+    showFooter,
   };
 };
