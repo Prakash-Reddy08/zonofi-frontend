@@ -41,6 +41,7 @@ import {
   TemplateComponentTypeEnum,
   useCreateCampaignApi,
   CampaignAllScheduleSection,
+  useCampaignReviewAndPublish,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -223,6 +224,20 @@ export const CreateCampaignViaTemplate: React.FC<
     return () => clearTimeout(timeout);
   }, []);
 
+  const {
+    campaignScheduleType,
+    startDate,
+    endDate,
+    scheduleTime,
+    repeatCount,
+    recurrenceType,
+    recurrenceDaysByWeek,
+    monthlyRecurrenceDayType,
+    monthlyRecurrenceState,
+    monthlyRecurrenceInput,
+    isPublishEnabled,
+  } = useCampaignReviewAndPublish({ campaignId, isEdit });
+
   const onSaveCampaignPress = () => {};
 
   return (
@@ -287,7 +302,6 @@ export const CreateCampaignViaTemplate: React.FC<
           >
             <CampaignAllScheduleSection
               campaignId={campaignId}
-              showPublishButton={false}
               scheduleDetails={campaignDetails?.schedule}
               isEdit={isEdit}
             />
@@ -338,23 +352,25 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         ))}
 
-      {!states.customMessageModal && !isContinueButtonDisabled && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={isEdit ? onSaveCampaignPress : onCreateCampaignPress}
-            text={isEdit ? Strings.SAVE : Strings.CONTINUE}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            isLoading={createLoadingState}
-          />
-        </View>
-      )}
+      {!states.customMessageModal &&
+        !isContinueButtonDisabled &&
+        (!isEdit || (isEdit && isPublishEnabled)) && (
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posLeft16,
+              globalStyles.posRight16,
+              isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
+            ]}
+          >
+            <GradientButton
+              onPress={isEdit ? onSaveCampaignPress : onCreateCampaignPress}
+              text={isEdit ? Strings.SAVE : Strings.CONTINUE}
+              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+              isLoading={createLoadingState}
+            />
+          </View>
+        )}
 
       <CampaignHighlightOptionModal
         highlightedMessageOptionData={highlightedMessageData}

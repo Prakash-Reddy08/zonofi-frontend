@@ -15,7 +15,7 @@ import { Strings } from '../../locales';
 import { CampaignReviewOptionPicker } from './campaign-review-option-picker';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import { DatePickerModal, Divider, GradientButton, Text } from '../../common';
+import { DatePickerModal, Divider, Text } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
 import { CampaignReviewReccurenceCard } from './campaign-review-reccurence-card';
 import { CampaignWeeklyRecurrenceCard } from './campaign-review-weekly-recurrence';
@@ -39,19 +39,13 @@ const recurrenceDaysByWeekOptions = [
 
 interface CampaignAllScheduleSectionProps {
   campaignId: string;
-  showPublishButton?: boolean;
   scheduleDetails?: CampaignScheduleDetails;
   isEdit?: boolean;
 }
 
 export const CampaignAllScheduleSection: React.FC<
   CampaignAllScheduleSectionProps
-> = ({
-  campaignId,
-  showPublishButton = true,
-  scheduleDetails,
-  isEdit = false,
-}) => {
+> = ({ campaignId, scheduleDetails, isEdit = false }) => {
   const {
     campaignScheduleType,
     setCampaignScheduleType,
@@ -79,9 +73,6 @@ export const CampaignAllScheduleSection: React.FC<
     onConfirmDate,
     onConfirmTime,
     getRecurrenceText,
-    isPublishEnabled,
-    createCampaignResponse,
-    onPublishCampaignPress,
   } = useCampaignReviewAndPublish({ campaignId, scheduleDetails, isEdit });
 
   return (
@@ -316,24 +307,6 @@ export const CampaignAllScheduleSection: React.FC<
           </>
         )}
       </CampaignReviewSwitchCard>
-
-      {showPublishButton && isPublishEnabled && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={onPublishCampaignPress}
-            text={Strings.PUBLISH_NOW}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            isLoading={createCampaignResponse?.isLoading}
-          />
-        </View>
-      )}
 
       {/* ---------------------- DatePicker ---------------------- */}
       <DatePickerModal

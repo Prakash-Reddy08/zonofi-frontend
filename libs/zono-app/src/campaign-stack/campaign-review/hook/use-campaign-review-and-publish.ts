@@ -391,5 +391,6 @@ export const useCampaignReviewAndPublish = ({
     // api
     createCampaignResponse,
     onPublishCampaignPress,
+    isLoading: createCampaignResponse?.isLoading,
   };
 };
