@@ -45,8 +45,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         </div>
         <div className="delete-modal-input">
           <span className="delete-modal-input-text">
-            {`Type in`}{' '}
-            <span className="primary-font-semibold">{`"Delete`}</span>{' '}
+            {`Type`} <span className="primary-font-semibold">{`"Delete"`}</span>{' '}
             {'to confirm'}
           </span>
           <ZoInputText
