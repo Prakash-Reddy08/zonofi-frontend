@@ -535,13 +535,13 @@ export const ZohoInstallView = ({
           <div className="primary-font-semibold seller-font-size-medium zoho-install-view-webhook-container-heading">
             Web Hook URL
             <div
-              className="zoho-webhook-instruction-btn"
+              className="zoho-webhook-instruction-btn seller-font-size-regular"
               onClick={() => setOpenInstructions(true)}
             >
               Instructions
             </div>
           </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper-header primary-font-semibold seller-font-size-small">
+          <div className="zoho-install-view-webhook-container-url-wrapper-header primary-font-semibold seller-font-size-regular">
             <div className="zoho-install-view-webhook-container-url-wrapper-header-label">
               Web Hook Name
             </div>
