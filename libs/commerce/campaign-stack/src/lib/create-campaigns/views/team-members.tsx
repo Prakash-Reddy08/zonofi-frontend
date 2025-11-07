@@ -26,6 +26,7 @@ import {
   useTeamMembers,
 } from '../hooks/useTeamMembers';
 import '../create-campaign.scss';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 import {
   CampaignActionType,
@@ -134,8 +135,8 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
               src={
                 draftTeamMemberIds &&
                 draftTeamMemberIds?.includes(item?.id ?? '')
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}

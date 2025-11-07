@@ -32,6 +32,7 @@ import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers'
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from '../components/chips';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -157,8 +158,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             <img
               src={
                 assignedParsedCustomerIds?.includes(item.inviteId)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}
