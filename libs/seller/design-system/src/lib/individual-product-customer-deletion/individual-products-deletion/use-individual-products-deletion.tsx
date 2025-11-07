@@ -111,35 +111,36 @@ export const useIndividualProductsDeletionProps = ({
       setProductsData([]);
     }
   };
-  useEffect(() => {
-    if (deleteProductResponse?.isSuccess) {
+
+  const onDeleteProducts = async () => {
+    const paramsPayload = {
+      type: 'SELECTIVEPRODUCTS',
+      sellerWorkspaceId: workspaceId,
+    };
+
+    try {
+      await deleteProducts({
+        body: {
+          productVariantIds:
+            selectedProductVariants.map((item) =>
+              (item?.id ?? '')?.toString()
+            ) ?? [],
+        },
+        params: paramsPayload,
+      }).unwrap();
       triggerToastMessage({
-        message: `${selectedProductVariants?.length} Products deleted scuccessfully`,
+        message: `${selectedProductVariants?.length} Products deleted successfully`,
         type: 'success',
       });
+
       setSelectedProductVariants([]);
-    } else if (deleteProductResponse?.isError) {
+      dispatch(updateSearchKey(''));
+    } catch (error) {
       triggerToastMessage({
         message: `Products deletion failed`,
         type: 'error',
       });
     }
-  }, [deleteProductResponse]);
-
-  const onDeleteProducts = () => {
-    const paramsPayload = {
-      type: 'SELECTIVEPRODUCTS',
-      sellerWorkspaceId: workspaceId,
-    };
-    deleteProducts({
-      body: {
-        productVariantIds:
-          selectedProductVariants.map((item) => (item?.id ?? '')?.toString()) ??
-          [],
-      },
-      params: paramsPayload,
-    });
-    dispatch(updateSearchKey(''));
   };
 
   const productDeleteConfig: Record<any, ColumnConfig> = {

@@ -395,17 +395,18 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
-              setSelectedAction(
-                selectedAction === CustomerActions.RemoveCustomers
-                  ? ''
-                  : CustomerActions.RemoveCustomers
-              );
               setRemoveCustomers &&
                 setRemoveCustomers(
                   selectedAction === CustomerActions.RemoveCustomers
                     ? false
                     : true
                 );
+              setSelectedAction(
+                selectedAction === CustomerActions.RemoveCustomers
+                  ? ''
+                  : CustomerActions.RemoveCustomers
+              );
+
               setBulkInvite(false);
               setAssignSegments(false);
 
