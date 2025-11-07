@@ -11,8 +11,8 @@ import { ColorResult } from 'react-color';
 interface ChatWidgetSettings {
   branding: {
     primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
+    homeScreenLogo?: string;
+    launcherLogo?: string;
     headerBackground: string;
   };
   welcomeMessage: string;
@@ -30,10 +30,6 @@ interface ChatWidgetSettings {
 const chatWidgetSettingsInitialState: ChatWidgetSettings = {
   branding: {
     primaryColor: '#589981',
-    homeScreenLogo:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-    launcherLogo:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     headerBackground: '#F5F1EB',
   },
   welcomeMessage: 'Hi, How can I help you today?',
@@ -132,6 +128,26 @@ export const useBotSettings = () => {
       console.error('Error fetching settings:', err);
     }
   }, [settingsUrl, workspaceId]);
+
+  const deleteHomeScreenLogo = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev?.branding,
+        homeScreenLogo: undefined,
+      },
+    }));
+  };
+
+  const deleteLauncherLogo = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev?.branding,
+        launcherLogo: undefined,
+      },
+    }));
+  };
 
   const handleHomeScreenLogoUpload = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -313,6 +329,8 @@ export const useBotSettings = () => {
     colors,
     copied,
     copyTheScript,
+    deleteHomeScreenLogo,
+    deleteLauncherLogo,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
