@@ -184,7 +184,12 @@ export const GalleryViewScreen: React.FC = () => {
               </div>
               <div className={styles.headerSub}>{folderMeta?.name}</div>
             </>
-          ) : null}
+          ) : (
+            <>
+              <div className={styles.headerTitle}>{active?.name}</div>
+              <div className={styles.headerSub}>Folder:{folderMeta?.name}</div>
+            </>
+          )}
         </div>
         {active && (
           <img className={styles.previewImage} src={active.src} alt="preview" />
