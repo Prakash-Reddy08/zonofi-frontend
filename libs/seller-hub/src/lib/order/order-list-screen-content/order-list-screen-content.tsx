@@ -3,7 +3,12 @@ import './order-list-screen-content.scss';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
 import { Text } from '../../common';
-import { ChipFilters, EmptyStateView, SpinnerLoader } from '../../components';
+import {
+  ChipFilters,
+  EmptyStateView,
+  ListSkeleton,
+  SpinnerLoader,
+} from '../../components';
 import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
 
@@ -58,7 +63,7 @@ export const OrderListScreenContent: React.FC<
         }}
       />
       {isLoading ? (
-        <SpinnerLoader />
+        <ListSkeleton className="order-list-screen-skeleton" />
       ) : dataToRender?.length ? (
         (dataToRender as OrderDataResponse[])?.map(
           (orderItem: OrderDataResponse) => (

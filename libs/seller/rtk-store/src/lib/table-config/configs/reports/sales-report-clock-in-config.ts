@@ -45,10 +45,10 @@ export const salesLeaderboardClockInReportConfig: Record<
     name: 'Total SKU',
     alignment: 'flex-end',
   },
-  invoices: {
-    name: 'Invoices',
-    alignment: 'flex-end',
-  },
+  // invoices: {
+  //   name: 'Invoices',
+  //   alignment: 'flex-end',
+  // },
   orderValue: {
     name: 'Order Value',
     sortField: 'totalValue',
