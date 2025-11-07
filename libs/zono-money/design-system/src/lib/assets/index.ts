@@ -148,7 +148,8 @@ import CarouselViewIcon from './svgs/carousel-view.svg';
 import BackIcon from './svgs/back-icon.svg';
 import CloseIcon from './svgs/close-icon.svg';
 import ForwardIcon from './svgs/forward-icon.svg';
-
+import CopyIconGray from './svgs/copy.svg';
+import BankIcon from './svgs/bank-icon.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -284,6 +285,8 @@ export const SVGS = {
   CloseIcon,
   BackIcon,
   ForwardIcon,
+  CopyIconGray,
+  BankIcon,
 };
 
 export const PNGS = {
