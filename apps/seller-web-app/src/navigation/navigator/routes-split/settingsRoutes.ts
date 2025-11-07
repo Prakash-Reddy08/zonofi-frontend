@@ -73,6 +73,21 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.FIRM_DETAILS.permissions,
   },
   {
+    value: ALL_ROUTES.PRIVACYPOLICY_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.PRIVACYPOLICY_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.TERMSANDCONDITIONS_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.TERMSANDCONDITIONS_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.CANCELLATION_REFUND_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.CANCELLATION_REFUND_DETAILS.permissions,
+  },
+  {
     value: ALL_ROUTES.CREDENTIALS.path,
     element: SettingsLayout,
     permissions: ALL_ROUTES.CREDENTIALS.permissions,
