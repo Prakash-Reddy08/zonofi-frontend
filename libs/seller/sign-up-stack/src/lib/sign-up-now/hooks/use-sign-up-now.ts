@@ -38,10 +38,12 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
+import { CountryObject } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common';
 
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
@@ -83,6 +85,16 @@ export const useSignUpNow = ({
     isError: false,
     errorMsg: '',
   });
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
+  const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
+  const mobileInputRef = useRef(null);
 
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
@@ -125,7 +137,8 @@ export const useSignUpNow = ({
     } else {
       // For non-login screens, only allow mobile numbers
       const isNumeric = /^\d+$/.test(val);
-      const isValid = isNumeric && val?.length === 10;
+      const isValid =
+        isNumeric && isPhoneNumberValid(val, selectedCountry?.code);
 
       setInputErrors({
         isError: !isValid,
@@ -146,13 +159,13 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email',
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        doCreateUser: !isLoginScreen ? true : false,
       };
     } else {
       payload = {
         authChannel: 'mobile',
-        mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
+        doCreateUser: !isLoginScreen ? true : false,
       };
     }
     if (isValid) {
@@ -167,7 +180,7 @@ export const useSignUpNow = ({
       // );
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
+  }, [loginVal, sellerDetails.isEmail, isLoginScreen, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
     if (sellerDetails.isEmail) {
@@ -180,7 +193,7 @@ export const useSignUpNow = ({
     } else {
       verifyOtpAPI({
         authChannel: 'mobile',
-        mobile: `091${loginVal}`,
+        mobile: `${selectedCountry?.dial_code}${loginVal}`,
         otp: otpToLogin,
         mfaStatus: false,
       });
@@ -188,15 +201,44 @@ export const useSignUpNow = ({
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
-      ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
+      ? resendOtp({
+          authChannel: 'mobile',
+          mobile: `${selectedCountry?.dial_code}${loginVal}`,
+        })
       : resendOtp({ authChannel: 'email', email: loginVal });
     setOtpToLogin('');
     setErrorMessage('');
     setTimer(120);
   };
 
+  const openCountriesDrawer = () => {
+    setCountryDrawerOpen(true);
+  };
+
+  const closeCountriesDrawer = () => {
+    setCountryDrawerOpen(false);
+  };
+
   useEffect(() => {
-    onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+    // Determine if input is email based on content
+    if (!loginVal) {
+      onUpdateValue('isEmail', false); // Default to mobile when empty
+      return;
+    }
+
+    // More responsive logic for switching between input types
+    const hasAtSymbol = loginVal.includes('@');
+    const startsWithLetter = /^[a-zA-Z]/.test(loginVal);
+    const isPurelyNumeric = /^\d+$/.test(loginVal);
+    const hasNonNumericChars = /[^0-9]/.test(loginVal);
+
+    // If it has @ symbol or starts with a letter, treat as email
+    // If it's purely numeric, treat as mobile
+    // If it has mixed characters but no @, default to mobile
+    const isEmailInput =
+      hasAtSymbol || (startsWithLetter && hasNonNumericChars);
+
+    onUpdateValue('isEmail', Boolean(isEmailInput));
   }, [loginVal]);
 
   useEffect(() => {
@@ -227,16 +269,33 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
         } else if (sendOtpAPIResponse?.data?.message) {
-          setInputErrors({
-            isError: true,
-            errorMsg: sendOtpAPIResponse?.data?.message,
-          });
+          if (
+            sendOtpAPIResponse?.data?.message === 'Requested user not found'
+          ) {
+            setInputErrors({
+              isError: true,
+              errorMsg: 'User not found',
+            });
+          } else {
+            setInputErrors({
+              isError: true,
+              errorMsg: sendOtpAPIResponse?.data?.message,
+            });
+          }
         }
       } else {
         navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
           replace: false,
         });
       }
+    } else if (sendOtpAPIResponse.isError) {
+      //@ts-ignore
+      sendOtpAPIResponse?.error?.data?.message &&
+        setInputErrors({
+          isError: true,
+          //@ts-ignore
+          errorMsg: sendOtpAPIResponse?.error?.data?.message,
+        });
     }
   }, [sendOtpAPIResponse]);
 
@@ -552,6 +611,27 @@ export const useSignUpNow = ({
       dispatch(logOut());
     }
   }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
   return {
     loginVal,
     setLoginVal,
@@ -573,5 +653,11 @@ export const useSignUpNow = ({
     inputErrors,
     validateInput,
     setInputErrors,
+    mobileInputRef,
+    countryDrawerOpen,
+    openCountriesDrawer,
+    closeCountriesDrawer,
+    setSelectedCountry,
+    selectedCountry,
   };
 };

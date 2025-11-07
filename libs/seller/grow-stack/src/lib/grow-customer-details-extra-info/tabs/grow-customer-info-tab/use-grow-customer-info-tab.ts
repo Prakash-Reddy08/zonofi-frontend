@@ -2,7 +2,6 @@ import {
   CustomerSearchResponse,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
-import { key } from 'localforage';
 import { camelCase, startCase } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -33,7 +32,7 @@ export const useGrowCustomerInfoTab = ({
         label: 'Phone No. 2',
         value:
           (customerData?.invite?.phone2 &&
-            `+91 ${customerData?.invite?.phone2?.slice(3)}`) ||
+            `+${customerData?.invite?.phone2}`) ||
           '-',
         name: 'phone2',
         disabled: true,
@@ -149,12 +148,14 @@ export const useGrowCustomerInfoTab = ({
 
   const onBlur = (key: string, val: any, key2?: string) => {
     console.log('key, val: ', key, val);
+    let newKey = '';
+    let newVal;
     switch (key) {
       case 'phone2':
-        let newKey = 'invite';
-        let newVal = {
+        newKey = 'invite';
+        newVal = {
           ...customerData?.invite,
-          phone2: `091${val}`,
+          phone2: `${val}`,
         };
         updateCustomerDetails(newKey, newVal, key2);
         return;

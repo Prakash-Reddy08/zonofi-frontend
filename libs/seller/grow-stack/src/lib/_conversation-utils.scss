@@ -38,7 +38,7 @@ $tag-colors: (
   .status-details {
     display: flex;
     gap: 4px;
-    padding: 0 4px;
+    padding: 2px 4px;
     box-sizing: border-box;
     align-items: center;
     border-radius: 4px;
@@ -56,6 +56,7 @@ $tag-colors: (
         .marker.#{$status} {
           background-color: $color;
         }
+
         &.same-background {
           background-color: map-get($statuses-background, $status);
         }
@@ -82,7 +83,7 @@ $tag-colors: (
         border-radius: 4px;
         display: flex;
         flex-direction: row;
-        gap: 2px;
+        gap: 4px;
         align-items: center;
 
         &.same-background {

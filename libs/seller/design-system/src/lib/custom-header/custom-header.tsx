@@ -352,7 +352,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: (
         <img
           src={SHARED_SVGS.PlusOutline}
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: 'pointer', height: 18, marginLeft: 8 }}
           alt=""
           onClick={() => {
             onAddAction && onAddAction();
@@ -463,6 +463,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 {![
                   SiftScreenEnum.CUSTOMER_SCREEN,
+
                   SiftScreenEnum.PRODUCTS_SCREEN,
                   SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
                   SiftScreenEnum.ORDER_DETAILS_REPORT,
@@ -471,6 +472,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.PAYMENTS_REPORT,
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+                  SiftScreenEnum.PRICE_LIST_SCREEN,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                   SiftScreenEnum.TYPEBOT_USER_RESPONSES,
                 ].includes(SiftScreenType!) ? (

@@ -103,7 +103,7 @@ export const BankDetailsScreen: React.FC = () => {
         phoneNumber: (
           <SettingsTag
             paymentNotificationtype={item?.paymentNotificationtype}
-            text={`+91 ${item?.mobileNo}`}
+            text={`+${item?.mobileNo}`}
           />
         ),
         upiHolderName: item?.upiAccountHolderName,

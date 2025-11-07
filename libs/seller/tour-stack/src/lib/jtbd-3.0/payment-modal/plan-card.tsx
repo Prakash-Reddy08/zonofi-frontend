@@ -1,18 +1,23 @@
-import { Plan } from './hooks/use-payment-modal';
+import { Plan } from '@zonofi/seller-rtk-store';
 import './plan-card.scss';
 import React from 'react';
+import { useGetPlansData } from '@zonofi/seller-utilities';
+
 interface PlanCardProps {
   plan: Plan;
   isSuccess: boolean;
   price: string;
   onChangePlan?: () => void;
 }
+
 export const PlanCard: React.FC<PlanCardProps> = ({
   plan,
   isSuccess,
   price,
   onChangePlan,
 }) => {
+  const { getPlansIcon, isEnterprisePlan } = useGetPlansData();
+
   return (
     <div className={`payment-plan-card ${plan.suggested ? 'suggested' : ''}`}>
       {plan.suggested && !isSuccess && (
@@ -20,12 +25,16 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           Suggested
         </div>
       )}
-      <img className="payment-plan-icon" src={plan.icon} alt="" />
+      <img
+        className="payment-plan-icon"
+        src={getPlansIcon(plan.plan_code)}
+        alt=""
+      />
       <div className="payment-plan-details">
         <h4 className="primary-font-semibold">{plan.name}</h4>
         <p className="primary-font-regular">{plan.description}</p>
         <div className="payment-plan-price">
-          {plan.id === 'corporate' ? (
+          {isEnterprisePlan(plan.plan_code) ? (
             <div className="primary-font-bold">Set Up + Monthly Fee</div>
           ) : (
             <div className="primary-font-bold">

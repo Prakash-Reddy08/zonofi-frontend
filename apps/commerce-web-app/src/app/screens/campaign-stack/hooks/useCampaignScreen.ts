@@ -44,6 +44,8 @@ import {
   updateActiveTourTooltipIndex,
   useDeleteCampaignMutation,
   getUserPermissions,
+  CampaignItem,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -78,6 +80,11 @@ export const useCampaingScreen = () => {
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
+
+  const botName =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.botName];
+
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -135,6 +142,9 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [selectedDraftCampaign, setSelectedDraftCampaign] =
+    useState<CampaignItem>();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -355,12 +365,12 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#fdf3ec',
-        fontColor: '#F08943',
+        bgColor: '#FCEBE7',
+        fontColor: '#631805',
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const getAllCampaignList = () => {
@@ -369,8 +379,8 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
-    const type = appliedSiftFilters?.type;
-
+    const audienceType = appliedSiftFilters?.audienceType;
+    const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -379,7 +389,9 @@ export const useCampaingScreen = () => {
         ...(imagePreview
           ? { imagePreview }
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
-        ...(type ? { type } : {}),
+        ...(audienceType ? { audienceType } : {}),
+        ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {
         pageNo: pageNo,
@@ -473,6 +485,7 @@ export const useCampaingScreen = () => {
     JSON.stringify(appliedSiftFilters),
     userViewPreference,
     getUserViewPreferenceResponse,
+    appliedFilters?.stringInputItem,
   ]);
 
   //   useEffect(() => {
@@ -528,11 +541,10 @@ export const useCampaingScreen = () => {
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
             ?.customer ||
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.agent
-            ? (overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+            ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
                 ?.customer?.value +
-                overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
-                  ?.agent?.value) /
-              100
+              overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                ?.agent?.value
             : 0,
       },
       {
@@ -559,11 +571,10 @@ export const useCampaingScreen = () => {
     isDataEmpty: _.isUndefined(campaignReportDayWiseResponse?.data?.data),
     data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
       const totalRevenue =
-        ((x?.orderSources?.agent?.value ?? 0) +
-          (x?.orderSources?.customer?.value ?? 0) +
-          (x?.orderSources?.sales?.value ?? 0) +
-          (x?.orderSources?.campaign?.value ?? 0)) /
-        100;
+        (x?.orderSources?.agent?.value ?? 0) +
+        (x?.orderSources?.customer?.value ?? 0) +
+        (x?.orderSources?.sales?.value ?? 0) +
+        (x?.orderSources?.campaign?.value ?? 0);
       return {
         date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
         fieldTeam: x?.orderSources?.sales?.value
@@ -571,9 +582,8 @@ export const useCampaingScreen = () => {
           : 0,
         selfService:
           x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
-            ? ((x?.orderSources?.agent?.value ?? 0) +
-                (x?.orderSources?.customer?.value ?? 0)) /
-              100
+            ? (x?.orderSources?.agent?.value ?? 0) +
+              (x?.orderSources?.customer?.value ?? 0)
             : 0,
         campaign: x?.orderSources?.campaign?.value
           ? x?.orderSources?.campaign?.value
@@ -614,5 +624,7 @@ export const useCampaingScreen = () => {
     setWarningModal,
     setViewCampaignGraph,
     viewCampaignGraph,
+    selectedDraftCampaign,
+    setSelectedDraftCampaign,
   };
 };

@@ -10,8 +10,7 @@ import {
   ResendOTPResponse,
 } from './model';
 import { RootState } from '../root';
-import { CreateUserResponse } from '../onboarding';
-import exp from 'constants';
+import { CreateUserResponse } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 

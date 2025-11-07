@@ -10,7 +10,7 @@ import {
   ChatActionType,
   Media,
   MessageActionType,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
 } from '@zonofi/simulator-common';
 import { GetWaGroupMessagesResponse } from '../waha/model';
 import { ChannelTypeEnum } from '../channel';
@@ -18,7 +18,7 @@ export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
   action: null | MessageActionType;
-  envelope: MessageEnvelope | undefined;
+  envelope: WidgetMessageEnvelope | undefined;
   isLoading?: boolean;
 }
 
@@ -28,7 +28,7 @@ export interface GetWaGroupMessagesResponseWithNewMessageStatus
 }
 
 export interface MsgState {
-  messages: MessageEnvelope[];
+  messages: WidgetMessageEnvelope[];
   waGroupMessagesInfo: GetWaGroupMessagesResponse;
   msgPagination: { [channel: string]: boolean };
   unreadMessageCount: Record<string, UnreadMessageCount>;
@@ -83,7 +83,10 @@ export const msgSlice = createSlice({
   reducers: {
     updateMessagesByChannelId(
       state,
-      action: PayloadAction<{ channelId: string; messages: MessageEnvelope[] }>
+      action: PayloadAction<{
+        channelId: string;
+        messages: WidgetMessageEnvelope[];
+      }>
     ) {
       const { messages } = action.payload;
       state.messages = messages;
@@ -95,7 +98,10 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
+    upsertMessage(
+      state,
+      action: PayloadAction<Partial<WidgetMessageEnvelope>>
+    ) {
       const message = action.payload;
       if (!message || !message.channel || !message.message) {
         return;
@@ -105,7 +111,7 @@ export const msgSlice = createSlice({
       const start = performance.now();
       const existingChannel = JSON.parse(
         JSON.stringify(state.messages || [])
-      ) as MessageEnvelope[];
+      ) as WidgetMessageEnvelope[];
       const end = performance.now();
       console.log('time taken for parsing : ', (end - start).toFixed(2), ' ms');
 
@@ -148,14 +154,14 @@ export const msgSlice = createSlice({
           };
         } else {
           // Insert new message
-          existingChannel.push(message as MessageEnvelope);
+          existingChannel.push(message as WidgetMessageEnvelope);
         }
       } else {
         // Insert new message without _id
         const newMessage = {
           ...message,
           message: { ...messagePayload, _id: uuidv4() },
-        } as MessageEnvelope;
+        } as WidgetMessageEnvelope;
         existingChannel.push(newMessage);
       }
 

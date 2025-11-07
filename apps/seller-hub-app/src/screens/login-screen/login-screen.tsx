@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
-import { LoadingScreen, SignUpNow, useLoginScreen } from '@zonofi/seller-hub';
+import { LoadingScreen, useLoginScreen } from '@zonofi/seller-hub';
+import { SignUpNow } from '@zonofi/auth';
 import './login-screen.scss';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const { onUpdateValue, sellerDetails } = useLoginScreen();
+  const {
+    emailOtp,
+    mobileOtp,
+    resendOTPApiRes,
+    resendOTPApiReq,
+    sendOTPApiRes,
+    sendOTPApiReq,
+    verifyOTPApiRes,
+    verifyOTPApiReq,
+  } = useLoginScreen();
 
   return (
     <div
@@ -24,10 +34,14 @@ const LoginSignupScreen: React.FC = () => {
       />
       {imageLoaded && (
         <SignUpNow
-          isWorkspaceApiLoading={false}
-          onUpdateValue={onUpdateValue}
-          sellerDetails={sellerDetails}
-          onOtpVerified={() => {}}
+          emailOtp={emailOtp}
+          mobileOtp={mobileOtp}
+          resendOTPApiRes={resendOTPApiRes}
+          resendOTPApiReq={resendOTPApiReq}
+          sendOTPAPI={sendOTPApiReq}
+          sendOTPAPIResponse={sendOTPApiRes}
+          verifyOTPApiRes={verifyOTPApiRes}
+          verifyOTPApiReq={verifyOTPApiReq}
         />
       )}
     </div>

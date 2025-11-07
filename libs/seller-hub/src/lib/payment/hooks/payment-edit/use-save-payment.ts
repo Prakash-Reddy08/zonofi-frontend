@@ -5,7 +5,7 @@ import {
   ErrorVariants,
   getPaymentCustomerInfo,
   getSelectedItems,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
@@ -45,7 +45,7 @@ export const useSavePayment = ({
   setSaveLoader,
 }: UseSavePaymentProps) => {
   const navigate = useNavigate();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
@@ -93,7 +93,7 @@ export const useSavePayment = ({
     return payload;
   };
 
-  const onSavePrices = async () => {
+  const onSavePayment = async () => {
     setSaveLoader(true);
     const payload = createPaymentPayload();
     await createPaymentTransaction(payload);
@@ -206,5 +206,5 @@ export const useSavePayment = ({
     }
   };
 
-  return { onSavePrices };
+  return { onSavePayment };
 };

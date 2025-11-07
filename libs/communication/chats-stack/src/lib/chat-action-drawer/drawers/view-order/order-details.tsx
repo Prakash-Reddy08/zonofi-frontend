@@ -97,7 +97,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   editOrderInParentDrawer,
   getOrder,
 }) => {
-  console.log('data : ', data);
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
@@ -355,6 +354,15 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               unitPrice: line?.price,
             } as UpdatedLine)
         )}
+        otherAdditionalState={{
+          poNumber: 'saitereadsdfa',
+          permanentAddress: '',
+          location: '',
+          paymentEnable: false,
+          termCondition: '',
+          includePaymentLink: false,
+        }}
+        updateAdditionalSetting={() => {}}
         shippingAddress={data?.shippingAddress || {}}
       />
     ),

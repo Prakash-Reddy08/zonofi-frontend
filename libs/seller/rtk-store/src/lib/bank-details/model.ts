@@ -143,6 +143,7 @@ export interface GetBillingSummaryResponse {
   page: number;
   size?: number;
   totalCount: number;
+  CurrencyCode: string;
 }
 
 export interface BalanceItem {

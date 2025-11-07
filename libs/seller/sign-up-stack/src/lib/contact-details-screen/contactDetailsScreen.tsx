@@ -310,13 +310,14 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
               <div className="contactInfo">
                 <label>Mobile Number</label>
                 <p className="primary-font-regular">
-                  +91 {sellerDetails?.phoneNumber}{' '}
+                  +{sellerDetails?.phoneNumber}{' '}
                   <span className="icon" style={{ marginLeft: '2px' }}>
                     <img
                       src={SVGS.SuccessTick}
                       width={20}
                       height={20}
                       className="SuccessTick"
+                      alt=""
                     />
                   </span>
                 </p>

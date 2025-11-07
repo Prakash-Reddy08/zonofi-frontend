@@ -47,6 +47,7 @@ export interface ProductsListProps {
   selectedVariantsIds?: number[];
   setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
   shareCatalogueOpen?: boolean;
+  deleteProducts?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -71,6 +72,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onSelect,
   enableProducts,
   disableProducts,
+  deleteProducts,
   setIsOpenDetailsDrawer,
   productsResponse,
   onClickParentSKU,
@@ -106,6 +108,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       selectedVariantsIds,
       setSelectedVariantIds,
       shareCatalogueOpen,
+      deleteProducts,
     });
 
   if (productsResponse) {

@@ -1,11 +1,11 @@
-import { MessageEnvelope } from '@zonofi/simulator-common';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 import Pubnub from 'pubnub';
 import { updateChannelMetaData } from './update-channel-meta-data';
 import { getAllMessages, store } from '@zonofi/simulator-store';
 
 export const deleteMessage = (
   pubnub: Pubnub,
-  envelope: MessageEnvelope,
+  envelope: WidgetMessageEnvelope,
   onSuccess: () => void,
   onError: () => void
 ) => {

@@ -1,0 +1,27 @@
+import ArrowRight from './arrow-right.svg';
+import BackIcon from './back-icon.svg';
+import CalendarIcon from './calendar-icon.svg';
+import CheckinIcon from './checkin-icon.svg';
+import CreditLimit from './credit-limit.svg';
+import DownloadIcon from './download-icon.svg';
+import FirmDetailsIcon from './firm-details.svg';
+import OrdersIcon from './orders-icon.svg';
+import OutstandingAmount from './outstanding-amount.svg';
+import ProductsIcon from './products-icon.svg';
+import TopRated from './top-rated.svg';
+import VisitedGreenIcon from './visited-green-icon.svg';
+
+export const SVGS = {
+  ArrowRight,
+  BackIcon,
+  CalendarIcon,
+  CheckinIcon,
+  CreditLimit,
+  DownloadIcon,
+  FirmDetailsIcon,
+  OrdersIcon,
+  OutstandingAmount,
+  ProductsIcon,
+  TopRated,
+  VisitedGreenIcon,
+};

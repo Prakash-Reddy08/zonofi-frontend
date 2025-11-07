@@ -85,7 +85,8 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
               (!isNull(row?.status) &&
                 row?.status === ListErpUploadsStatus.PREPARING) ||
               row?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
-              row?.status === ListErpUploadsStatus.EMPTY
+              row?.status === ListErpUploadsStatus.EMPTY ||
+              row?.status === ListErpUploadsStatus.WAITING
             ) {
               isActive = false;
             }

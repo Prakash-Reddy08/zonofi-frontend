@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import {
@@ -15,12 +15,35 @@ import {
   GstScreen,
   EmbeddedSignupScreen,
   SurveyFormScreen,
+  GalleryViewScreen,
 } from '../../screens';
-import { getIsTourActive, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  APP_TYPE,
+  dispatch,
+  getIsTourActive,
+  getWorkspaceDefaults,
+  updateAppType,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { TourController } from '@zonofi/zono-money-tour';
+import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 
 export const AppNavigator: React.FC = () => {
   const isTourActive = useAppSelector(getIsTourActive);
+  const workspaceDefaults = useAppSelector(getWorkspaceDefaults);
+
+  useEffect(() => {
+    if (workspaceDefaults) {
+      i18nService.updateConfig({
+        currency: workspaceDefaults.currency as SupportedCurrency,
+        timezone: workspaceDefaults.timezone,
+      });
+    }
+  }, [workspaceDefaults]);
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
+  }, []);
 
   return (
     <BrowserRouter>
@@ -72,6 +95,10 @@ export const AppNavigator: React.FC = () => {
         </Route>
         <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
           <Route path=":formId" element={<SurveyFormScreen />} />
+        </Route>
+
+        <Route path={WEBROUTES.CATALOG_TOOL} element={<GalleryViewScreen />}>
+          <Route path=":folderId" element={<GalleryViewScreen />} />
         </Route>
 
         <Route

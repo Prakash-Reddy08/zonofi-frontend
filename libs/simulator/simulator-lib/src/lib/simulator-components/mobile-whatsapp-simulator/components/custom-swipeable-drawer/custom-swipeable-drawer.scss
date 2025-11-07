@@ -1,4 +1,8 @@
-@use '../../../../common/common-styles.scss' as *;
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
 
 .custom-swipeable-drawer {
   transition: all 0.3s ease-in-out;

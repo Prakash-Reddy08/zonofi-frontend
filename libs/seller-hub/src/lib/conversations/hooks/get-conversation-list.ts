@@ -1,7 +1,7 @@
 import {
   ConversationData,
   ConversationStatusGroup,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -39,7 +39,7 @@ export const useGetConversationList = () => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [appliedStatus, setAppliedStatus] = useState<string>('');
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
@@ -99,6 +99,7 @@ export const useGetConversationList = () => {
     isPageLoading,
     nextToken,
     onScroll,
+    isEndOfList,
   } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
@@ -159,5 +160,6 @@ export const useGetConversationList = () => {
     setFilterPage,
     showFilter,
     setShowFilter,
+    isEndOfList,
   };
 };

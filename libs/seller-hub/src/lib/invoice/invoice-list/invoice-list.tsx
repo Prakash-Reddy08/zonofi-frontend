@@ -1,8 +1,8 @@
 import React from 'react';
-import { View } from '../../common';
 import {
   ChipFilters,
   EmptyStateView,
+  EndListView,
   ListSkeleton,
   SpinnerLoader,
 } from '../../components';
@@ -14,6 +14,8 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
+import { useScroll } from '../../hooks';
+import { ChipFilterSection } from '../../types';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
@@ -28,8 +30,6 @@ interface InvoiceScreenProps {
   lastPath: string | undefined;
   onInvoiceItemPress: (invoice: Invoice) => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
-  pageNo: number;
-  isPageLoading: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
   showSelection?: boolean;
@@ -37,6 +37,9 @@ interface InvoiceScreenProps {
   searchKey: string;
   showSearch: boolean;
   onSearchCancel: () => void;
+  isEndOfList?: boolean;
+  onScroll?: () => void;
+  chips?: ChipFilterSection[];
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -44,16 +47,20 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   invoiceData,
   onInvoiceItemPress,
   lastItemRef,
-  pageNo,
-  isPageLoading,
   setSelectInvoice,
   showSelection,
   selectionModeEnabled = false,
   searchKey,
   showSearch,
   onSearchCancel,
+  isEndOfList,
+  onScroll = () => {},
+  chips,
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
 
   return isLoading ? (
     <ListSkeleton />
@@ -71,32 +78,53 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         </div>
       )}
 
-      <View
+      <div
         className={`invoice-list-content ${
           selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
         }`}
+        onScroll={onScroll}
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
+        {chips && (
+          <ChipFilters
+            sections={chips}
+            chipFilterStyles={{
+              marginTop: '-12px',
+              marginLeft: '-16px',
+              alignSelf: 'flex-start',
+              width: 'calc(100% + 32px)',
+              position: 'sticky',
+              top: '-16px',
+              left: '-16px',
+            }}
+          />
+        )}
         {isEmpty(invoiceData) ? (
           <EmptyStateView
             imageSrc={SVGS.NoInvoicesFound}
             message={'No Invoices Found'}
           />
         ) : (
-          invoiceData?.map((invoiceItem) => (
-            <InvoiceCard
-              key={invoiceItem.id}
-              invoiceItem={invoiceItem}
-              onInvoiceItemPress={onInvoiceItemPress}
-              showSelection={showSelection}
-              setSelectInvoice={setSelectInvoice}
-              selectionModeEnabled={selectionModeEnabled}
-            />
-          ))
+          <>
+            {invoiceData?.map((invoiceItem) => (
+              <InvoiceCard
+                key={invoiceItem.id}
+                invoiceItem={invoiceItem}
+                onInvoiceItemPress={onInvoiceItemPress}
+                showSelection={showSelection}
+                setSelectInvoice={setSelectInvoice}
+                selectionModeEnabled={selectionModeEnabled}
+              />
+            ))}
+            <div ref={lastItemRef} className="invoice-last-item" />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
+          </>
         )}
-
-        <View ref={lastItemRef} />
-        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-      </View>
+      </div>
     </>
   );
 };

@@ -221,7 +221,7 @@ export const BulkImports: React.FC = () => {
             firmName: i?.companyName ?? '',
             customerName: i?.name ?? '',
             customerCode: i?.distributorCode ?? '',
-            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            mobileNumber: i?.phone ? i?.phone : '',
             email: i?.email ?? '',
             gstNumber: i?.gstin ?? '',
             cstNumber: i?.CSTNumber ?? '',

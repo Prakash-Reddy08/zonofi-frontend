@@ -1,25 +1,29 @@
 import React, { useCallback } from 'react';
 import './invoice-details-screen.scss';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   InvoiceActions,
-  InvoiceCard,
-  InvoiceDetails,
-  ListSkeleton,
+  InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
   useInvoiceDetails,
+  useInvoiceDownload,
   useUrlDateRange,
-  View,
 } from '@zonofi/seller-hub';
 import { dispatch, updateSelectedItemsMap } from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { invoiceId } = useParams();
 
-  const { invoiceDetails, invoiceDetailsRes, handleInvoiceDownload } =
-    useInvoiceDetails();
+  const { invoiceDocBlob, setInvoiceDocBlob, handleInvoiceDownload } =
+    useInvoiceDownload(invoiceId!);
+
+  const { invoiceDetails } = useInvoiceDetails({
+    invoiceDocBlob,
+    setInvoiceDocBlob,
+  });
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
@@ -64,16 +68,10 @@ export const InvoiceDetailsScreen: React.FC = () => {
         ],
       }}
     >
-      {invoiceDetailsRes?.isLoading ? (
-        <ListSkeleton />
-      ) : (
-        <View className="invoice-details-screen">
-          {invoiceDetailsRes?.isSuccess && (
-            <InvoiceCard invoiceItem={invoiceDetailsRes?.data} />
-          )}
-          {invoiceDetails && <InvoiceDetails invoiceDetails={invoiceDetails} />}
-        </View>
-      )}
+      <InvoiceDetailsScreenContent
+        invoiceDocBlob={invoiceDocBlob}
+        setInvoiceDocBlob={setInvoiceDocBlob}
+      />
     </ScreenWrapper>
   );
 };

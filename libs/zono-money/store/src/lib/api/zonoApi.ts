@@ -11,7 +11,7 @@ import {
   store,
   getToken,
   getRefreshToken,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   onRefreshToken,
   logOut,
 } from '@zonofi/zono-money-store';
@@ -41,7 +41,7 @@ export const baseQueryWithReAuth: BaseQueryFn<
   let result = await baseQuery(args, api, extraOptions);
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
-  const workspaceId = getSellerWorkspaceId(store.getState());
+  const workspaceId = getWorkspaceId(store.getState());
 
   const shouldAttemptRefresh =
     (result.error?.status === 401 ||
@@ -97,5 +97,6 @@ export const zonoApi = createApi({
     'Rewards',
     'Profile',
     'Visits',
+    'FiledOps',
   ],
 });

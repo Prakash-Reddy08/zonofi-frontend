@@ -177,7 +177,7 @@ apps/zono-mobile-app-e2e/artifacts
 node_modules/
 
 # ignore caching for seller pwa app
-/apps/seller-hub-app/dev-dist/
+**/dev-dist/**
 
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md

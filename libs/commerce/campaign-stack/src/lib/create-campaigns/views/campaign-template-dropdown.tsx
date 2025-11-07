@@ -29,7 +29,6 @@ export const CampaignTemplateDropDown: React.FC<
   CampaignTemplateDropDownProps
 > = ({ item, index, campaignData, onChange, setData }) => {
   const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
-
   React.useEffect(() => {
     if (textFieldWrapperRef.current && item?.isActive) {
       const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element

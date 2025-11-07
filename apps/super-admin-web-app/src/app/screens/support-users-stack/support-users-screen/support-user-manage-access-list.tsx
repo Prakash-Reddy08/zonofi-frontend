@@ -462,7 +462,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                 />
                 {accessItem?.user?.mobile && (
                   <span className="primary-font-regular support-customer-list-avatar-name-text">
-                    {accessItem?.user?.mobile.slice(3)}
+                    +{accessItem?.user?.mobile}
                   </span>
                 )}
                 {accessItem?.user?.email && (

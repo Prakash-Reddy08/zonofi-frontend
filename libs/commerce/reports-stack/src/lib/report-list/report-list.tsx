@@ -10,7 +10,6 @@ import {
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
-  DrillDownText,
   Tooltip,
 } from '@zonofi/shared';
 import {
@@ -131,6 +130,9 @@ export const ReportList: React.FC<ReportListProps> = ({
     }
   };
 
+  const getMapLink = (lat: string, long: string) => {
+    return `https://www.google.com/maps/search/?api=1&query=${lat},${long}`;
+  };
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
@@ -215,7 +217,7 @@ export const ReportList: React.FC<ReportListProps> = ({
               </span>
               <span className="pointer">•</span>
               <span className="primary-font-regular">
-                {item?.mobileNumber || '+91 XXXXX XXXXX'}
+                {item?.mobileNumber || '+XXXXX XXXXX'}
               </span>
             </div>
           </div>
@@ -243,8 +245,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       ),
       orderDate:
         item?.date && !_.isEmpty(item?.date)
-          ? moment(item?.orderdate).format('Do MMM, YYYY')
-          : item?.date,
+          ? moment(item?.date).format('Do MMM, YYYY')
+          : item?.orderdate,
       // clockIns: item?.isFooter
       //   ? ''
       //   : item?.clockInTime
@@ -277,7 +279,45 @@ export const ReportList: React.FC<ReportListProps> = ({
       ) : (
         '-'
       ),
-
+      clockInLocation: item?.isFooter ? (
+        ''
+      ) : item?.clockInLocationLat && item?.clockInLocationLng ? (
+        <a
+          href={getMapLink(item?.clockInLocationLat, item?.clockInLocationLng)}
+          rel="noopener noreferrer"
+          target="_blank"
+          style={{
+            color: '#32A7E8',
+            textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+        >
+          {item?.clockInLocationLat},{item?.clockInLocationLng}
+        </a>
+      ) : (
+        ''
+      ),
+      clockOutLocation: item?.isFooter ? (
+        ''
+      ) : item?.clockOutLocationLat && item?.clockOutLocationLng ? (
+        <a
+          href={getMapLink(
+            item?.clockOutLocationLat,
+            item?.clockOutLocationLong
+          )}
+          style={{
+            color: '#32A7E8',
+            textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {item?.clockOutLocationLat},{item?.clockOutLocationLng}
+        </a>
+      ) : (
+        ''
+      ),
       noOfClockIns: item?.isFooter ? (
         ''
       ) : item?.clockInTime ? (
@@ -448,12 +488,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.orderValue === 'string' ||
           item?.totalvalue === 'string'
         ? getFormattedAmount(
-            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-              100
+            Number(item?.orderValue || item?.totalValue || item?.totalvalue)
           )
         : getFormattedAmount(
-            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-              100
+            Number(item?.orderValue || item?.totalValue || item?.totalvalue)
           ) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
@@ -469,22 +507,22 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       checkinPaymentCollectedValue: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollected))
+          ? getFormattedAmount(Number(item?.paymentCollected), true)
           : item?.paymentCollected
         : 0,
       checkinPaymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollectedByUpi))
+          ? getFormattedAmount(Number(item?.paymentCollectedByUpi), true)
           : item?.paymentCollectedByUpi
         : 0,
       checkinPaymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByCash === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollectedByCash))
+          ? getFormattedAmount(Number(item?.paymentCollectedByCash), true)
           : item?.paymentCollectedByCash
         : 0,
       checkinPaymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? getFormattedAmount(Number(item?.paymentCollectedByCheque))
+          ? getFormattedAmount(Number(item?.paymentCollectedByCheque), true)
           : item?.paymentCollectedByCheque
         : 0,
 
@@ -496,21 +534,21 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? getFormattedAmount(Number(item?.paymentCollectedByUpi))
+            ? getFormattedAmount(Number(item?.paymentCollectedByUpi), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
-        ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByUpi) !== 0
-            ? getFormattedAmount(Number(item?.paymentCollectedByCash))
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? Number(item?.paymentCollectedByCash) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCash), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? Number(item?.paymentCollectedByUpi) !== 0
-            ? getFormattedAmount(Number(item?.paymentCollectedByCheque))
+          ? Number(item?.paymentCollectedByCheque) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCheque), true)
             : getFormattedAmount(0)
           : item?.paymentCollectedByCheque
         : '-',
@@ -616,7 +654,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
-          ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0))
+          ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0), true)
           : item?.totalInvoicesValue
         : '-',
       totalPendingInvoices:
@@ -646,21 +684,24 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
-          ? getFormattedAmount(Number(item?.totalPendingInvoicesValue ?? 0))
+          ? getFormattedAmount(
+              Number(item?.totalPendingInvoicesValue ?? 0),
+              true
+            )
           : item?.totalPendingInvoicesValue,
       creditLimit: item?.creditLimit ?? '',
       totalOutstanding: item?.totalOutstandingAmount
         ? typeof item?.totalOutstandingAmount === 'string'
-          ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0))
+          ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0), true)
           : item?.totalOutstandingAmount
         : '-',
       totalOutstandingAmount: item?.outstandingAmount
         ? typeof item?.outstandingAmount === 'string'
-          ? getFormattedAmount(Number(item?.outstandingAmount ?? 0))
+          ? getFormattedAmount(Number(item?.outstandingAmount ?? 0), true)
           : item?.outstandingAmount
         : '-',
       outstandingAmount:
-        getFormattedAmount(Number(item?.outstandingAmount)) ?? '-',
+        getFormattedAmount(Number(item?.outstandingAmount), true) ?? '-',
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
@@ -676,11 +717,11 @@ export const ReportList: React.FC<ReportListProps> = ({
       avgItemsPerOrder: item?.averageItemsPerOrder ?? '-',
       totalInvoiceValue:
         typeof item?.totalInvoiceValue === 'string'
-          ? getFormattedAmount(Number(item?.totalInvoiceValue ?? 0))
+          ? getFormattedAmount(Number(item?.totalInvoiceValue ?? 0), true)
           : item?.totalInvoiceValue ?? 0,
       avgInvoiceValue:
         typeof item?.averageInvoiceValue === 'string'
-          ? getFormattedAmount(Number(item?.averageInvoiceValue ?? 0))
+          ? getFormattedAmount(Number(item?.averageInvoiceValue ?? 0), true)
           : item?.averageInvoiceValue ?? 0,
       noOfSkus: item?.noOfSkus ?? '-',
       dispatchDate: item?.dispatchDate ?? '-',
@@ -694,7 +735,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       totalOrders: item?.totalOrders,
       totalPayments: item?.totalPayments ?? '-',
       totalPaymentsValue: item?.totalPaymentValue
-        ? getFormattedAmount(Number(item?.totalPaymentValue ?? ''))
+        ? getFormattedAmount(Number(item?.totalPaymentValue ?? ''), true)
         : '-',
       noOrdersSince: item?.daysSinceLastOrder
         ? `${item?.daysSinceLastOrder} days`
@@ -722,7 +763,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       invoiceValue:
         typeof item?.invoiceValue === 'string' ||
         typeof item?.totalValue === 'string'
-          ? getFormattedAmount(Number(item?.invoiceValue || item?.totalValue))
+          ? getFormattedAmount(
+              Number(item?.invoiceValue || item?.totalValue),
+              true
+            )
           : item?.invoiceValue ?? item?.totalValue ?? '-',
       dueDate: item?.dueDate
         ? moment(item?.dueDate).format('Do MMM, YYYY')
@@ -734,7 +778,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       paymentID: item?.paymentId ?? '-',
       amountPaid: item?.amountPaid
-        ? getFormattedAmount(Number(item?.amountPaid))
+        ? getFormattedAmount(Number(item?.amountPaid), true)
         : '-',
       checkInDate:
         item?.checkInDate && typeof item?.checkInDate === 'string'
@@ -766,7 +810,8 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(
               !isNaN(Number(item?.transactionValue))
                 ? Number(item?.transactionValue)
-                : 0
+                : 0,
+              true
             )
           : item?.transactionValue ?? '-',
       paymentStatus:

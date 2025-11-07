@@ -93,7 +93,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
     },
     {
       label: Strings.MOBILE_NUMBER,
-      value: `+91${mobile?.slice(3)}` || 'N.A.',
+      value: `+${mobile}` || 'N.A.',
     },
     {
       label: Strings.EMAIL_ID,

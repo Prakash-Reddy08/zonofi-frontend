@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   getSearchKey,
   useLazyGetInvoiceListQuery,
@@ -11,8 +11,11 @@ import {
   getSelectedItems,
   updateSelectedItemsMap,
   updateSearchKey,
+  APP_TYPE,
+  getAppState,
 } from '@zonofi/zono-money-store';
 import {
+  FIELD_OPS_ROUTES,
   InvoiceStatusEnum,
   SELLER_WEBAPP_ROUTES,
   SortDirection,
@@ -21,7 +24,11 @@ import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
-import { getInvoiceStatus, invoiceStatusList } from '../../helper';
+import {
+  getInvoiceStatus,
+  getTextFromRange,
+  invoiceStatusList,
+} from '../../helper';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import { debounce } from 'lodash';
 
@@ -29,7 +36,8 @@ export const useInvoiceList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const appState = useAppSelector(getAppState);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
@@ -58,10 +66,6 @@ export const useInvoiceList = () => {
     []
   );
 
-  useEffect(() => {
-    debouncedFunction(searchKey);
-  }, [searchKey]);
-
   const statusFilters = useMemo(() => {
     const statusList = invoiceStatusList ?? [];
     const filters = statusList.map((status) => ({
@@ -79,12 +83,37 @@ export const useInvoiceList = () => {
     return filters;
   }, [appliedStatus]);
 
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) =>
+          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
+  useEffect(() => {
+    debouncedFunction(searchKey);
+  }, [searchKey]);
+
   const onInvoiceItemPress = (invoice: Invoice) => {
     selectInvoice
       ? dispatch(updateSelectedItemsMap(invoice))
       : (() => {
-          pathname === SELLER_WEBAPP_ROUTES.INVOICES_LIST &&
-            navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+          const baseRouteToNavigate =
+            appState === APP_TYPE.FIELDS_OPS
+              ? FIELD_OPS_ROUTES
+              : SELLER_WEBAPP_ROUTES;
+          pathname === baseRouteToNavigate.INVOICES_LIST &&
+            navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
         })();
   };
 
@@ -177,6 +206,7 @@ export const useInvoiceList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -189,6 +219,11 @@ export const useInvoiceList = () => {
       debouncedSearchValue,
     ],
     isError: invoicesApiResponse.isError,
+    paginationMeta: {
+      startRecord: invoicesApiResponse?.data?.startRecord || 0,
+      endRecord: invoicesApiResponse?.data?.endRecord || 0,
+      totalCount: invoicesApiResponse?.data?.totalInvoices || 0,
+    },
   });
 
   const onSearchCancel = () => {
@@ -224,5 +259,7 @@ export const useInvoiceList = () => {
     sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
     searchKey,
     onSearchCancel,
+    isEndOfList,
+    chips,
   };
 };

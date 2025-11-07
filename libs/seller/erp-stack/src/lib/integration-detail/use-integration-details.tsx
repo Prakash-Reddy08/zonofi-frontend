@@ -4,6 +4,7 @@ import {
   AppListCodes,
   AppTabList,
   dispatch,
+  ErpSystemsAppEnum,
   ErrorVariants,
   GetAppsListResponse,
   getWorkspace,
@@ -25,8 +26,15 @@ import {
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import {
+  GetString,
+  KebabMenu,
+  ZoAvatar,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import { capitalize } from 'lodash';
+import { TypeOptions } from 'react-toastify';
+import { triggerToast } from '@zonofi/seller-design-system';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -76,6 +84,7 @@ export const useIntegrationDetail = ({
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
   const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
     useState(false);
+  const [copiedTableCredential, setCopiedTableCredential] = useState('');
   const [getSFTPCredentialsAPI, getSFTPCredentialsAPIResponse] =
     useLazyGetSFTPCredentialsQuery();
   const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
@@ -83,55 +92,21 @@ export const useIntegrationDetail = ({
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
-    switch (id) {
-      case AppListCodes.ZOTOKAPIS:
-        return {
-          deploymentType: 'API & Integrations',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.20',
-          category: 'Dev',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      case AppListCodes.TALLY:
-        return {
-          deploymentType: 'Windows app',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.20',
-          category: 'Sales & Marketing',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      case AppListCodes.ZOSYNC:
-      case AppListCodes.CUSTOM:
-        return {
-          deploymentType: 'API-built integrations',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.0',
-          category: 'Sales & Marketing',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      case AppListCodes.RAZORPAY:
-        return {
-          deploymentType: 'API-built integrations',
-          publishedDate: 'October 1, 2025',
-          version: 'v 1.0',
-          category: 'Dev',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
-      default:
-        return {
-          deploymentType: 'Desktop app',
-          publishedDate: 'Feb 26, 2020',
-          version: 'v 1.0',
-          category: 'Integration',
-          pricing: 'Free',
-          compatibleEditions: 'Starter & Pro',
-        };
+    let attributes = appListData?.find((app) => app?.code === id)?.attributes;
+    if (!attributes && id === AppListCodes.ZOSYNC) {
+      attributes = appListData?.find(
+        (app) => app?.code === AppListCodes.CUSTOM
+      )?.attributes;
     }
-  }, [id]);
+    return {
+      deploymentType: attributes?.deployment_type || '-',
+      publishedDate: attributes?.published_date || '-',
+      version: attributes?.version || '-',
+      category: attributes?.category || '-',
+      pricing: attributes?.pricing || '-',
+      compatibleEditions: attributes?.compatible_editions || '-',
+    };
+  }, [id, appListData]);
 
   const onFileUpload = (uploadedFile: File, option?: MasterEnum) => {
     const formData = new FormData();
@@ -211,6 +186,46 @@ export const useIntegrationDetail = ({
       setShowSFTPCredentialsDrawer(true);
     }
   };
+
+  const triggerToastMessage = ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => {
+    triggerToast({
+      title: message,
+      options: {
+        type,
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        position: 'top-center',
+        theme: 'dark',
+        closeButton: false,
+        className: 'primary-font-regular seller-font-size-regular',
+        style: {
+          width: 'fit-content',
+          minWidth: 'unset',
+          maxWidth: '100%',
+          height: 'fit-content',
+          minHeight: 'unset',
+          maxHeight: '100%',
+        },
+        icon(props) {
+          return props.type === 'success' ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.ErrorIconRed />
+          );
+        },
+      },
+      showDefault: true,
+    });
+  };
+
   const getDescription = () => {
     switch (id) {
       case AppListCodes.ZOTOKAPIS:
@@ -359,7 +374,8 @@ export const useIntegrationDetail = ({
       id === AppListCodes.ZOSYNC ||
       id === AppListCodes.TALLY ||
       id === AppListCodes.CUSTOM ||
-      id === AppListCodes.RAZORPAY
+      id === AppListCodes.RAZORPAY ||
+      id === AppListCodes.ZOHO
     ) {
       return [{ tabName: 'Details' }];
     }
@@ -368,20 +384,67 @@ export const useIntegrationDetail = ({
   const onCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
   };
-  const onGenerateCredentials = () => {
+  const onGenerateCredentials = (label: ErpSystemsAppEnum) => {
     generateCredentials({
       body: {
         workspaceId: workspaceId,
+        label,
       },
     });
+  };
+  const onCopyTableCredentials = (id: string) => {
+    onCopyToClipboard(id);
+    setCopiedTableCredential(id);
+    setTimeout(() => {
+      setCopiedTableCredential('');
+    }, 1500);
   };
   const getCredentialsData = () => {
     return (
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
-          apiKey: item?.clientId,
-          apiSecrect: item?.clientSecret,
+          name: item?.label || '-',
+          apiKey: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientId}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientId
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientId);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
+          apiSecrect: (
+            <div className="primary-font-regular seller-font-size-regular zoho-credentials-table-item">
+              {item?.clientSecret}{' '}
+              <ZoTooltip title="Copy" hideIcon placement="bottom">
+                <img
+                  src={
+                    copiedTableCredential === item?.clientSecret
+                      ? SHARED_SVGS.AcceptTick
+                      : SHARED_SVGS.Copy
+                  }
+                  width={16}
+                  height={16}
+                  alt=""
+                  onClick={() => {
+                    onCopyTableCredentials(item?.clientSecret);
+                  }}
+                />
+              </ZoTooltip>
+            </div>
+          ),
           status: (
             <div
               className={`primary-font-regular api-key-status ${
@@ -407,15 +470,21 @@ export const useIntegrationDetail = ({
                   onClick: () => onCopyToClipboard(item?.clientId),
                 },
                 {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Secret',
+                  onClick: () => onCopyToClipboard(item?.clientSecret),
+                },
+                {
                   icon: SHARED_SVGS.DeactivateIconRed,
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   onClick: () =>
                     onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.DeleteIcon,
+                  icon: SHARED_SVGS.TrashIconNew,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
+                  fontColor: '#DD360C',
                 },
               ]}
             />
@@ -450,12 +519,13 @@ export const useIntegrationDetail = ({
     });
   };
   useEffect(() => {
+    if (!showSFTPCredentialsDrawer) return;
     getSFTPCredentialsAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
-  }, []);
+  }, [showSFTPCredentialsDrawer]);
   useEffect(() => {
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
@@ -493,6 +563,7 @@ export const useIntegrationDetail = ({
       getCredentials({
         params: {
           sellerWorkspaceId: workspaceId,
+          label: ErpSystemsAppEnum.THIRD_PARTY,
         },
       });
     }
@@ -507,6 +578,7 @@ export const useIntegrationDetail = ({
       getCredentials({
         params: {
           sellerWorkspaceId: workspaceId,
+          label: ErpSystemsAppEnum.THIRD_PARTY,
         },
       });
     }
@@ -515,6 +587,15 @@ export const useIntegrationDetail = ({
     deleteApiKeyResponse,
     changeApiKeyStatusResponse,
   ]);
+  useEffect(() => {
+    if (generateCredentialsResponse.isSuccess) {
+      triggerToastMessage({
+        message: 'API key generated',
+        type: 'success',
+      });
+    }
+  }, [generateCredentialsResponse]);
+
   useEffect(() => {
     if (unInstallAppAPIResponse.isSuccess) {
       navigateToAppsTab?.();
@@ -568,5 +649,6 @@ export const useIntegrationDetail = ({
     setShowSFTPCredentialsDrawer,
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
+    triggerToastMessage,
   };
 };

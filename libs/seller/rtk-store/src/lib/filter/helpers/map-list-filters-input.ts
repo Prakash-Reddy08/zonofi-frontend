@@ -5,12 +5,14 @@ export const mapDataToInputItems = (
   data: any,
   idKey: string,
   valueKey: string,
-  selected?: string
+  selected?: string,
+  eitherOr?: boolean
 ) => {
   return data?.map((x: any) => ({
     id: x?.[idKey] || '',
     value: x?.[valueKey] || '',
     selected: selected ? x?.[selected] || false : false,
+    ...(eitherOr ? { eitherOr } : {}),
   }));
 };
 

@@ -22,6 +22,12 @@ import TimerComponent from '../otp/timeComponent';
 import { View, StyleSheet } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { ZO_SVGS } from '../../assets/svg';
+import {
+  i18nService,
+  SupportedCurrency,
+  SupportedLanguage,
+  CountryCode,
+} from '@zonofi/i18n';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -187,6 +193,21 @@ export const Login: React.FC = () => {
   const fetchWorkspacesData = async () => {
     try {
       const responsed = await fetchWorkspaces();
+
+      // Update i18n config from fetched workspace details
+      try {
+        const ws = responsed?.data?.[0];
+        if (ws) {
+          await i18nService.updateConfig({
+            currency: ws.defaultCurrencyCode as SupportedCurrency,
+            language: ws.isoLanguageCode as SupportedLanguage,
+            timezone: ws.timeZone,
+            countryCode: ws.isoCountryCode as CountryCode,
+          });
+        }
+      } catch (e) {
+        console.warn('i18n updateConfig failed after workspace fetch', e);
+      }
 
       if (
         responsed?.data?.[0]?.isSeller &&

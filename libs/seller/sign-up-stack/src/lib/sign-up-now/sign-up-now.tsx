@@ -9,6 +9,10 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
+import { CountriesList } from '../countries-list/countries-list';
+import { digitCounts } from '@zonofi/i18n';
+import { SVGS } from '../assets';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -45,11 +49,16 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     setInputErrors,
     validateInput,
+    mobileInputRef,
+    countryDrawerOpen,
+    openCountriesDrawer,
+    closeCountriesDrawer,
+    selectedCountry,
+    setSelectedCountry,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
   const navigate = useNavigate();
-
   return (
     <SignUpContainer
       setErrorMessage={setErrorMessage}
@@ -70,50 +79,83 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
-            <ZoInputText
-              title={
-                !isLoginScreen ? 'Mobile Number' : 'Mobile Number / Email Id'
-              }
-              name={'email'}
-              required={true}
-              startAdornment={isEmail ? '' : '+91'}
-              value={loginVal}
-              onBlur={(val: string) => {}}
-              focusInput={!showOtpInput}
-              disabled={showOtpInput}
-              error={inputErrors?.isError}
-              helperText={inputErrors?.errorMsg}
-              helperTextProps={{
-                style: {
-                  color: '#DD360C',
-                },
-              }}
-              showIcon={inputErrors?.isError}
-              inputFieldProps={{
-                name: 'loginVal',
-                value: loginVal,
-                onChange: (e: { target: { value: string } }) => {
-                  let value;
-                  if (!isEmail) {
-                    value = e.target.value.replace(/\D/g, '');
-                  } else {
-                    value = e.target.value;
+            <>
+              <div ref={mobileInputRef}>
+                <ZoInputText
+                  title={
+                    isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
                   }
-                  console.log(errorMessage, value, '23 errorMessage');
-                  inputErrors?.isError && validateInput(value);
-                  if (!isLoginScreen && isNaN(Number(value))) {
-                    setErrorMessage('Please enter a valid mobile number');
-                  } else if (isLoginScreen) {
-                    setErrorMessage('');
-                    setLoginVal(value);
-                  } else if (!isLoginScreen && !isNaN(Number(value))) {
-                    setErrorMessage('');
-                    setLoginVal(value);
+                  name={'email'}
+                  required={true}
+                  startAdornment={
+                    !isEmail ? (
+                      <span
+                        onClick={() =>
+                          countryDrawerOpen
+                            ? closeCountriesDrawer()
+                            : openCountriesDrawer()
+                        }
+                        className="input-dial-code"
+                      >
+                        {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}{' '}
+                        <img src={SVGS.ArrowDownBlack} alt="arrow down" />
+                      </span>
+                    ) : null
                   }
-                },
-                maxLength: !isEmail ? 10 : undefined,
-              }}
-            />
+                  value={loginVal}
+                  onBlur={(val: string) => {}}
+                  focusInput={!showOtpInput}
+                  disabled={showOtpInput}
+                  error={inputErrors?.isError}
+                  helperText={inputErrors?.errorMsg}
+                  helperTextProps={{
+                    style: {
+                      color: '#DD360C',
+                    },
+                  }}
+                  showIcon={inputErrors?.isError}
+                  inputFieldProps={{
+                    name: 'loginVal',
+                    value: loginVal,
+                    style: {
+                      letterSpacing: '1px',
+                    },
+                    onChange: (e: { target: { value: string } }) => {
+                      let value = e.target.value;
+
+                      // Allow switching between input types by not filtering input
+                      // The isEmail state will be updated by the hook based on the input content
+                      console.log(errorMessage, value, '23 errorMessage');
+                      inputErrors?.isError && validateInput(value);
+
+                      // Clear any existing error messages when user starts typing
+                      if (value && errorMessage) {
+                        setErrorMessage('');
+                      }
+
+                      setLoginVal(value);
+                    },
+                    maxLength: !isEmail
+                      ? digitCounts[selectedCountry?.code]
+                      : undefined,
+                  }}
+                />
+              </div>
+
+              <SwipeableDrawer
+                open={countryDrawerOpen}
+                anchorRef={mobileInputRef}
+                openDrawer={openCountriesDrawer}
+                closeDrawer={closeCountriesDrawer}
+              >
+                <CountriesList
+                  closeCountriesDrawer={closeCountriesDrawer}
+                  selectedCountry={selectedCountry}
+                  setSelectedCountry={setSelectedCountry}
+                  showCountryCode={true}
+                />
+              </SwipeableDrawer>
+            </>
           )}
           {showOtpInput && (
             <div className="sign-up-now-inputs-change">
@@ -122,7 +164,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </span>
               <div className="sign-up-now-inputs-change-number">
                 <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
-                  !isEmail ? '+91 ' : ''
+                  !isEmail ? selectedCountry?.dial_code : ''
                 }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"

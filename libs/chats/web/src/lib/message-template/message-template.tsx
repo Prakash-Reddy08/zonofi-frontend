@@ -23,6 +23,7 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
+  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
   updateChatActionDrawer,
@@ -83,13 +84,47 @@ const MessageTemplateView = forwardRef(
       text,
       customerId,
       isInternalNote,
+      chnType,
     } = useGetMessageData(envelope);
+
+    console.log('msgType + text', msgType, text, envelope);
+
+    // Extract location data for location messages
+    const message = envelope?.message as any;
+    const locationData = message?.location
+      ? {
+          thumbnail: message.location.thumbnail,
+          latitude: message.location.latitude,
+          longitude: message.location.longitude,
+        }
+      : undefined;
+
+    // Extract contact data for contact messages
+    const contactData = message?.contact
+      ? {
+          displayName: message.contact.displayName,
+          vcard: message.contact.vcard,
+          phoneNumber: parsePhoneFromVCard(message.contact.vcard),
+        }
+      : undefined;
+
+    console.log('Contact message check:', {
+      msgType,
+      msgTypeString: String(msgType),
+      isContact:
+        String(msgType) === 'contacts' || String(msgType) === 'contact',
+      contactData,
+      hasContact: !!message?.contact,
+    });
 
     const renderedComponents = useRenderTemplateUi(
       template,
       bannerData,
       TemplateComponents(variant),
-      generateFileUrlPayload
+      msgType,
+      generateFileUrlPayload,
+      locationData,
+      contactData
     );
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
@@ -207,8 +242,9 @@ const MessageTemplateView = forwardRef(
                 ) : null}
               </div>
             )}
-            {(messageTag?.tag !== 'personal' ||
-              messageTag?.sub_tag !== 'null') &&
+            {Boolean(messageTag?.tag) &&
+              (messageTag?.tag !== 'personal' ||
+                messageTag?.sub_tag !== 'null') &&
               envelope?.uuid !== 'group-message' && (
                 <div
                   style={{
@@ -358,7 +394,11 @@ const MessageTemplateView = forwardRef(
                 <ActionButtonOnMessage
                   icon={
                     <img
-                      src={ChatSVGS?.[icon] || ''}
+                      src={
+                        (typeof (ChatSVGS as any)?.[icon] === 'string'
+                          ? (ChatSVGS as any)?.[icon]
+                          : '') || ''
+                      }
                       style={{ width: 10, height: 10, marginRight: 4 }}
                       alt=""
                     />
@@ -413,7 +453,7 @@ const MessageTemplateView = forwardRef(
             </span>
           </div>
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <div
             style={{
               width: '100%',
@@ -423,7 +463,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={async () => {
@@ -479,6 +519,30 @@ const MessageTemplateView = forwardRef(
 );
 
 export const MessageTemplate = React.memo(MessageTemplateView);
+
+// Helper function to parse phone number from vCard
+const parsePhoneFromVCard = (vcard: string): string | undefined => {
+  if (!vcard) return undefined;
+
+  // Extract phone number from vCard format: TEL;type=CELL;type=VOICE;waid=919441239494:+91 94412 39494
+  const telMatch = vcard.match(/TEL[^:]*:([^\n\r]+)/);
+  if (telMatch) {
+    const phone = telMatch[1].trim();
+    // Format phone number: remove spaces and show in readable format
+    // Keep + and digits, format as: +91 94412 39494
+    const cleaned = phone.replace(/[^\d+]/g, '');
+    if (cleaned.startsWith('+')) {
+      // Format with space after country code
+      return cleaned.replace(/(\+\d{2})(\d+)/, '$1 $2');
+    }
+    // If no +, add it for Indian numbers (starting with 91)
+    if (cleaned.startsWith('91') && cleaned.length > 10) {
+      return `+${cleaned.slice(0, 2)} ${cleaned.slice(2)}`;
+    }
+    return cleaned;
+  }
+  return undefined;
+};
 
 const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
   displayName,

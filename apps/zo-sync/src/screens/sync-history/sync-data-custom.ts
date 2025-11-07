@@ -13,6 +13,7 @@ import {
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { convertToString } from '../helper/utils';
+import { toMajorCurrency } from '@zonofi/common';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -349,7 +350,8 @@ export const useSyncNowCustom = () => {
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: sellerWorkspaceIdUserData || workspaceId,
+          sellerWorkspaceId:
+            configDataOrder?.userData?.workspaceId || sellerWorkspaceId,
           timestamp: epochTime,
         },
       }).unwrap();
@@ -410,18 +412,23 @@ export const useSyncNowCustom = () => {
                 cfaCode: order?.cfaCode || '',
                 ProductTitle: line?.name || '',
                 SKUCode: line?.sku || '',
-                UnitPrice: line?.listPrice || '',
-                discountedUnitPrice: line?.discountedUnitPrice || '',
+                UnitPrice: toMajorCurrency(Number(line?.listPrice)) || '',
+                discountedUnitPrice:
+                  toMajorCurrency(Number(line?.discountedUnitPrice)) || '',
                 OrderedQTY: line?.quantity || '',
-                LineTotal: line?.discountedLinePrice || '',
-                LineTax: line?.proratedLineTax || '',
-                LineTotalWithTax: line?.discountedLinePriceWithTax || '',
+                LineTotal:
+                  toMajorCurrency(Number(line?.discountedLinePrice)) || '',
+                LineTax: toMajorCurrency(Number(line?.proratedLineTax)) || '',
+                LineTotalWithTax:
+                  toMajorCurrency(Number(line?.discountedLinePriceWithTax)) ||
+                  '',
                 LineTaxCategory: line?.taxCategory || '',
-                LineDiscount: line?.discount || '',
+                LineDiscount: toMajorCurrency(Number(line?.discount)) || '',
                 erpOrderNumber: line?.erpOrderNumber || '',
-                OrderedAMT: order?.subTotal || '',
-                OrderSavings: order?.discount || '',
-                NetOrderValue: order?.subTotalWithTax || '',
+                OrderedAMT: toMajorCurrency(Number(order?.subTotal)) || '',
+                OrderSavings: toMajorCurrency(Number(order?.discount)) || '',
+                NetOrderValue:
+                  toMajorCurrency(Number(order?.subTotalWithTax)) || '',
                 Facets: `"${JSON.stringify(line?.facets || [])
                   .replace(/\\/g, '\\\\')
                   .replace(/"/g, '\\"')}"`,

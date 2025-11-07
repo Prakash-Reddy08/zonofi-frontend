@@ -1,5 +1,5 @@
 import {
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessagePayload,
 } from '@zonofi/simulator-common/schema/message/inferface';
 import { MessageType } from '@zonofi/simulator-common/schema/message/enum';
@@ -28,7 +28,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isEmpty } from 'lodash';
 import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
-import { getPresignedUrl } from '../functions/get-presigned-url';
+// import { getPresignedUrl } from '../functions/get-presigned-url';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -60,7 +60,7 @@ export const useMessageListCore = ({
 
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
-  const messages = useAppSelector(getAllMessages) as MessageEnvelope[];
+  const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -71,7 +71,7 @@ export const useMessageListCore = ({
 
   const prevMessages = usePrevious(messages);
   const setMessages = useCallback(
-    (messages: MessageEnvelope[]) => {
+    (messages: WidgetMessageEnvelope[]) => {
       dispatch(updateMessagesByChannelId({ channelId, messages }));
     },
     [channelId]
@@ -100,16 +100,16 @@ export const useMessageListCore = ({
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
 
-  const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
+  const groupedMessages: (string | WidgetMessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
-    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+    const msgs: (string | WidgetMessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
-        (msgList as MessageEnvelope[]).some(({ actions }) =>
+        (msgList as WidgetMessageEnvelope[]).some(({ actions }) =>
           isEmpty(Object.keys(actions?.['deleted'] || {}))
         )
       )
-      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-        acc.push(...(v as MessageEnvelope[]));
+      .reduce((acc: (string | WidgetMessageEnvelope)[], [k, v]) => {
+        acc.push(...(v as WidgetMessageEnvelope[]));
         acc.push(k);
         return acc;
       }, []);
@@ -128,38 +128,45 @@ export const useMessageListCore = ({
     dispatch(updateScrollToTop(false));
   };
 
-  const updateMediaUrl = useCallback(async (envelope: MessageEnvelope) => {
-    const message = envelope?.message as unknown as MessagePayload;
-    if (message?.media?.length) {
-      const { media = [], type, data } = message || {};
-      const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(type)
-        ? data?.channel
-        : envelope?.channel;
-      const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(type)
-        ? data?.messageId
-        : message?._id;
-      try {
-        const filePromises = media.map(async (file) => {
-          const { path, cUrl, cntType, name, provider } = file;
-          if (provider === 'redington' || path || cUrl) return file;
-          const presignedUrl = await getPresignedUrl(
-            channelId,
-            messageId,
-            { name, cntType, type: file?.type, _id: file?._id },
-            'get'
-          );
-          return { ...file, cUrl: presignedUrl };
-        });
-        const allFiles = await Promise.all(filePromises);
-        message.media = allFiles;
-      } catch (error) {
-        console.error(error);
-        return envelope;
+  const updateMediaUrl = useCallback(
+    async (envelope: WidgetMessageEnvelope) => {
+      const message = envelope?.message as unknown as MessagePayload;
+      if (message?.media?.length) {
+        const { media = [], type, data } = message || {};
+        const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+          type
+        )
+          ? data?.channel
+          : envelope?.channel;
+        const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+          type
+        )
+          ? data?.messageId
+          : message?._id;
+        try {
+          const filePromises = media.map(async (file) => {
+            const { path, cUrl, cntType, name, provider } = file;
+            if (provider === 'redington' || path || cUrl) return file;
+            // const presignedUrl = await getPresignedUrl(
+            //   channelId,
+            //   messageId,
+            //   { name, cntType, type: file?.type, _id: file?._id },
+            //   'get'
+            // );
+            return { ...file, cUrl: '' };
+          });
+          const allFiles = await Promise.all(filePromises);
+          message.media = allFiles;
+        } catch (error) {
+          console.error(error);
+          return envelope;
+        }
       }
-    }
-    envelope.message = message;
-    return envelope;
-  }, []);
+      envelope.message = message;
+      return envelope;
+    },
+    []
+  );
 
   const fetchHistory = async () => {
     if (paginationEnd) return;
@@ -178,7 +185,7 @@ export const useMessageListCore = ({
         (response?.channels[channelId] || []).map((m) => {
           // setMessageDelivered(m);
           return updateMediaUrl(m);
-        }) as unknown as MessageEnvelope[]
+        }) as unknown as WidgetMessageEnvelope[]
       );
       const allMessages = [
         ...messages,

@@ -1,14 +1,18 @@
-import { AvailableCurrency, Plan } from './hooks/use-payment-modal';
 import { PlanCard } from './plan-card';
 import React from 'react';
 import './payment-success.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
-import { updateIsPaymentModalOpen, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  updateIsPaymentModalOpen,
+  dispatch,
+  Plan,
+} from '@zonofi/seller-rtk-store';
+import { getAmountByCurrencyCode } from '@zonofi/common';
 interface PaymentSuccessProps {
   plan: Plan;
-  currency: AvailableCurrency;
+  currency: string;
   onSetupWaba: () => void;
 }
 
@@ -17,10 +21,11 @@ export const PaymentSuccess: React.FC<PaymentSuccessProps> = ({
   currency,
   onSetupWaba,
 }) => {
-  const formattedPrice =
-    currency === 'INR'
-      ? `₹${plan.priceINR.toLocaleString()}`
-      : `$${(plan.priceINR / 80).toLocaleString()}`;
+  const formattedPrice = getAmountByCurrencyCode(
+    plan.recurring_price,
+    currency
+  );
+
   const navigate = useNavigate();
   return (
     <div className="payment-success-modal">

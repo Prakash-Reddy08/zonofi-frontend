@@ -135,7 +135,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             {userfirstName === workspaceTitle ? '' : userfirstName}
           </Text>
           <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
-            +91 {mobile?.slice(3, mobile?.length)}
+            +{mobile}
           </Text>
 
           <View style={styles.tag}>

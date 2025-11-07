@@ -12,6 +12,7 @@ import {
   formatCompactCurrency,
   formatCurrency,
   getCurrencySymbol,
+  getMaxDecimalPlaces,
   isValidDecimalCurrency,
 } from './formatters/currency';
 import {
@@ -19,12 +20,16 @@ import {
   exists,
   translate,
 } from './formatters/language';
+import { CountryCode } from './country-codes';
+import { getDialCode } from './formatters/country-code';
 
 class I18nService {
   private static instance: I18nService;
   private _language: SupportedLanguage = SupportedLanguage.ENGLISH;
   private _currency: SupportedCurrency = 'INR';
   private _timezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  private _defaultCountryCode: CountryCode = 'IN';
+  private _countryCode: CountryCode = 'IN';
   private _initialized = false;
   private _changeListeners: Set<() => void> = new Set();
 
@@ -73,6 +78,9 @@ class I18nService {
     if (config?.language) {
       this._language = config.language;
     }
+    if (config?.countryCode) {
+      this._defaultCountryCode = config.countryCode;
+    }
 
     this._initialized = true;
   }
@@ -84,6 +92,24 @@ class I18nService {
     return this._initialized;
   }
 
+  /**
+   * Reset the service to initial state
+   * Clears all settings and marks service as uninitialized
+   */
+  async reset(): Promise<void> {
+    this._language = SupportedLanguage.ENGLISH;
+    this._currency = 'INR';
+    this._timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this._defaultCountryCode = 'IN';
+    this._countryCode = 'IN';
+    this._initialized = false;
+    this._changeListeners.clear();
+
+    // Reset i18n to default language
+    await i18n.changeLanguage('en');
+
+    this._notifyListeners();
+  }
   // ==================== Configuration Methods ====================
 
   /**
@@ -94,6 +120,7 @@ class I18nService {
       language: this._language,
       currency: this._currency,
       timezone: this._timezone,
+      countryCode: this._defaultCountryCode,
     };
   }
 
@@ -109,6 +136,9 @@ class I18nService {
     }
     if (config.timezone && config.timezone !== this._timezone) {
       this.setTimezone(config.timezone);
+    }
+    if (config.countryCode && config.countryCode !== this._defaultCountryCode) {
+      this.setDefaultCountryCode(config.countryCode);
     }
   }
 
@@ -206,11 +236,29 @@ class I18nService {
   }
 
   /**
+   * Format number as currency
+   * @param amount - Numeric amount
+   */
+  formatMajorCurrency(amount: number): string {
+    const amt = this.convertToMinorCurrency(amount);
+    return formatCurrency(amt, this._currency, this.getLocale());
+  }
+
+  /**
    * Format number as compact currency
    * @param amount - Numeric amount
    */
   formatCompactCurrency(amount: number): string {
     return formatCompactCurrency(amount, this._currency, this.getLocale());
+  }
+
+  /**
+   * Format number as currency
+   * @param amount - Numeric amount
+   */
+  formatCompactMajorCurrency(amount: number): string {
+    const amt = this.convertToMinorCurrency(amount);
+    return formatCompactCurrency(amt, this._currency, this.getLocale());
   }
 
   /**
@@ -271,6 +319,55 @@ class I18nService {
     });
     const locale = formatter.resolvedOptions().locale;
     return locale ?? 'en-US';
+  }
+
+  getMaxDecimalPlaces(): number {
+    return getMaxDecimalPlaces(this.getCurrency());
+  }
+  // ==================== Country Code Methods ====================
+
+  /**
+   * Get default country code
+   */
+  getDefaultCountryCode(): string {
+    return this._defaultCountryCode;
+  }
+
+  /**
+   * Set default country code
+   */
+  setDefaultCountryCode(countryCode: CountryCode): void {
+    this._defaultCountryCode = countryCode;
+    this._notifyListeners();
+  }
+
+  /**
+   * Get default country dial code
+   */
+  getDefaultDialCode(): string {
+    return getDialCode(this._defaultCountryCode);
+  }
+
+  /**
+   * Get current country code
+   */
+  getCurrentCountryCode(): string {
+    return this._countryCode;
+  }
+
+  /**
+   * Set current country code
+   */
+  setCurrentCountryCode(countryCode: CountryCode): void {
+    this._countryCode = countryCode;
+    this._notifyListeners();
+  }
+
+  /**
+   * Get default country dial code
+   */
+  getCurrentDialCode(): string {
+    return getDialCode(this._countryCode);
   }
 }
 

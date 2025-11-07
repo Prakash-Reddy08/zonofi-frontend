@@ -13,6 +13,8 @@ import {
 import { firebaseConfig } from '../firebase';
 import { initializeApp } from 'firebase/app';
 import { getMessaging } from 'firebase/messaging';
+import { useEffect, useState } from 'react';
+import { i18nService } from '@zonofi/i18n';
 
 globalThis.sellerHubFirebaseApp = initializeApp(firebaseConfig);
 
@@ -40,10 +42,21 @@ getFirebaseMessaging();
 export function App() {
   useInstaller();
 
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    if (!i18nService.isInitialized())
+      i18nService.initialize({}).then(() => setI18nReady(true));
+  }, []);
+
+  if (!i18nReady) {
+    return <LoadingScreen />;
+  }
+
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
-        <BrowserRouter basename="/seller/">
+        <BrowserRouter basename="/seller">
           <NotificationToastProvider>
             <AppNavigator />
           </NotificationToastProvider>
