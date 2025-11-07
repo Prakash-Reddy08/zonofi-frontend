@@ -114,17 +114,26 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   };
 
   const updateIntoSelectedPage = (id: string) => {
-    const currentPageIds =
-      customersListResponse?.data?.customers
-        ?.filter(
-          (x) =>
-            x.id !== id &&
-            !assignedCustomerIds?.includes(x?.id) &&
-            !(x?.isActive === 0)
-        )
-        ?.map((item) => item.id) || [];
-    onChange('draftCustomerIds', currentPageIds);
-    setSelectedAllCustomers(false);
+    if (parsedSelectedCustomers) {
+      const currentPageIds =
+        customersData
+          ?.filter((item) => item.inviteId !== id) // exclude the given id
+          ?.map((item) => item.inviteId) ?? [];
+      onChange('customersIds', currentPageIds);
+      setParsedSelectedCustomers(false);
+    } else {
+      const currentPageIds =
+        customersListResponse?.data?.customers
+          ?.filter(
+            (x) =>
+              x.id !== id &&
+              !assignedCustomerIds?.includes(x?.id) &&
+              !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id) || [];
+      onChange('draftCustomerIds', currentPageIds);
+      setSelectedAllCustomers(false);
+    }
   };
 
   const checkboxData = {
@@ -414,10 +423,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         // Add current page customers to existing selection
         const currentPageIds =
           customersData?.map((item) => item.inviteId) ?? [];
-        const newSelectedIds = [
-          ...(assignedParsedCustomerIds ?? []),
-          ...currentPageIds,
-        ];
+        const newSelectedIds = Array.from(
+          new Set([...(assignedParsedCustomerIds ?? []), ...currentPageIds])
+        );
 
         onChange('assignedParsedCustomerIds', newSelectedIds);
       }
@@ -429,10 +437,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           setParsedSelectedCustomers(false);
           const currentPageIds =
             customersData?.map((item) => item.inviteId) ?? [];
-          const newSelectedIds = [
-            ...(assignedParsedCustomerIds ?? []),
-            ...currentPageIds,
-          ];
+          const newSelectedIds = Array.from(
+            new Set([...(assignedParsedCustomerIds ?? []), ...currentPageIds])
+          );
 
           onChange('assignedParsedCustomerIds', newSelectedIds);
         },
@@ -722,6 +729,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         workspaceId: workspace.id,
         body: {
           audienceType: 'static',
+          ...(parsedSelectedCustomers ? { isSelectAllCustomers: true } : {}),
           customerIds: customerIds,
         },
       };

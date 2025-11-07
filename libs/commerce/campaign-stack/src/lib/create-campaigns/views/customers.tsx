@@ -175,19 +175,23 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                assignedParsedCustomerIds?.some((id) => item.inviteId === id)
-                  ? onChange(
-                      'assignedParsedCustomerIds',
-                      assignedParsedCustomerIds?.filter(
-                        (x) => x !== item?.inviteId
+                if (parsedSelectedCustomers) {
+                  updateIntoSelectedPage(item?.inviteId);
+                } else {
+                  assignedParsedCustomerIds?.some((id) => item.inviteId === id)
+                    ? onChange(
+                        'assignedParsedCustomerIds',
+                        assignedParsedCustomerIds?.filter(
+                          (x) => x !== item?.inviteId
+                        )
                       )
-                    )
-                  : onChange('assignedParsedCustomerIds', [
-                      ...(assignedParsedCustomerIds
-                        ? assignedParsedCustomerIds
-                        : []),
-                      item?.inviteId,
-                    ]);
+                    : onChange('assignedParsedCustomerIds', [
+                        ...(assignedParsedCustomerIds
+                          ? assignedParsedCustomerIds
+                          : []),
+                        item?.inviteId,
+                      ]);
+                }
               }}
             />
           ),
@@ -284,25 +288,28 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           </div>,
         ]}
       />
-      {((customersIds?.length ?? 0) > 0 || parsedSelectedCustomers) && (
-        <SelectItemTag
-          totalCount={campaignCustomersResponse?.data?.data?.totalItems ?? 0}
-          count={customersIds?.length ?? 0}
-          text={
-            parsedSelectedCustomers
-              ? 'customers in Primary are selected.'
-              : 'customer on this page are selected.'
-          }
-          isSelectedAll={parsedSelectedCustomers}
-          onClearAction={() => {
-            if (parsedSelectedCustomers) {
-              onClearSelection && onClearSelection(true);
-            } else {
-              onClearSelection && onClearSelection(false);
+      <span style={{ marginBottom: '12px' }}>
+        {((campaignData?.assignedParsedCustomerIds?.length ?? 0) > 0 ||
+          parsedSelectedCustomers) && (
+          <SelectItemTag
+            totalCount={campaignCustomersResponse?.data?.data?.totalItems ?? 0}
+            count={campaignData?.assignedParsedCustomerIds?.length ?? 0}
+            text={
+              parsedSelectedCustomers
+                ? 'customers in Primary are selected.'
+                : 'customer on this page are selected.'
             }
-          }}
-        />
-      )}
+            isSelectedAll={parsedSelectedCustomers}
+            onClearAction={() => {
+              if (parsedSelectedCustomers) {
+                onClearSelection && onClearSelection(true);
+              } else {
+                onClearSelection && onClearSelection(false);
+              }
+            }}
+          />
+        )}
+      </span>
       {isCampaignCustomersLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={2} />
@@ -333,81 +340,86 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         />
       ) : null}
 
-      {campaignData?.assignedParsedCustomerIds &&
-        campaignData?.assignedParsedCustomerIds?.length > 0 && (
-          <CustomFooter
-            customInnerStyles={{
-              paddingLeft: 16,
-              paddingRight: 16,
-              paddingTop: 8,
-              paddingBottom: 8,
-            }}
-            // position=''
-            left={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+      {((campaignData?.assignedParsedCustomerIds &&
+        campaignData?.assignedParsedCustomerIds?.length > 0) ||
+        parsedSelectedCustomers) && (
+        <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
+          // position=''
+          left={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <GetString
+                text={`${
+                  parsedSelectedCustomers
+                    ? 'All'
+                    : campaignData?.assignedParsedCustomerIds?.length
+                } Customers Selected`}
+                fontColor="#FFFFFF"
+                fontSize="14px"
+                fontStyle="regular"
+                style={{ marginRight: 6 }}
+              />
+              <div
+                onClick={() => {
+                  onChange('assignedParsedCustomerIds', []);
+                }}
+                style={{ cursor: 'ponter' }}
+              >
                 <GetString
-                  text={`${campaignData?.assignedParsedCustomerIds?.length} Customers Selected`}
-                  fontColor="#FFFFFF"
+                  text={'Clear Selection'}
+                  fontColor="#DD360C"
                   fontSize="14px"
                   fontStyle="regular"
-                  style={{ marginRight: 6 }}
+                  style={{
+                    cursor: 'pointer',
+                  }}
                 />
-                <div
-                  onClick={() => {
+              </div>
+            </div>
+          }
+          right={
+            <div className="custom-footer-container">
+              <DualButton
+                primary={{
+                  text: `${
+                    campaignData?.assignedParsedCustomerIds?.length ===
+                    customersData?.length
+                      ? 'Remove All'
+                      : 'Remove'
+                  }`,
+                  styles: { fontWeight: '600' },
+                  onClick: () => {
+                    removeCustomer(
+                      campaignData?.assignedParsedCustomerIds ?? []
+                    );
                     onChange('assignedParsedCustomerIds', []);
-                  }}
-                  style={{ cursor: 'ponter' }}
-                >
-                  <GetString
-                    text={'Clear Selection'}
-                    fontColor="#DD360C"
-                    fontSize="14px"
-                    fontStyle="regular"
-                    style={{
-                      cursor: 'pointer',
-                    }}
-                  />
-                </div>
-              </div>
-            }
-            right={
-              <div className="custom-footer-container">
-                <DualButton
-                  primary={{
-                    text: `${
-                      campaignData?.assignedParsedCustomerIds?.length ===
-                      customersData?.length
-                        ? 'Remove All'
-                        : 'Remove'
-                    }`,
-                    styles: { fontWeight: '600' },
-                    onClick: () => {
-                      removeCustomer(
-                        campaignData?.assignedParsedCustomerIds ?? []
-                      );
-                      onChange('assignedParsedCustomerIds', []);
-                    },
-                    disabled: false,
-                    backgroundColor: '#DD360C',
-                    width: '122px',
-                    fontColor: 'white',
-                    border: '1px solid #DD360C',
-                    borderRadius: '4px',
-                    height: '44px',
+                  },
+                  disabled: false,
+                  backgroundColor: '#DD360C',
+                  width: '122px',
+                  fontColor: 'white',
+                  border: '1px solid #DD360C',
+                  borderRadius: '4px',
+                  height: '44px',
 
-                    icon: (
-                      <SHARED_SVGS.MinusComponent
-                        color={'white'}
-                        height={20}
-                        width={20}
-                      />
-                    ),
-                  }}
-                />
-              </div>
-            }
-          />
-        )}
+                  icon: (
+                    <SHARED_SVGS.MinusComponent
+                      color={'white'}
+                      height={20}
+                      width={20}
+                    />
+                  ),
+                }}
+              />
+            </div>
+          }
+        />
+      )}
 
       <SearchSelectCustomersDrawer
         drawerOpen={openCustomersDrawer}
