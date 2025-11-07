@@ -2,6 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   MultiToast,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -87,6 +88,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     selectedAllCustomers,
     onClearSelection,
     parsedSelectedCustomers,
+    updateIntoSelectedPage,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -283,6 +285,25 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           </div>,
         ]}
       />
+      {((customersIds?.length ?? 0) > 0 || parsedSelectedCustomers) && (
+        <SelectItemTag
+          totalCount={campaignCustomersResponse?.data?.data?.totalItems ?? 0}
+          count={customersIds?.length ?? 0}
+          text={
+            parsedSelectedCustomers
+              ? 'customers in Primary are selected.'
+              : 'customer on this page are selected.'
+          }
+          isSelectedAll={parsedSelectedCustomers}
+          onClearAction={() => {
+            if (parsedSelectedCustomers) {
+              onClearSelection && onClearSelection(true);
+            } else {
+              onClearSelection && onClearSelection(false);
+            }
+          }}
+        />
+      )}
       {isCampaignCustomersLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={2} />
@@ -312,6 +333,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           }}
         />
       ) : null}
+
       {campaignData?.assignedParsedCustomerIds &&
         campaignData?.assignedParsedCustomerIds?.length > 0 && (
           <CustomFooter
@@ -392,6 +414,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         drawerOpen={openCustomersDrawer}
         onClose={() => {
           setOpenCustomersDrawer(false);
+          onChange('draftCustomerIds', []);
         }}
         columns={columns}
         selectedAllCustomers={selectedAllCustomers}
@@ -401,6 +424,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         onChange={onChange}
         onClearSelection={onClearSelection}
         customersListResponse={customersListResponse}
+        updateIntoSelectedPage={updateIntoSelectedPage}
         setPageNo={setSearchAddPageNo}
         pageNo={searchAddPageNo}
         pageSize={searchAddPageSize}

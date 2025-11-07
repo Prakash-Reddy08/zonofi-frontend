@@ -10,7 +10,7 @@ interface CustomerSearchFooterProps {
   assignedCustomerIds: string[];
   isMappingLoading: boolean;
   selectedAllCustomers?: boolean;
-  onClearSelection?: () => void;
+  onClearSelection?: (status: boolean) => void;
 }
 
 export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
@@ -42,7 +42,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
           <div
             onClick={() => {
               setSelectedIds([]);
-              onClearSelection && onClearSelection();
+              onClearSelection && onClearSelection(true);
             }}
             style={{ ...globalStyles.mL16, cursor: 'ponter' }}
           >
