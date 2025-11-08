@@ -310,6 +310,7 @@ export const useReactTableCell = (
             ...headerStyles['standardHeaderTextStyle'],
             display: 'flex',
             alignItems: 'center',
+            gap: '4px',
           }}
         >
           {/* ✅ Checkbox + Dropdown */}
@@ -344,70 +345,72 @@ export const useReactTableCell = (
                   alt=""
                 />
               </button>
-              <div>
-                <IconButton
-                  onClick={checkBoxHandleClick}
-                  style={{ padding: '0px' }}
-                >
-                  {open ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
-                </IconButton>
-
-                {open && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '100%', // directly below the icon
-                      left: '25%',
-                      transform: 'translateX(-50%)',
-                      marginTop: 4,
-                      backgroundColor: '#fff',
-                      border: '1px solid #D9D9D9',
-                      borderRadius: 6,
-                      boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.15)',
-                      zIndex: 1300,
-                      minWidth: anchorEl ? anchorEl.offsetWidth : 120,
-                      overflow: 'hidden',
-                      padding: '8px 0px',
-                    }}
+              {(checkboxData?.options?.length ?? 0) > 0 && (
+                <div>
+                  <IconButton
+                    onClick={checkBoxHandleClick}
+                    style={{ padding: '0px' }}
                   >
-                    {(checkboxData?.options ?? []).map((option) => (
-                      <div
-                        key={option.text}
-                        onClick={() => {
-                          if (!option.disabled && option.onClick) {
-                            option.onClick();
-                          }
-                          checkBoxHandleClose();
-                        }}
-                        style={{
-                          padding: '8px 16px',
-                          gap: '12px',
-                          cursor: option.disabled ? 'not-allowed' : 'pointer',
-                          color: option.fontColor || '#000',
-                          fontSize: option.size || 16,
-                          borderRadius: 0,
-                          lineHeight: '20px',
+                    {open ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+                  </IconButton>
 
-                          backgroundColor: option.disabled
-                            ? '#F5F5F5'
-                            : 'transparent',
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!option.disabled)
-                            e.currentTarget.style.backgroundColor = '#EBF6FD';
-                        }}
-                        onMouseLeave={(e) => {
-                          if (!option.disabled)
-                            e.currentTarget.style.backgroundColor =
-                              'transparent';
-                        }}
-                      >
-                        {option.text}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  {open && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '100%', // directly below the icon
+                        left: '25%',
+                        transform: 'translateX(-50%)',
+                        marginTop: 4,
+                        backgroundColor: '#fff',
+                        border: '1px solid #D9D9D9',
+                        borderRadius: 6,
+                        boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.15)',
+                        zIndex: 1300,
+                        minWidth: anchorEl ? anchorEl.offsetWidth : 120,
+                        overflow: 'hidden',
+                        padding: '8px 0px',
+                      }}
+                    >
+                      {(checkboxData?.options ?? []).map((option) => (
+                        <div
+                          key={option.text}
+                          onClick={() => {
+                            if (!option.disabled && option.onClick) {
+                              option.onClick();
+                            }
+                            checkBoxHandleClose();
+                          }}
+                          style={{
+                            padding: '8px 16px',
+                            gap: '12px',
+                            cursor: option.disabled ? 'not-allowed' : 'pointer',
+                            color: option.fontColor || '#000',
+                            fontSize: option.size || 16,
+                            borderRadius: 0,
+                            lineHeight: '20px',
+
+                            backgroundColor: option.disabled
+                              ? '#F5F5F5'
+                              : 'transparent',
+                          }}
+                          onMouseEnter={(e) => {
+                            if (!option.disabled)
+                              e.currentTarget.style.backgroundColor = '#EBF6FD';
+                          }}
+                          onMouseLeave={(e) => {
+                            if (!option.disabled)
+                              e.currentTarget.style.backgroundColor =
+                                'transparent';
+                          }}
+                        >
+                          {option.text}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
