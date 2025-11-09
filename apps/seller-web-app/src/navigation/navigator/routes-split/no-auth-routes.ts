@@ -21,6 +21,11 @@ const noAuthRoutes = [
     element: SettingsLayout,
     permissions: ALL_ROUTES.CANCELLATION_REFUND_DETAILS.permissions,
   },
+  {
+    value: ALL_ROUTES.CONTACTUS_DETAILS.path,
+    element: SettingsLayout,
+    permissions: ALL_ROUTES.CONTACTUS_DETAILS.permissions,
+  },
 ];
 
 export default noAuthRoutes;
