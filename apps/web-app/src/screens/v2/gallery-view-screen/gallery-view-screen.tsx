@@ -1,4 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './gallery-view-screen.module.scss';
 import {
@@ -8,6 +14,7 @@ import {
   folders,
 } from '@zonofi/zono-money-catalog-tool-stack';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { toBlob } from 'html-to-image';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
@@ -16,11 +23,17 @@ export const GalleryViewScreen: React.FC = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [openShareSheet, setOpenShareSheet] = useState(false);
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
+  const [isGeneratingSharePayload, setIsGeneratingSharePayload] =
+    useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [shareInfoMessage, setShareInfoMessage] = useState<string | null>(null);
   const [imageTags, setImageTags] = useState<Record<string, CanvasTag[]>>({});
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [activeControlTab, setActiveControlTab] = useState<'shape' | 'color'>(
     'shape'
   );
+  const imageContainerRef = useRef<HTMLDivElement | null>(null);
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
@@ -51,34 +64,6 @@ export const GalleryViewScreen: React.FC = () => {
 
   const closePreview = () => setIsPreviewOpen(false);
 
-  const tryNativeShare = async (urls: string[]) => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Shared from ZoTok Catalogue',
-          text: 'Check out these products!',
-          files: [],
-          url: urls[0],
-        });
-      } catch (e) {
-        console.error('Share failed', e);
-      }
-    }
-  };
-
-  const shareWhatsApp = (urls: string[]) => {
-    const text = encodeURIComponent(urls.join(' '));
-    const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank');
-  };
-
-  const shareFacebook = (urls: string[]) => {
-    const url = encodeURIComponent(urls[0]);
-    const quote = encodeURIComponent('Check out these products!');
-    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
-    window.open(fbUrl, '_blank', 'noopener');
-  };
-
   type CanvasTagType = 'name' | 'sku' | 'price' | 'link';
   type CanvasTagShape = 'rect' | 'pill' | 'burst';
 
@@ -90,6 +75,14 @@ export const GalleryViewScreen: React.FC = () => {
     y: number;
     color: string;
     shape: CanvasTagShape;
+  }
+
+  type SharePlatform = 'whatsapp' | 'instagram' | 'facebook' | 'twitter';
+
+  interface SharePayload {
+    blob: Blob;
+    file: File;
+    dataUrl: string;
   }
 
   const colorPalette = [
@@ -145,6 +138,14 @@ export const GalleryViewScreen: React.FC = () => {
   const clamp = (value: number, min: number, max: number) =>
     Math.min(Math.max(value, min), max);
 
+  const blobToDataUrl = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
   const isLightColor = (hex: string) => {
     const normalized = hex.replace('#', '');
     const bigint = parseInt(normalized, 16);
@@ -154,6 +155,47 @@ export const GalleryViewScreen: React.FC = () => {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     return luminance > 180;
   };
+
+  const captureCanvasImage = useCallback(async (): Promise<SharePayload> => {
+    const node = imageContainerRef.current;
+    if (!node) {
+      throw new Error('Preview canvas not available');
+    }
+
+    const rect = node.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      throw new Error('Preview canvas dimensions unavailable');
+    }
+
+    const pixelRatio = Math.max(window.devicePixelRatio || 1, 2);
+    const width = Math.round(rect.width);
+    const height = Math.round(rect.height);
+
+    const blob = await toBlob(node, {
+      cacheBust: true,
+      pixelRatio,
+      width,
+      height,
+      style: {
+        width: `${width}px`,
+        height: `${height}px`,
+        transform: 'translate(0, 0)',
+        transformOrigin: 'top left',
+        backgroundColor: '#000000',
+      },
+      canvasWidth: width * pixelRatio,
+      canvasHeight: height * pixelRatio,
+    });
+
+    if (!blob) {
+      throw new Error('Failed to generate edited image');
+    }
+
+    const dataUrl = await blobToDataUrl(blob);
+    const fileName = `zotok-canvas-${Date.now()}.png`;
+    const file = new File([blob], fileName, { type: 'image/png' });
+    return { blob, file, dataUrl };
+  }, [blobToDataUrl]);
 
   const handleAddTag = (type: CanvasTagType) => {
     const activeImage = imgs[activeIndex];
@@ -290,6 +332,159 @@ export const GalleryViewScreen: React.FC = () => {
     setActiveControlTab('shape');
   };
 
+  const closeShareSheet = useCallback(() => {
+    setOpenShareSheet(false);
+    setShareError(null);
+    setShareInfoMessage(null);
+    setSharePayload(null);
+  }, []);
+
+  const downloadShareImage = useCallback(() => {
+    if (!sharePayload?.dataUrl) return;
+    const link = document.createElement('a');
+    link.href = sharePayload.dataUrl;
+    link.download = `zotok-canvas-${Date.now()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setShareInfoMessage(
+      'Edited image downloaded. Upload it to your preferred app to share.'
+    );
+  }, [sharePayload]);
+
+  const handleManualShare = useCallback(
+    async (platform: SharePlatform) => {
+      if (!sharePayload?.dataUrl) return;
+      const message =
+        selected.length > 1
+          ? `Check out ${selected.length} products from ZoTok Catalogue!`
+          : 'Check out this product from ZoTok Catalogue!';
+      const encodedMessage = encodeURIComponent(message);
+      const encodedDataUrl = encodeURIComponent(sharePayload.dataUrl);
+
+      const open = (url: string) =>
+        window.open(url, '_blank', 'noopener,noreferrer');
+
+      switch (platform) {
+        case 'whatsapp':
+          open(`https://wa.me/?text=${encodedMessage}%0A${encodedDataUrl}`);
+          break;
+        case 'facebook':
+          open(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodedDataUrl}&quote=${encodedMessage}`
+          );
+          break;
+        case 'twitter':
+          open(
+            `https://twitter.com/intent/tweet?text=${encodedMessage}&url=${encodedDataUrl}`
+          );
+          break;
+        case 'instagram':
+          open('https://www.instagram.com/');
+          break;
+        default:
+          break;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(sharePayload.dataUrl);
+          setShareInfoMessage(
+            'Edited image copied to clipboard. Paste it after the app opens.'
+          );
+        } catch {
+          setShareInfoMessage(
+            'If the image is not attached automatically, use the download option and upload it manually.'
+          );
+        }
+      }
+    },
+    [selected.length, sharePayload]
+  );
+
+  useEffect(() => {
+    if (!openShareSheet) {
+      setShareInfoMessage(null);
+    }
+  }, [openShareSheet]);
+
+  const handleShareClick = useCallback(async () => {
+    if (isGeneratingSharePayload || imgs.length === 0) return;
+    setShareError(null);
+    setIsGeneratingSharePayload(true);
+
+    try {
+      if (activeTagId) {
+        setActiveTagId(null);
+        setActiveControlTab('shape');
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(null))
+        );
+      }
+      const payload = await captureCanvasImage();
+      setSharePayload(payload);
+
+      if (navigator.share) {
+        const activeImage = imgs[activeIndex];
+        const shareTitle = activeImage
+          ? `${activeImage.name} • ZoTok Catalogue`
+          : 'ZoTok Catalogue';
+        const shareText =
+          selected.length > 1
+            ? `Check out ${selected.length} products from ZoTok Catalogue!`
+            : 'Check out this product from ZoTok Catalogue!';
+
+        const shareData: ShareData = {
+          title: shareTitle,
+          text: shareText,
+        };
+
+        if (
+          typeof navigator.canShare === 'function' &&
+          navigator.canShare({ files: [payload.file] })
+        ) {
+          shareData.files = [payload.file];
+        } else {
+          shareData.url = payload.dataUrl;
+        }
+
+        try {
+          await navigator.share(shareData);
+          setSharePayload(null);
+          setIsGeneratingSharePayload(false);
+          return;
+        } catch (error) {
+          const err = error as DOMException;
+          if (err?.name === 'AbortError') {
+            setIsGeneratingSharePayload(false);
+            return;
+          }
+          console.warn(
+            'Native share failed, falling back to manual share',
+            error
+          );
+        }
+      }
+
+      setOpenShareSheet(true);
+    } catch (error) {
+      console.error('Failed to prepare share payload', error);
+      setShareError(
+        'We could not generate the edited image. Please try again in a moment.'
+      );
+      setOpenShareSheet(true);
+    } finally {
+      setIsGeneratingSharePayload(false);
+    }
+  }, [
+    activeIndex,
+    activeTagId,
+    captureCanvasImage,
+    imgs,
+    isGeneratingSharePayload,
+    selected.length,
+  ]);
+
   if (!folderId) {
     return (
       <div className="catalog-tool">
@@ -339,7 +534,6 @@ export const GalleryViewScreen: React.FC = () => {
     if (!isPreviewOpen) return null;
     const active = imgs[activeIndex];
     const imageTagsForActive = getTagsForImage(active?.src);
-    const imageContainerRef = useRef<HTMLDivElement | null>(null);
 
     const onCanvasPointerDown = (
       event: React.PointerEvent<HTMLDivElement>,
@@ -457,6 +651,7 @@ export const GalleryViewScreen: React.FC = () => {
                   style={{
                     left: `${tag.x}%`,
                     top: `${tag.y}%`,
+                    transform: 'translate(-50%, -50%)',
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -474,7 +669,12 @@ export const GalleryViewScreen: React.FC = () => {
                         ? styles.canvasTagBurst
                         : styles.canvasTagRect
                     }`}
-                    style={tagStyle}
+                    style={{
+                      ...tagStyle,
+                      backgroundColor:
+                        tag.shape === 'burst' ? 'transparent' : tag.color,
+                      color: textColor,
+                    }}
                     aria-pressed={isSelected}
                   >
                     <span>{tag.text}</span>
@@ -541,19 +741,16 @@ export const GalleryViewScreen: React.FC = () => {
             </button>
             <button
               className={styles.fab}
-              onClick={() => {
-                const urls =
-                  selected.length > 0 ? selected : active ? [active.src] : [];
-                if (urls.length === 0) return;
-                if (typeof (navigator as any).share === 'function') {
-                  tryNativeShare(urls);
-                } else {
-                  setOpenShareSheet(true);
-                }
-              }}
+              onClick={handleShareClick}
               aria-label="Share"
+              disabled={isGeneratingSharePayload}
+              aria-busy={isGeneratingSharePayload}
             >
-              <img src={SVGS.ForwardIcon} alt="forward" />
+              {isGeneratingSharePayload ? (
+                <span className={styles.loadingSpinner} aria-hidden="true" />
+              ) : (
+                <img src={SVGS.ForwardIcon} alt="forward" />
+              )}
             </button>
           </div>
         )}
@@ -679,40 +876,76 @@ export const GalleryViewScreen: React.FC = () => {
           <div className={styles.shareSheet} role="dialog" aria-modal="true">
             <div className={styles.shareSheetContent}>
               <div className={styles.shareSheetHeader}>Share via</div>
+              {shareError && (
+                <div className={styles.shareSheetError} role="alert">
+                  {shareError}
+                </div>
+              )}
+              {sharePayload?.dataUrl && (
+                <div className={styles.shareSheetPreview}>
+                  <img
+                    src={sharePayload.dataUrl}
+                    alt="Edited preview ready to share"
+                  />
+                  <button
+                    type="button"
+                    onClick={downloadShareImage}
+                    className={styles.shareSheetDownload}
+                  >
+                    Download edited image
+                  </button>
+                </div>
+              )}
+              {shareInfoMessage && (
+                <div
+                  className={styles.shareSheetInfo}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {shareInfoMessage}
+                </div>
+              )}
               <div className={styles.shareSheetButtons}>
                 <button
-                  onClick={() => {
-                    const urls =
-                      selected.length > 0
-                        ? selected
-                        : active
-                        ? [active.src]
-                        : [];
-                    shareWhatsApp(urls);
-                  }}
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonWhatsapp}`}
+                  onClick={() => handleManualShare('whatsapp')}
+                  disabled={!sharePayload}
                 >
                   WhatsApp
                 </button>
                 <button
-                  onClick={() => {
-                    const urls =
-                      selected.length > 0
-                        ? selected
-                        : active
-                        ? [active.src]
-                        : [];
-                    shareFacebook(urls);
-                  }}
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonInstagram}`}
+                  onClick={() => handleManualShare('instagram')}
+                  disabled={!sharePayload}
+                >
+                  Instagram
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonFacebook}`}
+                  onClick={() => handleManualShare('facebook')}
+                  disabled={!sharePayload}
                 >
                   Facebook
                 </button>
                 <button
-                  onClick={() => setOpenShareSheet(false)}
-                  className={styles.cancelBtn}
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonTwitter}`}
+                  onClick={() => handleManualShare('twitter')}
+                  disabled={!sharePayload}
                 >
-                  Cancel
+                  Twitter / X
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={closeShareSheet}
+                className={styles.cancelBtn}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         )}
