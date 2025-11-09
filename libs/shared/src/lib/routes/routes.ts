@@ -203,6 +203,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/cancellationRefundPolicy',
     permissions: [],
   },
+  CONTACTUS_DETAILS: {
+    path: '/admin/contactUs',
+    permissions: [],
+  },
   CREDENTIALS: {
     path: '/admin/myAccount/credentials',
     permissions: ['workspace_write'],

@@ -121,6 +121,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.PRIVACYPOLICY_DETAILS.path,
       ALL_ROUTES.TERMSANDCONDITIONS_DETAILS.path,
       ALL_ROUTES.CANCELLATION_REFUND_DETAILS.path,
+      ALL_ROUTES.CONTACTUS_DETAILS.path,
     ],
     key: SellerPrimarySidebarKeys.Settings,
     path: ALL_ROUTES.FIRM_DETAILS.path,
