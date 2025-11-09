@@ -99,9 +99,9 @@ export const SearchSelectCustomersDrawer: React.FC<
           <img
             src={
               selectedAllCustomers
-                ? SHARED_SVGS.CheckBoxBlueSVG
+                ? SVGS.Checked
                 : assignedCustomerIds?.includes(item.id)
-                ? SHARED_SVGS.ChechBoxGreySVG
+                ? SVGS.CheckBoxGrey
                 : item?.isActive === 0
                 ? SVGS.Neutral
                 : customersIds?.includes(item.id)
