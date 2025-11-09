@@ -163,10 +163,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             <img
               src={
                 parsedSelectedCustomers
-                  ? SHARED_SVGS?.Checked
+                  ? SVGS?.Checked
                   : assignedParsedCustomerIds?.includes(item.inviteId)
-                  ? SHARED_SVGS.Checked
-                  : SHARED_SVGS.DefaultCheck
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}

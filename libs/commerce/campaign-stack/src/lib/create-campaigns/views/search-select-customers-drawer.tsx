@@ -99,14 +99,14 @@ export const SearchSelectCustomersDrawer: React.FC<
           <img
             src={
               selectedAllCustomers
-              ? SHARED_SVGS.Checked
-              : assignedCustomerIds?.includes(item.id)
-              ? SVGS.CheckBoxGrey
-              : item?.isActive === 0
-              ? SVGS.Neutral
-              : customersIds?.includes(item.id)
-              ? SVGS.Checked
-              : SVGS.DefaultCheck
+                ? SVGS.Checked
+                : assignedCustomerIds?.includes(item.id)
+                ? SVGS.CheckBoxGrey
+                : item?.isActive === 0
+                ? SVGS.Neutral
+                : customersIds?.includes(item.id)
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
