@@ -470,17 +470,19 @@ export const GalleryViewScreen: React.FC = () => {
                     aria-pressed={isSelected}
                   >
                     <span>{tag.text}</span>
-                    <button
-                      type="button"
-                      className={styles.canvasTagRemove}
-                      aria-label="Remove tag"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleTagRemoval(tag.id);
-                      }}
-                    >
-                      ×
-                    </button>
+                    {isSelected && (
+                      <button
+                        type="button"
+                        className={styles.canvasTagRemove}
+                        aria-label="Remove tag"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleTagRemoval(tag.id);
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -603,16 +605,22 @@ export const GalleryViewScreen: React.FC = () => {
                     );
                     const isActive = activeTag?.color === color;
                     return (
-                      <button
-                        type="button"
-                        key={color}
-                        className={`${styles.colorSwatch} ${
-                          isActive ? styles.colorSwatchActive : ''
+                      <div
+                        className={`${
+                          isActive
+                            ? styles.colorSwatchActive
+                            : styles.colorSwatchInActive
                         }`}
-                        style={{ backgroundColor: color }}
-                        onClick={() => handleColorChange(color)}
-                        aria-label={`Set color ${color}`}
-                      />
+                      >
+                        <button
+                          type="button"
+                          key={color}
+                          className={`${styles.colorSwatch}`}
+                          style={{ backgroundColor: color }}
+                          onClick={() => handleColorChange(color)}
+                          aria-label={`Set color ${color}`}
+                        />
+                      </div>
                     );
                   })}
                 </div>
