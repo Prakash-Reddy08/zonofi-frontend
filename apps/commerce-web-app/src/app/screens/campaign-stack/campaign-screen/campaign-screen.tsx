@@ -304,7 +304,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         ),
         type: !_.isNull(item?.eventTriggers)
-          ? item?.eventTriggers
+          ? 'Event'
           : !_.isNull(item?.adSource)
           ? `${item?.adSource}`
           : item?.audienceType === 'static'

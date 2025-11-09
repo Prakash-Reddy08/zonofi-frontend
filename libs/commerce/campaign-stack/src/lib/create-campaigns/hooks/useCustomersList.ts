@@ -36,6 +36,7 @@ import { debounce } from 'lodash';
 import _ from 'lodash';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { getSelectedPaths } from '@zonofi/commerce-common';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
@@ -140,7 +141,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     checkboxIcon: (() => {
       if (selectedAllCustomers) return SHARED_SVGS.CheckBoxZonoBlue;
       if (!draftCustomerIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
 
       const currentPageIds =
@@ -155,12 +156,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
@@ -389,7 +390,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     checkboxIcon: (() => {
       if (parsedSelectedCustomers) return SHARED_SVGS.CheckBoxZonoBlue;
       if (!assignedParsedCustomerIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
 
       const currentPageIds = customersData?.map((item) => item.inviteId) || [];
@@ -399,12 +400,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const currentPageIds = customersData?.map((item) => item?.inviteId) || [];

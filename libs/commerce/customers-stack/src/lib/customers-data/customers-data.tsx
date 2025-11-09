@@ -1016,12 +1016,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
       } else {
-        console.log('invite', bulkInvite, assignSegments);
         if (bulkInvite) {
           setSelectedRows(
             customersList?.filter((x) => x?.status === 'N') || []
           );
-        } else if (assignSegments || removeSegments) {
+        } else if (assignSegments || removeSegments || removeCustomers) {
           setSelectedRows(customersList || []);
         }
       }
@@ -1035,7 +1034,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     setSortDirection,
     SVGS.sortbyIcon,
     () => {},
-    bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
+    bulkInvite || assignSegments || removeSegments || removeCustomers
+      ? checkboxData
+      : undefined
   );
 
   const inviteAll = (type: string) => {

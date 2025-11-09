@@ -322,6 +322,9 @@ export const useOrderDetailsScreen = () => {
       ) {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
         return;
+      } else {
+        navigate(`${WEBROUTES.PAYMENT_ADVICE}/${orderId}`);
+        return;
       }
     }
     if (
@@ -723,7 +726,7 @@ export const useOrderDetailsScreen = () => {
     if (generateRazorpayLinkAPIResponse?.isSuccess) {
       setPrimaryBtnText('Make Payment');
     } else if (generateRazorpayLinkAPIResponse?.isError) {
-      setPrimaryBtnText('Back To Whatsapp');
+      setPrimaryBtnText('Generate Payment Advice');
     }
   }, [generateRazorpayLinkAPIResponse]);
   return {

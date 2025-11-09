@@ -312,6 +312,16 @@ export interface GetAccountsRequest {
     workspaceId: string;
   };
 }
+export interface GetAdminAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+    paymentType: string;
+    inviteId: string;
+  };
+}
 
 export enum PaymentNotificationType {
   All = 'ALL',
@@ -320,6 +330,24 @@ export enum PaymentNotificationType {
 }
 
 export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+    paymentNotificationtype: PaymentNotificationType;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+    paymentNotificationtype: PaymentNotificationType;
+  }[];
+}
+export interface GetAdminAccountsResponse {
   bankAccounts: {
     id: string;
     bankName: string;

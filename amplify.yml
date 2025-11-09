@@ -1,26 +1,19 @@
 version: 1
+env:
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=6144"
 frontend:
   phases:
     preBuild:
       commands:
-        - 'nvm install 22'
-        - 'nvm use 22'
-        - 'export NODE_OPTIONS="--max-old-space-size=6144"'
-        - 'yarn install'
-        - 'echo "Checking font files before build..."'
-        - 'find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;'
+        - 'yarn install --ignore-scripts'
+        - 'if [ "$DEBUG" = "true" ]; then find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;; fi'
     build:
       commands:
-        - 'export NODE_OPTIONS="--max-old-space-size=6144"'
-        - 'yarn build-field-ops-app-zono-digital:qa'
+        - 'yarn build-field-ops-app:qa'
         - 'ls -la dist/apps/field-ops-app/assets/ | head -20'
     postBuild:
       commands:
-        - 'echo "Verifying asset file integrity..."'
-        - 'find dist/apps/field-ops-app -name "*.otf" -exec hexdump -C {} \; | head -5'
-        - 'echo "Setting proper MIME types for assets..."'
-        - 'find dist/apps/field-ops-app -name "*.svg" -exec echo "SVG: {}" \;'
-        - 'find dist/apps/field-ops-app -name "*.otf" -exec echo "Font: {}" \;'
         - 'echo "Copying _redirects file..."'
         - 'cp _redirects dist/apps/field-ops-app/_redirects'
         - 'echo "Final build structure:"'
@@ -34,3 +27,7 @@ frontend:
   cache:
     paths:
       - node_modules/**/*
+      - ~/.yarn/cache
+      - dist/apps/field-ops-app/**/*
+      - .next/cache/**/*
+      - .turbo/**/*
