@@ -1,4 +1,11 @@
+.payment-details-invoice-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .payment-details-invoice-container {
+  display: flex;
+  flex-direction: column;
   margin-top: 12px;
   gap: 16px;
 }

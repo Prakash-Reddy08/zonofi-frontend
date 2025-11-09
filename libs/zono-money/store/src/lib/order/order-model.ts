@@ -52,6 +52,7 @@ export interface OrderDetailsResponse {
   notes?: CheckoutNotes;
   shippingAddress?: ShippingAddress;
   billingAddress?: ShippingAddress;
+  includePaymentLink?: boolean;
 }
 
 export interface Division {
@@ -287,6 +288,7 @@ export interface PoOrderDetailsResponse {
   notes?: CheckoutNotes;
   shippingAddress?: ShippingAddress;
   billingAddress?: ShippingAddress;
+  includePaymentLink?: boolean;
 }
 
 export interface AllStatus {

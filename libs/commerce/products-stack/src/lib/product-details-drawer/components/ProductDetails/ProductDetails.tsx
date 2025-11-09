@@ -276,7 +276,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           className="tab-content"
           style={{
             background:
-              activeTab === 'details' || activeTab === 'cfas'
+              activeTab === 'details' ||
+              activeTab === 'images' ||
+              activeTab === 'cfas'
                 ? '#ECF0F5'
                 : '#fff',
           }}

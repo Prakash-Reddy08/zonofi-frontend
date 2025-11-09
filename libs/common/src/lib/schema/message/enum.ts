@@ -42,6 +42,16 @@ export const ImageFileExtentions = [
   'sendPaymentRequestQR',
 ];
 
+export const AudioFileExtensions = [
+  'mp3',
+  'mpeg',
+  'wav',
+  'm4a',
+  'ogg',
+  'aac',
+  'mpga',
+];
+
 export enum PnGcmMessageType {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',

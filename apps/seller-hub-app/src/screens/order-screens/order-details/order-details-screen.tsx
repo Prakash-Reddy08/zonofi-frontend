@@ -278,6 +278,7 @@ export const OrderDetailsScreen: React.FC = () => {
           </View>
         ) : (
           <OrderNoteDisplay
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             orderNoteData={poDetailsData?.notes as Record<string, any>}
             customerId={poDetailsData?.customerId}
             shippingAddress={poDetailsData?.shippingAddress}

@@ -20,6 +20,7 @@ import {
   TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { CustomerSearchFooter } from '../sections/customer-search-footer';
+import { SVGS } from '@zonofi/commerce-design-system';
 import './search-select-customers-drawer.scss';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
@@ -88,12 +89,12 @@ export const SearchSelectCustomersDrawer: React.FC<
           <img
             src={
               assignedCustomerIds?.includes(item.id)
-                ? SHARED_SVGS.ChechBoxGreySVG
+                ? SVGS.CheckBoxGrey
                 : item?.isActive === 0
-                ? SHARED_SVGS.NeutralGrey
+                ? SVGS.Neutral
                 : customersIds?.includes(item.id)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}

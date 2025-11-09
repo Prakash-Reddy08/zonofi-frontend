@@ -21,6 +21,10 @@ import {
   CreatePaymentTransactionResponse,
   GetAccountsReponse,
   GetAccountsRequest,
+  GenerateRazorpayLinkRequest,
+  GenerateRazorpayLinkResponse,
+  GetAdminAccountsRequest,
+  GetAdminAccountsResponse,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -142,6 +146,32 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    generateRazorpayLink: builder.mutation<
+      GenerateRazorpayLinkResponse,
+      GenerateRazorpayLinkRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/apps/razorpay/generate-payment-link/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    getAdminAccounts: builder.mutation<
+      GetAdminAccountsResponse,
+      GetAdminAccountsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/admin/accounts/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -152,4 +182,6 @@ export const {
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
   useGetAccountsMutation,
+  useGenerateRazorpayLinkMutation,
+  useGetAdminAccountsMutation,
 } = paymentApi;

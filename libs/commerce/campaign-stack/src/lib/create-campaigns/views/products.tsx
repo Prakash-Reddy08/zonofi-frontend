@@ -17,7 +17,7 @@ import {
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyView } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
@@ -109,8 +109,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               assignedParsedProductIds?.includes(
                 item?.productVariants?.[0]?.id ?? 0
               )
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}

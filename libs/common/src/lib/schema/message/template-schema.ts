@@ -6,6 +6,7 @@ const formatTypeSchema = z.union([
   z.literal('IMAGE'),
   z.literal('DOCUMENT'),
   z.literal('TEXT'),
+  z.literal('AUDIO'),
 ]);
 
 export const parameterTypeSchema = z.enum([
@@ -13,6 +14,7 @@ export const parameterTypeSchema = z.enum([
   'text',
   'payload',
   'document',
+  'audio',
   'video',
 ]);
 
@@ -54,6 +56,7 @@ export const parameterSchema = z.object({
   image: fileSchema.optional(),
   document: fileSchema.optional(),
   video: fileSchema.optional(),
+  audio: fileSchema.optional(),
 });
 
 const paramsSchema = z.object({

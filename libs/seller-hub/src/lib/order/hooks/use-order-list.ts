@@ -9,22 +9,22 @@ import {
   dispatch,
   updateOrderStatus,
   useOrdersFiltersMutation,
-  OrderSearchParameter,
-  useLazyGetCustomerListSearchQuery,
-  useLazyGetTeamSearchQuery,
-  useGetProductsMutation,
-  updateSearchKey,
-  getSearchKey,
   getAppliedFilters,
   FilterRoute,
   ListFilterKey,
+  getAppState,
+  APP_TYPE,
+  getSearchParameter,
+  getShowSearchWindow,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
-import { searchCriterias } from '../constants';
-import { useSearchListApi } from '../../hooks';
-import { isEmpty } from 'lodash';
+import { searchCriterias, statusMap } from '../constants';
 import { shallowEqual } from 'react-redux';
 import { getOrderStatusText, getTextFromRange } from '../../helper';
 import { ChipFilterSection } from '../../types';
@@ -33,65 +33,40 @@ export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const searchKey = useAppSelector(getSearchKey);
+  const searchParameter = useAppSelector(getSearchParameter);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Order),
     shallowEqual
   );
+  const showSearchWindow = useAppSelector(getShowSearchWindow);
 
-  const [getCustomerSearchApi, customerSearchApiResponse] =
-    useLazyGetCustomerListSearchQuery();
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
-  const [fetchOrderSearchApi, orderSearchApiResponse] = useListOrdersMutation();
   const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
-  const [getTeamMemberSearchApi, teamMemberSearchApiResponse] =
-    useLazyGetTeamSearchQuery();
-  const [fetchProductSearchApi, productSearchApiResponse] =
-    useGetProductsMutation();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
-  const [searchFilterKey, setSearchFilterKey] = useState('');
-  const [showFilter, setShowFilter] = useState(false);
-  const [filterPage, setFilterPage] = useState<string>();
   const [showSearch, setShowSearch] = useState(false);
-  const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
-  const [selectedCriteria, setSelectedCriteria] = useState(
-    searchCriterias?.[0]?.id
-  );
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
-  const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
-    parameterId: '',
-    value: '',
-    updateSearchValue: '',
-  });
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
   console.log('pathname ; ', pathname);
 
-  const statusMap: Record<string, string[]> = {
-    submitted: ['SubmittedByCustomer'],
-    draft: ['AddingItems'],
-    accepted: ['Approved'],
-    orders: [],
-  };
-
-  const { fetchSearchListApi } = useSearchListApi({
-    fetchOrderSearchApi,
-    fetchCustomerSearchApi: getCustomerSearchApi,
-    fetchTeamMemberSearchApi: getTeamMemberSearchApi,
-    fetchProductSearchApi,
-  });
-
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
     if (
-      pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
+      ![
+        SELLER_WEBAPP_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.ORDERS_LIST,
+      ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
-      // TODO : need app based navigation
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      const baseRouteToNavigateTo =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      navigate(baseRouteToNavigateTo.ORDERS_LIST);
     }
   };
 
@@ -102,8 +77,12 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    const baseRouteToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES;
     navigate(
-      `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
+      `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
     );
   };
 
@@ -125,68 +104,14 @@ export const useOrderList = () => {
       message: 'No orders found',
     },
   };
-  const onSearchCancel = () => {
-    setSearchParameter({ parameterId: '', value: '' });
-  };
-
-  const updateSearchParameter = (
-    parameterId: string,
-    value: string,
-    updateSearchValue?: string | string[]
-  ) => {
-    setSearchParameter({ parameterId, value, updateSearchValue });
-    dispatch(updateSearchKey(value));
-  };
 
   const memoizedOrderData = useMemo(() => {
     return ordersApiResponse?.data?.order ?? [];
   }, [ordersApiResponse?.data?.order]);
 
-  const searchResult = useMemo(() => {
-    if (!searchParameter?.parameterId || !searchParameter?.value) {
-      return [];
-    }
-
-    switch (searchParameter.parameterId) {
-      case 'customerId':
-        return customerSearchApiResponse?.data?.customers ?? [];
-      case 'userId':
-        return teamMemberSearchApiResponse?.data?.data ?? [];
-      case 'searchKeyword':
-        return orderSearchApiResponse?.data?.order ?? [];
-      case 'productVariantIds':
-        return productSearchApiResponse?.data?.products ?? [];
-      default:
-        return [];
-    }
-  }, [
-    searchParameter?.parameterId,
-    searchParameter?.value,
-    customerSearchApiResponse,
-    teamMemberSearchApiResponse,
-    orderSearchApiResponse,
-    productSearchApiResponse,
-  ]);
-
-  const isSearchListApiLoading = useMemo(() => {
-    return (
-      customerSearchApiResponse?.isLoading ||
-      teamMemberSearchApiResponse?.isLoading ||
-      productSearchApiResponse?.isLoading
-    );
-  }, [
-    customerSearchApiResponse,
-    teamMemberSearchApiResponse,
-    productSearchApiResponse,
-  ]);
-
   const isOrdersApiLoading = useMemo(() => {
     return ordersApiResponse?.isLoading || ordersFilterResponse?.isLoading;
   }, [ordersApiResponse, ordersFilterResponse]);
-
-  const isOrderSearchApiLoading = useMemo(() => {
-    return orderSearchApiResponse?.isLoading;
-  }, [orderSearchApiResponse]);
 
   const statusFilter = useMemo(() => {
     const status = statusMap[lastPath as string] || [];
@@ -234,7 +159,7 @@ export const useOrderList = () => {
 
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      const { parameterId, updateSearchValue } = searchParameter;
+      const { parameterId, updateSearchValue } = searchParameter!;
       fetchOrdersApi({
         params: { workspaceId: sellerWorkspaceId },
         body: {
@@ -306,13 +231,6 @@ export const useOrderList = () => {
     },
   });
 
-  const titleMap: Record<string, string> = {
-    submitted: 'Orders to Accept',
-    draft: 'Active Carts',
-    accepted: 'Fulfil Orders',
-    orders: 'Orders Dashboard',
-  };
-
   useEffect(() => {
     fetchOrdersFilter({
       workspaceId: sellerWorkspaceId,
@@ -329,26 +247,6 @@ export const useOrderList = () => {
     lastPath,
   ]);
 
-  useEffect(() => {
-    if (
-      searchParameter &&
-      !isEmpty(searchParameter.parameterId) &&
-      !isEmpty(searchParameter.value)
-    ) {
-      fetchSearchListApi({
-        paramId: searchParameter.parameterId,
-        value: searchKey,
-        appliedDateRange: appliedDateRange,
-      });
-    }
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (searchResult && searchKey?.length > 0) {
-      setShowSearchWindow(true);
-    }
-  }, [searchResult, searchKey]);
-
   return {
     ordersData,
     pageNo,
@@ -356,35 +254,19 @@ export const useOrderList = () => {
     isPageLoading,
     lastPath,
     onOrderItemPress,
-    titleMap,
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
     onScroll,
-    onSearchCancel,
-    updateSearchParameter,
     searchCriterias,
-    selectedCriteria,
-    setSelectedCriteria,
-    fetchSearchListApi,
-    searchResult,
     searchParameter,
     showSearchWindow,
-    setShowSearchWindow,
-    showFilter,
-    setShowFilter,
     showSearch,
     setShowSearch,
-    searchFilterKey,
-    setSearchFilterKey,
-    isSearchListApiLoading,
     isOrdersApiLoading,
-    isOrderSearchApiLoading,
     isLoading:
       pageNo === 1 &&
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
-    filterPage,
-    setFilterPage,
     isEndOfList,
     chips,
   };

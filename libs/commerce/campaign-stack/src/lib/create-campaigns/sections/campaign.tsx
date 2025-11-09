@@ -10,6 +10,7 @@ import {
   CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { AudienceType } from '../views/audience-type';
+import Switch from 'react-js-switch';
 
 import _ from 'lodash';
 import { DynamicSegmentsScreen } from '../views/dynamic-segments';
@@ -17,6 +18,8 @@ import { GroupsScreen } from '../views/groups';
 
 import { TemMemberListState } from '../hooks/useTeamMembers';
 import { SmartLeadSources } from '../views/smart-lead-sources';
+import { globalStyles } from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
 
 interface CampaignProps {
   currentStep: string;
@@ -99,6 +102,8 @@ export const Campaign: React.FC<CampaignProps> = ({
               : campaignData?.selectedTab === 1
               ? 'Choose your audiences by customer segments'
               : 'Choose your audiences by routes'
+            : campaignData?.audienceType === 'events'
+            ? 'Events'
             : 'Smart Lead Sources'
           : currentStep === 'Settings'
           ? 'Preview and publish campaign'
@@ -227,6 +232,60 @@ export const Campaign: React.FC<CampaignProps> = ({
 
           {campaignData?.audienceType === 'ctwa' && (
             <SmartLeadSources onChange={onChange} campaignData={campaignData} />
+          )}
+
+          {campaignData?.audienceType === 'events' && (
+            <div
+              className="campaign-preview-card"
+              style={{ height: 'max-content' }}
+            >
+              <div className="campaign-form-card-content">
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                  }}
+                >
+                  <GetString
+                    text="Send Campaign to New Customers"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                  />
+                  <GetString
+                    text="Optional"
+                    fontSize="12px"
+                    style={{
+                      backgroundColor: '#F0F0F0',
+                      borderRadius: 4,
+                      padding: 4,
+                      ...globalStyles.mT4,
+                      ...globalStyles.mL4,
+                    }}
+                  />
+                </div>
+
+                <Switch
+                  value={true}
+                  backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                  borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                  color={'#FFFFFF'}
+                  size={30}
+                  onChange={() => {
+                    // onChange(
+                    //   'campaignFrequencyEnable',
+                    //   !campaignData?.campaignFrequencyEnable
+                    // );
+                  }}
+                />
+              </div>
+              <GetString
+                text={
+                  'Enable automatic campaign delivery whenever a new customer is added—whether through CTWA, bulk uploads, integrations, or manual creation within the platform.'
+                }
+                fontSize="14px"
+                fontColor="#8C8C8C"
+              />
+            </div>
           )}
 
           <AudienceType

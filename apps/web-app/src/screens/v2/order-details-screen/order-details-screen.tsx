@@ -47,6 +47,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     formatShippingAddress,
     showCancelBtn,
     onCancelOrder,
+    showFooter,
   } = useOrderDetailsScreen();
 
   if (error?.show) {
@@ -196,7 +197,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
         </div>
       )}
 
-      {!isLoading && showOrderEdit && (
+      {!isLoading && showFooter && (
         <div className="order-details-footer">
           {!isSimulation && (
             <span className="order-details-footer-warning">

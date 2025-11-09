@@ -4,6 +4,7 @@ import {
   FIELD_OPS_ROUTES,
   LoadingScreen,
   NotificationToast,
+  OrderDetailsScreenContent,
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
@@ -18,9 +19,14 @@ import { useAppInitialization } from './app-initialization';
 import { FieldOpsUploadSummaryScreen } from '../screens/upload-summary/upload-summary';
 import { FieldOpsCustomerListScreen } from '../screens/field-ops-customer-list';
 import { CustomerProfileScreen } from '../screens/customer-profile-screen/customer-profile-screen';
-import { DaybookScreen } from '../screens/daybook-screens';
+import {
+  DaybookOrderDetailsScreen,
+  DaybookScreen,
+  DaybookScreenInvoiceDetails,
+} from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
+import { DaybookScreenPaymentDetails } from '../screens/daybook-screens/daybook-screen-payment-details';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -124,6 +130,28 @@ export const AppNavigator: React.FC = () => {
                 />
               }
             />
+
+            <Route
+              path={FIELD_OPS_ROUTES.ORDER_DETAILS}
+              element={<DaybookOrderDetailsScreen />}
+            >
+              <Route path=":orderId" element={<OrderDetailsScreenContent />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.INVOICE_DETAILS}
+              element={<DaybookScreenInvoiceDetails />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.PAYMENT_DETAILS}
+              element={<DaybookScreenPaymentDetails />}
+            >
+              <Route
+                path=":paymentId"
+                element={<DaybookScreenPaymentDetails />}
+              />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

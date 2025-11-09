@@ -31,7 +31,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       className="tag-item"
       style={{
         backgroundColor: bgColor.background,
-        padding: '2px 4px',
+        padding: '4px 8px',
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
@@ -40,7 +40,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 10,
+          fontSize: 12,
           ...theme.fontConfig.regular,
         }}
       >
@@ -136,6 +136,7 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
           <img src={imageSrc} width={72} height={72} alt={product.name} />
         </div>
         <div className="product-info">
+          <h2>{product.name}</h2>
           <div className="sku-info">
             <span>SKU: {product.sku}</span>
             {product.isFreeProduct ? (
@@ -182,13 +183,12 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
               </div>
             )}
           </div>
-          <h2>{product.name}</h2>
-          <div className="price">{product.price}</div>
           <div className="tags">
             <div
               style={{
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenter,
+                gap: '8px',
               }}
             >
               <span
@@ -207,8 +207,8 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
                     width: 2,
                     height: 20,
                     backgroundColor: '#D9D9D9',
-                    marginLeft: 8,
-                    marginRight: 8,
+                    // marginLeft: 8,
+                    // marginRight: 8,
                     display: 'inline-block',
                   }}
                 />
@@ -224,6 +224,7 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
               ))}
             </div>
           </div>
+          <div className="price">{product.price}</div>
         </div>
       </div>
     </div>

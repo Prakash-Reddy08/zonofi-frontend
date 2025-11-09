@@ -8,6 +8,12 @@ interface PaginationMeta {
   totalCount: number;
 }
 
+interface PaginationMeta {
+  startRecord: number;
+  endRecord: number;
+  totalCount: number;
+}
+
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
   apiResponseData: T[];

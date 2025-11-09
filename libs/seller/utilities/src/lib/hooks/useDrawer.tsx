@@ -135,9 +135,16 @@ export const useDrawer = ({
   });
   const [dropDownFocus, setDropDownFocus] = useState(false);
   const phoneCountryCodesRef = useRef<Record<string, string>>({});
+  const hasInitializedRef = useRef(false);
   const isInternalChangeRef = useRef<Record<string, boolean>>({});
 
   useEffect(() => {
+    hasInitializedRef.current = false;
+  }, [formDetails.id]); // or [isOpen] or [recordId]
+
+  useEffect(() => {
+    if (hasInitializedRef.current) return;
+
     const newCodes: Record<string, string> = {};
 
     Object.keys(drawerConfig).forEach((key) => {
@@ -163,6 +170,7 @@ export const useDrawer = ({
     });
 
     phoneCountryCodesRef.current = newCodes;
+    hasInitializedRef.current = true;
   }, [drawerConfig, formDetails]);
 
   const onDelete = (val: string, drawerName: string) => {
@@ -263,7 +271,7 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix: string | JSX.Element = '';
+      let prefix: string | JSX.Element = drawerInput?.prefixValue ?? '';
 
       const handleCountryCodeChange = (code: string) => {
         phoneCountryCodesRef.current[drawerInput?.name] = code;
@@ -281,7 +289,10 @@ export const useDrawer = ({
         // Get current country code from ref or parse from formDetails
         let currentCountryCode =
           phoneCountryCodesRef.current[drawerInput?.name];
-        if (!isInternalChangeRef.current[drawerInput?.name]) {
+        if (
+          !isInternalChangeRef.current[drawerInput?.name] &&
+          !hasInitializedRef.current
+        ) {
           const phoneData = splitPhoneNumber(
             formDetails[drawerInput?.name] || ''
           );
@@ -321,7 +332,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: 100,
+                maxLength: drawerInput?.maxLength ?? 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -350,7 +361,8 @@ export const useDrawer = ({
               }}
               value={
                 drawerInput?.prefixType === 'mobile' &&
-                !isInternalChangeRef.current[drawerInput?.name]
+                !isInternalChangeRef.current[drawerInput?.name] &&
+                !hasInitializedRef.current
                   ? splitPhoneNumber(formDetails[drawerInput?.name]).phone
                   : formDetails[drawerInput?.name]
               }

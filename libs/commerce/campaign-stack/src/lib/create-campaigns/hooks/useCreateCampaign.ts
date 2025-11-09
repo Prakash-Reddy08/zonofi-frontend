@@ -406,6 +406,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         messages,
         campaignType: data_.type,
         productView: productView,
+        eventTriggers: data_.eventTriggers,
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
@@ -856,12 +857,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           formData.append('postId', campaignData?.postId?.trim() || '');
         }
       } else {
-        //@ts-ignore
-        formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
-        campaignData?.audienceType &&
-          formData.append('audienceType', campaignData?.audienceType);
+        if (campaignData?.audienceType === 'static') {
+          campaignData?.audienceType &&
+            formData.append('audienceType', campaignData?.audienceType);
+          //@ts-ignore
+          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+        }
 
         if (campaignData?.audienceType === 'dynamic') {
+          campaignData?.audienceType &&
+            formData.append('audienceType', campaignData?.audienceType);
+          //@ts-ignore
+          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
           if (campaignData?.selectedTab === 0) {
             campaignData?.dynamicSegmentIds?.map((id) => {
               formData.append('dynamicSegmentIds[]', id);
@@ -885,6 +892,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               );
             });
           }
+        }
+
+        if (campaignData?.audienceType === 'events') {
+          formData.append('eventTriggers', 'CUSTOMER_CREATION');
         }
       }
     }
@@ -1055,7 +1066,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     formData.append(
       'sendNow',
       //@ts-ignore
-      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+      campaignData?.audienceType === 'ctwa' ||
+        campaignData?.audienceType === 'events'
+        ? false
+        : publishedNow
     );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();

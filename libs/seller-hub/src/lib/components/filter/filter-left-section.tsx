@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   FilterRoute,
@@ -52,7 +52,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   }, [filterPage, hasSortFilters]);
 
   return (
-    <View className="filter-modal-left-box">
+    <div className="filter-modal-left-box">
       {hasSortFilters && (
         <TouchableOpacity
           onPress={() => setCurrentIndex(0)}
@@ -60,13 +60,13 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
             currentIndex === 0 ? 'selected-item-bg' : ''
           }`}
         >
-          <Text
+          <span
             className={`filter-modal-left-box-text ${
               currentIndex === 0 ? 'selected-item-text' : ''
             } font-semibold`}
           >
             Sort
-          </Text>
+          </span>
           {hasSelectedSort(sortOptions) > 0 && (
             <div className="selected-count font-semibold">
               {hasSelectedSort(sortOptions)}
@@ -75,11 +75,11 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
         </TouchableOpacity>
       )}
       {allFilters?.length > 0 && (
-        <View className="filter-modal-left-box-selected">
-          <Text className="filter-modal-left-box--filter-text font-semibold">
+        <div className="filter-modal-left-box-selected">
+          <span className="filter-modal-left-box--filter-text font-semibold">
             {'FILTER'}
-          </Text>
-        </View>
+          </span>
+        </div>
       )}
       {allFilters?.map((item, index) => {
         const idx = hasSortFilters ? index + 1 : index;
@@ -92,13 +92,13 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
               isActive ? 'selected-item-bg' : ''
             }`}
           >
-            <Text
+            <span
               className={`filter-modal-left-box-text ${
                 isActive ? 'selected-item-text' : ''
               } font-semibold`}
             >
               {item}
-            </Text>
+            </span>
             {countSelectedListFilter(listFilter, item as ListFilterKey) > 0 && (
               <div className="selected-count font-semibold">
                 {countSelectedListFilter(listFilter, item as ListFilterKey)}
@@ -107,6 +107,6 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
           </TouchableOpacity>
         );
       })}
-    </View>
+    </div>
   );
 };

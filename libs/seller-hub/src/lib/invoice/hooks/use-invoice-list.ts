@@ -11,8 +11,11 @@ import {
   getSelectedItems,
   updateSelectedItemsMap,
   updateSearchKey,
+  APP_TYPE,
+  getAppState,
 } from '@zonofi/zono-money-store';
 import {
+  FIELD_OPS_ROUTES,
   InvoiceStatusEnum,
   SELLER_WEBAPP_ROUTES,
   SortDirection,
@@ -29,10 +32,17 @@ import {
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import { debounce } from 'lodash';
 
-export const useInvoiceList = () => {
+export const useInvoiceList = ({
+  selectInvoice,
+  setSelectInvoice,
+}: {
+  selectInvoice: boolean;
+  setSelectInvoice: (value: boolean) => void;
+}) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
@@ -44,10 +54,6 @@ export const useInvoiceList = () => {
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
-  const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
-  const [showFilter, setShowFilter] = useState(false);
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
     useState<boolean>(false);
@@ -77,7 +83,7 @@ export const useInvoiceList = () => {
     });
 
     return filters;
-  }, [appliedStatus]);
+  }, [appliedStatus, lastPath]);
 
   const chips = useMemo(
     () => [
@@ -104,8 +110,12 @@ export const useInvoiceList = () => {
     selectInvoice
       ? dispatch(updateSelectedItemsMap(invoice))
       : (() => {
-          pathname === SELLER_WEBAPP_ROUTES.INVOICES_LIST &&
-            navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+          const baseRouteToNavigate =
+            appState === APP_TYPE.FIELDS_OPS
+              ? FIELD_OPS_ROUTES
+              : SELLER_WEBAPP_ROUTES;
+          pathname === baseRouteToNavigate.INVOICES_LIST &&
+            navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
         })();
   };
 
@@ -232,24 +242,15 @@ export const useInvoiceList = () => {
     onInvoiceItemPress,
     onScroll,
     statusFilters,
-    showFilter,
-    setShowFilter,
-    showSearch,
-    setShowSearch,
     isLoading:
       pageNo === 1 &&
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
-    filterPage,
-    setFilterPage,
-    selectInvoice,
-    setSelectInvoice,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
     sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
-    searchKey,
     onSearchCancel,
     isEndOfList,
     chips,

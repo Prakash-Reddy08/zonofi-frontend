@@ -1,5 +1,4 @@
 import React, { ReactNode, useMemo } from 'react';
-import { View } from '../../common';
 import { isEmpty } from 'lodash';
 import { SortItem } from './sort-item';
 import { ListFilterItem } from './list-filter-item';
@@ -109,5 +108,5 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     return filterPages;
   }, [listFilter, sortOptions, dateRangeFromUrl]);
 
-  return <View className="filter-modal-right-box">{pages[currentIndex]}</View>;
+  return <div className="filter-modal-right-box">{pages[currentIndex]}</div>;
 };

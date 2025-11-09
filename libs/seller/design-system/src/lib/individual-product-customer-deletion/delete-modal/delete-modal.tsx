@@ -23,6 +23,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
     isError: boolean;
     errorMsg: string;
   }>({ isError: false, errorMsg: '' });
+  const lowerCaseText = text?.toLocaleLowerCase();
 
   return (
     <div className="delete-modal-wrapper primary-font-regular">
@@ -34,9 +35,9 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         />
         <div className="delete-modal-text">
           <div className="delete-modal-text">
-            <span className="delete-modal-text-heading primary-font-semibold">{`Delete ${selectedCount} ${text}`}</span>
+            <span className="delete-modal-text-heading primary-font-semibold">{`Delete ${selectedCount} ${lowerCaseText}`}</span>
             <span className="delete-modal-text-subheading">
-              {`Deleting the selected ${text.toLowerCase()} will permanently`}{' '}
+              {`Deleting the selected ${lowerCaseText} will permanently`}{' '}
               {`remove it from your account.`}
               <br /> {`This cannot be undone.`}
             </span>
@@ -44,8 +45,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         </div>
         <div className="delete-modal-input">
           <span className="delete-modal-input-text">
-            {`Type in`}{' '}
-            <span className="primary-font-semibold">{`"Delete selected ${text}"`}</span>{' '}
+            {`Type`} <span className="primary-font-semibold">{`"Delete"`}</span>{' '}
             {'to confirm'}
           </span>
           <ZoInputText
@@ -75,7 +75,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
           />
           <ZoButton
             onClick={() => {
-              if (inputVal === `Delete selected ${text}`) {
+              if (inputVal === `Delete`) {
                 onDeleteClick();
                 setInputError({
                   isError: false,

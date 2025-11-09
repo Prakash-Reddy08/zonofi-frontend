@@ -80,7 +80,7 @@ export function usePaymentDetails() {
       paymentDetailsByIdResponse.data
     ) {
       const { mappedDetails } = detailsDataMapping({
-        paymentData: paymentDetailsByIdResponse.data,
+        paymentData: paymentDetailsByIdResponse?.data,
       });
 
       setMappedPaymentDetails(mappedDetails);

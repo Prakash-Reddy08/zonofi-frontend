@@ -165,13 +165,16 @@ export const ZohoInstallView = ({
                   onClick: () => onCopyToClipboard(item?.clientSecret),
                 },
                 {
-                  icon: SHARED_SVGS.DeactivateIconRed,
+                  icon: item?.isActive
+                    ? SHARED_SVGS.ToggleOff
+                    : SHARED_SVGS.EnableIcon,
                   text: item?.isActive ? 'Deactivate' : 'Activate',
+                  fontColor: item?.isActive ? '#DD360C' : '',
                   onClick: () =>
                     onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.TrashIconNew,
+                  icon: SHARED_SVGS.DeleteNewIcon,
                   text: 'Delete',
                   // onClick: () => onDeleteApiKey(item?.clientId),
                   onClick: () => {
@@ -181,6 +184,14 @@ export const ZohoInstallView = ({
                   fontColor: '#DD360C',
                 },
               ]}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
             />
           ),
         };
@@ -472,8 +483,24 @@ export const ZohoInstallView = ({
           )}
         </div>
         <div className="zoho-install-view-credentials-container">
-          <div className="primary-font-semibold seller-font-size-medium">
-            API Key's
+          <div className="zoho-install-view-credentials-container-header">
+            <div className="primary-font-semibold seller-font-size-medium">
+              API Key's{' '}
+              {getCredentialsResponse?.data?.records?.length ? (
+                <span className="api-key-count">
+                  ({getCredentialsResponse.data.records.length})
+                </span>
+              ) : null}
+            </div>
+            {(getCredentialsResponse?.data?.records?.length || 0) > 0 && (
+              <ZoButton
+                className="integration-detail-wrapper__install-button generate-button primary-font-semibold"
+                onClick={() => onGenerateButtonClick?.(ErpSystemsAppEnum.ZOHO)}
+                label="Generate Key"
+                startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
+                isLoading={generateCredentialsResponse?.isLoading}
+              />
+            )}
           </div>
           {getCredentialsResponse?.isLoading ? (
             <TableSkeleton columnCount={5} />
@@ -500,7 +527,7 @@ export const ZohoInstallView = ({
             <AllInclusiveTable
               columns={columns}
               data={getCredentialsData()}
-              wrapperClassName="fixActionColumn"
+              wrapperClassName="fixActionColumn zoho-install-view-table"
             />
           )}
         </div>
@@ -508,93 +535,194 @@ export const ZohoInstallView = ({
           <div className="primary-font-semibold seller-font-size-medium zoho-install-view-webhook-container-heading">
             Web Hook URL
             <div
-              className="zoho-webhook-instruction-btn"
+              className="zoho-webhook-instruction-btn seller-font-size-regular"
               onClick={() => setOpenInstructions(true)}
             >
               Instructions
             </div>
           </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
-            <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Customers
+          <div className="zoho-install-view-webhook-container-url-wrapper-header primary-font-semibold seller-font-size-regular">
+            <div className="zoho-install-view-webhook-container-url-wrapper-header-label">
+              Web Hook Name
             </div>
-            <div className="zoho-install-view-webhook-container-url-wrapper-url">
-              {customerLink}
-            </div>
-            <div
-              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
-              onClick={() => {
-                copyWebhookLink(customerLink, 'Customers');
-              }}
-            >
-              {copied === 'Customers' ? 'Copied!' : 'Copy Link'}
+            <div className="zoho-install-view-webhook-container-url-wrapper-header-url">
+              URL
             </div>
           </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
-            <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Invoices
+          <div className="zoho-install-view-webhook-container-url-wrapper-bodyContent primary-font-semibold seller-font-size-small">
+            <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-regular">
+              <div className="zoho-install-view-webhook-container-url-wrapper-label">
+                Customers
+              </div>
+              <div className="zoho-install-view-webhook-container-url-wrapper-url">
+                {customerLink}
+                <ZoTooltip
+                  title={copied === 'Customers' ? 'Copied!' : 'Copy'}
+                  hideIcon
+                  placement="bottom"
+                >
+                  <img
+                    src={
+                      copied === 'Customers'
+                        ? SHARED_SVGS.AcceptTick
+                        : SHARED_SVGS.Copy
+                    }
+                    width={16}
+                    height={16}
+                    alt=""
+                    className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                    onClick={() => copyWebhookLink(customerLink, 'Customers')}
+                  />
+                </ZoTooltip>
+              </div>
+              {/* <div
+                className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                onClick={() => {
+                  copyWebhookLink(customerLink, 'Customers');
+                }}
+              >
+                {copied === 'Customers' ? 'Copied!' : 'Copy Link'}
+              </div> */}
             </div>
-            <div className="zoho-install-view-webhook-container-url-wrapper-url">
-              {invoiceLink}
+            <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-regular">
+              <div className="zoho-install-view-webhook-container-url-wrapper-label">
+                Invoices
+              </div>
+              <div className="zoho-install-view-webhook-container-url-wrapper-url">
+                {invoiceLink}
+                <ZoTooltip
+                  title={copied === 'Invoices' ? 'Copied!' : 'Copy'}
+                  hideIcon
+                  placement="bottom"
+                >
+                  <img
+                    src={
+                      copied === 'Invoices'
+                        ? SHARED_SVGS.AcceptTick
+                        : SHARED_SVGS.Copy
+                    }
+                    width={16}
+                    height={16}
+                    alt=""
+                    className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                    onClick={() => copyWebhookLink(invoiceLink, 'Invoices')}
+                  />
+                </ZoTooltip>
+              </div>
+              {/* <div
+                className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                onClick={() => {
+                  copyWebhookLink(invoiceLink, 'Invoices');
+                }}
+              >
+                {copied === 'Invoices' ? 'Copied!' : 'Copy Link'}
+              </div> */}
             </div>
-            <div
-              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
-              onClick={() => {
-                copyWebhookLink(invoiceLink, 'Invoices');
-              }}
-            >
-              {copied === 'Invoices' ? 'Copied!' : 'Copy Link'}
+            <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-regular">
+              <div className="zoho-install-view-webhook-container-url-wrapper-label">
+                Products
+              </div>
+              <div className="zoho-install-view-webhook-container-url-wrapper-url">
+                {productsLink}
+                <ZoTooltip
+                  title={copied === 'Products' ? 'Copied!' : 'Copy'}
+                  hideIcon
+                  placement="bottom"
+                >
+                  <img
+                    src={
+                      copied === 'Products'
+                        ? SHARED_SVGS.AcceptTick
+                        : SHARED_SVGS.Copy
+                    }
+                    width={16}
+                    height={16}
+                    alt=""
+                    className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                    onClick={() => copyWebhookLink(productsLink, 'Products')}
+                  />
+                </ZoTooltip>
+              </div>
+              {/* <div
+                className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                onClick={() => {
+                  copyWebhookLink(productsLink, 'Products');
+                }}
+              >
+                {copied === 'Products' ? 'Copied!' : 'Copy Link'}
+              </div> */}
             </div>
-          </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
-            <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Products
+            <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-regular">
+              <div className="zoho-install-view-webhook-container-url-wrapper-label">
+                Credit Notes
+              </div>
+              <div className="zoho-install-view-webhook-container-url-wrapper-url">
+                {creditNotesLink}
+                <ZoTooltip
+                  title={copied === 'CreditNotes' ? 'Copied!' : 'Copy'}
+                  hideIcon
+                  placement="bottom"
+                >
+                  <img
+                    src={
+                      copied === 'CreditNotes'
+                        ? SHARED_SVGS.AcceptTick
+                        : SHARED_SVGS.Copy
+                    }
+                    width={16}
+                    height={16}
+                    alt=""
+                    className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                    onClick={() =>
+                      copyWebhookLink(creditNotesLink, 'CreditNotes')
+                    }
+                  />
+                </ZoTooltip>
+              </div>
+              {/* <div
+                className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                onClick={() => {
+                  copyWebhookLink(creditNotesLink, 'CreditNotes');
+                }}
+              >
+                {copied === 'CreditNotes' ? 'Copied!' : 'Copy Link'}
+              </div> */}
             </div>
-            <div className="zoho-install-view-webhook-container-url-wrapper-url">
-              {productsLink}
+            <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-regular">
+              <div className="zoho-install-view-webhook-container-url-wrapper-label">
+                Payments
+              </div>
+              <div className="zoho-install-view-webhook-container-url-wrapper-url">
+                {paymentLink}
+                <ZoTooltip
+                  title={copied === 'Payments' ? 'Copied!' : 'Copy'}
+                  hideIcon
+                  placement="bottom"
+                >
+                  <img
+                    src={
+                      copied === 'Payments'
+                        ? SHARED_SVGS.AcceptTick
+                        : SHARED_SVGS.Copy
+                    }
+                    width={16}
+                    height={16}
+                    alt=""
+                    className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                    onClick={() => copyWebhookLink(paymentLink, 'Payments')}
+                  />
+                </ZoTooltip>
+              </div>
+              {/* <div
+                className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
+                onClick={() => {
+                  copyWebhookLink(paymentLink, 'Payments');
+                }}
+              >
+                {copied === 'Payments' ? 'Copied!' : 'Copy Link'}
+              </div> */}
             </div>
-            <div
-              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
-              onClick={() => {
-                copyWebhookLink(productsLink, 'Products');
-              }}
-            >
-              {copied === 'Products' ? 'Copied!' : 'Copy Link'}
-            </div>
-          </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
-            <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Credit Notes
-            </div>
-            <div className="zoho-install-view-webhook-container-url-wrapper-url">
-              {creditNotesLink}
-            </div>
-            <div
-              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
-              onClick={() => {
-                copyWebhookLink(creditNotesLink, 'CreditNotes');
-              }}
-            >
-              {copied === 'CreditNotes' ? 'Copied!' : 'Copy Link'}
-            </div>
-          </div>
-          <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
-            <div className="zoho-install-view-webhook-container-url-wrapper-label">
-              Payments
-            </div>
-            <div className="zoho-install-view-webhook-container-url-wrapper-url">
-              {paymentLink}
-            </div>
-            <div
-              className="zoho-install-view-webhook-container-url-wrapper-copy-btn"
-              onClick={() => {
-                copyWebhookLink(paymentLink, 'Payments');
-              }}
-            >
-              {copied === 'Payments' ? 'Copied!' : 'Copy Link'}
-            </div>
-          </div>
-          {/* <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
+            {/* <div className="zoho-install-view-webhook-container-url-wrapper primary-font-regular seller-font-size-small">
             <div className="zoho-install-view-webhook-container-url-wrapper-label">
               Order Inbound
             </div>
@@ -610,6 +738,7 @@ export const ZohoInstallView = ({
               {copied === 'OrderInboundLink' ? 'Copied!' : 'Copy Link'}
             </div>
           </div> */}
+          </div>
         </div>
       </div>
       {openInstructions && (
