@@ -154,6 +154,8 @@ import ProductIcon from './svgs/product-img.svg';
 import SkuTag from './svgs/sku-tag.svg';
 import PriceTag from './svgs/price-tag.svg';
 import linkIcon from './svgs/share-link.svg';
+import CanvasShape from './svgs/canvas-shape.svg';
+import CanvasShapeActive from './svgs/canvas-shape-active.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -296,6 +298,8 @@ export const SVGS = {
   SkuTag,
   PriceTag,
   linkIcon,
+  CanvasShape,
+  CanvasShapeActive,
 };
 
 export const PNGS = {
