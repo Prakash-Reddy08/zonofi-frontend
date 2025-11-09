@@ -94,13 +94,21 @@ export const GalleryViewScreen: React.FC = () => {
 
   const colorPalette = [
     '#00000099',
+    '#000',
+    '#32A7E8',
     '#1E88E5',
-    '#2B5CFF',
+    '#0067FF',
     '#1DB58F',
     '#FFB800',
     '#A04BFF',
     '#FF6F61',
     '#FFFFFF',
+    '#FF3B30',
+    '#34C759',
+    '#FF9500',
+    '#AF52DE',
+    '#5AC8FA',
+    '#FFD60A',
   ];
 
   const shapeOptions: { value: CanvasTagShape; label: string }[] = [
