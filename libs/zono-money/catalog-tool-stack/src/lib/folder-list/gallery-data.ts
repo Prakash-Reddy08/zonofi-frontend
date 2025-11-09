@@ -19,25 +19,124 @@ export const folders = [
 
 export const images = {
   newyear: [
-    { src: tshirts, width: 3, height: 4 },
-    { src: tshirts2, width: 3, height: 4 },
-    { src: diwali, width: 3, height: 4 },
-    { src: diwali2, width: 3, height: 4 },
+    {
+      src: tshirts,
+      name: 'Calvin Kelin T Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: tshirts2,
+      name: 'Zara T Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: diwali,
+      name: 'Gucci T-Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: diwali2,
+      name: 'Nike T-Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
   ],
   diwali: [
-    { src: tshirts, width: 3, height: 4 },
-    { src: diwali, width: 3, height: 4 },
+    {
+      src: tshirts,
+      name: 'Calvin Kelin T Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: diwali,
+      name: 'Gucci T-Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
   ],
+
   newProducts: [
-    { src: diwali2, width: 3, height: 4 },
-    { src: diwali, width: 3, height: 4 },
+    {
+      src: diwali2,
+      name: 'Zara T Shirt',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: diwali,
+      name: 'Calvin Kelin T Shir',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
   ],
   tshirts: [
-    { src: tShirt1, width: 3, height: 4 },
-    { src: tShirt2, width: 3, height: 4 },
-    { src: tShirt3, width: 3, height: 4 },
-    { src: tShirt4, width: 3, height: 4 },
-    { src: tShirt5, width: 3, height: 4 },
-    { src: tShirt6, width: 3, height: 4 },
+    {
+      src: tShirt1,
+      name: 'Allen Solly',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: tShirt2,
+      name: 'Raymond',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: tShirt3,
+      name: "Levi's",
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: tShirt4,
+      name: 'Calvin Kelin',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: tShirt5,
+      name: 'Nike',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
+    {
+      src: tShirt6,
+      name: 'H&M',
+      sku: 'SKU771288219',
+      price: 600,
+      linkUrl:
+        'https://www.pexels.com/photo/cool-man-in-t-shirt-posing-in-studio-20605798/',
+    },
   ],
 };
