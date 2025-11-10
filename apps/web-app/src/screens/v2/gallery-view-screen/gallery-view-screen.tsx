@@ -1,4 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './gallery-view-screen.module.scss';
 import {
@@ -8,6 +14,7 @@ import {
   folders,
 } from '@zonofi/zono-money-catalog-tool-stack';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { toBlob } from 'html-to-image';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
@@ -16,11 +23,35 @@ export const GalleryViewScreen: React.FC = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [openShareSheet, setOpenShareSheet] = useState(false);
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
+  const [isGeneratingSharePayload, setIsGeneratingSharePayload] =
+    useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [shareInfoMessage, setShareInfoMessage] = useState<string | null>(null);
   const [imageTags, setImageTags] = useState<Record<string, CanvasTag[]>>({});
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [activeControlTab, setActiveControlTab] = useState<'shape' | 'color'>(
     'shape'
   );
+  const imageContainerRef = useRef<HTMLDivElement | null>(null);
+  interface ActiveDragState {
+    tagId: string | null;
+    element: HTMLDivElement | null;
+    container: HTMLDivElement | null;
+    containerRect: DOMRect | null;
+    pointerId: number | null;
+    raf: number | null;
+    latest: { x: number; y: number } | null;
+  }
+  const activeDragRef = useRef<ActiveDragState>({
+    tagId: null,
+    element: null,
+    container: null,
+    containerRect: null,
+    pointerId: null,
+    raf: null,
+    latest: null,
+  });
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
@@ -51,34 +82,6 @@ export const GalleryViewScreen: React.FC = () => {
 
   const closePreview = () => setIsPreviewOpen(false);
 
-  const tryNativeShare = async (urls: string[]) => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Shared from ZoTok Catalogue',
-          text: 'Check out these products!',
-          files: [],
-          url: urls[0],
-        });
-      } catch (e) {
-        console.error('Share failed', e);
-      }
-    }
-  };
-
-  const shareWhatsApp = (urls: string[]) => {
-    const text = encodeURIComponent(urls.join(' '));
-    const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank');
-  };
-
-  const shareFacebook = (urls: string[]) => {
-    const url = encodeURIComponent(urls[0]);
-    const quote = encodeURIComponent('Check out these products!');
-    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
-    window.open(fbUrl, '_blank', 'noopener');
-  };
-
   type CanvasTagType = 'name' | 'sku' | 'price' | 'link';
   type CanvasTagShape = 'rect' | 'pill' | 'burst';
 
@@ -90,6 +93,14 @@ export const GalleryViewScreen: React.FC = () => {
     y: number;
     color: string;
     shape: CanvasTagShape;
+  }
+
+  type SharePlatform = 'whatsapp' | 'instagram' | 'facebook' | 'twitter';
+
+  interface SharePayload {
+    blob: Blob;
+    file: File;
+    dataUrl: string;
   }
 
   const colorPalette = [
@@ -145,6 +156,14 @@ export const GalleryViewScreen: React.FC = () => {
   const clamp = (value: number, min: number, max: number) =>
     Math.min(Math.max(value, min), max);
 
+  const blobToDataUrl = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
   const isLightColor = (hex: string) => {
     const normalized = hex.replace('#', '');
     const bigint = parseInt(normalized, 16);
@@ -154,6 +173,88 @@ export const GalleryViewScreen: React.FC = () => {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     return luminance > 180;
   };
+
+  const captureCanvasImage = useCallback(async (): Promise<SharePayload> => {
+    const node = imageContainerRef.current;
+    if (!node) {
+      throw new Error('Preview canvas not available');
+    }
+
+    const rect = node.getBoundingClientRect();
+    const measuredWidth = Math.round(node.offsetWidth || rect.width);
+    const measuredHeight = Math.round(node.offsetHeight || rect.height);
+
+    if (!measuredWidth || !measuredHeight) {
+      throw new Error('Preview canvas dimensions unavailable');
+    }
+
+    const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+    const computedStyles = window.getComputedStyle(node);
+    const backgroundColor =
+      computedStyles.backgroundColor &&
+      computedStyles.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        ? computedStyles.backgroundColor
+        : '#000000';
+
+    const previousInlineStyles: Record<string, string> = {
+      width: node.style.width,
+      height: node.style.height,
+      transform: node.style.transform,
+      transformOrigin: node.style.transformOrigin,
+    };
+
+    node.style.width = `${measuredWidth}px`;
+    node.style.height = `${measuredHeight}px`;
+    node.style.transform = 'none';
+    node.style.transformOrigin = 'top left';
+
+    try {
+      const blob = await toBlob(node, {
+        cacheBust: true,
+        pixelRatio,
+        style: {
+          width: `${measuredWidth}px`,
+          height: `${measuredHeight}px`,
+          transform: 'none',
+          transformOrigin: 'top left',
+          backgroundColor,
+        },
+      });
+
+      if (!blob) {
+        throw new Error('Failed to generate edited image');
+      }
+
+      const dataUrl = await blobToDataUrl(blob);
+      const fileName = `zotok-canvas-${Date.now()}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      return { blob, file, dataUrl };
+    } finally {
+      if (previousInlineStyles.width) {
+        node.style.width = previousInlineStyles.width;
+      } else {
+        node.style.removeProperty('width');
+      }
+
+      if (previousInlineStyles.height) {
+        node.style.height = previousInlineStyles.height;
+      } else {
+        node.style.removeProperty('height');
+      }
+
+      if (previousInlineStyles.transform) {
+        node.style.transform = previousInlineStyles.transform;
+      } else {
+        node.style.removeProperty('transform');
+      }
+
+      if (previousInlineStyles.transformOrigin) {
+        node.style.transformOrigin = previousInlineStyles.transformOrigin;
+      } else {
+        node.style.removeProperty('transform-origin');
+      }
+    }
+  }, [blobToDataUrl]);
 
   const handleAddTag = (type: CanvasTagType) => {
     const activeImage = imgs[activeIndex];
@@ -234,36 +335,88 @@ export const GalleryViewScreen: React.FC = () => {
     }
   };
 
-  const updateTagForImage = (
-    src: string,
-    tagId: string,
-    updater: (tag: CanvasTag) => CanvasTag
-  ) => {
-    setImageTags((prev) => {
-      const currentTags = prev[src] ?? [];
-      const updatedTags = currentTags.map((tag) =>
-        tag.id === tagId ? updater(tag) : tag
-      );
-      return {
-        ...prev,
-        [src]: updatedTags,
-      };
+  const updateTagForImage = useCallback(
+    (src: string, tagId: string, updater: (tag: CanvasTag) => CanvasTag) => {
+      setImageTags((prev) => {
+        const currentTags = prev[src] ?? [];
+        const updatedTags = currentTags.map((tag) =>
+          tag.id === tagId ? updater(tag) : tag
+        );
+        return {
+          ...prev,
+          [src]: updatedTags,
+        };
+      });
+    },
+    []
+  );
+
+  const applyLatestDragPosition = () => {
+    const dragState = activeDragRef.current;
+    if (dragState.raf !== null) {
+      cancelAnimationFrame(dragState.raf);
+      dragState.raf = null;
+    }
+    if (dragState.element && dragState.latest) {
+      dragState.element.style.left = `${dragState.latest.x}%`;
+      dragState.element.style.top = `${dragState.latest.y}%`;
+    }
+  };
+
+  const resetActiveDragState = () => {
+    const dragState = activeDragRef.current;
+    if (dragState.raf !== null) {
+      cancelAnimationFrame(dragState.raf);
+    }
+    dragState.tagId = null;
+    dragState.element = null;
+    dragState.container = null;
+    dragState.containerRect = null;
+    dragState.pointerId = null;
+    dragState.raf = null;
+    dragState.latest = null;
+  };
+
+  const scheduleDragDomUpdate = (xPercent: number, yPercent: number) => {
+    const dragState = activeDragRef.current;
+    dragState.latest = { x: xPercent, y: yPercent };
+    if (dragState.raf !== null) {
+      return;
+    }
+    dragState.raf = requestAnimationFrame(() => {
+      dragState.raf = null;
+      const currentState = activeDragRef.current;
+      if (!currentState.element || !currentState.latest) {
+        return;
+      }
+      currentState.element.style.left = `${currentState.latest.x}%`;
+      currentState.element.style.top = `${currentState.latest.y}%`;
     });
   };
 
-  const handleTagPositionUpdate = (
-    tagId: string,
-    xPercent: number,
-    yPercent: number
-  ) => {
-    const activeImage = imgs[activeIndex];
-    if (!activeImage) return;
-    updateTagForImage(activeImage.src, tagId, (tag) => ({
-      ...tag,
-      x: clamp(xPercent, 5, 95),
-      y: clamp(yPercent, 5, 95),
-    }));
-  };
+  useEffect(
+    () => () => {
+      const dragState = activeDragRef.current;
+      if (dragState.raf !== null) {
+        cancelAnimationFrame(dragState.raf);
+        dragState.raf = null;
+      }
+    },
+    []
+  );
+
+  const handleTagPositionUpdate = useCallback(
+    (tagId: string, xPercent: number, yPercent: number) => {
+      const activeImage = imgs[activeIndex];
+      if (!activeImage) return;
+      updateTagForImage(activeImage.src, tagId, (tag) => ({
+        ...tag,
+        x: clamp(xPercent, 5, 95),
+        y: clamp(yPercent, 5, 95),
+      }));
+    },
+    [activeIndex, imgs, updateTagForImage]
+  );
 
   const handleShapeChange = (shape: CanvasTagShape) => {
     if (!activeTagId) return;
@@ -289,6 +442,158 @@ export const GalleryViewScreen: React.FC = () => {
     setActiveTagId(null);
     setActiveControlTab('shape');
   };
+
+  const closeShareSheet = useCallback(() => {
+    setOpenShareSheet(false);
+    setShareError(null);
+    setShareInfoMessage(null);
+    setSharePayload(null);
+  }, []);
+
+  const downloadShareImage = useCallback(() => {
+    if (!sharePayload?.dataUrl) return;
+    const link = document.createElement('a');
+    link.href = sharePayload.dataUrl;
+    link.download = `zotok-canvas-${Date.now()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setShareInfoMessage(
+      'Edited image downloaded. Upload it to your preferred app to share.'
+    );
+  }, [sharePayload]);
+
+  const handleManualShare = useCallback(
+    async (platform: SharePlatform) => {
+      if (!sharePayload?.dataUrl) return;
+      const message =
+        selected.length > 1
+          ? `Check out ${selected.length} products from ZoTok Catalogue!`
+          : 'Check out this product from ZoTok Catalogue!';
+      const encodedMessage = encodeURIComponent(message);
+      const encodedDataUrl = encodeURIComponent(sharePayload.dataUrl);
+
+      const open = (url: string) =>
+        window.open(url, '_blank', 'noopener,noreferrer');
+
+      switch (platform) {
+        case 'whatsapp':
+          open(`https://wa.me/?text=${encodedMessage}%0A${encodedDataUrl}`);
+          break;
+        case 'facebook':
+          open(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodedDataUrl}&quote=${encodedMessage}`
+          );
+          break;
+        case 'twitter':
+          open(
+            `https://twitter.com/intent/tweet?text=${encodedMessage}&url=${encodedDataUrl}`
+          );
+          break;
+        case 'instagram':
+          open('https://www.instagram.com/');
+          break;
+        default:
+          break;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(sharePayload.dataUrl);
+          setShareInfoMessage(
+            'Edited image copied to clipboard. Paste it after the app opens.'
+          );
+        } catch {
+          setShareInfoMessage(
+            'If the image is not attached automatically, use the download option and upload it manually.'
+          );
+        }
+      }
+    },
+    [selected.length, sharePayload]
+  );
+  useEffect(() => {
+    if (!openShareSheet) {
+      setShareInfoMessage(null);
+    }
+  }, [openShareSheet]);
+
+  const handleShareClick = useCallback(async () => {
+    if (isGeneratingSharePayload || imgs.length === 0) return;
+    setShareError(null);
+    setIsGeneratingSharePayload(true);
+
+    try {
+      if (activeTagId) {
+        setActiveTagId(null);
+        setActiveControlTab('shape');
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(null))
+        );
+      }
+      const payload = await captureCanvasImage();
+      setSharePayload(payload);
+
+      if (navigator.share) {
+        const activeImage = imgs[activeIndex];
+        const shareTitle = activeImage
+          ? `${activeImage.name} • ZoTok Catalogue`
+          : 'ZoTok Catalogue';
+        const shareText =
+          selected.length > 1
+            ? `Check out ${selected.length} products from ZoTok Catalogue!`
+            : 'Check out this product from ZoTok Catalogue!';
+
+        const shareData: ShareData = {
+          title: shareTitle,
+          text: shareText,
+        };
+
+        if (
+          typeof navigator.canShare === 'function' &&
+          navigator.canShare({ files: [payload.file] })
+        ) {
+          shareData.files = [payload.file];
+        } else {
+          shareData.url = payload.dataUrl;
+        }
+
+        try {
+          await navigator.share(shareData);
+          setSharePayload(null);
+          setIsGeneratingSharePayload(false);
+          return;
+        } catch (error) {
+          const err = error as DOMException;
+          if (err?.name === 'AbortError') {
+            setIsGeneratingSharePayload(false);
+            return;
+          }
+          console.warn(
+            'Native share failed, falling back to manual share',
+            error
+          );
+        }
+      }
+
+      setOpenShareSheet(true);
+    } catch (error) {
+      console.error('Failed to prepare share payload', error);
+      setShareError(
+        'We could not generate the edited image. Please try again in a moment.'
+      );
+      setOpenShareSheet(true);
+    } finally {
+      setIsGeneratingSharePayload(false);
+    }
+  }, [
+    activeIndex,
+    activeTagId,
+    captureCanvasImage,
+    imgs,
+    isGeneratingSharePayload,
+    selected.length,
+  ]);
 
   if (!folderId) {
     return (
@@ -339,7 +644,6 @@ export const GalleryViewScreen: React.FC = () => {
     if (!isPreviewOpen) return null;
     const active = imgs[activeIndex];
     const imageTagsForActive = getTagsForImage(active?.src);
-    const imageContainerRef = useRef<HTMLDivElement | null>(null);
 
     const onCanvasPointerDown = (
       event: React.PointerEvent<HTMLDivElement>,
@@ -351,27 +655,76 @@ export const GalleryViewScreen: React.FC = () => {
       const container = imageContainerRef.current;
       if (!container) return;
 
-      container.setPointerCapture(event.pointerId);
-      const rect = container.getBoundingClientRect();
+      const pointerId = event.pointerId;
+      const tagElement = event.currentTarget as HTMLDivElement;
+      container.setPointerCapture(pointerId);
+
+      const dragState = activeDragRef.current;
+      if (dragState.raf !== null) {
+        cancelAnimationFrame(dragState.raf);
+        dragState.raf = null;
+      }
+      dragState.tagId = tagId;
+      dragState.element = tagElement;
+      dragState.container = container;
+      dragState.containerRect = container.getBoundingClientRect();
+      dragState.pointerId = pointerId;
+      dragState.latest = null;
 
       const moveHandler = (moveEvent: PointerEvent) => {
-        const x = ((moveEvent.clientX - rect.left) / rect.width) * 100;
-        const y = ((moveEvent.clientY - rect.top) / rect.height) * 100;
-        handleTagPositionUpdate(tagId, x, y);
-      };
+        if (moveEvent.pointerId !== pointerId) return;
+        const currentState = activeDragRef.current;
+        const currentContainer = currentState.container;
+        if (!currentContainer) return;
 
-      const cleanup = () => {
-        document.removeEventListener('pointermove', moveHandler);
-        document.removeEventListener('pointerup', cleanup);
-        document.removeEventListener('pointercancel', cleanup);
-        if (container.hasPointerCapture(event.pointerId)) {
-          container.releasePointerCapture(event.pointerId);
+        if (moveEvent.cancelable) {
+          moveEvent.preventDefault();
         }
+
+        const rect = currentContainer.getBoundingClientRect();
+        currentState.containerRect = rect;
+
+        if (!rect.width || !rect.height) return;
+
+        const rawX = ((moveEvent.clientX - rect.left) / rect.width) * 100;
+        const rawY = ((moveEvent.clientY - rect.top) / rect.height) * 100;
+        const clampedX = clamp(rawX, 5, 95);
+        const clampedY = clamp(rawY, 5, 95);
+
+        scheduleDragDomUpdate(clampedX, clampedY);
       };
 
-      document.addEventListener('pointermove', moveHandler);
-      document.addEventListener('pointerup', cleanup);
-      document.addEventListener('pointercancel', cleanup);
+      const handlePointerEnd = (endEvent: PointerEvent) => {
+        if (endEvent.pointerId !== pointerId) return;
+
+        document.removeEventListener('pointermove', moveHandler);
+        document.removeEventListener('pointerup', handlePointerEnd);
+        document.removeEventListener('pointercancel', handlePointerEnd);
+
+        const currentState = activeDragRef.current;
+        const latest = currentState.latest;
+        const draggedTagId = currentState.tagId;
+
+        if (
+          currentState.container &&
+          currentState.pointerId === pointerId &&
+          currentState.container.hasPointerCapture(pointerId)
+        ) {
+          currentState.container.releasePointerCapture(pointerId);
+        }
+
+        applyLatestDragPosition();
+
+        if (draggedTagId && latest) {
+          handleTagPositionUpdate(draggedTagId, latest.x, latest.y);
+        }
+
+        resetActiveDragState();
+      };
+
+      document.addEventListener('pointermove', moveHandler, { passive: false });
+      document.addEventListener('pointerup', handlePointerEnd);
+      document.addEventListener('pointercancel', handlePointerEnd);
     };
 
     return (
@@ -457,6 +810,7 @@ export const GalleryViewScreen: React.FC = () => {
                   style={{
                     left: `${tag.x}%`,
                     top: `${tag.y}%`,
+                    transform: 'translate(-50%, -50%)',
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -474,7 +828,12 @@ export const GalleryViewScreen: React.FC = () => {
                         ? styles.canvasTagBurst
                         : styles.canvasTagRect
                     }`}
-                    style={tagStyle}
+                    style={{
+                      ...tagStyle,
+                      backgroundColor:
+                        tag.shape === 'burst' ? 'transparent' : tag.color,
+                      color: textColor,
+                    }}
                     aria-pressed={isSelected}
                   >
                     <span>{tag.text}</span>
@@ -541,19 +900,16 @@ export const GalleryViewScreen: React.FC = () => {
             </button>
             <button
               className={styles.fab}
-              onClick={() => {
-                const urls =
-                  selected.length > 0 ? selected : active ? [active.src] : [];
-                if (urls.length === 0) return;
-                if (typeof (navigator as any).share === 'function') {
-                  tryNativeShare(urls);
-                } else {
-                  setOpenShareSheet(true);
-                }
-              }}
+              onClick={handleShareClick}
               aria-label="Share"
+              disabled={isGeneratingSharePayload}
+              aria-busy={isGeneratingSharePayload}
             >
-              <img src={SVGS.ForwardIcon} alt="forward" />
+              {isGeneratingSharePayload ? (
+                <span className={styles.loadingSpinner} aria-hidden="true" />
+              ) : (
+                <img src={SVGS.ForwardIcon} alt="forward" />
+              )}
             </button>
           </div>
         )}
@@ -679,40 +1035,76 @@ export const GalleryViewScreen: React.FC = () => {
           <div className={styles.shareSheet} role="dialog" aria-modal="true">
             <div className={styles.shareSheetContent}>
               <div className={styles.shareSheetHeader}>Share via</div>
+              {shareError && (
+                <div className={styles.shareSheetError} role="alert">
+                  {shareError}
+                </div>
+              )}
+              {sharePayload?.dataUrl && (
+                <div className={styles.shareSheetPreview}>
+                  <img
+                    src={sharePayload.dataUrl}
+                    alt="Edited preview ready to share"
+                  />
+                  <button
+                    type="button"
+                    onClick={downloadShareImage}
+                    className={styles.shareSheetDownload}
+                  >
+                    Download edited image
+                  </button>
+                </div>
+              )}
+              {shareInfoMessage && (
+                <div
+                  className={styles.shareSheetInfo}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {shareInfoMessage}
+                </div>
+              )}
               <div className={styles.shareSheetButtons}>
                 <button
-                  onClick={() => {
-                    const urls =
-                      selected.length > 0
-                        ? selected
-                        : active
-                        ? [active.src]
-                        : [];
-                    shareWhatsApp(urls);
-                  }}
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonWhatsapp}`}
+                  onClick={() => handleManualShare('whatsapp')}
+                  disabled={!sharePayload}
                 >
                   WhatsApp
                 </button>
                 <button
-                  onClick={() => {
-                    const urls =
-                      selected.length > 0
-                        ? selected
-                        : active
-                        ? [active.src]
-                        : [];
-                    shareFacebook(urls);
-                  }}
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonInstagram}`}
+                  onClick={() => handleManualShare('instagram')}
+                  disabled={!sharePayload}
+                >
+                  Instagram
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonFacebook}`}
+                  onClick={() => handleManualShare('facebook')}
+                  disabled={!sharePayload}
                 >
                   Facebook
                 </button>
                 <button
-                  onClick={() => setOpenShareSheet(false)}
-                  className={styles.cancelBtn}
+                  type="button"
+                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonTwitter}`}
+                  onClick={() => handleManualShare('twitter')}
+                  disabled={!sharePayload}
                 >
-                  Cancel
+                  Twitter / X
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={closeShareSheet}
+                className={styles.cancelBtn}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         )}

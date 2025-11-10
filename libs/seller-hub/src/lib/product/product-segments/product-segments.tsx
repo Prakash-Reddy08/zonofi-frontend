@@ -2,7 +2,6 @@ import { ProductSegment, ProductSegmentMetric } from '@zonofi/zono-money-store';
 import React from 'react';
 import { ExpandableMenu, ExpandableMenuItem, TagChip } from '../../components';
 import './product-segments.scss';
-import { View } from '../../common';
 
 const SegmentsDisplayMap: Record<ProductSegmentMetric, string> = {
   [ProductSegmentMetric.NON_MOVING]: '⏸️ Non Moving',
@@ -66,9 +65,9 @@ export const ProductSegments: React.FC<ProductSegmentsProps> = ({
       mainContent={mainContent}
       additionalItems={additionalItems}
       triggerComponent={(count, onToggle) => (
-        <View onPress={onToggle}>
+        <div onClick={onToggle}>
           <TagChip tagName={`+${count}`} needTagIcon={false} variant="gray" />
-        </View>
+        </div>
       )}
       className="product-segments"
       popupClassName="segment-tags-popup"
