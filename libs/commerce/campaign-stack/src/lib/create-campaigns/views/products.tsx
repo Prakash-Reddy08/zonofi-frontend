@@ -236,7 +236,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             count={campaignData?.assignedParsedProductIds?.length ?? 0}
             text={
               parsedSelectedProducts
-                ? 'products in Primary are selected.'
+                ? 'products are selected.'
                 : 'products on this page are selected.'
             }
             isSelectedAll={parsedSelectedProducts}

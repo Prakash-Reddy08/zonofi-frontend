@@ -286,7 +286,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             count={selectedIds?.length ?? 0}
             text={
               allCustomerSelection
-                ? 'customers in Primary are selected.'
+                ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
             isSelectedAll={allCustomerSelection}
