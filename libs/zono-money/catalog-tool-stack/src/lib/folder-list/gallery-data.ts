@@ -1,3 +1,5 @@
+import { listGallery, getSignedImageUrl } from '../services/s3GalleryService';
+
 import tshirts from './images/image-14.png';
 import tshirts2 from './images/image-15.png';
 import diwali from './images/image-16.png';

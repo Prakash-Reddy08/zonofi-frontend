@@ -12,12 +12,14 @@ import {
   images,
   FolderList,
   folders,
+  useGalleryData,
 } from '@zonofi/zono-money-catalog-tool-stack';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { toBlob } from 'html-to-image';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
+  const { galleryFolders, files, loading, error } = useGalleryData();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -52,6 +54,8 @@ export const GalleryViewScreen: React.FC = () => {
     raf: null,
     latest: null,
   });
+
+  console.log('galleryFolders', galleryFolders, files, loading, error);
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
