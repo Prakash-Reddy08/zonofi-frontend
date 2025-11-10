@@ -46,7 +46,7 @@ import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
-import { MemberChip, MemberType } from './member-chip/member-chip';
+import { MemberChip, MemberType } from './member-chip';
 
 export interface TostMsg {
   toast: boolean;
