@@ -15,12 +15,18 @@ export const CustomerProfileScreen: React.FC = () => {
     mobileNumber,
     modules,
     outStandingAmount,
+    onBack,
   } = useCustomerProfileScreen();
 
   return (
     <div className="customer-profile-screen">
       <div className="customer-profile-screen-header">
-        <img src={SVGS.BackIcon} alt="" className="back-icon" />
+        <img
+          src={SVGS.BackIcon}
+          alt=""
+          className="back-icon"
+          onClick={onBack}
+        />
         <span className="customer-profile-screen-header-text font-semibold">
           Customer Profile
         </span>

@@ -30,9 +30,10 @@ export const UnauthorizedScreen: React.FC = () => {
         </Text>
         <View>
           <CommonButton
-            text="Home"
+            text="Back"
             onPress={() => {
-              navigate(SELLER_WEBAPP_ROUTES.LOGIN);
+              navigate(-1);
+              // navigate(SELLER_WEBAPP_ROUTES.LOGIN);
             }}
             style={{
               width: 100,
