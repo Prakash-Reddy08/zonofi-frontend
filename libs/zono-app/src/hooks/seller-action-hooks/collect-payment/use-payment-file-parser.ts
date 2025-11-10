@@ -76,7 +76,7 @@ export const usePaymentFileParser = ({
       const modeKey = Object.keys(PaymentModeType).find(
         (key) => key === res.paymentMode.toUpperCase()
       ) as keyof typeof PaymentModeType;
-      const mode = PaymentModeType[modeKey];
+      const mode = PaymentModeType[modeKey] || res.paymentMode;
       setPaymentState((prev) => ({
         ...prev,
         selectedPaymentMode: mode as PaymentModeType,

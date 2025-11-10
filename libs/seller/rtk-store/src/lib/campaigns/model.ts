@@ -1205,6 +1205,7 @@ export interface DeleteCampaignAudienceRequest {
     customerGroupIds?: string[];
     dynamicSegmentIds?: string[];
     customerIds?: string[];
+    isSelectAllCustomers?: boolean;
   };
 }
 

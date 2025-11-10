@@ -138,7 +138,24 @@ import AddedToCart from './svgs/added-to-cart.svg';
 import { ReactComponent as RightArrowComp } from './svgs/right-arrow.svg';
 import { ReactComponent as EditIconComp } from './svgs/edit-icon.svg';
 import OtherDetailsIcon from './svgs/other-details-icon.svg';
-
+import Merchandising from './svgs/merchandising.svg';
+import FolderIcon from './svgs/folder-icon.svg';
+import CheckBoxTick from './svgs/check-box-tick.svg';
+import CheckBoxUnTick from './svgs/check-box-un-tick.svg';
+import ShareIcon from './svgs/share-icon.svg';
+import MasonryGridIcon from './svgs/masonry-grid.svg';
+import CarouselViewIcon from './svgs/carousel-view.svg';
+import BackIcon from './svgs/back-icon.svg';
+import CloseIcon from './svgs/close-icon.svg';
+import ForwardIcon from './svgs/forward-icon.svg';
+import ProductIcon from './svgs/product-img.svg';
+import SkuTag from './svgs/sku-tag.svg';
+import PriceTag from './svgs/price-tag.svg';
+import linkIcon from './svgs/share-link.svg';
+import CanvasShape from './svgs/canvas-shape.svg';
+import CanvasShapeActive from './svgs/canvas-shape-active.svg';
+import CopyIconGray from './svgs/copy.svg';
+import BankIcon from './svgs/bank-icon.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -205,6 +222,7 @@ export const SVGS = {
   ErrorIcon,
   DiscountIconFindProduct,
   InvoiceFileIcon,
+  Merchandising,
   DownloadInvoiceIcon,
   SearchIcon,
   CartIconOrder,
@@ -264,6 +282,23 @@ export const SVGS = {
   RightArrowComp,
   EditIconComp,
   OtherDetailsIcon,
+  FolderIcon,
+  CheckBoxTick,
+  CheckBoxUnTick,
+  ShareIcon,
+  MasonryGridIcon,
+  CarouselViewIcon,
+  CloseIcon,
+  BackIcon,
+  ForwardIcon,
+  ProductIcon,
+  SkuTag,
+  PriceTag,
+  linkIcon,
+  CanvasShape,
+  CanvasShapeActive,
+  CopyIconGray,
+  BankIcon,
 };
 
 export const PNGS = {

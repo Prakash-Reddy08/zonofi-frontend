@@ -65,14 +65,14 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           <GetString
             text={
               !_.isNull(campaginDetails?.data?.eventTriggers)
-                ? campaginDetails?.data?.eventTriggers
+                ? 'Event'
                 : !_.isNull(campaginDetails?.data?.adSource)
-                  ? campaginDetails?.data?.adSource
-                  : campaginDetails?.data?.audienceType === 'static'
-                    ? 'Standard'
-                    : campaginDetails?.data?.audienceType === 'dynamic'
-                      ? 'Segments'
-                      : ''
+                ? campaginDetails?.data?.adSource
+                : campaginDetails?.data?.audienceType === 'static'
+                ? 'Standard'
+                : campaginDetails?.data?.audienceType === 'dynamic'
+                ? 'Segments'
+                : ''
             }
           />
         )}

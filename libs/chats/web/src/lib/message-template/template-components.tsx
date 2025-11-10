@@ -12,6 +12,7 @@ import { VideoView } from './video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
+import { AudioBubble } from './audio-bubble/audio-bubble';
 
 export const TemplateComponents = (
   variant: MessageVariant
@@ -66,6 +67,20 @@ export const TemplateComponents = (
   },
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
+  audio: (templateName: string, text: string, file?: FileParams[]) => {
+    console.log('test: file: ', file);
+    return (
+      <div>
+        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
+          <AudioBubble
+            filename={filename}
+            link={link || ''}
+            generateLinkParams={generateLinkParams}
+          />
+        ))}
+      </div>
+    );
+  },
   document: (templateName: string, text: string, file?: FileParams[]) => (
     <div>
       {text.length > 0 && (

@@ -1,3 +1,8 @@
+.payment-media-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .payment-details-media-container {
   margin-top: 12px;
   background-color: var(--white);

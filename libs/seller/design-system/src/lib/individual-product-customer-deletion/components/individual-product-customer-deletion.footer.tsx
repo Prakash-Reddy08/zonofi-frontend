@@ -67,7 +67,14 @@ export const IndividualProductCustomerDeletionFooter = ({
           </>
         )}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'row' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          gap: '16px',
+          marginRight: '55px',
+        }}
+      >
         {type === DeleteStatusEnum.INDIVIDUALCUSTOMER ||
         type === DeleteStatusEnum.INDIVIDUALPRODUCT ? (
           <ZoButton
@@ -90,7 +97,14 @@ export const IndividualProductCustomerDeletionFooter = ({
           <button
             className="close-btn btn"
             style={{
-              marginRight: '16%',
+              // marginRight: '16%',
+              width: '44px',
+              height: '44px',
+              borderRadius: '4px',
+              backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'background-color 0.2s ease',
             }}
             onClick={() => {
               console.log('Close clicked');

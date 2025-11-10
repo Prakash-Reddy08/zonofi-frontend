@@ -1,6 +1,5 @@
 import React from 'react';
 import './payment-invoice-card.scss';
-import { View } from '../../common';
 import { InvoiceCard } from '../../invoice';
 import { Invoice } from '@zonofi/zono-money-store';
 import { HeaderCard } from '../../components';
@@ -13,13 +12,13 @@ export const PaymentInvoiceCard: React.FC<PaymentInvoiceCardProps> = ({
   paymentInvoice,
 }) => {
   return (
-    <View>
+    <div>
       <HeaderCard
         title={'SELECT INVOICES'}
         subtitle={'Linked payment to outstanding invoices'}
       />
 
-      <View className="payment-details-invoice-container">
+      <div className="payment-details-invoice-container">
         {paymentInvoice?.map((invoiceItem) => (
           <InvoiceCard
             key={invoiceItem.id}
@@ -27,7 +26,7 @@ export const PaymentInvoiceCard: React.FC<PaymentInvoiceCardProps> = ({
             isDisable
           />
         ))}
-      </View>
-    </View>
+      </div>
+    </div>
   );
 };

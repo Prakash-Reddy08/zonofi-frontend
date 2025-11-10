@@ -16,7 +16,11 @@ import React, {
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
-import { getCurrencySign, splitPhoneNumber } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getPhoneMaxLength,
+  splitPhoneNumber,
+} from '@zonofi/common';
 import { CountryCodeSelector } from './country-code-selector';
 import { i18nService } from '@zonofi/i18n';
 
@@ -213,6 +217,13 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     string | undefined
   >();
 
+  const effectiveMaxLength = useMemo(() => {
+    if (inputVariant === 'phone') {
+      return getPhoneMaxLength();
+    }
+    return maxLength;
+  }, [inputVariant, maxLength]);
+
   useEffect(() => {
     setVal(inputType === 'number' && value ? Number(value) : value || '');
   }, [value, inputType]);
@@ -263,7 +274,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
 
         if (!/^\d+$/.test(inputValue)) return;
 
-        if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
+        const maxLen =
+          inputVariant === 'phone' ? getPhoneMaxLength() : effectiveMaxLength;
+
+        if (!_.isUndefined(maxLen) && inputValue.length > maxLen) return;
 
         const numericValue = Number(inputValue);
 
@@ -379,8 +393,9 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       },
       startAdornment: getPrefix(),
       endAdornment: endAdornment || undefined,
+      maxLength,
     }),
-    [endAdornment, inputStyles, getPrefix]
+    [inputStyles, getPrefix, endAdornment, maxLength]
   );
 
   return (
@@ -395,8 +410,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
               error
                 ? 'input_text__error'
                 : isFocused
-                  ? 'input_text__focused'
-                  : ''
+                ? 'input_text__focused'
+                : ''
             }`}
             style={{
               ...customZoInputContainerTitle,
@@ -460,6 +475,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           type: inputType,
           onKeyDown: handleKeyDown,
           dir: textDirection,
+          maxLength: effectiveMaxLength,
           ...inputFieldProps,
           style: mergedStyles,
         }}

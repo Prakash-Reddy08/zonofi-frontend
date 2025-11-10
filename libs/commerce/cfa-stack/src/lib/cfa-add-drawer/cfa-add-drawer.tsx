@@ -240,7 +240,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       country: 'IN',
       workspaceId: workspaceId ?? '',
       cityName: cfaDetails?.city ?? '',
-      phone: cfaDetails?.phone ?? '',
+      phone: cfaDetails?.phone ? `91${cfaDetails?.phone}` : '',
       email: cfaDetails?.email ?? '',
       physicalAddress: {
         address1:
@@ -264,10 +264,10 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 
     console.log('CfaAddDrawer', payloadBody);
 
-    // createCfaAPI({
-    //   workspaceId: workspaceId,
-    //   body: payloadBody,
-    // });
+    createCfaAPI({
+      workspaceId: workspaceId,
+      body: payloadBody,
+    });
   };
 
   const onBulkEditSave = () => {
@@ -311,7 +311,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         ...prevState,
         name: cfaResponse?.supplierName,
         code: cfaResponse?.fulfillmentLocationCode,
-        phone: cfaResponse?.phone,
+        phone: cfaResponse?.phone.slice(2),
         email: cfaResponse?.email,
         address: cfaResponse?.fulfillmentAddress,
         pin: cfaResponse?.postalCode,

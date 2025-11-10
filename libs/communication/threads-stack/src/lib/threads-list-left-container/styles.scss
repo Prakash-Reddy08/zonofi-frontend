@@ -249,12 +249,13 @@
     .avatar-with-icon {
       position: relative;
       display: inline-block;
+      margin-right: 6px;
     }
 
     .avatar-icon-badge {
       position: absolute;
-      bottom: 0;
-      right: 0;
+      bottom: 0px;
+      right: 5px;
       width: 16px;
       height: 16px;
       // background-color: #ffffff;
@@ -399,6 +400,7 @@
     .threads-list-item {
       position: absolute;
       width: 100%;
+      padding-left: 12px;
       transform-origin: 0 0;
       transition: transform 0.2s ease-out;
     }

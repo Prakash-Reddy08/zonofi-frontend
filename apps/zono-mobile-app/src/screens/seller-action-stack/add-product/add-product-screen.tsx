@@ -7,7 +7,6 @@ import {
 import {
   AddProductGroupModalRef,
   AddProductScreenEnum,
-  checkPhotoPermission,
   colors,
   globalStyles,
   ScreenWrapper,
@@ -89,14 +88,14 @@ export const AddProductScreen: React.FC<
         currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
         ? Strings.PRODUCT_DETAILS
         : currentScreen === AddProductScreenEnum.OTHER_DETAILS
-          ? Strings.OTHER_DETAILS_OPTIONAL
-          : Strings.UPDATE_PRODUCT;
+        ? Strings.OTHER_DETAILS_OPTIONAL
+        : Strings.UPDATE_PRODUCT;
     } else {
       return currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
         ? Strings.PREVIEW_PRODUCT_DETAILS
         : currentScreen === AddProductScreenEnum.OTHER_DETAILS
-          ? Strings.OTHER_DETAILS_OPTIONAL
-          : Strings.ADD_PRODUCT;
+        ? Strings.OTHER_DETAILS_OPTIONAL
+        : Strings.ADD_PRODUCT;
     }
   }, [currentScreen, isProductDetails, isProductDetailLoading]);
 

@@ -24,6 +24,7 @@ type TemplateComponentsType =
   | 'footer'
   | 'button'
   | 'location'
+  | 'audio'
   | 'contact';
 
 export type TemplateComponentsProps = Record<
@@ -50,8 +51,9 @@ const extractParameters = (
   const imageParameters: FileParams[] = [];
   const videoParameters: FileParams[] = [];
   const documentParameters: FileParams[] = [];
+  const audioParameters: FileParams[] = [];
 
-  parameters.forEach(({ text, image, document, video }) => {
+  parameters.forEach(({ text, image, document, video, audio }) => {
     if (text && text.trim().length > 0) {
       textParameters.push(text);
     }
@@ -73,6 +75,12 @@ const extractParameters = (
         generateLinkParams: generateFileUrlPayload?.('document'),
       });
     }
+    if (audio) {
+      audioParameters.push({
+        ...audio,
+        generateLinkParams: generateFileUrlPayload?.('document'),
+      });
+    }
   });
 
   return {
@@ -80,6 +88,7 @@ const extractParameters = (
     imageParameters,
     videoParameters,
     documentParameters,
+    audioParameters,
   };
 };
 
@@ -143,6 +152,7 @@ export const useRenderTemplateUi = (
         imageParameters,
         textParameters,
         videoParameters,
+        audioParameters,
       } = extractParameters(parameters, generateFileUrlPayload);
 
       let templateType: TemplateComponentsType = 'body';
@@ -163,6 +173,8 @@ export const useRenderTemplateUi = (
             templateType = 'image';
           } else if (videoParameters.length > 0) {
             templateType = 'video';
+          } else if (audioParameters.length > 0) {
+            templateType = 'audio';
           } else if (documentParameters.length > 0) {
             templateType = 'document';
           } else {
@@ -191,6 +203,7 @@ export const useRenderTemplateUi = (
         ...videoParameters,
         ...imageParameters,
         ...documentParameters,
+        ...audioParameters,
       ]);
 
       if (!isNull(bannerData) && templateType === 'body') {

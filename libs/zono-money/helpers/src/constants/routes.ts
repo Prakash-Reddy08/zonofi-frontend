@@ -36,4 +36,6 @@ export const WEBROUTES = {
   PRODUCT_DETAILS: '/product',
   REORDER: '/reorder',
   SURVEY_FORM: '/survey',
+  CATALOG_TOOL: '/catalog-tool',
+  PAYMENT_ADVICE: '/payment-advice',
 };

@@ -61,5 +61,6 @@ export const FIELD_OPS_ROUTES = {
   PAYMENT: '/daybook/payments',
   ORDER_DETAILS: '/daybook/orders/details',
   INVOICE_DETAILS: '/daybook/invoices/:invoiceId',
-  PAYMENT_DETAILS: '/daybook/payments/:paymentId',
+  PAYMENT_DETAILS: '/daybook/payments/details',
+  VIEW_SELECTED_INVOICES: '/daybook/invoices/selected',
 };
