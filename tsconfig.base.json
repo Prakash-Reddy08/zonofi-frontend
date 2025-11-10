@@ -5,6 +5,7 @@
     "sourceMap": true,
     "declaration": false,
     "strict": false,
+    "alwaysStrict": false,
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
@@ -16,6 +17,7 @@
     "lib": ["es2022", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
+    "incremental": true,
     "noUnusedLocals": false,
     "noImplicitReturns": false,
     "jsx": "react-jsx",
@@ -178,5 +180,15 @@
       "support/Module": ["apps/support-web-app/src/remote-entry.ts"]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp",
+    "dist",
+    "build",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.e2e.ts",
+    "coverage",
+    ".nx/cache"
+  ]
 }
