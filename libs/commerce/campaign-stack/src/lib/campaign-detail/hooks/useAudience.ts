@@ -121,6 +121,8 @@ export const useAudienceList = (props: AudienceListProps) => {
     }
   }, [searchKey]);
 
+  console.log(selectedIds, 'return the selectedIds');
+
   const downloadCampaignAudience = () => {
     const channelId =
       getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
@@ -179,7 +181,11 @@ export const useAudienceList = (props: AudienceListProps) => {
             selectedIds?.filter((x) => !currentPageIds?.includes(x))
           );
         } else {
-          currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
+          if (currentPageIds) {
+            setSelectedIds((prev) =>
+              Array.from(new Set([...prev, ...currentPageIds]))
+            );
+          }
         }
       }
     },
@@ -189,9 +195,10 @@ export const useAudienceList = (props: AudienceListProps) => {
             {
               text: 'Select this Page',
               onClick: () => {
-                currentPageIds &&
-                  currentPageIds &&
-                  setSelectedIds([...selectedIds, ...currentPageIds]);
+                setSelectedIds((prev) =>
+                  Array.from(new Set([...prev, ...currentPageIds]))
+                );
+
                 setAllCustomerSelection(false);
               },
             },
