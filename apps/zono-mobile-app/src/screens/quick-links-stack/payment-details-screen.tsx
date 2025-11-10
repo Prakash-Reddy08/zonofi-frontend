@@ -156,7 +156,7 @@ export const PaymentDetailsScreen: React.FC<
             },
           });
         }}
-        onMenuOptionClick={isPermittedToEdit && onMenuOptionClick}
+        onMenuOptionClick={isPermittedToAcceptReject && onMenuOptionClick}
       />
 
       <ScrollView
