@@ -305,6 +305,7 @@ export enum ThreadsScreenTabs {
   Conversations = 'Conversations',
   Customers = 'Customers',
   Groups = 'Groups',
+  Issues = 'Issues',
 }
 
 export enum LanguageCode {
