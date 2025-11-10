@@ -13,7 +13,7 @@ import {
   updateSelectedProducts,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 
 export const ViewSelectedProductsScreen = () => {
   const navigate = useNavigate();

@@ -1,12 +1,6 @@
 import React, { useEffect } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Modal,
-  StyleSheet,
-  Text,
-} from 'react-native';
-import Drawer from 'react-modern-drawer';
+import { ActivityIndicator, FlatList, StyleSheet, Text } from 'react-native';
+import Drawer from '@mui/material/Drawer';
 import { useContext, useState } from 'react';
 import { EmptyViewNew, SHARED_PNGS, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -92,89 +86,84 @@ export const FeedDrawer: React.FC<FeedDrawerProps> = ({
   };
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={() => {
-          setPageNo(1);
-          onCloseDrawer();
-        }}
-        direction="right"
-        style={{
-          backgroundColor: theme.drawer.background,
-          width: '30%',
-          zIndex: 999999,
-        }}
-        overlayOpacity={0.2}
-      >
-        <View style={{ height: '100%', paddingHorizontal: 16 }}>
-          <View style={styles.header}>
-            <Text
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: 22,
-              }}
-            >
-              Feeds
-            </Text>
-            <div
-              onMouseEnter={handlePressIn}
-              onMouseLeave={handlePressOut}
-              onClick={() => {
-                setPageNo(1);
-                onCloseDrawer();
-              }}
-              style={{ cursor: 'pointer' }}
-            >
-              <Icon
-                type={'entypo'}
-                name={isHovered ? 'circle-with-cross' : 'cross'}
-                size={35}
-                color={'#C9CCD6CC'}
-              />
-            </div>
-          </View>
-          <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
-          {data?.length !== 0 && (
-            <FlatList
-              data={data}
-              renderItem={({ item }) => (
-                <FeedItem
-                  onCloseDrawer={onCloseDrawer}
-                  item={item}
-                  selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
-                />
-              )}
-              onEndReached={onFetchNewData}
-              onEndReachedThreshold={0.0001}
-              ListFooterComponent={
-                (response.isLoading || response.isFetching) && (
-                  <ActivityIndicator size={'large'} color={'grey'} />
-                )
-              }
-              extraData={data}
+    <Drawer
+      open={open}
+      onClose={() => {
+        setPageNo(1);
+        onCloseDrawer();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+    >
+      <View style={{ height: '100%', paddingHorizontal: 16 }}>
+        <View style={styles.header}>
+          <Text
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: 22,
+            }}
+          >
+            Feeds
+          </Text>
+          <div
+            onMouseEnter={handlePressIn}
+            onMouseLeave={handlePressOut}
+            onClick={() => {
+              setPageNo(1);
+              onCloseDrawer();
+            }}
+            style={{ cursor: 'pointer' }}
+          >
+            <Icon
+              type={'entypo'}
+              name={isHovered ? 'circle-with-cross' : 'cross'}
+              size={35}
+              color={'#C9CCD6CC'}
             />
-          )}
-          {isEmpty(data) && response.isLoading && (
-            <ActivityIndicator
-              size={'large'}
-              color={'grey'}
-              style={{ flex: 1 }}
-            />
-          )}
-          {isEmpty(data) && !response.isLoading && (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoFeedsImage}
-              heading="No Notifications Available"
-              text="All clear! You’ve seen all recent updates and notifications related to customer activity, campaigns, and platform usage"
-              textContainerStyles={{
-                width: '335px',
-              }}
-            />
-          )}
+          </div>
         </View>
-      </Drawer>
-    </Modal>
+        <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
+        {data?.length !== 0 && (
+          <FlatList
+            data={data}
+            renderItem={({ item }) => (
+              <FeedItem
+                onCloseDrawer={onCloseDrawer}
+                item={item}
+                selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
+              />
+            )}
+            onEndReached={onFetchNewData}
+            onEndReachedThreshold={0.0001}
+            ListFooterComponent={
+              (response.isLoading || response.isFetching) && (
+                <ActivityIndicator size={'large'} color={'grey'} />
+              )
+            }
+            extraData={data}
+          />
+        )}
+        {isEmpty(data) && response.isLoading && (
+          <ActivityIndicator
+            size={'large'}
+            color={'grey'}
+            style={{ flex: 1 }}
+          />
+        )}
+        {isEmpty(data) && !response.isLoading && (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoFeedsImage}
+            heading="No Notifications Available"
+            text="All clear! You’ve seen all recent updates and notifications related to customer activity, campaigns, and platform usage"
+            textContainerStyles={{
+              width: '335px',
+            }}
+          />
+        )}
+      </View>
+    </Drawer>
   );
 };
 

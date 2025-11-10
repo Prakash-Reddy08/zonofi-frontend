@@ -246,6 +246,32 @@
     background: none;
     padding: 0;
 
+    .avatar-with-icon {
+      position: relative;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .avatar-icon-badge {
+      position: absolute;
+      bottom: 0px;
+      right: 5px;
+      width: 16px;
+      height: 16px;
+      // background-color: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      
+      img {
+        width: 12px;
+        height: 12px;
+        object-fit: contain;
+      }
+    }
+
     .contents-row {
       display: flex;
       flex-direction: row;
@@ -261,6 +287,16 @@
     .text-ellipsis {
       overflow: hidden; /* Hides overflowed content */
       white-space: nowrap; /* Prevents text from wrapping to a new line */
+      text-overflow: ellipsis; /* Displays "..." for overflowed text */
+      width: 70%; /* Set the width of the container as needed */
+      text-align: left;
+    }
+
+    .text-ellipsis-two-lines {
+      overflow: hidden; /* Hides overflowed content */
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2; /* Limits text to 2 lines */
       text-overflow: ellipsis; /* Displays "..." for overflowed text */
       width: 70%; /* Set the width of the container as needed */
       text-align: left;
@@ -364,6 +400,7 @@
     .threads-list-item {
       position: absolute;
       width: 100%;
+      padding-left: 12px;
       transform-origin: 0 0;
       transition: transform 0.2s ease-out;
     }

@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react';
-import Drawer from 'react-modern-drawer';
-import { View, Modal } from 'react-native';
-import 'react-modern-drawer/dist/index.css';
+import Drawer from '@mui/material/Drawer';
+import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -191,79 +190,67 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={() => {
-          setData((prev) => {
-            return {
-              ...prev,
-              schemeappliedStatus: '',
-            };
-          });
-          onClose();
-        }}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={() => {
+        setData((prev) => {
+          return {
+            ...prev,
+            schemeappliedStatus: '',
+          };
+        });
+        onClose();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
           backgroundColor: '#ECF2F7',
           width: '28%',
           zIndex: 999999,
           display: 'flex',
           flexDirection: 'column',
-        }}
-        overlayOpacity={0.5}
-      >
-        {response?.isLoading || responseXSKUs?.isLoading ? (
-          <View
-            // @ts-ignore
-            style={{ height: '100vh' }}
-          >
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : response?.isError ? (
-          <span
+        },
+      }}
+    >
+      {response?.isLoading || responseXSKUs?.isLoading ? (
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : response?.isError ? (
+        <span
+          style={{
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            ...theme.fontConfig.regular,
+          }}
+        >
+          Something went wrong!
+        </span>
+      ) : (
+        <>
+          <SchemeDrawerHeader
+            closeDrawer={onClose}
+            schemeName={response?.data?.name}
+            schemeDetails={response?.data}
+            editScheme={onClickEdit}
+          />
+          <div
             style={{
-              flex: 1,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              ...theme.fontConfig.regular,
+              overflowY: 'scroll',
             }}
           >
-            Something went wrong!
-          </span>
-        ) : (
-          <>
-            <SchemeDrawerHeader
-              closeDrawer={onClose}
-              schemeName={response?.data?.name}
-              schemeDetails={response?.data}
-              editScheme={onClickEdit}
-            />
-            <div
-              style={{
-                overflowY: 'scroll',
-              }}
-            >
-              <SchemeDetailsList schemeDetails={data} />
-              <SchemeProductDetails schemeDetails={data} />
-              <SchemeDetailsApplied schemeDetails={data} />
-            </div>
-            {/* {principalWorkspaceDetails.type === 'S' ? (
-              <TabNavigator TabList={tabs} />
-            ) : (
-              data && (
-                <de
-                  schemeDetails={data}
-                  isPrincipal={false}
-                  isCfa={cfaView}
-                />
-              )
-            )} */}
-          </>
-        )}
-      </Drawer>
-    </Modal>
+            <SchemeDetailsList schemeDetails={data} />
+            <SchemeProductDetails schemeDetails={data} />
+            <SchemeDetailsApplied schemeDetails={data} />
+          </div>
+        </>
+      )}
+    </Drawer>
   );
 };
 

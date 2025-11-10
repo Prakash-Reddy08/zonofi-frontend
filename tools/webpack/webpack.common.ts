@@ -90,12 +90,69 @@ export function applyCommonConfig(
   if (customOptions.enableBundleAnalyzer) {
     config.plugins.push(
       new BundleAnalyzerPlugin({
-        analyzerMode: 'disabled', // don’t open browser
+        analyzerMode: 'disabled', // don't open browser
         generateStatsFile: true, // write stats.json
         statsFilename: 'stats.json',
       })
     );
   }
+
+  config.module = config.module || {};
+  config.module.rules = config.module.rules || [];
+
+  // SVG handling
+  config.module.rules.push({
+    test: /\.svg$/,
+    oneOf: [
+      // Import as React Component with ?component query
+      // Usage: import Icon from './icon.svg?component'
+      {
+        resourceQuery: /component/,
+        use: [
+          {
+            loader: '@svgr/webpack',
+            options: {
+              typescript: true,
+              ext: 'tsx',
+              ref: true,
+              svgoConfig: {
+                plugins: [
+                  {
+                    name: 'preset-default',
+                    params: {
+                      overrides: {
+                        removeViewBox: false,
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+      // Default: Import as URL/asset for images
+      // Usage: import Icon from './icon.svg'
+      {
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/svgs/[name].[contenthash][ext]',
+        },
+      },
+    ],
+  });
+
+  // Font handling
+  config.module.rules.push({
+    test: /\.(ttf|otf)$/i,
+    type: 'asset/resource',
+    generator: {
+      filename: 'static/media/[path][name][ext]',
+    },
+  } as RuleSetRule);
+
+  // Babel handling
+  config.module.rules.push(createBabelRule(customOptions.babel));
 
   return config;
 }

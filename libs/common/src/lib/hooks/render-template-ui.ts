@@ -12,7 +12,7 @@ import {
 } from '../types/interface';
 import { isNull, startCase } from 'lodash';
 import { replacePlaceholders } from '../functions/replace-placeholders';
-import { MessageType } from '../schema';
+import { MessageType } from '../schema/message/enum';
 
 type TemplateComponentsType =
   | 'video'
@@ -22,7 +22,10 @@ type TemplateComponentsType =
   | 'document'
   | 'banner'
   | 'footer'
-  | 'button';
+  | 'button'
+  | 'location'
+  | 'audio'
+  | 'contact';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -48,8 +51,9 @@ const extractParameters = (
   const imageParameters: FileParams[] = [];
   const videoParameters: FileParams[] = [];
   const documentParameters: FileParams[] = [];
+  const audioParameters: FileParams[] = [];
 
-  parameters.forEach(({ text, image, document, video }) => {
+  parameters.forEach(({ text, image, document, video, audio }) => {
     if (text && text.trim().length > 0) {
       textParameters.push(text);
     }
@@ -71,6 +75,12 @@ const extractParameters = (
         generateLinkParams: generateFileUrlPayload?.('document'),
       });
     }
+    if (audio) {
+      audioParameters.push({
+        ...audio,
+        generateLinkParams: generateFileUrlPayload?.('document'),
+      });
+    }
   });
 
   return {
@@ -78,6 +88,7 @@ const extractParameters = (
     imageParameters,
     videoParameters,
     documentParameters,
+    audioParameters,
   };
 };
 
@@ -91,9 +102,43 @@ export const useRenderTemplateUi = (
   msgType?: MessageType,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
-  ) => GenerateLinkParams
+  ) => GenerateLinkParams,
+  locationData?: {
+    thumbnail?: string;
+    latitude?: number;
+    longitude?: number;
+  },
+  contactData?: {
+    displayName?: string;
+    vcard?: string;
+    phoneNumber?: string;
+  }
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
+    // Handle location messages with empty template
+    if (msgType === MessageType.LOCATION && locationData?.thumbnail) {
+      const locationElement = templateUI['location'](
+        '',
+        '',
+        locationData as any // Location data passed as extra parameter
+      );
+      return locationElement ? [locationElement] : [];
+    }
+
+    // Handle contact messages with empty template
+    // Handle both 'contact' (singular) and 'contacts' (plural) message types
+    if (
+      (msgType === MessageType.CONTACTS || String(msgType) === 'contact') &&
+      contactData
+    ) {
+      const contactElement = templateUI['contact'](
+        '',
+        '',
+        contactData as any // Contact data passed as extra parameter
+      );
+      return contactElement ? [contactElement] : [];
+    }
+
     const templateValues = Object.entries(template)?.[0];
     const temp = templateValues?.[0] || '';
     const templateName = temp.split('_').map(startCase).join(' ');
@@ -107,6 +152,7 @@ export const useRenderTemplateUi = (
         imageParameters,
         textParameters,
         videoParameters,
+        audioParameters,
       } = extractParameters(parameters, generateFileUrlPayload);
 
       let templateType: TemplateComponentsType = 'body';
@@ -127,6 +173,8 @@ export const useRenderTemplateUi = (
             templateType = 'image';
           } else if (videoParameters.length > 0) {
             templateType = 'video';
+          } else if (audioParameters.length > 0) {
+            templateType = 'audio';
           } else if (documentParameters.length > 0) {
             templateType = 'document';
           } else {
@@ -155,6 +203,7 @@ export const useRenderTemplateUi = (
         ...videoParameters,
         ...imageParameters,
         ...documentParameters,
+        ...audioParameters,
       ]);
 
       if (!isNull(bannerData) && templateType === 'body') {
@@ -167,7 +216,7 @@ export const useRenderTemplateUi = (
     });
 
     return ui;
-  }, [bannerData, template, templateUI, msgType]); // ✅ include msgType in deps
+  }, [bannerData, template, templateUI, msgType, locationData, contactData]); // ✅ include msgType, locationData, and contactData in deps
 
   return renderComponent;
 };

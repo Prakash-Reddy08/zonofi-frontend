@@ -1,0 +1,60 @@
+import { useParams } from 'react-router-dom';
+import { SVGS } from '../../../assets';
+
+export const useCustomerProfileScreen = () => {
+  const { id } = useParams();
+
+  console.log('test: customerId: ', id);
+
+  const modules: {
+    moduleName: string;
+    icon: string;
+    onClick: () => void;
+  }[] = [
+    {
+      moduleName: 'Products',
+      icon: SVGS.ProductsIcon,
+      onClick: () => {},
+    },
+    {
+      moduleName: 'Orders',
+      icon: SVGS.OrdersIcon,
+      onClick: () => {},
+    },
+    {
+      moduleName: 'Payments',
+      icon: SVGS.ProductsIcon,
+      onClick: () => {},
+    },
+    {
+      moduleName: 'Invoices',
+      icon: SVGS.OrdersIcon,
+      onClick: () => {},
+    },
+    {
+      moduleName: 'Ledger',
+      icon: SVGS.ProductsIcon,
+      onClick: () => {},
+    },
+    {
+      moduleName: 'Check-in List',
+      icon: SVGS.OrdersIcon,
+      onClick: () => {},
+    },
+  ];
+  return {
+    address: 'Nagole, Hyderabad',
+    creditLimit: 0,
+    customerName: 'Apple Electronics Ltd',
+    lastCheckin: 'Last Check-in by Arjun Rampal on 24/10/25',
+    latestInvoice: {
+      date: '24/10/25',
+      invoicedBy: 'N. Ravi Teja',
+      invoiceName: 'INV8384000',
+      invoiceValue: 2000000,
+    },
+    mobileNumber: '+91 7022477834',
+    modules,
+    outStandingAmount: 2600000,
+  };
+};

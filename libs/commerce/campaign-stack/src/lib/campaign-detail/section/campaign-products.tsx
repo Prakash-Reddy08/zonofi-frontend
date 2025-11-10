@@ -74,73 +74,76 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
 
   return (
     <div className="customer-products-list">
-      <CustomHeader
-        left={['heading']}
-        right={[
-          'search',
-          'other',
-          ...((isUserPermittedToEditCampaign
-            ? ['action']
-            : []) as HeaderFeatures[]),
-          'break',
-          'pagination',
-        ]}
-        heading={{ text: 'Products', fontSize: 16 }}
-        customHeight={60}
-        pagination={{
-          startRecord: startRecord,
-          endRecord: endRecord,
-          totalRecords: totalRecords,
-          setPageNo: setPageNo,
-          pageNo: pageNo,
-          lastPage: Math.ceil(totalRecords / pageSize),
-          pageSize: pageSize,
-          setPageSize: onSelectPage,
-        }}
-        iconSize={25}
-        search={{
-          handleKeyEnter: handleKeyEnter,
-          onCancelSearch: onCancelSearch,
-          width: 278,
-          borderColor: '#32A7E8',
-          placeholderText: 'Search by Sku,  product name',
-          searchActiveScreen: 'campaignProducts',
-        }}
-        actionJsxElement={
-          <div style={{ ...globalStyles.mR8, ...globalStyles.mL8 }}>
-            <CreateCampaignDropdown
-              selectAndSearchClick={(bool) => {
-                onAddProducts();
+      <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
+        <CustomHeader
+          left={['heading']}
+          right={[
+            'search',
+            'other',
+            ...((isUserPermittedToEditCampaign
+              ? ['action']
+              : []) as HeaderFeatures[]),
+            'break',
+            'pagination',
+          ]}
+          heading={{ text: 'Products', fontSize: 16 }}
+          customHeight={60}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalRecords,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalRecords / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          iconSize={25}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            onCancelSearch: onCancelSearch,
+            width: 278,
+            borderColor: '#32A7E8',
+            placeholderText: 'Search by Sku,  product name',
+            searchActiveScreen: 'campaignProducts',
+          }}
+          actionJsxElement={
+            <div style={{ ...globalStyles.mR8, ...globalStyles.mL8 }}>
+              <CreateCampaignDropdown
+                selectAndSearchClick={(bool) => {
+                  onAddProducts();
+                }}
+                type={'Product'}
+                isButton={true}
+              />
+            </div>
+          }
+          // onAddAction={onAddProducts}
+          extraJSXElements={[
+            <CustomFilters
+              listInputItems={listInputItems}
+              textInputItems={textInputsItems}
+              tabs={{
+                tabItems: [
+                  {
+                    tabName: 'Divisions',
+                    tabIds: [ListInputItemOptions.divisions],
+                  },
+                  {
+                    tabName: 'Categories',
+                    tabIds: [ListInputItemOptions.categories],
+                  },
+                  {
+                    tabName: 'Others',
+                    tabIds: [StringInputItemOptions.skuCode],
+                  },
+                ],
               }}
-              type={'Product'}
-              isButton={true}
-            />
-          </div>
-        }
-        // onAddAction={onAddProducts}
-        extraJSXElements={[
-          <CustomFilters
-            listInputItems={listInputItems}
-            textInputItems={textInputsItems}
-            tabs={{
-              tabItems: [
-                {
-                  tabName: 'Divisions',
-                  tabIds: [ListInputItemOptions.divisions],
-                },
-                {
-                  tabName: 'Categories',
-                  tabIds: [ListInputItemOptions.categories],
-                },
-                {
-                  tabName: 'Others',
-                  tabIds: [StringInputItemOptions.skuCode],
-                },
-              ],
-            }}
-          />,
-        ]}
-      />
+            />,
+          ]}
+        />
+      </div>
+
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
         <div style={{ width: '100%', display: 'flex', flex: 1 }}>

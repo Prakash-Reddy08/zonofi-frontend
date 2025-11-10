@@ -124,6 +124,7 @@ export enum ListInputItemOptionsWithSearch {
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
   skuCode = 'SKU Code',
+  botName = 'Bot Name',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',

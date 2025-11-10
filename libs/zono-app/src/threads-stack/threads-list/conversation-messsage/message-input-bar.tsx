@@ -5,6 +5,7 @@ import {
   TextInputProps,
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
+  TextInput as RNTextInput,
 } from 'react-native';
 import { SVGS } from '../../../assets';
 import { ACTUAL_WIDTH } from '../../../constants';
@@ -52,7 +53,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   sendDisable = false,
   ...rest
 }) => {
-  const textInputRef = useRef<TextInput | null>(null);
+  const textInputRef = useRef<RNTextInput | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const [inputHeight, setInputHeight] = useState<number>(DEFAULT_HEIGHT);
@@ -156,7 +157,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
                 {...rest}
               />
               {/* Attachment Button */}
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 activeOpacity={0.7}
                 hitSlop={globalStyles.hitSlopStyle}
                 style={{ right: 28, opacity: 0.6 }}
@@ -164,7 +165,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
                 disabled
               >
                 <SVGS.AttachClip />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
 
             {/* Send Button */}

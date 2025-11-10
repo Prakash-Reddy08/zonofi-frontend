@@ -19,6 +19,7 @@ import {
   kycApi,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 
 type GetAgentSettingsPayload = Omit<
@@ -381,7 +382,7 @@ export const useAgentSettings = () => {
         id: key as AgentGuidanceTaskEnum,
         title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
         prompts,
-        expanded: olderState.find((x) => x.id === key)?.expanded ?? false,
+        expanded: olderState?.find((x) => x.id === key)?.expanded ?? false,
       }))
       .filter(
         ({ prompts, id }) =>

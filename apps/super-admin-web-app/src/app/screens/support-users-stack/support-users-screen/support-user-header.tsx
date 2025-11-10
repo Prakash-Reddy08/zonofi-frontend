@@ -794,7 +794,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DatePicker
                           label={'Expiry Date*'}
-                          value={null ? dayjs(null) : null}
+                          value={dayjs(null)}
                           slots={{
                             popper: (props) => (
                               <Popper
@@ -894,7 +894,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DatePicker
                           label={'Expiry Date'}
-                          value={null ? dayjs(null) : null}
+                          value={dayjs(null)}
                           slots={{
                             popper: (props) => (
                               <Popper

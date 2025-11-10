@@ -11,14 +11,18 @@ import { useParams } from 'react-router-dom';
 import { handleDownload } from '../../helper';
 import moment from 'moment';
 
-export const useInvoiceDetails = () => {
+export const useInvoiceDetails = ({
+  invoiceDocBlob = null,
+  setInvoiceDocBlob = () => {},
+}: {
+  invoiceDocBlob?: Blob | null;
+  setInvoiceDocBlob?: (blob: Blob) => void;
+}) => {
   const params = useParams();
 
   const { invoiceId } = params;
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null>(null);
 
   const [fetchInvoiceApi, fetchInvoiceApiResponse] =
     useLazyGetInvoiceDetailsQuery();
@@ -55,33 +59,10 @@ export const useInvoiceDetails = () => {
     }
   }, [fetchInvoiceApiResponse]);
 
-  const handleInvoiceDownload = () => {
-    if (!invoiceDocBlob) return;
-
-    handleDownload(
-      invoiceDocBlob,
-      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
-        'DD-MM-YYYY'
-      )}.pdf`,
-      [
-        () =>
-          dispatch(
-            showToast({
-              message: `Downloaded successfully`,
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          ),
-      ]
-    );
-  };
-
   return {
     invoiceDetailsRes: fetchInvoiceApiResponse,
     invoiceDetails: fetchInvoiceApiResponse?.data,
     invoiceDetailsLoading: fetchInvoiceApiResponse?.isLoading,
     invoiceDetailsError: fetchInvoiceApiResponse?.error,
-    handleInvoiceDownload,
   };
 };

@@ -8,6 +8,7 @@ import {
   PaymentDetailsState,
   PaymentFieldKeys,
   PaymentFieldState,
+  PaymentModeType,
 } from '../../types';
 import {
   AnimatedDatePicker,
@@ -76,6 +77,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 valueType="value"
               />
             );
+
           case 'date':
             return (
               <AnimatedDatePicker
@@ -99,6 +101,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 onConfirmSingle={(params) => onConfirmDateTime(params, 'date')}
               />
             );
+
           case 'time':
             return (
               <AnimatedTimePicker
@@ -115,6 +118,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 onConfirmTime={(params) => onConfirmDateTime(params, 'time')}
               />
             );
+
           default:
             return (
               <AnimatedPaymentInput
@@ -140,9 +144,14 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
 
     const renderPaymentFields = useMemo(() => {
       const defaultFields = [...defaultPaymentDetails];
+      const selectedMode = paymentState?.selectedPaymentMode ?? '';
 
-      const paymentModeFields = paymentState.selectedPaymentMode
-        ? [...paymentTypeFields[paymentState.selectedPaymentMode]]
+      const selectedModeFields = selectedMode
+        ? paymentTypeFields[selectedMode as PaymentModeType]
+        : [];
+
+      const paymentModeFields = Array.isArray(selectedModeFields)
+        ? [...selectedModeFields]
         : [];
 
       const narrationIndex = paymentModeFields.findIndex(
@@ -164,7 +173,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
           {renderInputField(field, index)}
         </View>
       ));
-    }, [paymentState.selectedPaymentMode, renderInputField]);
+    }, [paymentState?.selectedPaymentMode, renderInputField]);
 
     return (
       <View style={[globalStyles.mT24]}>

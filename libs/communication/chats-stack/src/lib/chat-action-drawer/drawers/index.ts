@@ -23,3 +23,4 @@ export * from './send-payment-receipt/chat-action-send-payment-receipt-drawer';
 export * from './view-whatsapp-group-messages-drawer/view-whatsapp-group-messages-drawer';
 export * from './survey-details-drawer/survey-details-drawer';
 export * from './create-dispatch-note/create-dispatch-note';
+export * from './trigger-bot-drawer';

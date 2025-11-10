@@ -14,11 +14,13 @@ import {
   MultiToastType,
   updateActionToastDataVisibility,
   Product,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
-import { ImageUploadModalContent } from './views';
+import { ImageUploadModalContent } from './views/image-upload-modal-content';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
+import _ from 'lodash';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -35,6 +37,7 @@ interface CreateCampaignProps {
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
+  selectedDraftCampaign?: CampaignItem;
 }
 
 export enum RepeatTypeEnum {
@@ -59,6 +62,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   setPublishNow,
   setCampaignId,
   productsData,
+  selectedDraftCampaign,
 }) => {
   const {
     currentStep,
@@ -126,6 +130,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     successModal,
     setCampaignId,
     productsData,
+    selectedDraftCampaign,
   });
 
   return (
@@ -143,6 +148,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             dispatch(updateSearchActive(false));
             setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
           }}
+          isDraft={!_.isUndefined(selectedDraftCampaign)}
           setActionType={setActionType}
           status={campaignData.status}
           campaignData={campaignData}
@@ -215,6 +221,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 fileSize={fileSize}
                 error={error}
                 actionType={actionType}
+                draftCampaignId={selectedDraftCampaign?.id}
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}

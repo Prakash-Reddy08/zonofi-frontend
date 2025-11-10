@@ -15,10 +15,15 @@ import {
   GstScreen,
   EmbeddedSignupScreen,
   SurveyFormScreen,
+  GalleryViewScreen,
+  PaymentAdvice,
 } from '../../screens';
 import {
+  APP_TYPE,
+  dispatch,
   getIsTourActive,
   getWorkspaceDefaults,
+  updateAppType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { TourController } from '@zonofi/zono-money-tour';
@@ -36,6 +41,10 @@ export const AppNavigator: React.FC = () => {
       });
     }
   }, [workspaceDefaults]);
+
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
+  }, []);
 
   return (
     <BrowserRouter>
@@ -87,6 +96,12 @@ export const AppNavigator: React.FC = () => {
         </Route>
         <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
           <Route path=":formId" element={<SurveyFormScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PAYMENT_ADVICE} element={<PaymentAdvice />}>
+          <Route path=":orderId" element={<PaymentAdvice />} />
+        </Route>
+        <Route path={WEBROUTES.CATALOG_TOOL} element={<GalleryViewScreen />}>
+          <Route path=":folderId" element={<GalleryViewScreen />} />
         </Route>
 
         <Route

@@ -10,7 +10,6 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
-  WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
   RepeatTypeEnum,
@@ -21,19 +20,17 @@ import {
   Product,
   campaignInitialState,
   AdSource,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import {
-  checkIsValidFile,
-  convertUTCToIST,
-  uploadVideoToS3,
-} from '@zonofi/common';
+import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
+import moment from 'moment';
 
 const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
@@ -50,6 +47,7 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
+  selectedDraftCampaign?: CampaignItem;
 }
 
 export interface fileData {
@@ -71,6 +69,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     productRefresh,
     setActionType,
     setSuccessModal,
+    selectedDraftCampaign,
     successModal,
     setCampaignId,
     productsData,
@@ -116,7 +115,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
-      ? ''
+      ? selectedDraftCampaign
+        ? selectedDraftCampaign.id
+        : ''
       : location?.pathname?.split('/')?.at(-1) || '';
 
   const {
@@ -144,8 +145,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
-    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+    if (
+      actionType === CampaignActionType.CREATE_CAMPAIGN &&
+      _.isUndefined(selectedDraftCampaign)
+    ) {
       setCurrentStep('Details');
+    }
+    if (selectedDraftCampaign) {
+      setActionType && setActionType(CampaignActionType.TEMPLATE_VIEW);
+      setCurrentStep('Template');
     }
     setOpenCustomerUploadDrawer(false);
     onClose && onClose();
@@ -205,7 +213,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!uploadedFileDetails) return;
     if (uploadedFileDetails) {
       const { name, type } = uploadedFileDetails;
@@ -226,8 +234,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO'
           ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
           : campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
-          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
-          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+            ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+            : Strings.DOC_SIZE_EXCEEDED_ERROR;
 
       if (
         (videoValidation || imageValidation || docformatValidation) &&
@@ -253,7 +261,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      setCurrentStep(steps[1]);
+      if (selectedDraftCampaign) {
+        setCurrentStep('Audience');
+      } else {
+        setCurrentStep(steps[1]);
+      }
     } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[1]);
@@ -354,11 +366,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
 
       let dateError = '';
+
       const start = !_.isEmpty(data_?.startDate)
-        ? dayjs(convertUTCToIST(data_.startDate))
+        ? dayjs(moment.utc(data_.startDate).tz('Asia/Kolkata').toDate())
         : '';
+
       const end = !_.isEmpty(data_.endDate)
-        ? dayjs(convertUTCToIST(data_.endDate))
+        ? dayjs(moment.utc(data_.endDate).tz('Asia/Kolkata').toDate())
         : '';
       const now = dayjs(); // Current date and time
       if (
@@ -377,9 +391,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
+
+      const teamMemberRes = data_?.teamMembers?.map((each) => {
+        return { id: each?.memberId, name: each?.memberName };
+      });
 
       setCampaignData({
         ...campaignData,
@@ -388,6 +406,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         messages,
         campaignType: data_.type,
         productView: productView,
+        eventTriggers: data_.eventTriggers,
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
@@ -397,15 +416,34 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileError: false,
         publishNow: false,
         headerDetails,
+        teamMemberEnable: teamMemberRes?.length > 0,
+        adSource: data_.adSource,
         buttons,
         footerText,
+        teamMembers: teamMemberRes ?? [],
         isfooterIncludes,
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
-        campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
-          ? true
-          : false,
+        botEnable:
+          data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+            ? true
+            : false,
+        campaignFrequencyEnable:
+          !_.isUndefined(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.repeatFrequency)
+            ? true
+            : false,
+        ...(data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+          ? {
+              selectedBot: {
+                botName: data_.botDetails.name ?? '',
+                status: data_.botDetails.isEnabled,
+                triggers: data_.botDetails.startConditionDescription ?? '',
+                botId: data_.botDetails.id,
+              },
+            }
+          : {}),
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
@@ -414,15 +452,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? { startTime: start }
             : { startTime: '' }),
           ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
-          repeatFrequency: '1',
+          repeatFrequency: data_?.schedule?.repeatFrequency
+            ? data_?.schedule?.repeatFrequency?.toString()
+            : '1',
           isTriggerOnDay: true,
-          repeatType: data_.repeatType ?? RepeatTypeEnum.DAY,
-          weekDays: data_.weekDays ?? '',
-          triggerOnDay: data_.triggerOnDay,
-          triggerOnWeekDay: data_.triggerOnDay,
+          repeatType: data_?.schedule?.repeatType
+            ? RepeatTypeEnum[
+                data_?.schedule?.repeatType as keyof typeof RepeatTypeEnum
+              ]
+            : RepeatTypeEnum.DAY,
+          weekDays: data_?.schedule?.weekDays ?? '',
+          triggerOnDay: data_?.schedule?.triggerOnDay ?? '',
+          triggerOnWeekDay: data_?.schedule?.triggerOnDay ?? '',
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.startDate) &&
           !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
@@ -437,6 +482,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dateError,
         ...(productsData && { productsData }),
       });
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
+          (member: any) => ({
+            id: member.memberId,
+            name: member.memberName,
+            email: '',
+            roletitle: '',
+            mobile: '',
+            employeeCode: '',
+            plannedMeeting: '',
+            acheivedMeeting: '',
+            TotalSales: '',
+            beatPlanning: 0,
+            isActive: true,
+            beatPlansCount: 0,
+            lastUpdateDate: '',
+          })
+        );
+        setTeamMembers(mappedMembers);
+      }
     }
   }, [getCampaignDetailsResponse]);
 
@@ -515,6 +580,135 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
+  useEffect(() => {
+    if (selectedDraftCampaign) {
+      const data_ = selectedDraftCampaign;
+
+      if (
+        data_?.assets &&
+        !_.isEmpty(data_?.assets) &&
+        !_.isEmpty(data_?.assets?.[0]?.source)
+      ) {
+        setFileUploaded(true);
+      }
+      const campaign = data_?.template;
+      const campaignBody = campaign?.components?.find(
+        (x) => x?.type === 'BODY'
+      );
+
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
+
+      const buttons =
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
+
+      const headerDetails = {
+        campaignHeaderFormat: headerBody?.format ?? '',
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };
+
+      const carouselBody = campaign?.components?.find(
+        (x) => x?.type === 'CAROUSEL'
+      );
+
+      const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+      const campaignDescription =
+        campaignBody?.text.replace(
+          /\*?\{\{(\d)\}\}\*?/g,
+          (_, index) => bodyTextValues[index - 1]
+        ) ?? '';
+
+      const productList =
+        carouselBody?.cards?.map((x) => {
+          const imgUrl =
+            x?.components?.find((y) => y?.type === 'HEADER')?.example
+              ?.header_handle?.[0] ?? '';
+          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+
+          const productDescription =
+            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
+
+          return {
+            imgUrl,
+            productDescription: productDescription,
+            carouselButtons,
+            messages: bodyTextValues?.map((x, index) => ({
+              id: `message${index}`,
+              value: x,
+            })),
+          };
+        }) ?? [];
+
+      const messages = (bodyTextValues ?? []).map((value, index) => {
+        const key = value.replace(/^{{|}}$/g, '');
+
+        const isPredefined = Object.values(CampaignMessage).includes(
+          key as CampaignMessage
+        );
+
+        return {
+          id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+          value: isPredefined ? key : value,
+          msgId: `customTemplate${index}`,
+          isActive: false,
+        };
+      });
+
+      const productView = campaign?.isCustomized
+        ? 'CUSTOM'
+        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
+
+      setCampaignData({
+        ...campaignData,
+        campaignName: data_?.name ?? '',
+        campaignDescription: campaignDescription ?? '',
+        messages,
+        campaignType: data_.type,
+        productView: productView,
+        templateDescription: campaignBody?.text ?? '',
+        productsIds: [],
+        customersIds: [],
+        imageUri: data_?.assets?.[0]?.source ?? '',
+        status: data_?.status,
+        fileError: false,
+        publishNow: false,
+        headerDetails,
+        adSource: data_.adSource,
+        buttons,
+        footerText,
+        isfooterIncludes,
+        productList,
+        template: campaign,
+        ...(productsData && { productsData }),
+      });
+      setFileData({
+        uri: data_?.assets?.[0]?.source ?? '',
+        type: '',
+        data: '',
+        fileName: '',
+      });
+      setCampaignId && setCampaignId(data_.id);
+      setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
+    }
+  }, [selectedDraftCampaign]);
+
   const UploadFileToS3 = (campaignId: string) => {
     let presignedUrl: string = '';
     getPresignedUrl({
@@ -526,6 +720,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       },
     })
       .unwrap()
+
       .then(async (response) => {
         presignedUrl = response?.presignedUrl?.presignedUrl;
         try {
@@ -626,7 +821,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
           return;
         } else {
-          if (_.isUndefined(s3Url)) {
+          if (_.isUndefined(s3Url) && _.isUndefined(selectedDraftCampaign)) {
             createDraftCampaign({
               workspaceId: workspace.id,
               sellerWorkspaceId: workspace.id,
@@ -647,45 +842,60 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.audienceType === 'ctwa' ||
-      campaignData?.whatsAddEnabled
+      currentStep === 'Audience' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', true);
-      formData.append('adSource', campaignData?.adSource ?? '');
-      if (campaignData?.adSource !== AdSource.INDIAMART) {
-        formData.append('adId', campaignData?.AddId?.trim() || '');
-        formData.append('postId', campaignData?.postId?.trim() || '');
-      }
-    } else {
-      //@ts-ignore
-      formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
-      campaignData?.audienceType &&
-        formData.append('audienceType', campaignData?.audienceType);
-
-      if (campaignData?.audienceType === 'dynamic') {
-        if (campaignData?.selectedTab === 0) {
-          campaignData?.dynamicSegmentIds?.map((id) => {
-            formData.append('dynamicSegmentIds[]', id);
-          });
+      if (
+        campaignData?.audienceType === 'ctwa' ||
+        campaignData?.whatsAddEnabled
+      ) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
+        formData.append('adSource', campaignData?.adSource ?? '');
+        if (campaignData?.adSource !== AdSource.INDIAMART) {
+          formData.append('adId', campaignData?.AddId?.trim() || '');
+          formData.append('postId', campaignData?.postId?.trim() || '');
+        }
+      } else {
+        if (campaignData?.audienceType === 'static') {
+          campaignData?.audienceType &&
+            formData.append('audienceType', campaignData?.audienceType);
+          //@ts-ignore
+          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
         }
 
-        if (campaignData?.selectedTab === 1) {
-          campaignData?.customerSegmentIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'segments' })
-            );
-          });
+        if (campaignData?.audienceType === 'dynamic') {
+          campaignData?.audienceType &&
+            formData.append('audienceType', campaignData?.audienceType);
+          //@ts-ignore
+          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+          if (campaignData?.selectedTab === 0) {
+            campaignData?.dynamicSegmentIds?.map((id) => {
+              formData.append('dynamicSegmentIds[]', id);
+            });
+          }
+
+          if (campaignData?.selectedTab === 1) {
+            campaignData?.customerSegmentIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'segments' })
+              );
+            });
+          }
+
+          if (campaignData?.selectedTab === 2) {
+            campaignData?.routeIds?.map((id) => {
+              formData.append(
+                'customerGroups[]',
+                JSON.stringify({ id, type: 'routes' })
+              );
+            });
+          }
         }
 
-        if (campaignData?.selectedTab === 2) {
-          campaignData?.routeIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'routes' })
-            );
-          });
+        if (campaignData?.audienceType === 'events') {
+          formData.append('eventTriggers', 'CUSTOMER_CREATION');
         }
       }
     }
@@ -723,8 +933,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
-        //@ts-ignore
-        formData.append('isRecurring', false);
+        if (!campaignData?.campaignFrequencyEnable) {
+          //@ts-ignore
+          formData.append('isRecurring', false);
+        }
       }
     }
 
@@ -799,17 +1011,33 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (actionType === CampaignActionType.CUSTOMER_EDIT) {
-      // Filter out already assigned customer IDs
-      const newCustomerIds = campaignData.customersIds?.filter(
-        (id) => !campaignData.assignedCustomerIds?.includes(id)
-      );
-      if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-        newCustomerIds.forEach((id) => {
-          formData.append('customerIds[]', id);
-        });
-      }
+    if (
+      campaignData?.botEnable &&
+      campaignData?.selectedBot?.botId &&
+      !_.isEmpty(campaignData?.selectedBot?.botId)
+    ) {
+      formData.append('botId', campaignData?.selectedBot?.botId);
+    } else if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT &&
+      getCampaignDetailsResponse?.data?.data?.botId &&
+      !_.isEmpty(getCampaignDetailsResponse?.data?.data?.botId)
+    ) {
+      //@ts-ignore
+      formData.append('botId', null);
     }
+
+    if (campaignData?.selectedBot?.botId)
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        // Filter out already assigned customer IDs
+        const newCustomerIds = campaignData.customersIds?.filter(
+          (id) => !campaignData.assignedCustomerIds?.includes(id)
+        );
+        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+          newCustomerIds.forEach((id) => {
+            formData.append('customerIds[]', id);
+          });
+        }
+      }
 
     if (actionType === CampaignActionType.PRODUCT_EDIT) {
       // Filter out already assigned product IDs
@@ -838,7 +1066,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     formData.append(
       'sendNow',
       //@ts-ignore
-      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+      campaignData?.audienceType === 'ctwa' ||
+        campaignData?.audienceType === 'events'
+        ? false
+        : publishedNow
     );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
@@ -857,6 +1088,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (currentStep === 'Details') {
         setCurrentStep('Products');
       }
+
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
@@ -925,6 +1157,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+      }
+      if (currentStep === 'Audience') {
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+        setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
       }
       if (currentStep === 'Settings') {
         previewCompletedFn();
@@ -1020,10 +1257,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? `Occurs every month on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
             : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
           : campaignData?.campaignFrequency?.repeatFrequency === '1' ||
-            campaignData?.campaignFrequency?.repeatFrequency === ''
-          ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
+              campaignData?.campaignFrequency?.repeatFrequency === ''
+            ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
           `
-          : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
+            : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
       default:
         return '';
     }

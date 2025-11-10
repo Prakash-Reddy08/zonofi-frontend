@@ -24,7 +24,7 @@ import {
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 

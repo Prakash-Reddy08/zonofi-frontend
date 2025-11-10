@@ -3,6 +3,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  gap: 8px;
+  scrollbar-width: thin;
+  -ms-overflow-style: none;
 
   &-main-conatiner {
     display: flex;
@@ -103,24 +106,16 @@
     overflow: scroll;
     scrollbar-width: none;
     flex: 1;
+    -ms-overflow-style: none;
 
     &::-webkit-scrollbar {
       display: none;
     }
-
-    -ms-overflow-style: none;
   }
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 
   &::-webkit-scrollbar {
     display: none;
   }
-
-  scrollbar-width: thin;
-  -ms-overflow-style: none;
 
   &-card {
     flex-direction: column;
@@ -128,6 +123,8 @@
     background-color: white;
     display: flex;
     gap: 8px;
+    border-radius: 12px;
+    border: 1px solid #d9d9d9;
 
     &-title {
       font-family: 'Segoe-UI-VF';
@@ -136,9 +133,6 @@
       color: #8c8c8c;
       margin-bottom: 16px;
     }
-
-    border-radius: 12px;
-    border: 1px solid #d9d9d9;
   }
 
   &-card-content {
@@ -178,16 +172,16 @@
 }
 
 .campaign-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: scroll;
+
   &-wrapper {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: scroll;
 
   &-card {
     flex-direction: column;
@@ -201,7 +195,9 @@
 
   &-card-content {
     border-radius: 4px;
-    border: 1px solid, #d9d9d9;
+    border:
+      1px solid,
+      #d9d9d9;
     background: #fff;
     min-height: 64px;
     width: 100%;

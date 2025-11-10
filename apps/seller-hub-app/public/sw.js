@@ -41,7 +41,9 @@ registerRoute(
 // 3. Scripts & Styles - CacheFirst
 registerRoute(
   ({ request }) =>
-    request.destination === 'script' || request.destination === 'style',
+    request.destination === 'script' ||
+    request.destination === 'style' ||
+    request.destination === 'font',
   new CacheFirst({
     cacheName: 'static-assets',
   })

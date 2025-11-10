@@ -32,6 +32,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
   const surveyFormId = searchParams.get('formId');
+  const formAnswerId = searchParams.get('formAnswerId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
   const esLinkId = searchParams.get('esLinkID');
@@ -213,7 +214,15 @@ export const InviteLoadingScreen: React.FC = () => {
           } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
           } else if (target === 'survey' && surveyFormId) {
-            navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
+            let params = [];
+            if (formAnswerId) {
+              params?.push(`formAnswerId=${formAnswerId}`);
+            }
+            navigate(
+              `${WEBROUTES.SURVEY_FORM}/${surveyFormId}${
+                params?.length !== 0 ? '?' : ''
+              }${params?.join('&')}`
+            );
           } else if (target === 'product') {
             let params = [];
             if (pvId) {
@@ -247,6 +256,8 @@ export const InviteLoadingScreen: React.FC = () => {
                   params?.length !== 0 ? '?' : ''
                 }${params?.join('&')}`
               );
+            } else if (target === 'cart') {
+              navigate(WEBROUTES.CART);
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

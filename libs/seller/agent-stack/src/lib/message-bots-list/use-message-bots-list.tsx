@@ -12,6 +12,7 @@ import {
   updateActionToastData,
   useAppSelector,
   useLazyCloneMessageBotsQuery,
+  useDeleteBotFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
@@ -34,6 +35,8 @@ export const useMessageBotsList = ({
   const [cloneMessageBot, cloneMessageBotResponse] =
     useLazyCloneMessageBotsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [deleteBotCampaign, deleteBotCampaignResponse] =
+    useDeleteBotFromCampaignMutation();
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -92,7 +95,7 @@ export const useMessageBotsList = ({
   const DefaultTag = ({ intent }: { intent: string }) => {
     return (
       <div>
-        <span className="message-bots-list-default-tag seller-font-size-mini">
+        <span className="message-bots-list-default-tag seller-font-size-small">
           {intent}
         </span>
       </div>
@@ -183,9 +186,18 @@ export const useMessageBotsList = ({
 
       // Delete option (always present)
       kebabOptions.push({
-        icon: SHARED_SVGS.DeleteIcon,
+        icon: SHARED_SVGS.DeleteNewIcon,
         text: 'Delete',
-        onClick: () => deleteMessageBot(item?.id),
+        fontColor: '#DD360C',
+        onClick: () => {
+          deleteBotCampaign({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              botIds: [item?.id],
+            },
+          });
+          deleteMessageBot(item?.id);
+        },
       });
 
       const onViewResults = () => {
@@ -255,7 +267,17 @@ export const useMessageBotsList = ({
             }}
           >
             {selectedTab === 1 || isIncludesSpecialIntent ? (
-              <KebabMenu options={kebabOptions} />
+              <KebabMenu
+                options={kebabOptions}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'right',
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'right',
+                }}
+              />
             ) : (
               '-'
             )}

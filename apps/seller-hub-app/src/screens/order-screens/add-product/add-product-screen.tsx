@@ -15,7 +15,7 @@ import {
   ProductCardVariant,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 

@@ -5,17 +5,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS } from '@zonofi/shared';
 import { useMemo } from 'react';
+import { getConfigValue } from '@zonofi/common';
 
-enum PlanCodes {
-  EntrepreneurIN = 'ENTP001',
-  SmallBusinessIN = 'SMB001',
-  MediumBusinessIN = 'MSB001',
-  EnterpriseIN = 'EP001',
-  EntrepreneurUS = 'ENTPUSD001',
-  SmallBusinessUS = 'SMBUSD001',
-  MediumBusinessUS = 'MSBUSD001',
-  EnterpriseUS = 'USDEP001',
-}
+const APP_ENV = getConfigValue('APP_ENV');
+
+const PlanCodes = {
+  EntrepreneurIN: 'ENTP001',
+  SmallBusinessIN: 'SMB001',
+  MediumBusinessIN: 'MSB001',
+  EnterpriseIN: APP_ENV === 'QA' ? 'EP001' : 'EP002',
+  EntrepreneurUS: 'ENTPUSD001',
+  SmallBusinessUS: 'SMBUSD001',
+  MediumBusinessUS: 'MSBUSD001',
+  EnterpriseUS: 'USDEP001',
+} as const;
 
 enum PlanTierLevel {
   Entrepreneur = 'ENTREPRENEUR',
@@ -36,7 +39,7 @@ enum CurrencyRegion {
 }
 const TIER_TO_PLAN_CODE: Record<
   CurrencyRegion,
-  Record<PlanTierLevel, PlanCodes>
+  Record<PlanTierLevel, string>
 > = {
   [CurrencyRegion.IN]: {
     [PlanTierLevel.Entrepreneur]: PlanCodes.EntrepreneurIN,
@@ -52,7 +55,7 @@ const TIER_TO_PLAN_CODE: Record<
   },
 };
 
-const PlanIcons: Record<PlanCodes, string> = {
+const PlanIcons: Record<string, string> = {
   [PlanCodes.EntrepreneurIN]: SHARED_PNGS.BusinessmanSolvingCustomrDoubts,
   [PlanCodes.SmallBusinessIN]: SHARED_PNGS.StreetCoffeeStall,
   [PlanCodes.MediumBusinessIN]: SHARED_PNGS.Shop,
@@ -104,7 +107,7 @@ export const useGetPlansData = () => {
   }, [plansAPIResponse.data]);
 
   const getPlansIcon = (planCode: string) => {
-    return PlanIcons[planCode as PlanCodes] ?? SHARED_PNGS.Shop;
+    return PlanIcons[planCode] ?? SHARED_PNGS.Shop;
   };
 
   const isEnterprisePlan = (planCode: string) => {

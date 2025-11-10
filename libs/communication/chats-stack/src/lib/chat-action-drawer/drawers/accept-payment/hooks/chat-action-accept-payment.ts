@@ -323,6 +323,7 @@ export const useAcceptPayment = () => {
         }
       );
     };
+
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
     onCloseModal();
   };

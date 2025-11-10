@@ -23,6 +23,7 @@ import {
   TemMemberListState,
 } from '../hooks/useTeamMembers';
 import './search-select-team-members-drawer.scss';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SearchSelectTeamMembersDrawerProps {
   drawerOpen: boolean;
@@ -71,8 +72,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
   setSelectedTeamMembers,
   selectedTeamMembers,
 }) => {
-  const { draftTeamMemberIds, teamMembers } = campaignData;
-
+  const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id);
   const getColumnData = () => {
     return teamMemberList?.map((item: any, index) => {
       const roleTitleRaw = item?.roletitle ?? '-';
@@ -118,10 +118,9 @@ export const SearchSelectTeamMembersDrawer: React.FC<
           image: (
             <img
               src={
-                draftTeamMemberIds &&
-                draftTeamMemberIds?.includes(item?.id ?? '')
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                teamMemberIds && teamMemberIds?.includes(item?.id ?? '')
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}
@@ -132,21 +131,24 @@ export const SearchSelectTeamMembersDrawer: React.FC<
               }}
               onClick={() => {
                 if (
-                  draftTeamMemberIds &&
-                  draftTeamMemberIds?.some((id) => item?.id === id)
+                  teamMemberIds &&
+                  teamMemberIds?.some((id) => item?.id === id)
                 ) {
                   onChange(
-                    'draftTeamMemberIds',
-                    draftTeamMemberIds?.filter((x) => x !== item?.id) ?? []
+                    'teamMembers',
+                    campaignData?.teamMembers?.filter(
+                      (x) => x?.id !== item?.id
+                    ) ?? []
                   );
-
                   setSelectedTeamMembers(
                     selectedTeamMembers?.filter((x) => x?.id !== item?.id)
                   );
                 } else {
-                  onChange('draftTeamMemberIds', [
-                    ...(draftTeamMemberIds ? draftTeamMemberIds : []),
-                    item?.id,
+                  onChange('teamMembers', [
+                    ...(campaignData?.teamMembers
+                      ? campaignData?.teamMembers
+                      : []),
+                    { id: item?.id, name: item?.name },
                   ]);
                   setSelectedTeamMembers([...selectedTeamMembers, item]);
                 }
@@ -172,7 +174,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
+      <SHARED_SVGS.CrossIconComponent
         onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />
@@ -223,7 +225,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
               handleKeyEnter: onSearchSelectEnter,
               onCancelSearch: handleSearchSelectCancelSearch,
             }}
-            // extraJSXElements={[renderColseIcon()]}
+            extraJSXElements={[renderColseIcon()]}
           />
         </div>
         <AppliedSmartFilterView />
@@ -256,13 +258,14 @@ export const SearchSelectTeamMembersDrawer: React.FC<
         </div>
       </div>
       <TeamMemberSearchFooter
-        selectedIds={campaignData?.draftTeamMemberIds ?? []}
+        selectedIds={teamMemberIds ?? []}
         setSelectedIds={(ids) => {
-          onChange('draftTeamMemberIds', ids);
+          onChange('teamMembers', []);
+          setSelectedTeamMembers([]);
         }}
         searchAddTeamMembers={searchAddTeamMembers}
         isMappingLoading={false}
-        assignedTeamMemberIds={teamMembers?.map((x) => x?.id) ?? []}
+        assignedTeamMemberIds={[]}
       />
     </DrawerWrapperNew>
   );

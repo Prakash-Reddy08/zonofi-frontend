@@ -15,6 +15,7 @@ interface AddSalesMemberDetailsProps {
     open: boolean;
     drawer: 'New' | 'Edit';
   };
+  digitMaxCount: number;
 }
 
 export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
@@ -22,6 +23,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
   updateSalesTeamDetails,
   teamMemberDataValidation,
   openMemberDrawer,
+  digitMaxCount,
 }) => {
   return (
     <div className="add-sales-member-details-container">
@@ -64,6 +66,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         title="Mobile Number"
         inputVariant="phone"
         required={true}
+        value={addSalesTeamDetails.mobile}
         showIcon={teamMemberDataValidation['mobile'].error}
         error={teamMemberDataValidation['mobile'].error}
         helperText={
@@ -71,7 +74,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
             ? teamMemberDataValidation['mobile']?.message
             : ''
         }
-        value={addSalesTeamDetails?.mobile}
         helperTextProps={{
           style: {
             color: 'red',
@@ -82,21 +84,30 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         inputFieldProps={{
           name: 'mobile',
           style: { padding: '8px 0px' },
-          maxLength: 15,
+          maxLength: digitMaxCount,
+          onChange: (e: { target: { value: string } }) => {
+            const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+            console.log(value, 'eesss ');
+            if (value.length <= 15) {
+              // Allow only up to 10 digits
+              updateSalesTeamDetails('mobile', value);
+            }
+          },
         }}
         endAdornment={
           <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-            {splitPhoneNumber(addSalesTeamDetails?.mobile).phone.length || 0}/15
+            {addSalesTeamDetails?.mobile.length}/{digitMaxCount}
           </span>
         }
         name="mobile2"
-        onBlur={(text) => {
-          const value = text.replace(/\D/g, ''); // Remove non-numeric characters
-          if (value.length <= 15) {
-            // Allow only up to 10 digits
-            updateSalesTeamDetails('mobile', value);
-          }
-        }}
+        onBlur={() => {}}
+        // onBlur={(text) => {
+        //   const value = text.replace(/\D/g, ''); // Remove non-numeric characters
+        //   if (value.length <= 15) {
+        //     // Allow only up to 10 digits
+        //     updateSalesTeamDetails('mobile', value);
+        //   }
+        // }}
       />
 
       <ZoInputText

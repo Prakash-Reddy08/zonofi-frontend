@@ -9,6 +9,7 @@ import {
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
@@ -31,6 +32,7 @@ interface ProductsListProps {
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addProductSuccess: () => void;
   actionType: CampaignActionType;
+  draftCampaignId?: string;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -41,6 +43,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setOpenProductUploadDrawer,
   addProductSuccess,
   actionType,
+  draftCampaignId,
 }) => {
   const { assignedParsedProductIds, assignedProductIds, draftProductIds } =
     campaignData;
@@ -78,6 +81,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     openProductsDrawer,
     openProductUploadDrawer,
     addProductSuccess,
+    draftCampaignId,
   });
 
   const getProductData = () => {
@@ -95,8 +99,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               assignedParsedProductIds?.includes(
                 item?.productVariants?.[0]?.id ?? 0
               )
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}

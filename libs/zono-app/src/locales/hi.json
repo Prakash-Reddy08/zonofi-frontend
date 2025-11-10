@@ -1205,5 +1205,6 @@
   "ITEMS": "आइटम्स",
   "INTERNAL_NOTE": "आंतरिक नोट",
   "INTERNAL_NOTES": "आंतरिक नोट्स",
-  "SEND_TO_CUSTOMER": "ग्राहक को भेजें"
+  "SEND_TO_CUSTOMER": "ग्राहक को भेजें",
+  "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "उत्पाद की सभी दिशाओं से तस्वीरें अपलोड करें। हम इन तस्वीरों को स्कैन करके उत्पाद की जानकारी प्राप्त करेंगे।"
 }

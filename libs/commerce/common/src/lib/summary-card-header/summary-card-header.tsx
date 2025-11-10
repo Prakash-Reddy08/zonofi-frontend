@@ -67,6 +67,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
                 heading={x?.heading}
                 value={x?.value?.toString()}
                 color={x?.color ?? theme.text.primary}
+                module={heading}
               />
             </TouchableOpacity>
           ) : (
@@ -75,6 +76,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
                 heading={x?.heading}
                 value={x?.value?.toString()}
                 color={x?.color ?? theme.text.primary}
+                module={heading}
               />
             </View>
           )

@@ -8,7 +8,7 @@ import {
   Text,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   ProductCardVariant,
   FilterRoute,

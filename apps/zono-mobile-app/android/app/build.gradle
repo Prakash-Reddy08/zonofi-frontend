@@ -92,8 +92,8 @@ android {
         applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 105
-        versionName "2.6.3"
+        versionCode 106
+        versionName "2.6.4"
         resValue "string", "build_config_package", "com.zotok"
         manifestPlaceholders = [
             APP_NAME: appName,
@@ -145,7 +145,6 @@ dependencies {
     androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation "com.facebook.react:react-native:+"  // From node_modules
-    implementation 'com.google.mlkit:barcode-scanning:17.0.0'
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$rootProject.ext.kotlinVersion"
 

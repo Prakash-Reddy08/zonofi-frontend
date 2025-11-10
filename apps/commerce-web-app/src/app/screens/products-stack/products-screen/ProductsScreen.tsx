@@ -28,6 +28,7 @@ import {
   getCurrentTooltipId,
   getIsJTBDTourActive,
   updateTourItemsThroughNormalFlow,
+  DeleteStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -35,6 +36,7 @@ import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
   CustomHeader,
+  IndividualProductCustomerDeletionFooter,
   SegmentActionsFooter,
 } from '@zonofi/seller-design-system';
 import {
@@ -160,6 +162,9 @@ export const ProductsScreen: React.FC = () => {
     isGenerationFailed,
     setIsGenerationFailed,
     setIsGenerationSuccess,
+    onDeleteProducts,
+    deleteProducts,
+    setDeleteProducts,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -248,8 +253,8 @@ export const ProductsScreen: React.FC = () => {
               getProductStatus && getProductStatus.length > 0
                 ? ''
                 : searchActive
-                ? 'products-screen-header-padded'
-                : ''
+                  ? 'products-screen-header-padded'
+                  : ''
             } `}
           >
             <CustomHeader
@@ -359,6 +364,7 @@ export const ProductsScreen: React.FC = () => {
                         setCategoryActionType={setCategoryActionType}
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
+                        setDeleteProducts={setDeleteProducts}
                         setDisableProducts={setDisableProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
                         setIsOpenDownloads={setIsOpenDownloads}
@@ -401,6 +407,7 @@ export const ProductsScreen: React.FC = () => {
             <ProductsList
               data={productsData ?? []}
               onOpenDrawer={onOpenDrawer}
+              deleteProducts={deleteProducts}
               categoryEdit={categoryEdit}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
@@ -528,6 +535,23 @@ export const ProductsScreen: React.FC = () => {
             bgColor="#132C45"
             selectedSegments={selectedIds.length}
           />
+        ) : deleteProducts ? (
+          selectedIds?.length > 0 && (
+            <IndividualProductCustomerDeletionFooter
+              selectedIds={selectedIds ?? []}
+              setSelectedIds={() => setSelectedIds([])}
+              updatePreview={() => {}}
+              type={DeleteStatusEnum.PREVIEWPRODUCT}
+              deleteCustomers={() => {
+                onDeleteProducts();
+              }}
+              close={true}
+              closeAction={() => {
+                setDeleteProducts(false);
+                setSelectedIds([]);
+              }}
+            />
+          )
         ) : shareCatalogueOpen ? (
           <CustomFooter
             bgColor={'#132C45'}
@@ -604,6 +628,7 @@ export const ProductsScreen: React.FC = () => {
           )
         )}
       </div>
+
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
@@ -653,6 +678,7 @@ export const ProductsScreen: React.FC = () => {
         type="success"
         startAdornment={<SVGS.TickDoneCheck />}
       />
+
       {showBulkUploadSuccessModal && (
         <BulkUploadSuccessModal
           entityType="products"

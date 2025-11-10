@@ -23,7 +23,8 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
           backgroundColor: background,
           borderColor: 'transparent',
           borderRadius: 5,
-          paddingHorizontal: 4,
+          paddingHorizontal: 8,
+          paddingVertical: 4,
         },
         styles.tagContainer,
       ]}
@@ -31,7 +32,12 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
       <Text
         style={[
           styles.tagText,
-          { color: color, fontSize, ...theme.fontConfig.bold },
+          {
+            color: color,
+            fontSize,
+            ...theme.fontConfig.regular,
+            fontWeight: 500,
+          },
         ]}
       >
         {mainText}
@@ -46,7 +52,7 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
       case PaymentStatusCode.Settled:
         return 'SETTLED';
       case PaymentStatusCode.CONFIRMED:
-        return 'CONFIRMED';
+        return 'Confirmed';
       default:
         return '';
     }
@@ -62,13 +68,13 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
         );
       case PaymentStatusCode.SENT:
         return getTag(
-          'SENT',
+          'Sent',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentStatusCode.Cancelled:
         return getTag(
-          'CANCELLED',
+          'Cancelled',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
@@ -88,7 +94,7 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
         );
       case PaymentStatusCode.FAILED:
         return getTag(
-          'FAILED',
+          'Failed',
           theme.orderStatusTags.waiting.backgroundColor,
           theme.orderStatusTags.waiting.text
         );

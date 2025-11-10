@@ -41,6 +41,8 @@ import {
   getUserPermissions,
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
+  CampaignItem,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -71,6 +73,11 @@ export const useCampaingScreen = () => {
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
+
+  const botName =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.botName];
+
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -128,6 +135,9 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [selectedDraftCampaign, setSelectedDraftCampaign] =
+    useState<CampaignItem>();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -348,12 +358,12 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#fdf3ec',
-        fontColor: '#F08943',
+        bgColor: '#FCEBE7',
+        fontColor: '#631805',
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const getAllCampaignList = () => {
@@ -374,6 +384,7 @@ export const useCampaingScreen = () => {
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(audienceType ? { audienceType } : {}),
         ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {
         pageNo: pageNo,
@@ -467,6 +478,7 @@ export const useCampaingScreen = () => {
     JSON.stringify(appliedSiftFilters),
     userViewPreference,
     getUserViewPreferenceResponse,
+    appliedFilters?.stringInputItem,
   ]);
 
   //   useEffect(() => {
@@ -605,5 +617,7 @@ export const useCampaingScreen = () => {
     setWarningModal,
     setViewCampaignGraph,
     viewCampaignGraph,
+    selectedDraftCampaign,
+    setSelectedDraftCampaign,
   };
 };

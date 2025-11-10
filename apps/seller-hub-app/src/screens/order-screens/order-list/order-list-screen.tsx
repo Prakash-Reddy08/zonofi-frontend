@@ -27,7 +27,7 @@ import {
   FilterRoute,
   OrderDataResponse,
 } from '@zonofi/zono-money-store';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {

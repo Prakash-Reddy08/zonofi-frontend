@@ -15,7 +15,7 @@ import {
   usePaymentList,
   View,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';

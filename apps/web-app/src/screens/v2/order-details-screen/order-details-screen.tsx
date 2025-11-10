@@ -45,6 +45,9 @@ export const OrderDetailsScreenV2: React.FC = () => {
     selectedSection,
     setSelectedSection,
     formatShippingAddress,
+    showCancelBtn,
+    onCancelOrder,
+    showFooter,
   } = useOrderDetailsScreen();
 
   if (error?.show) {
@@ -194,7 +197,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
         </div>
       )}
 
-      {!isLoading && showOrderEdit && (
+      {!isLoading && showFooter && (
         <div className="order-details-footer">
           {!isSimulation && (
             <span className="order-details-footer-warning">
@@ -202,13 +205,23 @@ export const OrderDetailsScreenV2: React.FC = () => {
               confirmation!
             </span>
           )}
-          <div
-            className="order-details-footer-btn  font-primary-semibold"
-            onClick={isSubmitting ? () => {} : onConfirm}
-          >
-            <span>
-              {isSubmitting ? 'Please wait...' : primaryActionBtnText}
-            </span>
+          <div className="order-details-footer-actions">
+            {showCancelBtn && (
+              <div
+                className="order-details-footer-actions-btn cancel font-primary-semibold"
+                onClick={onCancelOrder}
+              >
+                Cancel
+              </div>
+            )}
+            <div
+              className="order-details-footer-actions-btn primary  font-primary-semibold"
+              onClick={isSubmitting ? () => {} : onConfirm}
+            >
+              <span>
+                {isSubmitting ? 'Please wait...' : primaryActionBtnText}
+              </span>
+            </div>
           </div>
         </div>
       )}

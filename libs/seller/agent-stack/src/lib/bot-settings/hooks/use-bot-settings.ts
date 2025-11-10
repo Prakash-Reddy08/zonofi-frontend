@@ -11,8 +11,8 @@ import { ColorResult } from 'react-color';
 interface ChatWidgetSettings {
   branding: {
     primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
+    homeScreenLogo?: string;
+    launcherLogo?: string;
     headerBackground: string;
   };
   welcomeMessage: string;
@@ -30,10 +30,6 @@ interface ChatWidgetSettings {
 const chatWidgetSettingsInitialState: ChatWidgetSettings = {
   branding: {
     primaryColor: '#589981',
-    homeScreenLogo:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-    launcherLogo:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     headerBackground: '#F5F1EB',
   },
   welcomeMessage: 'Hi, How can I help you today?',
@@ -58,6 +54,7 @@ export const useBotSettings = () => {
   const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
     null
   );
+  const [copied, setCopied] = useState<boolean>(false);
   const [primaryColorPickerOpen, setPrimaryColorPickerOpen] =
     useState<boolean>(false);
   const [headerBackgroundPickerOpen, setHeaderBackgroundPickerOpen] =
@@ -68,6 +65,15 @@ export const useBotSettings = () => {
   const primaryColorRef = useRef<HTMLDivElement | null>(null);
   const [updateChatWidgetSettingsReq, updateChatWidgetSettingsRes] =
     useUpdateChatWidgetSettingsMutation();
+  const chatWidgetDomain = getConfigValue('CHAT_WIDGET_URL');
+  const chatWidgetUrl = useMemo(() => {
+    return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}${
+      getConfigValue('APP_ENV') === 'QA' && '&env=qa'
+    }`;
+  }, [chatWidgetDomain, workspaceId]);
+  const widgetScript = useMemo(() => {
+    return `<script src='${chatWidgetUrl}'></script>`;
+  }, [chatWidgetUrl]);
 
   const colors = [
     '#FF4500',
@@ -95,6 +101,19 @@ export const useBotSettings = () => {
     setPrimaryColorPickerOpen(false);
   };
 
+  const copyTheScript = async () => {
+    try {
+      await navigator.clipboard.writeText(widgetScript);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Error copying text:', error);
+      alert('Failed to copy link. Please try manually copying it.');
+    }
+  };
+
   const fetchSettings = useCallback(async () => {
     if (!workspaceId) return;
     try {
@@ -109,6 +128,26 @@ export const useBotSettings = () => {
       console.error('Error fetching settings:', err);
     }
   }, [settingsUrl, workspaceId]);
+
+  const deleteHomeScreenLogo = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev?.branding,
+        homeScreenLogo: undefined,
+      },
+    }));
+  };
+
+  const deleteLauncherLogo = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev?.branding,
+        launcherLogo: undefined,
+      },
+    }));
+  };
 
   const handleHomeScreenLogoUpload = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -288,6 +327,10 @@ export const useBotSettings = () => {
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
     colors,
+    copied,
+    copyTheScript,
+    deleteHomeScreenLogo,
+    deleteLauncherLogo,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -314,5 +357,6 @@ export const useBotSettings = () => {
     updatePrimaryColor,
     updatePrimaryColorPalette,
     updateWelcomeMessage,
+    widgetScript,
   };
 };

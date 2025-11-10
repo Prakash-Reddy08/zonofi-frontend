@@ -3,7 +3,7 @@ import {
   ImageFileExtentions,
   isWeb,
   MessageActionValue,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessageType,
 } from '@zonofi/simulator-common';
 import {
@@ -84,7 +84,7 @@ const getLatestTagForMessage = (
   }
 };
 
-export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
+export const useGetMessageActionsMap = (envelope: WidgetMessageEnvelope) => {
   const {
     message,
     actions,
@@ -121,8 +121,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-        ? 'application/pdf'
-        : `image/${media[0]?.cntType}`
+      ? 'application/pdf'
+      : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {

@@ -66,8 +66,8 @@ export const useSalesLeaderboardReport = () => {
       type === 'search'
         ? salesLeaderboardSearchReq
         : type === 'enter'
-        ? salesLeaderboardEnterReq
-        : salesLeaderboardReq;
+          ? salesLeaderboardEnterReq
+          : salesLeaderboardReq;
     apiRequest && apiRequest(payload);
   };
 
@@ -152,7 +152,8 @@ export const useSalesLeaderboardReport = () => {
           salesLeaderboardResponse?.data?.totalPaymentCollected
             ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
-          'Total Payments Collected'
+          'Total Payments Collected',
+          true
         ) ?? 0,
     },
   ];

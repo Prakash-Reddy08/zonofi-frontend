@@ -6,7 +6,7 @@ import {
   useGetCommonConverationFunctions,
   useGetConversationList,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import React from 'react';
 import { DateRangeState } from '@zonofi/zono-money-store';
 

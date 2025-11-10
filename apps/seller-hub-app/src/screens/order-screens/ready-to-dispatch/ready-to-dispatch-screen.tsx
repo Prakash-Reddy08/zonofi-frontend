@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import './ready-to-dispatch-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   BottomModal,
   InvoiceForm,

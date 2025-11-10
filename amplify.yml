@@ -11,25 +11,24 @@ frontend:
         - 'find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;'
     build:
       commands:
-        - 'echo "Building cs-app..."'
         - 'export NODE_OPTIONS="--max-old-space-size=6144"'
-        - 'yarn build-cs-app-zono-digital:qa'
-        - 'ls -la dist/apps/cs-app/assets/ | head -20'
+        - 'yarn build-field-ops-app-zono-digital:qa'
+        - 'ls -la dist/apps/field-ops-app/assets/ | head -20'
     postBuild:
       commands:
         - 'echo "Verifying asset file integrity..."'
-        - 'find dist/apps/cs-app -name "*.otf" -exec hexdump -C {} \; | head -5'
+        - 'find dist/apps/field-ops-app -name "*.otf" -exec hexdump -C {} \; | head -5'
         - 'echo "Setting proper MIME types for assets..."'
-        - 'find dist/apps/cs-app -name "*.svg" -exec echo "SVG: {}" \;'
-        - 'find dist/apps/cs-app -name "*.otf" -exec echo "Font: {}" \;'
+        - 'find dist/apps/field-ops-app -name "*.svg" -exec echo "SVG: {}" \;'
+        - 'find dist/apps/field-ops-app -name "*.otf" -exec echo "Font: {}" \;'
         - 'echo "Copying _redirects file..."'
-        - 'cp _redirects dist/apps/cs-app/_redirects'
+        - 'cp _redirects dist/apps/field-ops-app/_redirects'
         - 'echo "Final build structure:"'
-        - 'ls -la dist/apps/cs-app/'
+        - 'ls -la dist/apps/field-ops-app/'
         - 'echo "_redirects content:"'
-        - 'cat dist/apps/cs-app/_redirects'
+        - 'cat dist/apps/field-ops-app/_redirects'
   artifacts:
-    baseDirectory: dist/apps/cs-app
+    baseDirectory: dist/apps/field-ops-app
     files:
       - '**/*'
   cache:

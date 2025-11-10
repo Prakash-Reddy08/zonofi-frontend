@@ -5,7 +5,7 @@ import {
   ProductList,
   useProductList,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   dispatch,
   ProductCardVariant,

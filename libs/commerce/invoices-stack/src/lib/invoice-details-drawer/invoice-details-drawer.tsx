@@ -8,7 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import Drawer from 'react-modern-drawer';
+import Drawer from '@mui/material/Drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import InvoiceDetails from '../invoice-details/invoice-details';
 import _ from 'lodash';
@@ -57,87 +57,86 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   };
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={() => {
-          closeDrawer();
-        }}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={() => {
+        closeDrawer();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
           backgroundColor: theme.drawer.background,
           width: '35%',
           zIndex: 999999,
-        }}
-        overlayOpacity={0.2}
-      >
-        {response?.isLoading ? (
-          <View
-            // @ts-ignore
-            style={{ height: '100vh' }}
-          >
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
-            <View
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                paddingHorizontal: '3%',
-                marginVertical: '3%',
-              }}
-            >
-              <Text
-                style={[
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    fontSize: 22,
-                    display: 'flex',
-                    flexDirection: 'row',
-                  },
-                ]}
-              >
-                {`${
-                  lineData?.skuCode
-                    ? `${lineData?.skuCode} - SKU Code`
-                    : lineData?.sku
-                      ? `${lineData?.sku} - SKU Code`
-                      : '-'
-                }`}
-              </Text>
-              {isHovered ? (
-                <img
-                  src={SVGS.HoverActive}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => closeDrawer()}
-                  alt=""
-                />
-              ) : (
-                <img
-                  src={SVGS.Default}
-                  onMouseEnter={handlePressIn}
-                  onClick={() => closeDrawer()}
-                  alt=""
-                />
-              )}
-            </View>
-          </View>
-        )}
+        },
+      }}
+    >
+      {response?.isLoading ? (
         <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.drawer.background,
-            },
-          ]}
+          // @ts-ignore
+          style={{ height: '100vh' }}
         >
-          <InvoiceDetails invoiceLine={lineData} />
+          <LoadingSpinner size={'large'} />
         </View>
-      </Drawer>
-    </Modal>
+      ) : (
+        <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              paddingHorizontal: '3%',
+              marginVertical: '3%',
+            }}
+          >
+            <Text
+              style={[
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 22,
+                  display: 'flex',
+                  flexDirection: 'row',
+                },
+              ]}
+            >
+              {`${
+                lineData?.skuCode
+                  ? `${lineData?.skuCode} - SKU Code`
+                  : lineData?.sku
+                    ? `${lineData?.sku} - SKU Code`
+                    : '-'
+              }`}
+            </Text>
+            {isHovered ? (
+              <img
+                src={SVGS.HoverActive}
+                onMouseLeave={handlePressOut}
+                onClick={() => closeDrawer()}
+                alt=""
+              />
+            ) : (
+              <img
+                src={SVGS.Default}
+                onMouseEnter={handlePressIn}
+                onClick={() => closeDrawer()}
+                alt=""
+              />
+            )}
+          </View>
+        </View>
+      )}
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.drawer.background,
+          },
+        ]}
+      >
+        <InvoiceDetails invoiceLine={lineData} />
+      </View>
+    </Drawer>
   );
 };
 

@@ -14,6 +14,8 @@ import {
   getWorkspaceId,
   onRefreshToken,
   logOut,
+  getAppState,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
@@ -35,6 +37,7 @@ export const baseQueryWithReAuth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any,
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
@@ -42,6 +45,7 @@ export const baseQueryWithReAuth: BaseQueryFn<
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
+  const appState = getAppState(store.getState());
 
   const shouldAttemptRefresh =
     (result.error?.status === 401 ||
@@ -51,7 +55,7 @@ export const baseQueryWithReAuth: BaseQueryFn<
 
   if (shouldAttemptRefresh) {
     //using js redirect to /error-screen
-    if (window.location.pathname.includes('seller')) {
+    if (appState !== APP_TYPE.ZONO_MONEY) {
       const refreshResult = await baseQuery(
         {
           url: 'regenerate/token',
@@ -97,5 +101,6 @@ export const zonoApi = createApi({
     'Rewards',
     'Profile',
     'Visits',
+    'FiledOps',
   ],
 });

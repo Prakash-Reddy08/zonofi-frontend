@@ -561,8 +561,9 @@ export const AddOrderDiscountModal = React.forwardRef(
               globalStyles.gap16,
             ]}
           >
-            {actions.map((button) => (
+            {actions.map((button, index) => (
               <TouchableOpacity
+                key={index}
                 style={[styles.button, { backgroundColor: button.bgColor }]}
                 onPress={button.onPress}
                 disabled={button.disabled}

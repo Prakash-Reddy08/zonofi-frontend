@@ -24,6 +24,7 @@ import {
   updateActionToastDataVisibility,
   useLazyTeamsSearchQuery,
   teamsSearchResponse,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -66,6 +67,7 @@ interface threadListItemProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   isActive: boolean;
+  channelType?: ChannelTypeEnum;
 }
 
 interface Member {
@@ -102,6 +104,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   setSelectedTab,
   setToastMsg,
   isActive,
+  channelType,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
@@ -492,8 +495,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           <p className=" addMember-container">
             Add members (
             {(channel?.teamMembers?.length ?? 0) +
-              (channel?.customers?.length ?? 0) +
-              (channel?.teamMembers?.length ?? 0)}
+              (channel?.customers?.length ?? 0)}
             )
           </p>
           <div className="add-button-container">
@@ -612,87 +614,91 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     type: string,
     actionType: string
   ) => {
-    return (
-      <div
-        className="thread-list-item-container"
-        style={{ backgroundColor: 'transparent' }}
-      >
-        <div className="thread-list-item">
-          <div
-            style={{
-              ...globalStyles.flexRowAlCenter,
-              ...globalStyles.displayFlex,
-              cursor: 'pointer',
-              justifyContent: 'center',
-              margin: 'auto',
-              backgroundColor: '#FCEBE7',
-              border: '1px solid #F7CFC5',
-              borderRadius: 6,
-              padding: '8px 16px 8px 0px',
-            }}
-            onClick={() => {
-              setOpenWarningModal(true);
-
-              setWarningModal({
-                warningMsg: (
-                  <span
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: 16,
-                      color: colors.gray.primary,
-                      paddingTop: 12,
-                    }}
-                  >
-                    {`Are you sure, you want to ${type} `}
-                    <span
-                      style={{
-                        color: '#1D1D22',
-                        ...theme.fontConfig.semiBold,
-                      }}
-                    >
-                      {channel?.channelName}
-                    </span>{' '}
-                    thread?
-                    <br />
-                    This action cannot be undone.
-                  </span>
-                ),
-                action: () => {
-                  if (actionType === 'self') {
-                    leaveFromThread();
-                  } else {
-                    if (type === 'remove') {
-                      setSelectedTeamMemberName(teamMember?.employeeName ?? '');
-                    }
-                    onRemoveMember(teamMember?.inviteId);
-                  }
-                },
-              });
-            }}
-          >
-            <img
-              src={
-                customer?.inviteId === channel?.customerId
-                  ? SHARED_SVGS.ArrowRight
-                  : SHARED_SVGS.Minus
-              }
-              alt=""
-              style={{ marginRight: 16, marginLeft: 10, height: 28 }}
-            />
+    if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
+      return (
+        <div
+          className="thread-list-item-container"
+          style={{ backgroundColor: 'transparent' }}
+        >
+          <div className="thread-list-item">
             <div
               style={{
-                ...theme.fontConfig.regular,
-                color: 'rgb(213 64 27)',
-                marginTop: -4,
+                ...globalStyles.flexRowAlCenter,
+                ...globalStyles.displayFlex,
+                cursor: 'pointer',
+                justifyContent: 'center',
+                margin: 'auto',
+                backgroundColor: '#FCEBE7',
+                border: '1px solid #F7CFC5',
+                borderRadius: 6,
+                padding: '8px 16px 8px 0px',
               }}
-              className="comms-font-size-medium add-button-text"
+              onClick={() => {
+                setOpenWarningModal(true);
+
+                setWarningModal({
+                  warningMsg: (
+                    <span
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 16,
+                        color: colors.gray.primary,
+                        paddingTop: 12,
+                      }}
+                    >
+                      {`Are you sure, you want to ${type} `}
+                      <span
+                        style={{
+                          color: '#1D1D22',
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        {channel?.channelName}
+                      </span>{' '}
+                      thread?
+                      <br />
+                      This action cannot be undone.
+                    </span>
+                  ),
+                  action: () => {
+                    if (actionType === 'self') {
+                      leaveFromThread();
+                    } else {
+                      if (type === 'remove') {
+                        setSelectedTeamMemberName(
+                          teamMember?.employeeName ?? ''
+                        );
+                      }
+                      onRemoveMember(teamMember?.inviteId);
+                    }
+                  },
+                });
+              }}
             >
-              {string}
+              <img
+                src={
+                  customer?.inviteId === channel?.customerId
+                    ? SHARED_SVGS.ArrowRight
+                    : SHARED_SVGS.Minus
+                }
+                alt=""
+                style={{ marginRight: 16, marginLeft: 10, height: 28 }}
+              />
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: 'rgb(213 64 27)',
+                  marginTop: -4,
+                }}
+                className="comms-font-size-medium add-button-text"
+              >
+                {string}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    );
+      );
+    }
   };
 
   const getListItem = (icon: any, text: string, action: () => void) => {

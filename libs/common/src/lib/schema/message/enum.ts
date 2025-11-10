@@ -27,6 +27,7 @@ export enum MessageType {
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
   CONTACTS = 'contacts',
+  LOCATION = 'location',
 }
 
 export const ImageFileExtentions = [
@@ -39,6 +40,16 @@ export const ImageFileExtentions = [
   'bmp',
   'whatsapp-image',
   'sendPaymentRequestQR',
+];
+
+export const AudioFileExtensions = [
+  'mp3',
+  'mpeg',
+  'wav',
+  'm4a',
+  'ogg',
+  'aac',
+  'mpga',
 ];
 
 export enum PnGcmMessageType {
@@ -83,6 +94,7 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+  TRIGGER_BOT = 'Trigger Bot',
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_CAMPAIGN = 'View Campaign',
   CREATE_ORDER = 'Create Order',

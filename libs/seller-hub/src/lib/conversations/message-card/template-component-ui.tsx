@@ -37,9 +37,21 @@ export const TemplateComponents: TemplateComponentsProps = {
         ))}
       </div>
     ) : null,
+  audio: (_x: string, _y: string, file?: FileParams[]) =>
+    file ? (
+      <div className="msg-contents-node">
+        {file.map(({ link, filename }) => (
+          <a href={link} target="_blank" rel="noreferrer">
+            {filename}
+          </a>
+        ))}
+      </div>
+    ) : null,
   banner: () => null,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   button: () => null,
+  location: (_: string, text: string) => <MessageBody text={text} />,
+  contact: (_: string, text: string) => <MessageBody text={text} />,
 };
 
 interface MessageBodyProps {

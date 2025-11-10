@@ -98,7 +98,9 @@
     "firebase": "*",
     "reactotron-react-native": "*",
     "howler": "*",
-    "libphonenumber-js": "*"
+    "libphonenumber-js": "*",
+    "@rozenite/metro": "*",
+    "@rozenite/network-activity-plugin": "*"
   },
   "devDependencies": {}
 }

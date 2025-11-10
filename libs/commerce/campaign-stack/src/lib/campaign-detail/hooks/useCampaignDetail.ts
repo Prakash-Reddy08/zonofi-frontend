@@ -93,7 +93,9 @@ export const useCampaignDetail = ({
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
     },
-    ...(campaignDetails?.data?.isCTWAEnabled
+    ...(campaignDetails?.data?.isCTWAEnabled ||
+    !_.isNull(campaignDetails?.data?.adSource) ||
+    !_.isNull(campaignDetails?.data?.eventTriggers)
       ? []
       : [
           {

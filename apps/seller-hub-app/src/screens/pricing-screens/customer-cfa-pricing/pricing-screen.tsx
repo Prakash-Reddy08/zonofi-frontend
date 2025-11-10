@@ -1,6 +1,6 @@
 import React from 'react';
 import './pricing-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   View,
   SVGS,

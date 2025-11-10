@@ -47,6 +47,7 @@ Thumbs.db
 
 ## Xcode
 
+**/ios/rnuc.xcconfig
 **/ios/**/build/
 **/ios/**/*.pbxuser
 !default.pbxuser
@@ -105,7 +106,7 @@ node_modules/
 .nx/workspace-data
 
 # ignore caching for seller pwa app
-/apps/seller-hub-app/dev-dist/
+**/dev-dist/**
 
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
@@ -113,3 +114,5 @@ node_modules/
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 .__mf__temp
+
+

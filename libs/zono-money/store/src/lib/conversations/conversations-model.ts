@@ -32,6 +32,16 @@ export interface ConversationData {
   workspaceId: string;
   customerId: string;
   summary?: string;
+  chatId?: string;
+  isWidgetChat?: boolean;
+  isRegisteredCustomer?: boolean;
+  widgetChat?: {
+    customerLocation: string;
+    referralSource: string;
+    isWidgetChat: boolean;
+    registrationStatus: string;
+    sessionId: string;
+  };
 }
 
 interface ConversationMetadata {

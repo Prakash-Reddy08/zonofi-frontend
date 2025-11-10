@@ -29,6 +29,7 @@ import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { useLocation } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ProductListHookProps {
   campaignData: CampaignDataProps;
@@ -39,6 +40,7 @@ interface ProductListHookProps {
   openProductsDrawer: boolean;
   openProductUploadDrawer: boolean;
   addProductSuccess: () => void;
+  draftCampaignId?: string;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -50,6 +52,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     openProductsDrawer,
     openProductUploadDrawer,
     addProductSuccess,
+    draftCampaignId,
   } = props;
   const [skuCode, setSkuCode] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
@@ -77,7 +80,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
   const location = useLocation();
-  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+  const campaignId = draftCampaignId
+    ? draftCampaignId
+    : location?.pathname?.split('/')?.at(-1) || '';
 
   const productsData = [
     ...(campaignProductsResponse?.data?.data?.products ?? []),
@@ -123,7 +128,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!campaignData.draftProductIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
 
       const currentPageIds =
@@ -142,12 +147,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
@@ -183,7 +188,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const parsedCheckboxData = {
     checkboxIcon: (() => {
       if (!assignedParsedProductIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
 
       const currentPageIds =
@@ -194,12 +199,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
@@ -274,8 +279,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           ...(!_.isUndefined(searchText)
             ? {}
             : !_.isEmpty(searchKey)
-              ? { searchKey }
-              : {}),
+            ? { searchKey }
+            : {}),
           includeFacets: true,
           includeDivisions: true,
           includeCategoryCodesList: true,

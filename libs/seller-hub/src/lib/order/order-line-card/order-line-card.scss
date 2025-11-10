@@ -1,19 +1,25 @@
+.order-details-product-line-card-container {
+  display: flex;
+  flex-direction: column;
+}
+
 .order-details-product-line-card {
+  display: flex;
+  flex-direction: row;
   padding: 12px;
   background-color: var(--white);
   border-radius: 12px;
   margin-bottom: 8px;
-  flex-direction: row;
 }
 
 .order-details-image {
+  display: flex;
   border-radius: 4px;
   padding: 10px 8px;
   border: 1px solid #d9d9d9;
   align-self: flex-start;
   width: 84px;
   height: 96px;
-  display: flex;
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
@@ -35,11 +41,19 @@
 }
 
 .order-details-product-info {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   margin-left: 12px;
   justify-content: space-between;
 
+  &-container {
+    display: flex;
+    flex-direction: column;
+  }
+
   &-header {
+    display: flex;
     flex-direction: row;
     align-items: center;
   }
@@ -66,12 +80,14 @@
 }
 
 .order-details-promotions {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 4px;
 }
 
 .order-product-botttom-view {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -83,6 +99,7 @@
 }
 
 .order-details-accept-info {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -97,4 +114,9 @@
     font-size: 16px;
     color: #000000;
   }
+}
+
+.order-details-accept-info-container {
+  display: flex;
+  flex-direction: column;
 }
