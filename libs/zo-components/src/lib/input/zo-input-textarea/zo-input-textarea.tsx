@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import '../zo-input-text/zo-input-text.scss';
 import './zo-input-textarea.scss';
 
