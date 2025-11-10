@@ -1,35 +1,48 @@
 import React from 'react';
 import './order-list-screen-content.scss';
-import { OrderDataResponse } from '@zonofi/zono-money-store';
+import {
+  CustomerData,
+  OrderDataResponse,
+  Product,
+  TeamMember,
+  getSearchParameter,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
-import { Text } from '../../common';
 import {
   ChipFilters,
   EmptyStateView,
+  EndListView,
   ListSkeleton,
   SpinnerLoader,
 } from '../../components';
 import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
 
-export interface OrderListScreenContentProps {}
+export interface OrderListScreenContentProps {
+  searchResult?:
+    | OrderDataResponse[]
+    | CustomerData[]
+    | TeamMember[]
+    | Product[];
+}
 
-export const OrderListScreenContent: React.FC<
-  OrderListScreenContentProps
-> = () => {
+export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
+  searchResult = [],
+}) => {
   const {
     ordersData,
     onOrderItemPress,
     lastItemRef,
     emptyStateMap,
-    searchParameter,
-    searchResult,
     lastPath,
     isLoading,
     onScroll,
     isEndOfList,
     chips,
   } = useOrderList();
+
+  const searchParameter = useAppSelector(getSearchParameter);
 
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' &&
@@ -81,7 +94,8 @@ export const OrderListScreenContent: React.FC<
         />
       )}
       <div ref={lastItemRef} />
-      {isEndOfList && <Text>No more orders</Text>}
+      {!isEndOfList && <SpinnerLoader />}
+      {isEndOfList && <EndListView />}
     </div>
   );
 };

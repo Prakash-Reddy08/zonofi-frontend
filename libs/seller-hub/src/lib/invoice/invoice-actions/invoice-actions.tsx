@@ -3,7 +3,7 @@ import Popup from 'reactjs-popup';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { SVGS } from '../../assets';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 
 interface InvoiceActionsProps {
   onInvoicePress: () => void;
@@ -47,7 +47,7 @@ export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
       nested
       arrow={false}
     >
-      <View className="tool-tip-container">
+      <div className="tool-tip-container">
         {toolTipAction.map((item, index) => (
           <TouchableOpacity
             key={index}
@@ -58,12 +58,12 @@ export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
             }}
           >
             <img src={item.icon} alt="" />
-            <Text className="tool-tip-container--text font-regular">
+            <span className="tool-tip-container--text font-regular">
               {item.text}
-            </Text>
+            </span>
           </TouchableOpacity>
         ))}
-      </View>
+      </div>
     </Popup>
   );
 };

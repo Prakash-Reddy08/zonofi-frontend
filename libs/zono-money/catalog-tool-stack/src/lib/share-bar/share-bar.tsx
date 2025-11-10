@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import styles from './share-bar.module.scss';
-import ShareRoundedIcon from '@mui/icons-material/ShareRounded';
 import { SVGS } from '@zonofi/zono-money-design-system';
 
 interface ShareBarProps {
@@ -28,15 +27,28 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const shareWhatsApp = () => {
     const text = encodeURIComponent(selectedImages.join(' '));
     const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank');
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   const shareFacebook = () => {
     const url = encodeURIComponent(selectedImages[0]);
     const quote = encodeURIComponent('Check out these products!');
     const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
-    window.open(fbUrl, '_blank', 'noopener');
+    window.open(fbUrl, '_blank', 'noopener,noreferrer');
   };
+
+  const shareInstagram = () => {
+    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+  };
+
+  const shareTwitter = () => {
+    const url = encodeURIComponent(selectedImages[0]);
+    const text = encodeURIComponent('Check out these products!');
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+    window.open(twitterUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const primaryPreview = useMemo(() => selectedImages[0], [selectedImages]);
 
   return (
     <div className="catalog-tool">
@@ -61,16 +73,48 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
           <div className={styles.sheet} role="dialog" aria-modal="true">
             <div className={styles.sheetContent}>
               <div className={styles.sheetHeader}>Share via</div>
+              {primaryPreview && (
+                <div className={styles.sheetPreview}>
+                  <img src={primaryPreview} alt="Selected preview" />
+                </div>
+              )}
               <div className={styles.sheetButtons}>
-                <button onClick={shareWhatsApp}>WhatsApp</button>
-                <button onClick={shareFacebook}>Facebook</button>
                 <button
-                  onClick={() => setOpenSheet(false)}
-                  className={styles.cancelBtn}
+                  type="button"
+                  className={`${styles.sheetButton} ${styles.sheetButtonWhatsapp}`}
+                  onClick={shareWhatsApp}
                 >
-                  Cancel
+                  WhatsApp
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.sheetButton} ${styles.sheetButtonInstagram}`}
+                  onClick={shareInstagram}
+                >
+                  Instagram
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.sheetButton} ${styles.sheetButtonFacebook}`}
+                  onClick={shareFacebook}
+                >
+                  Facebook
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.sheetButton} ${styles.sheetButtonTwitter}`}
+                  onClick={shareTwitter}
+                >
+                  Twitter / X
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setOpenSheet(false)}
+                className={styles.cancelBtn}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         )}

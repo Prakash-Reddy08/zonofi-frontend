@@ -49,6 +49,8 @@ export const useAudienceList = (props: AudienceListProps) => {
   //   useCampaignCustomerReportDownloadMutation();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const location = useLocation();
+  const [allCustomerSelection, setAllCustomerSelection] =
+    useState<boolean>(false);
 
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -145,24 +147,6 @@ export const useAudienceList = (props: AudienceListProps) => {
         ''
     ) || [];
 
-  const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length > 0
-        ? currentPageIds?.every((x) => selectedIds?.includes(x))
-          ? SHARED_SVGS.CheckBoxBlueSVG
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
-    handleCheckboxClick: () => {
-      if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
-        setSelectedIds(
-          selectedIds?.filter((x) => !currentPageIds?.includes(x))
-        );
-      } else {
-        currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
-      }
-    },
-  };
-
   const audienceType: 'Customers' | 'Segments' | 'Dynamic Segments' | 'Routes' =
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
@@ -174,6 +158,51 @@ export const useAudienceList = (props: AudienceListProps) => {
             'SEGMENT'
           ? 'Segments'
           : 'Routes';
+
+  const checkboxData = {
+    checkboxIcon: allCustomerSelection
+      ? SHARED_SVGS.CheckBoxBlueSVG
+      : selectedIds?.length > 0
+        ? currentPageIds?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (allCustomerSelection) {
+        setAllCustomerSelection(false);
+        setSelectedIds([]);
+      } else {
+        if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
+          setSelectedIds(
+            selectedIds?.filter((x) => !currentPageIds?.includes(x))
+          );
+        } else {
+          currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
+        }
+      }
+    },
+    options:
+      audienceType === 'Customers'
+        ? [
+            {
+              text: 'Select this Page',
+              onClick: () => {
+                currentPageIds &&
+                  currentPageIds &&
+                  setSelectedIds([...selectedIds, ...currentPageIds]);
+                setAllCustomerSelection(false);
+              },
+            },
+            {
+              text: 'Select all customers',
+              onClick: () => {
+                setSelectedIds([]);
+                setAllCustomerSelection(true);
+              },
+            },
+          ]
+        : [],
+  };
 
   const getConfig = () => {
     switch (audienceType) {
@@ -258,6 +287,7 @@ export const useAudienceList = (props: AudienceListProps) => {
         ...(audienceType === 'Segments' || audienceType === 'Routes'
           ? { customerGroupIds: ids }
           : {}),
+        ...(allCustomerSelection && { isSelectAllCustomers: true }),
       },
     };
     deleteCampaignAudience(payload);
@@ -291,6 +321,7 @@ export const useAudienceList = (props: AudienceListProps) => {
   useEffect(() => {
     if (deleteCampaignAudienceResponse?.isSuccess) {
       getAudienceList();
+      setAllCustomerSelection(false);
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -340,5 +371,7 @@ export const useAudienceList = (props: AudienceListProps) => {
     onSearchAddAudience,
     isAudienceMaping: createCampaignResponse?.isLoading,
     onDeleteCampaignAudience,
+    allCustomerSelection,
+    setAllCustomerSelection,
   };
 };

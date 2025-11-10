@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BottomModal,
   SELLER_WEBAPP_ROUTES,
@@ -17,12 +17,13 @@ import {
 
 export const SendInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const {
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
     sendInvoiceLoading,
-  } = useInvoiceList();
+  } = useInvoiceList({ selectInvoice, setSelectInvoice });
 
   return (
     <>
