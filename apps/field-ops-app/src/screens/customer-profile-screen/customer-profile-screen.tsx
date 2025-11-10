@@ -17,6 +17,7 @@ export const CustomerProfileScreen: React.FC = () => {
     mobileNumber,
     modules,
     outStandingAmount,
+    onBack,
   } = useCustomerProfileScreen();
 
   return (
