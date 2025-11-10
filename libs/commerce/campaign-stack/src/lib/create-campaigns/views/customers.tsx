@@ -389,7 +389,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 primary={{
                   text: `${
                     campaignData?.assignedParsedCustomerIds?.length ===
-                    customersData?.length
+                      customersData?.length || parsedSelectedCustomers
                       ? 'Remove All'
                       : 'Remove'
                   }`,
