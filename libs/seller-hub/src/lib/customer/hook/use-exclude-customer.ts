@@ -9,9 +9,11 @@ import {
   ActiveCustomer,
   useAppSelector,
   getWorkspaceId,
+  getAppState,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { FIELD_OPS_ROUTES, SELLER_WEBAPP_ROUTES } from '../../constants';
 
 interface UseExcludeCustomersOptions {
   inviteIds: string[];
@@ -33,6 +35,7 @@ export const useExcludeCustomers = ({
   errorMessage = 'Error Occurred',
 }: UseExcludeCustomersOptions) => {
   const navigate = useNavigate();
+  const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [updateExcludeCustomers, updateExcludeCustomersResponse] =
@@ -78,7 +81,11 @@ export const useExcludeCustomers = ({
   }, [updateExcludeCustomersResponse]);
 
   const onCustomerItemPress = (customer: ActiveCustomer) => {
-    navigate(`${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`);
+    const routeToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES.CUSTOMER_PROFILE
+        : SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS;
+    navigate(`${routeToNavigate}/${customer.inviteId}`);
   };
 
   return {

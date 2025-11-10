@@ -2,9 +2,9 @@ import { useParams } from 'react-router-dom';
 import { SVGS } from '../../../assets';
 
 export const useCustomerProfileScreen = () => {
-  const { id } = useParams();
+  const { customerId } = useParams();
 
-  console.log('test: customerId: ', id);
+  console.log('test: customerId: ', customerId);
 
   const modules: {
     moduleName: string;
