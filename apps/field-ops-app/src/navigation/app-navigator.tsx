@@ -22,6 +22,7 @@ import { CustomerProfileScreen } from '../screens/customer-profile-screen/custom
 import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
+  DaybookScreenAddProduct,
   DaybookScreenInvoiceDetails,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
@@ -46,6 +47,7 @@ export const AppNavigator: React.FC = () => {
 
   const location = useLocation();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { isLoading } = useAppInitialization();
 
   const loginRedirect = (
@@ -152,6 +154,11 @@ export const AppNavigator: React.FC = () => {
                 element={<DaybookScreenPaymentDetails />}
               />
             </Route>
+
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
+              element={<DaybookScreenAddProduct />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

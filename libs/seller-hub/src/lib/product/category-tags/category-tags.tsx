@@ -1,7 +1,6 @@
 import React from 'react';
 import './category-tags.scss';
 import { hash } from '@zonofi/common/functions/hash';
-import { View } from '../../common';
 import { ExpandableMenu, ExpandableMenuItem, TagChip } from '../../components';
 import { ProductVariantCategory } from '@zonofi/zono-money-store';
 
@@ -18,14 +17,14 @@ export const CategoryTags: React.FC<CategoryTagsProps> = ({ categories }) => {
   const colorIndex = hash(visibleCategories.categoryName, 5);
 
   const mainContent = (
-    <View className="visible-categories">
+    <div className="visible-categories">
       <TagChip
         key={visibleCategories.categoryId}
         tagName={visibleCategories.categoryName}
         needTagIcon={false}
         variant={colorIndex + 1}
       />
-    </View>
+    </div>
   );
 
   const additionalItems: ExpandableMenuItem[] = additionalCategories.map(
@@ -45,19 +44,19 @@ export const CategoryTags: React.FC<CategoryTagsProps> = ({ categories }) => {
   );
 
   return (
-    <View className="product-category-view">
+    <div className="product-category-view">
       <ExpandableMenu
         mainContent={mainContent}
         additionalItems={additionalItems}
         triggerComponent={(count, onToggle) => (
-          <View onPress={onToggle}>
+          <div onClick={onToggle}>
             <TagChip tagName={`+${count}`} needTagIcon={false} variant="gray" />
-          </View>
+          </div>
         )}
         className="category-tags-expandable"
         popupClassName="category-tags-popup"
         popupItemClassName="category-popup-item"
       />
-    </View>
+    </div>
   );
 };
