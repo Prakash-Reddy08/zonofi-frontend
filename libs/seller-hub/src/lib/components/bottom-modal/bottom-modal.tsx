@@ -5,7 +5,7 @@ import { Divider } from '../divider';
 import { CommonButton } from '../button';
 import { DividerColorVariant } from '../../constants';
 
-interface BottomModalProps {
+export interface BottomModalProps {
   isVisible?: boolean;
   title?: string;
   leftText?: string;
@@ -20,6 +20,7 @@ interface BottomModalProps {
   showHeader?: boolean;
   modalContainerStyles?: CSSProperties;
   modalChildrenStyles?: CSSProperties;
+  footerStyle?: CSSProperties;
 }
 
 export const BottomModal: React.FC<BottomModalProps> = ({
@@ -37,6 +38,7 @@ export const BottomModal: React.FC<BottomModalProps> = ({
   onBottomAction,
   modalContainerStyles = {},
   modalChildrenStyles = {},
+  footerStyle = {},
 }) => {
   if (!isVisible) return null;
 
@@ -81,7 +83,7 @@ export const BottomModal: React.FC<BottomModalProps> = ({
 
         {/* Bottom button component */}
         {bottomButton && (
-          <div className="modal-container-bottom-view">
+          <div className="modal-container-bottom-view" style={footerStyle}>
             <CommonButton
               text={bottomButton}
               onPress={() => onBottomAction?.()}
