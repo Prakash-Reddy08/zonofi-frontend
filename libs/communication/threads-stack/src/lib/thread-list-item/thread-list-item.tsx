@@ -46,6 +46,7 @@ import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { MemberChip, MemberType } from './member-chip';
 
 export interface TostMsg {
   toast: boolean;
@@ -495,7 +496,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           <p className=" addMember-container">
             Add members (
             {(channel?.teamMembers?.length ?? 0) +
-              (channel?.customers?.length ?? 0)}
+              (channel?.customers?.length ?? 0) +
+              (channel?.nonPlatformMembers?.length ?? 0)}
             )
           </p>
           <div className="add-button-container">
@@ -734,7 +736,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     );
   };
 
-  const getMemberItem = (member: Member) => {
+  const getMemberItem = (member: Member, memberType?: MemberType) => {
     return (
       <div className="thread-list-item">
         <div
@@ -751,17 +753,26 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
           <div style={{ ...globalStyles.flexColumn, marginLeft: 7 }}>
             <div
-              style={theme.fontConfig.regular}
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                gap: '8px',
+                alignItems: 'center',
+                ...theme.fontConfig.regular,
+              }}
               className="pn-header__left__text comms-font-size-regular"
-            >{`${member?.name}${
-              member?.self
-                ? loggedInUser === 'distributor'
-                  ? ' (You)'
-                  : userType === 'seller' && loggedInUser === 'principal'
-                  ? ' (You)'
+            >
+              {`${member?.name}${
+                member?.self
+                  ? loggedInUser === 'distributor'
+                    ? ' (You)'
+                    : userType === 'seller' && loggedInUser === 'principal'
+                    ? ' (You)'
+                    : ''
                   : ''
-                : ''
-            }`}</div>
+              }`}{' '}
+              <MemberChip memberType={memberType} />
+            </div>
             <div
               style={{ ...theme.fontConfig.regular, color: '#808285' }}
               className="comms-font-size-regular"
@@ -1088,48 +1099,54 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             })} */}
           {channel?.customers?.map((customer) => (
             <>
-              {getMemberItem({
-                name: customer?.companyName ?? '',
-                userType: 'customer',
-                role:
-                  uuid === channel?.ownerId ||
-                  customer?.inviteId === channel?.customerId
-                    ? 'Owner • Admin'
-                    : 'Sales Person',
-                roleType: '',
-                cursor: 'text',
-                self: customer?.inviteId === channel?.customerId,
-                id: customer?.inviteId,
-                nameCode: customer?.companyName ?? 'NA',
-                onClick: () => {
-                  setSelectedCustomer(customer);
+              {getMemberItem(
+                {
+                  name: customer?.companyName ?? '',
+                  userType: 'customer',
+                  role:
+                    uuid === channel?.ownerId ||
+                    customer?.inviteId === channel?.customerId
+                      ? 'Owner • Admin'
+                      : 'Sales Person',
+                  roleType: '',
+                  cursor: 'text',
+                  self: customer?.inviteId === channel?.customerId,
+                  id: customer?.inviteId,
+                  nameCode: customer?.companyName ?? 'NA',
+                  onClick: () => {
+                    setSelectedCustomer(customer);
+                  },
                 },
-              })}
+                'customer'
+              )}
               <div className="hr-line" />
               {customer?.team?.map((team) => (
                 <>
-                  {getMemberItem({
-                    name: team.employeeName ?? '',
-                    userType: team?.role
-                      ? team?.role?.toLocaleLowerCase()
-                      : 'member',
-                    role: `Team Member • ${team.role}`,
-                    roleType: team.role,
-                    cursor: 'pointer',
-                    self: false,
-                    id: team?.id,
-                    nameCode: team.employeeName ?? 'NA',
-                    onClick: () => {
-                      const member = {
-                        inviteId: team?.id,
-                        employeeName: team?.employeeName ?? '',
-                        isActive: team?.isActive === 1 ? true : false,
-                        role: team?.role ?? 'MEMBER',
-                      };
-                      setSelectedCustomer(undefined);
-                      setSelectedTeamMember(member);
+                  {getMemberItem(
+                    {
+                      name: team.employeeName ?? '',
+                      userType: team?.role
+                        ? team?.role?.toLocaleLowerCase()
+                        : 'member',
+                      role: `Team Member • ${team.role}`,
+                      roleType: team.role,
+                      cursor: 'pointer',
+                      self: false,
+                      id: team?.id,
+                      nameCode: team.employeeName ?? 'NA',
+                      onClick: () => {
+                        const member = {
+                          inviteId: team?.id,
+                          employeeName: team?.employeeName ?? '',
+                          isActive: team?.isActive === 1 ? true : false,
+                          role: team?.role ?? 'MEMBER',
+                        };
+                        setSelectedCustomer(undefined);
+                        setSelectedTeamMember(member);
+                      },
                     },
-                  })}
+                    'customer'
+                  )}
                   <div className="hr-line" />
                 </>
               ))}
@@ -1138,44 +1155,74 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
           {channel?.companyTeamMembers?.map((member) => (
             <>
-              {getMemberItem({
-                name: member?.employeeName ?? '',
-                userType: member?.role
-                  ? member?.role?.toLocaleLowerCase()
-                  : 'member',
-                role: `Team Member • ${member?.role}`,
-                roleType: member?.role ?? '',
-                self: false,
-                id: member?.inviteId,
-                cursor: 'pointer',
-                nameCode: member?.employeeName ?? 'NA',
-                onClick: () => {
-                  setSelectedTeamMember(member);
-                  setSelectedCustomer(undefined);
+              {getMemberItem(
+                {
+                  name: member?.employeeName ?? '',
+                  userType: member?.role
+                    ? member?.role?.toLocaleLowerCase()
+                    : 'member',
+                  role: `Team Member • ${member?.role}`,
+                  roleType: member?.role ?? '',
+                  self: false,
+                  id: member?.inviteId,
+                  cursor: 'pointer',
+                  nameCode: member?.employeeName ?? 'NA',
+                  onClick: () => {
+                    setSelectedTeamMember(member);
+                    setSelectedCustomer(undefined);
+                  },
                 },
-              })}
+                'team-member'
+              )}
               <div className="hr-line" />
             </>
           ))}
 
           {channel?.teamMembers?.map((member) => (
             <>
-              {getMemberItem({
-                name: member?.employeeName ?? '',
-                userType: member?.role
-                  ? member?.role?.toLocaleLowerCase()
-                  : 'member',
-                role: `Team Member • ${member?.role}`,
-                roleType: member?.role ?? '',
-                self: false,
-                id: member?.inviteId,
-                cursor: 'pointer',
-                nameCode: member?.employeeName ?? 'NA',
-                onClick: () => {
-                  setSelectedTeamMember(member);
-                  setSelectedCustomer(undefined);
+              {getMemberItem(
+                {
+                  name: member?.employeeName ?? '',
+                  userType: member?.role
+                    ? member?.role?.toLocaleLowerCase()
+                    : 'member',
+                  role: `Team Member • ${member?.role}`,
+                  roleType: member?.role ?? '',
+                  self: false,
+                  id: member?.inviteId,
+                  cursor: 'pointer',
+                  nameCode: member?.employeeName ?? 'NA',
+                  onClick: () => {
+                    setSelectedTeamMember(member);
+                    setSelectedCustomer(undefined);
+                  },
                 },
-              })}
+                member?.userType === 'Sales' ? 'team-member' : undefined
+              )}
+              <div className="hr-line" />
+            </>
+          ))}
+
+          {channel?.nonPlatformMembers?.map((member) => (
+            <>
+              {getMemberItem(
+                {
+                  name: member?.displayName ?? '',
+                  userType: member?.role
+                    ? member?.role?.toLocaleLowerCase()
+                    : 'member',
+                  role: `Team Member • ${member?.role}`,
+                  roleType: member?.role ?? '',
+                  self: false,
+                  id: member?.id,
+                  cursor: 'pointer',
+                  nameCode: member?.displayName ?? 'NA',
+                  onClick: () => {
+                    setSelectedCustomer(undefined);
+                  },
+                },
+                'guest'
+              )}
               <div className="hr-line" />
             </>
           ))}

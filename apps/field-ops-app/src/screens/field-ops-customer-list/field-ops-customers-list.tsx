@@ -45,7 +45,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     applyNewDateRange,
     fieldOpsCustomer,
     lastItemRef,
-    isPageLoading,
     onScroll,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,

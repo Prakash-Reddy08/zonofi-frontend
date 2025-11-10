@@ -1,6 +1,6 @@
 import React from 'react';
 import './customer-skeleton.scss';
-import { Box, Skeleton } from '@mui/material';
+import { Skeleton } from '@mui/material';
 
 interface CustomerSkeleton {
   count?: number;
