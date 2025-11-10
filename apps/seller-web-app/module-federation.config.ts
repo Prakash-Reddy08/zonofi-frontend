@@ -1,4 +1,5 @@
 import { ModuleFederationConfig } from '@nx/module-federation';
+import { mfShared } from '../../tools/mf-shared';
 
 const config: ModuleFederationConfig = {
   name: 'seller-web-app',
@@ -15,7 +16,7 @@ const config: ModuleFederationConfig = {
    *
    */
   remotes: [],
-  shared: (_, libraryConfig) => libraryConfig,
+  shared: mfShared,
 };
 
 /**
