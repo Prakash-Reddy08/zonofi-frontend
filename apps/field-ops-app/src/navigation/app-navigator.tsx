@@ -113,7 +113,7 @@ export const AppNavigator: React.FC = () => {
             />
 
             <Route
-              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE}
+              path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}/:customerId`}
               element={<CustomerProfileScreen />}
             />
 
