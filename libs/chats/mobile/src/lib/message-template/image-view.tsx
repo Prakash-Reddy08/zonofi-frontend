@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ImageProps,
   Image,
@@ -11,10 +12,8 @@ import { Text } from '../text';
 import {
   chatStyles,
   ImageViewProps,
-  isDocumentRequest,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
-import { useState } from 'react';
 import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';

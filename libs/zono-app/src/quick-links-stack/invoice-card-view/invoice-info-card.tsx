@@ -176,7 +176,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                       },
                     ]}
                   >
-                    {item?.docNumber || ''}
+                    {item?.docNumber || '-'}
                   </Text>
                   {!isEmpty(getCustomerNameText()) && (
                     <Text

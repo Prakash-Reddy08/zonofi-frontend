@@ -63,6 +63,9 @@ export const TemplateComponentsCard: TemplateComponentsProps = {
   footer: (_: string, text: string) => <MessageBody text={text} />,
 
   button: () => null,
+  audio: () => null,
+  location: () => null,
+  contact: () => null,
 };
 
 const styles = StyleSheet.create({

@@ -50,6 +50,7 @@ export const AudioFileExtensions = [
   'ogg',
   'aac',
   'mpga',
+  'oga',
 ];
 
 export enum PnGcmMessageType {

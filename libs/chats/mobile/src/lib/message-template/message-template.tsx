@@ -36,6 +36,7 @@ import { TouchableEvent } from '../touchable-event';
 import { ActionButton, MessageTag } from '../message-tags';
 import { VideoView } from './video-view';
 import { InternalNoteLabel } from './internal-note-label';
+import { AudioView } from './audio-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -417,6 +418,32 @@ const TemplateComponents = (
     <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
+  location: (templateName: string, text: string, extra?: FileParams[]) => <></>,
+  audio: (templateName: string, text: string, file?: FileParams[]) => (
+    <View key={'audio'}>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      {file?.map(({ link, filename, generateLinkParams }, index) => (
+        <AudioView
+          key={index}
+          link={link}
+          filename={filename || templateName}
+          generateLinkParams={generateLinkParams}
+          onLongPress={onLongPress}
+        />
+      ))}
+    </View>
+  ),
+  contact: (templateName: string, text: string, extra?: FileParams[]) => <></>,
 });
 
 export const styles = StyleSheet.create({
