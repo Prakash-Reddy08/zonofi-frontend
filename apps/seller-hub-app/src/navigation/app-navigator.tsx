@@ -160,11 +160,6 @@ const SelectTemplateScreen = lazy(() =>
     default: m.SelectTemplateScreen,
   }))
 );
-const SendInvoicesScreen = lazy(() =>
-  import('../screens/invoices-screens/send-invoices/send-invoices-screen').then(
-    (m) => ({ default: m.SendInvoicesScreen })
-  )
-);
 const SendPaymentRequestScreen = lazy(() =>
   import(
     '../screens/invoices-screens/send-payment-request/send-payment-request-screen'
@@ -342,10 +337,6 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
               element={<ViewSelectedInvoicesScreen />}
-            />
-            <Route
-              path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
-              element={<SendInvoicesScreen />}
             />
             <Route
               path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
