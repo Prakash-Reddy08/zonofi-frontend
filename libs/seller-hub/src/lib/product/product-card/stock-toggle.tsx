@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ProductVariant } from '@zonofi/zono-money-store';
-import { View, Text } from '../../common';
 import { Switcher } from '../../components';
 import { isNull } from 'lodash';
 
@@ -21,10 +20,10 @@ export const StockToggle: React.FC<StockToggleProps> = ({
   };
 
   return (
-    <View className="product-card-stock">
-      <Text className="product-card-stock-text font-regular">{`Stock ${
+    <div className="product-card-stock">
+      <span className="product-card-stock-text font-regular">{`Stock ${
         stock && !isNull(product.stock) ? 'In' : 'Out'
-      }`}</Text>
+      }`}</span>
       <Switcher
         checked={stock}
         onChange={onToggle}
@@ -36,6 +35,6 @@ export const StockToggle: React.FC<StockToggleProps> = ({
           checkedTransform: 'translateX(30px)',
         }}
       />
-    </View>
+    </div>
   );
 };
