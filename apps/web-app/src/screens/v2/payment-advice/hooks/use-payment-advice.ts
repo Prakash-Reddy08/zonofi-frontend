@@ -125,9 +125,10 @@ export const usePaymentAdvice = () => {
 
   useEffect(() => {
     if (getAccountsAPIResponse?.data) {
-      const account = getAccountsAPIResponse?.data?.bankAccounts?.find(
-        (x) => x?.accountNumber
-      );
+      const account =
+        getAccountsAPIResponse?.data?.bankAccounts?.find(
+          (x) => x?.accountNumber
+        ) || {};
       const data = [];
       Object.entries(account).forEach(([key, value]) => {
         if (
@@ -145,8 +146,8 @@ export const usePaymentAdvice = () => {
         (x) => x?.qrCodeUrl && x?.upiId
       );
       setUpiDetails({
-        name: upiData?.upiAccountHolderName || '-',
-        id: upiData?.upiId || '-',
+        name: upiData?.upiAccountHolderName || '',
+        id: upiData?.upiId || '',
         qrUrl: upiData?.qrCodeUrl,
       });
     }

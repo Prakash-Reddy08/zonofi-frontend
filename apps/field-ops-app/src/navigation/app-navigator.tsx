@@ -24,10 +24,12 @@ import {
   DaybookScreen,
   DaybookScreenAddProduct,
   DaybookScreenInvoiceDetails,
+  DaybookScreenInvoiceHandleSendRequests,
+  DaybookScreenPaymentDetails,
+  DaybookScreenSendPaymentRequest,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
-import { DaybookScreenPaymentDetails } from '../screens/daybook-screens/daybook-screen-payment-details';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -158,6 +160,16 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
               element={<DaybookScreenAddProduct />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_INVOICES}
+              element={<DaybookScreenInvoiceHandleSendRequests />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST}
+              element={<DaybookScreenSendPaymentRequest />}
             />
 
             {/* Catch-all for authenticated users with workspace */}
