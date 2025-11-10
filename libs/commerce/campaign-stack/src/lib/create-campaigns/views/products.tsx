@@ -3,6 +3,7 @@ import {
   CustomHeader,
   MultiToast,
   OfferTooltip,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -83,6 +84,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     onSearchSelectEnter,
     handleCancelSearch,
     handleSearchSelectCancelSearch,
+    selectedAllProducts,
+    onClearSelection,
+    parsedSelectedProducts,
+    updateIntoSelectedPage,
   } = useProductsList({
     campaignData,
     onChange,
@@ -106,9 +111,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         image: (
           <img
             src={
-              assignedParsedProductIds?.includes(
-                item?.productVariants?.[0]?.id ?? 0
-              )
+              parsedSelectedProducts
+                ? SVGS.Checked
+                : assignedParsedProductIds?.includes(
+                    item?.productVariants?.[0]?.id ?? 0
+                  )
                 ? SVGS.Checked
                 : SVGS.DefaultCheck
             }
@@ -120,21 +127,27 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               cursor: 'pointer',
             }}
             onClick={() => {
-              assignedParsedProductIds?.some(
-                (id) => item?.productVariants?.[0]?.id === id
-              )
-                ? onChange(
-                    'assignedParsedProductIds',
-                    assignedParsedProductIds?.filter(
-                      (x) => x !== item?.productVariants?.[0]?.id
+              if (parsedSelectedProducts) {
+                updateIntoSelectedPage(
+                  (item?.productVariants?.[0]?.id ?? '').toString()
+                );
+              } else {
+                assignedParsedProductIds?.some(
+                  (id) => item?.productVariants?.[0]?.id === id
+                )
+                  ? onChange(
+                      'assignedParsedProductIds',
+                      assignedParsedProductIds?.filter(
+                        (x) => x !== item?.productVariants?.[0]?.id
+                      )
                     )
-                  )
-                : onChange('assignedParsedProductIds', [
-                    ...(assignedParsedProductIds
-                      ? assignedParsedProductIds
-                      : []),
-                    item?.productVariants?.[0]?.id,
-                  ]);
+                  : onChange('assignedParsedProductIds', [
+                      ...(assignedParsedProductIds
+                        ? assignedParsedProductIds
+                        : []),
+                      item?.productVariants?.[0]?.id,
+                    ]);
+              }
             }}
           />
         ),
@@ -215,6 +228,28 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           </div>,
         ]}
       />
+      <span style={{ marginBottom: '12px' }}>
+        {((campaignData?.assignedParsedProductIds?.length ?? 0) > 0 ||
+          parsedSelectedProducts) && (
+          <SelectItemTag
+            totalCount={campaignProductsResponse?.data?.data?.total ?? 0}
+            count={campaignData?.assignedParsedProductIds?.length ?? 0}
+            text={
+              parsedSelectedProducts
+                ? 'products in Primary are selected.'
+                : 'products on this page are selected.'
+            }
+            isSelectedAll={parsedSelectedProducts}
+            onClearAction={() => {
+              if (parsedSelectedProducts) {
+                onClearSelection && onClearSelection(true);
+              } else {
+                onClearSelection && onClearSelection(false);
+              }
+            }}
+          />
+        )}
+      </span>
       {/* <AppliedSmartFilterView /> */}
       {isCampaignProductLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
@@ -237,95 +272,102 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           wrapperClassName={'fixActionColumn custom-table'}
         />
       ) : null}
-      {campaignData?.assignedParsedProductIds &&
-        campaignData?.assignedParsedProductIds?.length > 0 && (
-          <CustomFooter
-            customInnerStyles={{
-              paddingLeft: 16,
-              paddingRight: 16,
-              paddingTop: 8,
-              paddingBottom: 8,
-              width: '100%',
-            }}
-            customStyles={{
-              width: '101.5%',
-              position: 'relative',
-              left: '-1.5%',
-            }}
-            // position=''
-            left={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+      {((campaignData?.assignedParsedProductIds &&
+        campaignData?.assignedParsedProductIds?.length > 0) ||
+        parsedSelectedProducts) && (
+        <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+            width: '100%',
+          }}
+          customStyles={{
+            width: '101.5%',
+            position: 'relative',
+            left: '-1.5%',
+          }}
+          // position=''
+          left={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <GetString
+                text={`${
+                  parsedSelectedProducts
+                    ? 'All'
+                    : campaignData?.assignedParsedProductIds?.length
+                } Products Selected`}
+                fontColor="#FFFFFF"
+                fontSize="14px"
+                fontStyle="regular"
+                style={{ marginRight: 6 }}
+              />
+              <div
+                onClick={() => {
+                  onChange('assignedParsedProductIds', []);
+                }}
+                style={{ cursor: 'ponter' }}
+              >
                 <GetString
-                  text={`${campaignData?.assignedParsedProductIds?.length} Products Selected`}
-                  fontColor="#FFFFFF"
+                  text={'Clear Selection'}
+                  fontColor="#DD360C"
                   fontSize="14px"
                   fontStyle="regular"
-                  style={{ marginRight: 6 }}
+                  style={{
+                    cursor: 'pointer',
+                  }}
                 />
-                <div
-                  onClick={() => {
+              </div>
+            </div>
+          }
+          right={
+            <div className="custom-footer-container">
+              <DualButton
+                primary={{
+                  text: `${
+                    campaignData?.assignedParsedProductIds?.length ===
+                    productsData?.length
+                      ? 'Remove All'
+                      : 'Remove'
+                  }`,
+                  styles: { fontWeight: '600' },
+                  onClick: () => {
+                    removeProduct(campaignData?.assignedParsedProductIds ?? []);
                     onChange('assignedParsedProductIds', []);
-                  }}
-                  style={{ cursor: 'ponter' }}
-                >
-                  <GetString
-                    text={'Clear Selection'}
-                    fontColor="#DD360C"
-                    fontSize="14px"
-                    fontStyle="regular"
-                    style={{
-                      cursor: 'pointer',
-                    }}
-                  />
-                </div>
-              </div>
-            }
-            right={
-              <div className="custom-footer-container">
-                <DualButton
-                  primary={{
-                    text: `${
-                      campaignData?.assignedParsedProductIds?.length ===
-                      productsData?.length
-                        ? 'Remove All'
-                        : 'Remove'
-                    }`,
-                    styles: { fontWeight: '600' },
-                    onClick: () => {
-                      removeProduct(
-                        campaignData?.assignedParsedProductIds ?? []
-                      );
-                      onChange('assignedParsedProductIds', []);
-                    },
-                    disabled: false,
-                    backgroundColor: '#DD360C',
-                    width: '122px',
-                    fontColor: 'white',
-                    border: '1px solid #DD360C',
-                    borderRadius: '4px',
-                    height: '44px',
+                  },
+                  disabled: false,
+                  backgroundColor: '#DD360C',
+                  width: '122px',
+                  fontColor: 'white',
+                  border: '1px solid #DD360C',
+                  borderRadius: '4px',
+                  height: '44px',
 
-                    icon: (
-                      <SHARED_SVGS.MinusComponent
-                        color={'white'}
-                        height={20}
-                        width={20}
-                      />
-                    ),
-                  }}
-                />
-              </div>
-            }
-          />
-        )}
+                  icon: (
+                    <SHARED_SVGS.MinusComponent
+                      color={'white'}
+                      height={20}
+                      width={20}
+                    />
+                  ),
+                }}
+              />
+            </div>
+          }
+        />
+      )}
 
       <SearchSelectProductsDrawer
         drawerOpen={openProductsDrawer}
         onClose={() => {
           setOpenProductsDrawer(false);
+          onChange('draftProductIds', []);
         }}
         columns={columns}
         assignedProductIds={assignedProductIds}
+        selectedAllProducts={selectedAllProducts}
+        onClearSelection={onClearSelection}
+        updateIntoSelectedPage={updateIntoSelectedPage}
         productIds={draftProductIds ?? []}
         onChange={onChange}
         productsListResponse={productsResponse}

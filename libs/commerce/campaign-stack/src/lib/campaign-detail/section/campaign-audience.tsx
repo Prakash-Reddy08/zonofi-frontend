@@ -76,8 +76,6 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
     setAllCustomerSelection,
   } = useAudienceList({ campaignDetails, setOpenAudienceDrawer });
 
-  console.log(currentPageIds, 'return currentPageIDs');
-
   const optionsAction = [
     {
       text: `Remove ${audienceType}`,
@@ -405,11 +403,14 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                     setWarningModal({
                       open: true,
                       heading: `${
-                        selectedIds?.length === data?.length
+                        selectedIds?.length === data?.length ||
+                        allCustomerSelection
                           ? `“All” Delete ${audienceType}`
                           : `Delete ${audienceType}`
                       }`,
-                      description: `${selectedIds?.length} ${audienceType} will be removed from the campaign`,
+                      description: `${
+                        allCustomerSelection ? 'All' : selectedIds?.length
+                      } ${audienceType} will be removed from the campaign`,
                       onClick: () => {
                         onDeleteCampaignAudience(selectedIds);
                         setSelectedIds([]);
