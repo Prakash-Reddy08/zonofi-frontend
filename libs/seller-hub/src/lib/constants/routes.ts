@@ -52,7 +52,7 @@ export const FIELD_OPS_ROUTES = {
   LOGIN: '/login',
   ERROR_SCREEN: '/error-screen',
   CUSTOMER_LIST: '/customers',
-  CUSTOMER_PROFILE: '/customers/:id',
+  CUSTOMER_PROFILE: '/customers/profile',
   UPLOAD: '/upload',
   DAYBOOK: '/daybook',
   DISPATCH_NOTES: '/daybook/dispatch-notes',
