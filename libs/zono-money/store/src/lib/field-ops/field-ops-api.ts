@@ -2,6 +2,8 @@ import { zonoApi } from '../api';
 import {
   FieldOpsCustomerListRequest,
   FieldOpsCustomerListResponse,
+  GetScheduleRequest,
+  RouteScheduleResponse,
 } from './field-ops-model';
 
 export const FieldOpsApi = zonoApi.injectEndpoints({
@@ -19,8 +21,22 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getRouteSchedule: builder.query<
+      RouteScheduleResponse[],
+      GetScheduleRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/beat-plan/team/routes/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+        cache: 'no-cache',
+      }),
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useLazyGetBeatPlanCustomerListQuery } = FieldOpsApi;
+export const {
+  useLazyGetBeatPlanCustomerListQuery,
+  useLazyGetRouteScheduleQuery,
+} = FieldOpsApi;

@@ -7,10 +7,17 @@ import {
   getWorkspaceId,
   useAppSelector,
   getUserData,
+  dispatch,
+  updateSelectedItemIds,
+  useLazyGetRouteScheduleQuery,
+  RouteScheduleResponse,
 } from '@zonofi/zono-money-store';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
+import { useNavigate } from 'react-router-dom';
+import { FIELD_OPS_ROUTES } from '../../constants';
 
 export const useFieldOpsCustomers = () => {
+  const navigate = useNavigate();
   const [showCalender, setShowCalender] = useState(false);
   const [showCheckboxes, setShowCheckboxes] = useState(false);
   const [selectedTab, setSelectedTab] = useState<number>(0);
@@ -25,6 +32,9 @@ export const useFieldOpsCustomers = () => {
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
     useLazyGetBeatPlanCustomerListQuery();
 
+  const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
+    useLazyGetRouteScheduleQuery();
+
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; pageSize: number; refresh?: boolean }) => {
       getFieldOpsCustomerListApi({
@@ -37,9 +47,26 @@ export const useFieldOpsCustomers = () => {
     [appliedDateRange]
   );
 
+  const fetchFieldOpsRouteList = useCallback(
+    (params: { pageNo: number; pageSize: number; refresh?: boolean }) => {
+      getFieldOpsRouteListAPI({
+        sellerWorkspaceId: sellerWorkspaceId,
+        teamMemberId: teamMemberId || '',
+        pageNo: params.refresh ? 1 : params.pageNo,
+        pageSize: params.pageSize,
+      });
+    },
+    [appliedDateRange]
+  );
+
   const memoizedCustomersList = useMemo(
     () => getFieldOpsCustomerListResponse?.data?.data ?? [],
     [getFieldOpsCustomerListResponse?.data?.data]
+  );
+
+  const memoizedRouteList = useMemo(
+    () => getFieldOpsRouteListAPIResponse?.data ?? [],
+    [getFieldOpsRouteListAPIResponse?.data]
   );
 
   const tabs: { id: number; name: string }[] = useMemo(
@@ -84,6 +111,31 @@ export const useFieldOpsCustomers = () => {
     },
   });
 
+  const {
+    data: routeData,
+    lastItemRef: lastItemRefRoute,
+    resetAll: resetAllRoute,
+    pageNo: pageNoRoute,
+    onScroll: onScrollRoute,
+    isPageLoading: isPageLoadingRoute,
+    isEndOfList: isEndOfListRoute,
+  } = usePaginatedList<RouteScheduleResponse>({
+    fetchDataApiCall: fetchFieldOpsRouteList,
+    apiResponseData: memoizedRouteList,
+    isLoading: getFieldOpsRouteListAPIResponse.isLoading,
+    isError: getFieldOpsRouteListAPIResponse.isError,
+    uniqueKey: 'id',
+    dependencies: [
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+    ],
+    paginationMeta: {
+      startRecord: 0,
+      endRecord: 0,
+      totalCount: 0,
+    },
+  });
+
   const handleSelect = (ranges: any) => {
     const newRange: DateRangeState = {
       key: 'selection',
@@ -100,6 +152,27 @@ export const useFieldOpsCustomers = () => {
       resetAll();
     }
   };
+
+  const onClickCustomer = (customerId: string) => {
+    navigate(
+      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':id', customerId)}`
+    );
+  };
+
+  const onSelectItem = (id: string) => {
+    dispatch(updateSelectedItemIds(id));
+  };
+
+  const isEmptyData = useMemo(() => {
+    if (selectedTab === 0) {
+      return fieldOpsCustomer?.length === 0;
+    }
+    return routeData?.length === 0;
+  }, [routeData, fieldOpsCustomer]);
+
+  console.log('fieldOpsCustomer: ', fieldOpsCustomer);
+  console.log('isEmptyData: ', isEmptyData);
+  console.log('routeData: ', routeData);
 
   return {
     showCalender,
@@ -124,5 +197,15 @@ export const useFieldOpsCustomers = () => {
     showCheckboxes,
     setShowCheckboxes,
     tabs,
+    onClickCustomer,
+    onSelectItem,
+    routeData,
+    isEmptyData,
+    lastItemRefRoute,
+    resetAllRoute,
+    pageNoRoute,
+    onScrollRoute,
+    isPageLoadingRoute,
+    isEndOfListRoute,
   };
 };
