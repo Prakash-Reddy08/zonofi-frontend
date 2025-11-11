@@ -4,7 +4,7 @@
 
   &-container {
     display: flex;
-    background-color: var(--deep-navy);
+    background-color: var(--black);
     align-items: center;
     flex-direction: row;
     justify-content: space-between;
@@ -35,7 +35,7 @@
     &--right_icons {
       padding: 6px;
       border-radius: 4px;
-      background-color: var(--white-alpha-15);
+      background-color: var(--white-alpha-40);
     }
   }
 
