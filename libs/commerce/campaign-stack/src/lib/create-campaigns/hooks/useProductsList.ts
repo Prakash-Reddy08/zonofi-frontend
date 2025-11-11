@@ -196,7 +196,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     },
     options: [
       {
-        text: 'Select this Page',
+        text: 'Select this page',
         onClick: () => {
           const currentPageIds =
             productsResponse.data?.products?.flatMap((item) =>

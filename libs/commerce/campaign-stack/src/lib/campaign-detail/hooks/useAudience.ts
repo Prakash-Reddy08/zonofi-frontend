@@ -193,7 +193,7 @@ export const useAudienceList = (props: AudienceListProps) => {
       audienceType === 'Customers'
         ? [
             {
-              text: 'Select this Page',
+              text: 'Select this page',
               onClick: () => {
                 setSelectedIds((prev) =>
                   Array.from(new Set([...prev, ...currentPageIds]))
