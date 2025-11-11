@@ -23,6 +23,23 @@
   }
 }
 
+.chip-filters-search {
+  display: flex;
+  align-items: center;
+  border-radius: 27px;
+  padding: 8px;
+  box-sizing: border-box;
+  background-color: #f0f0f0;
+  width: 36px;
+  transition: all 0.3s ease-out;
+
+  &.active {
+    border: 1px splid #f0f0f0 !important;
+    background-color: #ffffff !important;
+    width: 100% !important;
+  }
+}
+
 .filter-item {
   display: flex;
   align-items: center;

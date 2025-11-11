@@ -38,3 +38,4 @@ export * from './issue-card/issue-card';
 export * from './order-card/order-card';
 export * from './payment-card/payment-card';
 export * from './internal-notes/internal-notes';
+export * from './search/search';

@@ -89,6 +89,7 @@ export const useDispatchNoteList = () => {
       // appliedDateRange?.startDate.toString(),
       // appliedDateRange?.endDate.toString(),
       debouncedSearchValue,
+      appliedStatus,
     ],
     isError: dispatchNoteListResponse.isError,
     paginationMeta: {

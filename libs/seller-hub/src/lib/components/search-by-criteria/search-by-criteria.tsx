@@ -23,12 +23,14 @@ interface SearchByCriteriaProps {
   ) => void;
   onSearchCancel: () => void;
   onRemoveSearchKey?: () => void;
+  color?: React.CSSProperties['color'];
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   onUpdateSearchParameter,
   onSearchCancel,
   onRemoveSearchKey = () => {},
+  color = '' as React.CSSProperties['color'],
 }) => {
   const [selectedCriteria, onSelectCriteria] = useState<string>(
     searchCriterias?.[0]?.id
@@ -60,7 +62,10 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   }, [searchKey]);
 
   return (
-    <div className="search-by-criteria">
+    <div
+      className={`search-by-criteria`}
+      style={{ ...(color && { color: color }) }}
+    >
       <div className="font-regular">{`Search By ${currentCriteria.name}`}</div>
       <div className="search-by-criteria-container">
         <div className="search-by-criteria-search-bar">
@@ -107,6 +112,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             setSearchKey('');
             onSearchCancel?.();
           }}
+          style={{ ...(color && { color: color }) }}
         >
           Cancel
         </div>

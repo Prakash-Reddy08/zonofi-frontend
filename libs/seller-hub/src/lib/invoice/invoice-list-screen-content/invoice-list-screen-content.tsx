@@ -17,28 +17,35 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  searchComponents,
 } from '../../components';
 import { useScroll } from '../../hooks';
 import { SVGS } from '../../assets';
 import { InvoiceCard } from '../invoice-card';
 import { isEmpty } from 'lodash';
-import { FIELD_OPS_ROUTES, SELLER_WEBAPP_ROUTES } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
+  SearchConfig,
+} from '../../constants';
 import { useNavigate } from 'react-router-dom';
 
 interface InvoiceListScreenContentProps {
-  showSearch?: boolean;
   setInvoiceData?: React.Dispatch<React.SetStateAction<Invoice[]>>;
   selectInvoice?: boolean;
   setSelectInvoice?: (value: boolean) => void;
+  setShowSearch?: (val: boolean) => void;
+  searchConfig?: SearchConfig;
 }
 
 export const InvoiceListScreenContent: React.FC<
   InvoiceListScreenContentProps
 > = ({
-  showSearch = false,
   setInvoiceData = () => {},
   selectInvoice = false,
   setSelectInvoice = () => {},
+  searchConfig = {} as SearchConfig,
+  setShowSearch = () => {},
 }) => {
   const navigate = useNavigate();
 
@@ -73,6 +80,11 @@ export const InvoiceListScreenContent: React.FC<
     setInvoiceData(invoiceData ?? []);
   }, [invoiceData]);
 
+  const searchProp =
+    appState === APP_TYPE.FIELDS_OPS
+      ? { search: searchComponents({ searchConfig, setShowSearch }) }
+      : undefined;
+
   return (
     <>
       <div
@@ -96,10 +108,13 @@ export const InvoiceListScreenContent: React.FC<
               position: 'sticky',
               top: '-16px',
               left: '-16px',
+              ...(appState === APP_TYPE.FIELDS_OPS &&
+                searchConfig?.enabled && { padding: 0 }),
             }}
+            {...(searchProp && searchProp)}
           />
         )}
-        {!showSearch && searchKey.length > 0 && (
+        {searchConfig.enabled && searchKey.length > 0 && (
           <div className="invoice-search-info font-regular">
             <span className="">
               RESULTS FOR{' '}

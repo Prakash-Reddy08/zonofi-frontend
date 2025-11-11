@@ -16,6 +16,7 @@ import {
   APP_TYPE,
   getSearchParameter,
   getShowSearchWindow,
+  getSearchKey,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -28,12 +29,14 @@ import { searchCriterias, statusMap } from '../constants';
 import { shallowEqual } from 'react-redux';
 import { getOrderStatusText, getTextFromRange } from '../../helper';
 import { ChipFilterSection } from '../../types';
+import { debounce } from 'lodash';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const appState = useAppSelector(getAppState);
+  const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchParameter = useAppSelector(getSearchParameter);
   const appliedFilters = useAppSelector(
@@ -49,6 +52,15 @@ export const useOrderList = () => {
 
   const [showSearch, setShowSearch] = useState(false);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>('');
+
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchValue(value);
+      }, 500),
+    []
+  );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
   console.log('pathname ; ', pathname);
@@ -159,7 +171,7 @@ export const useOrderList = () => {
 
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      const { parameterId, updateSearchValue } = searchParameter!;
+      const { parameterId, updateSearchValue = '' } = searchParameter!;
       fetchOrdersApi({
         params: { workspaceId: sellerWorkspaceId },
         body: {
@@ -201,7 +213,7 @@ export const useOrderList = () => {
         },
       });
     },
-    [appliedDateRange, statusFilter]
+    [appliedDateRange, statusFilter, searchParameter]
   );
 
   const {
@@ -221,6 +233,7 @@ export const useOrderList = () => {
       appliedDateRange?.endDate.toString(),
       statusFilter,
       searchParameter?.updateSearchValue,
+      debouncedSearchValue,
       appliedFilters,
     ],
     isError: ordersApiResponse.isError,
@@ -246,6 +259,10 @@ export const useOrderList = () => {
     JSON.stringify(appliedDateRange?.endDate),
     lastPath,
   ]);
+
+  useEffect(() => {
+    debouncedFunction(searchKey);
+  }, [searchKey]);
 
   return {
     ordersData,
