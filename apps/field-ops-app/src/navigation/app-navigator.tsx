@@ -22,11 +22,14 @@ import { CustomerProfileScreen } from '../screens/customer-profile-screen/custom
 import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
+  DaybookScreenAddProduct,
   DaybookScreenInvoiceDetails,
+  DaybookScreenInvoiceHandleSendRequests,
+  DaybookScreenPaymentDetails,
+  DaybookScreenSendPaymentRequest,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
-import { DaybookScreenPaymentDetails } from '../screens/daybook-screens/daybook-screen-payment-details';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -46,6 +49,7 @@ export const AppNavigator: React.FC = () => {
 
   const location = useLocation();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { isLoading } = useAppInitialization();
 
   const loginRedirect = (
@@ -109,7 +113,7 @@ export const AppNavigator: React.FC = () => {
             />
 
             <Route
-              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE}
+              path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}/:customerId`}
               element={<CustomerProfileScreen />}
             />
 
@@ -152,6 +156,21 @@ export const AppNavigator: React.FC = () => {
                 element={<DaybookScreenPaymentDetails />}
               />
             </Route>
+
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
+              element={<DaybookScreenAddProduct />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_INVOICES}
+              element={<DaybookScreenInvoiceHandleSendRequests />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST}
+              element={<DaybookScreenSendPaymentRequest />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

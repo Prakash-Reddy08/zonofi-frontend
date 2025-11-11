@@ -28,6 +28,7 @@ import {
   onlyDigits,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { digitCounts, i18nService } from '@zonofi/i18n';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
@@ -102,6 +103,8 @@ export const AddCustomerScreen: React.FC<
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
+    const currentCountryCode = i18nService.getCurrentCountryCode();
+    const maxMobileDigits = digitCounts[currentCountryCode];
 
     return (
       !contactName ||
@@ -109,7 +112,7 @@ export const AddCustomerScreen: React.FC<
       !companyName ||
       companyName.length < 3 ||
       !mobile ||
-      mobile.length < 10 ||
+      mobile.length < maxMobileDigits ||
       !customerCode
     );
   };

@@ -1,7 +1,6 @@
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-import { createViteConfig } from '../../tools/vite.common';
-import { splitVendorChunkPlugin } from 'vite';
+import { createViteConfig } from '../../tools/vite/vite.common';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
@@ -71,7 +70,6 @@ const config = createViteConfig({
     VitePWA({
       ...manifestForPlugIn,
     }),
-    splitVendorChunkPlugin(),
   ],
   svgrPlugin: {
     svgrOptions: {

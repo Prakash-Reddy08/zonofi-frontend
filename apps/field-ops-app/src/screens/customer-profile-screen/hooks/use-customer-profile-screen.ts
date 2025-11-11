@@ -1,10 +1,11 @@
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { SVGS } from '../../../assets';
 
 export const useCustomerProfileScreen = () => {
-  const { id } = useParams();
+  const navigate = useNavigate();
+  const { customerId } = useParams();
 
-  console.log('test: customerId: ', id);
+  console.log('test: customerId: ', customerId);
 
   const modules: {
     moduleName: string;
@@ -42,6 +43,9 @@ export const useCustomerProfileScreen = () => {
       onClick: () => {},
     },
   ];
+
+  const onBack = () => navigate(-1);
+
   return {
     address: 'Nagole, Hyderabad',
     creditLimit: 0,
@@ -56,5 +60,6 @@ export const useCustomerProfileScreen = () => {
     mobileNumber: '+91 7022477834',
     modules,
     outStandingAmount: 2600000,
+    onBack,
   };
 };

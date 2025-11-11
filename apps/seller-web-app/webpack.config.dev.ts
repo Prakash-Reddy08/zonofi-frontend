@@ -4,7 +4,6 @@ import { withModuleFederation } from '@nx/module-federation/webpack';
 import { applyDevConfig } from '../../tools/webpack/webpack.common.dev';
 import type { Configuration } from 'webpack';
 import moduleFederationConfig from './module-federation.config';
-// const HtmlReplacementPlugin = require('./webpack-html-replacement');
 
 export default composePlugins(
   withNx(),
@@ -32,11 +31,6 @@ export default composePlugins(
       defines: {
         'process.env.GTM_CONTAINER_ID': JSON.stringify(gtmContainerId),
       },
-      // plugins: [new HtmlReplacementPlugin({ gtmContainerId })],
-      // experiments: { outputModule: true },
-      // externalsType: 'import',
-      // outputEnvironment: { module: true, dynamicImport: true },
-      // output: { publicPath: 'auto' },
     });
   }
 );

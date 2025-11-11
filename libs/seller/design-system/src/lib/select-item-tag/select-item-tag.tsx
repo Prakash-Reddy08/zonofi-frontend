@@ -28,7 +28,7 @@ export const SelectItemTag: React.FC<SelectItemTagProps> = ({
       >
         {isSelectedAll
           ? 'Clear Selection'
-          : `Select all ${totalCount} customers in Primary`}
+          : `Select all ${totalCount} customers`}
       </span>
     </div>
   );

@@ -2,6 +2,7 @@ import React from 'react';
 import './payment-advice.scss';
 import { usePaymentAdvice } from './hooks/use-payment-advice';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { startCase } from 'lodash';
 export const PaymentAdvice = () => {
   const {
     lineOrderId,
@@ -47,41 +48,43 @@ export const PaymentAdvice = () => {
             </div>
           </div>
         </div>
-        <div className="payment-advice-screen-body-upi-details">
-          <div className="payment-advice-screen-body-upi-details-title font-primary-semibold">
-            <img src={SVGS.UpiIcon} alt="" width={20} /> UPI
-          </div>
-          <div className="payment-advice-screen-body-upi-details-content">
-            <div className="payment-advice-screen-body-upi-details-content-label font-primary-regular">
-              Scan QR Code to Pay
+        {upiDetails?.qrUrl && upiDetails?.id && (
+          <div className="payment-advice-screen-body-upi-details">
+            <div className="payment-advice-screen-body-upi-details-title font-primary-semibold">
+              <img src={SVGS.UpiIcon} alt="" width={20} /> UPI
             </div>
-            <div className="payment-advice-screen-body-upi-details-content-qr-image">
-              <img src={upiDetails?.qrUrl} alt="" width={216} height={213} />
-            </div>
-            <div className="payment-advice-screen-body-upi-details-content-bottom">
-              <div className="payment-advice-screen-body-upi-details-content-bottom-left">
-                <div className="payment-advice-screen-body-upi-details-content-bottom-left-name font-primary-semibold">
-                  {upiDetails?.name}
-                </div>
-                <div className="payment-advice-screen-body-upi-details-content-bottom-left-id font-primary-regular">
-                  {upiDetails?.id}
-                </div>
+            <div className="payment-advice-screen-body-upi-details-content">
+              <div className="payment-advice-screen-body-upi-details-content-label font-primary-regular">
+                Scan QR Code to Pay
               </div>
-              <img
-                src={
-                  copiedLabel === 'upiId'
-                    ? SVGS.CheckGreenIcon
-                    : SVGS.CopyIconGray
-                }
-                alt=""
-                width={20}
-                onClick={() => {
-                  onCopy(upiDetails?.id, 'upiId');
-                }}
-              />
+              <div className="payment-advice-screen-body-upi-details-content-qr-image">
+                <img src={upiDetails?.qrUrl} alt="" width={216} height={213} />
+              </div>
+              <div className="payment-advice-screen-body-upi-details-content-bottom">
+                <div className="payment-advice-screen-body-upi-details-content-bottom-left">
+                  <div className="payment-advice-screen-body-upi-details-content-bottom-left-name font-primary-semibold">
+                    {upiDetails?.name}
+                  </div>
+                  <div className="payment-advice-screen-body-upi-details-content-bottom-left-id font-primary-regular">
+                    {upiDetails?.id}
+                  </div>
+                </div>
+                <img
+                  src={
+                    copiedLabel === 'upiId'
+                      ? SVGS.CheckGreenIcon
+                      : SVGS.CopyIconGray
+                  }
+                  alt=""
+                  width={20}
+                  onClick={() => {
+                    onCopy(upiDetails?.id, 'upiId');
+                  }}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
         {bankAccountDetails.length > 0 && (
           <div className="payment-advice-screen-body-bank-details">
             <div className="payment-advice-screen-body-bank-details-title font-primary-semibold">
@@ -93,7 +96,7 @@ export const PaymentAdvice = () => {
                   <>
                     <div className="payment-advice-screen-body-bank-details-content-item border-bottom">
                       <div className="payment-advice-screen-body-bank-details-content-item-left font-primary-semibold">
-                        {data.label}
+                        {startCase(data.label)}
                       </div>
                       <div className="payment-advice-screen-body-bank-details-content-item-right font-primary-semibold">
                         {data.value}

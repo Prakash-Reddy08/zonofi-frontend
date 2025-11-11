@@ -96,8 +96,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
     return selectedFilterType === 'segments'
       ? segmentSections
       : selectedFilterType === 'categories'
-      ? categoriesSection
-      : initialProductFilters;
+        ? categoriesSection
+        : initialProductFilters;
   }, [
     categoriesSection,
     initialProductFilters,
@@ -125,5 +125,17 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
 
   if (segments.length === 0 && categories === undefined) return null;
 
-  return <ChipFilters sections={filterData} startElement={renderBackBtn()} />;
+  return (
+    <ChipFilters
+      sections={filterData}
+      startElement={renderBackBtn()}
+      chipFilterStyles={{
+        alignSelf: 'flex-start',
+        width: '100%',
+        position: 'sticky',
+        top: 0,
+        left: 0,
+      }}
+    />
+  );
 };

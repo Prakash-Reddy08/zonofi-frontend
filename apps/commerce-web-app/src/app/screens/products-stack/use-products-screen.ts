@@ -756,8 +756,8 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', 'other', 'break', 'pagination']
-      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+        ? ['search', 'filter', 'other', 'break', 'pagination']
+        : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };
@@ -1078,7 +1078,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [disableEnableProductResponse]);
   useEffect(() => {
     setSelectedIds([]);
-  }, [enableProducts, disableProducts, shareCatalogueOpen, deleteProducts]);
+  }, [enableProducts, disableProducts, shareCatalogueOpen]);
 
   useEffect(() => {
     if (generateCatalogPDFRes?.isSuccess) {
