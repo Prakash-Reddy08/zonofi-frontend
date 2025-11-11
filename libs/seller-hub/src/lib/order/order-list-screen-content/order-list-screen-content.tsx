@@ -1,10 +1,12 @@
 import React from 'react';
 import './order-list-screen-content.scss';
 import {
+  APP_TYPE,
   CustomerData,
   OrderDataResponse,
   Product,
   TeamMember,
+  getAppState,
   getSearchParameter,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -15,9 +17,11 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  searchComponents,
 } from '../../components';
 import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
+import { SearchConfig } from '../../constants';
 
 export interface OrderListScreenContentProps {
   searchResult?:
@@ -25,10 +29,14 @@ export interface OrderListScreenContentProps {
     | CustomerData[]
     | TeamMember[]
     | Product[];
+  setShowSearch?: (val: boolean) => void;
+  searchConfig?: SearchConfig;
 }
 
 export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
   searchResult = [],
+  setShowSearch = () => {},
+  searchConfig = {} as SearchConfig,
 }) => {
   const {
     ordersData,
@@ -42,6 +50,7 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
     chips,
   } = useOrderList();
 
+  const appState = useAppSelector(getAppState);
   const searchParameter = useAppSelector(getSearchParameter);
 
   const dataToRender =
@@ -53,6 +62,11 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
+
+  const searchProp =
+    appState === APP_TYPE.FIELDS_OPS
+      ? { search: searchComponents({ searchConfig, setShowSearch }) }
+      : undefined;
 
   return (
     <div
@@ -73,7 +87,11 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
           position: 'sticky',
           top: '-16px',
           left: '-16px',
+          ...(appState === APP_TYPE.FIELDS_OPS &&
+            searchConfig?.enabled && { padding: 0 }),
         }}
+        setShowSearch={setShowSearch}
+        {...(searchProp && searchProp)}
       />
       {isLoading ? (
         <ListSkeleton className="order-list-screen-skeleton" />
