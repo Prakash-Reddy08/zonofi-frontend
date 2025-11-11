@@ -2,6 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   EmptyView,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import React, { useState } from 'react';
 import {
@@ -46,6 +47,9 @@ interface SearchSelectProductsDrawerProps {
   isSearchAndAddProductLoading: boolean;
   onSearchSelectEnter: () => void;
   handleSearchSelectCancelSearch: () => void;
+  selectedAllProducts?: boolean;
+  onClearSelection?: (onClearSelection: boolean) => void;
+  updateIntoSelectedPage?: (id: string) => void;
 }
 
 export const SearchSelectProductsDrawer: React.FC<
@@ -67,6 +71,9 @@ export const SearchSelectProductsDrawer: React.FC<
   onSearchSelectEnter,
   isSearchAndAddProductLoading,
   handleSearchSelectCancelSearch,
+  selectedAllProducts,
+  onClearSelection,
+  updateIntoSelectedPage,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
@@ -209,17 +216,25 @@ export const SearchSelectProductsDrawer: React.FC<
           image: (
             <div
               onClick={() => {
-                if (
-                  !assignedProductIds?.includes(product?.id?.toString()) &&
-                  product?.enabled
-                ) {
-                  productIds?.some((id) => product.id === id)
-                    ? onChange(
-                        'draftProductIds',
-                        productIds?.filter((x) => x !== product?.id)
-                      )
-                    : //@ts-ignore
-                      onChange('draftProductIds', [...productIds, product?.id]);
+                if (selectedAllProducts) {
+                  updateIntoSelectedPage &&
+                    updateIntoSelectedPage(product?.id?.toString());
+                } else {
+                  if (
+                    !assignedProductIds?.includes(product?.id?.toString()) &&
+                    product?.enabled
+                  ) {
+                    productIds?.some((id) => product.id === id)
+                      ? onChange(
+                          'draftProductIds',
+                          productIds?.filter((x) => x !== product?.id)
+                        )
+                      : //@ts-ignore
+                        onChange('draftProductIds', [
+                          ...productIds,
+                          product?.id,
+                        ]);
+                  }
                 }
               }}
               style={{
@@ -230,7 +245,11 @@ export const SearchSelectProductsDrawer: React.FC<
             >
               <img
                 src={
-                  assignedProductIds?.includes((product?.id ?? '')?.toString())
+                  selectedAllProducts
+                    ? SVGS.Checked
+                    : assignedProductIds?.includes(
+                        (product?.id ?? '')?.toString()
+                      )
                     ? SVGS.CheckBoxGrey
                     : !product?.enabled
                     ? SVGS.Neutral
@@ -364,6 +383,25 @@ export const SearchSelectProductsDrawer: React.FC<
           />
         </div>
         <AppliedSmartFilterView />
+        {/* {((productIds?.length ?? 0) > 0 || selectedAllProducts) && (
+          <SelectItemTag
+            totalCount={productsListResponse?.data?.total}
+            count={productIds?.length ?? 0}
+            text={
+              selectedAllProducts
+                ? 'products are selected.'
+                : 'products on this page are selected.'
+            }
+            isSelectedAll={selectedAllProducts}
+            onClearAction={() => {
+              if (selectedAllProducts) {
+                onClearSelection && onClearSelection(true);
+              } else {
+                onClearSelection && onClearSelection(false);
+              }
+            }}
+          />
+        )} */}
 
         <div
           style={{
@@ -397,6 +435,8 @@ export const SearchSelectProductsDrawer: React.FC<
         setSelectedIds={(ids) => {
           onChange('draftProductIds', ids);
         }}
+        selectedAllProducts={selectedAllProducts}
+        onClearSelection={onClearSelection}
         searchAddProducts={searchAddProducts}
         isMappingLoading={isMappingLoading}
         assignedProductIds={assignedProductIds ?? []}

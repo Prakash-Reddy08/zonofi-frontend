@@ -1078,7 +1078,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [disableEnableProductResponse]);
   useEffect(() => {
     setSelectedIds([]);
-  }, [enableProducts, disableProducts, shareCatalogueOpen, deleteProducts]);
+  }, [enableProducts, disableProducts, shareCatalogueOpen]);
 
   useEffect(() => {
     if (generateCatalogPDFRes?.isSuccess) {
