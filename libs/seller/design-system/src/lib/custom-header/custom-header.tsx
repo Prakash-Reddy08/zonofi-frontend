@@ -473,6 +473,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRICE_LIST_SCREEN,
+                  SiftScreenEnum.SEARCH_SELECT_PRODCUTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                   SiftScreenEnum.TYPEBOT_USER_RESPONSES,
                 ].includes(SiftScreenType!) ? (
