@@ -273,8 +273,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
@@ -536,8 +536,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =

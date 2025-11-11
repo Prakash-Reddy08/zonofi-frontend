@@ -153,22 +153,22 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-        )
-      ? 'Dynamic Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'SEGMENT'
-      ? 'Segments'
-      : 'Routes';
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : 'Routes';
 
   const checkboxData = {
     checkboxIcon: allCustomerSelection
       ? SHARED_SVGS.CheckBoxBlueSVG
       : selectedIds?.length > 0
-      ? currentPageIds?.every((x) => selectedIds?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+        ? currentPageIds?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (allCustomerSelection) {
         setAllCustomerSelection(false);
