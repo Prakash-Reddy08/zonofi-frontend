@@ -1,0 +1,59 @@
+.kebab-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover,
+  &.open {
+    background-color: #ebf6fd;
+  }
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.kebab-menu-dropdown {
+  background: #fff;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 8px 0;
+  min-width: 180px;
+}
+
+.kebab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  .menu-icon {
+    display: flex;
+    align-items: center;
+  }
+
+  &:hover {
+    background: #ebf6fd;
+  }
+
+  &.danger {
+    color: #dd360c;
+
+    &:hover {
+      background: #fbeaea;
+    }
+  }
+}
+
+.kebab-menu-divider {
+  height: 1px;
+  background: #eaeaea;
+  margin: 4px 0;
+}
