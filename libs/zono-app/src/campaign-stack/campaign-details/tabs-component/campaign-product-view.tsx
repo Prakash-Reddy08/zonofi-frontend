@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import {
   EmptyStateView,
@@ -43,6 +43,17 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
     addLoader,
   } = useCampaignProduct(campaignId);
 
+  const [initialLoad, setInitialLoad] = useState(true);
+
+  useEffect(() => {
+    if (!isLoading) {
+      const timeout = setTimeout(() => setInitialLoad(false), 100);
+      return () => clearTimeout(timeout);
+    }
+  }, [isLoading]);
+
+  const showLoading = isLoading || initialLoad;
+
   return (
     <>
       <View style={[globalStyles.flex1]}>
@@ -69,14 +80,14 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
           )}
         </View>
 
-        {isLoading ? (
-          <ListShimmerLoader
-            height={ACTUAL_HEIGHT * 0.14}
-            width={ACTUAL_WIDTH * 0.95}
-          />
-        ) : (
-          <View>
-            {campaignProduct.length > 0 && (
+        <View style={[globalStyles.flex1]}>
+          {showLoading ? (
+            <ListShimmerLoader
+              height={ACTUAL_HEIGHT * 0.14}
+              width={ACTUAL_WIDTH * 0.95}
+            />
+          ) : campaignProduct.length > 0 ? (
+            <>
               <View
                 style={[
                   globalStyles.mH10,
@@ -141,11 +152,10 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
                   </View>
                 </View>
               </View>
-            )}
-            <FlatList
-              data={campaignProduct}
-              renderItem={({ item }) => {
-                return (
+
+              <FlatList
+                data={campaignProduct}
+                renderItem={({ item }) => (
                   <CampaignProductCard
                     key={item.productVariantId}
                     item={item}
@@ -160,36 +170,35 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
                     productIds={localSelectedProductIds}
                     onRemovePress={() => onDeletePress('single', item)}
                   />
-                );
-              }}
-              keyExtractor={(item, index) =>
-                item?.productVariantId?.toString() ?? index.toString()
-              }
-              onEndReached={handleEndReached}
-              onEndReachedThreshold={0.3}
-              contentContainerStyle={{
-                ...globalStyles.pH10,
-                ...globalStyles.pB100,
-              }}
-              showsVerticalScrollIndicator={false}
-              ListFooterComponent={
-                pageLoading ? (
-                  <ActivityIndicator
-                    size={'small'}
-                    color={colors['lightTheme'].secondaryBlack}
-                    style={[globalStyles.mV10]}
-                  />
-                ) : null
-              }
-              ListEmptyComponent={() => (
-                <EmptyStateView
-                  headerText={Strings.NO_PRODUCT}
-                  icon={<SVGS.NoProductColored />}
-                />
-              )}
+                )}
+                keyExtractor={(item, index) =>
+                  item?.productVariantId?.toString() ?? index.toString()
+                }
+                onEndReached={handleEndReached}
+                onEndReachedThreshold={0.3}
+                contentContainerStyle={{
+                  ...globalStyles.pH10,
+                  ...globalStyles.pB100,
+                }}
+                showsVerticalScrollIndicator={false}
+                ListFooterComponent={
+                  pageLoading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].secondaryBlack}
+                      style={[globalStyles.mV10]}
+                    />
+                  ) : null
+                }
+              />
+            </>
+          ) : (
+            <EmptyStateView
+              headerText={Strings.NO_PRODUCT}
+              icon={<SVGS.NoProductColored />}
             />
-          </View>
-        )}
+          )}
+        </View>
 
         {localSelectedProductIds.length > 0 && (
           <View
