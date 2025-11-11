@@ -25,7 +25,7 @@ import { ERPDataSyncBeatPlanConfig } from '../configs/beatPlans';
 import moment from 'moment';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import { getData as getParsedData } from '../utils/utils';
 
@@ -70,7 +70,6 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
 
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-  const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
 
   const onSelectPage = (pageSize: number) => {
@@ -715,13 +714,20 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        // Configure and download CSV using export-to-csv
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

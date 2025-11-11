@@ -1,8 +1,18 @@
-import React, { Suspense } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { LoadingSpinner } from '@zonofi/shared';
 import { loadRemote } from '@module-federation/enhanced/runtime';
 
-const RemoteApp = React.lazy(() => loadRemote('commerce/Module') as any);
+const RemoteApp = lazy(() =>
+  loadRemote<{ default: React.ComponentType }>('commerce/Module')
+    .then((module) => {
+      console.log('Remote loaded:', module);
+      return module;
+    })
+    .catch((err) => {
+      console.error('Failed to load remote:', err);
+      throw err;
+    })
+);
 
 export const CommerceWebApp: React.FC = () => {
   return (

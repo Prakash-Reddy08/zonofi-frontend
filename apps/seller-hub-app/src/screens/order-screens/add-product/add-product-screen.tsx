@@ -5,7 +5,6 @@ import {
   ProductList,
   getTitleByVariant,
   FilterButton,
-  ProductFilters,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -76,14 +75,7 @@ export const AddProductScreen: React.FC = () => {
           },
         ],
       }}
-      chipFilters={
-        <ProductFilters
-          segments={segmentFilters}
-          categories={categoryTree as CategoryTreeItem}
-          updateSelectedCategories={setSelectedCategories}
-          updateSelectedSegments={setSelectedSegment}
-        />
-      }
+      disableScroll={true}
     >
       <ProductList
         data={productsData}
@@ -101,6 +93,10 @@ export const AddProductScreen: React.FC = () => {
         setShowFilter={setShowFilter}
         showFilter={showFilter}
         isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
       />
     </ScreenWrapper>
   );

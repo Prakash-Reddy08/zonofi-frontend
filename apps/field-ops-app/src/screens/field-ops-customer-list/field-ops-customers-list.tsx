@@ -6,15 +6,15 @@ import {
   BottomModal,
   DateRangeSelector,
   CommonButton,
-  CustomerCard,
   SpinnerLoader,
-  getTextFromRange,
   EmptyStateView,
   useExcludeCustomers,
   useUrlDateRange,
   CustomerSkeleton,
   EndListView,
   useFieldOpsCustomers,
+  CustomerListCard,
+  FIELD_OPS_ROUTES,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -23,14 +23,17 @@ import {
   dispatch,
   getSelectedItemIds,
   getWorkspace,
+  updateSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
 import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
+import { useNavigate } from 'react-router-dom';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const FieldOpsCustomerListScreen: React.FC = () => {
+  const navigate = useNavigate();
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
 
@@ -42,7 +45,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     applyNewDateRange,
     fieldOpsCustomer,
     lastItemRef,
-    isPageLoading,
     onScroll,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
@@ -50,22 +52,28 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isEndOfList,
   } = useFieldOpsCustomers();
 
-  const {
-    onExcludedCustomerPress,
-    isExcludeLoading,
-    onCustomerCheckBox,
-    onCustomerItemPress,
-  } = useExcludeCustomers({
-    inviteIds: excludedCustomerIds,
-    exclude: true,
-    successMessage: `${excludedCustomerIds.length} Customers Excluded`,
-    refetchCustomers: () =>
-      fetchFieldOpsCustomerList({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
-    onSuccessCall: () => dispatch(clearSelectedItemIds()),
-  });
+  const { onExcludedCustomerPress, isExcludeLoading, onCustomerCheckBox } =
+    useExcludeCustomers({
+      inviteIds: excludedCustomerIds,
+      exclude: true,
+      successMessage: `${excludedCustomerIds.length} Customers Excluded`,
+      refetchCustomers: () =>
+        fetchFieldOpsCustomerList({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
+      onSuccessCall: () => dispatch(clearSelectedItemIds()),
+    });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
+
+  const onClickCustomer = (customerId: string) => {
+    navigate(
+      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':id', customerId)}`
+    );
+  };
+
+  const onSelectCustomer = (customerId: string) => {
+    dispatch(updateSelectedItemIds(customerId));
+  };
 
   return (
     <>
@@ -97,9 +105,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
         {isLoading ? (
           <CustomerSkeleton />
         ) : (
-          <View
-            className={`field-ops-customers-content 
-            ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
+          <div
+            className={`field-ops-customers-content ${
+              excludedCustomerIds?.length > 0 && 'with-padding-bottom'
+            }`}
           >
             {isEmpty(fieldOpsCustomer) ? (
               <EmptyStateView
@@ -109,14 +118,13 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             ) : (
               <>
                 {fieldOpsCustomer.map((customer, index) => (
-                  <CustomerCard
+                  <CustomerListCard
                     key={customer.id}
                     customer={customer}
-                    onCheckboxToggle={onCustomerCheckBox}
-                    onCustomerSelect={onCustomerItemPress}
+                    onCheckboxToggle={onSelectCustomer}
+                    onCustomerSelect={onClickCustomer}
                     isFirst={index === 0}
                     isLast={index === fieldOpsCustomer.length - 1}
-                    selectionMode="multiple"
                     titleKey="customerName"
                     fallbackKeys={['companyName']}
                   />
@@ -126,7 +134,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 {isEndOfList && <EndListView />}
               </>
             )}
-          </View>
+          </div>
         )}
       </BaseLayout>
       {excludedCustomerIds?.length > 0 && (

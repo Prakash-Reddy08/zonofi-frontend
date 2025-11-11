@@ -119,6 +119,8 @@ export const useAudienceList = (props: AudienceListProps) => {
     }
   }, [searchKey]);
 
+  console.log(selectedIds, 'return the selectedIds');
+
   const downloadCampaignAudience = () => {
     const channelId =
       getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
@@ -151,22 +153,22 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-        )
-      ? 'Dynamic Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'SEGMENT'
-      ? 'Segments'
-      : 'Routes';
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : 'Routes';
 
   const checkboxData = {
     checkboxIcon: allCustomerSelection
       ? SHARED_SVGS.CheckBoxBlueSVG
       : selectedIds?.length > 0
-      ? currentPageIds?.every((x) => selectedIds?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+        ? currentPageIds?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (allCustomerSelection) {
         setAllCustomerSelection(false);
@@ -177,7 +179,11 @@ export const useAudienceList = (props: AudienceListProps) => {
             selectedIds?.filter((x) => !currentPageIds?.includes(x))
           );
         } else {
-          currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
+          if (currentPageIds) {
+            setSelectedIds((prev) =>
+              Array.from(new Set([...prev, ...currentPageIds]))
+            );
+          }
         }
       }
     },
@@ -185,11 +191,12 @@ export const useAudienceList = (props: AudienceListProps) => {
       audienceType === 'Customers'
         ? [
             {
-              text: 'Select this Page',
+              text: 'Select this page',
               onClick: () => {
-                currentPageIds &&
-                  currentPageIds &&
-                  setSelectedIds([...selectedIds, ...currentPageIds]);
+                setSelectedIds((prev) =>
+                  Array.from(new Set([...prev, ...currentPageIds]))
+                );
+
                 setAllCustomerSelection(false);
               },
             },

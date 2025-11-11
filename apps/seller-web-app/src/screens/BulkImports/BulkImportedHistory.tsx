@@ -44,7 +44,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
@@ -61,7 +61,7 @@ export const BulkImports: React.FC = () => {
     useLazyGetuploadedFileDataQuery();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
 
   const [editableData, setEditableData] = useState<BulkImport[]>([]);
 
@@ -360,13 +360,19 @@ export const BulkImports: React.FC = () => {
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

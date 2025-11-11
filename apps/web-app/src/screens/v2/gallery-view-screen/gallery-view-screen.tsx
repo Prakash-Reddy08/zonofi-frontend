@@ -34,6 +34,24 @@ export const GalleryViewScreen: React.FC = () => {
     'shape'
   );
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
+  interface ActiveDragState {
+    tagId: string | null;
+    element: HTMLDivElement | null;
+    container: HTMLDivElement | null;
+    containerRect: DOMRect | null;
+    pointerId: number | null;
+    raf: number | null;
+    latest: { x: number; y: number } | null;
+  }
+  const activeDragRef = useRef<ActiveDragState>({
+    tagId: null,
+    element: null,
+    container: null,
+    containerRect: null,
+    pointerId: null,
+    raf: null,
+    latest: null,
+  });
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
@@ -163,38 +181,79 @@ export const GalleryViewScreen: React.FC = () => {
     }
 
     const rect = node.getBoundingClientRect();
-    if (!rect.width || !rect.height) {
+    const measuredWidth = Math.round(node.offsetWidth || rect.width);
+    const measuredHeight = Math.round(node.offsetHeight || rect.height);
+
+    if (!measuredWidth || !measuredHeight) {
       throw new Error('Preview canvas dimensions unavailable');
     }
 
-    const pixelRatio = Math.max(window.devicePixelRatio || 1, 2);
-    const width = Math.round(rect.width);
-    const height = Math.round(rect.height);
+    const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+    const computedStyles = window.getComputedStyle(node);
+    const backgroundColor =
+      computedStyles.backgroundColor &&
+      computedStyles.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        ? computedStyles.backgroundColor
+        : '#000000';
 
-    const blob = await toBlob(node, {
-      cacheBust: true,
-      pixelRatio,
-      width,
-      height,
-      style: {
-        width: `${width}px`,
-        height: `${height}px`,
-        transform: 'translate(0, 0)',
-        transformOrigin: 'top left',
-        backgroundColor: '#000000',
-      },
-      canvasWidth: width * pixelRatio,
-      canvasHeight: height * pixelRatio,
-    });
+    const previousInlineStyles: Record<string, string> = {
+      width: node.style.width,
+      height: node.style.height,
+      transform: node.style.transform,
+      transformOrigin: node.style.transformOrigin,
+    };
 
-    if (!blob) {
-      throw new Error('Failed to generate edited image');
+    node.style.width = `${measuredWidth}px`;
+    node.style.height = `${measuredHeight}px`;
+    node.style.transform = 'none';
+    node.style.transformOrigin = 'top left';
+
+    try {
+      const blob = await toBlob(node, {
+        cacheBust: true,
+        pixelRatio,
+        style: {
+          width: `${measuredWidth}px`,
+          height: `${measuredHeight}px`,
+          transform: 'none',
+          transformOrigin: 'top left',
+          backgroundColor,
+        },
+      });
+
+      if (!blob) {
+        throw new Error('Failed to generate edited image');
+      }
+
+      const dataUrl = await blobToDataUrl(blob);
+      const fileName = `zotok-canvas-${Date.now()}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      return { blob, file, dataUrl };
+    } finally {
+      if (previousInlineStyles.width) {
+        node.style.width = previousInlineStyles.width;
+      } else {
+        node.style.removeProperty('width');
+      }
+
+      if (previousInlineStyles.height) {
+        node.style.height = previousInlineStyles.height;
+      } else {
+        node.style.removeProperty('height');
+      }
+
+      if (previousInlineStyles.transform) {
+        node.style.transform = previousInlineStyles.transform;
+      } else {
+        node.style.removeProperty('transform');
+      }
+
+      if (previousInlineStyles.transformOrigin) {
+        node.style.transformOrigin = previousInlineStyles.transformOrigin;
+      } else {
+        node.style.removeProperty('transform-origin');
+      }
     }
-
-    const dataUrl = await blobToDataUrl(blob);
-    const fileName = `zotok-canvas-${Date.now()}.png`;
-    const file = new File([blob], fileName, { type: 'image/png' });
-    return { blob, file, dataUrl };
   }, [blobToDataUrl]);
 
   const handleAddTag = (type: CanvasTagType) => {
@@ -276,36 +335,88 @@ export const GalleryViewScreen: React.FC = () => {
     }
   };
 
-  const updateTagForImage = (
-    src: string,
-    tagId: string,
-    updater: (tag: CanvasTag) => CanvasTag
-  ) => {
-    setImageTags((prev) => {
-      const currentTags = prev[src] ?? [];
-      const updatedTags = currentTags.map((tag) =>
-        tag.id === tagId ? updater(tag) : tag
-      );
-      return {
-        ...prev,
-        [src]: updatedTags,
-      };
+  const updateTagForImage = useCallback(
+    (src: string, tagId: string, updater: (tag: CanvasTag) => CanvasTag) => {
+      setImageTags((prev) => {
+        const currentTags = prev[src] ?? [];
+        const updatedTags = currentTags.map((tag) =>
+          tag.id === tagId ? updater(tag) : tag
+        );
+        return {
+          ...prev,
+          [src]: updatedTags,
+        };
+      });
+    },
+    []
+  );
+
+  const applyLatestDragPosition = () => {
+    const dragState = activeDragRef.current;
+    if (dragState.raf !== null) {
+      cancelAnimationFrame(dragState.raf);
+      dragState.raf = null;
+    }
+    if (dragState.element && dragState.latest) {
+      dragState.element.style.left = `${dragState.latest.x}%`;
+      dragState.element.style.top = `${dragState.latest.y}%`;
+    }
+  };
+
+  const resetActiveDragState = () => {
+    const dragState = activeDragRef.current;
+    if (dragState.raf !== null) {
+      cancelAnimationFrame(dragState.raf);
+    }
+    dragState.tagId = null;
+    dragState.element = null;
+    dragState.container = null;
+    dragState.containerRect = null;
+    dragState.pointerId = null;
+    dragState.raf = null;
+    dragState.latest = null;
+  };
+
+  const scheduleDragDomUpdate = (xPercent: number, yPercent: number) => {
+    const dragState = activeDragRef.current;
+    dragState.latest = { x: xPercent, y: yPercent };
+    if (dragState.raf !== null) {
+      return;
+    }
+    dragState.raf = requestAnimationFrame(() => {
+      dragState.raf = null;
+      const currentState = activeDragRef.current;
+      if (!currentState.element || !currentState.latest) {
+        return;
+      }
+      currentState.element.style.left = `${currentState.latest.x}%`;
+      currentState.element.style.top = `${currentState.latest.y}%`;
     });
   };
 
-  const handleTagPositionUpdate = (
-    tagId: string,
-    xPercent: number,
-    yPercent: number
-  ) => {
-    const activeImage = imgs[activeIndex];
-    if (!activeImage) return;
-    updateTagForImage(activeImage.src, tagId, (tag) => ({
-      ...tag,
-      x: clamp(xPercent, 5, 95),
-      y: clamp(yPercent, 5, 95),
-    }));
-  };
+  useEffect(
+    () => () => {
+      const dragState = activeDragRef.current;
+      if (dragState.raf !== null) {
+        cancelAnimationFrame(dragState.raf);
+        dragState.raf = null;
+      }
+    },
+    []
+  );
+
+  const handleTagPositionUpdate = useCallback(
+    (tagId: string, xPercent: number, yPercent: number) => {
+      const activeImage = imgs[activeIndex];
+      if (!activeImage) return;
+      updateTagForImage(activeImage.src, tagId, (tag) => ({
+        ...tag,
+        x: clamp(xPercent, 5, 95),
+        y: clamp(yPercent, 5, 95),
+      }));
+    },
+    [activeIndex, imgs, updateTagForImage]
+  );
 
   const handleShapeChange = (shape: CanvasTagShape) => {
     if (!activeTagId) return;
@@ -401,7 +512,6 @@ export const GalleryViewScreen: React.FC = () => {
     },
     [selected.length, sharePayload]
   );
-
   useEffect(() => {
     if (!openShareSheet) {
       setShareInfoMessage(null);
@@ -545,27 +655,76 @@ export const GalleryViewScreen: React.FC = () => {
       const container = imageContainerRef.current;
       if (!container) return;
 
-      container.setPointerCapture(event.pointerId);
-      const rect = container.getBoundingClientRect();
+      const pointerId = event.pointerId;
+      const tagElement = event.currentTarget as HTMLDivElement;
+      container.setPointerCapture(pointerId);
+
+      const dragState = activeDragRef.current;
+      if (dragState.raf !== null) {
+        cancelAnimationFrame(dragState.raf);
+        dragState.raf = null;
+      }
+      dragState.tagId = tagId;
+      dragState.element = tagElement;
+      dragState.container = container;
+      dragState.containerRect = container.getBoundingClientRect();
+      dragState.pointerId = pointerId;
+      dragState.latest = null;
 
       const moveHandler = (moveEvent: PointerEvent) => {
-        const x = ((moveEvent.clientX - rect.left) / rect.width) * 100;
-        const y = ((moveEvent.clientY - rect.top) / rect.height) * 100;
-        handleTagPositionUpdate(tagId, x, y);
-      };
+        if (moveEvent.pointerId !== pointerId) return;
+        const currentState = activeDragRef.current;
+        const currentContainer = currentState.container;
+        if (!currentContainer) return;
 
-      const cleanup = () => {
-        document.removeEventListener('pointermove', moveHandler);
-        document.removeEventListener('pointerup', cleanup);
-        document.removeEventListener('pointercancel', cleanup);
-        if (container.hasPointerCapture(event.pointerId)) {
-          container.releasePointerCapture(event.pointerId);
+        if (moveEvent.cancelable) {
+          moveEvent.preventDefault();
         }
+
+        const rect = currentContainer.getBoundingClientRect();
+        currentState.containerRect = rect;
+
+        if (!rect.width || !rect.height) return;
+
+        const rawX = ((moveEvent.clientX - rect.left) / rect.width) * 100;
+        const rawY = ((moveEvent.clientY - rect.top) / rect.height) * 100;
+        const clampedX = clamp(rawX, 5, 95);
+        const clampedY = clamp(rawY, 5, 95);
+
+        scheduleDragDomUpdate(clampedX, clampedY);
       };
 
-      document.addEventListener('pointermove', moveHandler);
-      document.addEventListener('pointerup', cleanup);
-      document.addEventListener('pointercancel', cleanup);
+      const handlePointerEnd = (endEvent: PointerEvent) => {
+        if (endEvent.pointerId !== pointerId) return;
+
+        document.removeEventListener('pointermove', moveHandler);
+        document.removeEventListener('pointerup', handlePointerEnd);
+        document.removeEventListener('pointercancel', handlePointerEnd);
+
+        const currentState = activeDragRef.current;
+        const latest = currentState.latest;
+        const draggedTagId = currentState.tagId;
+
+        if (
+          currentState.container &&
+          currentState.pointerId === pointerId &&
+          currentState.container.hasPointerCapture(pointerId)
+        ) {
+          currentState.container.releasePointerCapture(pointerId);
+        }
+
+        applyLatestDragPosition();
+
+        if (draggedTagId && latest) {
+          handleTagPositionUpdate(draggedTagId, latest.x, latest.y);
+        }
+
+        resetActiveDragState();
+      };
+
+      document.addEventListener('pointermove', moveHandler, { passive: false });
+      document.addEventListener('pointerup', handlePointerEnd);
+      document.addEventListener('pointercancel', handlePointerEnd);
     };
 
     return (
@@ -637,9 +796,8 @@ export const GalleryViewScreen: React.FC = () => {
               } as React.CSSProperties;
 
               if (tag.shape === 'burst') {
-                tagStyle[
-                  '--canvas-shape-mask'
-                ] = `url(${SVGS.CanvasShapeActive})`;
+                tagStyle['--canvas-shape-mask'] =
+                  `url(${SVGS.CanvasShapeActive})`;
               }
 
               return (
@@ -666,8 +824,8 @@ export const GalleryViewScreen: React.FC = () => {
                       tag.shape === 'pill'
                         ? styles.canvasTagPill
                         : tag.shape === 'burst'
-                        ? styles.canvasTagBurst
-                        : styles.canvasTagRect
+                          ? styles.canvasTagBurst
+                          : styles.canvasTagRect
                     }`}
                     style={{
                       ...tagStyle,

@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, UserConfig } from 'vite';
+import { defineConfig, loadEnv, UserConfig, type Plugin } from 'vite';
 import svgr, { VitePluginSvgrOptions } from 'vite-plugin-svgr';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';

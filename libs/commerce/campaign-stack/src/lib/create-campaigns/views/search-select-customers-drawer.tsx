@@ -101,12 +101,12 @@ export const SearchSelectCustomersDrawer: React.FC<
               selectedAllCustomers
                 ? SVGS.Checked
                 : assignedCustomerIds?.includes(item.id)
-                ? SVGS.CheckBoxGrey
-                : item?.isActive === 0
-                ? SVGS.Neutral
-                : customersIds?.includes(item.id)
-                ? SVGS.Checked
-                : SVGS.DefaultCheck
+                  ? SVGS.CheckBoxGrey
+                  : item?.isActive === 0
+                    ? SVGS.Neutral
+                    : customersIds?.includes(item.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
@@ -242,7 +242,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             count={newCustomerIds?.length ?? 0}
             text={
               selectedAllCustomers
-                ? 'customers in Primary are selected.'
+                ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
             isSelectedAll={selectedAllCustomers}

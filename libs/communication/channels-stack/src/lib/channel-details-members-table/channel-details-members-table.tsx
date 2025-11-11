@@ -27,7 +27,7 @@ import {
   getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import { MenuItem, Select, Switch } from '@mui/material';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {

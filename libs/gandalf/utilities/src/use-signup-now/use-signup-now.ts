@@ -38,8 +38,8 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import _ from 'lodash';
 import { AGENT_SETUP_ROUTE } from '../navigation';
-import { CountryObject, digitCounts } from '@zonofi/i18n';
-import { isPhoneNumberValid } from '@zonofi/common';
+import { CountryObject } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 
 export const useSignUpNow = ({
   onOtpVerified,

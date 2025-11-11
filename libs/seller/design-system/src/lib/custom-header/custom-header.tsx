@@ -480,8 +480,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
                     highlight={hovered}
+                    // highlight={highlight}
                     setHighlight={setHighlight}
                     salesPage={filter.sales}
+                    // baseColor={iconViewColor}
                     baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
@@ -494,12 +496,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     listInputItemOptionsWithSearch={
                       filter.listInputItemOptionsWithSearch
                     }
-                    // highlight={highlight}
-                    highlight={hovered}
+                    // highlight={hovered}
+                    highlight={highlight}
                     setHighlight={setHighlight}
                     salesPage={filter.sales}
-                    // baseColor={iconViewColor}
-                    baseColor={hovered ? '#EBF6FD' : iconViewColor}
+                    baseColor={iconViewColor}
+                    // baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
                   />

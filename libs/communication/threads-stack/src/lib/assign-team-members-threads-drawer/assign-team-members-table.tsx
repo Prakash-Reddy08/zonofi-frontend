@@ -33,7 +33,7 @@ import {
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import { tooltipClasses } from '@mui/material/Tooltip';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 

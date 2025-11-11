@@ -5,7 +5,7 @@ import {
   TEST_AGENT_ROUTES,
   WABA_SETUP_ROUTES,
 } from '../navigation';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
 
 export const useTestAgentScreen = () => {

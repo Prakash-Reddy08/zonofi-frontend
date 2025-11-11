@@ -219,7 +219,7 @@ export const MappingReportScreen: React.FC = () => {
   }, [commonPayload]);
 
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <div style={{ marginRight: 8 }}>
         <SummaryCardHeader
           heading={'Summary'}

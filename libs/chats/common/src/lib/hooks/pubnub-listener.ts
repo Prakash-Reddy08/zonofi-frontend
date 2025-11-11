@@ -4,7 +4,7 @@ import {
   MessageEnvelope,
   MessageType,
   PnGcmMessageType,
-} from '@zonofi/common';
+} from '@zonofi/common/schema/message';
 import {
   AddInfoChannelInfo,
   ChannelDetails,
@@ -25,14 +25,14 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   updateShowTypingIndicator,
-  updateMessagesByChannelId,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData, isOwnMessage } from '../functions';
-import { ChannelMetaData } from '../types';
+import { isOwnMessage } from '../functions/is-own-messgge';
+import { formatChannelMetaData } from '../functions/format-channel-meta-data';
+import { ChannelMetaData } from '../types/interface';
 import { useGetPresignedUrl } from './get-presigned-url';
 
 export const usePubnubListener = () => {

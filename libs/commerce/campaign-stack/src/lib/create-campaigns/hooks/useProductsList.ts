@@ -65,6 +65,11 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [pageNo, setPageNo] = useState(1);
   const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
   const [searchAddPageNo, setSearchAddPageNo] = useState(1);
+  const [selectedAllProducts, setSelelectAllProducts] =
+    useState<boolean>(false);
+  const [parsedSelectedProducts, setParsedSelectedProducts] =
+    useState<boolean>(false);
+
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
@@ -127,6 +132,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const checkboxData = {
     checkboxIcon: (() => {
+      if (selectedAllProducts) return SVGS.Checked;
       if (!campaignData.draftProductIds?.length) {
         return SVGS.DefaultCheck;
       }
@@ -174,19 +180,98 @@ export const useProductsList = (props: ProductListHookProps) => {
           (id) => !currentPageIds.includes(id)
         );
         onChange('draftProductIds', newSelectedIds);
+        setSelelectAllProducts(false);
       } else {
         // Add current page products to existing selection
         const newSelectedIds = [
           ...(campaignData.draftProductIds ?? []),
           ...currentPageIds,
         ];
+
         onChange('draftProductIds', newSelectedIds);
       }
     },
+    options: [
+      {
+        text: 'Select this page',
+        onClick: () => {
+          const currentPageIds =
+            productsResponse.data?.products?.flatMap((item) =>
+              item?.productVariants
+                ?.filter(
+                  (variant) =>
+                    !assignedProductIds?.includes(variant?.id?.toString()) &&
+                    variant?.enabled
+                )
+                ?.map((x) => x?.id)
+            ) || [];
+          if (selectedAllProducts) {
+            onChange('draftProductIds', currentPageIds);
+          } else {
+            const newSelectedIds = [
+              ...(campaignData.draftProductIds ?? []),
+              ...currentPageIds.filter(
+                (id) => !(campaignData?.draftProductIds ?? []).includes(id)
+              ),
+            ];
+
+            onChange('draftProductIds', newSelectedIds);
+          }
+
+          setSelelectAllProducts(false);
+        },
+      },
+      {
+        text: 'Select all products',
+        onClick: () => {
+          setSelelectAllProducts(true);
+        },
+      },
+    ],
+  };
+
+  const updateIntoSelectedPage = (id: string) => {
+    if (parsedSelectedProducts) {
+      const currentPageIds =
+        productsData?.filter(
+          (item) =>
+            item?.productVariants?.[0]?.id?.toString() !== id?.toString()
+        ) || [];
+
+      onChange('assignedParsedProductIds', currentPageIds);
+      setParsedSelectedProducts(false);
+    } else {
+      const currentPageIds =
+        productsResponse.data?.products?.flatMap((item) =>
+          item?.productVariants
+            ?.filter(
+              (variant) =>
+                !assignedProductIds?.includes(variant?.id?.toString()) &&
+                variant?.enabled &&
+                variant?.id?.toString() !== id?.toString()
+            )
+            ?.map((x) => x?.id)
+        ) || [];
+      onChange('draftProductIds', currentPageIds);
+      setSelelectAllProducts(false);
+    }
+  };
+
+  const onClearSelection = (status: boolean) => {
+    if (openProductsDrawer) {
+      setSelelectAllProducts(!status);
+      onChange('draftProductIds', []);
+    } else {
+      setParsedSelectedProducts(!status);
+      onChange('assignedParsedProductIds', []);
+    }
+
+    // setParsedSelectedCustomers(!status);
   };
 
   const parsedCheckboxData = {
     checkboxIcon: (() => {
+      if (parsedSelectedProducts) return SVGS.Checked;
       if (!assignedParsedProductIds?.length) {
         return SVGS.DefaultCheck;
       }
@@ -221,6 +306,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           (id) => !currentPageIds?.includes(id)
         );
         onChange('assignedParsedProductIds', newSelectedIds);
+        setParsedSelectedProducts(false);
       } else {
         // Add current page products to existing selection
         const currentPageIds =
@@ -231,8 +317,30 @@ export const useProductsList = (props: ProductListHookProps) => {
         ];
 
         onChange('assignedParsedProductIds', newSelectedIds);
+        setParsedSelectedProducts(false);
       }
     },
+    options: [
+      {
+        text: 'Select this Page',
+        onClick: () => {
+          setParsedSelectedProducts(false);
+          const currentPageIds =
+            productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
+          const newSelectedIds = Array.from(
+            new Set([...(assignedParsedProductIds ?? []), ...currentPageIds])
+          );
+
+          onChange('assignedParsedProductIds', newSelectedIds);
+        },
+      },
+      {
+        text: 'Select all products',
+        onClick: () => {
+          setParsedSelectedProducts(true);
+        },
+      },
+    ],
   };
 
   useEffect(() => {
@@ -279,8 +387,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           ...(!_.isUndefined(searchText)
             ? {}
             : !_.isEmpty(searchKey)
-            ? { searchKey }
-            : {}),
+              ? { searchKey }
+              : {}),
           includeFacets: true,
           includeDivisions: true,
           includeCategoryCodesList: true,
@@ -592,5 +700,9 @@ export const useProductsList = (props: ProductListHookProps) => {
     onSearchSelectEnter,
     handleCancelSearch,
     handleSearchSelectCancelSearch,
+    selectedAllProducts,
+    onClearSelection,
+    parsedSelectedProducts,
+    updateIntoSelectedPage,
   };
 };

@@ -16,12 +16,43 @@
     bottom: 0;
     z-index: -1;
   }
+
+  .loginScreen_policy {
+    position: absolute;
+    bottom: 40px;
+
+    .policySec {
+      border-top: 0;
+      margin: 0;
+      padding: 0;
+
+      .contentCopy {
+        color: #999;
+        font-size: 14px;
+      }
+
+      a {
+        color: #fff;
+      }
+
+      .lineDot {
+        background: #999;
+      }
+
+      .linePipe {
+        background: #999;
+        width: 1px;
+        height: 16px;
+      }
+    }
+  }
 }
 
 @keyframes spin {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }

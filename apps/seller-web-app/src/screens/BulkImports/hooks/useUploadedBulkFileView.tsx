@@ -20,7 +20,7 @@ import {
   MasterEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
@@ -61,7 +61,7 @@ export const useUploadedBulkFileView = () => {
     useLazyGetuploadedFileDataQuery();
 
   const [selectedTab, setSelectedTab] = useState(0);
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
 
   const headers: any = {};
 
@@ -406,13 +406,19 @@ export const useUploadedBulkFileView = () => {
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

@@ -9,6 +9,8 @@ interface ProductSearchFooterProps {
   searchAddProducts: () => void;
   assignedProductIds: string[];
   isMappingLoading: boolean;
+  selectedAllProducts?: boolean;
+  onClearSelection?: (status: boolean) => void;
 }
 
 export const ProductSearchFooter: React.FC<ProductSearchFooterProps> = ({
@@ -17,8 +19,10 @@ export const ProductSearchFooter: React.FC<ProductSearchFooterProps> = ({
   searchAddProducts,
   isMappingLoading,
   assignedProductIds,
+  selectedAllProducts,
+  onClearSelection,
 }) => {
-  const isContinueDisabled = _.isEmpty(selectedIds);
+  const isContinueDisabled = _.isEmpty(selectedIds) && !selectedAllProducts;
   const newProductIds = selectedIds?.filter(
     (id) => !assignedProductIds?.includes(id?.toString())
   );
@@ -31,14 +35,17 @@ export const ProductSearchFooter: React.FC<ProductSearchFooterProps> = ({
         }}
       >
         <GetString
-          text={`${newProductIds?.length} Products Selected`}
+          text={`${
+            selectedAllProducts ? 'All' : newProductIds?.length
+          } Products Selected`}
           fontColor="#fff"
           fontSize="12px"
         />
-        {selectedIds?.length > 0 ? (
+        {selectedIds?.length > 0 || selectedAllProducts ? (
           <div
             onClick={() => {
               setSelectedIds([]);
+              onClearSelection && onClearSelection(true);
             }}
             style={{ cursor: 'ponter', ...globalStyles.mL16 }}
           >

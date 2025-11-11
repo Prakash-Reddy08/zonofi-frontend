@@ -201,7 +201,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     },
     options: [
       {
-        text: 'Select this Page',
+        text: 'Select this page',
         onClick: () => {
           const currentPageIds =
             customersListResponse?.data?.customers
@@ -273,8 +273,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
@@ -287,11 +287,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `customers removed successfully`,
+          title: `Customers Removed Successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })
       );
+      setParsedSelectedCustomers(false);
     } else if (deleteCampaignAudienceResponse?.isError) {
       dispatch(
         updateActionToastData({
@@ -346,6 +347,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (openCustomersDrawer) {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      onChange('draftCustomerIds', []);
     }
   }, [openCustomersDrawer]);
 
@@ -433,7 +435,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     },
     options: [
       {
-        text: 'Select this Page',
+        text: 'Select this page',
         onClick: () => {
           setParsedSelectedCustomers(false);
           const currentPageIds =
@@ -534,8 +536,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =
@@ -735,6 +737,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         },
       };
       await deleteCampaignAudience(payload);
+      setSelectedAllCustomers(false);
 
       // await removeCustomerFromCampaign({
       //   campaignId: campaignData?.selectedCampaignId || campaignId,
