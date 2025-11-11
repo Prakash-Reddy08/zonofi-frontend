@@ -11,7 +11,7 @@ import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { ActivityIndicator } from 'react-native-paper';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
-import { useCampaignProduct } from '../../campiagn-hooks';
+import { useCampaignProduct, useInitialLoader } from '../../campiagn-hooks';
 import { AddCampaignProductsModal } from '../add-campaign-products-modal';
 import { CampaignProductCard } from '../campaign-product-card';
 import { CampaignAudienceType } from '@zonofi/seller-rtk-store';
@@ -43,16 +43,7 @@ export const CampaignProductView: React.FC<CampaignProductViewProps> = ({
     addLoader,
   } = useCampaignProduct(campaignId);
 
-  const [initialLoad, setInitialLoad] = useState(true);
-
-  useEffect(() => {
-    if (!isLoading) {
-      const timeout = setTimeout(() => setInitialLoad(false), 100);
-      return () => clearTimeout(timeout);
-    }
-  }, [isLoading]);
-
-  const showLoading = isLoading || initialLoad;
+  const { showLoading } = useInitialLoader(isLoading);
 
   return (
     <>

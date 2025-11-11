@@ -11,7 +11,10 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { CampaignCustomersStatsItem } from '../campaign-customers-stats-item';
 import { Strings } from '../../../locales';
-import { useCampaignCustomersStats } from '../../campiagn-hooks';
+import {
+  useCampaignCustomersStats,
+  useInitialLoader,
+} from '../../campiagn-hooks';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { CampaignCTWAStatsCard } from '../campaign-ctwa-stats-card';
@@ -39,16 +42,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     flatListData,
   } = useCampaignCustomersStats(campaignId);
 
-  const [initialLoad, setInitialLoad] = useState(true);
-
-  useEffect(() => {
-    if (!loading) {
-      const timeout = setTimeout(() => setInitialLoad(false), 100);
-      return () => clearTimeout(timeout);
-    }
-  }, [loading]);
-
-  const showLoading = loading || initialLoad;
+  const { showLoading } = useInitialLoader(loading);
 
   const stats = useMemo(
     () => [

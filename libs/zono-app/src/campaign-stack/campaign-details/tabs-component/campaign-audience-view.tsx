@@ -17,7 +17,7 @@ import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
 import { CampaignAudienceItem } from '../campiagn-audience-item';
 import { CampaignCustomerLoader } from '../campiagn-customer-loader';
-import { useCampaignAudience } from '../../campiagn-hooks';
+import { useCampaignAudience, useInitialLoader } from '../../campiagn-hooks';
 import { AddCampaignCustomerModal } from '../add-campaign-customer-modal';
 
 interface CampaignAudienceViewProps {
@@ -94,16 +94,7 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
     totalCount,
   } = useCampaignAudience(campaignId);
 
-  const [initialLoad, setInitialLoad] = useState(true);
-
-  useEffect(() => {
-    if (!isLoading) {
-      const timeout = setTimeout(() => setInitialLoad(false), 100);
-      return () => clearTimeout(timeout);
-    }
-  }, [isLoading]);
-
-  const showLoading = isLoading || initialLoad;
+  const { showLoading } = useInitialLoader(isLoading);
 
   return (
     <>
