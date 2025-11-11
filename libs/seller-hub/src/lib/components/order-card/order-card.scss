@@ -36,6 +36,19 @@
       border-radius: 4px;
     }
   }
+  &__header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    &-time {
+      font-size: 10px;
+      line-height: 14px;
+      color: #8c8c8c;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+  }
   &__body-wrapper {
     background-color: #efe6dd;
     padding: 8px;

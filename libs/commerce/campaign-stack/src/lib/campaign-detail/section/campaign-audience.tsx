@@ -84,9 +84,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
         setWarningModal({
           open: true,
           heading: `Delete ${audienceType}`,
-          description: `${
-            allCustomerSelection ? 'All' : item?.name
-          } will be removed from the campaign`,
+          description: `${item?.name} will be removed from the campaign`,
           onClick: () => {
             onDeleteCampaignAudience([item?.id]);
           },
@@ -182,8 +180,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                   allCustomerSelection
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : selectedIds?.includes(id)
-                      ? SHARED_SVGS.CheckBoxBlueSVG
-                      : SHARED_SVGS.CheckBoxDefault
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
                   height: 15,
@@ -394,7 +392,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
               <DualButton
                 primary={{
                   text: `${
-                    selectedIds?.length === data?.length
+                    selectedIds?.length === data?.length || allCustomerSelection
                       ? ' Remove All'
                       : ' Remove'
                   }`,
@@ -405,11 +403,13 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                       heading: `${
                         selectedIds?.length === data?.length ||
                         allCustomerSelection
-                          ? `“All” Delete ${audienceType}`
+                          ? `Delete ${totalRecords} ${audienceType}`
                           : `Delete ${audienceType}`
                       }`,
                       description: `${
-                        allCustomerSelection ? 'All' : selectedIds?.length
+                        allCustomerSelection
+                          ? totalRecords
+                          : selectedIds?.length
                       } ${audienceType} will be removed from the campaign`,
                       onClick: () => {
                         onDeleteCampaignAudience(selectedIds);

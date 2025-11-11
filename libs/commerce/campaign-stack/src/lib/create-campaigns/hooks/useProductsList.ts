@@ -193,7 +193,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     },
     options: [
       {
-        text: 'Select this Page',
+        text: 'Select this page',
         onClick: () => {
           const currentPageIds =
             productsResponse.data?.products?.flatMap((item) =>
@@ -387,8 +387,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           ...(!_.isUndefined(searchText)
             ? {}
             : !_.isEmpty(searchKey)
-              ? { searchKey }
-              : {}),
+            ? { searchKey }
+            : {}),
           includeFacets: true,
           includeDivisions: true,
           includeCategoryCodesList: true,
