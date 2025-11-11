@@ -30,6 +30,7 @@ import {
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
+import { FindReplaceCustomer } from '../screens/find-replace-customer/find-replace-customer';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -110,6 +111,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
               element={<FieldOpsCustomerListScreen />}
+            />
+            <Route
+              path={FIELD_OPS_ROUTES.FIND_REPLACE_CUSTOMER}
+              element={<FindReplaceCustomer />}
             />
 
             <Route

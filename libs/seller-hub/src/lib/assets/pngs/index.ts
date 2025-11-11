@@ -4,7 +4,7 @@ import ChoosePlanCarousalImg2 from './choose-plan-carousal-img-2.png';
 import ChoosePlanCarousalImg3 from './choose-plan-carousal-img-3.png';
 import ChoosePlanCarousalImg4 from './choose-plan-carousal-img-4.png';
 import ChoosePlanCarousalImg5 from './choose-plan-carousal-img-5.png';
-
+import ReplaceCustomerIcon from './replace-customer.png';
 export const PNGS = {
   Failed,
   ChoosePlanCarousalImg1,
@@ -12,4 +12,5 @@ export const PNGS = {
   ChoosePlanCarousalImg3,
   ChoosePlanCarousalImg4,
   ChoosePlanCarousalImg5,
+  ReplaceCustomerIcon,
 };
