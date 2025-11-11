@@ -12,6 +12,8 @@ import { usePaginatedList, useUrlDateRange } from '../../hooks';
 
 export const useFieldOpsCustomers = () => {
   const [showCalender, setShowCalender] = useState(false);
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<number>(0);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
@@ -38,6 +40,20 @@ export const useFieldOpsCustomers = () => {
   const memoizedCustomersList = useMemo(
     () => getFieldOpsCustomerListResponse?.data?.data ?? [],
     [getFieldOpsCustomerListResponse?.data?.data]
+  );
+
+  const tabs: { id: number; name: string }[] = useMemo(
+    () => [
+      {
+        id: 0,
+        name: 'All Customers',
+      },
+      {
+        id: 1,
+        name: 'Sort By Route',
+      },
+    ],
+    []
   );
 
   const {
@@ -103,5 +119,10 @@ export const useFieldOpsCustomers = () => {
       (getFieldOpsCustomerListResponse.isUninitialized ||
         getFieldOpsCustomerListResponse.isLoading),
     isEndOfList,
+    selectedTab,
+    setSelectedTab,
+    showCheckboxes,
+    setShowCheckboxes,
+    tabs,
   };
 };
