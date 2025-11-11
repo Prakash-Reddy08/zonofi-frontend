@@ -1,20 +1,19 @@
 import React from 'react';
 import './field-ops-customer-list.scss';
 import {
-  View,
   SVGS,
   BottomModal,
   DateRangeSelector,
   CommonButton,
   SpinnerLoader,
   EmptyStateView,
-  useExcludeCustomers,
   useUrlDateRange,
   CustomerSkeleton,
   EndListView,
   useFieldOpsCustomers,
   CustomerListCard,
   FIELD_OPS_ROUTES,
+  ChipFilterItem,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -29,12 +28,13 @@ import {
 import { BaseLayout } from '../layout';
 import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate } from 'react-router-dom';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const navigate = useNavigate();
-  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
+  const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
 
   const {
@@ -50,17 +50,12 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     setDateRangeSelection,
     isLoading,
     isEndOfList,
+    selectedTab,
+    setSelectedTab,
+    showCheckboxes,
+    setShowCheckboxes,
+    tabs,
   } = useFieldOpsCustomers();
-
-  const { onExcludedCustomerPress, isExcludeLoading, onCustomerCheckBox } =
-    useExcludeCustomers({
-      inviteIds: excludedCustomerIds,
-      exclude: true,
-      successMessage: `${excludedCustomerIds.length} Customers Excluded`,
-      refetchCustomers: () =>
-        fetchFieldOpsCustomerList({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
-      onSuccessCall: () => dispatch(clearSelectedItemIds()),
-    });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
@@ -80,8 +75,8 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
       <BaseLayout
         headerProps={{
           title:
-            excludedCustomerIds?.length > 0
-              ? `${excludedCustomerIds.length} Selected`
+            selectedCustomerIds?.length > 0
+              ? `${selectedCustomerIds.length} Selected`
               : 'Customers',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
@@ -97,17 +92,36 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           }),
           subtitle: workspace?.user?.firstName || '',
           rightIcons: [
-            { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+            // { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+            {
+              icon: <DownloadIcon color="#ffffff" />,
+              onPress: () => setShowCheckboxes(!showCheckboxes),
+            },
           ],
         }}
         screenProps={{ onScroll }}
       >
+        <div className="field-ops-customer-tabs">
+          {tabs?.map((i, idx) => {
+            return (
+              <ChipFilterItem
+                id={i.name}
+                onPress={() => {
+                  setSelectedTab(i?.id);
+                }}
+                selected={selectedTab === i?.id}
+                value={i?.name}
+                key={idx}
+              />
+            );
+          })}
+        </div>
         {isLoading ? (
           <CustomerSkeleton />
         ) : (
           <div
             className={`field-ops-customers-content ${
-              excludedCustomerIds?.length > 0 && 'with-padding-bottom'
+              selectedCustomerIds?.length > 0 && 'with-padding-bottom'
             }`}
           >
             {isEmpty(fieldOpsCustomer) ? (
@@ -127,6 +141,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                     isLast={index === fieldOpsCustomer.length - 1}
                     titleKey="customerName"
                     fallbackKeys={['companyName']}
+                    selectionMode={showCheckboxes}
                   />
                 ))}
                 <div ref={lastItemRef} className="customer-last-item" />
@@ -137,16 +152,16 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           </div>
         )}
       </BaseLayout>
-      {excludedCustomerIds?.length > 0 && (
-        <View className="field-ops-customers-button-view">
+      {selectedCustomerIds?.length > 0 && (
+        <div className="field-ops-customers-button-view">
           <CommonButton
-            text="Exclude Customer"
-            onPress={onExcludedCustomerPress}
+            text="Download"
+            onPress={() => {}}
             spinnerStyle="field-ops-customers-button-view-spinner"
-            loading={isExcludeLoading}
+            loading={false}
             spinnerColor={'white'}
           />
-        </View>
+        </div>
       )}
 
       <BottomModal
