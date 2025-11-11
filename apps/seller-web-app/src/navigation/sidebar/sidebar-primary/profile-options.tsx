@@ -54,6 +54,9 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
   const workspace = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
+  const showAuxiliaryItems = !['super-admin', 'support'].includes(
+    loggedInUserType
+  );
   const [logout] = useLogoutMutation();
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   const events = useAppSelector(getEvents);
@@ -90,10 +93,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         ? `Admin/${user.workspaceRoles[1]}`
         : user.workspaceRoles[1]
       : user?.workspaceRoles?.length > 0 && user?.workspaceRoles[0] === 'adm'
-      ? 'ADMIN'
-      : !isEmpty(user?.workspaceRoles)
-      ? user?.workspaceRoles[0]
-      : '';
+        ? 'ADMIN'
+        : !isEmpty(user?.workspaceRoles)
+          ? user?.workspaceRoles[0]
+          : '';
 
   const onProfileClick = () => {
     handleClose('profile');
@@ -123,34 +126,24 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
   const location = useLocation();
   return (
     <div className="profile-options">
-      <div
-        onClick={() => {
-          navigate(ALL_ROUTES.JTBD_PAGE.path);
-        }}
-        className={
-          location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
-        }
-      >
-        <img
-          src={Z_SVGS.Book}
-          alt="book"
-          height={'24px'}
-          width={'24px'}
-          style={{ cursor: 'pointer' }}
-        />
-      </div>
-      {/* <div
-        onClick={() => {
-          navigate(ALL_ROUTES.JTBD_PAGE.path);
-        }}
-      >
-        <Z_SVGS.Help
-          color="#DCDFE4"
-          height={'24px'}
-          width={'24px'}
-          cursor="pointer"
-        />
-      </div> */}
+      {showAuxiliaryItems && (
+        <div
+          onClick={() => {
+            navigate(ALL_ROUTES.JTBD_PAGE.path);
+          }}
+          className={
+            location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
+          }
+        >
+          <img
+            src={Z_SVGS.Book}
+            alt="book"
+            height={'24px'}
+            width={'24px'}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
+      )}
       <PopoverItem
         anchorEl={anchorEl.help}
         trigger={
@@ -271,7 +264,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         </div>
       </PopoverItem>
 
-      {!['super-admin', 'support'].includes(loggedInUserType) && (
+      {showAuxiliaryItems && (
         <Tooltip title="Feeds">
           <img
             onClick={onOpenFeed}

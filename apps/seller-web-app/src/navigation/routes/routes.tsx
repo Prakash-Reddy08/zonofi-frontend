@@ -40,6 +40,7 @@ import {
   SupportedCurrency,
   SupportedLanguage,
 } from '@zonofi/i18n';
+import { isPathNoAuth } from '../navigator/utils/determine-app-render';
 
 function Routes() {
   const location = useLocation();
@@ -53,6 +54,7 @@ function Routes() {
   const isEmbeddedSignupScreenOpen = useAppSelector(
     getIsEmbeddedSignupScreenOpen
   );
+  const isNoAuthPath = isPathNoAuth(location);
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
@@ -145,7 +147,9 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      {isAuthenticated && workspacesDetails?.role && <PaymentNudge />}
+      {!isNoAuthPath && isAuthenticated && workspacesDetails?.role && (
+        <PaymentNudge />
+      )}
       <Navigator />
       {isPaymentModalOpen && (
         <PaymentModal
