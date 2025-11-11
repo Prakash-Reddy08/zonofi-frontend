@@ -51,6 +51,8 @@ import {
   determineShouldCommunicationAppBeRendered,
   determineShouldSuperAdminAppBeRendered,
   determineShouldSupportAppBeRendered,
+  isPathOnboarding,
+  isPathNoAuth,
 } from './utils/determine-app-render';
 
 const PageNotFoundLayout = lazy(() =>
@@ -107,6 +109,9 @@ const AppNavigator: React.FC = () => {
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
+  const isOnboardingPath = isPathOnboarding(location);
+  const isNoAuthPath = isPathNoAuth(location);
+
   const callBaseApis = () => {
     fetchWorkspacesReq();
     getUserPermissionsReq();
@@ -157,13 +162,6 @@ const AppNavigator: React.FC = () => {
   }, [location.pathname, navigate]);
 
   useEffect(() => {
-    const isOnboardingPath = onboardingRoutes
-      .map((route) => route.value)
-      .includes(location.pathname);
-    const noAuthPath = noAuthRoutes
-      .map((route) => route.value)
-      .includes(location.pathname);
-
     if (isAuthenticated && isOnboardingPath) {
       if (loggedInUserType === 'super-admin') {
         navigate(USERS_LIST.PRINCIPAL_USERS);
@@ -175,7 +173,7 @@ const AppNavigator: React.FC = () => {
           state: { refUrl: location.pathname + location.search },
         });
       }
-    } else if (!isAuthenticated && !isOnboardingPath && !noAuthPath) {
+    } else if (!isAuthenticated && !isOnboardingPath && !isNoAuthPath) {
       navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
         state: { refUrl: location.pathname + location.search },
@@ -209,11 +207,7 @@ const AppNavigator: React.FC = () => {
     }
   }, [token, encodedData]);
 
-  if (
-    !isAuthenticated &&
-    !onboardingRoutes.map(({ value }) => value).includes(location.pathname) &&
-    !noAuthRoutes.map(({ value }) => value).includes(location.pathname)
-  ) {
+  if (!isAuthenticated && !isOnboardingPath && !isNoAuthPath) {
     return (
       <Navigate
         to={ALL_ROUTES.LOGIN.path}
@@ -223,10 +217,21 @@ const AppNavigator: React.FC = () => {
     );
   }
 
-  if (
-    isAuthenticated &&
-    onboardingRoutes.map(({ value }) => value).includes(location.pathname)
-  ) {
+  if (isNoAuthPath) {
+    return (
+      <Routes>
+        {noAuthRoutes.map((route) => (
+          <Route
+            key={route.value}
+            path={route.value}
+            element={permissions(route.permissions, route.element)}
+          />
+        ))}
+      </Routes>
+    );
+  }
+
+  if (isAuthenticated && isOnboardingPath) {
     if (loggedInUserType === 'super-admin' || loggedInUserType === 'support') {
       return undefined;
     }
