@@ -29,7 +29,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   onLongPress = () => {},
   generateLinkParams,
 }) => {
-  const { downloadFile, loading, fileExists } = useFileDownloader();
+  const { downloadFile, loading } = useFileDownloader();
   const onSuccess = (url: string, action: 'open' | 'download') => {
     if (action === 'open') {
       Linking.openURL(url);
@@ -85,14 +85,14 @@ export const ImageView: React.FC<ImageViewProps> = ({
         >
           {loading || isLoading ? (
             <ActivityIndicator size={20} color={theme.text.secondary} />
-          ) : !fileExists ? (
+          ) : (
             <Icon
               name="download"
               type="material-community"
               size={20}
               color={theme.text.secondary}
             />
-          ) : null}
+          )}
         </TouchableEvent>
       )}
     </TouchableOpacity>

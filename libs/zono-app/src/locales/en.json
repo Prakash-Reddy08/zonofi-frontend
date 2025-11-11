@@ -1206,5 +1206,6 @@
   "INTERNAL_NOTE": "Internal Note",
   "INTERNAL_NOTES": "Internal Notes",
   "SEND_TO_CUSTOMER": "Send to Customer",
-  "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "Upload product images from all the direction. We will scan the images to fetch the product information."
+  "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "Upload product images from all the direction. We will scan the images to fetch the product information.",
+  "ERROR_DOWNLOADING_MEDIA": "Error downloading media"
 }
