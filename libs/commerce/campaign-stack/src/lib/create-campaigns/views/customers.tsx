@@ -297,7 +297,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             count={campaignData?.assignedParsedCustomerIds?.length ?? 0}
             text={
               parsedSelectedCustomers
-                ? 'customers in Primary are selected.'
+                ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
             isSelectedAll={parsedSelectedCustomers}

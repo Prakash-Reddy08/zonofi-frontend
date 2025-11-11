@@ -52,7 +52,7 @@ export const FIELD_OPS_ROUTES = {
   LOGIN: '/login',
   ERROR_SCREEN: '/error-screen',
   CUSTOMER_LIST: '/customers',
-  CUSTOMER_PROFILE: '/customers/:id',
+  CUSTOMER_PROFILE: '/customers/profile',
   UPLOAD: '/upload',
   DAYBOOK: '/daybook',
   DISPATCH_NOTES: '/daybook/dispatch-notes',
@@ -64,4 +64,6 @@ export const FIELD_OPS_ROUTES = {
   PAYMENT_DETAILS: '/daybook/payments/details',
   VIEW_SELECTED_INVOICES: '/daybook/invoices/selected',
   ADD_PRODUCT: '/daybook/product/add',
+  SEND_INVOICES: '/daybook/invoices/send',
+  SEND_PAYMENT_REQUEST: '/daybook/invoices/payment-request',
 };

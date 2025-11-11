@@ -114,7 +114,10 @@ import MoveIcon from './move.svg';
 import RadioChecked from './radio-checked.svg';
 import RadioDefault from './radio-default.svg';
 import TrashIcon from './trash.svg';
+import PhoneIcon from './phone.svg';
+
 export const SVGS = {
+  PhoneIcon,
   LockIcon,
   ArrowDown,
   ArrowDownBlack,

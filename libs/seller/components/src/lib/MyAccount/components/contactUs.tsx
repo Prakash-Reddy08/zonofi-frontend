@@ -25,10 +25,10 @@ const ContactUs = () => {
             </label>
             <span className="col">:</span> <span>6301144640</span>
           </p>
-          <p className="addressSec">
+          <p className="addressSec" style={{ alignItems: 'start' }}>
             <label>Address</label>
             <span className="col">:</span>
-            <span className="max-w-[400px]">
+            <span className="" style={{ maxWidth: '360px' }}>
               Survey 37, Kapil Kavuri Hub, Level 4, no.144, Financial District,
               Nanakramguda, Hyderabad, Telangana 500032
             </span>

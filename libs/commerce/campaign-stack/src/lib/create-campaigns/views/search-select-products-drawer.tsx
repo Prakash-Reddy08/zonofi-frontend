@@ -389,7 +389,7 @@ export const SearchSelectProductsDrawer: React.FC<
             count={productIds?.length ?? 0}
             text={
               selectedAllProducts
-                ? 'products in Primary are selected.'
+                ? 'products are selected.'
                 : 'products on this page are selected.'
             }
             isSelectedAll={selectedAllProducts}
