@@ -97,4 +97,5 @@ export const WEBROUTES = {
   REORDER: '/reorder',
   SURVEY_FORM: '/survey',
   CATALOG_TOOL: '/catalog-tool',
+  PAYMENT_ADVICE: '/payment-advice',
 };
