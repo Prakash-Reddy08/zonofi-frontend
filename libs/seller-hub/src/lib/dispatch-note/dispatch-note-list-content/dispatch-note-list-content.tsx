@@ -1,6 +1,11 @@
 import React from 'react';
 import { useDispatchNoteList } from '../hooks/use-dispatch-note-list';
-import { getSearchKey, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  APP_TYPE,
+  getAppState,
+  getSearchKey,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
 import {
   ChipFilters,
@@ -8,6 +13,7 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  searchComponents,
 } from '../../components';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
@@ -32,10 +38,16 @@ export const DispatchNoteListContent: React.FC<
     chips,
   } = useDispatchNoteList();
 
+  const appState = useAppSelector(getAppState);
   const searchKey = useAppSelector(getSearchKey);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
+
+  const searchProp =
+    appState === APP_TYPE.FIELDS_OPS
+      ? { search: searchComponents({ searchConfig, setShowSearch }) }
+      : undefined;
 
   return (
     <div
@@ -57,10 +69,10 @@ export const DispatchNoteListContent: React.FC<
             position: 'sticky',
             top: '-16px',
             left: '-16px',
-            ...(searchConfig?.enabled && { padding: 0 }),
+            ...(appState === APP_TYPE.FIELDS_OPS &&
+              searchConfig?.enabled && { padding: 0 }),
           }}
-          search={searchConfig}
-          setShowSearch={setShowSearch}
+          {...(searchProp && searchProp)}
         />
       )}
       {!searchConfig?.enabled && searchKey.length > 0 && (

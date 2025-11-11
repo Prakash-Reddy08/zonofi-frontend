@@ -17,6 +17,7 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  searchComponents,
 } from '../../components';
 import { useScroll } from '../../hooks';
 import { SVGS } from '../../assets';
@@ -79,6 +80,11 @@ export const InvoiceListScreenContent: React.FC<
     setInvoiceData(invoiceData ?? []);
   }, [invoiceData]);
 
+  const searchProp =
+    appState === APP_TYPE.FIELDS_OPS
+      ? { search: searchComponents({ searchConfig, setShowSearch }) }
+      : undefined;
+
   return (
     <>
       <div
@@ -102,10 +108,10 @@ export const InvoiceListScreenContent: React.FC<
               position: 'sticky',
               top: '-16px',
               left: '-16px',
-              ...(searchConfig?.enabled && { padding: 0 }),
+              ...(appState === APP_TYPE.FIELDS_OPS &&
+                searchConfig?.enabled && { padding: 0 }),
             }}
-            search={searchConfig}
-            setShowSearch={setShowSearch}
+            {...(searchProp && searchProp)}
           />
         )}
         {searchConfig.enabled && searchKey.length > 0 && (

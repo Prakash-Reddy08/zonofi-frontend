@@ -6,6 +6,7 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  searchComponents,
 } from '../../components';
 import { useScroll } from '../../hooks';
 import { usePaymentList } from '../hooks';
@@ -13,6 +14,11 @@ import { SVGS } from '../../assets';
 import { PaymentCard } from '../payment-card';
 import './accept-payment-screen-content.scss';
 import { SearchConfig } from '../../constants';
+import {
+  APP_TYPE,
+  getAppState,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 interface AccpetPaymentScreenProps {
   searchConfig?: SearchConfig;
@@ -33,10 +39,14 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
     isEndOfList,
   } = usePaymentList();
 
-  console.log('Accept payment screen contentcalled');
-
+  const appState = useAppSelector(getAppState);
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
+
+  const searchProp =
+    appState === APP_TYPE.FIELDS_OPS
+      ? { search: searchComponents({ searchConfig, setShowSearch }) }
+      : undefined;
 
   return (
     <div
@@ -57,10 +67,10 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
           position: 'sticky',
           top: '-16px',
           left: '-16px',
-          ...(searchConfig?.enabled && { padding: 0 }),
+          ...(appState === APP_TYPE.FIELDS_OPS &&
+            searchConfig?.enabled && { padding: 0 }),
         }}
-        search={searchConfig}
-        setShowSearch={setShowSearch}
+        {...(searchProp && searchProp)}
       />
       {isLoading ? (
         <ListSkeleton className="payment-list-screen-skeleton" />
