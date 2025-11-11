@@ -161,7 +161,6 @@ export const InvoiceListScreen: React.FC = () => {
         }}
       >
         <InvoiceListScreenContent
-          showSearch={showSearch}
           setInvoiceData={setInvoiceData}
           selectInvoice={selectInvoice}
           setSelectInvoice={setSelectInvoice}
