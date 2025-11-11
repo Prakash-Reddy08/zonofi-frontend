@@ -110,6 +110,7 @@ import ErrorPurple from './error-purple.svg';
 import CartBlue from './cart-blue.svg';
 import PaymentGreen from './payment-green.svg';
 import PhoneIcon from './phone.svg';
+import DispatchNoteNotFound from './dispatch-note-not-found.svg';
 
 export const SVGS = {
   PhoneIcon,
@@ -224,4 +225,5 @@ export const SVGS = {
   ErrorPurple,
   CartBlue,
   PaymentGreen,
+  DispatchNoteNotFound,
 };
