@@ -472,14 +472,8 @@ export const AnimatedTextInput = forwardRef(
             countryListModalRef?.current?.dismiss();
 
             if (text) {
-              const maxDigits = digitCounts[item.code] || 10;
-              let updatedText = text;
-
-              if (text.length > maxDigits) {
-                updatedText = text.slice(0, maxDigits);
-                onChangeText?.(updatedText);
-              }
-              checkTheValue(updatedText);
+              onChangeText?.('');
+              checkTheValue('');
             }
           }}
           currentCountry={selectedCountry}

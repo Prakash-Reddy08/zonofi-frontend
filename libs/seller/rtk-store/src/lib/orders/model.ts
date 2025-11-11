@@ -798,6 +798,7 @@ export interface ListOrderRequest {
     includeDivision?: boolean;
     includeStatus?: boolean;
     skip?: number | boolean;
+    userId?: string;
   };
   dispatchFilters?: boolean;
 }
