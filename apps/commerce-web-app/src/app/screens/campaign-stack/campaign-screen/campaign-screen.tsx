@@ -161,7 +161,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             <div className="campaign-screen-container-product-desc">
               <div className="campaign-ctwa-container">
                 <TexWithTruncate
-                  title={item.name}
+                  title={
+                    item.name
+                      ? item.name.charAt(0).toUpperCase() + item.name.slice(1)
+                      : ''
+                  }
                   truncateValue={28}
                   // color={'#32A7E8'}
                   color={'#000'}
