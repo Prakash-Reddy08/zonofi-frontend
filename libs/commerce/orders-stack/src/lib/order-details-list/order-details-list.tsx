@@ -507,9 +507,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontSize: 16,
               }}
             >
-              {getFormattedAmount(
-                Number(item.linePriceWithTax) - Number(item.linePrice)
-              )}
+              {getFormattedAmount(Number(item.lineTax))}
             </Text>
             <Text
               style={{
