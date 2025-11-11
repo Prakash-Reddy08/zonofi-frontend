@@ -6,9 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
-import { Avatar, Divider } from '../../components';
-import { DividerColorVariant, SelectionModeType } from '../../constants';
-import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
+import { Avatar } from '../../components';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { VisitTag } from './visit-tag';
 
