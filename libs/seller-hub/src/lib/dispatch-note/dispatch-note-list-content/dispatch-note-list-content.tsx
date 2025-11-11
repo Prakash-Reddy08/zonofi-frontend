@@ -13,13 +13,15 @@ import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 import { DispatchNoteCard } from '../dispatch-note-card';
 import './dispatch-note-list-content.scss';
+import { SearchConfig } from '../../constants';
 
 interface DispatchNoteListContentProps {
-  showSearch?: boolean;
+  searchConfig?: SearchConfig;
+  setShowSearch?: (val: boolean) => void;
 }
 export const DispatchNoteListContent: React.FC<
   DispatchNoteListContentProps
-> = ({ showSearch = false }) => {
+> = ({ searchConfig = {} as SearchConfig, setShowSearch = () => {} }) => {
   const {
     dispatchNoteListData,
     isEndOfList,
@@ -55,10 +57,13 @@ export const DispatchNoteListContent: React.FC<
             position: 'sticky',
             top: '-16px',
             left: '-16px',
+            ...(searchConfig?.enabled && { padding: 0 }),
           }}
+          search={searchConfig}
+          setShowSearch={setShowSearch}
         />
       )}
-      {!showSearch && searchKey.length > 0 && (
+      {!searchConfig?.enabled && searchKey.length > 0 && (
         <div className="dispatch-note-search-info font-regular">
           <span className="">
             RESULTS FOR{' '}
@@ -90,7 +95,7 @@ export const DispatchNoteListContent: React.FC<
       )}
       <div ref={lastItemRef} className="dispatch-note-last-item" />
       {!isEndOfList && <SpinnerLoader />}
-      {isEndOfList && <EndListView />}
+      {isEndOfList && !isEmpty(dispatchNoteListData) && <EndListView />}
     </div>
   );
 };

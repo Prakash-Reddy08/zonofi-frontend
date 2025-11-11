@@ -12,8 +12,17 @@ import { usePaymentList } from '../hooks';
 import { SVGS } from '../../assets';
 import { PaymentCard } from '../payment-card';
 import './accept-payment-screen-content.scss';
+import { SearchConfig } from '../../constants';
 
-export const AcceptPaymentScreenContent: React.FC = () => {
+interface AccpetPaymentScreenProps {
+  searchConfig?: SearchConfig;
+  setShowSearch?: (val: boolean) => void;
+}
+
+export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
+  searchConfig = {} as SearchConfig,
+  setShowSearch = () => {},
+}) => {
   const {
     chips,
     paymentsData,
@@ -48,7 +57,10 @@ export const AcceptPaymentScreenContent: React.FC = () => {
           position: 'sticky',
           top: '-16px',
           left: '-16px',
+          ...(searchConfig?.enabled && { padding: 0 }),
         }}
+        search={searchConfig}
+        setShowSearch={setShowSearch}
       />
       {isLoading ? (
         <ListSkeleton className="payment-list-screen-skeleton" />

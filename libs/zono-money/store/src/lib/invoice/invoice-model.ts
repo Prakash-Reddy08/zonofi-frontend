@@ -545,6 +545,6 @@ export type Docs = Partial<Record<DispatchNoteEnum, string>>;
 
 export enum DispatchNoteStatus {
   All = 'All',
-  Dispatched = 'Dipsatched',
+  Dispatched = 'Dispatched',
   Delivered = 'Delivered',
 }

@@ -18,6 +18,7 @@ import {
 } from '../../components';
 import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
+import { SearchConfig } from '../../constants';
 
 export interface OrderListScreenContentProps {
   searchResult?:
@@ -25,10 +26,14 @@ export interface OrderListScreenContentProps {
     | CustomerData[]
     | TeamMember[]
     | Product[];
+  setShowSearch?: (val: boolean) => void;
+  searchConfig?: SearchConfig;
 }
 
 export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
   searchResult = [],
+  setShowSearch = () => {},
+  searchConfig = {} as SearchConfig,
 }) => {
   const {
     ordersData,
@@ -73,7 +78,10 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
           position: 'sticky',
           top: '-16px',
           left: '-16px',
+          ...(searchConfig?.enabled && { padding: 0 }),
         }}
+        setShowSearch={setShowSearch}
+        search={searchConfig}
       />
       {isLoading ? (
         <ListSkeleton className="order-list-screen-skeleton" />
