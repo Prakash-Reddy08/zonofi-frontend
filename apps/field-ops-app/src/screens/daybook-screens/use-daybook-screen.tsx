@@ -4,6 +4,7 @@ import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
+  DispatchNoteListContent,
   FIELD_OPS_ROUTES,
   InvoiceListScreenContent,
   OrderListScreenContent,
@@ -25,6 +26,7 @@ import {
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { DaybookScreenDispatchNoteDetails } from './daybook-screen-dispatch-note-details';
 
 export const useDaybookScreen = () => {
   const navigate = useNavigate();
@@ -51,6 +53,7 @@ export const useDaybookScreen = () => {
     [FIELD_OPS_ROUTES.ORDERS_LIST]: 'Orders',
     [FIELD_OPS_ROUTES.INVOICES_LIST]: 'Invoices',
     [FIELD_OPS_ROUTES.PAYMENT]: 'Payments',
+    [FIELD_OPS_ROUTES.DISPATCH_NOTES]: 'Dispatch Notes',
   } as const;
 
   const tabs = Object.entries(routeTabMap).map(([key, val]) => ({
@@ -93,7 +96,7 @@ export const useDaybookScreen = () => {
       case FIELD_OPS_ROUTES.PAYMENT:
         return <AcceptPaymentScreenContent />;
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
-        return <></>;
+        return <DispatchNoteListContent showSearch={showSearch} />;
       default:
         return <OrderListScreenContent />;
     }
