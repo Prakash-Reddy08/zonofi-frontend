@@ -48,6 +48,27 @@ const LoginScreen: React.FC = () => {
           verifyOTPApiReq={verifyOTPApiReq}
         />
       )}
+      <div className="loginScreen_policy">
+        <div className="primary-font-regular top-up-modal-content-main-policyPage policySec">
+          <span className="contentCopy">2024 @ Zono Tradetech Pvt Ltd</span>
+          <span className="linePipe"></span>
+          <a target="_blank" href="/admin/privacyPolicy">
+            Privacy Policy
+          </a>
+          <span className="lineDot"></span>
+          <a target="_blank" href="/admin/termsAndConditions">
+            Terms and Conditions
+          </a>
+          <span className="lineDot"></span>
+          <a target="_blank" href="/admin/cancellationRefundPolicy">
+            Cancellation, Refund & Pricing Policy
+          </a>
+          <span className="lineDot"></span>
+          <a target="_blank" href="/admin/contactUs">
+            Contact Us
+          </a>
+        </div>
+      </div>
     </div>
   );
 };

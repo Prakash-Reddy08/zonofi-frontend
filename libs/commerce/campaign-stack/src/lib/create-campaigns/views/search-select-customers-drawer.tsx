@@ -242,7 +242,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             count={newCustomerIds?.length ?? 0}
             text={
               selectedAllCustomers
-                ? 'customers in Primary are selected.'
+                ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
             isSelectedAll={selectedAllCustomers}

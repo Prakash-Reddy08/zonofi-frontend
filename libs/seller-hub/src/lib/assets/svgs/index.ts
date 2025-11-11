@@ -109,7 +109,10 @@ import LockIcon from './lock_icon.svg';
 import ErrorPurple from './error-purple.svg';
 import CartBlue from './cart-blue.svg';
 import PaymentGreen from './payment-green.svg';
+import PhoneIcon from './phone.svg';
+
 export const SVGS = {
+  PhoneIcon,
   LockIcon,
   ArrowDown,
   ArrowDownBlack,

@@ -287,11 +287,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `customers removed successfully`,
+          title: `Customers removed successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })
       );
+      setParsedSelectedCustomers(false);
     } else if (deleteCampaignAudienceResponse?.isError) {
       dispatch(
         updateActionToastData({
@@ -346,6 +347,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (openCustomersDrawer) {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      onChange('draftCustomerIds', []);
     }
   }, [openCustomersDrawer]);
 

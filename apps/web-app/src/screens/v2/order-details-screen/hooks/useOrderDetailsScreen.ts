@@ -180,10 +180,11 @@ export const useOrderDetailsScreen = () => {
   const showFooter = useMemo(() => {
     return (
       showOrderEdit ||
-      [OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
-        orderDetails?.status as any
-      ) ||
-      orderDetails?.status?.toLowerCase()?.includes('submitted')
+      (includePaymentLink &&
+        ([OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
+          orderDetails?.status as any
+        ) ||
+          orderDetails?.status?.toLowerCase()?.includes('submitted')))
     );
   }, [showOrderEdit, orderDetails]);
   const showCancelBtn = useMemo(() => {

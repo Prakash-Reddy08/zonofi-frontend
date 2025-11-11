@@ -1,6 +1,6 @@
 import React, { CSSProperties } from 'react';
 import './bottom-modal.scss';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { Divider } from '../divider';
 import { CommonButton } from '../button';
 import { DividerColorVariant } from '../../constants';
@@ -42,53 +42,53 @@ export const BottomModal: React.FC<BottomModalProps> = ({
 
   return (
     <>
-      <View className={'modal-overlay'} onPress={onLeftAction} />
-      <View className={`modal-container`} style={modalContainerStyles}>
-        <View className="modal-container-bar" onPress={onLeftAction} />
+      <div className={'modal-overlay'} onClick={onLeftAction} />
+      <div className={`modal-container`} style={modalContainerStyles}>
+        <div className="modal-container-bar" onClick={onLeftAction} />
         {/* Top Header component */}
         {showHeader && (
-          <View className="modal-header-view">
+          <div className="modal-header-view">
             <TouchableOpacity
               onPress={() => {
                 onLeftAction?.();
               }}
             >
-              <Text className="modal-header-view-text font-semibold">
+              <span className="modal-header-view-text font-semibold">
                 {leftText}
-              </Text>
+              </span>
             </TouchableOpacity>
 
-            <Text className="modal-header-view-title font-semibold">
+            <span className="modal-header-view-title font-semibold">
               {title}
-            </Text>
+            </span>
 
             {rightText && (
               <TouchableOpacity onPress={onRightAction}>
-                <Text className="modal-header-view-text font-semibold">
+                <span className="modal-header-view-text font-semibold">
                   {rightText}
-                </Text>
+                </span>
               </TouchableOpacity>
             )}
-          </View>
+          </div>
         )}
 
         {showDivider && <Divider colorVariant={dividerColor} />}
 
         {/* Children component */}
-        <View className="modal-container-component" style={modalChildrenStyles}>
+        <div className="modal-container-component" style={modalChildrenStyles}>
           {children}
-        </View>
+        </div>
 
         {/* Bottom button component */}
         {bottomButton && (
-          <View className="modal-container-bottom-view">
+          <div className="modal-container-bottom-view">
             <CommonButton
               text={bottomButton}
               onPress={() => onBottomAction?.()}
             />
-          </View>
+          </div>
         )}
-      </View>
+      </div>
     </>
   );
 };
