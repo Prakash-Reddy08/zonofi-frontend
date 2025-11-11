@@ -69,6 +69,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
   // 🎵 Play audio and sync animation
   const playAudio = (url: string) => {
     if (soundRef.current) {
+      // If already playing, stop and release the old one
       soundRef.current.stop(() => soundRef.current?.release());
       soundRef.current = null;
     }
@@ -80,12 +81,15 @@ export const AudioView: React.FC<AudioViewParams> = ({
       soundRef.current = sound;
       const durationMs = sound.getDuration() * 1000;
       setAudioDuration(durationMs);
+      setPauseTime(0);
+      progressAnim.setValue(0);
+
+      startAnimation(durationMs, 0);
       setIsPlaying(true);
-      startAnimation(durationMs);
 
       sound.play((success) => {
+        setIsPlaying(false);
         if (success) {
-          setIsPlaying(false);
           progressAnim.setValue(1);
           setPauseTime(0);
           setTimeout(() => progressAnim.setValue(0), 500);
@@ -107,6 +111,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
     animationRef.current.start();
   };
 
+  // Handle play/pause toggle
   const togglePlay = () => {
     const sound = soundRef.current;
     if (!sound) {
@@ -115,16 +120,32 @@ export const AudioView: React.FC<AudioViewParams> = ({
     }
 
     if (isPlaying) {
+      // Pause logic
       sound.getCurrentTime((time) => {
-        setPauseTime(time / sound.getDuration());
-        sound.pause();
+        const duration = sound.getDuration();
+        const progress = duration ? time / duration : 0;
+        setPauseTime(progress);
         progressAnim.stopAnimation((val) => setPauseTime(val));
+        sound.pause();
+        setIsPlaying(false);
       });
-      setIsPlaying(false);
     } else {
-      const fromSec = pauseTime * sound.getDuration();
+      // Resume logic
+      const duration = sound.getDuration();
+      const fromSec = pauseTime * duration;
+
       sound.setCurrentTime(fromSec);
-      sound.play();
+      setTimeout(() => {
+        sound.play((success) => {
+          setIsPlaying(false);
+          if (success) {
+            progressAnim.setValue(1);
+            setPauseTime(0);
+            setTimeout(() => progressAnim.setValue(0), 500);
+          }
+        });
+      }, 100);
+
       startAnimation(audioDuration, pauseTime);
       setIsPlaying(true);
     }
