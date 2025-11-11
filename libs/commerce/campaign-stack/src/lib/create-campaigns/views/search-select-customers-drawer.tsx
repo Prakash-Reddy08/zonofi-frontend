@@ -217,6 +217,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
               listInputItemOptions: [
+                ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,

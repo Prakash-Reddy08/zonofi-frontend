@@ -1,3 +1,4 @@
+import { getQueryParams } from '@zonofi/common/functions/get-query-param';
 import { zonoApi } from '../api';
 import {
   InvoiceDetailsRequest,
@@ -13,6 +14,8 @@ import {
   InvoiceListRequest,
   SendInvoiceRequest,
   SendInvoiceResponse,
+  DispatchListRequest,
+  DispatchListResponse,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -131,6 +134,19 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getDispatchNoteList: builder.query<
+      DispatchListResponse,
+      DispatchListRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
+            args.body || {}
+          )}`,
+          method: 'get',
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -145,4 +161,5 @@ export const {
   useLazyGetChannelDetailsQuery,
   useLazyGetDispatchNoteParsedDataQuery,
   useSendInvoiceMutation,
+  useLazyGetDispatchNoteListQuery,
 } = invoiceApi;

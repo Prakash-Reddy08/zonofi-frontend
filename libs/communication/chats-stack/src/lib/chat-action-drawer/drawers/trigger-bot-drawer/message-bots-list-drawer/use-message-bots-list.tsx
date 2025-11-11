@@ -11,11 +11,16 @@ import {
   getSelectedMessage,
   getWorkspaceId,
   useAppSelector,
+  getWorkspace,
+  usePublishMessageToBotMutation,
+  updateActionToastData,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import moment from 'moment';
-import React, { Dispatch, SetStateAction } from 'react';
+import React, { Dispatch, SetStateAction, useEffect } from 'react';
 import { usePubNub } from 'pubnub-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -34,10 +39,13 @@ export const useMessageBotsList = ({
 }: UseMessageBotsListProps) => {
   const { publishBotMessage } = usePublishMessage();
   const currentChannel = useAppSelector(getCurrentChannel);
+  const workspace = useAppSelector(getWorkspace);
   const navigate = useNavigate();
   const { channelId, sellerWorkspaceId, customerId, customerDetails } =
     useGetCurrentChannelData();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [publishMessageToBot, publishMessageToBotRes] =
+    usePublishMessageToBotMutation();
   const pubnub = usePubNub();
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel, timetoken, message } = envelope || {};
@@ -133,8 +141,52 @@ export const useMessageBotsList = ({
       );
     };
 
-    await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
-    onCloseActionDrawer();
+    // await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+
+    publishMessageToBot({
+      object: 'whatsapp_business_account',
+      entry: [
+        {
+          id: customerId || '',
+          changes: [
+            {
+              messaging_product: 'whatsapp',
+              metadata: {
+                display_phone_number:
+                  currentChannel?.customerInfo?.waConfig?.whatsappPhoneNo,
+                phone_number_id:
+                  currentChannel?.customerInfo?.waConfig?.whatsappPhoneNoId ||
+                  '',
+              },
+              contacts: [
+                {
+                  profile: {
+                    name: currentChannel?.customerInfo?.companyName || '',
+                  },
+                  wa_id: currentChannel?.customerInfo?.telephone || '',
+                },
+              ],
+              messages: [
+                {
+                  from: workspace?.businessDetails?.mobile || '',
+                  id: customerId || '',
+                  timestamp: '1741607674',
+                  text: {
+                    body:
+                      item?.settings?.whatsApp?.startConditionDescription?.match(
+                        /"([^"]+)"/
+                      )?.[1] || '',
+                  },
+                  type: 'text',
+                },
+              ],
+
+              field: 'messages',
+            },
+          ],
+        },
+      ],
+    });
 
     // setSelectedBotDetails({
     //   botId: item.id ?? '',
@@ -216,6 +268,25 @@ export const useMessageBotsList = ({
       };
     });
   };
+
+  useEffect(() => {
+    if (publishMessageToBotRes?.isSuccess) {
+      onCloseActionDrawer();
+    } else if (publishMessageToBotRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description:
+            // @ts-ignore
+            publishMessageToBotRes?.error?.data?.message ||
+            'Something went wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
+      onCloseActionDrawer();
+    }
+  }, [publishMessageToBotRes]);
 
   return {
     columns,
