@@ -194,43 +194,43 @@ export const useProductsList = (props: ProductListHookProps) => {
         onChange('draftProductIds', newSelectedIds);
       }
     },
-    options: [
-      {
-        text: 'Select this page',
-        onClick: () => {
-          const currentPageIds =
-            productsResponse.data?.products?.flatMap((item) =>
-              item?.productVariants
-                ?.filter(
-                  (variant) =>
-                    !assignedProductIds?.includes(variant?.id?.toString()) &&
-                    variant?.enabled
-                )
-                ?.map((x) => x?.id)
-            ) || [];
-          if (selectedAllProducts) {
-            onChange('draftProductIds', currentPageIds);
-          } else {
-            const newSelectedIds = [
-              ...(campaignData.draftProductIds ?? []),
-              ...currentPageIds.filter(
-                (id) => !(campaignData?.draftProductIds ?? []).includes(id)
-              ),
-            ];
+    // options: [
+    //   {
+    //     text: 'Select this page',
+    //     onClick: () => {
+    //       const currentPageIds =
+    //         productsResponse.data?.products?.flatMap((item) =>
+    //           item?.productVariants
+    //             ?.filter(
+    //               (variant) =>
+    //                 !assignedProductIds?.includes(variant?.id?.toString()) &&
+    //                 variant?.enabled
+    //             )
+    //             ?.map((x) => x?.id)
+    //         ) || [];
+    //       if (selectedAllProducts) {
+    //         onChange('draftProductIds', currentPageIds);
+    //       } else {
+    //         const newSelectedIds = [
+    //           ...(campaignData.draftProductIds ?? []),
+    //           ...currentPageIds.filter(
+    //             (id) => !(campaignData?.draftProductIds ?? []).includes(id)
+    //           ),
+    //         ];
 
-            onChange('draftProductIds', newSelectedIds);
-          }
+    //         onChange('draftProductIds', newSelectedIds);
+    //       }
 
-          setSelelectAllProducts(false);
-        },
-      },
-      {
-        text: 'Select all products',
-        onClick: () => {
-          setSelelectAllProducts(true);
-        },
-      },
-    ],
+    //       setSelelectAllProducts(false);
+    //     },
+    //   },
+    //   {
+    //     text: 'Select all products',
+    //     onClick: () => {
+    //       setSelelectAllProducts(true);
+    //     },
+    //   },
+    // ],
   };
 
   const updateIntoSelectedPage = (id: string) => {
@@ -323,27 +323,27 @@ export const useProductsList = (props: ProductListHookProps) => {
         setParsedSelectedProducts(false);
       }
     },
-    options: [
-      {
-        text: 'Select this Page',
-        onClick: () => {
-          setParsedSelectedProducts(false);
-          const currentPageIds =
-            productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
-          const newSelectedIds = Array.from(
-            new Set([...(assignedParsedProductIds ?? []), ...currentPageIds])
-          );
+    // options: [
+    //   {
+    //     text: 'Select this Page',
+    //     onClick: () => {
+    //       setParsedSelectedProducts(false);
+    //       const currentPageIds =
+    //         productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
+    //       const newSelectedIds = Array.from(
+    //         new Set([...(assignedParsedProductIds ?? []), ...currentPageIds])
+    //       );
 
-          onChange('assignedParsedProductIds', newSelectedIds);
-        },
-      },
-      {
-        text: 'Select all products',
-        onClick: () => {
-          setParsedSelectedProducts(true);
-        },
-      },
-    ],
+    //       onChange('assignedParsedProductIds', newSelectedIds);
+    //     },
+    //   },
+    //   {
+    //     text: 'Select all products',
+    //     onClick: () => {
+    //       setParsedSelectedProducts(true);
+    //     },
+    //   },
+    // ],
   };
 
   useEffect(() => {

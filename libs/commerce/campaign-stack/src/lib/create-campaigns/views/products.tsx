@@ -228,7 +228,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           </div>,
         ]}
       />
-      <span style={{ marginBottom: '12px' }}>
+      {/* <span style={{ marginBottom: '12px' }}>
         {((campaignData?.assignedParsedProductIds?.length ?? 0) > 0 ||
           parsedSelectedProducts) && (
           <SelectItemTag
@@ -249,7 +249,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
           />
         )}
-      </span>
+      </span> */}
       {/* <AppliedSmartFilterView /> */}
       {isCampaignProductLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>

@@ -383,7 +383,7 @@ export const SearchSelectProductsDrawer: React.FC<
           />
         </div>
         <AppliedSmartFilterView />
-        {((productIds?.length ?? 0) > 0 || selectedAllProducts) && (
+        {/* {((productIds?.length ?? 0) > 0 || selectedAllProducts) && (
           <SelectItemTag
             totalCount={productsListResponse?.data?.total}
             count={productIds?.length ?? 0}
@@ -401,7 +401,7 @@ export const SearchSelectProductsDrawer: React.FC<
               }
             }}
           />
-        )}
+        )} */}
 
         <div
           style={{
