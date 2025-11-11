@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -39,6 +39,17 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     flatListData,
   } = useCampaignCustomersStats(campaignId);
 
+  const [initialLoad, setInitialLoad] = useState(true);
+
+  useEffect(() => {
+    if (!loading) {
+      const timeout = setTimeout(() => setInitialLoad(false), 100);
+      return () => clearTimeout(timeout);
+    }
+  }, [loading]);
+
+  const showLoading = loading || initialLoad;
+
   const stats = useMemo(
     () => [
       {
@@ -55,12 +66,61 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     []
   );
 
-  const renderItem: ListRenderItem<any> = ({ item }) => {
-    if (isCTWAEnabled) {
-      return <CampaignCTWAStatsCard ctwaData={item} />;
-    }
-    return <CampaignCustomersStatsItem customer={item} />;
-  };
+  const renderItem: ListRenderItem<any> = ({ item }) =>
+    isCTWAEnabled ? (
+      <CampaignCTWAStatsCard ctwaData={item} />
+    ) : (
+      <CampaignCustomersStatsItem customer={item} />
+    );
+
+  const renderShimmerLoaders = () =>
+    Array(6)
+      .fill(0)
+      .map((_, index) => (
+        <ShimmerView
+          key={index}
+          height={ACTUAL_HEIGHT * 0.1}
+          width={ACTUAL_WIDTH * 0.92}
+          visible={false}
+          shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+        />
+      ));
+
+  const renderHeader = () => (
+    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB8]}>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium14,
+          { color: colors['lightTheme'].black },
+        ]}
+      >
+        {Strings.CUSTOMERS}
+      </Text>
+      {isCTWAEnabled && flatListData.length > 0 && (
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.gap16,
+            { marginRight: ACTUAL_WIDTH * 0.15 },
+          ]}
+        >
+          {stats.map((item) => (
+            <View key={item.id} style={[globalStyles.flexRowAlCenter]}>
+              {item.icon}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium10,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {item.title}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
 
   return (
     <View
@@ -70,6 +130,7 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
         globalStyles.flex1,
       ]}
     >
+      {/* Dropdown for attempt selection */}
       {formattedAttempts.length > 1 && (
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
           <Text
@@ -123,65 +184,13 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
         </View>
       )}
 
-      <View style={[globalStyles.mV16]}>
-        {loading ? (
-          Array(6)
-            .fill(0)
-            .map((_, index) => (
-              <ShimmerView
-                key={index}
-                height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.92}
-                visible={false}
-                shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
-              />
-            ))
-        ) : (
+      {/* Main content area */}
+      <View style={[globalStyles.mV16, globalStyles.flex1]}>
+        {showLoading ? (
+          renderShimmerLoaders()
+        ) : flatListData.length > 0 ? (
           <>
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.mB8,
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {Strings.CUSTOMERS}
-              </Text>
-              {isCTWAEnabled && flatListData.length > 0 && (
-                <View
-                  style={[
-                    globalStyles.flexRowAlCenter,
-                    globalStyles.gap16,
-                    { marginRight: ACTUAL_WIDTH * 0.15 },
-                  ]}
-                >
-                  {stats.map((item) => {
-                    return (
-                      <View
-                        key={item.id}
-                        style={[globalStyles.flexRowAlCenter]}
-                      >
-                        {item.icon}
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium10,
-                            { color: colors['lightTheme'].textSecondary },
-                          ]}
-                        >
-                          {item.title}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
-
+            {renderHeader()}
             <FlatList
               data={flatListData}
               renderItem={renderItem}
@@ -198,14 +207,13 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
               contentContainerStyle={[globalStyles.pB100]}
               onEndReachedThreshold={0.3}
               onEndReached={handleEndReached}
-              ListEmptyComponent={() => (
-                <EmptyStateView
-                  headerText={Strings.NO_CUSTOMERS_FOUND}
-                  icon={<SVGS.NoCustomerColored />}
-                />
-              )}
             />
           </>
+        ) : (
+          <EmptyStateView
+            icon={<SVGS.NoCustomerColored />}
+            headerText={Strings.NO_CUSTOMERS_FOUND}
+          />
         )}
       </View>
     </View>

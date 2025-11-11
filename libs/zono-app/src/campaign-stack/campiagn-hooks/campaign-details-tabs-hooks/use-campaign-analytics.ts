@@ -67,7 +67,7 @@ export const useCampaignAnalytics = () => {
 
     // 🔹 Campaign info data
     const campaignInfoData: CampaignAnalyticsState['campaignInfoData'] = {
-      audienceType: startCase(camelCase(campaignData?.audienceType || '-')),
+      audienceType: startCase(camelCase(campaignData?.audienceType)) || '-',
       assignTo: '-',
       publishedDate: campaignData?.publishedDate
         ? moment(campaignData.publishedDate).format('Do MMM, YYYY')
