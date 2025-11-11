@@ -157,6 +157,7 @@ import CalendarRoundCorners from './svgs/calendar.svg?component';
 import TrashIcon from './svgs/trash_can.svg';
 import TrashIconNew from './svgs/TrashNewIcon.svg';
 import EditIcon from './svgs/edit-icon.svg?component';
+import EditNewIconBlack from './svgs/edit-icon.svg?component';
 import CalendarFaded from './svgs/calender-faded.svg';
 import Calender from './svgs/calendar.svg';
 import LockIcon from './svgs/lock.svg';
@@ -1217,6 +1218,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditNewIconBlack: EditNewIconBlack,
   AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   TrashIconNew: TrashIconNew,
