@@ -1,5 +1,11 @@
-import { ReactNode } from 'react';
-import { FlatList, StyleProp, View, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  FlatList,
+  View,
+  ActivityIndicator,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import {
   CampaignAudienceType,
   getSelectedItemsIds,
@@ -9,7 +15,6 @@ import { EmptyStateView, Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
-import { ActivityIndicator } from 'react-native-paper';
 import { CampaignAudienceItem } from '../campiagn-audience-item';
 import { CampaignCustomerLoader } from '../campiagn-customer-loader';
 import { useCampaignAudience } from '../../campiagn-hooks';
@@ -21,7 +26,7 @@ interface CampaignAudienceViewProps {
 
 interface ActionButtonsProps {
   loader: boolean;
-  icon: ReactNode;
+  icon: React.ReactNode;
   title: string;
   onPress: () => void;
   titleColor?: string;
@@ -35,30 +40,28 @@ const ActionButtons = ({
   onPress,
   titleColor = colors['lightTheme'].white,
   viewStyle = [],
-}: ActionButtonsProps) => {
-  return (
-    <TouchableEvent
-      style={[
-        globalStyles.borderRd12,
-        globalStyles.flexRowAlCenterJcCenter,
-        ...viewStyle,
-        { width: '48%' },
-      ]}
-      onPress={onPress}
-    >
-      {loader ? (
-        <ActivityIndicator size={20} color={titleColor} />
-      ) : (
-        <>
-          {icon}
-          <Text style={[globalStyles.ttHovesMedium16, { color: titleColor }]}>
-            {title}
-          </Text>
-        </>
-      )}
-    </TouchableEvent>
-  );
-};
+}: ActionButtonsProps) => (
+  <TouchableEvent
+    style={[
+      globalStyles.borderRd12,
+      globalStyles.flexRowAlCenterJcCenter,
+      ...viewStyle,
+      { width: '48%' },
+    ]}
+    onPress={onPress}
+  >
+    {loader ? (
+      <ActivityIndicator size={20} color={titleColor} />
+    ) : (
+      <>
+        {icon}
+        <Text style={[globalStyles.ttHovesMedium16, { color: titleColor }]}>
+          {title}
+        </Text>
+      </>
+    )}
+  </TouchableEvent>
+);
 
 export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
   campaignId,
@@ -91,6 +94,17 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
     totalCount,
   } = useCampaignAudience(campaignId);
 
+  const [initialLoad, setInitialLoad] = useState(true);
+
+  useEffect(() => {
+    if (!isLoading) {
+      const timeout = setTimeout(() => setInitialLoad(false), 100);
+      return () => clearTimeout(timeout);
+    }
+  }, [isLoading]);
+
+  const showLoading = isLoading || initialLoad;
+
   return (
     <>
       <View style={[globalStyles.flex1]}>
@@ -119,120 +133,123 @@ export const CampaignAudienceView: React.FC<CampaignAudienceViewProps> = ({
           )}
         </View>
 
-        <View
-          style={[
-            globalStyles.mH10,
-            globalStyles.borderRd12,
-            { backgroundColor: colors['lightTheme'].white },
-            !isLoading && [
-              globalStyles.pL20,
-              globalStyles.pR16,
-              globalStyles.pV20,
-            ],
-          ]}
-        >
-          {isLoading ? (
+        {showLoading ? (
+          <View
+            style={[
+              globalStyles.mH10,
+              globalStyles.borderRd12,
+              { backgroundColor: colors['lightTheme'].white },
+            ]}
+          >
             <CampaignCustomerLoader
               containerStyle={{ ...globalStyles.borderRdTop12 }}
             />
-          ) : (
-            <View>
-              {campaignAudience.length > 0 && (
+          </View>
+        ) : campaignAudience.length > 0 ? (
+          <View
+            style={[
+              globalStyles.mH10,
+              globalStyles.borderRd12,
+              globalStyles.pL20,
+              globalStyles.pR16,
+              globalStyles.pV20,
+              { backgroundColor: colors['lightTheme'].white },
+            ]}
+          >
+            <View
+              style={[
+                isSelectedAll && globalStyles.flexRowAlCenter,
+                globalStyles.mB6,
+              ]}
+            >
+              <TouchableEvent
+                style={[globalStyles.flexRowAlCenter]}
+                onPress={onSelectAllPress}
+              >
+                {isSelectedAll ? (
+                  <SVGS.SelectedMinusBox />
+                ) : (
+                  <SVGS.SquareUnselected />
+                )}
+
+                {!isSelectedAll && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mL16,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {audienceType === CampaignAudienceType.CUSTOMER
+                      ? Strings.SELECT_ALL
+                      : Strings.SEGMENT_NAME}
+                  </Text>
+                )}
+              </TouchableEvent>
+
+              {isSelectedAll && (
                 <View
                   style={[
-                    isSelectedAll && globalStyles.flexRowAlCenter,
-                    globalStyles.mB6,
+                    globalStyles.flexRowAlCenter,
+                    globalStyles.mL16,
+                    globalStyles.gap4,
                   ]}
                 >
-                  <TouchableEvent
-                    style={[globalStyles.flexRowAlCenter]}
-                    onPress={onSelectAllPress}
-                  >
-                    {isSelectedAll ? (
-                      <SVGS.SelectedMinusBox />
-                    ) : (
-                      <SVGS.SquareUnselected />
-                    )}
-
-                    {!isSelectedAll && (
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium14,
-                          globalStyles.mL16,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >
-                        {audienceType === CampaignAudienceType.CUSTOMER
-                          ? Strings.SELECT_ALL
-                          : Strings.SEGMENT_NAME}
-                      </Text>
-                    )}
-                  </TouchableEvent>
-                  {isSelectedAll && (
-                    <View
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >{`${campaignAudience.length} ${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
+                  <TouchableEvent onPress={onClearAllPress}>
+                    <Text
                       style={[
-                        globalStyles.flexRowAlCenter,
-                        globalStyles.mL16,
-                        globalStyles.gap4,
+                        globalStyles.ttHovesMedium14,
+                        { color: colors['lightTheme'].red70Opacity },
                       ]}
                     >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium14,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >{`${campaignAudience.length} ${Strings.SELECTED_U} ${Strings.DOT_SEPERATOR_M}`}</Text>
-                      <TouchableEvent onPress={onClearAllPress}>
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium14,
-                            { color: colors['lightTheme'].red70Opacity },
-                          ]}
-                        >
-                          {Strings.CLEAR_ALL}
-                        </Text>
-                      </TouchableEvent>
-                    </View>
-                  )}
+                      {Strings.CLEAR_ALL}
+                    </Text>
+                  </TouchableEvent>
                 </View>
               )}
-              <FlatList
-                data={campaignAudience}
-                renderItem={({ item }) => (
-                  <CampaignAudienceItem
-                    audience={item}
-                    onAudiencePress={onAudiencePress}
-                    onDeletePress={() => onDeletePress('single', item)}
-                    deleteLoading={deleteAudienceId === item?.customerId}
-                    isSelectedAll={isSelectedAll}
-                    campaignAudienceType={audienceType}
-                  />
-                )}
-                keyExtractor={(item) => item.id.toString()}
-                showsVerticalScrollIndicator={false}
-                ListFooterComponent={
-                  pageLoading ? (
-                    <ActivityIndicator
-                      size={'small'}
-                      color={colors['lightTheme'].secondaryBlack}
-                    />
-                  ) : null
-                }
-                contentContainerStyle={{
-                  paddingBottom: campaignAudience.length > 12 ? 160 : 0,
-                }}
-                onEndReachedThreshold={0.3}
-                onEndReached={handleEndReached}
-                ListEmptyComponent={() => (
-                  <EmptyStateView
-                    headerText={Strings.NO_AUDIENCE}
-                    icon={<SVGS.NoCustomerColored />}
-                  />
-                )}
-              />
             </View>
-          )}
-        </View>
+
+            <FlatList
+              data={campaignAudience}
+              renderItem={({ item }) => (
+                <CampaignAudienceItem
+                  audience={item}
+                  onAudiencePress={onAudiencePress}
+                  onDeletePress={() => onDeletePress('single', item)}
+                  deleteLoading={deleteAudienceId === item?.customerId}
+                  isSelectedAll={isSelectedAll}
+                  campaignAudienceType={audienceType}
+                />
+              )}
+              keyExtractor={(item) => item.id.toString()}
+              showsVerticalScrollIndicator={false}
+              ListFooterComponent={
+                pageLoading ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].secondaryBlack}
+                  />
+                ) : null
+              }
+              contentContainerStyle={{
+                paddingBottom: campaignAudience.length > 12 ? 160 : 0,
+              }}
+              onEndReachedThreshold={0.3}
+              onEndReached={handleEndReached}
+            />
+          </View>
+        ) : (
+          <EmptyStateView
+            headerText={Strings.NO_AUDIENCE}
+            icon={<SVGS.NoCustomerColored />}
+          />
+        )}
 
         {selectedAudienceItems.length > 0 && (
           <View
