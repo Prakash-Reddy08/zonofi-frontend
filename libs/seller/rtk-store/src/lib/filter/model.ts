@@ -105,6 +105,8 @@ export enum ListInputItemOptions {
   division = 'Divisions',
   refOrderNumber = 'Order Number',
   dynamicSegments = 'Dynamic Segments',
+  audienceType = 'Audience Type',
+  adSource = 'adSource',
 }
 
 export enum TreeInputItemOptions {

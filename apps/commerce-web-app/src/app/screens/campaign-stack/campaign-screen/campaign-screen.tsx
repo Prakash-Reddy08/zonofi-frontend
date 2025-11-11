@@ -47,6 +47,7 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
   StringInputItemOptions,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -553,6 +554,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }}
                 filter={{
                   stringInputItemOptions: [StringInputItemOptions.botName],
+                  listInputItemOptions: [
+                    ListInputItemOptions.campaignStatus,
+                    ListInputItemOptions.audienceType,
+                    ListInputItemOptions.adSource,
+                  ],
                 }}
                 SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
                 extraJSXElements={
