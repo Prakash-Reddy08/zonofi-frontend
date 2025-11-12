@@ -215,11 +215,43 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         extraJSXElements={[
           <div style={{ ...globalStyles.mR16 }}>
-            <CreateCampaignDropdown
+            {/* <CreateCampaignDropdown
               setOpenUploadDrawer={setOpenProductUploadDrawer}
               selectAndSearchClick={setOpenProductsDrawer}
               type={'Product'}
-            />
+            /> */}
+            <div
+              style={{
+                maxHeight: 32,
+                borderRadius: 4,
+                border: '1px solid #32A7E8',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                padding: '6px 12px',
+                margin: '0px, 4px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                setOpenProductsDrawer(true);
+              }}
+            >
+              <img
+                alt="add-circle"
+                src={SHARED_SVGS.AddCircle}
+                width="20px"
+                height="20px"
+                style={{ marginTop: '2px' }}
+              />
+              <div
+                style={{
+                  color: '#32A7E8',
+                  fontSize: 14,
+                }}
+                className="primary-font-bold"
+              >
+                &nbsp;&nbsp;Select&nbsp;&nbsp;
+              </div>
+            </div>
           </div>,
         ]}
       />

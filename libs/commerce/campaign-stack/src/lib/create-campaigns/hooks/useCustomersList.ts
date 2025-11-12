@@ -555,7 +555,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
       );
-
+    const selectedCfa: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+        (x) => x.selected
+      );
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
@@ -600,6 +604,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       payloadObj = {
         ...payloadObj,
         divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+    if (selectedCfa?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        cfaIds: selectedCfa.map((x) => x?.id),
       };
     }
 

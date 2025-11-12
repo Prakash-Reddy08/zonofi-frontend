@@ -44,6 +44,7 @@ import {
   SendWhatsappMessageRequest,
   GetBotResponsesRequest,
   GetBotResponsesResponse,
+  PublishMessageToBotPayload,
 } from './model';
 import {
   updateActionToastData,
@@ -471,6 +472,15 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    publishMessageToBot: builder.mutation<any, PublishMessageToBotPayload>({
+      query(arg) {
+        return {
+          url: 'hub/bot/api/v1/redington-webhook',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
     publishToBot: builder.mutation<
       PublishToBotRes,
       { sellerInviteId?: string; body: any }
@@ -807,6 +817,7 @@ export const {
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
   usePublishMessageMutation,
+
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
@@ -829,4 +840,5 @@ export const {
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,
   useLazyGetBotResponsesQuery,
+  usePublishMessageToBotMutation,
 } = communicationApi;

@@ -115,6 +115,8 @@ import RadioChecked from './radio-checked.svg';
 import RadioDefault from './radio-default.svg';
 import TrashIcon from './trash.svg';
 import PhoneIcon from './phone.svg';
+import DispatchNoteNotFound from './dispatch-note-not-found.svg';
+import UsersIcon from './users-icon.svg';
 
 export const SVGS = {
   PhoneIcon,
@@ -229,9 +231,11 @@ export const SVGS = {
   ErrorPurple,
   CartBlue,
   PaymentGreen,
+  DispatchNoteNotFound,
   NotepadOrange,
   MoveIcon,
   RadioChecked,
   RadioDefault,
   TrashIcon,
+  UsersIcon,
 };
