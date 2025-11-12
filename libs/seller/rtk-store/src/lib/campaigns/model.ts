@@ -1053,6 +1053,7 @@ export interface CampaignDataProps {
   dynamicSegmentIds?: string[];
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;

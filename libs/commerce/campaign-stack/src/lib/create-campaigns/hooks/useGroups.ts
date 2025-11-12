@@ -33,6 +33,11 @@ export const useGroups = (props: GroupsProps) => {
       tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 110,
     },
+    {
+      tabName: 'Life Cycles',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 150,
+    },
   ];
 
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
@@ -46,7 +51,12 @@ export const useGroups = (props: GroupsProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: selectedTab === 1 ? ['SEGMENT'] : ['ROUTE'],
+      customerGroupTypes:
+        selectedTab === 1
+          ? ['SEGMENT']
+          : selectedTab === 2
+          ? ['ROUTE']
+          : ['CUSTOMER_LIFE_CYCLE'],
     });
   };
 

@@ -9,7 +9,12 @@ interface AudienceSearchFooterProps {
   searchAddAudiences: () => void;
   assignedAudienceIds: string[];
   isMappingLoading: boolean;
-  audienceType: 'Routes' | 'Customers' | 'Dynamic Segments' | 'Segments';
+  audienceType:
+    | 'Routes'
+    | 'Customers'
+    | 'Dynamic Segments'
+    | 'Segments'
+    | 'Life Cycles';
 }
 
 export const AudienceSearchFooter: React.FC<AudienceSearchFooterProps> = ({
