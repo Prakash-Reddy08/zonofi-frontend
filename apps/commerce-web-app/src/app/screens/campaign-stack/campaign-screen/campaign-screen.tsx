@@ -151,6 +151,14 @@ export const CampaignScreen: React.FC<{}> = () => {
                   item?.assets[0]?.source &&
                   (item?.imagePreview === 'LIST' || format === 'IMAGE')
                     ? item?.assets[0]?.source
+                    : !_.isNull(item?.eventTriggers)
+                    ? SHARED_SVGS.EventSquareIcon
+                    : !_.isNull(item?.adSource)
+                    ? SHARED_SVGS.AdSourceSquareIcon
+                    : item?.audienceType === 'static'
+                    ? SHARED_SVGS.StandardSquareIcon
+                    : item?.audienceType === 'dynamic'
+                    ? SHARED_SVGS.SegmentSquareIcon
                     : SHARED_SVGS.CampaignDefaultImg
                 }
                 width={'52px'}
@@ -466,8 +474,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                 right={[
                   'search',
                   'filter',
-                  'text',
                   'calendar',
+                  'refresh',
+                  'text',
                   'break',
                   'other',
                   'break',
@@ -505,6 +514,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                     </Tooltip>
                   </div>
                 }
+                refreshOnClickEvent={() => {
+                  return getAllCampaignList();
+                }}
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
                   marginLeft: 0,
@@ -556,6 +568,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   stringInputItemOptions: [StringInputItemOptions.botName],
                   listInputItemOptions: [
                     ListInputItemOptions.campaignStatus,
+                    ListInputItemOptions.imagePreview,
                     ListInputItemOptions.audienceType,
                     ListInputItemOptions.adSource,
                   ],

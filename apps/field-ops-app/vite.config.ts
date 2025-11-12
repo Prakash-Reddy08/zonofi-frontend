@@ -57,6 +57,8 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
 };
 
 export default defineConfig({
+  root: __dirname,
+  cacheDir: '../../node_modules/.vite/demo-field-ops-app',
   base: '/',
   server: {
     host: '0.0.0.0',

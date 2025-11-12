@@ -250,9 +250,9 @@ export const SearchSelectProductsDrawer: React.FC<
                     : assignedProductIds?.includes(
                         (product?.id ?? '')?.toString()
                       )
-                    ? SVGS.CheckBoxGrey
+                    ? SHARED_SVGS.ChechBoxGreySVG
                     : !product?.enabled
-                    ? SVGS.Neutral
+                    ? SHARED_SVGS.NeutralGrey
                     : productIds?.includes(product.id ?? 0)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck

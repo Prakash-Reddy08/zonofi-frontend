@@ -5,6 +5,9 @@ export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
     name: '',
     field: 'component',
   },
+  orderDate: {
+    name: 'Order Date',
+  },
   customerName: {
     name: 'Customer Name',
   },

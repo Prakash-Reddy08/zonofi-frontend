@@ -119,7 +119,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           {isRefreshing ? (
             <Skeleton width={150} />
           ) : (
-            <Chips tags={teamMemberChips} limit={2} />
+            <Chips tags={teamMemberChips} limit={2} fontSize="14px" />
           )}
         </div>
       </>

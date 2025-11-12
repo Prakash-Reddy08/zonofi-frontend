@@ -235,7 +235,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             ...globalStyles.flexRowAlCenter,
           }}
         >
-          {!isEdit && isHulkFlow ? (
+          {!isEdit && isHulkFlow && isTourActive ? (
             <div
               className="primary-font-regular"
               style={{ position: 'relative' }}
