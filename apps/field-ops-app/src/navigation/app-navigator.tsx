@@ -26,11 +26,13 @@ import {
   DaybookScreenInvoiceDetails,
   DaybookScreenInvoiceHandleSendRequests,
   DaybookScreenPaymentDetails,
+  DaybookScreenPaymentEdit,
   DaybookScreenSendPaymentRequest,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
 import { FindReplaceCustomer } from '../screens/find-replace-customer/find-replace-customer';
+import { FieldOpsRouteDetailsScreen } from '../screens/field-ops-customer-list/field-ops-route-details';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -113,12 +115,16 @@ export const AppNavigator: React.FC = () => {
               element={<FieldOpsCustomerListScreen />}
             />
             <Route
+              path={FIELD_OPS_ROUTES.ROUTE_DETAILS}
+              element={<FieldOpsRouteDetailsScreen />}
+            />
+            <Route
               path={FIELD_OPS_ROUTES.FIND_REPLACE_CUSTOMER}
               element={<FindReplaceCustomer />}
             />
 
             <Route
-              path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}/:customerId`}
+              path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}`}
               element={<CustomerProfileScreen />}
             />
 
@@ -176,6 +182,13 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST}
               element={<DaybookScreenSendPaymentRequest />}
             />
+
+            <Route
+              path={FIELD_OPS_ROUTES.EDIT_PAYMENT}
+              element={<DaybookScreenPaymentEdit />}
+            >
+              <Route path=":paymentId" element={<DaybookScreenPaymentEdit />} />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

@@ -250,9 +250,9 @@ export const SearchSelectProductsDrawer: React.FC<
                     : assignedProductIds?.includes(
                         (product?.id ?? '')?.toString()
                       )
-                    ? SVGS.CheckBoxGrey
+                    ? SHARED_SVGS.ChechBoxGreySVG
                     : !product?.enabled
-                    ? SVGS.Neutral
+                    ? SHARED_SVGS.NeutralGrey
                     : productIds?.includes(product.id ?? 0)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
@@ -319,7 +319,8 @@ export const SearchSelectProductsDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
+      <img
+        src={SHARED_SVGS?.CloseCrossIcon}
         onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />
@@ -380,6 +381,7 @@ export const SearchSelectProductsDrawer: React.FC<
               ],
               sales: true,
             }}
+            SiftScreenType={SiftScreenEnum.SEARCH_SELECT_PRODCUTS}
           />
         </div>
         <AppliedSmartFilterView />

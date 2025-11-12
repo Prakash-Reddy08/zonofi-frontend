@@ -8,7 +8,7 @@ import { SUPER_SVGS } from '../assets';
 import { useAddPrincipalUser } from './useAddPrincipalUser';
 import { Check } from 'lucide-react';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { getPhoneMaxLength } from '@zonofi/common';
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 interface AddPrincipalUserModalProps {
   onClose: () => void;
   isOpen: {
@@ -307,7 +307,8 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             required={true}
             endAdornment={
               <span className="phone-number primary-font-regular">
-                {formData.mobileNumber.length}/{getPhoneMaxLength()}
+                {splitPhoneNumber(formData.mobileNumber).phone.length}/
+                {getPhoneMaxLength()}
               </span>
             }
             error={!!errors.mobileNumber}

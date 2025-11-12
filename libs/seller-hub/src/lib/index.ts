@@ -18,3 +18,4 @@ export * from './notification';
 export * from './lazy-load-component';
 export * from './dispatch-note';
 export * from './contexts';
+export * from './beat-plan-route/route-list-card';
