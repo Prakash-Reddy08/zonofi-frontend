@@ -2,6 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   CustomerKebabMenu,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -71,6 +72,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
     onSearchAddAudience,
     isAudienceMaping,
     onDeleteCampaignAudience,
+    allCustomerSelection,
+    setAllCustomerSelection,
   } = useAudienceList({ campaignDetails, setOpenAudienceDrawer });
 
   const optionsAction = [
@@ -149,10 +152,18 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           image: (
             <div
               onClick={() => {
-                if (selectedIds?.includes(id)) {
-                  setSelectedIds(selectedIds?.filter((x) => x !== id));
+                if (allCustomerSelection) {
+                  setAllCustomerSelection(false);
+                  const updatePageIds = currentPageIds?.filter(
+                    (each) => each !== id
+                  );
+                  setSelectedIds(updatePageIds);
                 } else {
-                  setSelectedIds([...selectedIds, id]);
+                  if (selectedIds?.includes(id)) {
+                    setSelectedIds(selectedIds?.filter((x) => x !== id));
+                  } else {
+                    setSelectedIds([...selectedIds, id]);
+                  }
                 }
               }}
               style={{
@@ -166,7 +177,9 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             >
               <img
                 src={
-                  selectedIds?.includes(id)
+                  allCustomerSelection
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : selectedIds?.includes(id)
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : SHARED_SVGS.CheckBoxDefault
                 }
@@ -264,7 +277,28 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           extraJSXElements={[renderAddButton()]}
         />
       </div>
-
+      <span style={{ marginBottom: '10px' }}>
+        {(selectedIds?.length > 0 || allCustomerSelection) && (
+          <SelectItemTag
+            totalCount={totalRecords ?? 0}
+            count={selectedIds?.length ?? 0}
+            text={
+              allCustomerSelection
+                ? 'customers are selected.'
+                : 'customer on this page are selected.'
+            }
+            isSelectedAll={allCustomerSelection}
+            onClearAction={() => {
+              if (allCustomerSelection) {
+                setSelectedIds([]);
+                setAllCustomerSelection(false);
+              } else {
+                setAllCustomerSelection(true);
+              }
+            }}
+          />
+        )}
+      </span>
       {<AppliedSmartFilterView />}
       {isLoading ? (
         <div style={{ width: '100%', display: 'flex' }}>
@@ -313,7 +347,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
         </div>
       )}
 
-      {selectedIds?.length > 0 && (
+      {(selectedIds?.length > 0 || allCustomerSelection) && (
         <CustomFooter
           customInnerStyles={{
             paddingLeft: 16,
@@ -326,7 +360,9 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           left={
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString
-                text={`${selectedIds?.length} ${audienceType} Selected`}
+                text={`${
+                  allCustomerSelection ? 'All' : selectedIds?.length
+                } ${audienceType} Selected`}
                 fontColor="#FFFFFF"
                 fontSize="14px"
                 fontStyle="regular"
@@ -335,6 +371,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
               <div
                 onClick={() => {
                   setSelectedIds([]);
+                  setAllCustomerSelection(false);
                 }}
                 style={{ cursor: 'ponter' }}
               >
@@ -355,7 +392,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
               <DualButton
                 primary={{
                   text: `${
-                    selectedIds?.length === data?.length
+                    selectedIds?.length === data?.length || allCustomerSelection
                       ? ' Remove All'
                       : ' Remove'
                   }`,
@@ -364,11 +401,16 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                     setWarningModal({
                       open: true,
                       heading: `${
-                        selectedIds?.length === data?.length
-                          ? `“All” Delete ${audienceType}`
+                        selectedIds?.length === data?.length ||
+                        allCustomerSelection
+                          ? `Delete ${totalRecords} ${audienceType}`
                           : `Delete ${audienceType}`
                       }`,
-                      description: `${selectedIds?.length} ${audienceType} will be removed from the campaign`,
+                      description: `${
+                        allCustomerSelection
+                          ? totalRecords
+                          : selectedIds?.length
+                      } ${audienceType} will be removed from the campaign`,
                       onClick: () => {
                         onDeleteCampaignAudience(selectedIds);
                         setSelectedIds([]);

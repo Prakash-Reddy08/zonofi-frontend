@@ -2,10 +2,10 @@ import React, { ReactNode } from 'react';
 import './header.scss';
 import {
   TouchableOpacity,
-  View,
   Text,
   SearchBar,
   Avatar,
+  SearchConfig,
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
@@ -17,16 +17,6 @@ interface RightIconConfig {
   icon: string | JSX.Element;
   onPress?: () => void;
   allowCustomStyle?: boolean;
-}
-
-interface SearchConfig {
-  enabled?: boolean;
-  showWindow?: boolean;
-  setShowWindow?: (val: boolean) => void;
-  placeholderText?: string;
-  onSearchAction?: () => void;
-  customElement?: ReactNode;
-  results?: ReactNode;
 }
 
 interface LeftIconConfig {
@@ -172,7 +162,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {rightIcons.length > 0 && (
           <div className="header-container--right">
-            {rightIcons.map(renderRightIcon)}
+            {rightIcons?.filter(Boolean)?.map(renderRightIcon)}
           </div>
         )}
       </>

@@ -219,6 +219,7 @@ export interface ChannelDetails {
   lastVisitedTimeToken: string;
   beatPlanScheduleCustomerId?: string;
   beatPlanScheduleRouteId?: string;
+  nonPlatformMembers?: NonPlatformMembers[];
 }
 
 export interface ThreadTagListItem {
@@ -273,6 +274,7 @@ export interface ChannelTeamMember {
   phone?: string;
   issueRole?: IssueRole;
   companyName?: string;
+  userType?: string;
 }
 
 export interface CompanyTeamMembers {
@@ -284,6 +286,21 @@ export interface CompanyTeamMembers {
   inviteId: string;
   stateName: string;
   role?: string;
+}
+
+export interface NonPlatformMembers {
+  id: string;
+  waMemberId: string;
+  phone: string;
+  phoneNumber: string;
+  displayName: string;
+  userId: string;
+  role: string;
+  issueRole: IssueRole;
+  customerId: string;
+  teamMemberId: string;
+  userType: any;
+  avatar: any;
 }
 
 export interface MoveChannelRequest {
@@ -379,6 +396,36 @@ export interface PublishMessagePayload {
   inviteIds?: string[];
   message: MessagePayload;
   conversationId?: string;
+}
+
+export interface PublishMessageToBotPayload {
+  object: string;
+  entry: {
+    id: string;
+    changes: {
+      messaging_product: string;
+      metadata: {
+        display_phone_number: string;
+        phone_number_id: string;
+      };
+      contacts: {
+        profile: {
+          name: string;
+        };
+        wa_id: string;
+      }[];
+      messages: {
+        from: string;
+        id: string;
+        timestamp: string;
+        text: {
+          body: string;
+        };
+        type: string;
+      }[];
+      field: string;
+    }[];
+  }[];
 }
 
 export interface PreviewWhatsAppSyncRequest {

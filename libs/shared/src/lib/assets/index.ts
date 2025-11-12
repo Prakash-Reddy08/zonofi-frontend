@@ -157,6 +157,7 @@ import CalendarRoundCorners from './svgs/calendar.svg?component';
 import TrashIcon from './svgs/trash_can.svg';
 import TrashIconNew from './svgs/TrashNewIcon.svg';
 import EditIcon from './svgs/edit-icon.svg?component';
+import EditNewIconBlack from './svgs/edit-icon.svg?component';
 import CalendarFaded from './svgs/calender-faded.svg';
 import Calender from './svgs/calendar.svg';
 import LockIcon from './svgs/lock.svg';
@@ -369,6 +370,7 @@ import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import SendArrowComponent from './svgs/sendArrowBlack.svg?component';
 import Delete from './pngs/delete.png';
+import DeleteWhiteIcon from './svgs/delete-white-icon.svg';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
 import ConnectBlueIcon from './svgs/connect-blue.svg';
@@ -385,6 +387,8 @@ import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import CloudUpload from './svgs/cloudUplaod.svg?component';
+import CloudUploadBlue from './svgs/cloud-upload-blue.svg';
+import CloudUploadIcon from './svgs/cloud-upload-icon.svg';
 import VerificationSuccess from './svgs/verification-success.svg?component';
 import VerificationSuccessIcon from './svgs/verification-success.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg?component';
@@ -875,6 +879,12 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+
+import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
+import EventSquareIcon from './svgs/event-square-icon.svg';
+import SegmentSquareIcon from './svgs/segement-square-icon.svg';
+import StandardSquareIcon from './svgs/standard-square-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1214,6 +1224,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditNewIconBlack: EditNewIconBlack,
   AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   TrashIconNew: TrashIconNew,
@@ -1243,6 +1254,8 @@ export const SHARED_SVGS = {
   ConnectBlueIcon,
   CloseGrey: CloseGrey,
   CloudUpload: CloudUpload,
+  CloudUploadBlue,
+  CloudUploadIcon,
   VerificationSuccess: VerificationSuccess,
   PromotionPurple,
   PromotionPurplePath,
@@ -1266,6 +1279,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  DeleteWhiteIcon,
   SuspendAccessIcon: SuspendAccessIcon,
   FallbackIcon: FallbackIcon,
   MinusComponent,
@@ -1744,6 +1758,10 @@ export const SHARED_SVGS = {
   PublishSendIconBlue,
   ConnectIconWhite,
   EditIconBlue,
+  AdSourceSquareIcon,
+  EventSquareIcon,
+  SegmentSquareIcon,
+  StandardSquareIcon,
 };
 
 export * from './svgs/sidebar-icons';

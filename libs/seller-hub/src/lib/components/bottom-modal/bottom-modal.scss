@@ -1,4 +1,6 @@
 .modal-overlay {
+  display: flex;
+  flex-direction: column;
   position: fixed;
   top: 0;
   left: 0;
@@ -10,6 +12,8 @@
 }
 
 .modal-container {
+  display: flex;
+  flex-direction: column;
   position: fixed;
   left: 0;
   right: 0;
@@ -19,8 +23,11 @@
   background-color: var(--white);
   z-index: 99;
   transform: translateY(0);
-
+  overflow: hidden;
+  max-height: 100vh;
   &-bar {
+    display: flex;
+    flex-direction: column;
     width: 102px;
     height: 5px;
     border-radius: 24px;
@@ -30,16 +37,21 @@
   }
 
   &-component {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    overflow: hidden;
   }
 }
 
 .modal-header-view {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   margin: 16px 0;
   padding: 0 20px;
+  box-sizing: border-box;
 
   &-text {
     color: var(--blue);
@@ -55,6 +67,9 @@
 }
 
 .modal-container-bottom-view {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
   padding: 8px 12px;
   box-shadow: 0px -2px 6px 0px var(--black-20);
   background-color: var(--white);

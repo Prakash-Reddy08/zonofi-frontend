@@ -119,11 +119,15 @@ export const PaymentEditScreen: React.FC = () => {
 
   const renderPaymentFields = useMemo(() => {
     const defaultFields = [...defaultPaymentDetails];
+    const selectedMode = paymentState?.paymentMode ?? '';
 
-    const paymentModeFields =
-      paymentState.paymentMode && paymentTypeFields[paymentState.paymentMode]
-        ? [...paymentTypeFields[paymentState.paymentMode]]
-        : [];
+    const selectedModeFields = selectedMode
+      ? paymentTypeFields[selectedMode as PaymentModeType]
+      : [];
+
+    const paymentModeFields = Array.isArray(selectedModeFields)
+      ? [...selectedModeFields]
+      : [];
 
     const narrationIndex = paymentModeFields.findIndex(
       (field) => field?.key === PaymentFieldKeys.NARRATION
