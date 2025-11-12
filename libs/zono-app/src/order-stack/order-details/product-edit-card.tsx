@@ -24,8 +24,13 @@ import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { amountValidate, getFormattedAmount, isIos } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  amountValidate,
+  getCurrencySign,
+  getFormattedAmount,
+  isIos,
+  toMajorCurrency,
+} from '@zonofi/common';
 
 const size = 46;
 interface Props {
@@ -301,17 +306,15 @@ export const ProductEditCard: React.FC<Props> = ({
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {i18nService.getCurrencySymbol()}
+                    {getCurrencySign()}
                   </Text>
                   <TextInput
                     ref={priceTextInputRef}
                     style={styles.priceTextInput}
                     value={`${
                       isEdit
-                        ? i18nService
-                            .convertToMajorCurrency(Number(price))
-                            .toString()
-                        : i18nService.convertToMajorCurrency(data.newPrice)
+                        ? toMajorCurrency(Number(price)).toString()
+                        : toMajorCurrency(data.newPrice)
                     }`}
                     onChangeText={(text) => {
                       onChangePrice(text);

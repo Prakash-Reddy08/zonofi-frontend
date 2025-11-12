@@ -173,7 +173,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
     let filteredData = data;
 
-    if (!_.isEmpty(selectedLanguage)) {
+    if (!_.isEmpty(selectedLanguage) && selectedLanguage !== 'all') {
       filteredData = filteredData?.filter(
         (x) => x?.laguage === selectedLanguage
       );

@@ -5,22 +5,15 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  getSearchParameter,
   getSendInvoiceType,
-  getShowSearchWindow,
   getWorkspace,
   updateSendInvoiceType,
-  updateShowSearchWindow,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
 import './daybook-screen.scss';
 import {
   FIELD_OPS_ROUTES,
-  SearchByCriteria,
-  updateSearchParameter,
-  onSearchCancel,
-  OrderSearchResult,
   FilterButton,
   FilterModal,
   DateRangeFilter,
@@ -35,8 +28,6 @@ export const DaybookScreen = () => {
   const { pathname: path } = useLocation();
 
   const workspace = useAppSelector(getWorkspace);
-  const searchParameter = useAppSelector(getSearchParameter);
-  const showSearchWindow = useAppSelector(getShowSearchWindow);
   const sendInvoicesType = useAppSelector(getSendInvoiceType);
 
   const {
@@ -50,13 +41,11 @@ export const DaybookScreen = () => {
     renderTabContent,
     renderTabs,
     setShowFilter,
-    showSearch,
     setShowSearch,
     setSelectInvoice,
     appliedDateRange,
     applyNewDateRange,
-    searchResult,
-    isSearchListApiLoading,
+    searchProps,
   } = useDaybookScreen();
 
   return (
@@ -81,10 +70,6 @@ export const DaybookScreen = () => {
             usingBaseLayout: sendInvoicesType?.length === 0,
           },
           rightIcons: [
-            {
-              icon: <SearchIcon color="#ffffff" />,
-              onPress: () => setShowSearch(true),
-            },
             [FIELD_OPS_ROUTES.ORDERS_LIST, FIELD_OPS_ROUTES.PAYMENT].includes(
               path
             ) && {
@@ -115,41 +100,6 @@ export const DaybookScreen = () => {
               ),
             },
           ],
-          search: {
-            enabled: showSearch,
-            onSearchAction: () => setShowSearch(false),
-            ...(path === FIELD_OPS_ROUTES.ORDERS_LIST && {
-              showWindow: showSearchWindow,
-              setShowWindow: (val) => {
-                dispatch(updateShowSearchWindow(val));
-              },
-              customElement: (
-                <SearchByCriteria
-                  onUpdateSearchParameter={updateSearchParameter}
-                  onRemoveSearchKey={() => {
-                    onSearchCancel();
-                  }}
-                  onSearchCancel={() => {
-                    setShowSearch(false);
-                    onSearchCancel();
-                  }}
-                />
-              ),
-              results: searchResult &&
-                searchResult.length > 0 &&
-                searchParameter?.parameterId !== 'searchKeyword' && (
-                  <OrderSearchResult
-                    searchResults={searchResult}
-                    searchParameter={searchParameter}
-                    onUpdateSearchParameter={updateSearchParameter}
-                    setShowSearchWindow={(val) => {
-                      dispatch(updateShowSearchWindow(val));
-                    }}
-                    isLoading={isSearchListApiLoading}
-                  />
-                ),
-            }),
-          },
         }}
         screenProps={{
           tabs: renderTabs(),

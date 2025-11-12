@@ -1,6 +1,12 @@
 import React, { ReactNode } from 'react';
 import './header.scss';
-import { TouchableOpacity, Text, SearchBar, Avatar } from '@zonofi/seller-hub';
+import {
+  TouchableOpacity,
+  Text,
+  SearchBar,
+  Avatar,
+  SearchConfig,
+} from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
@@ -11,16 +17,6 @@ interface RightIconConfig {
   icon: string | JSX.Element;
   onPress?: () => void;
   allowCustomStyle?: boolean;
-}
-
-interface SearchConfig {
-  enabled?: boolean;
-  showWindow?: boolean;
-  setShowWindow?: (val: boolean) => void;
-  placeholderText?: string;
-  onSearchAction?: () => void;
-  customElement?: ReactNode;
-  results?: ReactNode;
 }
 
 interface LeftIconConfig {

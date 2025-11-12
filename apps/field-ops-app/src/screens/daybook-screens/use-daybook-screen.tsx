@@ -4,11 +4,16 @@ import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
+  DispatchNoteListContent,
   FIELD_OPS_ROUTES,
   InvoiceListScreenContent,
   OrderListScreenContent,
+  OrderSearchResult,
+  SearchByCriteria,
   TouchableOpacity,
   handleSelectAll,
+  onSearchCancel,
+  updateSearchParameter,
   useCustomDateRange,
   useOrderSearch,
   useUrlDateRange,
@@ -20,9 +25,12 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getIsSelectedAll,
+  getSearchParameter,
   getSelectedItemIds,
+  getShowSearchWindow,
   updateIsSelectedAll,
   updateSendInvoiceType,
+  updateShowSearchWindow,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
@@ -39,6 +47,8 @@ export const useDaybookScreen = () => {
 
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
+  const searchParameter = useAppSelector(getSearchParameter);
+  const showSearchWindow = useAppSelector(getShowSearchWindow);
 
   const [showSearch, setShowSearch] = useState(false);
   const [filterPage, setFilterPage] = useState<string>();
@@ -47,10 +57,58 @@ export const useDaybookScreen = () => {
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
 
+  const searchProps = useMemo(
+    () => ({
+      enabled: showSearch,
+      onSearchAction: () => setShowSearch(false),
+      ...(path === FIELD_OPS_ROUTES.ORDERS_LIST && {
+        showWindow: showSearchWindow,
+        setShowWindow: (val) => {
+          dispatch(updateShowSearchWindow(val));
+        },
+        customElement: (
+          <SearchByCriteria
+            onUpdateSearchParameter={updateSearchParameter}
+            onRemoveSearchKey={() => {
+              onSearchCancel();
+            }}
+            onSearchCancel={() => {
+              onSearchCancel();
+              setShowSearch(false);
+            }}
+            color="#000000"
+          />
+        ),
+        results: searchResult &&
+          searchResult.length > 0 &&
+          searchParameter?.parameterId !== 'searchKeyword' && (
+            <OrderSearchResult
+              searchResults={searchResult}
+              searchParameter={searchParameter}
+              onUpdateSearchParameter={updateSearchParameter}
+              setShowSearchWindow={(val) => {
+                dispatch(updateShowSearchWindow(val));
+              }}
+              isLoading={isSearchListApiLoading}
+            />
+          ),
+      }),
+    }),
+    [
+      showSearch,
+      showSearchWindow,
+      searchResult,
+      searchParameter,
+      path,
+      isSearchListApiLoading,
+    ]
+  );
+
   const routeTabMap = {
     [FIELD_OPS_ROUTES.ORDERS_LIST]: 'Orders',
     [FIELD_OPS_ROUTES.INVOICES_LIST]: 'Invoices',
     [FIELD_OPS_ROUTES.PAYMENT]: 'Payments',
+    [FIELD_OPS_ROUTES.DISPATCH_NOTES]: 'Dispatch Notes',
   } as const;
 
   const tabs = Object.entries(routeTabMap).map(([key, val]) => ({
@@ -80,20 +138,37 @@ export const useDaybookScreen = () => {
     console.log('path : ', path);
     switch (path) {
       case FIELD_OPS_ROUTES.ORDERS_LIST:
-        return <OrderListScreenContent searchResult={searchResult} />;
+        return (
+          <OrderListScreenContent
+            searchResult={searchResult}
+            setShowSearch={setShowSearch}
+            searchConfig={searchProps}
+          />
+        );
       case FIELD_OPS_ROUTES.INVOICES_LIST:
         return (
           <InvoiceListScreenContent
-            showSearch={showSearch}
             setInvoiceData={setInvoiceData}
             selectInvoice={selectInvoice}
             setSelectInvoice={setSelectInvoice}
+            setShowSearch={setShowSearch}
+            searchConfig={searchProps}
           />
         );
       case FIELD_OPS_ROUTES.PAYMENT:
-        return <AcceptPaymentScreenContent />;
+        return (
+          <AcceptPaymentScreenContent
+            setShowSearch={setShowSearch}
+            searchConfig={searchProps}
+          />
+        );
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
-        return <></>;
+        return (
+          <DispatchNoteListContent
+            searchConfig={searchProps}
+            setShowSearch={setShowSearch}
+          />
+        );
       default:
         return <OrderListScreenContent />;
     }
@@ -161,6 +236,7 @@ export const useDaybookScreen = () => {
       </div>
     );
   };
+
   return {
     selectedTab,
     renderTabs,
@@ -184,5 +260,6 @@ export const useDaybookScreen = () => {
     applyNewDateRange,
     searchResult,
     isSearchListApiLoading,
+    searchProps,
   };
 };

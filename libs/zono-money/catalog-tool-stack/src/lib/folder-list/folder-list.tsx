@@ -1,21 +1,34 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import styles from './folder-list.module.scss';
-import { folders, images } from './gallery-data';
+
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { ImageItem, S3Folder } from './hooks/use-folder-list';
 
-export const FolderList: React.FC = () => {
+interface FolderListProps {
+  folders: { id: string; name: string; date: string; items: number }[];
+  images: Record<string, ImageItem[]>;
+}
+
+export const FolderList: React.FC<FolderListProps> = ({ folders, images }) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
+  const [searchParams] = useSearchParams(); // <-- add support for query string
+
+  // Example: convert query params to an object
+  const obj = Object.fromEntries(searchParams.entries());
+  const workspaceId = obj.id;
   const filteredFolders = useMemo(
     () =>
-      folders.filter((f) =>
-        f.name.toLowerCase().includes(query.trim().toLowerCase())
-      ),
-    [query]
+      query?.length > 1
+        ? folders.filter((f) =>
+            f.name.toLowerCase().includes(query.trim().toLowerCase())
+          )
+        : folders,
+    [query, folders]
   );
 
   const totalItems = useMemo(
@@ -79,9 +92,9 @@ export const FolderList: React.FC = () => {
 
         {filteredFolders.map((f) => (
           <div
-            key={f.id}
+            key={f.name}
             className={styles.folderCard}
-            onClick={() => navigate(`/catalog-tool/${f.id}`)}
+            onClick={() => navigate(`/catalog-tool/${f.id}?id=${workspaceId}`)}
           >
             <div className={styles.row}>
               <div className={styles.folderIconWrap}>
@@ -97,7 +110,7 @@ export const FolderList: React.FC = () => {
                 </div>
                 <div className={styles.folderMeta}>
                   <p>
-                    {f.date} • {(images as any)[f.id]?.length ?? 0} items
+                    {f.date} • {f.items ?? 0} items
                   </p>
                 </div>
               </div>

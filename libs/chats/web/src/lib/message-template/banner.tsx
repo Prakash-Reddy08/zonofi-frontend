@@ -1,4 +1,4 @@
-import { ChatSVGS, MESSAGE_BANNER_DATA } from '@zonofi/chats-common';
+import { ChatSVGS, getMessageBannerData } from '@zonofi/chats-common';
 import { BannerTypeKeys, displayDateTime } from '@zonofi/common';
 import React from 'react';
 
@@ -12,8 +12,8 @@ export const Banner: React.FC<BannerProps> = ({ type, timetoken }) => {
     displayText = '',
     icon = '',
     color = 'transparent',
-  } = MESSAGE_BANNER_DATA[type] || {};
-  const Icon = ChatSVGS[icon];
+  } = getMessageBannerData()[type] || {};
+  const Icon = ChatSVGS[icon as keyof typeof ChatSVGS];
   return (
     <div
       className="banner primary-font-regular"

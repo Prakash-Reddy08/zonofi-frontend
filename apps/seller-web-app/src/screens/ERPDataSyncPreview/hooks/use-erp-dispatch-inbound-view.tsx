@@ -1,0 +1,789 @@
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
+  BulkImportDataRecord,
+  BulkImportStatus,
+  BulkRecordMappingStatus,
+  ColumnConfig,
+  ERPMappingSuggested,
+  ErrorVariants,
+  ListErpUploadsStatus,
+  MasterEnum,
+  ProductVariants,
+  dispatch,
+  getAppliedFilters,
+  getSearchKey,
+  showToast,
+  useAppSelector,
+  useErpUploadBatchUpdateMutation,
+  useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
+  useLazyGetuploadedFileDataQuery,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
+import { getTaskTag } from './getTaskStatus';
+import { useJsonToCsv } from 'react-json-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
+import {
+  confirmModalDataProduct,
+  DropDown,
+  MappingStatusTag,
+  TextPair,
+} from '@zonofi/seller-erp-stack';
+import moment from 'moment';
+import { ERPDataSyncDispatchInboundConfig } from '../configs/dispatch-inbound';
+
+export const useErpDispatchInboundView = (
+  onContinue,
+  uploadBatchId,
+  erpBatchStatus,
+  isLastPage
+) => {
+  const { theme } = useContext(ThemeContext);
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
+  const [editedRecords, setEditedRecords] = useState<
+    Record<string, BulkImportDataRecord>
+  >({});
+  const [openProductListDrawer, setOpenProductListDrawer] = useState<{
+    open: boolean;
+    editingRecord: BulkImportDataRecord;
+  }>({
+    open: false,
+    editingRecord: null,
+  });
+  const [originalStatuses, setOriginalStatuses] = useState<
+    Record<
+      string,
+      {
+        status: BulkRecordMappingStatus;
+        criteria: string;
+      }
+    >
+  >();
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [getDispatchInboundPreviewAPI, getDispatchInboundPreviewAPIResponse] =
+    useLazyGetBulkImportDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
+
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  const { saveAsCsv } = useJsonToCsv();
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const isBatchEditable = useMemo(() => {
+    if (
+      getDispatchInboundPreviewAPIResponse?.data?.status ===
+      BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getDispatchInboundPreviewAPIResponse]);
+
+  const isAllChecked = useMemo(() => {
+    let res = true;
+    for (
+      let i = 0;
+      i < getDispatchInboundPreviewAPIResponse?.data?.records?.length;
+      i++
+    ) {
+      const element = getDispatchInboundPreviewAPIResponse?.data?.records?.[i];
+      let isEdited = editedRecords?.[element?.id];
+      if (isEdited) {
+        if (!isEdited?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      } else if (!element?.toBeProcessed) {
+        res = false;
+        break;
+      }
+    }
+    return res;
+  }, [getDispatchInboundPreviewAPIResponse, editedRecords]);
+
+  const selectAll = () => {
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: true,
+    //   };
+    // });
+    // let tempEditedRecords = {};
+
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.DISPATCH_INBOUND,
+        selectAll: true,
+      },
+    });
+  };
+
+  const unselectAll = () => {
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: false,
+    //   };
+    // });
+    // let tempEditedRecords = {};
+
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.DISPATCH_INBOUND,
+        selectAll: false,
+      },
+    });
+  };
+
+  const tempConfig = useMemo(() => {
+    let temp: Record<any, ColumnConfig> = {
+      ...ERPDataSyncDispatchInboundConfig,
+      updateData: {
+        ...ERPDataSyncDispatchInboundConfig.updateData,
+        headerExtra: {
+          type: 'checkbox',
+          onClick: isAllChecked ? unselectAll : selectAll,
+          disabled: !isBatchEditable,
+        },
+      },
+    };
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
+    ) {
+      const { taskStatus, reason, ...rest } = temp;
+      return rest;
+    }
+    return temp;
+  }, [erpBatchStatus, isBatchEditable, isAllChecked]);
+
+  const columns = useReactTableCell(
+    tempConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    null,
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
+  );
+
+  const onConfirm = () => {
+    updateRecordAPI({
+      uploadBatchId,
+      body: Object.keys(editedRecords)?.map((key) => {
+        const value = editedRecords[key];
+        const mapping_status =
+          value?.mapping_status === 'NEW'
+            ? 'MANUALLY_MAPPED'
+            : value?.mapping_status;
+        return {
+          id: value?.id,
+          parentSku: value?.parentSku,
+          mapping_status: mapping_status,
+          mapping_criteria: value?.mapping_criteria,
+          mapping_selected: value?.mapping_selected,
+          toBeProcessed: value?.toBeProcessed,
+        };
+      }),
+      params: {
+        isConfirmed: true,
+      },
+    });
+  };
+
+  const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
+    const originalRecord =
+      getDispatchInboundPreviewAPIResponse?.data?.records?.filter(
+        (i) => i?.id === editedRecord?.id
+      )?.[0];
+    const isEdited =
+      originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
+      originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
+      originalRecord?.mapping_status !== editedRecord?.mapping_status;
+
+    if (isEdited) {
+      setEditedRecords((prevState) => ({
+        ...prevState,
+        [editedRecord?.id]: editedRecord,
+      }));
+    } else {
+      setEditedRecords((prevState) => {
+        const newState = { ...prevState };
+        delete newState[editedRecord?.id];
+        return newState;
+      });
+    }
+  };
+
+  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let opacity = 0.5;
+    if (isBatchEditable) {
+      onCheck = () => toggleSelection(item);
+      opacity = 1;
+    }
+    return (
+      <img
+        alt="checkbox"
+        className="erp-sync-checkbox"
+        src={
+          item?.toBeProcessed
+            ? SHARED_SVGS.CheckBoxZonoBlue
+            : SHARED_SVGS.CheckBoxDefault
+        }
+        onClick={onCheck}
+        style={{
+          padding: '0px 32px',
+          opacity: opacity,
+        }}
+      />
+    );
+  };
+
+  const getPrice = (text1: number, text2?: number) => {
+    return (
+      <TextPair
+        firstText={getFormattedAmount(text1)}
+        secondText={(text2 && getFormattedAmount(text2)) || ''}
+      />
+    );
+  };
+
+  const getMappingBasedOnText = (key: string) => {
+    const getKey = () => {
+      switch (key) {
+        case 'SKU':
+          return 'Sku';
+        case 'PRODUCT_NAME':
+          return 'Product Name';
+        case 'DOC_NUMBER':
+          return 'Doc Number';
+        default:
+          return '';
+      }
+    };
+
+    if (!key) {
+      return <></>;
+    }
+
+    if (key === 'NEW') {
+      return (
+        <span
+          style={{
+            color: '#414854',
+            fontSize: 12,
+            ...theme.fontConfig.italic,
+          }}
+        >
+          We will add as new product
+        </span>
+      );
+    }
+
+    return (
+      <span
+        style={{
+          color: '#414854',
+          fontSize: 12,
+          ...theme.fontConfig.italic,
+        }}
+      >
+        Mapping based on{' '}
+        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+      </span>
+    );
+  };
+
+  const toggleSelection = (item: BulkImportDataRecord) => {
+    let temp = { ...item };
+    temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
+    verifyAndUpdate(temp);
+  };
+
+  const onSelectProduct = (product: ProductVariants) => {
+    let temp = { ...openProductListDrawer?.editingRecord };
+
+    const newSuggestedProduct = {
+      productId: product?.id,
+      name: product?.name,
+      sku: product?.sku,
+      buyingPrice: product?.price,
+      sellingPrice: product?.PTR,
+    };
+    temp = {
+      ...temp,
+      original_mapping_status: temp?.mapping_status,
+      mapping_status: 'MAPPING_FOUND',
+      mapping_criteria: {
+        criteria: null,
+      },
+      mapping_selected: product?.id?.toString(),
+      mapping_suggested: [
+        ...(temp?.mapping_suggested || []),
+        { ...newSuggestedProduct },
+      ],
+    };
+
+    verifyAndUpdate(temp);
+
+    setOpenProductListDrawer({
+      open: false,
+      editingRecord: null,
+    });
+  };
+
+  const getColumnData = useCallback(() => {
+    return getDispatchInboundPreviewAPIResponse?.data?.records?.map(
+      (item, index) => {
+        const isEdited = editedRecords?.[item?.id];
+
+        if (isEdited) {
+          item = editedRecords[item?.id];
+        }
+
+        return {
+          updateData: renderCheckbox(item, false),
+          customerName: item?.customerName || '-',
+          docNumber: item?.dispatchDocNumber || '-',
+          dispatchDate: item?.dispatchDate
+            ? moment(item?.dispatchDate).format('DD-MM-YYYY')
+            : '-',
+          transporterName: item?.transporterName || '-',
+          reason: (
+            <div
+              style={{
+                maxWidth: 200,
+                fontSize: 12,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {item?.mdmerror?.message ?? '-'}
+            </div>
+          ),
+          taskStatus: item?.upload_status
+            ? getTaskTag(item?.upload_status)
+            : '',
+          mappingStatus: (
+            <MappingStatusTag status={item?.mapping_status} entity="ORDER" />
+          ),
+        };
+      }
+    );
+  }, [getDispatchInboundPreviewAPIResponse, editedRecords]);
+
+  const calculateWarningInfo = () => {
+    const counts =
+      getDispatchInboundPreviewAPIResponse?.data?.mappingStatusAndCounts;
+    let updateRecordCount = counts?.MAPPING_FOUND;
+    let foundCount = counts?.EXISTING;
+    let newCreatedCount = counts?.MAPPING_NOT_FOUND + counts?.null;
+    let partialCount = counts?.MAPPED_PARTIALLY;
+
+    if (Object.keys(editedRecords)?.length !== 0) {
+      Object.keys(editedRecords)?.map((key) => {
+        const item = editedRecords[key];
+        if (originalStatuses[item?.id]?.status === 'MAPPING_FOUND') {
+          updateRecordCount -= 1;
+        } else if (
+          originalStatuses[item?.id]?.status === 'MAPPING_NOT_FOUND' ||
+          originalStatuses[item?.id]?.status === 'NEW'
+        ) {
+          newCreatedCount -= 1;
+        } else if (originalStatuses[item?.id]?.status === 'MAPPED_PARTIALLY') {
+          partialCount -= 1;
+        }
+        if (item?.toBeProcessed) {
+          if (item?.mapping_status === 'MAPPING_FOUND') {
+            updateRecordCount += 1;
+          } else if (
+            item?.mapping_status === 'MAPPING_NOT_FOUND' ||
+            item?.mapping_status === 'NEW'
+          ) {
+            newCreatedCount += 1;
+          } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
+            partialCount += 1;
+          }
+        }
+      });
+    }
+    //   let isEdited = editedRecords?.[item?.id];
+
+    //   if (isEdited) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     if (item?.mapping_status === 'EXISTING') {
+    //       foundCount += 1;
+    //     } else if (item?.mapping_status === 'MAPPING_FOUND') {
+    //       updateRecordCount += 1;
+    //     } else if (
+    //       item?.mapping_status === 'MAPPING_NOT_FOUND' ||
+    //       item?.mapping_status === 'NEW'
+    //     ) {
+    //       newCreatedCount += 1;
+    //     } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
+    //       partialCount += 1;
+    //     }
+    //   }
+    // });
+    return { foundCount, newCreatedCount, updateRecordCount, partialCount };
+  };
+
+  const ConfirmModalContent = () => {
+    const { foundCount, newCreatedCount, updateRecordCount, partialCount } =
+      calculateWarningInfo();
+    const counts = {
+      found: foundCount,
+      new: newCreatedCount,
+      update: updateRecordCount,
+      notFound: 0,
+      partial: partialCount,
+    };
+    return (
+      <div className="erp-confirmation-modal-sections">
+        {confirmModalDataProduct.map((item) => {
+          const count = counts[item?.key];
+          if (count !== 0) {
+            return (
+              <div className="erp-confirmation-modal-section">
+                <img
+                  alt="img"
+                  src={item.img}
+                  width={18}
+                  height={18}
+                  style={{
+                    padding: '6px',
+                    borderRadius: '50%',
+                    backgroundColor: item.bgColor,
+                  }}
+                />
+                <TextPair
+                  style={{ gap: '4px' }}
+                  firstText={item?.text1?.replace('X', count)}
+                  textStyle1={{ fontWeight: 600, color: '#414854' }}
+                  secondText={item?.text2}
+                  textStyle2={{ color: '#758195' }}
+                />
+              </div>
+            );
+          }
+          return <></>;
+        })}
+      </div>
+    );
+  };
+
+  const onClickFirstButton = () => {
+    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+      onContinue();
+      return;
+    }
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
+      },
+    });
+  };
+
+  const isModalBtnDisable = useMemo(() => {
+    return updateRecordAPIResponse?.isLoading;
+  }, [updateRecordAPIResponse]);
+
+  const mappedValue = useMemo(() => {
+    return getDispatchInboundPreviewAPIResponse?.data?.records?.filter((i) => {
+      let isEdited = editedRecords?.[i?.id];
+
+      if (isEdited) {
+        i = editedRecords[i?.id];
+      }
+
+      return i?.mapping_selected && i?.mapping_selected?.length !== 0;
+    })?.length;
+  }, [getDispatchInboundPreviewAPIResponse, editedRecords]);
+
+  const disableConfirmBtn = useMemo(() => {
+    // let processedAnyRecord = true;
+    // for (let item of getDispatchInboundPreviewAPIResponse?.data?.records || []) {
+    //   if (editedRecords[item?.id]) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     processedAnyRecord = false;
+    //     break;
+    //   }
+    // }
+    // return processedAnyRecord;
+    return false;
+  }, [editedRecords, getDispatchInboundPreviewAPIResponse]);
+
+  const firstButtonText = useMemo(() => {
+    if (
+      erpBatchStatus === 'COMPLETED' ||
+      getDispatchInboundPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
+  }, [
+    erpBatchStatus,
+    getDispatchInboundPreviewAPIResponse,
+    isLastPage,
+    updateRecordAPIResponse,
+  ]);
+
+  const secondButtonText = useMemo(() => {
+    if (
+      erpBatchStatus === 'COMPLETED' ||
+      getDispatchInboundPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
+    ) {
+      return undefined;
+    } else if (isLastPage) {
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
+  }, [erpBatchStatus, isLastPage, getDispatchInboundPreviewAPIResponse]);
+
+  const progressBar = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED' ||
+      getDispatchInboundPreviewAPIResponse?.data?.records?.length === 0
+      ? undefined
+      : {
+          totalValue:
+            getDispatchInboundPreviewAPIResponse?.data?.records?.length,
+          mappedValue: mappedValue,
+        };
+  }, [erpBatchStatus, getDispatchInboundPreviewAPIResponse, mappedValue]);
+
+  useEffect(() => {
+    if (uploadBatchId) {
+      const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
+      getDispatchInboundPreviewAPI({
+        uploadBatchId: uploadBatchId,
+        params: {
+          entity: MasterEnum.DISPATCH_INBOUND,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey,
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
+        },
+        body: {
+          in: {
+            mapping_status: mapping_status,
+          },
+        },
+      });
+    }
+  }, [
+    uploadBatchId,
+    pageNo,
+    pageSize,
+    searchKey,
+    appliedFilters?.listInputItem,
+    updateProcessingStatusAPIResponse,
+    selectedTab,
+  ]);
+
+  useEffect(() => {
+    if (getDispatchInboundPreviewAPIResponse?.isSuccess) {
+      let temp = {};
+      getDispatchInboundPreviewAPIResponse?.data?.records?.forEach((item) => {
+        temp[item?.id] = {
+          status: item?.mapping_status,
+          criteria: item?.mapping_criteria?.criteria,
+        };
+      });
+      setOriginalStatuses((prevState) => {
+        return {
+          ...prevState,
+          ...temp,
+        };
+      });
+    }
+  }, [getDispatchInboundPreviewAPIResponse]);
+  useEffect(() => {
+    if (getDispatchInboundPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getDispatchInboundPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getDispatchInboundPreviewAPIResponse]);
+
+  useEffect(() => {
+    if (updateRecordAPIResponse?.isSuccess) {
+      setOpenConfirmationModal(false);
+      onContinue();
+    } else if (updateRecordAPIResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong!',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [updateRecordAPIResponse]);
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
+      }
+    }
+  }, [fileDataResponse]);
+
+  return {
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPage,
+    getDispatchInboundPreviewAPIResponse,
+    columns,
+    getColumnData,
+    mappedValue,
+    openProductListDrawer,
+    setOpenProductListDrawer,
+    openConfirmationModal,
+    setOpenConfirmationModal,
+    disableConfirmBtn,
+    onSelectProduct,
+    ConfirmModalContent,
+    isModalBtnDisable,
+    onConfirm,
+    updateRecordAPIResponse,
+    firstButtonText,
+    secondButtonText,
+    progressBar,
+    onClickFirstButton,
+    searchKey,
+    getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
+  };
+};

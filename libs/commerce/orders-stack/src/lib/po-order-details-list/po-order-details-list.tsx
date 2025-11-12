@@ -475,9 +475,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               {getFormattedAmount(Number(item?.discountedUnitPrice))}
             </span>
           ),
-        tax: getFormattedAmount(
-          Number(item?.linePriceWithTax) - Number(item?.linePrice)
-        ),
+        tax: getFormattedAmount(Number(item?.lineTax) ?? 0),
         orderSaving: getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         ),

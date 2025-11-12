@@ -47,6 +47,7 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
   StringInputItemOptions,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -151,7 +152,15 @@ export const CampaignScreen: React.FC<{}> = () => {
                   item?.assets[0]?.source &&
                   (item?.imagePreview === 'LIST' || format === 'IMAGE')
                     ? item?.assets[0]?.source
-                    : SHARED_SVGS.CampaignDefaultImg
+                    : !_.isNull(item?.eventTriggers)
+                      ? SHARED_SVGS.EventSquareIcon
+                      : !_.isNull(item?.adSource)
+                        ? SHARED_SVGS.AdSourceSquareIcon
+                        : item?.audienceType === 'static'
+                          ? SHARED_SVGS.StandardSquareIcon
+                          : item?.audienceType === 'dynamic'
+                            ? SHARED_SVGS.SegmentSquareIcon
+                            : SHARED_SVGS.CampaignDefaultImg
                 }
                 width={'52px'}
                 height={'52px'}
@@ -162,7 +171,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             <div className="campaign-screen-container-product-desc">
               <div className="campaign-ctwa-container">
                 <TexWithTruncate
-                  title={item.name}
+                  title={
+                    item.name
+                      ? item.name.charAt(0).toUpperCase() + item.name.slice(1)
+                      : ''
+                  }
                   truncateValue={28}
                   // color={'#32A7E8'}
                   color={'#000'}
@@ -307,12 +320,12 @@ export const CampaignScreen: React.FC<{}> = () => {
         type: !_.isNull(item?.eventTriggers)
           ? 'Event'
           : !_.isNull(item?.adSource)
-          ? `${item?.adSource}`
-          : item?.audienceType === 'static'
-          ? 'Standard'
-          : item?.audienceType === 'dynamic'
-          ? 'Segments'
-          : '',
+            ? `${item?.adSource}`
+            : item?.audienceType === 'static'
+              ? 'Standard'
+              : item?.audienceType === 'dynamic'
+                ? 'Segments'
+                : '',
         assignedBot: (
           <div
             style={{
@@ -462,8 +475,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                 right={[
                   'search',
                   'filter',
-                  'text',
                   'calendar',
+                  'refresh',
+                  'text',
                   'break',
                   'other',
                   'break',
@@ -487,8 +501,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                               ? SHARED_SVGS?.CampaignGraphHideHoverIcon
                               : SHARED_SVGS?.CampaignGraphHideIcon
                             : isHovered
-                            ? SHARED_SVGS?.CampaignGraphShowHoverIcon
-                            : SHARED_SVGS?.CampaignGraphShowIcon
+                              ? SHARED_SVGS?.CampaignGraphShowHoverIcon
+                              : SHARED_SVGS?.CampaignGraphShowIcon
                         }
                         alt="CampaignGraphView"
                         style={{
@@ -501,6 +515,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                     </Tooltip>
                   </div>
                 }
+                refreshOnClickEvent={() => {
+                  return getAllCampaignList();
+                }}
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
                   marginLeft: 0,
@@ -550,6 +567,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }}
                 filter={{
                   stringInputItemOptions: [StringInputItemOptions.botName],
+                  listInputItemOptions: [
+                    ListInputItemOptions.campaignStatus,
+                    ListInputItemOptions.audienceType,
+                    ListInputItemOptions.adSource,
+                  ],
                 }}
                 SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
                 extraJSXElements={

@@ -312,6 +312,8 @@ export interface BulkImportDataRecord {
     upload_status: string;
     mdmerror: any;
   }[];
+  dispatchDate?: string;
+  dispatchDocNumber?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -959,6 +961,7 @@ export const codeToMaster = {
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
   TrialBalance: 'TRIALBALANCE_MASTER',
+  DispatchInbound: 'DISPATCH_INBOUND',
 };
 
 export const mastersToCode = {
@@ -973,6 +976,7 @@ export const mastersToCode = {
   TRIALBALANCE_MASTER: 'TrialBalance',
   CART_INBOUND: 'Cart',
   ORDER_INBOUND: 'Order',
+  DISPATCH_INBOUND: 'DispatchInbound',
 };
 
 export interface ListData {
@@ -1199,6 +1203,7 @@ export enum MasterEnum {
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
   'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+  'DISPATCH_INBOUND' = 'DISPATCH_INBOUND',
 }
 
 export interface UploadInvoicePdfTemplateRequest {

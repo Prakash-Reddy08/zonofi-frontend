@@ -134,6 +134,7 @@ const initialState: FiltersState = {
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
     [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.SEARCH_SELECT_PRODCUTS]: undefined,
     [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
     [SiftScreenEnum.INVOICE_REPORTS]: undefined,
     [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,

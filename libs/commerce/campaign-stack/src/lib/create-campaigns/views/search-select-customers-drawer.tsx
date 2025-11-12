@@ -23,7 +23,7 @@ import {
 import { CustomerSearchFooter } from '../sections/customer-search-footer';
 import { SVGS } from '@zonofi/commerce-design-system';
 import './search-select-customers-drawer.scss';
-import { assert } from 'node:console';
+
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -101,9 +101,9 @@ export const SearchSelectCustomersDrawer: React.FC<
               selectedAllCustomers
                 ? SVGS.Checked
                 : assignedCustomerIds?.includes(item.id)
-                  ? SVGS.CheckBoxGrey
+                  ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
-                    ? SVGS.Neutral
+                    ? SHARED_SVGS.NeutralGrey
                     : customersIds?.includes(item.id)
                       ? SVGS.Checked
                       : SVGS.DefaultCheck
@@ -157,7 +157,8 @@ export const SearchSelectCustomersDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
+      <img
+        src={SHARED_SVGS?.CloseCrossIcon}
         onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />
@@ -217,6 +218,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
               listInputItemOptions: [
+                ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
