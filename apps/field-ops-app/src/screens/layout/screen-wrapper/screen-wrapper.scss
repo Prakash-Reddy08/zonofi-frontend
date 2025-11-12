@@ -27,6 +27,8 @@
 
   &.no-scroll {
     display: flex;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
     overflow-y: hidden !important;
     transition: none !important;
     scroll-behavior: auto !important;

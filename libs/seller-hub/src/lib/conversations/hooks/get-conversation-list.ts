@@ -45,8 +45,6 @@ export const useGetConversationList = () => {
   const { applyNewDateRange } = useCustomDateRange();
 
   const [conversations, setConversations] = useState<ConversationData[]>([]);
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showFilter, setShowFilter] = useState(false);
 
   const startKey = useMemo(() => {
     if (
@@ -156,10 +154,6 @@ export const useGetConversationList = () => {
     chips: chipFilters,
     appliedDateRange,
     applyNewDateRange,
-    filterPage,
-    setFilterPage,
-    showFilter,
-    setShowFilter,
     isEndOfList,
   };
 };
