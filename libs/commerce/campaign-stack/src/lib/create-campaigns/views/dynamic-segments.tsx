@@ -200,8 +200,6 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
     >
       <div
         style={{
-          ...globalStyles.pR12,
-          ...globalStyles.pL12,
           boxSizing: 'border-box',
         }}
       >
