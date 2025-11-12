@@ -70,5 +70,6 @@ const styles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.4,
     height: ACTUAL_HEIGHT * 0.15,
     borderRadius: 10,
+    paddingVertical: 5,
   },
 });
