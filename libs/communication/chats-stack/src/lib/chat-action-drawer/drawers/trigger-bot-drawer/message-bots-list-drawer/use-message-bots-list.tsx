@@ -143,6 +143,35 @@ export const useMessageBotsList = ({
 
     // await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
 
+    // entry: {
+    //   id: string;
+    //   changes: {
+    //     field: string;
+    //     value: {
+    //       messaging_product: string;
+    //       metadata: {
+    //         display_phone_number: string;
+    //         phone_number_id: string;
+    //       };
+    //       contacts?: {
+    //         profile: {
+    //           name: string;
+    //         };
+    //         wa_id: string;
+    //       }[];
+    //       messages?: {
+    //         from: string;
+    //         id: string;
+    //         timestamp: string;
+    //         text?: {
+    //           body: string;
+    //         };
+    //         type: string;
+    //       }[];
+    //     };
+    //   }[];
+    // }[];
+
     publishMessageToBot({
       object: 'whatsapp_business_account',
       entry: [
@@ -150,37 +179,38 @@ export const useMessageBotsList = ({
           id: customerId || '',
           changes: [
             {
-              messaging_product: 'whatsapp',
-              metadata: {
-                display_phone_number:
-                  currentChannel?.customerInfo?.waConfig?.whatsappPhoneNo,
-                phone_number_id:
-                  currentChannel?.customerInfo?.waConfig?.whatsappPhoneNoId ||
-                  '',
+              value: {
+                messaging_product: 'whatsapp',
+                metadata: {
+                  display_phone_number:
+                    currentChannel?.customerInfo?.waConfig?.whatsappPhoneNo,
+                  phone_number_id:
+                    currentChannel?.customerInfo?.waConfig?.whatsappPhoneNoId ||
+                    '',
+                },
+                contacts: [
+                  {
+                    profile: {
+                      name: currentChannel?.customerInfo?.companyName || '',
+                    },
+                    wa_id: workspace?.businessDetails?.mobile || '',
+                  },
+                ],
+                messages: [
+                  {
+                    from: workspace?.businessDetails?.mobile || '',
+                    id: customerId || '',
+                    timestamp: '1741607674',
+                    text: {
+                      body:
+                        item?.settings?.whatsApp?.startConditionDescription?.match(
+                          /"([^"]+)"/
+                        )?.[1] || '',
+                    },
+                    type: 'text',
+                  },
+                ],
               },
-              contacts: [
-                {
-                  profile: {
-                    name: currentChannel?.customerInfo?.companyName || '',
-                  },
-                  wa_id: currentChannel?.customerInfo?.telephone || '',
-                },
-              ],
-              messages: [
-                {
-                  from: workspace?.businessDetails?.mobile || '',
-                  id: customerId || '',
-                  timestamp: '1741607674',
-                  text: {
-                    body:
-                      item?.settings?.whatsApp?.startConditionDescription?.match(
-                        /"([^"]+)"/
-                      )?.[1] || '',
-                  },
-                  type: 'text',
-                },
-              ],
-
               field: 'messages',
             },
           ],
