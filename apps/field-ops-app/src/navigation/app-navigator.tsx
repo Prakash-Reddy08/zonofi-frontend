@@ -33,6 +33,8 @@ import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
 import { FindReplaceCustomer } from '../screens/find-replace-customer/find-replace-customer';
 import { FieldOpsRouteDetailsScreen } from '../screens/field-ops-customer-list/field-ops-route-details';
+import { ConversationListScreen } from '../screens/conversation-screens';
+import { ConversationMessagesScreen } from '../screens/conversation-screens/conversation-messages-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -188,6 +190,21 @@ export const AppNavigator: React.FC = () => {
               element={<DaybookScreenPaymentEdit />}
             >
               <Route path=":paymentId" element={<DaybookScreenPaymentEdit />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.ISSUES}
+              element={<ConversationListScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.ISSUE_DETAILS}
+              element={<ConversationMessagesScreen />}
+            >
+              <Route
+                path={':conversationId'}
+                element={<ConversationMessagesScreen />}
+              />
             </Route>
 
             {/* Catch-all for authenticated users with workspace */}

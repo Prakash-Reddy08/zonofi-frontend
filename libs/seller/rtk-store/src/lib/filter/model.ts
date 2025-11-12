@@ -105,6 +105,7 @@ export enum ListInputItemOptions {
   division = 'Divisions',
   refOrderNumber = 'Order Number',
   dynamicSegments = 'Dynamic Segments',
+  imagePreview = 'Image Preview',
   audienceType = 'Audience Type',
   adSource = 'adSource',
 }

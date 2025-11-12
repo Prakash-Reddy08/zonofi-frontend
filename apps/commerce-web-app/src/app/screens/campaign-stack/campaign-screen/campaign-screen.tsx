@@ -568,6 +568,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   stringInputItemOptions: [StringInputItemOptions.botName],
                   listInputItemOptions: [
                     ListInputItemOptions.campaignStatus,
+                    ListInputItemOptions.imagePreview,
                     ListInputItemOptions.audienceType,
                     ListInputItemOptions.adSource,
                   ],
