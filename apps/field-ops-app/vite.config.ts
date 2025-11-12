@@ -6,13 +6,13 @@ import path from 'path';
 import svgr from 'vite-plugin-svgr';
 import { analyzer } from 'vite-bundle-analyzer';
 
-export const manifestForPlugIn: Partial<VitePWAOptions> = {
+const VitePWAPluginOptions: Partial<VitePWAOptions> = {
+  strategies: 'injectManifest',
+  srcDir: 'src/sw',
+  filename: 'fo-sw.js',
   registerType: 'autoUpdate',
-  strategies: 'generateSW',
-  srcDir: 'public',
-  filename: 'sw.js',
   injectManifest: {
-    swSrc: 'apps/fields-ops-app/public/sw.js',
+    swSrc: 'src/sw/fo-sw.js',
     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
@@ -23,22 +23,22 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    short_name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    description: 'Seller Hub PWA App',
+    name: process.env['NX_FIELD_OPS_SHORTCUT'] || 'Field Ops App',
+    short_name: process.env['NX_FIELD_OPS_SHORTCUT'],
+    description: 'Field Ops PWA App',
     icons: [
       {
-        src: '/seller/icon-192x192.png',
+        src: 'icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/seller/icon-512x512.png',
+        src: 'icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },
       {
-        src: '/seller/apple-touch-icon.png',
+        src: 'apple-touch-icon.png',
         sizes: '180x180',
         type: 'image/png',
       },
@@ -77,27 +77,11 @@ export default defineConfig({
       include: ['**/svg-kit/src/icons/**/*.svg'],
     }),
     nxViteTsPaths(),
-    // VitePWA({
-    //   registerType: 'autoUpdate',
-    //   strategies: 'injectManifest',
-    //   srcDir: 'public',
-    //   filename: 'service-worker.js',
-    //   injectManifest: {
-    //     swSrc: 'apps/field-ops-app/public/service-worker.js',
-    //     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-    //     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-    //   },
-    //   devOptions: {
-    //     enabled: true,
-    //     type: 'module',
-    //     navigateFallback: 'index.html',
-    //   },
-    //   manifest: false, // We're only using service worker for caching
-    // }),
-    // splitVendorChunkPlugin(),
-    // analyzer({
-    //   analyzerMode: 'json',
-    // }),
+    VitePWA(VitePWAPluginOptions),
+    splitVendorChunkPlugin(),
+    analyzer({
+      analyzerMode: 'json',
+    }),
   ],
   // build: {
   //   rollupOptions: {
