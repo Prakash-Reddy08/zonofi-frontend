@@ -1,4 +1,5 @@
 import {
+  FIELD_OPS_ROUTES,
   PaymentDetailsScreenContent,
   PaymentStatusEnum,
   SVGS,
@@ -15,13 +16,13 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useMemo, useState } from 'react';
-// import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import Popup from 'reactjs-popup';
 
 export const DaybookScreenPaymentDetails: React.FC = () => {
-  //   const navigate = useNavigate();
-  //   const { paymentId } = useParams();
+  const navigate = useNavigate();
+  const { paymentId } = useParams();
 
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
@@ -43,7 +44,7 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
             inviteId: response?.inviteId,
           })
         );
-        // navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+        navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
       },
     },
   ];

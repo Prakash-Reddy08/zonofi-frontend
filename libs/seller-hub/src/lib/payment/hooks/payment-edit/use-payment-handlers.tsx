@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import {
   getWorkspaceId,
@@ -10,58 +10,86 @@ import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import { SVGS } from '../../../assets';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 import { getDocumentAsync } from '../../../helper';
+import { useParseImageFile } from './use-parse-image';
+import { useSavePayment } from './use-save-payment';
+import { useParams } from 'react-router-dom';
+import { PaymentInputField } from '../../payment-input';
 
 export interface UsePaymentEditHandlersProps {
-  setPaymentState: Dispatch<
-    SetStateAction<{
+  paymentDetails: PaymentDetailsMap;
+  setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsMap>>;
+  paymentState: {
+    paymentMode: PaymentModeType | null;
+    paymentType: string;
+  };
+  setPaymentState: React.Dispatch<
+    React.SetStateAction<{
       paymentMode: PaymentModeType | null;
       paymentType: string;
     }>
   >;
-  setPaymentDetails: Dispatch<SetStateAction<PaymentDetailsMap>>;
-  setUploadedMedia: Dispatch<SetStateAction<FileUploadOutput[]>>;
-  setSelectedMedia: Dispatch<SetStateAction<FileUploadOutput | undefined>>;
-  selectedMedia?: FileUploadOutput;
   uploadedMedia: FileUploadOutput[];
-  paymentId: string | undefined;
-  setMediaModalVisibility: Dispatch<
-    SetStateAction<{
-      isMediaActionsVisible: boolean;
-      isMediaUploadVisible: boolean;
-    }>
-  >;
-  setActionModalState: Dispatch<
-    SetStateAction<{
-      isActionOptionsVisible: boolean;
-      isImagePreviewVisible: boolean;
-    }>
-  >;
-  setImageParseState: Dispatch<
-    SetStateAction<{
-      shouldParseImage: boolean;
-      imageIdToParse?: number;
-    }>
-  >;
-  parseId: number | undefined;
+  setUploadedMedia: React.Dispatch<React.SetStateAction<FileUploadOutput[]>>;
 }
 
 export const usePaymentEditHandlers = ({
-  setPaymentState,
+  paymentDetails,
   setPaymentDetails,
-  setUploadedMedia,
-  setSelectedMedia,
-  selectedMedia,
+  paymentState,
+  setPaymentState,
   uploadedMedia,
-  paymentId,
-  setMediaModalVisibility,
-  setActionModalState,
-  setImageParseState,
-  parseId,
+  setUploadedMedia,
 }: UsePaymentEditHandlersProps) => {
+  const { paymentId } = useParams();
+
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
+  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
+
+  const [actionModalState, setActionModalState] = useState({
+    isActionOptionsVisible: false,
+    isImagePreviewVisible: false,
+  });
+
+  const [mediaModalVisibility, setMediaModalVisibility] = useState({
+    isMediaActionsVisible: false,
+    isMediaUploadVisible: false,
+  });
+
+  const [imageParseState, setImageParseState] = useState<{
+    shouldParseImage: boolean;
+    imageIdToParse?: number;
+  }>({
+    shouldParseImage: false,
+    imageIdToParse: undefined,
+  });
+
+  const [saveLoader, setSaveLoader] = useState(false);
+
+  const { parseImageFile } = useParseImageFile({
+    selectedMedia,
+    setPaymentState,
+    setImageParseState,
+    uploadedMedia,
+  });
+
+  const { onSavePayment } = useSavePayment({
+    paymentDetails: paymentDetails || ({} as PaymentDetailsMap),
+    paymentId,
+    paymentType: paymentState?.paymentType,
+    uploadedMedia,
+    setSaveLoader,
+  });
+
+  const parseId = useMemo(
+    () => imageParseState?.imageIdToParse,
+    [imageParseState]
+  );
+
   const handleFieldChange = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (key: string, value: any) => {
       setPaymentDetails((prev) => {
         const updated = { ...prev, [key]: value };
@@ -230,11 +258,69 @@ export const usePaymentEditHandlers = ({
     }));
   };
 
+  const renderPaymentFields = useMemo(() => {
+    const defaultFields = [...defaultPaymentDetails];
+    const selectedMode = paymentState?.paymentMode ?? '';
+
+    const selectedModeFields = selectedMode
+      ? paymentTypeFields[selectedMode as PaymentModeType]
+      : [];
+
+    const paymentModeFields = Array.isArray(selectedModeFields)
+      ? [...selectedModeFields]
+      : [];
+
+    const narrationIndex = paymentModeFields.findIndex(
+      (field) => field?.key === PaymentFieldKeys.NARRATION
+    );
+
+    const narrationField =
+      narrationIndex >= 0
+        ? paymentModeFields.splice(narrationIndex, 1)[0]
+        : null;
+
+    const finalPaymentFields = [
+      ...defaultFields,
+      ...paymentModeFields,
+      ...(narrationField ? [narrationField] : []),
+    ];
+
+    return finalPaymentFields.map((field, index) => (
+      <div key={`${field.key}-${index}`}>
+        <PaymentInputField
+          field={field}
+          value={paymentDetails[field.key]}
+          onChange={handleFieldChange}
+          index={index}
+        />
+      </div>
+    ));
+  }, [paymentState.paymentMode, paymentDetails, handleFieldChange]);
+
+  useEffect(() => {
+    if (imageParseState.shouldParseImage && selectedMedia) {
+      parseImageFile(selectedMedia);
+    }
+  }, [imageParseState.shouldParseImage, selectedMedia]);
+
   return {
     handleFieldChange,
     handleFileSelect,
     onMediaPress,
     uploadMediaAction,
     mediaAction,
+    setSelectedMedia,
+    selectedMedia,
+    paymentId,
+    setMediaModalVisibility,
+    setActionModalState,
+    setImageParseState,
+    saveLoader,
+    onSavePayment,
+    parseImageFile,
+    mediaModalVisibility,
+    actionModalState,
+    imageParseState,
+    renderPaymentFields,
   };
 };

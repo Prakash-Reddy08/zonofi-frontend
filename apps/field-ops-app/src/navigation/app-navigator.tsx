@@ -26,6 +26,7 @@ import {
   DaybookScreenInvoiceDetails,
   DaybookScreenInvoiceHandleSendRequests,
   DaybookScreenPaymentDetails,
+  DaybookScreenPaymentEdit,
   DaybookScreenSendPaymentRequest,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
@@ -176,6 +177,13 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST}
               element={<DaybookScreenSendPaymentRequest />}
             />
+
+            <Route
+              path={FIELD_OPS_ROUTES.EDIT_PAYMENT}
+              element={<DaybookScreenPaymentEdit />}
+            >
+              <Route path=":paymentId" element={<DaybookScreenPaymentEdit />} />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
