@@ -56,3 +56,4 @@ export * from './get-base64-filedata';
 export * from './get-custom-date-range';
 export * from './get-sanitize-payload';
 export * from './get-segment-visuals';
+export * from './parse-phone-from-vcard';

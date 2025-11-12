@@ -42,6 +42,7 @@ import { Strings } from '../../locales';
 import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
 import { ModifyTagModal } from './modify-tag-modal';
+import { ContactViewAllModal } from './contact-view-all-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -350,6 +351,11 @@ export const ConversationModalGroup = forwardRef(
             onCloseModal();
           }}
           envelope={envelope}
+        />
+        <ContactViewAllModal
+          ref={viewContactModalRef}
+          envelope={envelope}
+          onClose={() => viewContactModalRef?.current?.dismiss()}
         />
         <Toast />
       </React.Fragment>

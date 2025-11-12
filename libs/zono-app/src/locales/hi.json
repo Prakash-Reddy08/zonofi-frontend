@@ -1207,5 +1207,7 @@
   "INTERNAL_NOTES": "आंतरिक नोट्स",
   "SEND_TO_CUSTOMER": "ग्राहक को भेजें",
   "UPLOAD_PRODUCT_IMAGES_FROM_ALL_DIRECTIONS": "उत्पाद की सभी दिशाओं से तस्वीरें अपलोड करें। हम इन तस्वीरों को स्कैन करके उत्पाद की जानकारी प्राप्त करेंगे।",
-  "ERROR_DOWNLOADING_MEDIA": "मीडिया डाउनलोड विफल रहा"
+  "ERROR_DOWNLOADING_MEDIA": "मीडिया डाउनलोड विफल रहा",
+  "PHONE_NUMBER_COPIED": "फ़ोन नंबर सफलतापूर्वक कॉपी किया गया",
+  "SHARED_CONTACTS_BY": "के द्वारा साझा किए गए संपर्क"
 }
