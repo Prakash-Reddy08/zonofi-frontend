@@ -20,6 +20,7 @@ import { useWidgetContext } from '../../../../hooks/widget-context-provider';
 import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 import { isColorDark } from '@zonofi/simulator-common';
 import { mobileNumberDigitsLimits } from '@zonofi/i18n';
+import { CustomInputTextArea } from '../../../custom-input-textarea/custom-input-textarea';
 
 interface WhatsappChatItemProps {
   envelope: WidgetMessageEnvelope;
@@ -173,7 +174,10 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               const isPhoneNumber = input?.type === 'phone number input';
               return (
                 <div key={index} className="input-item tertiary-font-regular">
-                  <CustomInputText
+                  <CustomInputTextArea
+                    minRows={1}
+                    maxRows={4}
+                    adornmentPosition="bottom"
                     name={`input-${index}`}
                     value={
                       inputValues[index]?.slice(
