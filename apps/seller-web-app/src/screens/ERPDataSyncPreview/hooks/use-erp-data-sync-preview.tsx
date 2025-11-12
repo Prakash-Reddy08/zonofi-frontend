@@ -22,6 +22,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Cfas } from '../views/cfas';
 import { BeatPlans } from '../views/beatPlans';
 import TrialBalance from '../views/trial-balance';
+import { DispatchInbound } from '../views/dispatch-inbound';
 
 export const useERPDataSyncPreview = () => {
   const navigate = useNavigate();
@@ -181,6 +182,18 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
+      case 'Dispatch Inbound':
+        return (
+          <DispatchInbound
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.DISPATCH_INBOUND
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -200,6 +213,7 @@ export const useERPDataSyncPreview = () => {
       'DIVISION_MASTER',
       'ORDER_INBOUND',
       'CART_INBOUND',
+      'DISPATCH_INBOUND',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);
