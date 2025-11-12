@@ -10,7 +10,8 @@ import {
 import { FilterSelectionItemOptions, TemplateTypeEnum } from '../types';
 import { Strings } from '../locales';
 
-export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
+// Getter function that returns the filters map
+const getListFiltersMapInternal = (): Partial<ListFilterInput> => ({
   [ListFilterKeys.ImportSource]: {
     multiSelect: false,
     value: [
@@ -147,7 +148,22 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'unread', value: Strings.UNREAD, selected: false },
     ],
   },
-};
+});
+
+// Export as getter with Proxy to maintain the same API
+export const LIST_FILTERS_MAP = new Proxy({} as Partial<ListFilterInput>, {
+  get(_target, prop) {
+    const filters = getListFiltersMapInternal();
+    return filters[prop as keyof typeof filters];
+  },
+  ownKeys() {
+    return Reflect.ownKeys(getListFiltersMapInternal());
+  },
+  getOwnPropertyDescriptor(_target, prop) {
+    const filters = getListFiltersMapInternal();
+    return Object.getOwnPropertyDescriptor(filters, prop);
+  },
+});
 
 enum SortFilterKeys {
   Date = 'By Date',
@@ -165,18 +181,23 @@ enum SortFilterKeys {
   FreeQuantity = 'By Free Quantity',
 }
 
-const DisplaySortDate: Record<SortDirection, string> = {
+const getDisplaySortDate = (): Record<SortDirection, string> => ({
   ASC: Strings.OLDEST_TO_NEWEST,
   DESC: Strings.NEWEST_TO_OLDEST,
-};
+});
 
-const DisplaySortValue: Record<SortDirection, string> = {
+const getDisplaySortValue = (): Record<SortDirection, string> => ({
   ASC: Strings.LOW_TO_HIGH,
   DESC: Strings.HIGH_TO_LOW,
-};
+});
 
-export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
-  {
+const getSortFiltersInternal = (): Partial<
+  Record<MobileSiftScreen, SortFilterInput>
+> => {
+  const DisplaySortDate = getDisplaySortDate();
+  const DisplaySortValue = getDisplaySortValue();
+
+  return {
     [MobileSiftScreen.ORDERS]: {
       [SortFilterKeys.Date]: {
         field: 'orderPlacedAt',
@@ -267,6 +288,24 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
       },
     },
   };
+};
+
+export const SORT_FILTERS = new Proxy(
+  {} as Partial<Record<MobileSiftScreen, SortFilterInput>>,
+  {
+    get(_target, prop) {
+      const filters = getSortFiltersInternal();
+      return filters[prop as keyof typeof filters];
+    },
+    ownKeys() {
+      return Reflect.ownKeys(getSortFiltersInternal());
+    },
+    getOwnPropertyDescriptor(_target, prop) {
+      const filters = getSortFiltersInternal();
+      return Object.getOwnPropertyDescriptor(filters, prop);
+    },
+  }
+);
 
 export enum DateRangeKeys {
   Today = 'Today',
@@ -329,15 +368,33 @@ export const CHIP_FILTER_MAP: Partial<
   [MobileSiftScreen.CONVERSATIONS]: ListFilterKeys.ConversationStatus,
 };
 
-export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
+const getTabToSiftScreenMapInternal = (): Partial<
+  Record<string, MobileSiftScreen>
+> => ({
+  [Strings.ORDERS]: MobileSiftScreen.ORDERS,
+  [Strings.INVOICES]: MobileSiftScreen.INVOICES,
+  [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
+  [Strings.PRODUCTS]: MobileSiftScreen.PRODUCTS,
+  [Strings.SCHEMES]: MobileSiftScreen.SCHEMES,
+  [Strings.DISPATCH_NOTE]: MobileSiftScreen.DISPATCH,
+});
+
+export const TAB_TO_SIFT_SCREEN_MAP = new Proxy(
+  {} as Partial<Record<string, MobileSiftScreen>>,
   {
-    [Strings.ORDERS]: MobileSiftScreen.ORDERS,
-    [Strings.INVOICES]: MobileSiftScreen.INVOICES,
-    [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
-    [Strings.PRODUCTS]: MobileSiftScreen.PRODUCTS,
-    [Strings.SCHEMES]: MobileSiftScreen.SCHEMES,
-    [Strings.DISPATCH_NOTE]: MobileSiftScreen.DISPATCH,
-  };
+    get(_target, prop) {
+      const map = getTabToSiftScreenMapInternal();
+      return map[prop as keyof typeof map];
+    },
+    ownKeys() {
+      return Reflect.ownKeys(getTabToSiftScreenMapInternal());
+    },
+    getOwnPropertyDescriptor(_target, prop) {
+      const map = getTabToSiftScreenMapInternal();
+      return Object.getOwnPropertyDescriptor(map, prop);
+    },
+  }
+);
 
 export const DEFAULT_DATE_RANGE_MAP: Partial<
   Record<MobileSiftScreen, DateRangeItem>

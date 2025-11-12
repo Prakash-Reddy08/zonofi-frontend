@@ -463,7 +463,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 {![
                   SiftScreenEnum.CUSTOMER_SCREEN,
-
+                  SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
                   SiftScreenEnum.PRODUCTS_SCREEN,
                   SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
                   SiftScreenEnum.ORDER_DETAILS_REPORT,
@@ -473,6 +473,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRICE_LIST_SCREEN,
+                  SiftScreenEnum.SEARCH_SELECT_PRODCUTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                   SiftScreenEnum.TYPEBOT_USER_RESPONSES,
                 ].includes(SiftScreenType!) ? (

@@ -10,7 +10,10 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   amountValidate,
   getCalculatedAmount,
+  getCurrencySign,
   getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
 } from '@zonofi/common';
 import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
 import {
@@ -32,7 +35,6 @@ import {
   OrderDiscount,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
-import { i18nService } from '@zonofi/i18n';
 
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
@@ -101,7 +103,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 
         const displayValue =
           existingDiscountType === 'direct'
-            ? i18nService.convertToMajorCurrency(orderLevelDiscount.discount)
+            ? toMajorCurrency(orderLevelDiscount.discount)
             : orderLevelDiscount.discount;
 
         setDiscountValue(String(displayValue));
@@ -139,7 +141,7 @@ export const AddOrderDiscountModal = React.forwardRef(
           orderDiscountType === OrderDiscountLevel.ITEM
             ? Number(discountValue) / data?.newQty
             : Number(discountValue);
-        return i18nService.convertToMinorCurrency(directDiscount);
+        return toMinorCurrency(directDiscount);
       }
     }, [
       discountValue,
@@ -192,7 +194,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         const finalDiscount =
           discountType === 'percent'
             ? Number(discountValue)
-            : i18nService.convertToMinorCurrency(Number(discountValue));
+            : toMinorCurrency(Number(discountValue));
 
         onApply(
           orderline as ComOrderDataLine,
@@ -248,13 +250,11 @@ export const AddOrderDiscountModal = React.forwardRef(
         },
         {
           text: `${
-            discountType === 'percent'
-              ? `%`
-              : `${i18nService.getCurrencySymbol()}`
+            discountType === 'percent' ? `%` : `${getCurrencySign()}`
           } Discount`,
           value: discountValue
             ? `${getFormattedAmount(discountAmountInMinor)}`
-            : `${i18nService.getCurrencySymbol()} 0.00`,
+            : `${getCurrencySign()} 0.00`,
           valColor: colors['lightTheme'].limeGreen,
           textColor: colors['lightTheme'].limeGreen,
           sign: '- ',
@@ -502,7 +502,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                               : styles.buttonText,
                           ]}
                         >
-                          {i18nService.getCurrencySymbol()}
+                          {getCurrencySign()}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity

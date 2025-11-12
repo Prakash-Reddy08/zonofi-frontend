@@ -105,6 +105,8 @@ export enum ListInputItemOptions {
   division = 'Divisions',
   refOrderNumber = 'Order Number',
   dynamicSegments = 'Dynamic Segments',
+  audienceType = 'Audience Type',
+  adSource = 'adSource',
 }
 
 export enum TreeInputItemOptions {
@@ -307,6 +309,7 @@ export enum SiftScreenEnum {
   CAMPAIGN_ATTEMPTS = 'CAMPAIGN_ATTEMPTS',
   TYPEBOT_USER_RESPONSES = 'TYPEBOT_USER_RESPONSES',
   PRICE_LIST_SCREEN = 'PRICE_LIST_SCREEN',
+  SEARCH_SELECT_PRODCUTS = 'SEARCH_SELECT_PRODUCTS',
 }
 
 type SiftScreenValueType = {

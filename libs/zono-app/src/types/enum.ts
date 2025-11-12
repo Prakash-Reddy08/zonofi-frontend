@@ -308,11 +308,6 @@ export enum ThreadsScreenTabs {
   Issues = 'Issues',
 }
 
-export enum LanguageCode {
-  ENGLISH = 'en',
-  HINDI = 'hi',
-}
-
 export enum CartSearchModalType {
   SEARCH = 'search',
   REMAP = 'remap',

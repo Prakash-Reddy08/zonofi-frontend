@@ -358,8 +358,8 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#FCEBE7',
-        fontColor: '#631805',
+        bgColor: '#dfe0e0',
+        fontColor: '#000',
       };
     }
 

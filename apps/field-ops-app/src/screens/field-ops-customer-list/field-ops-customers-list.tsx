@@ -1,40 +1,35 @@
 import React from 'react';
 import './field-ops-customer-list.scss';
 import {
-  View,
   SVGS,
   BottomModal,
   DateRangeSelector,
   CommonButton,
   SpinnerLoader,
   EmptyStateView,
-  useExcludeCustomers,
   useUrlDateRange,
   CustomerSkeleton,
   EndListView,
   useFieldOpsCustomers,
   CustomerListCard,
-  FIELD_OPS_ROUTES,
+  ChipFilterItem,
+  RouteListCard,
 } from '@zonofi/seller-hub';
-import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
   getSelectedItemIds,
   getWorkspace,
-  updateSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
 import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
-import { useNavigate } from 'react-router-dom';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 
-const DEFAULT_PAGE_SIZE = 20;
 export const FieldOpsCustomerListScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
+  const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
 
   const {
@@ -50,43 +45,40 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     setDateRangeSelection,
     isLoading,
     isEndOfList,
+    selectedTab,
+    setSelectedTab,
+    showCheckboxes,
+    setShowCheckboxes,
+    tabs,
+    onSelectItem,
+    onClickCustomer,
+    isEmptyData,
+    routeData,
+    lastItemRefRoute,
+    resetAllRoute,
+    pageNoRoute,
+    onScrollRoute,
+    isPageLoadingRoute,
+    isEndOfListRoute,
+    onClickRoute,
   } = useFieldOpsCustomers();
-
-  const { onExcludedCustomerPress, isExcludeLoading, onCustomerCheckBox } =
-    useExcludeCustomers({
-      inviteIds: excludedCustomerIds,
-      exclude: true,
-      successMessage: `${excludedCustomerIds.length} Customers Excluded`,
-      refetchCustomers: () =>
-        fetchFieldOpsCustomerList({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
-      onSuccessCall: () => dispatch(clearSelectedItemIds()),
-    });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
-
-  const onClickCustomer = (customerId: string) => {
-    navigate(
-      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':id', customerId)}`
-    );
-  };
-
-  const onSelectCustomer = (customerId: string) => {
-    dispatch(updateSelectedItemIds(customerId));
-  };
 
   return (
     <>
       <BaseLayout
         headerProps={{
           title:
-            excludedCustomerIds?.length > 0
-              ? `${excludedCustomerIds.length} Selected`
+            selectedCustomerIds?.length > 0
+              ? `${selectedCustomerIds.length} Selected`
               : 'Customers',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
               onPress: () => {
+                setShowCheckboxes(false);
                 dispatch(clearSelectedItemIds());
                 dispatch(clearSelectedItemsMap());
               },
@@ -97,57 +89,106 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           }),
           subtitle: workspace?.user?.firstName || '',
           rightIcons: [
-            { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+            // { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+            {
+              icon: <DownloadIcon color="#ffffff" />,
+              onPress: () => {
+                setShowCheckboxes(!showCheckboxes);
+                dispatch(clearSelectedItemIds());
+              },
+            },
           ],
         }}
-        screenProps={{ onScroll }}
+        screenProps={{
+          onScroll,
+          childrenClassName: 'field-ops-customers-list',
+        }}
       >
+        <div className="field-ops-customer-tabs">
+          {tabs?.map((i, idx) => {
+            return (
+              <ChipFilterItem
+                id={i.name}
+                onPress={() => {
+                  setSelectedTab(i?.id);
+                  setShowCheckboxes(false);
+                  dispatch(clearSelectedItemIds());
+                }}
+                selected={selectedTab === i?.id}
+                value={i?.name}
+                key={idx}
+              />
+            );
+          })}
+        </div>
         {isLoading ? (
           <CustomerSkeleton />
         ) : (
-          <div
-            className={`field-ops-customers-content ${
-              excludedCustomerIds?.length > 0 && 'with-padding-bottom'
-            }`}
-          >
-            {isEmpty(fieldOpsCustomer) ? (
+          <div className={`field-ops-customers-content`}>
+            {isEmptyData ? (
               <EmptyStateView
                 imageSrc={SVGS.NoCustomer}
                 message="No Active Customers Found"
               />
-            ) : (
+            ) : selectedTab === 0 ? (
               <>
                 {fieldOpsCustomer.map((customer, index) => (
                   <CustomerListCard
                     key={customer.id}
-                    customer={customer}
-                    onCheckboxToggle={onSelectCustomer}
+                    customer={{
+                      id: customer?.id,
+                      customerName: customer?.name,
+                      companyName: customer?.companyName,
+                      phone: customer?.phone,
+                    }}
+                    onCheckboxToggle={onSelectItem}
                     onCustomerSelect={onClickCustomer}
                     isFirst={index === 0}
                     isLast={index === fieldOpsCustomer.length - 1}
                     titleKey="customerName"
                     fallbackKeys={['companyName']}
+                    selectionMode={showCheckboxes}
                   />
                 ))}
                 <div ref={lastItemRef} className="customer-last-item" />
                 {!isEndOfList && <SpinnerLoader />}
                 {isEndOfList && <EndListView />}
               </>
+            ) : (
+              <>
+                {routeData?.map((i, index) => (
+                  <RouteListCard
+                    route={{
+                      id: i?.routeId,
+                      name: i?.route?.name,
+                      numberOfCustomers: 0,
+                    }}
+                    isFirst={index === 0}
+                    isLast={index === routeData?.length - 1}
+                    selectionMode={showCheckboxes}
+                    onClick={onClickRoute}
+                    onCheckboxToggle={onSelectItem}
+                  />
+                ))}
+                <div ref={lastItemRefRoute} className="customer-last-item" />
+                {!isEndOfListRoute && <SpinnerLoader />}
+                {isEndOfListRoute && <EndListView />}
+              </>
             )}
           </div>
         )}
+        {selectedCustomerIds?.length > 0 && (
+          <div className="field-ops-customers-button">
+            <CommonButton
+              text="Download Products"
+              onPress={() => {}}
+              spinnerStyle="field-ops-customers-button-view-spinner"
+              loading={false}
+              spinnerColor={'white'}
+            />
+          </div>
+        )}
       </BaseLayout>
-      {excludedCustomerIds?.length > 0 && (
-        <View className="field-ops-customers-button-view">
-          <CommonButton
-            text="Exclude Customer"
-            onPress={onExcludedCustomerPress}
-            spinnerStyle="field-ops-customers-button-view-spinner"
-            loading={isExcludeLoading}
-            spinnerColor={'white'}
-          />
-        </View>
-      )}
 
       <BottomModal
         isVisible={showCalender}

@@ -157,6 +157,7 @@ import CalendarRoundCorners from './svgs/calendar.svg?component';
 import TrashIcon from './svgs/trash_can.svg';
 import TrashIconNew from './svgs/TrashNewIcon.svg';
 import EditIcon from './svgs/edit-icon.svg?component';
+import EditNewIconBlack from './svgs/edit-icon.svg?component';
 import CalendarFaded from './svgs/calender-faded.svg';
 import Calender from './svgs/calendar.svg';
 import LockIcon from './svgs/lock.svg';
@@ -875,6 +876,12 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+
+import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
+import EventSquareIcon from './svgs/event-square-icon.svg';
+import SegmentSquareIcon from './svgs/segement-square-icon.svg';
+import StandardSquareIcon from './svgs/standard-square-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1213,6 +1220,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditNewIconBlack: EditNewIconBlack,
   AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   TrashIconNew: TrashIconNew,
@@ -1742,6 +1750,10 @@ export const SHARED_SVGS = {
   PublishSendIconBlue,
   ConnectIconWhite,
   EditIconBlue,
+  AdSourceSquareIcon,
+  EventSquareIcon,
+  SegmentSquareIcon,
+  StandardSquareIcon,
 };
 
 export * from './svgs/sidebar-icons';

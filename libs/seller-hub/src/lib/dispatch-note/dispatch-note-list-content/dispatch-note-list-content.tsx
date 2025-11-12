@@ -1,0 +1,113 @@
+import React from 'react';
+import { useDispatchNoteList } from '../hooks/use-dispatch-note-list';
+import {
+  APP_TYPE,
+  getAppState,
+  getSearchKey,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { useScroll } from '../../hooks';
+import {
+  ChipFilters,
+  EmptyStateView,
+  EndListView,
+  ListSkeleton,
+  SpinnerLoader,
+  searchComponents,
+} from '../../components';
+import { isEmpty } from 'lodash';
+import { SVGS } from '../../assets';
+import { DispatchNoteCard } from '../dispatch-note-card';
+import './dispatch-note-list-content.scss';
+import { SearchConfig } from '../../constants';
+
+interface DispatchNoteListContentProps {
+  searchConfig?: SearchConfig;
+  setShowSearch?: (val: boolean) => void;
+}
+export const DispatchNoteListContent: React.FC<
+  DispatchNoteListContentProps
+> = ({ searchConfig = {} as SearchConfig, setShowSearch = () => {} }) => {
+  const {
+    dispatchNoteListData,
+    isEndOfList,
+    lastItemRef,
+    onScroll,
+    isLoading,
+    onSearchCancel,
+    chips,
+  } = useDispatchNoteList();
+
+  const appState = useAppSelector(getAppState);
+  const searchKey = useAppSelector(getSearchKey);
+
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
+
+  const searchProp =
+    appState === APP_TYPE.FIELDS_OPS
+      ? { search: searchComponents({ searchConfig, setShowSearch }) }
+      : undefined;
+
+  return (
+    <div
+      className="dispatch-note-list-content"
+      onScroll={onScroll}
+      ref={scrollRef}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      {chips && (
+        <ChipFilters
+          sections={chips}
+          chipFilterStyles={{
+            marginTop: '-12px',
+            marginLeft: '-16px',
+            alignSelf: 'flex-start',
+            width: 'calc(100% + 32px)',
+            position: 'sticky',
+            top: '-16px',
+            left: '-16px',
+            ...(appState === APP_TYPE.FIELDS_OPS &&
+              searchConfig?.enabled && { padding: 0 }),
+          }}
+          {...(searchProp && searchProp)}
+        />
+      )}
+      {!searchConfig?.enabled && searchKey.length > 0 && (
+        <div className="dispatch-note-search-info font-regular">
+          <span className="">
+            RESULTS FOR{' '}
+            <span className="font-semibold">{`"${searchKey}"`}</span>
+          </span>
+          <span className="clear-btn font-semibold" onClick={onSearchCancel}>
+            CLEAR
+          </span>
+        </div>
+      )}
+      {isLoading ? (
+        <ListSkeleton className="dispatch-note-list-screen-skeleton" />
+      ) : isEmpty(dispatchNoteListData) ? (
+        <EmptyStateView
+          imageSrc={SVGS.NoInvoicesFound}
+          message={'No Dispatch Notes Found'}
+        />
+      ) : (
+        dispatchNoteListData?.map((dispatchNote) => (
+          <DispatchNoteCard
+            key={dispatchNote?.id}
+            dispatchNoteItem={dispatchNote}
+            onDeletePress={() => {}}
+            isDisable={false}
+            showDeletion={false}
+            onDispatchNotePress={() => {}}
+          />
+        ))
+      )}
+      <div ref={lastItemRef} className="dispatch-note-last-item" />
+      {!isEndOfList && <SpinnerLoader />}
+      {isEndOfList && !isEmpty(dispatchNoteListData) && <EndListView />}
+    </div>
+  );
+};

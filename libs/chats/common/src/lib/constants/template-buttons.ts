@@ -4,7 +4,7 @@ import {
   isWeb,
   MessageEnvelope,
 } from '@zonofi/common';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 import { ButtonPayload, TemplateButtonKeys } from '../types';
 import { onButtonPress } from '../functions/template-button-handlers';
 
@@ -15,7 +15,7 @@ export const TemplateButtonsMap = (
   buttonText?: string
 ): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
   view_order: {
-    text: buttonText || i18next.t('chats:VIEW_ORDER'),
+    text: buttonText || i18nService.t('chats:VIEW_ORDER'),
     onPress: () => {
       if (isWeb()) {
         onButtonPress('view_order', props);
@@ -27,38 +27,38 @@ export const TemplateButtonsMap = (
     permissions: [],
   },
   upload_invoice: {
-    text: i18next.t('chats:UPLOAD_INVOICE'),
+    text: i18nService.t('chats:UPLOAD_INVOICE'),
     onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
     condition: !isDistributor,
     permissions: [],
   },
   view_campaign: {
-    text: i18next.t('chats:VIEW_CAMPAIGN'),
+    text: i18nService.t('chats:VIEW_CAMPAIGN'),
     onPress: () => onButtonPress(ChatActionType.VIEW_CAMPAIGN, props),
     condition: !isDistributor,
     permissions: [],
   },
   create_order: {
-    text: buttonText || i18next.t('chats:CREATE_ORDER'),
+    text: buttonText || i18nService.t('chats:CREATE_ORDER'),
     onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
     condition: !isDistributor,
     permissions: [],
   },
   view_invoice: {
-    text: i18next.t('chats:VIEW_INVOICE'),
+    text: i18nService.t('chats:VIEW_INVOICE'),
     onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
     condition: true,
     permissions: [],
   },
   download_invoice: {
-    text: i18next.t('chats:DOWNLOAD_INVOICE'),
+    text: i18nService.t('chats:DOWNLOAD_INVOICE'),
     onPress: () => onButtonPress('download_invoice', props),
     condition: true,
     isLoading: isLoading,
     permissions: [],
   },
   accept_payment: {
-    text: i18next.t('chats:REVIEW_CONFIRM_PAYMENT'),
+    text: i18nService.t('chats:REVIEW_CONFIRM_PAYMENT'),
     onPress: () =>
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistributor,
@@ -68,7 +68,7 @@ export const TemplateButtonsMap = (
     permissions: ['payments_write'],
   },
   reject_payment: {
-    text: i18next.t('chats:PAYMENT_NOT_RECEIVED'),
+    text: i18nService.t('chats:PAYMENT_NOT_RECEIVED'),
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: !isDistributor,
@@ -78,13 +78,13 @@ export const TemplateButtonsMap = (
     permissions: ['payments_write'],
   },
   review_invoice: {
-    text: i18next.t('chats:REVIEW_INVOICES'),
+    text: i18nService.t('chats:REVIEW_INVOICES'),
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
     condition: true,
     permissions: [],
   },
   view_dispatch: {
-    text: i18next.t('chats:VIEW_DISPATCH'),
+    text: i18nService.t('chats:VIEW_DISPATCH'),
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
     condition: true,
     permissions: [],

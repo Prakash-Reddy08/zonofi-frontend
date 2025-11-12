@@ -5,8 +5,11 @@ import { ProductImageCard, TextInput, Text } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
-import { i18nService } from '@zonofi/i18n';
-import { getFormattedAmount, onlyDigits } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  onlyDigits,
+} from '@zonofi/common';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -125,7 +128,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     },
                   ]}
                 >
-                  {i18nService.getCurrencySymbol()}
+                  {getCurrencySign()}
                 </Text>
                 <TextInput
                   editable={isSelected}
