@@ -11,6 +11,8 @@ import {
   ShareBar,
   FolderList,
   useFolderList,
+  shareFileNative,
+  ShareResult,
 } from '@zonofi/zono-money-catalog-tool-stack';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { toBlob } from 'html-to-image';
@@ -467,49 +469,113 @@ export const GalleryViewScreen: React.FC = () => {
 
   const handleManualShare = useCallback(
     async (platform: SharePlatform) => {
-      if (!sharePayload?.dataUrl) return;
+      if (!sharePayload?.file) return;
       const message =
         selected.length > 1
           ? `Check out ${selected.length} products from ZoTok Catalogue!`
           : 'Check out this product from ZoTok Catalogue!';
-      const encodedMessage = encodeURIComponent(message);
-      const encodedDataUrl = encodeURIComponent(sharePayload.dataUrl);
 
       const open = (url: string) =>
         window.open(url, '_blank', 'noopener,noreferrer');
 
       switch (platform) {
-        case 'whatsapp':
-          open(`https://wa.me/?text=${encodedMessage}%0A${encodedDataUrl}`);
+        case 'whatsapp': {
+          let shareAttempt: ShareResult | null = null;
+          try {
+            shareAttempt = await shareFileNative({
+              file: sharePayload.file,
+              title: 'ZoTok Catalogue',
+              text: message,
+            });
+          } catch (error) {
+            console.warn(
+              'Native share failed, falling back to manual WhatsApp flow',
+              error
+            );
+          }
+
+          if (shareAttempt?.success) {
+            return;
+          }
+
+          if (shareAttempt?.reason === 'aborted') {
+            return;
+          }
+
+          if (shareAttempt?.error) {
+            console.warn(
+              'Native share failed, falling back to manual WhatsApp flow',
+              shareAttempt.error
+            );
+          }
+
+          // Fallback: For WhatsApp Web, we can't directly share files via URL
+          // So we'll use the data URL approach or provide download option
+          if (navigator.clipboard?.write) {
+            try {
+              // Try to copy the image to clipboard
+              await navigator.clipboard.write([
+                new ClipboardItem({
+                  [sharePayload.file.type]: sharePayload.file,
+                }),
+              ]);
+              const encodedMessage = encodeURIComponent(message);
+              open(`https://wa.me/?text=${encodedMessage}`);
+              setShareInfoMessage(
+                'Image copied to clipboard. Paste it in WhatsApp after the app opens.'
+              );
+            } catch (clipError) {
+              // Clipboard API not supported, fallback to download instruction
+              const encodedMessage = encodeURIComponent(
+                `${message}\n\nPlease download the image and attach it manually.`
+              );
+              open(`https://wa.me/?text=${encodedMessage}`);
+              setShareInfoMessage(
+                'Please download the edited image and attach it manually in WhatsApp.'
+              );
+            }
+          } else {
+            // Last resort: open WhatsApp with message
+            const encodedMessage = encodeURIComponent(message);
+            open(`https://wa.me/?text=${encodedMessage}`);
+            setShareInfoMessage(
+              'Please download the edited image and attach it manually in WhatsApp.'
+            );
+          }
           break;
+        }
         case 'facebook':
+          // Facebook doesn't support direct image sharing via URL
+          // Use data URL as fallback
+          const encodedMessageFb = encodeURIComponent(message);
+          const encodedDataUrlFb = encodeURIComponent(sharePayload.dataUrl);
           open(
-            `https://www.facebook.com/sharer/sharer.php?u=${encodedDataUrl}&quote=${encodedMessage}`
+            `https://www.facebook.com/sharer/sharer.php?u=${encodedDataUrlFb}&quote=${encodedMessageFb}`
+          );
+          setShareInfoMessage(
+            'Please download the edited image and upload it to Facebook.'
           );
           break;
         case 'twitter':
+          // Twitter also doesn't support direct image sharing via URL
+          const encodedMessageTw = encodeURIComponent(message);
+          const encodedDataUrlTw = encodeURIComponent(sharePayload.dataUrl);
           open(
-            `https://twitter.com/intent/tweet?text=${encodedMessage}&url=${encodedDataUrl}`
+            `https://twitter.com/intent/tweet?text=${encodedMessageTw}&url=${encodedDataUrlTw}`
+          );
+          setShareInfoMessage(
+            'Please download the edited image and attach it to your tweet.'
           );
           break;
         case 'instagram':
+          // Instagram requires manual upload
           open('https://www.instagram.com/');
+          setShareInfoMessage(
+            'Please download the edited image and upload it to Instagram.'
+          );
           break;
         default:
           break;
-      }
-
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(sharePayload.dataUrl);
-          setShareInfoMessage(
-            'Edited image copied to clipboard. Paste it after the app opens.'
-          );
-        } catch {
-          setShareInfoMessage(
-            'If the image is not attached automatically, use the download option and upload it manually.'
-          );
-        }
       }
     },
     [selected.length, sharePayload]
@@ -596,8 +662,6 @@ export const GalleryViewScreen: React.FC = () => {
     isGeneratingSharePayload,
     selected.length,
   ]);
-
-  console.log('galleryFolders', images, files, loading, error);
 
   if (!folderId) {
     return (
