@@ -961,7 +961,7 @@ export const codeToMaster = {
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
   TrialBalance: 'TRIALBALANCE_MASTER',
-  DispatchInbound: 'DISPATCH_INBOUND',
+  Dispatch: 'DISPATCH_INBOUND',
 };
 
 export const mastersToCode = {
@@ -976,7 +976,7 @@ export const mastersToCode = {
   TRIALBALANCE_MASTER: 'TrialBalance',
   CART_INBOUND: 'Cart',
   ORDER_INBOUND: 'Order',
-  DISPATCH_INBOUND: 'DispatchInbound',
+  DISPATCH_INBOUND: 'Dispatch',
 };
 
 export interface ListData {
