@@ -416,6 +416,7 @@ export const useProductsList = (props: ProductsListProps) => {
                     (each) => each !== product?.id
                   );
                   setSelectedIds(filterSelect ?? []);
+                  setSelectedAllProducts(false);
                 } else {
                   if (selectedIds?.includes(product?.id)) {
                     setSelectedIds(
