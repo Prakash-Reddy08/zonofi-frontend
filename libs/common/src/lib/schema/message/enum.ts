@@ -26,6 +26,7 @@ export enum MessageType {
   SURVEY_FORM = 'survey-form',
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
+  CONTACT = 'contact',
   CONTACTS = 'contacts',
   LOCATION = 'location',
 }

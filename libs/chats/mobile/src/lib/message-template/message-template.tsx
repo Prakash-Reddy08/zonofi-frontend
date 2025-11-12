@@ -37,6 +37,7 @@ import { ActionButton, MessageTag } from '../message-tags';
 import { VideoView } from './video-view';
 import { InternalNoteLabel } from './internal-note-label';
 import { AudioView } from './audio-view';
+import { ContactView } from './contact-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -76,6 +77,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     generateFileUrlPayload,
     isInternalNote,
     msgType,
+    locationData,
+    contactData,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -96,7 +99,9 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     bannerData,
     TemplateComponents(variant, onLongPress),
     msgType,
-    generateFileUrlPayload
+    generateFileUrlPayload,
+    locationData,
+    contactData
   );
 
   return (
@@ -443,7 +448,29 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  contact: (templateName: string, text: string, extra?: FileParams[]) => <></>,
+  contact: (templateName: string, text: string, files?: FileParams[]) => {
+    return (
+      <View key={'contact'}>
+        {text.length > 0 && (
+          <Text
+            style={[
+              styles.header,
+              styles[`${variant}Header`],
+              chatStyles.fontSemiBold14Primary,
+            ]}
+          >
+            {text}
+          </Text>
+        )}
+
+        <ContactView
+          contacts={files as FileParams[]}
+          onLongPress={onLongPress}
+          templateName={templateName}
+        />
+      </View>
+    );
+  },
 });
 
 export const styles = StyleSheet.create({
