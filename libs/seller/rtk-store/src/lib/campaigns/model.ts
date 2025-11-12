@@ -655,6 +655,16 @@ export interface RemoveProductFromCampaignRequest {
   sellerWorkspaceId: string;
 }
 
+export interface RemoveAllProductFromCampaignRequest {
+  campaignId: string;
+  sellerWorkspaceId: string;
+  body: {
+    productVariantIds: number[];
+    productFilters?: Record<string, any>;
+    isSelectAllProducts?: boolean;
+  };
+}
+
 export interface RemoveCustomerFromCampaigntResponse {
   message: string;
 }
