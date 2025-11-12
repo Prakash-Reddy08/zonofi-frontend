@@ -104,9 +104,12 @@ export const useErpSyncConfigMapping = ({
   const filteredOptions = useMemo(() => {
     const selectedValues = listData
       .map((d) => d.selectedFileColumn?.value)
-      .filter((value) => value && value.trim() !== '');
-
-    return options.filter((option) => !selectedValues.includes(option.value));
+      .filter((v) => !!v && v.trim() !== '');
+    return options.filter(
+      (opt, i, self) =>
+        !selectedValues.includes(opt.value) &&
+        i === self.findIndex((o) => o.value === opt.value)
+    );
   }, [options, listData]);
   const getData = () => {
     return listData?.map((item, index) => {
