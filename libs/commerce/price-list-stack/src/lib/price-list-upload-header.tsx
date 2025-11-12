@@ -155,8 +155,8 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
                   page > 2
                     ? '#2ABB7F'
                     : page === 2
-                    ? colors.raisinBlack.secondary
-                    : '#758195'
+                      ? colors.raisinBlack.secondary
+                      : '#758195'
                 }`,
               }}
             >

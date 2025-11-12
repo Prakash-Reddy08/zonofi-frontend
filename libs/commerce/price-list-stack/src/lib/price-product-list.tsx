@@ -330,7 +330,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               }
             }}
             value={
-              item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
+              item?.isModified && item?.price ? (Number(item.price) ?? 0) : ''
             }
             inputVariant="currency"
             onKeyDown={(e, value) =>
@@ -373,7 +373,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             value={
               item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
-                ? Number(item.ptr) ?? 0
+                ? (Number(item.ptr) ?? 0)
                 : ''
             }
             inputVariant="currency"

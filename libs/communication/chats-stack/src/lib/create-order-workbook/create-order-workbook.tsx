@@ -549,7 +549,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
 
                 orderId: line?.orderId,
                 customerId: customerId,
-              } as UpdatedLine)
+              }) as UpdatedLine
           )}
           otherAdditionalState={otherDetails}
           updateAdditionalSetting={updateDetails}

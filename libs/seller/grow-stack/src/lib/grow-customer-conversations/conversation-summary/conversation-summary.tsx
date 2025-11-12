@@ -99,8 +99,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           {summary && summary?.length > 0
             ? summary
             : lastMessage && lastMessage?.length > 0
-            ? lastMessage
-            : ''}
+              ? lastMessage
+              : ''}
         </div>
         <div className="conversation-summary-top-tags">
           <div className="conversation-summary-add-tags-container">

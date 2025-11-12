@@ -101,12 +101,12 @@ export const SearchSelectCustomersDrawer: React.FC<
               selectedAllCustomers
                 ? SVGS.Checked
                 : assignedCustomerIds?.includes(item.id)
-                ? SHARED_SVGS.ChechBoxGreySVG
-                : item?.isActive === 0
-                ? SHARED_SVGS.NeutralGrey
-                : customersIds?.includes(item.id)
-                ? SVGS.Checked
-                : SVGS.DefaultCheck
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : item?.isActive === 0
+                    ? SHARED_SVGS.NeutralGrey
+                    : customersIds?.includes(item.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}

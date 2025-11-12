@@ -33,7 +33,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
     }
   );
 
-  const ids = selectedTab === 1 ? customerSegmentIds ?? [] : routeIds ?? [];
+  const ids = selectedTab === 1 ? (customerSegmentIds ?? []) : (routeIds ?? []);
 
   const renderColseIcon = () => (
     <div

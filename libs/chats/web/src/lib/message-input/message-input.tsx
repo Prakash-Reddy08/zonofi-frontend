@@ -199,8 +199,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                     disabled
                       ? 'You can send only template messages'
                       : messageMode === 'customer'
-                      ? 'Type message...'
-                      : 'Type internal note...'
+                        ? 'Type message...'
+                        : 'Type internal note...'
                   }
                   className="msg-input__textarea comms-font-size-regular"
                   data-testid="message-input"

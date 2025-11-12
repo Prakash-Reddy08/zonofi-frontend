@@ -212,8 +212,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       campaignData?.productView === 'LIST'
         ? 'Upload file here or Browse'
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-        ? 'Click here to upload file'
-        : 'Click here to upload video';
+          ? 'Click here to upload file'
+          : 'Click here to upload video';
     const icon =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST' ? (

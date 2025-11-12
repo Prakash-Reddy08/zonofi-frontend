@@ -84,13 +84,13 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                         text={
                           item?.supplierName?.length > 26
                             ? `${item?.supplierName?.slice(0, 26)}...`
-                            : item?.supplierName ?? '-'
+                            : (item?.supplierName ?? '-')
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.supplierName ?? '-'
+                    (item?.supplierName ?? '-')
                   ),
                 customerName: item?.fulfillmentLocationCode || 'N/A',
                 mobileNumber: '',

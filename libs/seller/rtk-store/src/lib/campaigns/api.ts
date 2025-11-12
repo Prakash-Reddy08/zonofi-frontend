@@ -356,8 +356,8 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview === 'LIST'
                     ? 'One Frame'
                     : imagePreview === 'CUSTOM'
-                    ? 'Custom'
-                    : 'Carousel',
+                      ? 'Custom'
+                      : 'Carousel',
                 eitherOr: true,
                 selected: false,
               })
