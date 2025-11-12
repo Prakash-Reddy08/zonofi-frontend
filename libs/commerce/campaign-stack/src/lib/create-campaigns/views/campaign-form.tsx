@@ -1394,7 +1394,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                 borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                 color={campaignData?.teamMemberEnable ? '#FFFFFF' : '#8C8C8C'}
-                size={30}
+                size={34}
                 onChange={() => {
                   onChange('teamMemberEnable', !campaignData?.teamMemberEnable);
                 }}
@@ -1455,7 +1455,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                   borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                   color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
-                  size={30}
+                  size={34}
                   onChange={() => {
                     onChange('botEnable', !campaignData?.botEnable);
                   }}
