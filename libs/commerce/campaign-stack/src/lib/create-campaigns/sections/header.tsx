@@ -197,10 +197,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 actionType === CampaignActionType.UPLOAD_CUSTOMER
                   ? 'Upload from File'
                   : actionType === CampaignActionType.CAMPAIGN_EDIT
-                  ? 'Edit Campaign'
-                  : actionType === CampaignActionType.CUSTOMER_EDIT
-                  ? 'Edit Customer'
-                  : 'Edit Product'
+                    ? 'Edit Campaign'
+                    : actionType === CampaignActionType.CUSTOMER_EDIT
+                      ? 'Edit Customer'
+                      : 'Edit Product'
               }
               fontSize="16px"
               fontStyle="semibold"
@@ -295,16 +295,16 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     currentStep === 'Template'
                       ? 'Next'
                       : currentStep === 'Details'
-                      ? 'Next'
-                      : currentStep === 'Products'
-                      ? 'Next'
-                      : currentStep === 'Audience'
-                      ? 'Next'
-                      : currentStep === 'Settings'
-                      ? campaignData.scheduleEnable
-                        ? 'Schedule Campaign'
-                        : 'Publish Campaign'
-                      : 'Publish Campaign',
+                        ? 'Next'
+                        : currentStep === 'Products'
+                          ? 'Next'
+                          : currentStep === 'Audience'
+                            ? 'Next'
+                            : currentStep === 'Settings'
+                              ? campaignData.scheduleEnable
+                                ? 'Schedule Campaign'
+                                : 'Publish Campaign'
+                              : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);

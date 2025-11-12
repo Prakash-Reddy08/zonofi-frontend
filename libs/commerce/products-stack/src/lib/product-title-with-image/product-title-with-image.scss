@@ -65,7 +65,11 @@
   color: #595959;
 }
 
-.fixActionColumn.product-data-table .generic-table.table tr:hover .product-title-with-image .proImage {
+.fixActionColumn.product-data-table
+  .generic-table.table
+  tr:hover
+  .product-title-with-image
+  .proImage {
   border: 1px solid #d9d9d9;
 }
 

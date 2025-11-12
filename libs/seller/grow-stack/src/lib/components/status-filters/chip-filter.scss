@@ -26,7 +26,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 4px 8px;
-    border: 1px solid #D9D9D9;
+    border: 1px solid #d9d9d9;
     border-radius: 50px;
     gap: 4px;
     background-color: #ffffff;
@@ -34,16 +34,19 @@
     cursor: pointer;
     font-size: 14px;
     color: #333;
-    transition: background 0.2s, color 0.2s, opacity 0.2s;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      opacity 0.2s;
     white-space: nowrap;
 
     &.selected {
-      background-color: #CEEAF9;
-      border-color: #32A7E8;
+      background-color: #ceeaf9;
+      border-color: #32a7e8;
       color: #000000;
       cursor: not-allowed;
     }
-    
+
     &-text {
       padding-inline: 4px;
     }
