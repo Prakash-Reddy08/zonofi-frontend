@@ -4,7 +4,7 @@ import { SchemeTypes } from '../types';
 import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
-import { i18nService } from '@zonofi/i18n';
+import { getCurrencySign } from '@zonofi/common';
 
 interface ProductPromotionProps {
   scheme: Scheme;
@@ -31,7 +31,7 @@ export const ProductPromotionApplied: React.FC<ProductPromotionProps> = ({
           promotion = {
             offer: Strings.X_FREE.replace('X', qtyY.toString()),
             order: Strings.PRODUCTS_EARNED_WRTH,
-            savings: `${i18nService.getCurrencySymbol()} ${discount}`,
+            savings: `${getCurrencySign()} ${discount}`,
           };
           break;
         case SchemeTypes.PRODUCTDISCOUNT:
@@ -41,7 +41,7 @@ export const ProductPromotionApplied: React.FC<ProductPromotionProps> = ({
               discountPercentage.toString()
             ),
             order: Strings.TOTAL_APPLIED,
-            savings: `${i18nService.getCurrencySymbol()} ${total}`,
+            savings: `${getCurrencySign()} ${total}`,
           };
           break;
         default:

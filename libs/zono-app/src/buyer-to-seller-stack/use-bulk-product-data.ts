@@ -1,4 +1,4 @@
-import { i18nService } from '@zonofi/i18n';
+import { toMinorCurrency } from '@zonofi/common';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { useCallback } from 'react';
 
@@ -71,15 +71,13 @@ export const useBulkProductData = () => {
               warrentyInformation: product.warrantyInformation || '',
               condition: product.conditions || '',
               facets: [],
-              MRP: i18nService.convertToMinorCurrency(product.MRP),
-              PTR: i18nService.convertToMinorCurrency(product.PTR),
-              price: i18nService.convertToMinorCurrency(
-                product.productVariantPrice
-              ),
+              MRP: toMinorCurrency(product.MRP),
+              PTR: toMinorCurrency(product.PTR),
+              price: toMinorCurrency(product.productVariantPrice),
               upcCode: product.upcCode || '',
               stock: product.currentStock || 0,
               ZINS: false,
-              listPrice: i18nService.convertToMinorCurrency(product.price),
+              listPrice: toMinorCurrency(product.price),
               sales: product.sales || 0,
               minRemShelfLife: 0,
               expiryDate: product.expiryDate

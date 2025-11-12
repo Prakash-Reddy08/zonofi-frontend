@@ -26,9 +26,9 @@ import {
   valueRequired,
   mobileWithCodeValidate,
   onlyDigits,
+  getPhoneMaxLength,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { digitCounts, i18nService } from '@zonofi/i18n';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
@@ -103,8 +103,7 @@ export const AddCustomerScreen: React.FC<
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
-    const currentCountryCode = i18nService.getCurrentCountryCode();
-    const maxMobileDigits = digitCounts[currentCountryCode];
+    const maxMobileDigits = getPhoneMaxLength();
 
     return (
       !contactName ||

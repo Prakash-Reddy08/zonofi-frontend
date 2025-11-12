@@ -13,6 +13,7 @@ import { chatStyles, ChatSVGS, MessageInputModes } from '@zonofi/chats-common';
 import { ActivityIndicator } from 'react-native-paper';
 import { TouchableEvent } from '../touchable-event';
 import Icon from 'react-native-easy-icon';
+import { i18nService } from '@zonofi/i18n';
 
 interface InputBoxProps {
   disabled: boolean;
@@ -78,13 +79,15 @@ export const InputBox: React.FC<InputBoxProps> = ({
       />
       <TextInput
         allowFontScaling={false}
-        placeholder={
-          disabled
-            ? 'You can send only template messages'
-            : messageMode === 'internal'
-              ? 'Type Note...'
-              : 'Type message...'
-        }
+        placeholder={i18nService.t(
+          `chats:${
+            disabled
+              ? 'CHAT_INPUT_PLACEHOLDER_TEMPLATE_ONLY'
+              : messageMode === 'internal'
+                ? 'CHAT_INPUT_PLACEHOLDER_INTERNAL'
+                : 'CHAT_INPUT_PLACEHOLDER_DEFAULT'
+          }`
+        )}
         placeholderTextColor={theme.text.secondary}
         style={[
           conversationStyles.flex1,

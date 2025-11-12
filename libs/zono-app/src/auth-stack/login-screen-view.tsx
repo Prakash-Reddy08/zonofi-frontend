@@ -1,5 +1,5 @@
 import React, { Ref } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import _ from 'lodash';
 import {
   AuthChannel,
@@ -7,7 +7,6 @@ import {
   SendOTPResponse,
   useSendOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import LinearGradient from 'react-native-linear-gradient';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {

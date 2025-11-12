@@ -19,7 +19,7 @@ import { modifiedCategoryPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { cloneDeep } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
-import { i18nService } from '@zonofi/i18n';
+import { toMajorCurrency } from '@zonofi/common';
 /**
  * Custom hook to handle adding or updating product information.
  *
@@ -165,10 +165,7 @@ export const useUpdateAddProductInfo = () => {
         setProduct({
           title: productVariant.name || productVariant.shortName || '',
           description: productVariant.shortDescription || '',
-          price:
-            i18nService
-              .convertToMajorCurrency(productVariant?.price)
-              ?.toString() || '',
+          price: toMajorCurrency(productVariant?.price)?.toString() || '',
           category: modifiedCategoryPayload(rootCategoryPayload),
           segments: productVariant.segments || [],
           sku: productVariant.sku,

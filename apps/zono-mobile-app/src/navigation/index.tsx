@@ -148,6 +148,7 @@ export const RootNavigator = () => {
         currency: workspacesDetails.defaultCurrencyCode as SupportedCurrency,
         language: workspacesDetails.isoLanguageCode as SupportedLanguage,
         timezone: workspacesDetails.timeZone,
+        countryCode: workspacesDetails.isoCountryCode,
       });
     }
   }, [workspacesDetails]);
