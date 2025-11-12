@@ -1,17 +1,20 @@
 import React from 'react';
 import './customer-list-card.scss';
-import {
-  FieldOpsCustomerListData,
-  getSelectedItemIds,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
+import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
 import { Avatar } from '../../components';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { VisitTag } from './visit-tag';
 
+interface Customer {
+  id: string;
+  customerName: string;
+  companyName: string;
+  phone?: string;
+}
+
 interface CustomerListCardProps {
-  customer: FieldOpsCustomerListData;
+  customer: Customer;
   onCheckboxToggle?: (customer: string) => void;
   onCustomerSelect?: (customer: string) => void;
   isFirst?: boolean;
@@ -48,9 +51,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
 
   const status: any[] = ['PENDING', 'VISITED'];
 
-  const isSelected = selectedCustomerIds?.includes(
-    customer?.beatPlanScheduleCustomerId
-  );
+  const isSelected = selectedCustomerIds?.includes(customer?.id);
 
   return (
     <div
@@ -59,8 +60,8 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
       }`}
       onClick={() =>
         selectionMode
-          ? onCheckboxToggle?.(customer?.beatPlanScheduleCustomerId)
-          : onCustomerSelect?.(customer?.beatPlanScheduleCustomerId)
+          ? onCheckboxToggle?.(customer?.id)
+          : onCustomerSelect?.(customer?.id)
       }
     >
       {selectionMode && (
@@ -78,7 +79,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
       >
         <Avatar
           profileUrl=""
-          id={customer?.beatPlanScheduleCustomerId}
+          id={customer?.id}
           title={getDisplayTitle(customer)}
           size={36}
           style={{ marginRight: '12px' }}

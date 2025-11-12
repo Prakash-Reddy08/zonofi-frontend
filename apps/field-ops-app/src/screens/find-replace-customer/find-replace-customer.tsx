@@ -46,18 +46,10 @@ export const FindReplaceCustomer = () => {
           <CustomerListCard
             key={'2321'}
             customer={{
-              beatPlanId: '324',
-              beatPlanScheduleCustomerId: '324',
-              beatPlanScheduleRouteId: '324',
-              companyName: 'MK Traders',
               id: '324',
-              isActive: true,
-              name: 'MK Traders',
-              physicalAddress: null,
+              customerName: 'MK Traders',
+              companyName: 'MK Traders',
               phone: '7022477834',
-              profile: null,
-              latestOrderDate: null,
-              activity: null,
             }}
             selectionMode
             titleKey="customerName"

@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import moment from 'moment';
 import {
   FieldOpsCustomerListData,
@@ -11,16 +11,19 @@ import {
   updateSelectedItemIds,
   useLazyGetRouteScheduleQuery,
   RouteScheduleResponse,
+  Route,
 } from '@zonofi/zono-money-store';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramTab = Number(searchParams?.get('tab'));
   const [showCalender, setShowCalender] = useState(false);
   const [showCheckboxes, setShowCheckboxes] = useState(false);
-  const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [selectedTab, setSelectedTab] = useState<number>(paramTab || 0);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
@@ -100,6 +103,7 @@ export const useFieldOpsCustomers = () => {
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      selectedTab,
     ],
     paginationMeta: {
       startRecord:
@@ -128,6 +132,7 @@ export const useFieldOpsCustomers = () => {
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      selectedTab,
     ],
     paginationMeta: {
       startRecord: 0,
@@ -155,7 +160,13 @@ export const useFieldOpsCustomers = () => {
 
   const onClickCustomer = (customerId: string) => {
     navigate(
-      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':id', customerId)}`
+      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
+    );
+  };
+
+  const onClickRoute = (route: Route) => {
+    navigate(
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
     );
   };
 
@@ -170,9 +181,9 @@ export const useFieldOpsCustomers = () => {
     return routeData?.length === 0;
   }, [routeData, fieldOpsCustomer]);
 
-  console.log('fieldOpsCustomer: ', fieldOpsCustomer);
-  console.log('isEmptyData: ', isEmptyData);
-  console.log('routeData: ', routeData);
+  useEffect(() => {
+    setSearchParams({ tab: `${selectedTab}` });
+  }, [selectedTab]);
 
   return {
     showCalender,
@@ -207,5 +218,6 @@ export const useFieldOpsCustomers = () => {
     onScrollRoute,
     isPageLoadingRoute,
     isEndOfListRoute,
+    onClickRoute,
   };
 };

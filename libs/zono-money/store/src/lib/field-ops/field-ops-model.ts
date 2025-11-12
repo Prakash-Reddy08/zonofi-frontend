@@ -110,3 +110,52 @@ interface Route {
   parentId: string;
   emojiId: string;
 }
+
+export interface GetGroupMembersRequest {
+  groupId: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  searchKey?: string;
+  cfaIds?: string[];
+  divisionIds?: string[];
+  isConversation?: boolean;
+  status?: string;
+  tag?: string;
+}
+
+export interface GetGroupMembersResponse {
+  customerGroupMembers: CustomerGroupMember[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
+}
+
+export interface CustomerGroupMember {
+  id: string;
+  name: string;
+  companyName: string;
+  phone: string;
+  address: string;
+  divisionIds: string[];
+  cfaIds: string[];
+  customerId: string;
+  customerName: string;
+  customerFirmName: string;
+  distributorCode: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPayments: string;
+  totalInvoiceValue: string;
+  outstandingAmount: string;
+  averageItemsPerOrder: string;
+  averageOrderValue: string;
+  averageInvoiceValue: string;
+  routes: string;
+  segments: string;
+  mobileNumber: string;
+  totalPaymentValue: string;
+  daysSinceLastOrder: string;
+}
