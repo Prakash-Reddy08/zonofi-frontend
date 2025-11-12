@@ -83,8 +83,8 @@ export const usePaymentDetailsData = () => {
         field.key === PaymentFieldKeys.PAYMENT_TIME
           ? paymentTime
           : responseKey
-          ? paymentData[responseKey as keyof OfflinePaymentDetails]
-          : 'N/A';
+            ? paymentData[responseKey as keyof OfflinePaymentDetails]
+            : 'N/A';
 
       switch (field.key) {
         case PaymentFieldKeys.PAYMENT_MODE:
