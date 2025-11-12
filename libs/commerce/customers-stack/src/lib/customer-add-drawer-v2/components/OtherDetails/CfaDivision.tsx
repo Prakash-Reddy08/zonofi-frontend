@@ -27,8 +27,6 @@ import {
   SelectedDivisions,
   Supplier,
 } from '../../types';
-import { useTranslation } from 'react-i18next';
-
 import { CfaDivisionDropDown } from './cfa-division-drop-down/cfa-division-dropdown';
 
 interface cfaDivisionProps {
@@ -54,7 +52,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   assignCfaScreenList,
   isEdit,
 }) => {
-  const { t } = useTranslation('customer');
   const avatarColors = ['#F9D5FE', '#FDF7BC', '#FFE1D9', '#E5EFFF', '#FEE2BE'];
 
   const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
