@@ -1,6 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import styles from './share-bar.module.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { shareImageUrlsNative, ShareResult } from './share-native';
+
+const SHARE_TITLE = 'Shared from ZoTok Catalogue';
 
 interface ShareBarProps {
   selectedImages: string[];
@@ -8,66 +11,176 @@ interface ShareBarProps {
 
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const [openSheet, setOpenSheet] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const tryNativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Shared from ZoTok Catalogue',
-          text: 'Check out these products!',
-          files: [],
-          url: selectedImages[0],
-        });
-      } catch (e) {
-        console.error('Share failed', e);
-      }
+  const shareText = useMemo(() => {
+    if (selectedImages.length > 1) {
+      return `Check out ${selectedImages.length} products from ZoTok Catalogue!`;
     }
-  };
+    if (selectedImages.length === 1) {
+      return 'Check out this product from ZoTok Catalogue!';
+    }
+    return '';
+  }, [selectedImages]);
 
-  const shareWhatsApp = () => {
-    const text = encodeURIComponent(selectedImages.join(' '));
-    const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
+  const primaryPreview = useMemo(() => selectedImages[0], [selectedImages]);
 
-  const shareFacebook = () => {
+  const whatsappMessage = useMemo(() => {
+    if (!selectedImages.length) {
+      return '';
+    }
+
+    if (selectedImages.length > 1) {
+      return `Check out ${
+        selectedImages.length
+      } products from ZoTok Catalogue!\n\n${selectedImages.join('\n')}`;
+    }
+
+    return `Check out this product from ZoTok Catalogue!\n\n${selectedImages[0]}`;
+  }, [selectedImages]);
+
+  const whatsappFallbackUrl = useMemo(() => {
+    if (!whatsappMessage) {
+      return '';
+    }
+
+    return `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
+  }, [whatsappMessage]);
+
+  const attemptNativeShare = useCallback(async (): Promise<ShareResult> => {
+    try {
+      const result = await shareImageUrlsNative({
+        imageUrls: selectedImages,
+        title: SHARE_TITLE,
+        text: shareText,
+      });
+
+      if (!result.success && result.error) {
+        console.error('Share failed', result.error);
+      }
+
+      return result;
+    } catch (error) {
+      console.error('Share failed', error);
+      return { success: false, reason: 'unknown', error };
+    }
+  }, [selectedImages, shareText]);
+
+  const handleShareClick = useCallback(async () => {
+    if (isLoading || selectedImages.length === 0) {
+      return;
+    }
+
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function'
+    ) {
+      setOpenSheet(true);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const result = await attemptNativeShare();
+
+      if (result.success) {
+        setOpenSheet(false);
+        return;
+      }
+
+      if (result.reason === 'aborted') {
+        return;
+      }
+
+      setOpenSheet(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [attemptNativeShare, isLoading, selectedImages.length]);
+
+  const openWhatsAppFallback = useCallback(() => {
+    if (!whatsappFallbackUrl) {
+      return;
+    }
+
+    window.open(whatsappFallbackUrl, '_blank', 'noopener,noreferrer');
+  }, [whatsappFallbackUrl]);
+
+  const shareWhatsApp = useCallback(async () => {
+    if (!selectedImages.length) {
+      return;
+    }
+
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function'
+    ) {
+      openWhatsAppFallback();
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const result = await attemptNativeShare();
+
+      if (result.success) {
+        setOpenSheet(false);
+        return;
+      }
+
+      if (result.reason === 'aborted') {
+        return;
+      }
+
+      openWhatsAppFallback();
+    } finally {
+      setIsLoading(false);
+    }
+  }, [attemptNativeShare, openWhatsAppFallback, selectedImages.length]);
+
+  const shareFacebook = useCallback(() => {
+    if (!selectedImages.length) {
+      return;
+    }
     const url = encodeURIComponent(selectedImages[0]);
     const quote = encodeURIComponent('Check out these products!');
     const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
     window.open(fbUrl, '_blank', 'noopener,noreferrer');
-  };
+  }, [selectedImages]);
 
-  const shareInstagram = () => {
+  const shareInstagram = useCallback(() => {
     window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
-  };
+  }, []);
 
-  const shareTwitter = () => {
+  const shareTwitter = useCallback(() => {
+    if (!selectedImages.length) {
+      return;
+    }
     const url = encodeURIComponent(selectedImages[0]);
     const text = encodeURIComponent('Check out these products!');
     const twitterUrl = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
     window.open(twitterUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const primaryPreview = useMemo(() => selectedImages[0], [selectedImages]);
+  }, [selectedImages]);
 
   return (
     <div className="catalog-tool">
       <div className={styles.shareBar}>
         <button
           className={styles.shareCta}
-          onClick={() =>
-            typeof (navigator as any).share === 'function'
-              ? tryNativeShare()
-              : setOpenSheet(true)
-          }
+          onClick={handleShareClick}
+          disabled={isLoading}
           aria-label={`Share ${selectedImages.length} ${
             selectedImages.length === 1 ? 'Image' : 'Images'
           }`}
         >
           <img src={SVGS.ShareIcon} className={styles.shareIcon} />
-          <span>{`Share ${selectedImages.length} ${
-            selectedImages.length === 1 ? 'Image' : 'Images'
-          }`}</span>
+          <span>
+            {isLoading
+              ? 'Preparing...'
+              : `Share ${selectedImages.length} ${
+                  selectedImages.length === 1 ? 'Image' : 'Images'
+                }`}
+          </span>
         </button>
         {openSheet && (
           <div className={styles.sheet} role="dialog" aria-modal="true">
@@ -83,8 +196,9 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
                   type="button"
                   className={`${styles.sheetButton} ${styles.sheetButtonWhatsapp}`}
                   onClick={shareWhatsApp}
+                  disabled={isLoading}
                 >
-                  WhatsApp
+                  {isLoading ? 'Preparing...' : 'WhatsApp'}
                 </button>
                 <button
                   type="button"
