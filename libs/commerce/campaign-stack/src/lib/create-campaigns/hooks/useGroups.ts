@@ -35,7 +35,7 @@ export const useGroups = (props: GroupsProps) => {
     },
     {
       tabName: 'Life Cycles',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabIcon: SHARED_SVGS.WorkFlowComponent,
       tabWidth: 150,
     },
   ];
