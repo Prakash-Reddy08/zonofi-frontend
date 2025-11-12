@@ -95,6 +95,12 @@ export const TemplateButtonsMap = (
     condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
+  view_contact: {
+    text: i18next.t('chats:VIEW_ALL'),
+    onPress: () => onButtonPress('view_contact', props),
+    condition: !isWeb(),
+    permissions: [],
+  },
 });
 
 export const updateTemplateTypeButtonsMap = (

@@ -58,7 +58,7 @@ export const ConversationModalGroup = forwardRef(
     const pubnub = usePubNub();
     const { publishBotMessage } = usePublishMessage();
 
-    const warningRef = React.useRef<BottomSheetModal>();
+    const warningRef = React.useRef<BottomSheetModal>(null);
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
@@ -66,6 +66,7 @@ export const ConversationModalGroup = forwardRef(
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const modifyTagsModalRef = React.useRef<BottomSheetModal>(null);
+    const viewContactModalRef = React.useRef<BottomSheetModal>(null);
 
     const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
@@ -231,6 +232,7 @@ export const ConversationModalGroup = forwardRef(
       },
       onCheckInOrOut: onCheckInOrOut,
       onModifyTags: () => modifyTagsModalRef.current?.present(),
+      onViewContact: () => viewContactModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
