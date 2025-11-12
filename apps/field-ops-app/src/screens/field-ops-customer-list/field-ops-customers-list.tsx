@@ -15,7 +15,6 @@ import {
   ChipFilterItem,
   RouteListCard,
 } from '@zonofi/seller-hub';
-import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
@@ -61,6 +60,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     onScrollRoute,
     isPageLoadingRoute,
     isEndOfListRoute,
+    onClickRoute,
   } = useFieldOpsCustomers();
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
@@ -78,6 +78,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
               onPress: () => {
+                setShowCheckboxes(false);
                 dispatch(clearSelectedItemIds());
                 dispatch(clearSelectedItemsMap());
               },
@@ -134,7 +135,12 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 {fieldOpsCustomer.map((customer, index) => (
                   <CustomerListCard
                     key={customer.id}
-                    customer={customer}
+                    customer={{
+                      id: customer?.id,
+                      customerName: customer?.name,
+                      companyName: customer?.companyName,
+                      phone: customer?.phone,
+                    }}
                     onCheckboxToggle={onSelectItem}
                     onCustomerSelect={onClickCustomer}
                     isFirst={index === 0}
@@ -160,7 +166,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                     isFirst={index === 0}
                     isLast={index === routeData?.length - 1}
                     selectionMode={showCheckboxes}
-                    onClick={() => {}}
+                    onClick={onClickRoute}
                     onCheckboxToggle={onSelectItem}
                   />
                 ))}
@@ -174,7 +180,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
         {selectedCustomerIds?.length > 0 && (
           <div className="field-ops-customers-button">
             <CommonButton
-              text="Download"
+              text="Download Products"
               onPress={() => {}}
               spinnerStyle="field-ops-customers-button-view-spinner"
               loading={false}

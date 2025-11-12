@@ -101,9 +101,9 @@ export const SearchSelectCustomersDrawer: React.FC<
               selectedAllCustomers
                 ? SVGS.Checked
                 : assignedCustomerIds?.includes(item.id)
-                ? SVGS.CheckBoxGrey
+                ? SHARED_SVGS.ChechBoxGreySVG
                 : item?.isActive === 0
-                ? SVGS.Neutral
+                ? SHARED_SVGS.NeutralGrey
                 : customersIds?.includes(item.id)
                 ? SVGS.Checked
                 : SVGS.DefaultCheck
