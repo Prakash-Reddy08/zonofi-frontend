@@ -110,10 +110,10 @@ export const useRenderTemplateUi = (
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     // Handle location messages with empty template
-    if (msgType === MessageType.LOCATION && locationData?.thumbnail) {
+    if (msgType === MessageType.LOCATION) {
       const locationElement = templateUI['location'](
         '',
-        '',
+        `${locationData?.latitude}, ${locationData?.longitude}`,
         locationData as any // Location data passed as extra parameter
       );
       return locationElement ? [locationElement] : [];

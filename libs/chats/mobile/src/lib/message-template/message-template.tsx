@@ -5,6 +5,7 @@ import {
   ContactItem,
   displayDateTime,
   FileParams,
+  LocationItem,
   TemplateButtonTypeEnum,
   TemplateComponentsProps,
   theme,
@@ -39,6 +40,7 @@ import { VideoView } from './video-view';
 import { InternalNoteLabel } from './internal-note-label';
 import { AudioView } from './audio-view';
 import { ContactView } from './contact-view';
+import { LocationView } from './location-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -424,7 +426,15 @@ const TemplateComponents = (
     <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
-  location: (templateName: string, text: string, extra?: FileParams[]) => <></>,
+  location: (templateName: string, text: string, files?: FileParams[]) => (
+    <View key={'location'}>
+      <LocationView
+        location={files as LocationItem}
+        onLongPress={onLongPress}
+        templateName={templateName}
+      />
+    </View>
+  ),
   audio: (templateName: string, text: string, file?: FileParams[]) => (
     <View key={'audio'}>
       {text.length > 0 && (
