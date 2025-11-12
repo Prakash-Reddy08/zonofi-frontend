@@ -2,6 +2,7 @@ import React from 'react';
 import {
   BannerTypeKeys,
   colors,
+  ContactItem,
   displayDateTime,
   FileParams,
   TemplateButtonTypeEnum,
@@ -449,9 +450,15 @@ const TemplateComponents = (
     </View>
   ),
   contact: (templateName: string, text: string, files?: FileParams[]) => {
+    const contacts: ContactItem[] = Array.isArray(files)
+      ? (files as ContactItem[])
+      : files
+        ? ([files] as ContactItem[])
+        : [];
+
     return (
-      <View key={'contact'}>
-        {text.length > 0 && (
+      <View key="contact">
+        {!!text && (
           <Text
             style={[
               styles.header,
@@ -463,11 +470,13 @@ const TemplateComponents = (
           </Text>
         )}
 
-        <ContactView
-          contacts={files as FileParams[]}
-          onLongPress={onLongPress}
-          templateName={templateName}
-        />
+        {contacts.length > 0 && (
+          <ContactView
+            contacts={contacts}
+            onLongPress={onLongPress}
+            templateName={templateName}
+          />
+        )}
       </View>
     );
   },
