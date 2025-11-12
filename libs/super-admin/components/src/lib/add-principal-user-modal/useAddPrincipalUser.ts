@@ -258,11 +258,12 @@ export const useAddPrincipalUser = ({
     if (!formData.mobileNumber) {
       newErrors.mobileNumber = 'Mobile number is required';
     } else if (formData.mobileNumber.length) {
-      const phone =
-        isOpen.text === 'Edit'
-          ? splitPhoneNumber(formData.mobileNumber).phone
+      const phoneData = splitPhoneNumber(formData.mobileNumber);
+      const mobileNumber =
+        phoneData.dialCode === selectedCountry.dial_code
+          ? phoneData.phone
           : formData.mobileNumber;
-      if (phone.length !== getPhoneMaxLength())
+      if (mobileNumber.length !== getPhoneMaxLength())
         newErrors.mobileNumber = `Mobile number must be ${getPhoneMaxLength()} digits`;
     }
 
@@ -283,10 +284,19 @@ export const useAddPrincipalUser = ({
   };
 
   useEffect(() => {
-    const current = COUNTRIES_DATA.find(
-      (x) => x.dial_code === dialCode || x.code === 'IN'
+    const formattedDialCode = dialCode?.startsWith('+')
+      ? dialCode
+      : `+${dialCode || ''}`;
+
+    let foundCountry = COUNTRIES_DATA.find(
+      (x) => x.dial_code === formattedDialCode
     );
-    setSelectedCountry(current);
+
+    if (!foundCountry) {
+      foundCountry = COUNTRIES_DATA.find((x) => x.code === 'IN');
+    }
+
+    setSelectedCountry(foundCountry);
   }, [dialCode]);
 
   const submitForm = async () => {
@@ -317,7 +327,7 @@ export const useAddPrincipalUser = ({
         accountStatus:
           accountStatusOption?.find((i) => i.title === formData?.accountStatus)
             ?.id || formData?.accountStatus,
-        mobile: mobileNumber,
+        mobile: `${selectedCountry.dial_code.slice(1)}${mobileNumber}`,
         address: {
           address1: formData.addressLine1,
           city: formData.city,

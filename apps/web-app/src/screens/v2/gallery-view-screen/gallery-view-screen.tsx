@@ -56,8 +56,6 @@ export const GalleryViewScreen: React.FC = () => {
 
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
-  console.log('galleryFolders', folders, folderId, images, imgs);
-
   const folderMeta = useMemo(() => {
     if (!folderId) return undefined;
     return (folders as any[]).find((f) => f.id === folderId);
@@ -802,8 +800,9 @@ export const GalleryViewScreen: React.FC = () => {
               } as React.CSSProperties;
 
               if (tag.shape === 'burst') {
-                tagStyle['--canvas-shape-mask'] =
-                  `url(${SVGS.CanvasShapeActive})`;
+                tagStyle[
+                  '--canvas-shape-mask'
+                ] = `url(${SVGS.CanvasShapeActive})`;
               }
 
               return (
@@ -830,8 +829,8 @@ export const GalleryViewScreen: React.FC = () => {
                       tag.shape === 'pill'
                         ? styles.canvasTagPill
                         : tag.shape === 'burst'
-                          ? styles.canvasTagBurst
-                          : styles.canvasTagRect
+                        ? styles.canvasTagBurst
+                        : styles.canvasTagRect
                     }`}
                     style={{
                       ...tagStyle,

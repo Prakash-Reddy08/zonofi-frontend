@@ -10,7 +10,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   Tag,
-  Tooltip,
   getTagItem,
   globalStyles,
 } from '@zonofi/shared';
@@ -19,7 +18,6 @@ import {
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
-  TreeInputItemOptions,
   CategoryFilterItem,
   ProductVariants,
   Product,
@@ -248,14 +246,14 @@ export const SearchSelectProductsDrawer: React.FC<
                   selectedAllProducts
                     ? SVGS.Checked
                     : assignedProductIds?.includes(
-                          (product?.id ?? '')?.toString()
-                        )
-                      ? SVGS.CheckBoxGrey
-                      : !product?.enabled
-                        ? SVGS.Neutral
-                        : productIds?.includes(product.id ?? 0)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck
+                        (product?.id ?? '')?.toString()
+                      )
+                    ? SHARED_SVGS.ChechBoxGreySVG
+                    : !product?.enabled
+                    ? SHARED_SVGS.NeutralGrey
+                    : productIds?.includes(product.id ?? 0)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
                 }
                 width={'15px'}
                 height={'15px'}

@@ -97,6 +97,7 @@ export const useErpSyncConfigMapping = ({
       { key: 'customer beat plan', label: 'Customer Beat Plan' },
       { key: 'route beat plan', label: 'Route Beat Plan' },
       { key: 'trial balance', label: 'Trial Balance' },
+      { key: 'dispatch inbound', label: 'Dispatch Inbound' },
     ];
   }, []);
 
@@ -214,9 +215,9 @@ export const useErpSyncConfigMapping = ({
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-            ? codeToMaster['TrialBalance']
-            : // @ts-ignore
-              codeToMaster[selectedMaster?.split(' ')?.[0]],
+          ? codeToMaster['TrialBalance']
+          : // @ts-ignore
+            codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -242,6 +243,8 @@ export const useErpSyncConfigMapping = ({
       beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
     } else if (selectedMaster.startsWith('Trial')) {
       master = 'TrialBalance';
+    } else if (selectedMaster.startsWith('Dispatch')) {
+      master = 'DispatchInbound';
     }
 
     getErpColumnMappingRequest({

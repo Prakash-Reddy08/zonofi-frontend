@@ -152,6 +152,14 @@ export const CampaignScreen: React.FC<{}> = () => {
                   item?.assets[0]?.source &&
                   (item?.imagePreview === 'LIST' || format === 'IMAGE')
                     ? item?.assets[0]?.source
+                    : !_.isNull(item?.eventTriggers)
+                    ? SHARED_SVGS.EventSquareIcon
+                    : !_.isNull(item?.adSource)
+                    ? SHARED_SVGS.AdSourceSquareIcon
+                    : item?.audienceType === 'static'
+                    ? SHARED_SVGS.StandardSquareIcon
+                    : item?.audienceType === 'dynamic'
+                    ? SHARED_SVGS.SegmentSquareIcon
                     : SHARED_SVGS.CampaignDefaultImg
                 }
                 width={'52px'}
@@ -312,12 +320,12 @@ export const CampaignScreen: React.FC<{}> = () => {
         type: !_.isNull(item?.eventTriggers)
           ? 'Event'
           : !_.isNull(item?.adSource)
-            ? `${item?.adSource}`
-            : item?.audienceType === 'static'
-              ? 'Standard'
-              : item?.audienceType === 'dynamic'
-                ? 'Segments'
-                : '',
+          ? `${item?.adSource}`
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
         assignedBot: (
           <div
             style={{
@@ -467,8 +475,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                 right={[
                   'search',
                   'filter',
-                  'text',
                   'calendar',
+                  'refresh',
+                  'text',
                   'break',
                   'other',
                   'break',
@@ -492,8 +501,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                               ? SHARED_SVGS?.CampaignGraphHideHoverIcon
                               : SHARED_SVGS?.CampaignGraphHideIcon
                             : isHovered
-                              ? SHARED_SVGS?.CampaignGraphShowHoverIcon
-                              : SHARED_SVGS?.CampaignGraphShowIcon
+                            ? SHARED_SVGS?.CampaignGraphShowHoverIcon
+                            : SHARED_SVGS?.CampaignGraphShowIcon
                         }
                         alt="CampaignGraphView"
                         style={{
@@ -506,6 +515,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                     </Tooltip>
                   </div>
                 }
+                refreshOnClickEvent={() => {
+                  return getAllCampaignList();
+                }}
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
                   marginLeft: 0,
