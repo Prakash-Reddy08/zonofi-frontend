@@ -13,6 +13,7 @@ import { GetString } from '@zonofi/zo-components';
 interface GroupsScreenProps {
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   onChange: (key: string, val: any) => void;
   selectedTab?: number;
   fromCreate?: boolean;
@@ -22,6 +23,7 @@ interface GroupsScreenProps {
 export const GroupsScreen: React.FC<GroupsScreenProps> = ({
   customerSegmentIds,
   routeIds,
+  lifecycleIds,
   onChange,
   selectedTab,
   fromCreate,
@@ -33,7 +35,14 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
     }
   );
 
-  const ids = selectedTab === 1 ? customerSegmentIds ?? [] : routeIds ?? [];
+  console.log('foldersData', foldersData);
+
+  const ids =
+    selectedTab === 1
+      ? customerSegmentIds ?? []
+      : selectedTab === 2
+      ? routeIds ?? []
+      : lifecycleIds ?? [];
 
   const renderColseIcon = () => (
     <div
@@ -71,7 +80,11 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               !fromCreate
                 ? {
                     text: `Search and Select ${
-                      selectedTab === 1 ? 'Segments' : 'Routes'
+                      selectedTab === 1
+                        ? 'Segments'
+                        : selectedTab === 2
+                        ? 'Routes'
+                        : 'Life Cycles'
                     }`,
                     fontSize: 16,
                   }
@@ -109,7 +122,12 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               showSearchCard: false,
               isLoading: false,
               showEnterIcon: true,
-              placeholderText: 'Search by Segment Name',
+              placeholderText:
+                selectedTab === 1
+                  ? 'Search by Segment Name'
+                  : selectedTab === 2
+                  ? 'Search by Route Name'
+                  : 'Search by Life Cycle Name',
             }}
             SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
             extraJSXElements={[renderColseIcon()]}
@@ -119,10 +137,15 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
         <GroupsPanel
           foldersData={foldersData}
           searchText={searchKey || ''}
-          groupIds={[...(customerSegmentIds ?? []), ...(routeIds ?? [])]}
+          groupIds={[
+            ...(customerSegmentIds ?? []),
+            ...(routeIds ?? []),
+            ...(lifecycleIds ?? []),
+          ]}
           onChange={onChange}
           customerSegmentIds={customerSegmentIds}
           routeIds={routeIds}
+          lifecycleIds={lifecycleIds}
           selectedTab={selectedTab}
         />
         {ids?.length > 0 && (
