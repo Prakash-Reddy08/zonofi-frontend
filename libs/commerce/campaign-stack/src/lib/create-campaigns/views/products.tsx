@@ -358,7 +358,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 primary={{
                   text: `${
                     campaignData?.assignedParsedProductIds?.length ===
-                    productsData?.length
+                      productsData?.length || parsedSelectedProducts
                       ? 'Remove All'
                       : 'Remove'
                   }`,
