@@ -15,7 +15,7 @@ import {
   updateSearchKey,
   useCreateCampaignMutation,
   useGetCampaignProductsMutation,
-  useRemoveProductFromCampaignMutation,
+  useRemoveAllProductFromCampaignMutation,
   CampaignDataProps,
   getPaginationKey,
   getSearchKey,
@@ -79,7 +79,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
-    useRemoveProductFromCampaignMutation();
+    useRemoveAllProductFromCampaignMutation();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -565,15 +565,19 @@ export const useProductsList = (props: ProductListHookProps) => {
     const formData = new FormData();
     //@ts-ignore
     formData.append('sendNow', false);
-
-    const newProductIds = productIds?.filter(
-      (id) => !campaignData.assignedProductIds?.includes(id?.toString())
-    );
-    if (newProductIds && !_.isEmpty(newProductIds)) {
-      newProductIds.forEach((id) => {
-        !_.isUndefined(id) &&
-          formData.append('productVariants[]', id?.toString());
-      });
+    if (selectedAllProducts) {
+      formData.append('isSelectAllProducts', 'true');
+      formData.append('productFilters', JSON.stringify({}));
+    } else {
+      const newProductIds = productIds?.filter(
+        (id) => !campaignData.assignedProductIds?.includes(id?.toString())
+      );
+      if (newProductIds && !_.isEmpty(newProductIds)) {
+        newProductIds.forEach((id) => {
+          !_.isUndefined(id) &&
+            formData.append('productVariants[]', id?.toString());
+        });
+      }
     }
 
     formData.append('id', campaignId);
@@ -631,7 +635,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       await removeProductFromCampaign({
         campaignId: campaignId || campaignData?.selectedCampaignId || '',
         sellerWorkspaceId: workspace.id,
-        productVariantIds: productIds,
+        body: {
+          productVariantIds: productIds,
+          ...(parsedSelectedProducts
+            ? { isSelectAllProducts: true, productFilters: {} }
+            : {}),
+        },
       });
       setProductIds(productIds);
     }

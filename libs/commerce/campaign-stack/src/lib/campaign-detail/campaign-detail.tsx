@@ -39,6 +39,7 @@ import { DualButton, GetString } from '@zonofi/zo-components';
 import {
   CustomerSegmentDrawer,
   MultiToast,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
@@ -319,22 +320,48 @@ export const CampaignDetail = () => {
                 )}
 
                 {selectedTab === 'Products' && (
-                  <CampaignProducts
-                    selectedTab={selectedTab}
-                    isRefreshing={isRefreshing}
-                    setSelectedTab={setSelectedTab}
-                    tabs={tabs}
-                    onAddProducts={() => {
-                      setActionType(CampaignActionType.PRODUCT_EDIT);
-                      setOpenCampaignDrawer(true);
-                    }}
-                    {...productsdata}
-                  />
+                  <>
+                    {((productsdata?.selectedIds?.length ?? 0) > 0 ||
+                      productsdata?.selectedAllProducts) && (
+                      <SelectItemTag
+                        totalCount={productsdata?.totalRecords}
+                        count={productsdata?.selectedIds?.length ?? 0}
+                        text={
+                          productsdata?.selectedAllProducts
+                            ? 'products are selected.'
+                            : 'products on this page are selected.'
+                        }
+                        isSelectedAll={productsdata?.selectedAllProducts}
+                        onClearAction={() => {
+                          if (productsdata?.selectedAllProducts) {
+                            productsdata?.setSelectedAllProducts(false);
+                            productsdata?.setSelectedIds([]);
+                          } else {
+                            productsdata?.setSelectedAllProducts(true);
+                            productsdata?.setSelectedIds([]);
+                          }
+                        }}
+                      />
+                    )}
+                    <CampaignProducts
+                      selectedTab={selectedTab}
+                      isRefreshing={isRefreshing}
+                      setSelectedTab={setSelectedTab}
+                      tabs={tabs}
+                      onAddProducts={() => {
+                        setActionType(CampaignActionType.PRODUCT_EDIT);
+                        setOpenCampaignDrawer(true);
+                      }}
+                      {...productsdata}
+                    />
+                  </>
                 )}
               </div>
             </div>
           </div>
-          {selectedTab === 'Products' && productsdata?.selectedIds?.length > 0 && (
+          {((selectedTab === 'Products' &&
+            productsdata?.selectedIds?.length > 0) ||
+            productsdata?.selectedAllProducts) && (
             <CustomFooter
               customInnerStyles={{
                 paddingLeft: 16,
@@ -346,7 +373,11 @@ export const CampaignDetail = () => {
               left={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <GetString
-                    text={`${productsdata?.selectedIds?.length} Products Selected`}
+                    text={`${
+                      productsdata?.selectedAllProducts
+                        ? 'All'
+                        : productsdata?.selectedIds?.length
+                    } Products Selected`}
                     fontColor="#FFFFFF"
                     fontSize="14px"
                     fontStyle="regular"
@@ -355,6 +386,7 @@ export const CampaignDetail = () => {
                   <div
                     onClick={() => {
                       productsdata?.setSelectedIds([]);
+                      productsdata?.setSelectedAllProducts(false);
                     }}
                     style={{ cursor: 'ponter' }}
                   >
@@ -391,7 +423,8 @@ export const CampaignDetail = () => {
                     primary={{
                       text: `${
                         productsdata?.selectedIds?.length ===
-                        productsdata?.productIds?.length
+                          productsdata?.productIds?.length ||
+                        productsdata?.selectedAllProducts
                           ? ' Remove All'
                           : ' Remove'
                       }`,
@@ -406,9 +439,13 @@ export const CampaignDetail = () => {
                               : `Delete ${selectedTab}`
                           }`,
                           description: `${
-                            productsdata?.selectedIds?.every((x) =>
-                              productsdata?.productIds?.includes(x?.toString())
-                            )
+                            productsdata?.selectedAllProducts
+                              ? `${productsdata?.totalRecords}`
+                              : productsdata?.selectedIds?.every((x) =>
+                                  productsdata?.productIds?.includes(
+                                    x?.toString()
+                                  )
+                                )
                               ? `${productsdata?.selectedIds?.length}`
                               : `${productsdata?.selectedIds?.length}`
                           }  ${selectedTab} will be removed from the campaign`,
