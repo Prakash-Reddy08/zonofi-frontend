@@ -9,17 +9,15 @@ import { useNavigate, useParams } from 'react-router-dom';
 import styles from './gallery-view-screen.module.scss';
 import {
   ShareBar,
-  images,
   FolderList,
-  folders,
-  useGalleryData,
+  useFolderList,
 } from '@zonofi/zono-money-catalog-tool-stack';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { toBlob } from 'html-to-image';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
-  const { galleryFolders, files, loading, error } = useGalleryData();
+  const { folders, images, files, loading, error } = useFolderList();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -36,6 +34,7 @@ export const GalleryViewScreen: React.FC = () => {
     'shape'
   );
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
+
   interface ActiveDragState {
     tagId: string | null;
     element: HTMLDivElement | null;
@@ -55,8 +54,9 @@ export const GalleryViewScreen: React.FC = () => {
     latest: null,
   });
 
-  console.log('galleryFolders', galleryFolders, files, loading, error);
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
+
+  console.log('galleryFolders', folders, folderId, images, imgs);
 
   const folderMeta = useMemo(() => {
     if (!folderId) return undefined;
@@ -599,10 +599,12 @@ export const GalleryViewScreen: React.FC = () => {
     selected.length,
   ]);
 
+  console.log('galleryFolders', images, files, loading, error);
+
   if (!folderId) {
     return (
       <div className="catalog-tool">
-        <FolderList />
+        <FolderList folders={folders} images={images} />
       </div>
     );
   }
