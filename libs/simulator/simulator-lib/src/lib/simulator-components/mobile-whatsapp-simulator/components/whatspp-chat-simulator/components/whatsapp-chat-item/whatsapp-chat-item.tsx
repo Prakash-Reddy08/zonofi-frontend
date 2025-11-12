@@ -299,7 +299,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         }
                       },
                       onKeyDown: (e) => {
-                        if (e.key === 'Enter') {
+                        if (e.key === 'Enter' && !e.shiftKey) {
                           const value = inputValues[index];
                           const regex = input?.options?.maskValue
                             ? new RegExp(input.options.maskValue)
