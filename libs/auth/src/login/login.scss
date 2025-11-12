@@ -46,7 +46,13 @@
   &-inputs {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 24px;
+
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
     &-change {
       display: flex;
@@ -103,6 +109,9 @@
     flex: 1;
   }
   .error-message {
+    display: flex;
+    gap: 4px;
+    align-items: center;
     color: #dd360c;
     font-size: 14px;
     max-width: 447px;
@@ -116,6 +125,21 @@
     span {
       color: #454545;
       font-size: 14px;
+    }
+
+    .error-message {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      color: #dd360c;
+      font-size: 14px;
+      max-width: 447px;
+    }
+
+    .otp-input {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
   }
 

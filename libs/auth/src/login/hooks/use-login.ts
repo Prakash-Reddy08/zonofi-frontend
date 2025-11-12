@@ -323,8 +323,9 @@ export const useLogin = ({
             verifyOTPApiRes.data?.message ||
             ''
         );
+      } else {
+        onVerifyOtpSuccess && onVerifyOtpSuccess(verifyOTPApiRes?.data);
       }
-      onVerifyOtpSuccess && onVerifyOtpSuccess(verifyOTPApiRes?.data);
     }
   }, [verifyOTPApiRes]);
 
