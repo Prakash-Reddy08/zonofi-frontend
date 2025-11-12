@@ -35,8 +35,6 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
     }
   );
 
-  console.log('foldersData', foldersData);
-
   const ids =
     selectedTab === 1
       ? customerSegmentIds ?? []
@@ -161,7 +159,11 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <GetString
                   text={`${ids?.length} ${
-                    selectedTab === 1 ? 'customer segments' : 'routes'
+                    selectedTab === 1
+                      ? 'customer segments'
+                      : selectedTab === 2
+                      ? 'routes'
+                      : 'life cycles'
                   } Selected`}
                   fontColor="#FFFFFF"
                   fontSize="14px"
@@ -174,6 +176,8 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                       onChange('customerSegmentIds', []);
                     } else if (selectedTab === 2) {
                       onChange('routeIds', []);
+                    } else if (selectedTab === 3) {
+                      onChange('lifecycleIds', []);
                     }
                   }}
                   style={{ cursor: 'ponter' }}
