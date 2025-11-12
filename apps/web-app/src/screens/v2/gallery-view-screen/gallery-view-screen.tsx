@@ -56,8 +56,6 @@ export const GalleryViewScreen: React.FC = () => {
 
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
-  console.log('galleryFolders', folders, folderId, images, imgs);
-
   const folderMeta = useMemo(() => {
     if (!folderId) return undefined;
     return (folders as any[]).find((f) => f.id === folderId);
