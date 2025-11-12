@@ -11,7 +11,6 @@ import {
 import { amountValidate, getCurrencySign } from '@zonofi/common';
 
 // Initial data for payment mode options in dropdown
-// No proxy needed - doesn't use Strings
 export const initialPaymentModeData = [
   { label: PaymentModeType.CASH, value: PaymentModeType.CASH },
   { label: PaymentModeType.CHQ, value: PaymentModeType.CHQ },

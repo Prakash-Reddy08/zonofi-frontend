@@ -24,6 +24,7 @@ interface AddCampaignCustomerModalProps {
   onCustomerPress: (item: AllContactsData) => void;
   onClearAllPress: () => void;
 }
+
 export const AddCampaignCustomerModal = forwardRef(
   (props: AddCampaignCustomerModalProps, ref: Ref<BottomSheetModal>) => {
     const {
@@ -72,8 +73,9 @@ export const AddCampaignCustomerModal = forwardRef(
               ListFooterComponent={
                 paginatedLoading ? (
                   <ActivityIndicator
-                    size={'small'}
+                    size={20}
                     color={colors['lightTheme'].secondaryBlack}
+                    style={[globalStyles.mV10]}
                   />
                 ) : null
               }

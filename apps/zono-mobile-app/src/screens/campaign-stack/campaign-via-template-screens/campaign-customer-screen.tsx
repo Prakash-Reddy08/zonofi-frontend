@@ -33,7 +33,7 @@ export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
 > = ({ navigation, route }) => {
   // Constants
-  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const { campaignId = '' } = route?.params ?? {};
 
   // Selectors and Hooks
   const channel = useAppSelector(getCurrentChannel);
@@ -47,7 +47,7 @@ export const CampaignCustomerScreen: React.FC<
 
   // API Hooks
   const { customerList, loading, paginatedLoading, handleEndReached } =
-    useAllPaginatedCustomerList(isEdit);
+    useAllPaginatedCustomerList();
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
@@ -79,7 +79,7 @@ export const CampaignCustomerScreen: React.FC<
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
         screen: ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE,
-        params: { campaignId, isEdit },
+        params: { campaignId },
       });
     }
   }, [createCampaignResponse]);

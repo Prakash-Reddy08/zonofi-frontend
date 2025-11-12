@@ -391,3 +391,10 @@ export enum MediaReferenceType {
   WHATSAPP = 'whatsapp',
   IMAGE = 'image',
 }
+
+export enum CampaignTabEnums {
+  ANALYTICS = 'analytics',
+  STATS = 'stats',
+  AUDIENCE = 'audience',
+  PRODUCTS = 'products',
+}

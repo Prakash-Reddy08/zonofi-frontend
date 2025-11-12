@@ -772,14 +772,18 @@ export type BuyerToSellerStackNavProps<
  *
  */
 export type CampaignStackParamList = {
-  CampaignDetailsScreen: { id: string; fromScreen?: string; metric?: string };
+  CampaignDetailsScreen: {
+    id: string;
+    fromScreen?: string;
+    isMediaVisible?: boolean;
+  };
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };
-  CreateCampaignViaTemplate: { campaignId?: string; isEdit?: boolean };
-  CampaignProductScreen: { campaignId?: string; isEdit?: boolean };
-  CampaignCustomerScreen: { campaignId?: string; isEdit?: boolean };
-  CampaignReviewScreenViaTemplate: { campaignId?: string; isEdit?: boolean };
+  CreateCampaignViaTemplate: { campaignId?: string };
+  CampaignProductScreen: { campaignId?: string };
+  CampaignCustomerScreen: { campaignId?: string };
+  CampaignReviewScreenViaTemplate: { campaignId?: string };
 };
 /**
  * @description

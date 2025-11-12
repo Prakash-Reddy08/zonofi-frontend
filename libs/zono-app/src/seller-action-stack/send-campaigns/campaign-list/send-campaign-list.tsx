@@ -61,7 +61,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
 
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignStatus
+    ListFilterKeys.CampaignByStatus
   );
   const imagePreview = getSelectedFilterIds(
     appliedFilters,

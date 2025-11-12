@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { View, Image } from 'react-native';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNil } from 'lodash';
 import { SVGS } from '../../../assets';
 import { Text, TouchableEvent } from '../../../common';
 import Icon from 'react-native-easy-icon';
@@ -17,6 +17,45 @@ interface CampaignItemProps {
   showTargetCount?: boolean;
   needHorizontalSpace?: boolean;
 }
+
+const statusStyles: Record<
+  string,
+  { backgroundColor: string; textColor: string }
+> = {
+  Published: {
+    backgroundColor: colors['lightTheme'].honeyDew,
+    textColor: colors['lightTheme'].checkGreen,
+  },
+  Ended: {
+    backgroundColor: colors['lightTheme'].lightIceBlue,
+    textColor: colors['lightTheme'].brandiesBlue,
+  },
+  'Not Published': {
+    backgroundColor: colors['lightTheme'].lightCream,
+    textColor: colors['lightTheme'].goldenYellow,
+  },
+};
+
+const audienceTypeStyle: Record<
+  string,
+  { backgroundColor: string; textColor: string; title: string }
+> = {
+  static: {
+    backgroundColor: colors['lightTheme'].magnoliaWhite,
+    textColor: colors['lightTheme'].royalViolet,
+    title: 'Standard Campaign',
+  },
+  dynamic: {
+    backgroundColor: colors['lightTheme'].lightCream,
+    textColor: colors['lightTheme'].darkMustard,
+    title: 'Segment Campaign',
+  },
+  ctwa: {
+    backgroundColor: colors['lightTheme'].lightIceBlue,
+    textColor: colors['lightTheme'].brandiesBlue,
+    title: 'CTWA Campaign',
+  },
+};
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
   item,
@@ -40,57 +79,19 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
     );
   }, []);
 
-  const statusStyles: Record<
-    string,
-    { backgroundColor: string; textColor: string }
-  > = {
-    Published: {
-      backgroundColor: colors['lightTheme'].honeyDew,
-      textColor: colors['lightTheme'].checkGreen,
-    },
-    Ended: {
-      backgroundColor: colors['lightTheme'].lightIceBlue,
-      textColor: colors['lightTheme'].brandiesBlue,
-    },
-    'Not Published': {
-      backgroundColor: colors['lightTheme'].lightCream,
-      textColor: colors['lightTheme'].goldenYellow,
-    },
-  };
-
-  const audienceTypeStyle: Record<
-    string,
-    { backgroundColor: string; textColor: string; title: string }
-  > = {
-    static: {
-      backgroundColor: colors['lightTheme'].magnoliaWhite,
-      textColor: colors['lightTheme'].royalViolet,
-      title: 'Standard Campaign',
-    },
-    dynamic: {
-      backgroundColor: colors['lightTheme'].lightCream,
-      textColor: colors['lightTheme'].darkMustard,
-      title: 'Segment Campaign',
-    },
-    ctwa: {
-      backgroundColor: colors['lightTheme'].lightIceBlue,
-      textColor: colors['lightTheme'].brandiesBlue,
-      title: 'CTWA Campaign',
-    },
-  };
-
   const currentStatus = useMemo(() => {
     return statusStyles[item?.status] ?? statusStyles['Not Published'];
   }, [item?.status]);
 
   const audienceType = useMemo(() => {
-    if (item?.isCTWAEnabled) {
+    if (!isNil(item?.adSource)) {
       return audienceTypeStyle['ctwa'];
+    } else if (item?.audienceType === 'dynamic') {
+      return audienceTypeStyle['dynamic'];
+    } else {
+      return audienceTypeStyle['static'];
     }
-    return item?.audienceType && audienceTypeStyle[item.audienceType]
-      ? audienceTypeStyle[item.audienceType]
-      : audienceTypeStyle['static'];
-  }, [item?.audienceType, item?.isCTWAEnabled]);
+  }, [item?.audienceType]);
 
   return (
     <View
@@ -143,16 +144,19 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
             >
               {/* Title + dates */}
               <View>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    globalStyles.mB4,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                  numberOfLines={2}
-                >
-                  {item?.name ?? '-'}
-                </Text>
+                <View style={[globalStyles.flexRow, globalStyles.gap2]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      globalStyles.mB4,
+                      { color: colors['lightTheme'].secondaryBlack },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {item?.name ?? '-'}
+                  </Text>
+                  {item?.isCTWAEnabled && <SVGS.FacebookIcon />}
+                </View>
 
                 <View>
                   {item?.startDate && item?.endDate ? (
@@ -202,16 +206,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                     globalStyles.pH4,
                     globalStyles.pV2,
                     globalStyles.borderRd4,
-                    { backgroundColor: audienceType.backgroundColor },
+                    { backgroundColor: audienceType?.backgroundColor },
                   ]}
                 >
                   <Text
                     style={[
                       globalStyles.ttHovesMedium12,
-                      { color: audienceType.textColor },
+                      { color: audienceType?.textColor },
                     ]}
                   >
-                    {audienceType.title}
+                    {audienceType?.title}
                   </Text>
                 </View>
                 <View

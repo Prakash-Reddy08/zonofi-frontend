@@ -546,7 +546,6 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                 quantity: line?.quantity,
                 productVariantId: line?.productVariantId,
                 unitPrice: line?.unitPrice,
-
                 orderId: line?.orderId,
                 customerId: customerId,
               }) as UpdatedLine

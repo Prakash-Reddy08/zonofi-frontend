@@ -126,7 +126,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
       },
       {
         name: Strings.DELETE,
-        icon: <SVGS.DeleteM />,
+        icon: <SVGS.DeleteM fill={colors['lightTheme'].red70Opacity} />,
         onPress: onDeleteImage,
         color: colors['lightTheme'].red70Opacity,
       },

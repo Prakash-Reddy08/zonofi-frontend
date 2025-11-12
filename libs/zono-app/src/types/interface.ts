@@ -11,6 +11,7 @@ import {
   TreeFilterKeys,
   TrackEventType,
   Invoice,
+  TemplateComponent,
 } from '@zonofi/seller-rtk-store';
 import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
 import { ValidationRule } from '@zonofi/common';
@@ -422,6 +423,53 @@ export interface MappedPaymentDetailsState {
   mappedPaymentDetails: PaymentFieldState[];
   paymentMediaFiles: CollectMediaItem[];
   mappedPaymentInvoice: Invoice[];
+}
+
+export type CampaignTabActions = 'search' | 'filter' | 'download';
+
+export interface CampaignAnalyticsState {
+  funnelData: CampaignFunnelDataState | null;
+  campaignPublishedData: CampaignPublishedData | null;
+  campaignInfoData: CampaignInfoData | null;
+  schedulePeriod: SchedulePeriod | null;
+}
+
+export interface CampaignPublishedData {
+  mediafile: MediaFile;
+  campaignData: CampaignData;
+  template: TemplateComponent[];
+}
+
+export interface CampaignData {
+  campaignName: string;
+  publishedDate: string;
+  productCount: number;
+  customerCount: number;
+}
+
+export interface CampaignInfoData {
+  audienceType: string;
+  assignTo: string;
+  publishedDate: string;
+  updatedDate: string;
+}
+
+export interface SchedulePeriod {
+  startDate: string;
+  endDate: string;
+}
+
+export interface CampaignCustomerWithStat {
+  id: string;
+  customerInfo: {
+    name: string;
+    firmName: string;
+    code: string;
+  };
+  stats: {
+    key: string;
+    value: boolean;
+  }[];
 }
 
 export interface MessageTypeData {
