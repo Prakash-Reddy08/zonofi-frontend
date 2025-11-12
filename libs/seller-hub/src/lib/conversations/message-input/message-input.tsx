@@ -33,6 +33,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     conversationId,
     handleSendMsg,
   });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isMultiline, setIsMultiline] = useState<boolean>(false);
 
   const [selectedOption, setSelectedOption] =
@@ -139,9 +140,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 </span>
               ))}
             </div>
-            <View
+            <div
               className="message-input-mode-backdrop"
-              onPress={(e) => {
+              onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 setExpandedDropdownOptions(false);
