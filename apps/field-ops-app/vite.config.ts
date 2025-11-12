@@ -10,12 +10,12 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
   strategies: 'generateSW',
   srcDir: 'public',
-  // filename: 'sw.js',
-  // injectManifest: {
-  //   swSrc: 'apps/fields-ops-app/public/sw.js',
-  //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-  //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-  // },
+  filename: 'sw.js',
+  injectManifest: {
+    swSrc: 'apps/fields-ops-app/public/sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
   includeAssets: [
     'favicon.ico',
     'favicon-16x16.png',
@@ -57,6 +57,8 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
 };
 
 export default defineConfig({
+  root: __dirname,
+  cacheDir: '../../node_modules/.vite/demo-field-ops-app',
   base: '/',
   server: {
     host: '0.0.0.0',
@@ -76,7 +78,21 @@ export default defineConfig({
     }),
     nxViteTsPaths(),
     // VitePWA({
-    //   ...manifestForPlugIn,
+    //   registerType: 'autoUpdate',
+    //   strategies: 'injectManifest',
+    //   srcDir: 'public',
+    //   filename: 'service-worker.js',
+    //   injectManifest: {
+    //     swSrc: 'apps/field-ops-app/public/service-worker.js',
+    //     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    //     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+    //   },
+    //   devOptions: {
+    //     enabled: true,
+    //     type: 'module',
+    //     navigateFallback: 'index.html',
+    //   },
+    //   manifest: false, // We're only using service worker for caching
     // }),
     // splitVendorChunkPlugin(),
     // analyzer({
