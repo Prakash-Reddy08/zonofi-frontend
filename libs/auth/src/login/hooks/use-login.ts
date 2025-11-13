@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { isEmpty } from 'lodash';
 import { CountryObject } from '@zonofi/i18n';
 import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 import {
@@ -61,6 +64,11 @@ export const useLogin = ({
     emailId: '',
     isEmail: false,
   });
+  const location = useLocation();
+  const mobileInputRef = useRef<HTMLDivElement | null>(null);
+  const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
+    location.pathname === '/login'
+  );
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loginVal, setLoginVal] = useState<string>();
   const [otpToLogin, setOtpToLogin] = useState<string>('');
@@ -105,7 +113,7 @@ export const useLogin = ({
     const inputValue = e.target.value;
 
     // Only allow email on login screen
-    if (loginDetails.isEmail) {
+    if (loginDetails.isEmail && isLoginScreen) {
       setLoginVal(inputValue);
     } else {
       // For non-login screens, only allow numeric input
@@ -129,6 +137,33 @@ export const useLogin = ({
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Only restrict input on non-login screens
+    if (!isLoginScreen) {
+      // Allow navigation keys, backspace, delete, etc.
+      if (
+        e.key === 'Backspace' ||
+        e.key === 'Delete' ||
+        e.key === 'Tab' ||
+        e.key === 'Enter' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown'
+      ) {
+        return;
+      }
+
+      // Only allow numeric input
+      if (!/^\d$/.test(e.key)) {
+        e.preventDefault();
+        setInputErrors({
+          isError: true,
+          errorMsg: 'Only numbers allowed',
+        });
+      }
+    }
+  };
   const validateInput = (val: string): boolean => {
     const isValidEmail = (email: string): boolean => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -136,7 +171,7 @@ export const useLogin = ({
     };
 
     // Only allow email validation on login screen
-    if (loginDetails.isEmail) {
+    if (loginDetails.isEmail && isLoginScreen) {
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,
@@ -166,7 +201,7 @@ export const useLogin = ({
     let payload = {};
 
     // Only allow email on login screen
-    if (loginDetails.isEmail) {
+    if (loginDetails.isEmail && isLoginScreen) {
       payload = {
         authChannel: 'email' as AuthChannel,
         email: loginVal,
@@ -183,11 +218,11 @@ export const useLogin = ({
     if (isValid) {
       sendOTPAPI({ ...payload });
     }
-  }, [loginVal, loginDetails.isEmail, selectedCountry]);
+  }, [loginVal, loginDetails.isEmail, isLoginScreen, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
     // Only allow email on login screen
-    if (loginDetails.isEmail) {
+    if (loginDetails.isEmail && isLoginScreen) {
       setIsLoading(true);
       verifyOTPApiReq({
         authChannel: 'email' as AuthChannel,
@@ -205,11 +240,11 @@ export const useLogin = ({
         mfaStatus: false,
       });
     }
-  }, [loginVal, otpToLogin, loginDetails.isEmail]);
+  }, [loginVal, otpToLogin, loginDetails.isEmail, isLoginScreen]);
 
   const resendOTPInput = () => {
     // Only allow email on login screen
-    if (loginDetails.isEmail) {
+    if (loginDetails.isEmail && isLoginScreen) {
       resendOTPApiReq({ authChannel: 'email' as AuthChannel, email: loginVal });
     } else {
       // For non-login screens, always use mobile
@@ -232,8 +267,14 @@ export const useLogin = ({
   };
 
   useEffect(() => {
-    onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
-  }, [loginVal]);
+    // Only allow email detection on login screen
+    if (isLoginScreen) {
+      onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+    } else {
+      // For non-login screens, always set isEmail to false
+      onUpdateValue('isEmail', false);
+    }
+  }, [loginVal, isLoginScreen]);
 
   useEffect(() => {
     if (sendOTPAPIResponse.isSuccess && sendOTPAPIResponse?.data) {
@@ -290,13 +331,13 @@ export const useLogin = ({
 
   useEffect(() => {
     // Only allow email on login screen
-    if (loginDetails.isEmail) {
+    if (loginDetails.isEmail && isLoginScreen) {
       setOtpToLogin(emailOtp);
     } else {
       // For non-login screens, always use mobile
       setOtpToLogin(mobileOtp);
     }
-  }, [mobileOtp, emailOtp]);
+  }, [mobileOtp, emailOtp, isLoginScreen]);
 
   useEffect(() => {
     if (showOtpInput) {
@@ -325,6 +366,27 @@ export const useLogin = ({
       if (interval) clearInterval(interval);
     };
   }, [timer, resendEnabled, showOtpInput]);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (showOtpInput) {
+          onVerifyOtp();
+        } else {
+          onGenerateOtp();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+
+  useEffect(() => {
+    if (location.pathname === '/login') {
+      setIsLoginScreen(true);
+    }
+  }, [location]);
 
   useEffect(() => {
     if (resendOTPApiRes.isSuccess && resendOTPApiRes.data) {
@@ -335,6 +397,7 @@ export const useLogin = ({
         const resendAttemptsLeft = resendOTPApiRes?.data?.resendAttemptsLeft;
         const message = resendOTPApiRes?.data?.message;
         const timeLeft = resendOTPApiRes?.data?.timeLeft;
+        const uom = resendOTPApiRes?.data?.uom;
         if (message) {
           if (resendAttemptsLeft === 0 && timeLeft) {
             setErrorMessage(message);
@@ -349,7 +412,7 @@ export const useLogin = ({
       //@ts-ignore
       if (resendOTPApiRes?.error?.status === 404) {
         // Only allow email on login screen
-        if (loginDetails.isEmail) {
+        if (loginDetails.isEmail && isLoginScreen) {
           sendOTPAPI({ authChannel: 'email' as AuthChannel, email: loginVal });
         } else {
           // For non-login screens, always use mobile
@@ -367,23 +430,48 @@ export const useLogin = ({
   }, [resendOTPApiRes]);
 
   useEffect(() => {
-    if (loginDetails.phoneNumber || loginDetails.emailId) {
+    if (loginDetails.phoneNumber || (loginDetails.emailId && isLoginScreen)) {
       setShowOtpInput(true);
     }
-  }, [loginDetails.isEmail, loginDetails.phoneNumber, loginDetails.emailId]);
+  }, [
+    loginDetails.isEmail,
+    loginDetails.phoneNumber,
+    loginDetails.emailId,
+    isLoginScreen,
+  ]);
 
   useEffect(() => {
     if (loginDetails.phoneNumber) {
       setShowOtpInput(true);
       setLoginVal(loginDetails.phoneNumber.replace('091', ''));
       onUpdateValue?.('isEmail', false);
-    } else if (loginDetails?.emailId) {
+    } else if (loginDetails?.emailId && isLoginScreen) {
       // Only allow email on login screen
       setShowOtpInput(true);
       setLoginVal(loginDetails.emailId);
       onUpdateValue?.('isEmail', true);
     }
-  }, [loginDetails?.emailId, loginDetails.phoneNumber]);
+  }, [isLoginScreen]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
 
   return {
     loginVal,
@@ -406,12 +494,16 @@ export const useLogin = ({
     inputErrors,
     validateInput,
     setInputErrors,
+    isLoginScreen,
+    setIsLoginScreen,
     handleInputChange,
+    handleKeyDown,
     isLoading,
     selectedCountry,
     setSelectedCountry,
     countryDrawerOpen,
     closeCountriesDrawer,
     openCountriesDrawer,
+    mobileInputRef,
   };
 };

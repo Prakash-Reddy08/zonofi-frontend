@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { ZoHubInputText } from '../zo-hub-input/zo_hub_input';
 import './login.scss';
 import { isEmpty } from 'lodash';
@@ -68,9 +68,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   verifyOTPApiReq,
 }) => {
   const navigator = useNavigate();
-  const mobileInputRef = useRef<HTMLDivElement | null>(null);
   const {
     loginVal,
+    setLoginVal,
     otpToLogin,
     setOtpToLogin,
     isEmail,
@@ -86,12 +86,14 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setErrorMessage,
     inputErrors,
     validateInput,
+    isLoginScreen,
     isLoading,
     selectedCountry,
     setSelectedCountry,
     countryDrawerOpen,
     openCountriesDrawer,
     closeCountriesDrawer,
+    mobileInputRef,
   } = useLogin({
     emailOtp,
     mobileOtp,
@@ -103,42 +105,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     verifyOTPApiRes,
     verifyOTPApiReq,
   });
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Enter') {
-        if (showOtpInput) {
-          onVerifyOtp();
-        } else {
-          onGenerateOtp();
-        }
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      const anchorEl = mobileInputRef.current;
-      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
-
-      if (
-        countryDrawerOpen &&
-        anchorEl &&
-        !anchorEl.contains(event.target as Node) &&
-        drawerEl &&
-        !drawerEl.contains(event.target as Node)
-      ) {
-        closeCountriesDrawer();
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [countryDrawerOpen]);
 
   return (
     <SignUpContainer
@@ -163,7 +129,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             <>
               <div ref={mobileInputRef} className="input-container">
                 <ZoHubInputText
-                  title={'Mobile Number / Email Id'}
+                  title={
+                    isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
+                  }
                   name={'email'}
                   required={true}
                   startAdornment={
@@ -204,6 +172,15 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         value = e.target.value;
                       }
                       inputErrors?.isError && validateInput(value);
+                      if (!isLoginScreen && isNaN(Number(value))) {
+                        setErrorMessage('Please enter a valid mobile number');
+                      } else if (isLoginScreen) {
+                        setErrorMessage('');
+                        setLoginVal(value);
+                      } else if (!isLoginScreen && !isNaN(Number(value))) {
+                        setErrorMessage('');
+                        setLoginVal(value);
+                      }
                     },
                     maxLength: !isEmail
                       ? digitCounts[selectedCountry?.code]
