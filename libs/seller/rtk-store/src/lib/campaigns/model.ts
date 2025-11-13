@@ -1105,7 +1105,7 @@ export interface CampaignAudienceResponse {
       createdAt: string;
       dynamicSegmentId?: string;
       customerGroupId?: string;
-      customerGroupType?: 'SEGMENT' | 'ROUTE';
+      customerGroupType?: 'SEGMENT' | 'ROUTE' | 'CUSTOMER_LIFE_CYCLE';
       customerId?: string;
       name: string;
     }[];
