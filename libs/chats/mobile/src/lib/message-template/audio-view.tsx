@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, Animated, ActivityIndicator } from 'react-native';
 import { isEmpty } from 'lodash';
-import Svg, { Rect } from 'react-native-svg';
 import Sound from 'react-native-sound';
 import { FileParams, theme } from '@zonofi/common';
 import { TouchableEvent } from '../touchable-event';
@@ -9,16 +8,14 @@ import { ChatSVGS, useHandleMediaDownload } from '@zonofi/chats-common';
 import { ACTUAL_WIDTH } from '../styles';
 import { useFileDownloader } from '../helpers';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { WaveformComp } from './waveform-comp';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface AudioViewParams extends FileParams {
   onLongPress?: () => void;
   canDownlaod?: boolean;
 }
 
-const barWidth = 2;
-const barGap = 1;
-const barColor = '#D9D9D9';
-const playedColor = '#595959';
 const width = ACTUAL_WIDTH / 3;
 const height = 40;
 
@@ -37,6 +34,29 @@ export const AudioView: React.FC<AudioViewParams> = ({
   const soundRef = useRef<Sound | null>(null);
 
   const { downloadFile, loading } = useFileDownloader();
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (soundRef.current) {
+          soundRef.current.stop(() => {
+            soundRef.current?.release();
+            soundRef.current = null;
+          });
+        }
+
+        if (animationRef.current) {
+          animationRef.current.stop();
+          animationRef.current = null;
+        }
+
+        progressAnim.setValue(0);
+        setIsPlaying(false);
+        setPauseTime(0);
+        setAudioDuration(0);
+      };
+    }, [])
+  );
 
   const onError = () => {
     dispatch(
@@ -153,16 +173,6 @@ export const AudioView: React.FC<AudioViewParams> = ({
     }
   };
 
-  const bars = useMemo(() => {
-    const totalBars = Math.floor(width / (barWidth + barGap));
-    return Array.from({ length: totalBars }, () => Math.random() * 0.6 + 0.4);
-  }, []);
-
-  const animatedWidth = progressAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, width],
-  });
-
   return (
     <View style={styles.wrapper}>
       <TouchableEvent
@@ -174,57 +184,8 @@ export const AudioView: React.FC<AudioViewParams> = ({
         {isPlaying ? <ChatSVGS.PauseIcon /> : <ChatSVGS.PlayIcon />}
       </TouchableEvent>
 
-      <View>
-        {/* Base waveform */}
-        <Svg width={width} height={height}>
-          {bars.map((amp, i) => {
-            const barH = amp * height * 0.6;
-            const x = i * (barWidth + barGap);
-            const y = (height - barH) / 2;
-            return (
-              <Rect
-                key={`bar-${i}`}
-                x={x}
-                y={y}
-                width={barWidth}
-                height={barH}
-                rx={barWidth / 2}
-                fill={barColor}
-              />
-            );
-          })}
-        </Svg>
-
-        {/* Animated overlay */}
-        <Animated.View
-          style={[
-            styles.animatedView,
-            {
-              width: animatedWidth,
-              height,
-            },
-          ]}
-        >
-          <Svg width={width} height={height}>
-            {bars.map((amp, i) => {
-              const barH = amp * height * 0.6;
-              const x = i * (barWidth + barGap);
-              const y = (height - barH) / 2;
-              return (
-                <Rect
-                  key={`played-${i}`}
-                  x={x}
-                  y={y}
-                  width={barWidth}
-                  height={barH}
-                  rx={barWidth / 2}
-                  fill={playedColor}
-                />
-              );
-            })}
-          </Svg>
-        </Animated.View>
-      </View>
+      {/* waveform */}
+      <WaveformComp width={width} height={height} progressAnim={progressAnim} />
 
       {canDownlaod && generateLinkParams && (
         <TouchableEvent
@@ -252,11 +213,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 5,
     gap: 12,
-  },
-  animatedView: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    overflow: 'hidden',
   },
 });
