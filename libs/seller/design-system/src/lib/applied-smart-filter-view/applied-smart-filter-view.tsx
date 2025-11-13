@@ -20,7 +20,7 @@ import {
   updateListInputItemWithSearch,
   TreeInput,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -382,7 +382,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         style={[
                           styles.filterContainer,
                           {
+                            gap: 4,
                             padding: 4,
+                            margin: 0,
                           },
                         ]}
                       >
@@ -392,7 +394,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             {
                               backgroundColor: theme.enableEdit
                                 ? colors.white.color
-                                : '#6BBE4D',
+                                : '#164B68',
                             },
                           ]}
                         >
@@ -412,17 +414,17 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           style={[
                             styles.regularText,
                             {
-                              color: theme.text.primary,
+                              color: '#000',
                               ...theme.fontConfig.regular,
                               minWidth: 78,
-                              marginLeft: 4,
-                              marginRight: 0,
+                              fontSize: 14,
+                              fontWeight: '400',
                             },
                           ]}
                         >
                           {key}
                         </Text>
-                        <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                        {/* <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
                           <Icon
                             type="font-awesome"
                             name={
@@ -433,8 +435,29 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
                             size={18}
                           />
-                        </View>
-                        <div>
+                        </View> */}
+                        <div style={{ paddingTop: 1, marginInline: 2 }}>
+                          {dropDown?.id === key && dropDown.isOpen ? (
+                            <SHARED_SVGS.SelectArrowUpComp
+                              width={20}
+                              height={20}
+                              style={{
+                                fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            />
+                          ) : (
+                            <SHARED_SVGS.SelectArrowDownComp
+                              width={20}
+                              height={20}
+                              style={{
+                                fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            />
+                          )}
+                        </div>
+                        {/* <div>
                           <TouchableOpacity
                             style={[
                               styles.circle,
@@ -456,6 +479,25 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               color={colors.grey.secondary}
                             />
                           </TouchableOpacity>
+                        </div> */}
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            marginRight: 4,
+                          }}
+                          onClick={() => handleItemCancellation(key)}
+                        >
+                          <SHARED_SVGS.CloseIconNewComp
+                            width={16}
+                            height={16}
+                            style={{
+                              fill: colors.grey.tertiary,
+                              transition: 'all 0.2s ease',
+                            }}
+                          />
                         </div>
                       </View>
                     )
@@ -757,7 +799,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         >
           <span
             style={{
-              ...theme.fontConfig.bold,
+              ...theme.fontConfig.regular,
               fontSize: 14,
               whiteSpace: 'nowrap',
             }}
@@ -788,9 +830,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           >
             <Text
               style={{
-                color: theme.enableEdit ? colors.white.color : '#6BBE4D',
+                color: theme.enableEdit ? colors.white.color : '#DD360C',
                 fontSize: 14,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               Clear All Filters

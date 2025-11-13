@@ -657,6 +657,16 @@ export interface RemoveProductFromCampaignRequest {
   sellerWorkspaceId: string;
 }
 
+export interface RemoveAllProductFromCampaignRequest {
+  campaignId: string;
+  sellerWorkspaceId: string;
+  body: {
+    productVariantIds: number[];
+    productFilters?: Record<string, any>;
+    isSelectAllProducts?: boolean;
+  };
+}
+
 export interface RemoveCustomerFromCampaigntResponse {
   message: string;
 }
@@ -1055,6 +1065,7 @@ export interface CampaignDataProps {
   dynamicSegmentIds?: string[];
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;

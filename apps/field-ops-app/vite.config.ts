@@ -1,12 +1,18 @@
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-// import { analyzer } from 'vite-bundle-analyzer';
+import { analyzer } from 'vite-bundle-analyzer';
 import { createViteConfig } from '../../tools/vite/vite.common';
 
-export const manifestForPlugIn: Partial<VitePWAOptions> = {
+const VitePWAPluginOptions: Partial<VitePWAOptions> = {
+  strategies: 'injectManifest',
+  srcDir: 'src/sw',
+  filename: 'fo-sw.js',
   registerType: 'autoUpdate',
-  strategies: 'generateSW',
-  srcDir: 'public',
+  injectManifest: {
+    swSrc: 'src/sw/fo-sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
   includeAssets: [
     'favicon.ico',
     'favicon-16x16.png',
@@ -14,14 +20,22 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    short_name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    description: 'Seller Hub PWA App',
+    name: process.env['NX_FIELD_OPS_SHORTCUT'] || 'Field Ops App',
+    short_name: process.env['NX_FIELD_OPS_SHORTCUT'],
+    description: 'Field Ops PWA App',
     icons: [
-      { src: '/seller/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/seller/icon-512x512.png', sizes: '512x512', type: 'image/png' },
       {
-        src: '/seller/apple-touch-icon.png',
+        src: 'icon-192x192.png',
+        sizes: '192x192',
+        type: 'image/png',
+      },
+      {
+        src: 'icon-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+      },
+      {
+        src: 'apple-touch-icon.png',
         sizes: '180x180',
         type: 'image/png',
       },
@@ -56,12 +70,10 @@ export default createViteConfig({
   },
 
   plugins: [
-    VitePWA({
-      ...manifestForPlugIn,
+    VitePWA(VitePWAPluginOptions),
+    analyzer({
+      analyzerMode: 'json',
     }),
-    // analyzer({
-    //   analyzerMode: 'json',
-    // }),
   ],
 
   svgrPlugin: {

@@ -10,7 +10,6 @@ import {
   Product,
   CategoryFilterItem,
   ProductVariants,
-  useRemoveProductFromCampaignMutation,
   dispatch,
   updateSearchKey,
   getSearchActiveScreen,
@@ -23,6 +22,7 @@ import {
   actionToastContent,
   ColumnKey,
   ColumnConfig,
+  useRemoveAllProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -33,6 +33,7 @@ import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
+import { SVGS } from '@zonofi/commerce-design-system';
 interface ProductsListProps {
   setWarningModal: React.Dispatch<
     React.SetStateAction<{
@@ -52,13 +53,14 @@ export const useProductsList = (props: ProductsListProps) => {
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedAllProducts, setSelectedAllProducts] = useState(false);
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const [fetchProdctFilters, productFiltersResponse] =
     useGetCampaignProductsMutation();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
-    useRemoveProductFromCampaignMutation();
+    useRemoveAllProductFromCampaignMutation();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -90,7 +92,12 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProductFromCampaign({
       campaignId,
       sellerWorkspaceId: workspace.id,
-      productVariantIds,
+      body: {
+        productVariantIds: productVariantIds,
+        ...(selectedAllProducts
+          ? { isSelectAllProducts: true, productFilters: {} }
+          : {}),
+      },
     });
   };
 
@@ -341,8 +348,9 @@ export const useProductsList = (props: ProductsListProps) => {
     ) ?? [];
 
   const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length > 0
+    checkboxIcon: selectedAllProducts
+      ? SVGS.Checked
+      : selectedIds?.length > 0
         ? selectedData?.every((x) => selectedIds?.includes(x))
           ? SHARED_SVGS.CheckBoxBlueSVG
           : SHARED_SVGS.Neutral
@@ -353,7 +361,29 @@ export const useProductsList = (props: ProductsListProps) => {
       } else {
         selectedData && setSelectedIds([...selectedIds, ...selectedData]);
       }
+      setSelectedAllProducts(false);
     },
+    options: [
+      {
+        text: 'Select this Page',
+        onClick: () => {
+          setSelectedAllProducts(false);
+          setSelectedIds([...selectedIds, ...selectedData]);
+
+          // const newSelectedIds = Array.from(
+          //   new Set([...(selectedIds ?? []), ...selectedData])
+          // );
+
+          // setSelectedIds(newSelectedIds ?? []);
+        },
+      },
+      {
+        text: 'Select all products',
+        onClick: () => {
+          setSelectedAllProducts(true);
+        },
+      },
+    ],
   };
 
   const getTableData = (data: Product[]) => {
@@ -379,10 +409,20 @@ export const useProductsList = (props: ProductsListProps) => {
           image: (
             <div
               onClick={() => {
-                if (selectedIds?.includes(product?.id)) {
-                  setSelectedIds(selectedIds?.filter((x) => x !== product?.id));
+                if (selectedAllProducts) {
+                  const filterSelect = selectedData?.filter(
+                    (each) => each !== product?.id
+                  );
+                  setSelectedIds(filterSelect ?? []);
+                  setSelectedAllProducts(false);
                 } else {
-                  setSelectedIds([...selectedIds, product?.id]);
+                  if (selectedIds?.includes(product?.id)) {
+                    setSelectedIds(
+                      selectedIds?.filter((x) => x !== product?.id)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, product?.id]);
+                  }
                 }
               }}
               style={{
@@ -393,9 +433,11 @@ export const useProductsList = (props: ProductsListProps) => {
             >
               <img
                 src={
-                  selectedIds?.includes(product?.id)
+                  selectedAllProducts
                     ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.CheckBoxDefault
+                    : selectedIds?.includes(product?.id)
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
                   height: 16,
@@ -502,7 +544,8 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProduct,
     listInputItems,
     textInputsItems,
-
+    selectedAllProducts,
+    setSelectedAllProducts,
     isSuccess: removeProductFromCampaignResponse?.isSuccess,
   };
   return {
