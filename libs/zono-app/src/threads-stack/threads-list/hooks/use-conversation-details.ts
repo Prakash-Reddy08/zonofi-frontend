@@ -10,8 +10,6 @@ import {
   useLazyGetConversationsQuery,
   dispatch,
   ConversationMessage,
-  useLazyGetChannelDetailsQuery,
-  updateConversationChannelId,
   getConversationChannelId,
 } from '@zonofi/seller-rtk-store';
 import { usePublishMessage } from '@zonofi/chats-common';
@@ -33,21 +31,18 @@ export const useConversationDetails = (
   const [listLoader, setListLoader] = useState(true);
   const [sendLoader, setSendLoader] = useState(false);
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
-  const [channelId, setChannelId] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
-  const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
   const { publishMessage } = usePublishMessage();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
   const currentConversation = useAppSelector(getCurrentConversation);
-  const { customerId = '' } = currentConversation ?? {};
-
+  const channelId = useAppSelector(getConversationChannelId);
   const waConfig = useAppSelector(getWaConfig);
   const waConfigId = waConfig?.id;
 
@@ -73,22 +68,6 @@ export const useConversationDetails = (
       dispatch(updateCurrentConversation(conversation));
     }
   }, [conversationsApiResponse]);
-
-  useEffect(() => {
-    if (customerId) {
-      const payload = {
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-        customerId,
-        channelType: 'C',
-      };
-      channelDetailsApi(payload)?.then((res) => {
-        if (res?.data) {
-          setChannelId(res?.data?.id);
-        }
-      });
-    }
-  }, [customerId]);
 
   /** cleanup poll on unmount */
   useEffect(() => {
@@ -193,7 +172,7 @@ export const useConversationDetails = (
         setSendLoader(false);
       }
     },
-    [conversationId, messageInput, customerId]
+    [conversationId, messageInput]
   );
 
   const handleSortOrderChange = () => {
@@ -223,7 +202,6 @@ export const useConversationDetails = (
         messagesApiResponse.isFetching),
     sortOrder,
     handleSortOrderChange,
-    channelId,
     onRefresh,
     refreshing,
   };

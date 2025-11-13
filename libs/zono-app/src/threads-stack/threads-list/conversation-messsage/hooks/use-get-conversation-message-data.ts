@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConversationMessageCardProps } from '../conversation-message-card';
 import {
   displayDateTime,
-  GenerateLinkParams,
   getButtonsFromTemplate,
   getInteractiveTemplateWithButtons,
   getMediaTemplateFromObject,
@@ -78,7 +77,6 @@ export const useGetConversationMessageData = ({
       updateMediaUrl(msgMedia);
     }
   }, [msgMedia]);
-
   const updateMediaUrl = useCallback(
     async (media: Media[]) => {
       if (media.length) {
@@ -110,7 +108,7 @@ export const useGetConversationMessageData = ({
         }
       }
     },
-    [msgId]
+    [msgId, channelId]
   );
 
   const text = textSchema.safeParse(msgText).success ? msgText : undefined;

@@ -1,16 +1,11 @@
 import React from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
-import {
-  ConversationData,
-  dispatch,
-  updateCurrentConversation,
-} from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
+import { ConversationData } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
 import { Strings } from '../../../locales';
@@ -25,7 +20,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   onMorePress,
   onAssignMemberPress,
 }) => {
-  const navigation = useNavigation();
   const {
     conversationsData,
     nextToken,
@@ -34,6 +28,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     handleEndReached,
     isPageLoading,
     loading,
+    onCoversationItemPress,
   } = useConversationsList();
 
   return (
@@ -57,16 +52,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
             <ConversationCard
               key={item?.conversationId}
               item={item}
-              onItemPress={() => {
-                dispatch(updateCurrentConversation(item));
-                // @ts-ignore
-                navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-                  screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
-                  params: {
-                    conversationId: item?.conversationId,
-                  },
-                });
-              }}
+              onItemPress={() => onCoversationItemPress(item)}
               onMorePress={(id, name, status) =>
                 onMorePress({ id, name, status })
               }
