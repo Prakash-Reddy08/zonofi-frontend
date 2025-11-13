@@ -5,7 +5,6 @@ import {
   SalesTeamDetailsList,
   TeamMemberDataValidationType,
 } from './interface';
-import { splitPhoneNumber } from '@zonofi/common';
 
 interface AddSalesMemberDetailsProps {
   addSalesTeamDetails: SalesTeamDetailsList;
@@ -94,20 +93,8 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
             }
           },
         }}
-        endAdornment={
-          <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-            {addSalesTeamDetails?.mobile.length}/{digitMaxCount}
-          </span>
-        }
         name="mobile2"
         onBlur={() => {}}
-        // onBlur={(text) => {
-        //   const value = text.replace(/\D/g, ''); // Remove non-numeric characters
-        //   if (value.length <= 15) {
-        //     // Allow only up to 10 digits
-        //     updateSalesTeamDetails('mobile', value);
-        //   }
-        // }}
       />
 
       <ZoInputText
