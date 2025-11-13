@@ -11,7 +11,8 @@ import { useFileDownloader } from '../helpers';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 interface AudioViewParams extends FileParams {
-  onLongPress: () => void;
+  onLongPress?: () => void;
+  canDownlaod?: boolean;
 }
 
 const barWidth = 2;
@@ -24,6 +25,7 @@ const height = 40;
 export const AudioView: React.FC<AudioViewParams> = ({
   link = '',
   filename = '',
+  canDownlaod = true,
   onLongPress = () => {},
   generateLinkParams,
 }) => {
@@ -166,7 +168,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
       <TouchableEvent
         disabled={isEmpty(filename) || isLoading}
         onPress={togglePlay}
-        onLongPress={onLongPress}
+        onLongPress={() => onLongPress?.()}
         style={{ opacity: isEmpty(filename) || isLoading ? 0.6 : 1 }}
       >
         {isPlaying ? <ChatSVGS.PauseIcon /> : <ChatSVGS.PlayIcon />}
@@ -224,7 +226,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
         </Animated.View>
       </View>
 
-      {generateLinkParams && (
+      {canDownlaod && generateLinkParams && (
         <TouchableEvent
           disabled={isEmpty(filename)}
           onPress={(e) => {

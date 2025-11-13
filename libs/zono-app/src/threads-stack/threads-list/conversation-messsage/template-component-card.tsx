@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { TemplateComponentsProps } from '@zonofi/common/hooks/render-template-ui';
 import { FileParams } from '@zonofi/common/types/interface';
-import { LocationView, MessageBody } from '@zonofi/chats-native';
+import { AudioView, LocationView, MessageBody } from '@zonofi/chats-native';
 import { ACTUAL_WIDTH } from '../../../constants';
 import { LocationItem } from '@zonofi/common';
 
@@ -62,7 +62,20 @@ export const TemplateComponentsCard: TemplateComponentsProps = {
   banner: () => null,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   button: () => null,
-  audio: (_x: string, _y: string, file?: FileParams[]) => null,
+  audio: (_x: string, _y: string, file?: FileParams[]) =>
+    file ? (
+      <View style={styles.msgContentsNode}>
+        {file?.map(({ link, filename, generateLinkParams }, index) => (
+          <AudioView
+            key={index}
+            link={link}
+            filename={filename}
+            generateLinkParams={generateLinkParams}
+            canDownlaod={false}
+          />
+        ))}
+      </View>
+    ) : null,
   location: (_x: string, _y: string, file?: FileParams[]) =>
     file ? (
       <View style={styles.msgContentsNode}>
