@@ -18,7 +18,6 @@ export interface ConversationMessageCardProps {
   pubnubMessage: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
-  channelId?: string;
   isInternalNote?: boolean;
   isWidgetChat?: boolean;
   message?: {
@@ -32,7 +31,6 @@ export const ConversationMessageCard: React.FC<
   pubnubMessage,
   timetoken,
   stats,
-  channelId,
   isInternalNote,
   isWidgetChat,
   message,
@@ -48,7 +46,6 @@ export const ConversationMessageCard: React.FC<
   } = useGetConversationMessageData({
     pubnubMessage,
     timetoken,
-    channelId,
   });
 
   const renderedComponents = useRenderTemplateUi(

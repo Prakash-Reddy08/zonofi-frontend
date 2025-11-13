@@ -86,6 +86,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
 
   const onMediaLink = async (action: 'open' | 'download') => {
     if (generateLinkParams) await getMedia(generateLinkParams, action);
+    else if (link) onSuccess(link, action);
   };
 
   // 🎵 Play audio and sync animation

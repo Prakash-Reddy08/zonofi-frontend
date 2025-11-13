@@ -11,6 +11,8 @@ import {
   dispatch,
   ConversationMessage,
   useLazyGetChannelDetailsQuery,
+  updateConversationChannelId,
+  getConversationChannelId,
 } from '@zonofi/seller-rtk-store';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';

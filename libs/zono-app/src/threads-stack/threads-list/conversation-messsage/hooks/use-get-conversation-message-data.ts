@@ -20,13 +20,17 @@ import {
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 import { useGetPresignedUrl } from '@zonofi/chats-common';
+import {
+  getConversationChannelId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const useGetConversationMessageData = ({
   pubnubMessage,
   timetoken,
-  channelId,
 }: ConversationMessageCardProps) => {
   const { getPresignedUrl } = useGetPresignedUrl();
+  const channelId = useAppSelector(getConversationChannelId);
 
   const {
     actionBy,
