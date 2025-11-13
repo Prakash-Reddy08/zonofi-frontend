@@ -142,21 +142,26 @@ export const AudioView: React.FC<AudioViewParams> = ({
     }
 
     if (isPlaying) {
-      // Pause logic
+      sound.pause();
+      animationRef.current?.stop();
+
       sound.getCurrentTime((time) => {
         const duration = sound.getDuration();
         const progress = duration ? time / duration : 0;
         setPauseTime(progress);
-        progressAnim.stopAnimation((val) => setPauseTime(val));
-        sound.pause();
-        setIsPlaying(false);
+        progressAnim.setValue(progress);
       });
+
+      setIsPlaying(false);
     } else {
       // Resume logic
       const duration = sound.getDuration();
       const fromSec = pauseTime * duration;
 
       sound.setCurrentTime(fromSec);
+      startAnimation(audioDuration, pauseTime);
+      setIsPlaying(true);
+
       setTimeout(() => {
         sound.play((success) => {
           setIsPlaying(false);
@@ -166,10 +171,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
             setTimeout(() => progressAnim.setValue(0), 500);
           }
         });
-      }, 100);
-
-      startAnimation(audioDuration, pauseTime);
-      setIsPlaying(true);
+      }, 50);
     }
   };
 
