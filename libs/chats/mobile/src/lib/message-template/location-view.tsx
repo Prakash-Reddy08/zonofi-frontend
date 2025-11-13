@@ -9,7 +9,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../styles';
 
 interface LocationViewParams {
   location: LocationItem;
-  onLongPress: () => void;
+  onLongPress?: () => void;
   templateName?: string;
 }
 
@@ -30,7 +30,10 @@ export const LocationView: React.FC<LocationViewParams> = ({
     : null;
 
   return (
-    <TouchableEvent onPress={onLocationPress} onLongPress={onLongPress}>
+    <TouchableEvent
+      onPress={onLocationPress}
+      onLongPress={() => onLongPress?.()}
+    >
       {base64Uri ? (
         <Image
           source={{ uri: base64Uri }}

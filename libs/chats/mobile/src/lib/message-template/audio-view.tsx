@@ -243,7 +243,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
   );
 };
 
-export const styles = StyleSheet.create({
+const styles = StyleSheet.create({
   wrapper: {
     position: 'relative',
     flexDirection: 'row',
