@@ -15,7 +15,7 @@ import {
   useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface FormState {
   gstin: string;
@@ -185,7 +185,6 @@ export const useAddPrincipalUser = ({
     useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>();
-  const dialCode = i18nService.getCurrentDialCode();
 
   const handleInputChange = (name: keyof FormState, value: string) => {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -284,20 +283,27 @@ export const useAddPrincipalUser = ({
   };
 
   useEffect(() => {
-    const formattedDialCode = dialCode?.startsWith('+')
-      ? dialCode
-      : `+${dialCode || ''}`;
+    if (isOpen.isOpen && isOpen.text === 'Edit' && formData?.mobileNumber) {
+      const phone = splitPhoneNumber(formData.mobileNumber);
+      if (phone.dialCode) {
+        i18nService.setCurrentDialCode(phone.dialCode);
 
-    let foundCountry = COUNTRIES_DATA.find(
-      (x) => x.dial_code === formattedDialCode
-    );
+        const formattedDialCode = phone.dialCode.startsWith('+')
+          ? phone.dialCode
+          : `+${phone.dialCode}`;
 
-    if (!foundCountry) {
-      foundCountry = COUNTRIES_DATA.find((x) => x.code === 'IN');
+        const country =
+          COUNTRIES_DATA.find((x) => x.dial_code === formattedDialCode) ||
+          COUNTRIES_DATA.find((x) => x.code === 'IN');
+
+        setSelectedCountry(country);
+      }
+    } else {
+      // Default to India if nothing is open or editable
+      const defaultCountry = COUNTRIES_DATA.find((x) => x.code === 'IN');
+      setSelectedCountry(defaultCountry);
     }
-
-    setSelectedCountry(foundCountry);
-  }, [dialCode]);
+  }, [isOpen.isOpen, isOpen.text, formData?.mobileNumber]);
 
   const submitForm = async () => {
     setIsSubmitting(true);
