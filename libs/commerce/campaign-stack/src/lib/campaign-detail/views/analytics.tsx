@@ -200,9 +200,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
@@ -345,15 +345,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 ? campaignData.productView === 'LIST'
                   ? '#8C3CFF'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#d9d9d9'
-                  : '#D99100'
+                    ? '#d9d9d9'
+                    : '#D99100'
                 : '-',
               color: campaignData.productView
                 ? campaignData.productView === 'LIST'
                   ? '#fff'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#000'
-                  : '#fff'
+                    ? '#000'
+                    : '#fff'
                 : '#fff',
             }}
           >
@@ -361,8 +361,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
               ? campaignData.productView === 'LIST'
                 ? 'One Frame'
                 : campaignData.productView === 'CUSTOM'
-                ? 'Custom'
-                : 'Carousel'
+                  ? 'Custom'
+                  : 'Carousel'
               : '-'}
           </div>
         </div>

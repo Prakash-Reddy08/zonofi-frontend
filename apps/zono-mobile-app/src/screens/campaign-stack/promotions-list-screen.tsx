@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import {
   Route,
@@ -18,6 +18,7 @@ import {
   AppliedFilters,
   FilterSelectionItemOptions,
   ScreenWrapper,
+  TemplateComponentTypeEnum,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -38,6 +39,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions } from '@react-navigation/native';
 import { isAndroid } from '@zonofi/common';
+import { upperCase } from 'lodash';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -71,16 +73,24 @@ export const PromotionsListScreen: React.FC<
     });
   }, []);
 
-  const onCampaignItemPress = (item: CampaignItem) => {
+  const onCampaignItemPress = useCallback((item: CampaignItem) => {
+    const showImageForTemplate =
+      item?.template?.components?.some(
+        (comp) =>
+          upperCase(comp.type) === TemplateComponentTypeEnum.header &&
+          upperCase(comp.format) === TemplateComponentTypeEnum.image
+      ) ?? false;
+
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
         fromScreen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+        isMediaVisible: showImageForTemplate,
       },
     });
-  };
+  }, []);
 
   const sceneList: Route[] = React.useMemo(() => {
     return [

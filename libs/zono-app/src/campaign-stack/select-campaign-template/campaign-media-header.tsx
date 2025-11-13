@@ -52,7 +52,7 @@ export const CampaignMediaHeader: React.FC<CampaignMediaHeaderProps> = ({
         <Icon
           type={'fontisto'}
           name={'radio-btn-active'}
-          color={colors['lightTheme'].dodgerBlue}
+          color={colors['lightTheme'].brandiesBlue}
           size={16}
         />
         <Text

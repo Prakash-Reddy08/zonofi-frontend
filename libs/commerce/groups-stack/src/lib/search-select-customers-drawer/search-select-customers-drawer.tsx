@@ -187,10 +187,10 @@ export const SearchSelectCustomersDrawer: React.FC<
                   item?.customerLifeCycleGroups?.length > 0)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
-                  ? SHARED_SVGS.NeutralGrey
-                  : customersIds?.includes(item.id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                    ? SHARED_SVGS.NeutralGrey
+                    : customersIds?.includes(item.id)
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.UncheckedBox
               }
               alt=""
               width={'15px'}

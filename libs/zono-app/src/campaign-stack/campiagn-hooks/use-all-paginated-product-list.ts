@@ -7,7 +7,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 
-export const useAllPaginatedProductList = (isEdit: boolean) => {
+export const useAllPaginatedProductList = () => {
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const channel = useAppSelector(getCurrentChannel);
   const searchKey = useAppSelector(getSearchKey);
@@ -29,7 +29,6 @@ export const useAllPaginatedProductList = (isEdit: boolean) => {
     customerId: customerId,
     ...(isFocus && searchKey ? { searchKey } : {}),
     isSearchPaginated: true,
-    needApiCall: !isEdit,
   });
 
   useEffect(() => {

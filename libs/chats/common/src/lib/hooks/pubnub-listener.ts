@@ -265,10 +265,10 @@ export const usePubnubListener = () => {
   // Handle objects events
   const handleObjectsEvent = useCallback(
     (event: Subscription.AppContextObject) => {
-      console.log(
-        'pubnub-listener Debug: handleObjectsEvent function: ',
-        event
-      );
+      // console.log(
+      //   'pubnub-listener Debug: handleObjectsEvent function: ',
+      //   event
+      // );
       try {
         const { channel, message } = event;
         const { data, type } = message;

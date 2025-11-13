@@ -29,7 +29,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import { getData as getParsedData } from '../utils/utils';
 import {
@@ -82,7 +82,6 @@ export const useErpDispatchInboundView = (
     useUpdateProcessingStatusMutation();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-  const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
   const [tabs, setTabs] = useState(['All']);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -746,13 +745,19 @@ export const useErpDispatchInboundView = (
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

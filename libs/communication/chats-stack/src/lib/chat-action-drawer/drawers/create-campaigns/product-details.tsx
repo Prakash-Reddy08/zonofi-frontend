@@ -360,8 +360,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                   !product?.enabled
                     ? SHARED_SVGS.ChechBoxGreySVG
                     : selectedIds?.includes(product?.productVariantId)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.CheckBoxDefault
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
                   height: 15,

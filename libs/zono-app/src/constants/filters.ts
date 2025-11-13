@@ -8,7 +8,7 @@ import {
   TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions, TemplateTypeEnum } from '../types';
-import { Strings } from '../locales';
+import { createLazyStringsObject, Strings } from '../locales';
 
 // Getter function that returns the filters map
 const getListFiltersMapInternal = (): Partial<ListFilterInput> => ({
@@ -150,20 +150,10 @@ const getListFiltersMapInternal = (): Partial<ListFilterInput> => ({
   },
 });
 
-// Export as getter with Proxy to maintain the same API
-export const LIST_FILTERS_MAP = new Proxy({} as Partial<ListFilterInput>, {
-  get(_target, prop) {
-    const filters = getListFiltersMapInternal();
-    return filters[prop as keyof typeof filters];
-  },
-  ownKeys() {
-    return Reflect.ownKeys(getListFiltersMapInternal());
-  },
-  getOwnPropertyDescriptor(_target, prop) {
-    const filters = getListFiltersMapInternal();
-    return Object.getOwnPropertyDescriptor(filters, prop);
-  },
-});
+// Export using generic proxy helper
+export const LIST_FILTERS_MAP = createLazyStringsObject(
+  getListFiltersMapInternal
+);
 
 enum SortFilterKeys {
   Date = 'By Date',
@@ -290,22 +280,7 @@ const getSortFiltersInternal = (): Partial<
   };
 };
 
-export const SORT_FILTERS = new Proxy(
-  {} as Partial<Record<MobileSiftScreen, SortFilterInput>>,
-  {
-    get(_target, prop) {
-      const filters = getSortFiltersInternal();
-      return filters[prop as keyof typeof filters];
-    },
-    ownKeys() {
-      return Reflect.ownKeys(getSortFiltersInternal());
-    },
-    getOwnPropertyDescriptor(_target, prop) {
-      const filters = getSortFiltersInternal();
-      return Object.getOwnPropertyDescriptor(filters, prop);
-    },
-  }
-);
+export const SORT_FILTERS = createLazyStringsObject(getSortFiltersInternal);
 
 export enum DateRangeKeys {
   Today = 'Today',
@@ -379,21 +354,8 @@ const getTabToSiftScreenMapInternal = (): Partial<
   [Strings.DISPATCH_NOTE]: MobileSiftScreen.DISPATCH,
 });
 
-export const TAB_TO_SIFT_SCREEN_MAP = new Proxy(
-  {} as Partial<Record<string, MobileSiftScreen>>,
-  {
-    get(_target, prop) {
-      const map = getTabToSiftScreenMapInternal();
-      return map[prop as keyof typeof map];
-    },
-    ownKeys() {
-      return Reflect.ownKeys(getTabToSiftScreenMapInternal());
-    },
-    getOwnPropertyDescriptor(_target, prop) {
-      const map = getTabToSiftScreenMapInternal();
-      return Object.getOwnPropertyDescriptor(map, prop);
-    },
-  }
+export const TAB_TO_SIFT_SCREEN_MAP = createLazyStringsObject(
+  getTabToSiftScreenMapInternal
 );
 
 export const DEFAULT_DATE_RANGE_MAP: Partial<

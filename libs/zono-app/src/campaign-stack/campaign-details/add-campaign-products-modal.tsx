@@ -61,8 +61,12 @@ export const AddCampaignProductsModal = forwardRef(
           ) : (
             <FlatList
               data={productsList}
-              keyExtractor={(item) => item?.id?.toString()}
-              renderItem={({ item, index }) => (
+              keyExtractor={(item, index) =>
+                item?.productVariantId
+                  ? item.productVariantId.toString()
+                  : `key-${index}`
+              }
+              renderItem={({ item }) => (
                 <ProductCard
                   key={item.productVariantId}
                   item={item}

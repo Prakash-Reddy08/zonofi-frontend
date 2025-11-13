@@ -118,11 +118,11 @@ export const useChatActionCreateOrder = () => {
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [currentChannel, currentPage, selectedCustomer]
   );
   const {
@@ -155,11 +155,11 @@ export const useChatActionCreateOrder = () => {
       currentPage === CurrentPage.THREADS
         ? actionDrawer?.open
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? cartModalState || false
-        : false,
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? cartModalState || false
+          : false,
     [actionDrawer, cartModalState, currentPage]
   );
 

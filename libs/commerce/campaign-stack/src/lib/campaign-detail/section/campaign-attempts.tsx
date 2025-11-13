@@ -192,18 +192,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         impressions: item?.impressions
           ? item?.impressions
           : item?.stats?.MESSAGE_SEEN
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         engaged: item?.engaged
           ? item?.engaged
           : item?.stats?.engaged
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         ordered: item?.ordered
           ? item?.ordered
           : item?.stats?.ordered
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         style: {
           ...(item?.isFooter
             ? {

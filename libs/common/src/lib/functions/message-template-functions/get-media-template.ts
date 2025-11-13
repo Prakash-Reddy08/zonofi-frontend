@@ -23,14 +23,14 @@ export const getMediaTemplateFromObject = (
             image: { link: path || cUrl || fileUrl, filename: name },
           }
         : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
-        ? {
-            type: 'audio',
-            audio: { link: path || cUrl || fileUrl, filename: name },
-          }
-        : {
-            type: 'document',
-            document: { link: path || cUrl || fileUrl, filename: name },
-          },
+          ? {
+              type: 'audio',
+              audio: { link: path || cUrl || fileUrl, filename: name },
+            }
+          : {
+              type: 'document',
+              document: { link: path || cUrl || fileUrl, filename: name },
+            },
     ],
   })) as TemplateParams;
   const mediaComponents = media.map(({ cntType }) =>
@@ -40,8 +40,8 @@ export const getMediaTemplateFromObject = (
           format: 'IMAGE',
         }
       : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
-      ? { type: 'HEADER', format: 'AUDIO' }
-      : { type: 'HEADER', format: 'DOCUMENT' }
+        ? { type: 'HEADER', format: 'AUDIO' }
+        : { type: 'HEADER', format: 'DOCUMENT' }
   ) as TemplateComponents;
 
   const captionValue = (media: Media[]) => {

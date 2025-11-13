@@ -87,8 +87,8 @@ export const useCFACustomerWiseProductReport = () => {
       type === 'search'
         ? reportSearchReq
         : type === 'enter'
-        ? reportEnterhReq
-        : reportReq;
+          ? reportEnterhReq
+          : reportReq;
     apiRequest && apiRequest(payload);
   };
 

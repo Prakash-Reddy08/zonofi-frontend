@@ -144,8 +144,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-          ? 'Invalid Mobile Number'
-          : '',
+            ? 'Invalid Mobile Number'
+            : '',
       });
       return isValid;
     }

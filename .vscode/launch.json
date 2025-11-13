@@ -38,6 +38,22 @@
       "request": "launch",
       "url": "http://localhost:4200",
       "webRoot": "${workspaceFolder}/apps/seller-hub-app"
+    },
+    {
+      "name": "Radon - Run zono-mobile-app",
+      "type": "radon-ide",
+      "request": "launch",
+      "appRoot": "./apps/zono-mobile-app",
+      "metroConfigPath": "apps/zono-mobile-app/metro.config.js",
+      "customBuild": {
+        "android": {
+          "buildCommand": "cd ${workspaceFolder} && npx --yes nx run-android-zono-qa zono-mobile-app"
+        }
+      },
+      "env": {},
+      "ios": {},
+      "isExpo": false,
+      "usePrebuild": false
     }
   ]
 }
