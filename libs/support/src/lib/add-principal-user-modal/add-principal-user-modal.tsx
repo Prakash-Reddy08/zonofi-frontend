@@ -352,11 +352,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 }
               },
             }}
-            endAdornment={
-              <span className="phone-number primary-font-regular">
-                {formData.mobileNumber.length}/10
-              </span>
-            }
             error={!!errors.mobileNumber}
             showIcon
             helperText={
