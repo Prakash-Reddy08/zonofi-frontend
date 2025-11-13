@@ -950,11 +950,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                           });
                         }}
                       >
-                        {typeof Icon === 'string' ? (
-                          <img src={Icon} style={{ marginRight: 10 }} alt="" />
-                        ) : (
-                          <Icon style={{ marginRight: 10 }} color="#808285" />
-                        )}
+                        <img src={Icon} style={{ marginRight: 10 }} alt="" />
                         <p
                           style={{
                             ...theme.fontConfig.regular,
