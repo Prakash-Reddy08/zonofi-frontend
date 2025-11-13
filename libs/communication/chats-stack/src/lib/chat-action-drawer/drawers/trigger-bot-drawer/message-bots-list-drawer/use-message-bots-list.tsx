@@ -193,12 +193,16 @@ export const useMessageBotsList = ({
                     profile: {
                       name: currentChannel?.customerInfo?.companyName || '',
                     },
-                    wa_id: workspace?.businessDetails?.mobile || '',
+                    wa_id:
+                      currentChannel?.customerInfo?.waConfig?.whatsappPhoneNo ||
+                      '',
                   },
                 ],
                 messages: [
                   {
-                    from: workspace?.businessDetails?.mobile || '',
+                    from:
+                      currentChannel?.customerInfo?.waConfig?.whatsappPhoneNo ||
+                      '',
                     id: customerId || '',
                     timestamp: '1741607674',
                     text: {
