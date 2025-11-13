@@ -9,6 +9,7 @@
   transition: transform 0.2s ease;
   gap: 8px;
   padding: 14px 16px 14px 16px;
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
   width: 100%;
