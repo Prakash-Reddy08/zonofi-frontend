@@ -1053,6 +1053,7 @@ export interface CampaignDataProps {
   dynamicSegmentIds?: string[];
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;
@@ -1088,7 +1089,7 @@ export interface CampaignAudienceResponse {
       createdAt: string;
       dynamicSegmentId?: string;
       customerGroupId?: string;
-      customerGroupType?: 'SEGMENT' | 'ROUTE';
+      customerGroupType?: 'SEGMENT' | 'ROUTE' | 'CUSTOMER_LIFE_CYCLE';
       customerId?: string;
       name: string;
     }[];
