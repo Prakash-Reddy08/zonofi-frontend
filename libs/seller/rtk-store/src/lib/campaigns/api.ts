@@ -379,7 +379,12 @@ export const campaginsApi = Api.injectEndpoints({
               eitherOr: true,
               selected: false,
             }));
-
+            const botTypeArray = data?.bots?.map((type) => ({
+              id: type?.id,
+              name: type?.name,
+              eitherOr: true,
+              selected: false,
+            }));
             const adSourceArray = data?.adSource?.map((type) => ({
               id: type,
               name: type,
@@ -409,6 +414,13 @@ export const campaginsApi = Api.injectEndpoints({
               true
             )?.filter((x: any) => x?.value);
 
+            const botTypeList = mapDataToInputItems(
+              botTypeArray,
+              'id',
+              'name',
+              'false'
+            ).filter((x: any) => x.value);
+
             const adSourceList = mapDataToInputItems(
               adSourceArray,
               'id',
@@ -416,6 +428,12 @@ export const campaginsApi = Api.injectEndpoints({
               'false',
               true
             )?.filter((x: any) => x?.value);
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: botTypeArray,
+            //     key: ListInputItemOptions.botTypeList,
+            //   })
+            // );
 
             dispatch(
               updateSiftByScreen({
@@ -425,6 +443,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   audienceType: audienceTypeList,
                   adSource: adSourceList,
+                  botTypeList: botTypeList,
                 },
               })
             );
@@ -436,6 +455,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   audienceType: audienceTypeList,
                   adSource: adSourceList,
+                  botTypeList: botTypeList,
                 },
               })
             );

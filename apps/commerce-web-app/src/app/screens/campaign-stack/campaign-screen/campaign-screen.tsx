@@ -121,9 +121,10 @@ export const CampaignScreen: React.FC<{}> = () => {
             className="campaign-screen-container-img-desc"
             onClick={() => {
               if (
-                _.isNull(item?.audienceType) &&
-                !item?.isCTWAEnabled &&
-                _.isNull(item?.eventTriggers)
+                (_.isNull(item?.audienceType) &&
+                  !item?.isCTWAEnabled &&
+                  _.isNull(item?.eventTriggers)) ||
+                (item?.status !== 'Published' && item?.status !== 'Expired')
               ) {
                 setSelectedDraftCampaign(item);
                 setOpenCreateCampaign(true);
@@ -565,8 +566,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                   setOpen: setOpenCalender,
                 }}
                 filter={{
-                  stringInputItemOptions: [StringInputItemOptions.botName],
+                  // stringInputItemOptions: [StringInputItemOptions.botName],
                   listInputItemOptions: [
+                    ListInputItemOptions.botTypeList,
                     ListInputItemOptions.campaignStatus,
                     ListInputItemOptions.imagePreview,
                     ListInputItemOptions.audienceType,

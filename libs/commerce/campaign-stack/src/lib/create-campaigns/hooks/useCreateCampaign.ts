@@ -262,7 +262,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       if (selectedDraftCampaign) {
-        setCurrentStep('Audience');
+        setCurrentStep(steps[0]);
       } else {
         setCurrentStep(steps[1]);
       }
