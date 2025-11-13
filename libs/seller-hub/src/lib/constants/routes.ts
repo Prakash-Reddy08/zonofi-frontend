@@ -67,5 +67,8 @@ export const FIELD_OPS_ROUTES = {
   ADD_PRODUCT: '/daybook/product/add',
   SEND_INVOICES: '/daybook/invoices/send',
   SEND_PAYMENT_REQUEST: '/daybook/invoices/payment-request',
+  EDIT_PAYMENT: '/daybook/payment/edit',
   FIND_REPLACE_CUSTOMER: '/find-replace-customer',
+  ISSUES: '/daybook/issues',
+  ISSUE_DETAILS: '/daybook/issues/details',
 };

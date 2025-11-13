@@ -29,6 +29,7 @@ import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import { getData as getParsedData } from '../utils/utils';
 import { ERPDataSyncOrderInboundConfig } from '../configs/order-inbound';
+import moment from 'moment';
 
 export const useErpOrderInboundView = (
   onContinue,
@@ -234,6 +235,9 @@ export const useErpOrderInboundView = (
         sNo: sNo,
         updateData: renderCheckbox(item, false),
         rowType: 'parent',
+        orderDate: item?.orderDate
+          ? moment(item?.orderDate).format('DD-MM-YYYY')
+          : '-',
         customerName: item?.customerName || item?.customerId || '-',
         refOrderNumber: item?.refOrderNumber,
         sku: '-',
@@ -271,6 +275,7 @@ export const useErpOrderInboundView = (
 
           tableList?.push({
             rowType: 'child',
+            orderDate: '',
             updateData: '',
             customerName: '',
             refOrderNumber: '',
@@ -312,6 +317,7 @@ export const useErpOrderInboundView = (
       return {
         sNo: item?.rowType === 'parent' ? item?.sNo : '',
         updateData: item?.rowType === 'parent' ? item?.updateData : '',
+        orderDate: item?.orderDate,
         customerName: item?.customerName,
         refOrderNumber: item?.refOrderNumber,
         sku: item?.sku,

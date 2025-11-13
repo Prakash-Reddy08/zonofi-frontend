@@ -511,8 +511,8 @@ export const useProductsList = ({
   const getProductListActions = (product: ProductVariants) => {
     return [
       {
-        icon: SHARED_SVGS.EditIcon,
-        size: 24,
+        icon: SHARED_SVGS.EditNewIconBlack,
+        size: 18,
         text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
@@ -528,7 +528,7 @@ export const useProductsList = ({
       {
         icon: SHARED_SVGS.DiscountIcon,
         text: 'Create Scheme',
-        size: 24,
+        size: 22,
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
 

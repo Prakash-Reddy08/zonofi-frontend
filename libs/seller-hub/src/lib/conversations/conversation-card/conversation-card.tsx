@@ -2,9 +2,11 @@ import React, { useMemo } from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import {
+  APP_TYPE,
   ConversationData,
   ConversationStatusGroup,
   dispatch,
+  getAppState,
   getWorkspaceId,
   updateChannel,
   updateCurrentConversation,
@@ -19,7 +21,7 @@ import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot-horizont
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { FIELD_OPS_ROUTES, SELLER_WEBAPP_ROUTES } from '../../constants';
 import { StatusClassMap } from '../hooks/get-conversation-list';
 import { TagsKey } from '../contstants';
 import { ConversationTags } from '../conversation-tags/conversation-tags';
@@ -56,6 +58,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   const navigate = useNavigate();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const appState = useAppSelector(getAppState);
 
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
 
@@ -114,9 +117,11 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
           if (!islockedWidgetChat) {
-            navigate(
-              `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
-            );
+            const routeToNavigate =
+              appState === APP_TYPE.FIELDS_OPS
+                ? FIELD_OPS_ROUTES.ISSUE_DETAILS
+                : SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
+            navigate(`${routeToNavigate}/${conversationId}`);
           }
         }}
       >

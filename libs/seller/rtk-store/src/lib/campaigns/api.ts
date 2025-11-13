@@ -78,6 +78,7 @@ import {
   DeleteCampaignTeamMemberRequest,
   DeleteBotFromCampaignResponse,
   DeleteBotFromCampaignRequest,
+  RemoveAllProductFromCampaignRequest,
 } from './model';
 import { isWeb, isNative } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
@@ -358,7 +359,19 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-
+    removeAllProductFromCampaign: builder.mutation<
+      RemoveProductFromCampaigntResponse,
+      RemoveAllProductFromCampaignRequest
+    >({
+      query({ body, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products`,
+          method: 'DELETE',
+          params: params,
+          body: body,
+        };
+      },
+    }),
     removeCustomerFromCampaign: builder.mutation<
       RemoveCustomerFromCampaigntResponse,
       RemoveCustomerProductFromCampaignRequest
@@ -848,4 +861,5 @@ export const {
   useDeleteCampaignAudienceMutation,
   useDeleteCampaignTeamMemberMutation,
   useDeleteBotFromCampaignMutation,
+  useRemoveAllProductFromCampaignMutation,
 } = campaginsApi;

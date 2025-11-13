@@ -27,7 +27,7 @@ import {
   routeSiftMap,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import _, { startCase } from 'lodash';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
@@ -546,15 +546,21 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         {Object.entries(appliedFilterData).map(([key, selectedIds]) => (
           <Popup
             key={key}
+            arrow={false}
             trigger={
-              <View style={styles.filterContainer}>
+              <View
+                style={[
+                  styles.filterContainer,
+                  { gap: 4, padding: 4, margin: 0 },
+                ]}
+              >
                 <View
                   style={[
                     styles.circle,
                     {
                       backgroundColor: theme.enableEdit
                         ? colors.white.color
-                        : '#6BBE4D',
+                        : '#164B68',
                     },
                   ]}
                 >
@@ -574,14 +580,16 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   style={[
                     styles.regularText,
                     {
-                      color: theme.text.primary,
+                      color: '#000',
                       ...theme.fontConfig.regular,
+                      fontSize: 14,
+                      fontWeight: '400',
                     },
                   ]}
                 >
                   {startCase(key)}
                 </Text>
-                <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                {/* <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
                   <Icon
                     type="font-awesome"
                     name={
@@ -592,7 +600,29 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
                     size={18}
                   />
-                </View>
+                </View> */}
+                <div style={{ paddingTop: 1, marginInline: 2, marginRight: 4 }}>
+                  {dropDown?.id === key && dropDown.isOpen ? (
+                    <SHARED_SVGS.SelectArrowUpComp
+                      width={20}
+                      height={20}
+                      style={{
+                        fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                        transition: 'transform 0.2s ease',
+                      }}
+                    />
+                  ) : (
+                    <SHARED_SVGS.SelectArrowDownComp
+                      width={20}
+                      height={20}
+                      style={{
+                        fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                        transition: 'transform 0.2s ease',
+                      }}
+                    />
+                  )}
+                </div>
+
                 {/* <div>
                   <TouchableOpacity
                     style={[
@@ -619,34 +649,53 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             position={'bottom center'}
             onOpen={() => setDropdown({ isOpen: true, id: key })}
             onClose={() => setDropdown({ isOpen: false, id: key })}
+            contentStyle={{
+              padding: '8px 0px',
+              boxShadow: '1px 2px 8px #ddd',
+              backgroundColor: 'white',
+              borderRadius: '4px',
+              border: '1px solid #eee',
+              minWidth: '160px',
+              marginTop: 7,
+            }}
           >
             {Array.isArray(selectedIds) && selectedIds.length > 0 ? (
               (selectedIds as string[])?.map((id) => (
-                <View
-                  key={id}
-                  style={[
-                    styles.filterContainer,
-                    {
-                      backgroundColor: theme.enableEdit
-                        ? theme.secondary
-                        : theme.primary,
-                      paddingHorizontal: 5,
-                      width: '100%',
-                    },
-                  ]}
-                >
-                  <Text
+                <div className="applyfilter_hover">
+                  <View
+                    key={id}
                     style={[
-                      styles.regularText,
+                      styles.filterContainer,
                       {
-                        color: theme.text.primary,
-                        ...theme.fontConfig.regular,
+                        backgroundColor: theme.enableEdit
+                          ? theme.secondary
+                          : theme.primary,
+                        paddingHorizontal: 0,
+                        width: '100%',
+                        borderWidth: 0,
+                        borderBottomWidth: 0,
+                        borderRadius: 0,
+                        margin: 0,
+                        padding: 0,
+                        justifyContent: 'flex-start',
+                        alignItems: 'center',
                       },
                     ]}
                   >
-                    {getValueFromId(id, key)}
-                  </Text>
-                  {/* <div>
+                    <Text
+                      style={[
+                        styles.regularText,
+                        {
+                          color: theme.text.primary,
+                          ...theme.fontConfig.regular,
+                          fontSize: 14,
+                          paddingHorizontal: 8,
+                        },
+                      ]}
+                    >
+                      {getValueFromId(id, key)}
+                    </Text>
+                    {/* <div>
                     <TouchableOpacity
                       style={[
                         styles.circle,
@@ -655,7 +704,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         },
                       ]}
                     > */}
-                  {/* <Icon
+                    {/* <Icon
                         type="entypo"
                         name="cross"
                         onPress={() => {
@@ -664,9 +713,10 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         size={15}
                         color={colors.white.color}
                       /> */}
-                  {/* </TouchableOpacity>
+                    {/* </TouchableOpacity>
                   </div> */}
-                </View>
+                  </View>
+                </div>
               ))
             ) : (
               <View style={styles.filterContainer}>
@@ -786,8 +836,8 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         >
           <span
             style={{
-              ...theme.fontConfig.bold,
-              fontSize: 12,
+              ...theme.fontConfig.regular,
+              fontSize: 14,
               whiteSpace: 'nowrap',
             }}
           >
@@ -834,9 +884,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           >
             <Text
               style={{
-                color: theme.enableEdit ? colors.white.color : '#6BBE4D',
-                fontSize: 12,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: theme.enableEdit ? colors.white.color : '#DD360C',
+                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               Clear All Filters

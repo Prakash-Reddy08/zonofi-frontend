@@ -892,6 +892,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               );
             });
           }
+          if (campaignData?.selectedTab === 3) {
+            campaignData?.lifecycleIds?.map((id) => {
+              formData.append(
+                'customerLifeCycleGroups[]',
+                JSON.stringify({ id })
+              );
+            });
+          }
         }
 
         if (campaignData?.audienceType === 'events') {

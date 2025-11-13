@@ -45,6 +45,7 @@ export const useAudienceList = (props: AudienceListProps) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignAudience, campaignAudienceResponse] =
     useLazyGetCampaignAudienceQuery();
+  const [isHovered, setIsHovered] = useState(false);
   // const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
   //   useCampaignCustomerReportDownloadMutation();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -380,5 +381,7 @@ export const useAudienceList = (props: AudienceListProps) => {
     onDeleteCampaignAudience,
     allCustomerSelection,
     setAllCustomerSelection,
+    isHovered,
+    setIsHovered,
   };
 };

@@ -1491,7 +1491,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 style={{ cursor: 'pointer' }}
               >
                 <img
-                  src={SHARED_SVGS?.CrossIcon}
+                  src={SHARED_SVGS?.CloseWhiteIcon}
                   alt="close Icon"
                   width={16}
                   height={16}
