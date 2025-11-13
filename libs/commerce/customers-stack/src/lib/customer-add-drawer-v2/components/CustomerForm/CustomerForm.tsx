@@ -30,7 +30,6 @@ import {
   Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import { emailValidate, getPhoneMaxLength } from '@zonofi/common';
 
@@ -97,7 +96,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   updateCustomFieldValue,
   openCustomFieldsDrawer,
 }) => {
-  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<{
     [key: number]: DivisionPropsDetails[];
@@ -117,7 +115,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
-  const digitCount = getPhoneMaxLength();
 
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
@@ -145,7 +142,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       message: 'Company Name Required',
     }),
     mobile: (val) => {
-      const validate = val?.length === digitCount;
+      const validate = val?.length === getPhoneMaxLength();
 
       return {
         error: !validate,
@@ -435,14 +432,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                         handleInputChange('mobile', value);
                       }
                     },
-                    maxLength: digitCount, // Ensure no more than 10 digits
                   }}
                   required={true}
-                  endAdornment={
-                    <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                      {formData.mobile?.length}/{digitCount}
-                    </span>
-                  }
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   name="mobile"
@@ -465,14 +456,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                       handleInputChange('mobile2', value);
                     }
                   },
-                  maxLength: digitCount,
                 }}
                 required={false}
-                endAdornment={
-                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                    {formData.mobile2?.length}/{digitCount}
-                  </span>
-                }
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 name="mobile2"
