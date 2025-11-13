@@ -593,7 +593,7 @@ export const OrderScreen: React.FC = () => {
     {
       heading: 'Total Amount Saved',
       value: summaryData?.totalAmountSaved,
-      color: '#4F9E52',
+      color: '#2ABB7F',
     },
     {
       heading: 'Total Orders',
