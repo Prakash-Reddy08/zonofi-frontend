@@ -10,6 +10,7 @@ const memberTypeMap = {
   guest: { className: 'guest', label: 'Guest' },
   'team-member': { className: 'team-member', label: 'Field Team' },
   customer: { className: 'customer', label: 'Customer' },
+  cfa: { className: 'cfa', label: 'CFA' },
 } as const;
 
 export const MemberChip: React.FC<MemberChipProps> = ({ memberType }) => {

@@ -17,3 +17,8 @@ export interface TeamMemberDataValidationType {
   code: ValidationResult;
   role: ValidationResult;
 }
+
+export interface OpenMemberDrawerProps {
+  open: boolean;
+  drawer: 'New' | 'Edit';
+}

@@ -23,6 +23,11 @@ interface threadDetailsScreenProps {
   isBackShow: boolean;
   onIdentifyPress: () => void;
   channelType?: ChannelTypeEnum;
+  openSalesTeamMemberDrawer?: (
+    displayName: string,
+    phoneNumber: string
+  ) => void;
+  onAddCustomer?: () => void;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
@@ -30,6 +35,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   isBackShow,
   onIdentifyPress,
   channelType,
+  openSalesTeamMemberDrawer,
+  onAddCustomer,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -221,6 +228,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                   setToastMsg={setToastMsg}
                   isActive={!channel?.isLockedCustomer}
                   channelType={channelType}
+                  openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+                  onAddCustomer={onAddCustomer}
                 />
                 <Toast
                   open={toastMsg.toast}
