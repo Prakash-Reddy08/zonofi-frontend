@@ -271,7 +271,6 @@ export const useLogin = ({
 
   useEffect(() => {
     if (verifyOTPApiRes?.isSuccess && verifyOTPApiRes?.data) {
-      setIsLoading(false);
       if (
         verifyOTPApiRes?.data?.attemptsLeft === 0 ||
         verifyOTPApiRes?.data?.alertMessage ||
@@ -285,6 +284,7 @@ export const useLogin = ({
       } else {
         onVerifyOtpSuccess && onVerifyOtpSuccess(verifyOTPApiRes?.data);
       }
+      setIsLoading(false);
     }
   }, [verifyOTPApiRes]);
 

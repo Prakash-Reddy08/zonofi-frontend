@@ -71,6 +71,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   const mobileInputRef = useRef<HTMLDivElement | null>(null);
   const {
     loginVal,
+    setLoginVal,
     otpToLogin,
     setOtpToLogin,
     isEmail,
@@ -142,7 +143,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
 
   return (
     <SignUpContainer
-      isLoading={isLoading || areApisLoading}
+      isLoading={!isSellerApp && isLoading}
       isSellerApp={isSellerApp}
       otpScreen={showOtpInput}
     >
@@ -204,6 +205,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         value = e.target.value;
                       }
                       inputErrors?.isError && validateInput(value);
+
+                      setErrorMessage('');
+                      setLoginVal(value);
                     },
                     maxLength: !isEmail
                       ? digitCounts[selectedCountry?.code]
@@ -368,10 +372,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               {isSellerApp ? (
                 <ZoButton
                   onClick={onVerifyOtp}
-                  isLoading={verifyOTPApiRes?.isLoading}
+                  isLoading={verifyOTPApiRes?.isLoading || areApisLoading}
                   label={'Verify OTP'}
                   className="sign-up-now-btn primary-font-semibold"
-                  disabled={isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading}
+                  disabled={isEmpty(otpToLogin)}
                   style={{
                     width: '100%',
                   }}
