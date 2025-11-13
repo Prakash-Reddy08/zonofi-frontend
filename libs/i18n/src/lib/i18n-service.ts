@@ -21,7 +21,7 @@ import {
   translate,
 } from './formatters/language';
 import { CountryCode } from './country-codes';
-import { getDialCode } from './formatters/country-code';
+import { getCountryCode, getDialCode } from './formatters/country-code';
 
 class I18nService {
   private static instance: I18nService;
@@ -368,6 +368,15 @@ class I18nService {
    */
   getCurrentDialCode(): string {
     return getDialCode(this._countryCode);
+  }
+
+  /**
+   * Set current country code
+   */
+  setCurrentDialCode(dialCode: string): void {
+    const countryCode = getCountryCode(dialCode);
+    this._countryCode = countryCode;
+    this._notifyListeners();
   }
 }
 

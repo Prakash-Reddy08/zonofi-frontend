@@ -4,6 +4,7 @@ import {
   ProductList,
   useProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
+  SVGS,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import {
@@ -44,6 +45,8 @@ export const ProductShareScreen: React.FC = () => {
     setSelectedSegment,
     showImage,
   } = useProductList();
+
+  console.log('selectedProducts : ', selectedProducts, productsData);
 
   const navigate = useNavigate();
   return (
@@ -128,7 +131,7 @@ export const ProductShareScreen: React.FC = () => {
                     }}
                   >
                     <img
-                      src={i?.assets?.[0]?.redirectUrl}
+                      src={i?.assets?.[0]?.redirectUrl || SVGS.Products}
                       alt="selected-icon"
                     />
                   </div>

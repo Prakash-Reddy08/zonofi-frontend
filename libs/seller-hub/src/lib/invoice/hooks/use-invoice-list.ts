@@ -97,16 +97,16 @@ export const useInvoiceList = ({
   }, [searchKey]);
 
   const onInvoiceItemPress = (invoice: Invoice) => {
-    selectInvoice
-      ? dispatch(updateSelectedItemsMap(invoice))
-      : (() => {
-          const baseRouteToNavigate =
-            appState === APP_TYPE.FIELDS_OPS
-              ? FIELD_OPS_ROUTES
-              : SELLER_WEBAPP_ROUTES;
-          pathname === baseRouteToNavigate.INVOICES_LIST &&
-            navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
-        })();
+    dispatch(updateSelectedItemsMap(invoice));
+    !selectInvoice &&
+      (() => {
+        const baseRouteToNavigate =
+          appState === APP_TYPE.FIELDS_OPS
+            ? FIELD_OPS_ROUTES
+            : SELLER_WEBAPP_ROUTES;
+        pathname === baseRouteToNavigate.INVOICES_LIST &&
+          navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
+      })();
   };
 
   const handleSelectAll = (invoiceData: Invoice[]) => {

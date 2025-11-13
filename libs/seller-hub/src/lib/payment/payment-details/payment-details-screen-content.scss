@@ -1,7 +1,10 @@
 .payment-details-scrollable {
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 16px 16px 75px 16px;
+  box-sizing: border-box;
   width: 100%;
 }
 

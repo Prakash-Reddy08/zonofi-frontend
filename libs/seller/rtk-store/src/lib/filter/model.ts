@@ -108,6 +108,7 @@ export enum ListInputItemOptions {
   imagePreview = 'Image Preview',
   audienceType = 'Audience Type',
   adSource = 'adSource',
+  botTypeList = 'Bot Name',
 }
 
 export enum TreeInputItemOptions {
