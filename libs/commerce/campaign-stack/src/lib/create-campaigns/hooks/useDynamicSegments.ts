@@ -54,6 +54,11 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 110,
     },
+    {
+      tabName: 'Life Cycles',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 150,
+    },
   ];
   const loggedInUser = useGetLoggedInUserType();
   const [totalCount, setTotalCount] = useState(0);
