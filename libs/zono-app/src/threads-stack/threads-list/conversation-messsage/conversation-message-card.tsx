@@ -45,7 +45,6 @@ export const ConversationMessageCard: React.FC<
     isWhatsapp,
     locationData,
     template,
-    generateFileUrlPayload,
   } = useGetConversationMessageData({
     pubnubMessage,
     timetoken,
@@ -57,7 +56,7 @@ export const ConversationMessageCard: React.FC<
     null,
     TemplateComponentsCard,
     msgType,
-    generateFileUrlPayload,
+    undefined,
     locationData
   );
 

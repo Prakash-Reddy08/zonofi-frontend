@@ -19,8 +19,7 @@ import {
   textSchema,
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
-import { generateMediaParams, useGetPresignedUrl } from '@zonofi/chats-common';
-import { RedingtonMediaRequest } from '@zonofi/seller-rtk-store';
+import { useGetPresignedUrl } from '@zonofi/chats-common';
 
 export const useGetConversationMessageData = ({
   pubnubMessage,
@@ -44,7 +43,6 @@ export const useGetConversationMessageData = ({
     fileUrl,
     _id: msgId,
     location = {},
-    waConfig,
   } = pubnubMessage || {};
 
   const {
@@ -150,25 +148,6 @@ export const useGetConversationMessageData = ({
     return result;
   }, [originalTemplate, type, text, media, fileUrl]);
 
-  const generateFileUrlPayload = (
-    mimeType: 'image' | 'document'
-  ): GenerateLinkParams => {
-    if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
-      return {
-        id: media?.[0]?._id,
-        waConfigId: media?.[0]?.waConfigId || waConfig?.id,
-      } as RedingtonMediaRequest;
-    }
-    const payload = generateMediaParams(
-      msgType,
-      data,
-      mimeType,
-      media[0],
-      msgId
-    );
-    return payload;
-  };
-
   const locationData = location
     ? {
         thumbnail: location.thumbnail,
@@ -184,7 +163,6 @@ export const useGetConversationMessageData = ({
     msgTime,
     msgType,
     locationData,
-    generateFileUrlPayload,
     ...template,
   };
 };

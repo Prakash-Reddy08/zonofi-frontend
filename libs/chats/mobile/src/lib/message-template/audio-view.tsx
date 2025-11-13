@@ -144,6 +144,7 @@ export const AudioView: React.FC<AudioViewParams> = ({
     if (isPlaying) {
       sound.pause();
       animationRef.current?.stop();
+      setIsPlaying(false);
 
       sound.getCurrentTime((time) => {
         const duration = sound.getDuration();
@@ -151,8 +152,6 @@ export const AudioView: React.FC<AudioViewParams> = ({
         setPauseTime(progress);
         progressAnim.setValue(progress);
       });
-
-      setIsPlaying(false);
     } else {
       // Resume logic
       const duration = sound.getDuration();

@@ -71,7 +71,6 @@ export const TemplateComponentsCard: TemplateComponentsProps = {
             link={link}
             filename={filename}
             generateLinkParams={generateLinkParams}
-            canDownlaod={false}
           />
         ))}
       </View>
