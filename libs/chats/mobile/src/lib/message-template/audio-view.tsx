@@ -161,16 +161,14 @@ export const AudioView: React.FC<AudioViewParams> = ({
       startAnimation(audioDuration, pauseTime);
       setIsPlaying(true);
 
-      setTimeout(() => {
-        sound.play((success) => {
-          setIsPlaying(false);
-          if (success) {
-            progressAnim.setValue(1);
-            setPauseTime(0);
-            setTimeout(() => progressAnim.setValue(0), 500);
-          }
-        });
-      }, 50);
+      sound.play((success) => {
+        setIsPlaying(false);
+        if (success) {
+          progressAnim.setValue(1);
+          setPauseTime(0);
+          setTimeout(() => progressAnim.setValue(0), 500);
+        }
+      });
     }
   };
 
