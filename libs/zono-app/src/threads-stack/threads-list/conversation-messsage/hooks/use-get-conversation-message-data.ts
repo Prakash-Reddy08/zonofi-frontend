@@ -147,8 +147,6 @@ export const useGetConversationMessageData = ({
         buttons: [],
       };
     }
-    console.log('msgType_result-=-==--=<>>>', result);
-
     return result;
   }, [originalTemplate, type, text, media, fileUrl]);
 
