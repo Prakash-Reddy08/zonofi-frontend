@@ -41,6 +41,7 @@ export const useGetConversationMessageData = ({
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
+    location = {},
   } = pubnubMessage || {};
 
   const {
@@ -147,5 +148,21 @@ export const useGetConversationMessageData = ({
     return result;
   }, [originalTemplate, type, text, media, fileUrl]);
 
-  return { userId, userName, isWhatsapp, msgTime, ...template };
+  const locationData = location
+    ? {
+        thumbnail: location.thumbnail,
+        latitude: location.latitude,
+        longitude: location.longitude,
+      }
+    : undefined;
+
+  return {
+    userId,
+    userName,
+    isWhatsapp,
+    msgTime,
+    msgType,
+    locationData,
+    ...template,
+  };
 };

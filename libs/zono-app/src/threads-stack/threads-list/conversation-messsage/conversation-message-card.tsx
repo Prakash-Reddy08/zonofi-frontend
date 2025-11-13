@@ -1,7 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
 import { MsgStats } from '@zonofi/seller-rtk-store';
-import { MessagePayload, useRenderTemplateUi } from '@zonofi/common';
+import {
+  GenerateLinkParams,
+  MessagePayload,
+  useRenderTemplateUi,
+} from '@zonofi/common';
 import { useGetConversationMessageData } from './hooks';
 import { TemplateComponentsCard } from './template-component-card';
 import { colors, globalStyles } from '../../../styles';
@@ -33,17 +37,27 @@ export const ConversationMessageCard: React.FC<
   isWidgetChat,
   message,
 }) => {
-  const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessageData({
-      pubnubMessage,
-      timetoken,
-      channelId,
-    });
+  const {
+    userId,
+    userName,
+    msgTime,
+    msgType,
+    isWhatsapp,
+    locationData,
+    template,
+  } = useGetConversationMessageData({
+    pubnubMessage,
+    timetoken,
+    channelId,
+  });
 
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponentsCard
+    TemplateComponentsCard,
+    msgType,
+    (mimeType: 'image' | 'document') => ({}) as GenerateLinkParams,
+    locationData
   );
 
   const Badge = ({
