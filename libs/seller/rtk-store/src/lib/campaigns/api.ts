@@ -277,7 +277,7 @@ export const campaginsApi = Api.injectEndpoints({
     >({
       query({ body, ...params }) {
         return {
-          url: `/hub/commerce-v2/campaigns/products`,
+          url: `/hub/commerce-v2/campaigns/products/${params?.sellerWorkspaceId}/${params?.campaignId}`,
           method: 'DELETE',
           params: params,
           body: body,
