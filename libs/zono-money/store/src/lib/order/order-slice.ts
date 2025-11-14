@@ -1,10 +1,17 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CheckoutNotes, OrderRootState, ShippingAddress } from './order-model';
+import {
+  ActiveOrderLine,
+  Cart,
+  CheckoutNotes,
+  OrderRootState,
+  ShippingAddress,
+} from './order-model';
 
 export const ORDER_FETAURE_KEY = 'orderData';
 
-export interface OrderDataState {
+interface OrderDataState {
   orderStatus: string;
+  cart?: Cart;
   shippingAddress?: ShippingAddress;
   checkoutNotes?: CheckoutNotes;
 }
@@ -26,13 +33,79 @@ export const orderDataSlice = createSlice({
     updateCheckoutNotes(state, action: PayloadAction<CheckoutNotes>) {
       state.checkoutNotes = action.payload;
     },
+
+    addItemToCart(
+      state,
+      action: PayloadAction<{ customerId: string; line: ActiveOrderLine }>
+    ) {
+      const { customerId, line } = action.payload;
+      // Ensure state.cart exists
+      if (!state.cart) {
+        state.cart = {};
+      }
+      state.cart[customerId].lines.push(line);
+    },
+    removeItemFromCart(
+      state,
+      action: PayloadAction<{ customerId: string; line: ActiveOrderLine }>
+    ) {
+      const { customerId, line } = action.payload;
+
+      if (!state.cart || !state.cart[customerId]) return;
+
+      // Filter out the line based on id (or another unique key)
+      state.cart[customerId].lines = state?.cart?.[customerId]?.lines?.filter(
+        (l) => l?.productVariantId !== line?.productVariantId
+      );
+
+      // if customer has zero items, remove the object
+      if (state.cart[customerId].lines.length === 0) {
+        delete state.cart[customerId];
+      }
+
+      // if cart becomes empty entirely
+      if (Object.keys(state.cart).length === 0) {
+        state.cart = undefined;
+      }
+    },
+    updateItemInCart(
+      state,
+      action: PayloadAction<{ customerId: string; line: ActiveOrderLine }>
+    ) {
+      const { customerId, line } = action.payload;
+
+      if (!state.cart || !state.cart[customerId]) return;
+
+      const lines = state.cart[customerId].lines;
+
+      // Find index of the item to update
+      const index = lines?.findIndex(
+        (l) => l?.productVariantId === line?.productVariantId
+      );
+      if (index === -1) return;
+
+      // Replace the line
+      state.cart[customerId].lines[index] = line;
+    },
+    clearCartByCustomer(state, action: PayloadAction<string>) {
+      if (!state.cart || !state.cart[action.payload]) return;
+
+      delete state.cart[action.payload];
+    },
   },
 });
 
 export const orderDataReducer = orderDataSlice.reducer;
 
-export const { updateOrderStatus, updateShippingAddress, updateCheckoutNotes } =
-  orderDataSlice.actions;
+export const {
+  updateOrderStatus,
+  updateShippingAddress,
+  updateCheckoutNotes,
+  addItemToCart,
+  removeItemFromCart,
+  updateItemInCart,
+  clearCartByCustomer,
+} = orderDataSlice.actions;
 
 export const getOrderDataSliceState = (
   rootState: OrderRootState
