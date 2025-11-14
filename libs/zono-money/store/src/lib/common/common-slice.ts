@@ -60,20 +60,25 @@ export const commonDataSlice = createSlice({
     },
     updateSelectedItemIds: (state, action: PayloadAction<string>) => {
       const id = action.payload;
-      const index = state.selectedItemIds.indexOf(id);
+      if (id) {
+        const index = state.selectedItemIds.indexOf(id);
 
-      if (index > -1) {
-        state.selectedItemIds.splice(index, 1);
-      } else {
-        state.selectedItemIds.push(id);
+        if (index > -1) {
+          state.selectedItemIds.splice(index, 1);
+        } else {
+          state.selectedItemIds.push(id);
+        }
       }
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateSelectedItemsMap: (state, action: PayloadAction<any>) => {
       if (Array.isArray(action.payload)) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        state.selectedItemIds = action.payload.map((item: any) => item.id);
-        state.selectedItemsMap = action.payload.reduce(
+        state.selectedItemIds = action.payload
+          ?.filter(Boolean)
+          ?.map((item: any) => item.id);
+
+        state.selectedItemsMap = action.payload?.filter(Boolean)?.reduce(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (acc: any, item: any) => {
             acc[item.id] = item;
@@ -94,7 +99,7 @@ export const commonDataSlice = createSlice({
           (id) => id !== itemId
         );
         delete state.selectedItemsMap[itemId];
-      } else {
+      } else if (itemId) {
         state.selectedItemIds.push(itemId);
         state.selectedItemsMap[itemId] = item;
       }

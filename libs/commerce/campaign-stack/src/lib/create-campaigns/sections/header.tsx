@@ -303,8 +303,14 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                             : currentStep === 'Settings'
                               ? campaignData.scheduleEnable
                                 ? 'Schedule Campaign'
-                                : 'Publish Campaign'
-                              : 'Publish Campaign',
+                                : campaignData?.audienceType === 'ctwa' ||
+                                    campaignData?.audienceType === 'events'
+                                  ? 'Activate Campaign'
+                                  : 'Publish Campaign'
+                              : campaignData?.audienceType === 'ctwa' ||
+                                  campaignData?.audienceType === 'events'
+                                ? 'Activate Campaign'
+                                : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);

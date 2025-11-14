@@ -146,7 +146,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
           lifecycleIds={lifecycleIds}
           selectedTab={selectedTab}
         />
-        {ids?.length > 0 && (
+        {ids?.length > 0 && fromCreate && (
           <CustomFooter
             customInnerStyles={{
               paddingLeft: 16,

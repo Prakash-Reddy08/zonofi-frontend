@@ -345,7 +345,7 @@ export const useReactTableCell = (
                 />
               </button>
               {(checkboxData?.options?.length ?? 0) > 0 && (
-                <div>
+                <div style={{ position: 'relative' }}>
                   <IconButton
                     onClick={checkBoxHandleClick}
                     style={{ padding: '0px' }}
@@ -358,7 +358,7 @@ export const useReactTableCell = (
                       style={{
                         position: 'absolute',
                         top: '100%', // directly below the icon
-                        left: '25%',
+                        left: '84px',
                         transform: 'translateX(-50%)',
                         marginTop: 4,
                         backgroundColor: '#fff',

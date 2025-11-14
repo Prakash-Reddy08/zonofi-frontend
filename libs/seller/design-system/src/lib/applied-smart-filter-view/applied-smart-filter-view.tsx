@@ -51,6 +51,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
+  const [isFilterChanged, setIsFilterChanged] = useState(false);
+
   const getSelectedListItemFilters = () => {
     let hasSelectedValues = false;
     loopOuter: for (const key in filterInputs.listInputItem) {
@@ -520,7 +522,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     inputItem
                       .filter((x) => x.selected)
                       .map((item, index) => (
-                        <div className="applyfilter_hover">
+                        // inputItem?.map((item, index) => (
+                        <div className="applyfilter_hover" key={index}>
                           <View
                             style={[
                               styles.filterContainer,
@@ -542,8 +545,23 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             key={index}
                           >
                             <Checkbox
+                              // checked={item.selected}
+                              onChange={(e) => {
+                                const updatedValue = inputItem.map((opt) =>
+                                  opt.id === item.id
+                                    ? { ...opt, selected: e.target.checked }
+                                    : { ...opt }
+                                );
+                                dispatch(
+                                  updateListInputItem({
+                                    value: updatedValue,
+                                    key: key,
+                                  })
+                                );
+                                setIsFilterChanged(true);
+                              }}
                               sx={{
-                                color: '#ccc', // Unchecked state color
+                                color: '#999', // Unchecked state color
                                 padding: '2px',
                                 borderRadius: 0,
                                 margin: '0 4px',
@@ -603,11 +621,14 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     <Button
                       variant="contained"
                       color="primary"
+                      disabled={!isFilterChanged}
                       sx={{
-                        width: '100%', // Full width button
+                        width: '100%',
                         padding: '4px 0px',
                         borderRadius: '4px',
-                        backgroundColor: 'rgb(52, 167, 232)', // Use theme primary color
+                        backgroundColor: isFilterChanged
+                          ? 'rgb(52, 167, 232)'
+                          : 'rgba(52, 167, 232, 0.5)',
                         minWidth: 'inherit',
                         textTransform: 'inherit',
                         fontSize: '14px',
@@ -615,17 +636,19 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         boxShadow: 'none',
                         margin: 'auto',
                         '&:hover': {
-                          backgroundColor: 'rgb(52, 167, 232)', // Hover color
+                          backgroundColor: isFilterChanged
+                            ? 'rgb(52, 167, 232)'
+                            : 'rgba(52, 167, 232, 0.5)',
                           boxShadow: 'none',
                         },
                       }}
                       onClick={() => {
-                        // Your apply filters logic here
                         console.log('Apply Filters clicked');
                         // Example: Close the popup and apply filters
                         setDropdown({ id: key, isOpen: false });
                         // You might also want to dispatch an action to apply the filters
                         // dispatch(applyFiltersAction());
+                        setIsFilterChanged(false);
                       }}
                     >
                       Apply Filter

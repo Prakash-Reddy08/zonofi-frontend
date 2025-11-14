@@ -104,6 +104,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     } finally {
       setTimeout(() => {
         dispatch(logOut());
+        dispatch(updateAppType(APP_TYPE.SELLER_HUB));
       }, 100);
     }
   };

@@ -144,20 +144,6 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               inputVariant="phone"
-                              endAdornment={
-                                <span
-                                  className="whatsapp-connect__input-mobile-field primary-font-regular"
-                                  style={{
-                                    fontWeight: '400',
-                                    fontSize: '12px',
-                                    lineHeight: '16px',
-                                    color: '#8c8c8c',
-                                  }}
-                                >
-                                  {mobileNumber?.length}/15
-                                </span>
-                              }
-                              // error={error.state}
                               disabled={inputDisabled}
                               inputFieldProps={{
                                 maxLength: 15,

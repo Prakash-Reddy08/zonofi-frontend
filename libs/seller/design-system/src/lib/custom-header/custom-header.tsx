@@ -712,26 +712,45 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'settings',
       content: (
-        <Hoverable
-          style={{
-            borderRadius: '4px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '4px',
-          }}
-        >
+        // <Hoverable
+        //   style={{
+        //     borderRadius: '4px',
+        //     display: 'flex',
+        //     flexDirection: 'column',
+        //     justifyContent: 'center',
+        //     alignItems: 'center',
+        //     padding: '4px',
+        //   }}
+        // >
+        <Hoverable>
           {(hovered) => (
-            <SHARED_SVGS.SettingsIconComponent
-              width={24}
-              height={24}
-              color={`${hovered ? '#32A7E8' : ''}`}
-              style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
-              onClick={() =>
-                settings?.onSettingsOpen && settings?.onSettingsOpen()
-              }
-            />
+            <Tooltip title="Settings" arrow>
+              <div
+                onClick={() =>
+                  settings?.onSettingsOpen && settings?.onSettingsOpen()
+                }
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: hovered ? '#32A7E8' : '#000',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                }}
+              >
+                {/* <SHARED_SVGS.SettingsIconComponent
+                width={24}
+                height={24}
+                color={`${hovered ? '#32A7E8' : ''}`}
+                style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
+                onClick={() =>
+                  settings?.onSettingsOpen && settings?.onSettingsOpen()
+                }
+              /> */}
+                <SHARED_SVGS.SettingsIconComponent width={24} height={24} />
+              </div>
+            </Tooltip>
           )}
         </Hoverable>
       ),

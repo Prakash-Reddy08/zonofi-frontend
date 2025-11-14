@@ -372,6 +372,7 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
+    const selectedBot = appliedSiftFilters?.botTypeList;
     const audienceType = appliedSiftFilters?.audienceType;
     const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
@@ -384,6 +385,7 @@ export const useCampaingScreen = () => {
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(audienceType ? { audienceType } : {}),
         ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(selectedBot ? { bot: selectedBot } : {}),
         ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {
