@@ -77,8 +77,14 @@ import FileUpload from './file-upload.svg';
 import AiAgent from './ai-agent.svg?component';
 import NotePad from './note-pad.svg';
 import UserSmall from './user-small.svg';
+import PlayIcon from './play_icon.svg';
+import PauseIcon from './pause_icon.svg';
+import DownloadIcon from './download_icon.svg';
 
 export const ChatSVGS = {
+  DownloadIcon,
+  PlayIcon,
+  PauseIcon,
   MarketInfoIcon,
   BackIcon,
   NotePad,

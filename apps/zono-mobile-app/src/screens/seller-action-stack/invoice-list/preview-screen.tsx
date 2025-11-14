@@ -87,9 +87,10 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     return `${count} ${count > 1 ? Strings.INVOICES : Strings.INVOICE} ${Strings.SELECTED}`;
   };
 
-  const renderItem = ({ item }: { item: Invoice }) => (
+  const renderItem = ({ item, index }: { item: Invoice; index: number }) => (
     <View style={[globalStyles.mB12]}>
       <InvoiceInfoCard
+        key={`${item?.id}-${index}`}
         item={item}
         screen="preview"
         needDelete={true}

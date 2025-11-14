@@ -120,6 +120,12 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
         screen={undefined as unknown as MobileSiftScreen}
       />
     ),
+    [ThreadsScreenTabs.Issues]: (
+      <ThreadsList
+        type={ChannelCustomType.IssueThread}
+        screen={MobileSiftScreen.ISSUE_THREADS}
+      />
+    ),
   };
 
   return (

@@ -4,6 +4,8 @@ import {
   MsgTemplate,
   Template,
   Parameters,
+  ContactItem,
+  LocationItem,
 } from '../schema/message/inferface';
 import {
   BannerTypeKeys,
@@ -103,23 +105,15 @@ export const useRenderTemplateUi = (
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
   ) => GenerateLinkParams,
-  locationData?: {
-    thumbnail?: string;
-    latitude?: number;
-    longitude?: number;
-  },
-  contactData?: {
-    displayName?: string;
-    vcard?: string;
-    phoneNumber?: string;
-  }
+  locationData?: LocationItem,
+  contactData?: ContactItem
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     // Handle location messages with empty template
-    if (msgType === MessageType.LOCATION && locationData?.thumbnail) {
+    if (msgType === MessageType.LOCATION) {
       const locationElement = templateUI['location'](
         '',
-        '',
+        `${locationData?.latitude}, ${locationData?.longitude}`,
         locationData as any // Location data passed as extra parameter
       );
       return locationElement ? [locationElement] : [];
@@ -128,7 +122,7 @@ export const useRenderTemplateUi = (
     // Handle contact messages with empty template
     // Handle both 'contact' (singular) and 'contacts' (plural) message types
     if (
-      (msgType === MessageType.CONTACTS || String(msgType) === 'contact') &&
+      (msgType === MessageType.CONTACT || msgType === MessageType.CONTACTS) &&
       contactData
     ) {
       const contactElement = templateUI['contact'](

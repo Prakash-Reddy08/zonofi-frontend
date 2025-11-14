@@ -2,7 +2,9 @@ import { z } from 'zod';
 import {
   actionSchema,
   actionValueSchema,
+  contactSchema,
   invoiceMessageSchema,
+  locationSchema,
   mediaSchema,
   messageActionSchema,
   messageEnvelopeSchema,
@@ -86,6 +88,10 @@ export type InteractiveFlowAction = z.infer<typeof flowActionSchema>;
 export type Parameters = z.infer<typeof parameterSchema>;
 
 export type ContactsTemplate = z.infer<typeof contactTemplateSchema>;
+
+export type ContactItem = z.infer<typeof contactSchema>;
+
+export type LocationItem = z.infer<typeof locationSchema>;
 
 export interface MenuItem {
   title: string;

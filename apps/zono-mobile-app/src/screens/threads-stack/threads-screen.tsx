@@ -39,6 +39,7 @@ const THREADS_FILTER_SCREEN = (
     : MobileSiftScreen.CUSTOMER_THREADS,
   [ThreadsScreenTabs.Routes]: undefined,
   [ThreadsScreenTabs.Groups]: undefined,
+  [ThreadsScreenTabs.Issues]: undefined,
 });
 
 export const ThreadsScreen: React.FC<
@@ -49,7 +50,6 @@ export const ThreadsScreen: React.FC<
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
-  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
   const [selectedTab, setSelectedTab] = React.useState(0);
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
@@ -66,10 +66,6 @@ export const ThreadsScreen: React.FC<
     }
   }, [getWaConfigResponse]);
 
-  const showFilter = React.useCallback(() => {
-    ref.current?.onShowFilterModal();
-  }, []);
-
   const filterScreen: MobileSiftScreen | undefined = useMemo(() => {
     const tab = Object.values(ThreadsScreenTabs).slice(showRoutes ? 0 : 1)[
       selectedTab
@@ -77,13 +73,6 @@ export const ThreadsScreen: React.FC<
     const screen = THREADS_FILTER_SCREEN(isSales)?.[tab];
     return screen;
   }, [selectedTab, showRoutes, isSales]);
-
-  const handleSearchModalPress = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
-    });
-  };
 
   const handleOpenAddCustomerModal = () => {
     //@ts-ignore

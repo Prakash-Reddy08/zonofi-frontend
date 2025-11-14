@@ -7,6 +7,7 @@ import {
 import { i18nService } from '@zonofi/i18n';
 import { ButtonPayload, TemplateButtonKeys } from '../types';
 import { onButtonPress } from '../functions/template-button-handlers';
+import i18next from 'i18next';
 
 export const TemplateButtonsMap = (
   isDistributor: boolean,
@@ -93,6 +94,12 @@ export const TemplateButtonsMap = (
     text: 'View Response',
     onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
     condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
+    permissions: [],
+  },
+  view_contact: {
+    text: i18next.t('chats:VIEW_ALL'),
+    onPress: () => onButtonPress('view_contact', props),
+    condition: !isWeb(),
     permissions: [],
   },
 });
