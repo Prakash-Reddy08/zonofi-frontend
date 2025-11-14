@@ -467,6 +467,59 @@ export const GalleryViewScreen: React.FC = () => {
     );
   }, [sharePayload]);
 
+  function fallbackShareLink(s3Url, caption = '') {
+    // Best-effort fallback: prefill WhatsApp text with the link (opens WhatsApp Web / app)
+    const text = encodeURIComponent((caption ? caption + '\n' : '') + s3Url);
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${text}`; // works on mobile
+    // open in new tab/window
+    window.open(whatsappUrl, '_blank');
+    return false;
+  }
+
+  async function shareImageToWhatsapp(
+    s3Url,
+    filename = 'image.jpg',
+    caption = ''
+  ) {
+    // 1) Feature check
+    // if (!navigator.share) {
+    //   // No Web Share API at all — fallback below
+    //   return fallbackShareLink(s3Url, caption);
+    // }
+
+    try {
+      // 2) Fetch the image as a blob (S3 must have CORS allowing your origin).
+      const res = await fetch(s3Url, { mode: 'cors' });
+      if (!res.ok) throw new Error('Failed to fetch image: ' + res.status);
+
+      const blob = await res.blob();
+
+      // 3) Make a File (set correct type from blob)
+      const file = new File([blob], filename, {
+        type: blob.type || 'image/jpeg',
+      });
+
+      // 4) Check if we can share files
+      // if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+      //   // Browser doesn't allow sharing files — fallback
+      //   return fallbackShareLink(s3Url, caption);
+      // }
+
+      // 5) Share (this opens native share sheet including WhatsApp when available)
+      await navigator.share({
+        files: [file],
+        text: caption,
+        title: 'Share image',
+      });
+
+      // optionally return success true
+      return true;
+    } catch (err) {
+      console.error('Share failed:', err);
+      return fallbackShareLink(s3Url, caption);
+    }
+  }
+
   const handleManualShare = useCallback(
     async (platform: SharePlatform) => {
       if (!sharePayload?.file) return;
@@ -480,69 +533,75 @@ export const GalleryViewScreen: React.FC = () => {
 
       switch (platform) {
         case 'whatsapp': {
-          let shareAttempt: ShareResult | null = null;
-          try {
-            shareAttempt = await shareFileNative({
-              file: sharePayload.file,
-              title: 'ZoTok Catalogue',
-              text: message,
-            });
-          } catch (error) {
-            console.warn(
-              'Native share failed, falling back to manual WhatsApp flow',
-              error
-            );
-          }
-
-          if (shareAttempt?.success) {
-            return;
-          }
-
-          if (shareAttempt?.reason === 'aborted') {
-            return;
-          }
-
-          if (shareAttempt?.error) {
-            console.warn(
-              'Native share failed, falling back to manual WhatsApp flow',
-              shareAttempt.error
-            );
-          }
-
-          // Fallback: For WhatsApp Web, we can't directly share files via URL
-          // So we'll use the data URL approach or provide download option
-          if (navigator.clipboard?.write) {
-            try {
-              // Try to copy the image to clipboard
-              await navigator.clipboard.write([
-                new ClipboardItem({
-                  [sharePayload.file.type]: sharePayload.file,
-                }),
-              ]);
-              const encodedMessage = encodeURIComponent(message);
-              open(`https://wa.me/?text=${encodedMessage}`);
-              setShareInfoMessage(
-                'Image copied to clipboard. Paste it in WhatsApp after the app opens.'
-              );
-            } catch (clipError) {
-              // Clipboard API not supported, fallback to download instruction
-              const encodedMessage = encodeURIComponent(
-                `${message}\n\nPlease download the image and attach it manually.`
-              );
-              open(`https://wa.me/?text=${encodedMessage}`);
-              setShareInfoMessage(
-                'Please download the edited image and attach it manually in WhatsApp.'
-              );
-            }
-          } else {
-            // Last resort: open WhatsApp with message
-            const encodedMessage = encodeURIComponent(message);
-            open(`https://wa.me/?text=${encodedMessage}`);
-            setShareInfoMessage(
-              'Please download the edited image and attach it manually in WhatsApp.'
-            );
-          }
+          shareImageToWhatsapp(
+            sharePayload.dataUrl,
+            sharePayload.file.name,
+            message
+          );
           break;
+          // let shareAttempt: ShareResult | null = null;
+          // try {
+          //   shareAttempt = await shareFileNative({
+          //     file: sharePayload.file,
+          //     title: 'ZoTok Catalogue',
+          //     text: message,
+          //   });
+          // } catch (error) {
+          //   console.warn(
+          //     'Native share failed, falling back to manual WhatsApp flow',
+          //     error
+          //   );
+          // }
+
+          // if (shareAttempt?.success) {
+          //   return;
+          // }
+
+          // if (shareAttempt?.reason === 'aborted') {
+          //   return;
+          // }
+
+          // if (shareAttempt?.error) {
+          //   console.warn(
+          //     'Native share failed, falling back to manual WhatsApp flow',
+          //     shareAttempt.error
+          //   );
+          // }
+
+          // // Fallback: For WhatsApp Web, we can't directly share files via URL
+          // // So we'll use the data URL approach or provide download option
+          // if (navigator.clipboard?.write) {
+          //   try {
+          //     // Try to copy the image to clipboard
+          //     await navigator.clipboard.write([
+          //       new ClipboardItem({
+          //         [sharePayload.file.type]: sharePayload.file,
+          //       }),
+          //     ]);
+          //     const encodedMessage = encodeURIComponent(message);
+          //     open(`https://wa.me/?text=${encodedMessage}`);
+          //     setShareInfoMessage(
+          //       'Image copied to clipboard. Paste it in WhatsApp after the app opens.'
+          //     );
+          //   } catch (clipError) {
+          //     // Clipboard API not supported, fallback to download instruction
+          //     const encodedMessage = encodeURIComponent(
+          //       `${message}\n\nPlease download the image and attach it manually.`
+          //     );
+          //     open(`https://wa.me/?text=${encodedMessage}`);
+          //     setShareInfoMessage(
+          //       'Please download the edited image and attach it manually in WhatsApp.'
+          //     );
+          //   }
+          // } else {
+          //   // Last resort: open WhatsApp with message
+          //   const encodedMessage = encodeURIComponent(message);
+          //   open(`https://wa.me/?text=${encodedMessage}`);
+          //   setShareInfoMessage(
+          //     'Please download the edited image and attach it manually in WhatsApp.'
+          //   );
+          // }
+          // break;
         }
         case 'facebook':
           // Facebook doesn't support direct image sharing via URL
