@@ -27,7 +27,7 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty } from 'lodash';
-import { ScreenWrapper } from '../../../../seller-hub-app/src/screens/layout';
+import { ScreenWrapper } from '../layout';
 
 interface SelectInvoicesModalProps {
   open: boolean;
