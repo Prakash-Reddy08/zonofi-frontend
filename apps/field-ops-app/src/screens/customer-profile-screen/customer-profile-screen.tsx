@@ -216,7 +216,7 @@ export const CustomerProfileScreen: React.FC = () => {
             </div>
             <div className="customer-details-modules">
               {modules.map((module, index) => (
-                <div className="module">
+                <div className="module" onClick={module.onClick}>
                   <div className="module-item">
                     <img
                       src={module.icon}
