@@ -73,6 +73,7 @@ export const useSettings = () => {
     isSyncDivisions: false,
     isSyncTrialBalance: false,
     isSyncOrderInbound: false,
+    isSyncDispatchInbound: false,
     isAll: false,
     latestAuditLogDate: null,
     productAlterId: '0',
@@ -121,6 +122,7 @@ export const useSettings = () => {
   const [isDivisionMapped, setIsDivisionMapped] = useState(false);
   const [isTrialBalanceMapped, setIsTrialBalanceMapped] = useState(false);
   const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
+  const [isDispatchInboundMapped, setisDispatchInboundMapped] = useState(false);
 
   const getDataFromPrefAndUpdateStore = async () => {
     //@ts-ignore
@@ -208,6 +210,7 @@ export const useSettings = () => {
           isSyncDivisions: pref?.settings?.isSyncDivisions,
           isSyncTrialBalance: pref?.settings?.isSyncTrialBalance,
           isSyncOrderInbound: pref?.settings?.isSyncOrderInbound,
+          isSyncDispatchInbound: pref?.settings?.isSyncDispatchInbound,
           isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
@@ -374,6 +377,7 @@ export const useSettings = () => {
             isSyncDivisions: config?.isSyncDivisions,
             isSyncTrialBalance: config?.isSyncTrialBalance,
             isSyncOrderInbound: config?.isSyncOrderInbound,
+            isSyncDispatchInbound: config?.isSyncDispatchInbound,
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
@@ -496,6 +500,7 @@ export const useSettings = () => {
     !isDivisionMapped && 'Divisions',
     !isTrialBalanceMapped && 'Trial Balance',
     !isOrderInboundMapped && 'Order Inbound',
+    !isDispatchInboundMapped && 'Dispatch Inbound',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -509,6 +514,7 @@ export const useSettings = () => {
       'DIVISION_MASTER',
       'TRIALBALANCE_MASTER',
       'ORDER_INBOUND',
+      'DISPATCH_INBOUND',
     ];
 
     Promise.allSettled(
@@ -554,6 +560,9 @@ export const useSettings = () => {
               break;
             case 'ORDER_INBOUND':
               setIsOrderInboundMapped(isMapped);
+              break;
+            case 'DISPATCH_INBOUND':
+              setisDispatchInboundMapped(isMapped);
               break;
             default:
               break;
@@ -635,6 +644,7 @@ export const useSettings = () => {
       isSyncDivisions: getSettingsConfig?.isSyncDivisions,
       isSyncTrialBalance: getSettingsConfig?.isSyncTrialBalance,
       isSyncOrderInbound: getSettingsConfig?.isSyncOrderInbound,
+      isSyncDispatchInbound: getSettingsConfig?.isSyncDispatchInbound,
       isSyncCfa: getSettingsConfig?.isSyncCfa,
       isAll: getSettingsConfig?.isAll,
       customerAlterId: getSettingsConfig?.customerAlterId,
@@ -662,6 +672,7 @@ export const useSettings = () => {
           'DIVISION_MASTER',
           'TRIALBALANCE_MASTER',
           'ORDER_INBOUND',
+          'DISPATCH_INBOUND',
         ];
 
         const results = await Promise.allSettled(
@@ -707,6 +718,9 @@ export const useSettings = () => {
               break;
             case 'ORDER_INBOUND':
               setIsOrderInboundMapped(isMapped);
+              break;
+            case 'DISPATCH_INBOUND':
+              setisDispatchInboundMapped(isMapped);
               break;
             default:
               break;
@@ -852,6 +866,7 @@ export const useSettings = () => {
     isDivisionMapped,
     isTrialBalanceMapped,
     isOrderInboundMapped,
+    isDispatchInboundMapped,
     getDataFromPrefAndUpdateStore,
     saveChangesNavigation,
     handleSubmit,
