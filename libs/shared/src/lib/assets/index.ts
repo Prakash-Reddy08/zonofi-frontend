@@ -303,6 +303,7 @@ import Roi from './svgs/roi.svg';
 import ViewIcon from './svgs/view.svg';
 import BeatPlanIcon from './svgs/beat-plan.svg';
 import CustomersIcon from './svgs/customersTabIcon.svg?component';
+import AddCustomersIcon from './svgs/add-customers-icon.svg';
 import ProductIcon from './svgs/product-icon.svg?component';
 import GraphIcon from './svgs/graph.svg?component';
 import RightIcon from './svgs/right-blue.svg?component';
@@ -1451,6 +1452,7 @@ export const SHARED_SVGS = {
   ViewIcon,
   ProductIcon,
   CustomersIcon,
+  AddCustomersIcon,
   GraphIcon,
   PlusOutline,
   PlusOutineWhite,

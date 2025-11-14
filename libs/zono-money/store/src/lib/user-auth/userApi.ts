@@ -76,7 +76,9 @@ export const userApi = zonoApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
 
-          if (data) {
+          if (
+            !(data.attemptsLeft === 0 || data?.alertMessage || data?.message)
+          ) {
             dispatch(userAuthSlice.actions.authenticate());
             dispatch(userAuthSlice.actions.onAuthSuccess(data));
           }

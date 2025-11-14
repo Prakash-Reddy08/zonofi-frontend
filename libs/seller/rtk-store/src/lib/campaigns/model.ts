@@ -102,6 +102,11 @@ export enum AdSource {
   INDIAMART = 'INDIAMART',
 }
 
+export interface campaignBotsType {
+  id: string;
+  name: string;
+}
+
 export enum RepeatTypeEnum {
   DAY = 'Day',
   WEEK = 'Week',
@@ -830,6 +835,7 @@ export interface CampaignFiltersResponse {
   status: PublishStatus[];
   imagePreview: string[];
   adSource: AdSource[];
+  bots: campaignBotsType[];
   audienceType: string[];
 }
 export interface CampaignFiltersRequest {
@@ -1120,7 +1126,7 @@ export interface CampaignAudienceData {
   createdAt: string;
   dynamicSegmentId?: string;
   customerGroupId?: string;
-  customerGroupType?: 'SEGMENT' | 'ROUTE';
+  customerGroupType?: 'SEGMENT' | 'ROUTE' | 'CUSTOMER_LIFE_CYCLE';
   customerId?: string;
   name: string;
 }

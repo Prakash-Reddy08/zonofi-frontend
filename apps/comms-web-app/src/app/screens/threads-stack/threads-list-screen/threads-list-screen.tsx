@@ -24,8 +24,26 @@ import { isEmpty, isUndefined } from 'lodash';
 import { ThreadsRight } from './threads-right';
 import { IdentificationConfirmationModal } from '@zonofi/comms-threads-stack/identify-customer';
 import { CustomerAddDrawerV2 } from '@zonofi/commerce-customers-stack';
+import {
+  AddSalesTeamDrawer,
+  OpenMemberDrawerProps,
+  SalesTeamDetailsList,
+} from '@zonofi/sales-team-stack';
 
 export const ThreadsListScreen: React.FC = () => {
+  const [openMemberDrawer, setOpenMemberDrawer] =
+    useState<OpenMemberDrawerProps>({
+      open: false,
+      drawer: 'New',
+    });
+  const [addSalesTeamDetails, setAddSalesTeamDetails] =
+    useState<SalesTeamDetailsList>({
+      name: '',
+      mobile: '',
+      email: '',
+      code: '',
+      role: '',
+    });
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
@@ -67,6 +85,21 @@ export const ThreadsListScreen: React.FC = () => {
         timetoken: '',
       })
     );
+  };
+
+  const openSalesTeamMemberDrawer = (
+    displayName: string,
+    phoneNumber: string
+  ) => {
+    setOpenMemberDrawer({
+      open: true,
+      drawer: 'New',
+    });
+    setAddSalesTeamDetails({
+      ...addSalesTeamDetails,
+      name: displayName,
+      mobile: phoneNumber,
+    });
   };
 
   const actionToastData = useAppSelector(getActionToastData);
@@ -117,6 +150,8 @@ export const ThreadsListScreen: React.FC = () => {
         listRef={listRef}
         listRefGroupMessages={listRefGroupMessages}
         onIdentifyPress={onIdentifyPress}
+        openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+        onAddCustomer={onAddCustomer}
       />
       {actionToastData.visibility && (
         <MultiToast
@@ -145,6 +180,26 @@ export const ThreadsListScreen: React.FC = () => {
         editOpenedFromList={false}
         getCustomerDetailsIsLoading={false}
         setIsOpenDeatilsDrawer={() => {}}
+      />
+
+      <AddSalesTeamDrawer
+        openMemberDrawer={openMemberDrawer}
+        addSalesTeamDetails={addSalesTeamDetails}
+        setAddSalesTeamDetails={setAddSalesTeamDetails}
+        setOpen={() => {
+          setOpenMemberDrawer({
+            open: false,
+            drawer: 'New',
+          });
+          setAddSalesTeamDetails((prev) => ({
+            ...prev,
+            name: '',
+            mobile: '',
+            email: '',
+            code: '',
+            role: '',
+          }));
+        }}
       />
     </div>
   );

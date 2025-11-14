@@ -194,6 +194,7 @@ export const useProductsList = (props: ProductsListProps) => {
           type: MultiToastType.SUCCESS,
         })
       );
+      setSelectedAllProducts(false);
       getProductList();
     }
   }, [removeProductFromCampaignResponse]);

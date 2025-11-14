@@ -47,7 +47,8 @@ export const useInvoiceDownload = (id?: string) => {
   };
 
   const handleSendBulkInvoice = async () => {
-    if (!selectedInvoicesMap?.length) return;
+    if (selectedInvoicesMap?.length === 0) return;
+    console.log('selectedInvoicesMap : ', selectedInvoicesMap);
 
     const payload: SendInvoiceRequest[] = selectedInvoicesMap.map(
       (invoice: Invoice) => {
