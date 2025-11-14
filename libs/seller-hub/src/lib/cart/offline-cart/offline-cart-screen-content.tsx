@@ -31,6 +31,82 @@ export const OfflineCartScreenContent: React.FC = () => {
           })}
         </div> */}
       </div>
+      <div className="offline-cart-billing-summary">
+        <div className="offline-cart-billing-summary-header font-semibold">
+          <img src={SVGS.BillIcon} alt="bill summary icon" /> Order Summary
+        </div>
+        <div className="offline-cart-billing-summary-bill">
+          <div className="offline-cart-billing-summary-bill-section font-regular">
+            <div className="offline-cart-billing-summary-bill-section-content">
+              <span className="offline-cart-billing-summary-content-text">
+                Total Items
+              </span>
+              <span className="offline-cart-billing-summary-content-value">
+                2
+              </span>
+            </div>
+            <div className="offline-cart-billing-summary-bill-section-content">
+              <span className="offline-cart-billing-summary-content-text">
+                Total Quantity
+              </span>
+              <span className="offline-cart-billing-summary-content-value">
+                14
+              </span>
+            </div>
+          </div>
+          <div className="offline-cart-billing-summary-bill-section font-regular">
+            <div className="offline-cart-billing-summary-bill-section-content">
+              <span className="offline-cart-billing-summary-content-tex">
+                Order Amount
+              </span>
+              <span className="offline-cart-billing-summary-content-value">
+                ₹2
+              </span>
+            </div>
+            <div className="offline-cart-billing-summary-bill-section-content font-regular">
+              <span className="offline-cart-billing-summary-content-text">
+                Schema Savings
+              </span>
+              <span className="offline-cart-billing-summary-content-value green">
+                -₹0
+              </span>
+            </div>
+          </div>
+          <div className="offline-cart-billing-summary-bill-section font-regular">
+            <div className="offline-cart-billing-summary-bill-section-content">
+              <span className="offline-cart-billing-summary-content-tex">
+                Gross Amount
+              </span>
+              <span className="offline-cart-billing-summary-content-value">
+                ₹560
+              </span>
+            </div>
+            <div className="offline-cart-billing-summary-bill-section-content font-regular">
+              <span className="offline-cart-billing-summary-content-text">
+                GST Tax
+              </span>
+              <span className="offline-cart-billing-summary-content-value green">
+                + ₹20
+              </span>
+            </div>
+          </div>
+          <div className="offline-cart-billing-summary-bill-section font-semibold">
+            <div className="offline-cart-billing-summary-bill-section-content">
+              <div className="offline-cart-billing-summary-bill-section-content-total">
+                <span className="offline-cart-billing-summary-bill-section-content-total-key font-semibold">
+                  Estimated Order Value
+                </span>
+                <span className="offline-cart-billing-summary-bill-section-content-total-subKey">
+                  Incl. all taxes and charges
+                </span>
+              </div>
+              <span className="offline-cart-billing-summary-bill-section-content-totalValue font-semibold">
+                ₹580
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
