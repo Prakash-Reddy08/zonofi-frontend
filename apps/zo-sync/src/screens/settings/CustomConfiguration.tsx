@@ -29,6 +29,7 @@ interface Props {
   isDivisionMapped: boolean;
   isTrialBalanceMapped: boolean;
   isOrderInboundMapped: boolean;
+  isDispatchInboundMapped: boolean;
 }
 
 const CustomConfiguration: React.FC<Props> = ({
@@ -49,6 +50,7 @@ const CustomConfiguration: React.FC<Props> = ({
   isDivisionMapped,
   isTrialBalanceMapped,
   isOrderInboundMapped,
+  isDispatchInboundMapped,
   salesOrderDate,
   isSyncing,
   isChanged,
@@ -139,6 +141,11 @@ const CustomConfiguration: React.FC<Props> = ({
       icon: ZO_SYNC_PNGS.orderInbound,
       name: 'Order Inbound',
       isMapped: isOrderInboundMapped,
+    },
+    {
+      icon: ZO_SYNC_PNGS.dispatchInbound,
+      name: 'Dispatch Inbound',
+      isMapped: isDispatchInboundMapped,
     },
   ];
 
@@ -364,6 +371,16 @@ const CustomConfiguration: React.FC<Props> = ({
                       }
                     />
                     Order Inbound
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncDispatchInbound}
+                      onChange={(e) =>
+                        onChangeVal('isSyncDispatchInbound', e.target.checked)
+                      }
+                    />
+                    Dispatch Inbound
                   </label>
                 </div>
               </div>
