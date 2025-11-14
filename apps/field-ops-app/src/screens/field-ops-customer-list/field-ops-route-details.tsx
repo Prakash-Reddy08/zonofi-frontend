@@ -10,6 +10,7 @@ import {
   FIELD_OPS_ROUTES,
   usePaginatedList,
   CommonButton,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { SVGS } from '../../assets';
@@ -88,92 +89,94 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
   };
 
   return (
-    <>
-      <ScreenWrapper
-        headerProps={{
-          title: '',
-          leftIcon: {
-            icon: SVGS.BackIcon,
-            onPress: () => {
-              setShowCheckboxes(false);
-              dispatch(clearSelectedItemIds());
-              navigate(-1);
-              // navigate(FIELD_OPS_ROUTES.CUSTOMER_LIST);
-            },
+    <ScreenWrapper
+      headerProps={{
+        title: '',
+        leftIcon: {
+          icon: SVGS.BackIcon,
+          onPress: () => {
+            setShowCheckboxes(false);
+            dispatch(clearSelectedItemIds());
+            navigate(-1);
+            // navigate(FIELD_OPS_ROUTES.CUSTOMER_LIST);
           },
-          rightIcons: [
-            {
-              icon: SVGS.SearchWhite,
-              onPress: () => {
-                // setIsSearchOpen((prev) => !prev);
-              },
-            },
-            {
-              icon: <DownloadIcon color="#ffffff" />,
-              onPress: () => {
-                setShowCheckboxes(!showCheckboxes);
-                dispatch(clearSelectedItemIds());
-              },
-            },
-          ],
-          search: {
-            enabled: false,
-            onSearchAction: () => {
+        },
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          {
+            icon: SVGS.SearchWhite,
+            onPress: () => {
               // setIsSearchOpen((prev) => !prev);
             },
           },
-        }}
-        childrenClassName="field-ops-customers-list"
-        onScroll={onScroll}
-      >
-        {getRouteCustomerListResponse?.isLoading ? (
-          <CustomerSkeleton />
-        ) : (
-          <div className={`field-ops-customers-content`}>
-            {fieldOpsCustomer?.length === 0 ? (
-              <EmptyStateView
-                imageSrc={HubSVGS.NoCustomer}
-                message="No Active Customers Found"
-              />
-            ) : (
-              <>
-                {fieldOpsCustomer.map((customer, index) => (
-                  <CustomerListCard
-                    key={customer.id}
-                    customer={{
-                      id: customer?.id,
-                      customerName: customer?.name,
-                      companyName: customer?.companyName,
-                      phone: customer?.phone,
-                    }}
-                    onCheckboxToggle={onSelectItem}
-                    onCustomerSelect={onClickCustomer}
-                    isFirst={index === 0}
-                    isLast={index === fieldOpsCustomer.length - 1}
-                    titleKey="customerName"
-                    fallbackKeys={['companyName']}
-                    selectionMode={showCheckboxes}
-                  />
-                ))}
-                <div ref={lastItemRef} className="customer-last-item" />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
-            )}
-          </div>
-        )}
-        {selectedCustomerIds?.length > 0 && (
-          <div className="field-ops-customers-button">
-            <CommonButton
-              text="Download Products"
-              onPress={() => {}}
-              spinnerStyle="field-ops-customers-button-view-spinner"
-              loading={false}
-              spinnerColor={'white'}
+          {
+            icon: <DownloadIcon color="#ffffff" />,
+            onPress: () => {
+              setShowCheckboxes(!showCheckboxes);
+              dispatch(clearSelectedItemIds());
+            },
+          },
+        ],
+        search: {
+          enabled: false,
+          onSearchAction: () => {
+            // setIsSearchOpen((prev) => !prev);
+          },
+        },
+      }}
+      childrenClassName="field-ops-customers-list"
+      onScroll={onScroll}
+    >
+      {getRouteCustomerListResponse?.isLoading ? (
+        <CustomerSkeleton />
+      ) : (
+        <div className={`field-ops-customers-content`}>
+          {fieldOpsCustomer?.length === 0 ? (
+            <EmptyStateView
+              imageSrc={HubSVGS.NoCustomer}
+              message="No Active Customers Found"
             />
-          </div>
-        )}
-      </ScreenWrapper>
-    </>
+          ) : (
+            <>
+              {fieldOpsCustomer.map((customer, index) => (
+                <CustomerListCard
+                  key={customer.id}
+                  customer={{
+                    id: customer?.id,
+                    customerName: customer?.name,
+                    companyName: customer?.companyName,
+                    phone: customer?.phone,
+                  }}
+                  onCheckboxToggle={onSelectItem}
+                  onCustomerSelect={onClickCustomer}
+                  isFirst={index === 0}
+                  isLast={index === fieldOpsCustomer.length - 1}
+                  titleKey="customerName"
+                  fallbackKeys={['companyName']}
+                  selectionMode={showCheckboxes}
+                />
+              ))}
+              <div ref={lastItemRef} className="customer-last-item" />
+              {!isEndOfList && <SpinnerLoader />}
+              {isEndOfList && <EndListView />}
+            </>
+          )}
+        </div>
+      )}
+      {selectedCustomerIds?.length > 0 && (
+        <div className="field-ops-customers-button">
+          <CommonButton
+            text="Download Products"
+            onPress={() => {}}
+            spinnerStyle="field-ops-customers-button-view-spinner"
+            loading={false}
+            spinnerColor={'white'}
+          />
+        </div>
+      )}
+    </ScreenWrapper>
   );
 };

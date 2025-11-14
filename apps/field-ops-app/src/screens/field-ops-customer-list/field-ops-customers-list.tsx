@@ -14,6 +14,7 @@ import {
   CustomerListCard,
   ChipFilterItem,
   RouteListCard,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -89,6 +90,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           }),
           subtitle: workspace?.user?.firstName || '',
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             // { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
             {
               icon: <DownloadIcon color="#ffffff" />,

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   BottomModal,
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   SendInvoiceSuccessDrawer,
   ViewSelectedInvoices,
   useInvoiceDownload,
@@ -45,6 +46,12 @@ export const DaybookScreenInvoiceHandleSendRequests: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: getTitle(),
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+        ],
       }}
       disableScroll
     >

@@ -1,5 +1,6 @@
 import {
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   PaymentDetailsScreenContent,
   PaymentStatusEnum,
   SVGS,
@@ -67,6 +68,10 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
         title: 'Payment Details',
         ...(isPermittedToAcceptReject && {
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             {
               icon: (
                 <Popup

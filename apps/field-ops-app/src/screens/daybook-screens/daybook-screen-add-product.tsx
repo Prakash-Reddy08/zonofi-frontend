@@ -6,6 +6,7 @@ import {
   getTitleByVariant,
   FilterButton,
   FIELD_OPS_ROUTES,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -88,6 +89,10 @@ export const DaybookScreenAddProduct: React.FC = () => {
           },
         },
         rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
           {
             icon: <SearchIcon color="#ffffff" />,
             onPress: () => setShowSearch(true),

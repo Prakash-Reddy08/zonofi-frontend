@@ -1,5 +1,6 @@
 import {
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   OfflineCartScreenContent,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
@@ -29,7 +30,13 @@ export const OfflineCartScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Cart',
-        rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          { icon: <RightAddComponent />, allowCustomStyle: true },
+        ],
       }}
       disableScroll
     >

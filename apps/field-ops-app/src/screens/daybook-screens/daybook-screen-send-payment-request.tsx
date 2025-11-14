@@ -7,6 +7,7 @@ import {
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   PaymentMethodsList,
   SuccessModal,
   useSendPaymentRequest,
@@ -30,6 +31,12 @@ export const DaybookScreenSendPaymentRequest: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Send Payment Request',
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+          ],
         }}
         disableScroll
       >

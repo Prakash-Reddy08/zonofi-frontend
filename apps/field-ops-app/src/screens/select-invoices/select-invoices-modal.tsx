@@ -13,6 +13,7 @@ import {
   View,
   usePaginatedList,
   EndListView,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import {
   dispatch,
@@ -134,6 +135,10 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
             onPress: () => onClose(),
           },
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),
