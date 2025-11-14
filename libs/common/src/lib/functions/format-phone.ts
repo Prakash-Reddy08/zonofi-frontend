@@ -45,3 +45,8 @@ export const getPhoneMaxLength = (fallback = 15): number => {
   const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
   return mobileNumberDigitsLimits[countryCode][1] ?? fallback;
 };
+
+export const getPhoneMinLength = (fallback = 7): number => {
+  const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
+  return mobileNumberDigitsLimits[countryCode][0] ?? fallback;
+};

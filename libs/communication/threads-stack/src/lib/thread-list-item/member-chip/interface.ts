@@ -1,1 +1,1 @@
-export type MemberType = 'guest' | 'team-member' | 'customer';
+export type MemberType = 'guest' | 'team-member' | 'customer' | 'cfa';
