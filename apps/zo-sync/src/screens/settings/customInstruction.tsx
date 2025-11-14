@@ -22,6 +22,7 @@ const CustomInstruction = () => {
   const [isDivisionMapped, setIsDivisionMapped] = useState(false);
   const [isTrialBalanceMapped, setIsTrialBalanceMapped] = useState(false);
   const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
+  const [isDispatchInboundMapped, setisDispatchInboundMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -78,6 +79,7 @@ const CustomInstruction = () => {
       'DIVISION_MASTER',
       'TRIALBALANCE_MASTER',
       'ORDER_INBOUND',
+      'DISPATCH_INBOUND',
     ];
 
     Promise.all(
@@ -123,6 +125,9 @@ const CustomInstruction = () => {
             case 'ORDER_INBOUND':
               setIsOrderInboundMapped(isMapped);
               break;
+            case 'DISPATCH_INBOUND':
+              setisDispatchInboundMapped(isMapped);
+              break;
             default:
               break;
           }
@@ -151,7 +156,8 @@ const CustomInstruction = () => {
     isCfaMapped ||
     isDivisionMapped ||
     isTrialBalanceMapped ||
-    isOrderInboundMapped;
+    isOrderInboundMapped ||
+    isDispatchInboundMapped;
 
   return (
     <div className="instrutionMain">
@@ -220,6 +226,7 @@ const CustomInstruction = () => {
                   <li>Divisions</li>
                   <li>Trial Balance</li>
                   <li>Order_Inbound</li>
+                  <li>Dipatch_Inbound</li>
                 </ul>
                 <h5>Step 3:</h5>
                 <p>

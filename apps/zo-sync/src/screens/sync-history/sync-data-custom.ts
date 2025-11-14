@@ -174,6 +174,7 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncDivisions &&
       !configData?.settings?.isSyncTrialBalance &&
       !configData?.settings?.isSyncOrderInbound &&
+      !configData?.settings?.isSyncDispatchInbound &&
       !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
@@ -196,6 +197,7 @@ export const useSyncNowCustom = () => {
         'DIVISION_MASTER',
         'TRIALBALANCE_MASTER',
         'ORDER_INBOUND',
+        'DISPATCH_INBOUND',
       ];
 
       const mappedMasters = allMasters.filter(
@@ -214,6 +216,7 @@ export const useSyncNowCustom = () => {
         DIVISION_MASTER: 'Division',
         TRIALBALANCE_MASTER: 'Trial Balance',
         ORDER_INBOUND: 'Order_Inbound',
+        DISPATH_INBOUND: 'Dispatch_Inbound',
       };
 
       const missingMasters = [
@@ -244,6 +247,9 @@ export const useSyncNowCustom = () => {
         configData?.settings?.isSyncOrderInbound &&
           !mappedMasters.includes('ORDER_INBOUND') &&
           'ORDER_INBOUND',
+        configData?.settings?.isSyncDispatchInbound &&
+          !mappedMasters.includes('DISPATCH_INBOUND') &&
+          'DISPATCH_INBOUND',
       ].filter(Boolean);
 
       // @ts-ignore

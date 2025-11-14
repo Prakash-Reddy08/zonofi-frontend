@@ -1436,6 +1436,7 @@ export default class App {
           isSyncDivisions,
           isSyncTrialBalance,
           isSyncOrderInbound,
+          isSyncDispatchInbound,
         } = savedPreferences?.settings || {};
 
         const masterSyncMap = {
@@ -1448,6 +1449,7 @@ export default class App {
           DIVISION_MASTER: isSyncDivisions,
           TRIALBALANCE_MASTER: isSyncTrialBalance,
           ORDER_INBOUND: isSyncOrderInbound,
+          DISPATCH_INBOUND: isSyncDispatchInbound,
         };
 
         for (const file of allFiles) {
@@ -1461,8 +1463,9 @@ export default class App {
           const isLedgerFile = /ledger/i.test(file);
           const isCfaFile = /cfa/i.test(file);
           const isDivisionFile = /division/i.test(file);
-          const isTrialBalanceFile = /trial[_ ]?balance/i.test(file);
-          const isSyncOrderInboundFile = /order[_ ]?inbound/i.test(file);
+          const isTrialBalanceFile = /trial[_\s-]?balance/i.test(file);
+          const isSyncOrderInboundFile = /order[_\s-]?inbound/i.test(file);
+          const isDispatchInboundFile = /dispatch[_\s-]?inbound/i.test(file);
 
           const shouldIncludeFile =
             (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
@@ -1473,7 +1476,8 @@ export default class App {
             (masterSyncMap['CFA_MASTER'] && isCfaFile) ||
             (masterSyncMap['DIVISION_MASTER'] && isDivisionFile) ||
             (masterSyncMap['TRIALBALANCE_MASTER'] && isTrialBalanceFile) ||
-            (masterSyncMap['ORDER_INBOUND'] && isSyncOrderInboundFile);
+            (masterSyncMap['ORDER_INBOUND'] && isSyncOrderInboundFile) ||
+            (masterSyncMap['DISPATCH_INBOUND'] && isDispatchInboundFile);
 
           if (!shouldIncludeFile) continue;
 
@@ -1548,6 +1552,8 @@ export default class App {
           isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
           isSyncTrialBalance: savedPreferences?.settings?.isSyncTrialBalance,
           isSyncOrderInbound: savedPreferences?.settings?.isSyncOrderInbound,
+          isSyncDispatchInbound:
+            savedPreferences?.settings?.isSyncDispatchInbound,
           isAll: savedPreferences?.settings?.isAll,
         };
 
@@ -1574,6 +1580,7 @@ export default class App {
             isSyncDivisions: [/divisions?/i],
             isSyncTrialBalance: [/trial[_\s-]?balance/i],
             isSyncOrderInbound: [/order[_\s-]?inbound/i],
+            isSyncDispatchInbound: [/dispatch[_\s-]?inbound/i],
           };
 
           files = files.filter((file) => {
