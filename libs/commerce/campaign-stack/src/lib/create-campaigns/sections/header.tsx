@@ -38,6 +38,7 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
+import { AudienceType } from '../views/audience-type';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -311,7 +312,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : currentStep === 'Settings'
                       ? campaignData.scheduleEnable
                         ? 'Schedule Campaign'
+                        : campaignData?.audienceType === 'ctwa' ||
+                          campaignData?.audienceType === 'events'
+                        ? 'Activate Campaign'
                         : 'Publish Campaign'
+                      : campaignData?.audienceType === 'ctwa' ||
+                        campaignData?.audienceType === 'events'
+                      ? 'Activate Campaign'
                       : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {

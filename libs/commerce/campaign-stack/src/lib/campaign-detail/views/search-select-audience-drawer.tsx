@@ -8,7 +8,12 @@ import { AudienceSearchFooter } from '../section/audience-search-footer';
 interface SearchSelectAudienceDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
-  audienceType: 'Routes' | 'Customers' | 'Dynamic Segments' | 'Segments';
+  audienceType:
+    | 'Routes'
+    | 'Customers'
+    | 'Dynamic Segments'
+    | 'Segments'
+    | 'Life Cycles';
   setAudienceIds: React.Dispatch<React.SetStateAction<string[]>>;
   audienceIds: string[];
   searchAddAudiences: () => void;
@@ -44,14 +49,23 @@ export const SearchSelectAudienceDrawer: React.FC<
             dynamicSegmentIds={audienceIds}
           />
         )}
-        {(audienceType === 'Routes' || audienceType === 'Segments') && (
+        {(audienceType === 'Routes' ||
+          audienceType === 'Segments' ||
+          audienceType === 'Life Cycles') && (
           <GroupsScreen
             customerSegmentIds={audienceIds}
             routeIds={audienceIds}
+            lifecycleIds={audienceIds}
             onChange={(key: string, val: any) => {
               setAudienceIds(val);
             }}
-            selectedTab={audienceType === 'Segments' ? 1 : 2}
+            selectedTab={
+              audienceType === 'Segments'
+                ? 1
+                : audienceType === 'Routes'
+                ? 2
+                : 3
+            }
             fromCreate={false}
             onClose={onClose}
           />

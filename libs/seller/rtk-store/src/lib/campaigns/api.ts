@@ -71,6 +71,7 @@ import {
   DeleteCampaignTeamMemberRequest,
   DeleteBotFromCampaignResponse,
   DeleteBotFromCampaignRequest,
+  RemoveAllProductFromCampaignRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
@@ -270,7 +271,19 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-
+    removeAllProductFromCampaign: builder.mutation<
+      RemoveProductFromCampaigntResponse,
+      RemoveAllProductFromCampaignRequest
+    >({
+      query({ body, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${params?.sellerWorkspaceId}/${params?.campaignId}`,
+          method: 'DELETE',
+          params: params,
+          body: body,
+        };
+      },
+    }),
     removeCustomerFromCampaign: builder.mutation<
       RemoveCustomerFromCampaigntResponse,
       RemoveCustomerProductFromCampaignRequest
@@ -366,7 +379,12 @@ export const campaginsApi = Api.injectEndpoints({
               eitherOr: true,
               selected: false,
             }));
-
+            const botTypeArray = data?.bots?.map((type) => ({
+              id: type?.id,
+              name: type?.name,
+              eitherOr: true,
+              selected: false,
+            }));
             const adSourceArray = data?.adSource?.map((type) => ({
               id: type,
               name: type,
@@ -396,6 +414,13 @@ export const campaginsApi = Api.injectEndpoints({
               true
             )?.filter((x: any) => x?.value);
 
+            const botTypeList = mapDataToInputItems(
+              botTypeArray,
+              'id',
+              'name',
+              'false'
+            ).filter((x: any) => x.value);
+
             const adSourceList = mapDataToInputItems(
               adSourceArray,
               'id',
@@ -403,6 +428,12 @@ export const campaginsApi = Api.injectEndpoints({
               'false',
               true
             )?.filter((x: any) => x?.value);
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: botTypeArray,
+            //     key: ListInputItemOptions.botTypeList,
+            //   })
+            // );
 
             dispatch(
               updateSiftByScreen({
@@ -412,6 +443,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   audienceType: audienceTypeList,
                   adSource: adSourceList,
+                  botTypeList: botTypeList,
                 },
               })
             );
@@ -423,6 +455,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   audienceType: audienceTypeList,
                   adSource: adSourceList,
+                  botTypeList: botTypeList,
                 },
               })
             );
@@ -711,4 +744,5 @@ export const {
   useDeleteCampaignAudienceMutation,
   useDeleteCampaignTeamMemberMutation,
   useDeleteBotFromCampaignMutation,
+  useRemoveAllProductFromCampaignMutation,
 } = campaginsApi;

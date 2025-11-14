@@ -1,15 +1,10 @@
 import {
-  dispatch,
-  ErrorVariants,
   getWorkspaceId,
-  showToast,
   useAppSelector,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { handleDownload } from '../../helper';
-import moment from 'moment';
 
 export const useInvoiceDetails = ({
   invoiceDocBlob = null,
@@ -44,7 +39,7 @@ export const useInvoiceDetails = ({
 
   useEffect(() => {
     if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
-      const { docs } = fetchInvoiceApiResponse?.data;
+      const { docs } = fetchInvoiceApiResponse.data;
 
       if (docs && Array.isArray(docs) && docs.length > 0) {
         const selectedDoc =

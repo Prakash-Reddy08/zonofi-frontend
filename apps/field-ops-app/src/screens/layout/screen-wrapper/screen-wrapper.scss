@@ -12,7 +12,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: var(--gray-100);
+  background-color: var(--black);
 }
 
 .screen-children {
@@ -27,6 +27,8 @@
 
   &.no-scroll {
     display: flex;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
     overflow-y: hidden !important;
     transition: none !important;
     scroll-behavior: auto !important;

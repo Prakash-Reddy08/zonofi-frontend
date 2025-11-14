@@ -45,7 +45,6 @@ export const useProductByCustomerList = () => {
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
   );
-
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();

@@ -1,0 +1,20 @@
+.select-item-tag-continer {
+  display: flex;
+  flex-direction: row;
+  margin-top: 12px;
+  gap: 12px;
+  width: 100%;
+  background-color: transparent;
+  justify-content: center;
+  align-items: center;
+  &-text {
+    color: #5f6368;
+    font-size: 16px;
+  }
+  &-button {
+    color: #1a73e8;
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}

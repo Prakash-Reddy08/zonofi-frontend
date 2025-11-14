@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ZoHubInputText } from '../zo-hub-input/zo_hub_input';
 import './login.scss';
 import { isEmpty } from 'lodash';
@@ -25,6 +25,7 @@ import {
   VerifyOTPMutationState,
   VerifyOTPRequest,
 } from '../types/interface';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 
 interface SignUpNowProps {
   areApisLoading?: boolean;
@@ -67,6 +68,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   verifyOTPApiReq,
 }) => {
   const navigator = useNavigate();
+  const mobileInputRef = useRef<HTMLDivElement | null>(null);
   const {
     loginVal,
     setLoginVal,
@@ -85,14 +87,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setErrorMessage,
     inputErrors,
     validateInput,
-    isLoginScreen,
     isLoading,
     selectedCountry,
     setSelectedCountry,
     countryDrawerOpen,
     openCountriesDrawer,
     closeCountriesDrawer,
-    mobileInputRef,
   } = useLogin({
     emailOtp,
     mobileOtp,
@@ -105,9 +105,45 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     verifyOTPApiReq,
   });
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (showOtpInput) {
+          onVerifyOtp();
+        } else {
+          onGenerateOtp();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
   return (
     <SignUpContainer
-      isLoading={isLoading || areApisLoading}
+      isLoading={!isSellerApp && isLoading}
       isSellerApp={isSellerApp}
       otpScreen={showOtpInput}
     >
@@ -126,11 +162,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
             <>
-              <div ref={mobileInputRef}>
+              <div ref={mobileInputRef} className="input-container">
                 <ZoHubInputText
-                  title={
-                    isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
-                  }
+                  title={'Mobile Number / Email Id'}
                   name={'email'}
                   required={true}
                   startAdornment={
@@ -171,21 +205,26 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         value = e.target.value;
                       }
                       inputErrors?.isError && validateInput(value);
-                      if (!isLoginScreen && isNaN(Number(value))) {
-                        setErrorMessage('Please enter a valid mobile number');
-                      } else if (isLoginScreen) {
-                        setErrorMessage('');
-                        setLoginVal(value);
-                      } else if (!isLoginScreen && !isNaN(Number(value))) {
-                        setErrorMessage('');
-                        setLoginVal(value);
-                      }
+
+                      setErrorMessage('');
+                      setLoginVal(value);
                     },
                     maxLength: !isEmail
                       ? digitCounts[selectedCountry?.code]
                       : undefined,
                   }}
                 />
+                {errorMessage && (
+                  <span className="error-message font-12-regular-red">
+                    <img
+                      src={SVGS.InputInfoError}
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
+                    {errorMessage}
+                  </span>
+                )}
               </div>
 
               <SwipeableDrawer
@@ -225,18 +264,29 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </div>
             </div>
           )}
-          {!showOtpInput && (
-            <>
-              {errorMessage && (
-                <span className="error-message font-12-regular-red">
-                  {errorMessage}
-                </span>
-              )}
+          {!showOtpInput &&
+            (isSellerApp ? (
+              <ZoButton
+                onClick={onGenerateOtp}
+                isLoading={sendOTPAPIResponse?.isLoading}
+                label={'Continue'}
+                className="sign-up-now-btn primary-font-semibold"
+                disabled={
+                  isEmail
+                    ? isEmpty(loginVal)
+                    : isEmpty(loginVal) && loginVal?.length !== 10
+                }
+                style={{ width: '100%' }}
+              />
+            ) : (
               <CommonButton
                 onPress={onGenerateOtp}
                 loading={sendOTPAPIResponse?.isLoading}
                 text="Continue"
-                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
+                style={{
+                  border: '0px',
+                  fontFamily: 'Segoe-UI-SemiBold',
+                }}
                 buttonStyle="sign-up-now-btn font-semibold"
                 disabled={
                   isEmail
@@ -245,82 +295,102 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 }
                 spinnerColor="white"
               />
-            </>
-          )}
+            ))}
           {showOtpInput && (
             <>
               <div className="otp-input-container">
-                <span style={{ color: errorMessage ? '#DD360C' : '#454545' }}>
-                  {`Please enter 4 digit code sent to your ${
-                    isEmail ? 'email id' : 'mobile number'
-                  }`}
-                </span>
-                <OtpInput
-                  value={otpToLogin}
-                  onChange={setOtpToLogin}
-                  numInputs={4}
-                  inputType="number"
-                  shouldAutoFocus={
-                    sendOTPAPIResponse?.data?.mobile?.otp ||
-                    sendOTPAPIResponse?.data?.email?.otp
-                      ? false
-                      : true
-                  }
-                  renderInput={(props) => <input {...props} />}
-                  renderSeparator={<> </>}
-                  containerStyle={{
+                <div className="otp-input">
+                  <span style={{ color: errorMessage ? '#DD360C' : '#454545' }}>
+                    {`Please enter 4 digit code sent to your ${
+                      isEmail ? 'email id' : 'mobile number'
+                    }`}
+                  </span>
+                  <OtpInput
+                    value={otpToLogin}
+                    onChange={setOtpToLogin}
+                    numInputs={4}
+                    inputType="number"
+                    shouldAutoFocus={
+                      sendOTPAPIResponse?.data?.mobile?.otp ||
+                      sendOTPAPIResponse?.data?.email?.otp
+                        ? false
+                        : true
+                    }
+                    renderInput={(props) => <input {...props} />}
+                    renderSeparator={<> </>}
+                    containerStyle={{
+                      width: '100%',
+                      gap: 12,
+                    }}
+                    inputStyle={{
+                      flex: 1,
+                      height: 42,
+                      borderRadius: 6,
+                      border: '1px solid #bebebe',
+                      fontSize: 16,
+                      fontFamily: 'Segoe-UI-VF',
+                      fontWeight: '600',
+                    }}
+                  />
+                  {errorMessage && (
+                    <span className="error-message font-semibold">
+                      <img
+                        src={SVGS.InputInfoError}
+                        alt=""
+                        width={16}
+                        height={16}
+                      />
+                      {showOtpInput && errorMessage}
+                    </span>
+                  )}
+                </div>
+                <div className="otp-resend-timer-wrapper">
+                  {timer > 0 ? (
+                    <span className="otp-resend-timer-wrapper-text font-regular seller-font-size-regular">
+                      Resend OTP in: {formatTime(timer)}
+                    </span>
+                  ) : (
+                    <span
+                      className="font-regular seller-font-size-regular"
+                      style={{ color: '#8c8c8c' }}
+                    >
+                      Resend OTP in 0:00
+                    </span>
+                  )}
+                  <Button
+                    onClick={resendOTPInput}
+                    disabled={!resendEnabled}
+                    className="resend-otp-btn font-semibold"
+                    style={{
+                      textTransform: 'none',
+                    }}
+                  >
+                    <span className="font-semibold">Resend OTP</span>
+                  </Button>
+                </div>
+              </div>
+              {isSellerApp ? (
+                <ZoButton
+                  onClick={onVerifyOtp}
+                  isLoading={verifyOTPApiRes?.isLoading || areApisLoading}
+                  label={'Verify OTP'}
+                  className="sign-up-now-btn primary-font-semibold"
+                  disabled={isEmpty(otpToLogin)}
+                  style={{
                     width: '100%',
-                    gap: 12,
-                  }}
-                  inputStyle={{
-                    flex: 1,
-                    height: 42,
-                    borderRadius: 6,
-                    border: '1px solid #bebebe',
-                    fontSize: 16,
-                    fontFamily: 'Segoe-UI-VF',
-                    fontWeight: '600',
                   }}
                 />
-                {errorMessage && (
-                  <span className="error-message font-semibold">
-                    {showOtpInput && errorMessage}
-                  </span>
-                )}
-              </div>
-              <div className="otp-resend-timer-wrapper">
-                {timer > 0 ? (
-                  <span className="otp-resend-timer-wrapper-text font-regular seller-font-size-regular">
-                    Resend OTP in: {formatTime(timer)}
-                  </span>
-                ) : (
-                  <span
-                    className="font-regular seller-font-size-regular"
-                    style={{ color: '#8c8c8c' }}
-                  >
-                    Resend OTP in 0:00
-                  </span>
-                )}
-                <Button
-                  onClick={resendOTPInput}
-                  disabled={!resendEnabled}
-                  className="resend-otp-btn font-semibold"
-                  style={{
-                    textTransform: 'none',
-                  }}
-                >
-                  <span className="font-semibold">Resend OTP</span>
-                </Button>
-              </div>
-              <CommonButton
-                onPress={onVerifyOtp}
-                loading={verifyOTPApiRes?.isLoading}
-                text={'Verify OTP'}
-                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
-                buttonStyle="sign-up-now-btn font-semibold"
-                spinnerColor="white"
-                disabled={isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading}
-              />
+              ) : (
+                <CommonButton
+                  onPress={onVerifyOtp}
+                  loading={verifyOTPApiRes?.isLoading}
+                  text={'Verify OTP'}
+                  style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
+                  buttonStyle="sign-up-now-btn font-semibold"
+                  spinnerColor="white"
+                  disabled={isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading}
+                />
+              )}
             </>
           )}
           {showOtpInput &&

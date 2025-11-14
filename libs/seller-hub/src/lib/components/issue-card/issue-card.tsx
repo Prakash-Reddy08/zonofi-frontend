@@ -3,6 +3,7 @@ import './issue-card.scss';
 import { SVGS } from '../../assets';
 import { kebabCase, startCase } from 'lodash';
 import '../../conversations/_conversation-utils.scss';
+import { MessageKebabMenu } from '../message-kebab-menu/message-kebab-menu';
 export const IssueCard: React.FC = () => {
   const status = 'open';
   const statusClassName = kebabCase(status).toLowerCase();
@@ -19,7 +20,12 @@ export const IssueCard: React.FC = () => {
             {startCase(status)}
           </div>
         </div>
-        <span className="font-regular issue-card__time">12:32 PM</span>
+        <div className="issue-card__header-right">
+          <div className="font-regular issue-card__header-right-time">
+            <img src={SVGS.Clock} alt="" /> 12:32 PM
+          </div>
+          <MessageKebabMenu />
+        </div>
       </div>
       <div className="issue-card__body-wrapper">
         <div className="message-with-image">

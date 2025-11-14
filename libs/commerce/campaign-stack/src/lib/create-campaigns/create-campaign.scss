@@ -273,6 +273,7 @@
   .swicth-tab-button,
   .swicth-active-tab-button {
     min-width: auto !important;
+    white-space: nowrap;
     padding-left: 8px;
     padding-right: 8px;
   }

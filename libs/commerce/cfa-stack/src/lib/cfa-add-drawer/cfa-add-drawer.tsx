@@ -311,7 +311,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         ...prevState,
         name: cfaResponse?.supplierName,
         code: cfaResponse?.fulfillmentLocationCode,
-        phone: cfaResponse?.phone.slice(2),
+        phone: cfaResponse?.phone?.slice(2),
         email: cfaResponse?.email,
         address: cfaResponse?.fulfillmentAddress,
         pin: cfaResponse?.postalCode,

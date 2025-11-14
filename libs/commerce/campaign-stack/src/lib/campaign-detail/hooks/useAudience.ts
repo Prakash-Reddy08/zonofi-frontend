@@ -29,6 +29,7 @@ import React from 'react';
 import _ from 'lodash';
 import {
   routeList,
+  lifeCyclesList,
   dynamicSegmentsList,
   segmentsList,
   customersList,
@@ -47,10 +48,13 @@ export const useAudienceList = (props: AudienceListProps) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignAudience, campaignAudienceResponse] =
     useLazyGetCampaignAudienceQuery();
+  const [isHovered, setIsHovered] = useState(false);
   // const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
   //   useCampaignCustomerReportDownloadMutation();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const location = useLocation();
+  const [allCustomerSelection, setAllCustomerSelection] =
+    useState<boolean>(false);
 
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -119,6 +123,8 @@ export const useAudienceList = (props: AudienceListProps) => {
     }
   }, [searchKey]);
 
+  console.log(selectedIds, 'return the selectedIds');
+
   const downloadCampaignAudience = () => {
     const channelId =
       getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
@@ -147,25 +153,12 @@ export const useAudienceList = (props: AudienceListProps) => {
         ''
     ) || [];
 
-  const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length > 0
-        ? currentPageIds?.every((x) => selectedIds?.includes(x))
-          ? SHARED_SVGS.CheckBoxBlueSVG
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
-    handleCheckboxClick: () => {
-      if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
-        setSelectedIds(
-          selectedIds?.filter((x) => !currentPageIds?.includes(x))
-        );
-      } else {
-        currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
-      }
-    },
-  };
-
-  const audienceType: 'Customers' | 'Segments' | 'Dynamic Segments' | 'Routes' =
+  const audienceType:
+    | 'Customers'
+    | 'Segments'
+    | 'Dynamic Segments'
+    | 'Routes'
+    | 'Life Cycles' =
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
@@ -175,7 +168,61 @@ export const useAudienceList = (props: AudienceListProps) => {
       : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
         'SEGMENT'
       ? 'Segments'
+      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+        'CUSTOMER_LIFE_CYCLE'
+      ? 'Life Cycles'
       : 'Routes';
+
+  const checkboxData = {
+    checkboxIcon: allCustomerSelection
+      ? SHARED_SVGS.CheckBoxBlueSVG
+      : selectedIds?.length > 0
+      ? currentPageIds?.every((x) => selectedIds?.includes(x))
+        ? SHARED_SVGS.CheckBoxBlueSVG
+        : SHARED_SVGS.Neutral
+      : SHARED_SVGS.CheckBoxDefault,
+
+    handleCheckboxClick: () => {
+      if (allCustomerSelection) {
+        setAllCustomerSelection(false);
+        setSelectedIds([]);
+      } else {
+        if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
+          setSelectedIds(
+            selectedIds?.filter((x) => !currentPageIds?.includes(x))
+          );
+        } else {
+          if (currentPageIds) {
+            setSelectedIds((prev) =>
+              Array.from(new Set([...prev, ...currentPageIds]))
+            );
+          }
+        }
+      }
+    },
+    options:
+      audienceType === 'Customers'
+        ? [
+            {
+              text: 'Select this page',
+              onClick: () => {
+                setSelectedIds((prev) =>
+                  Array.from(new Set([...prev, ...currentPageIds]))
+                );
+
+                setAllCustomerSelection(false);
+              },
+            },
+            {
+              text: 'Select all customers',
+              onClick: () => {
+                setSelectedIds([]);
+                setAllCustomerSelection(true);
+              },
+            },
+          ]
+        : [],
+  };
 
   const getConfig = () => {
     switch (audienceType) {
@@ -187,6 +234,8 @@ export const useAudienceList = (props: AudienceListProps) => {
         return segmentsList;
       case 'Routes':
         return routeList;
+      case 'Life Cycles':
+        return lifeCyclesList;
       default:
         return customersList;
     }
@@ -236,6 +285,14 @@ export const useAudienceList = (props: AudienceListProps) => {
         );
       });
     }
+    if (audienceType === 'Life Cycles') {
+      audienceIds?.map((id) => {
+        formData.append(
+          'customerGroups[]',
+          JSON.stringify({ id, type: 'life_cycle' })
+        );
+      });
+    }
     formData.append('id', campaignId);
     //@ts-ignore
     formData.append('sendNow', false);
@@ -257,9 +314,12 @@ export const useAudienceList = (props: AudienceListProps) => {
         ...(audienceType === 'Dynamic Segments'
           ? { dynamicSegmentIds: ids }
           : {}),
-        ...(audienceType === 'Segments' || audienceType === 'Routes'
+        ...(audienceType === 'Segments' ||
+        audienceType === 'Routes' ||
+        audienceType === 'Life Cycles'
           ? { customerGroupIds: ids }
           : {}),
+        ...(allCustomerSelection && { isSelectAllCustomers: true }),
       },
     };
     deleteCampaignAudience(payload);
@@ -293,6 +353,7 @@ export const useAudienceList = (props: AudienceListProps) => {
   useEffect(() => {
     if (deleteCampaignAudienceResponse?.isSuccess) {
       getAudienceList();
+      setAllCustomerSelection(false);
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -342,5 +403,9 @@ export const useAudienceList = (props: AudienceListProps) => {
     onSearchAddAudience,
     isAudienceMaping: createCampaignResponse?.isLoading,
     onDeleteCampaignAudience,
+    allCustomerSelection,
+    setAllCustomerSelection,
+    isHovered,
+    setIsHovered,
   };
 };

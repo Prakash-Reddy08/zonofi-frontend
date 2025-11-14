@@ -1,12 +1,14 @@
 .product-card-container {
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  overflow: scroll;
   width: 100%;
   padding: 0px 16px 60px;
   box-sizing: border-box;
   margin-top: 8px;
 
   &-header {
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -113,6 +115,8 @@
 }
 
 .product-add-card-view {
+  display: flex;
+  flex-direction: column;
   align-self: flex-start;
   padding: 10px 30px;
   border: 1px solid #000000;
@@ -131,6 +135,7 @@
 }
 
 .product-price-view {
+  display: flex;
   flex-direction: row;
   margin-top: 5px;
   align-items: center;
@@ -162,6 +167,7 @@
 }
 
 .product-matched-view {
+  display: flex;
   align-self: flex-start;
   flex-direction: row;
   gap: 12px;
@@ -173,6 +179,7 @@
 }
 
 .product-matched-edit-view {
+  display: flex;
   flex-direction: row;
   align-items: center;
   background-color: #ebf6fd;
@@ -207,6 +214,8 @@
 }
 
 .product-card-stock {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 
@@ -225,6 +234,7 @@
 }
 
 .product-edit-price-view {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
@@ -280,6 +290,8 @@
 }
 
 .product-meta-divider {
+  display: flex;
+  flex-direction: column;
   width: 1px;
   height: 16px;
   background-color: #d9d9d9;

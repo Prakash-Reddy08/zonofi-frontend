@@ -6,16 +6,17 @@ import path from 'path';
 import svgr from 'vite-plugin-svgr';
 import { analyzer } from 'vite-bundle-analyzer';
 
-export const manifestForPlugIn: Partial<VitePWAOptions> = {
+const VitePWAPluginOptions: Partial<VitePWAOptions> = {
+  strategies: 'injectManifest',
+  srcDir: 'src/sw',
+  filename: 'fo-sw.js',
   registerType: 'autoUpdate',
-  strategies: 'generateSW',
-  srcDir: 'public',
-  // filename: 'sw.js',
-  // injectManifest: {
-  //   swSrc: 'apps/fields-ops-app/public/sw.js',
-  //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-  //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-  // },
+  scope: '/',
+  injectManifest: {
+    swSrc: 'src/sw/fo-sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
   includeAssets: [
     'favicon.ico',
     'favicon-16x16.png',
@@ -23,22 +24,22 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    short_name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    description: 'Seller Hub PWA App',
+    name: process.env['NX_FIELD_OPS_SHORTCUT'] || 'Field Ops App',
+    short_name: process.env['NX_FIELD_OPS_SHORTCUT'],
+    description: 'Field Ops PWA App',
     icons: [
       {
-        src: '/seller/icon-192x192.png',
+        src: 'icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/seller/icon-512x512.png',
+        src: 'icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },
       {
-        src: '/seller/apple-touch-icon.png',
+        src: 'apple-touch-icon.png',
         sizes: '180x180',
         type: 'image/png',
       },
@@ -51,12 +52,14 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
     type: 'module',
   },
 };
 
 export default defineConfig({
+  root: __dirname,
+  cacheDir: '../../node_modules/.vite/demo-field-ops-app',
   base: '/',
   server: {
     host: '0.0.0.0',
@@ -75,13 +78,11 @@ export default defineConfig({
       include: ['**/svg-kit/src/icons/**/*.svg'],
     }),
     nxViteTsPaths(),
-    // VitePWA({
-    //   ...manifestForPlugIn,
-    // }),
-    // splitVendorChunkPlugin(),
-    // analyzer({
-    //   analyzerMode: 'json',
-    // }),
+    VitePWA(VitePWAPluginOptions),
+    splitVendorChunkPlugin(),
+    analyzer({
+      analyzerMode: 'json',
+    }),
   ],
   // build: {
   //   rollupOptions: {

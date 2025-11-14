@@ -9,6 +9,7 @@ import {
   useUpdateCustomerFunnelGroupMutation,
   useUpdateFunnelMutation,
 } from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -221,6 +222,20 @@ export const useGrowDashboard = () => {
       });
     }
   }, [deleteFunnelAPIResponse]);
+
+  useEffect(() => {
+    if (isListView) {
+      navigate(ALL_ROUTES.GROW_DASHBOARD.method('Conversations'), {
+        replace: true,
+      });
+    }
+  }, [isListView]);
+
+  useEffect(() => {
+    if (params.funnelName !== 'Conversations') {
+      setIsListView(false);
+    }
+  }, [params.funnelName]);
   return {
     activeTabId,
     setActiveTabId,

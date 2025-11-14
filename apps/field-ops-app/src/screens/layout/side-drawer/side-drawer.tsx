@@ -18,6 +18,7 @@ import {
   logOut,
   getAppType,
   APP_TYPE,
+  updateAppType,
 } from '@zonofi/zono-money-store';
 
 import { useInstaller } from '@zonofi/seller-hub';
@@ -104,6 +105,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     } finally {
       setTimeout(() => {
         dispatch(logOut());
+        dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
       }, 100);
     }
   };

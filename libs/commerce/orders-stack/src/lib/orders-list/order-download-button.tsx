@@ -28,53 +28,66 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const onclick = (id: number) => {
     setHighlight(true);
   };
 
   const popupRef = useRef<any>();
+  const iconColor = highlight || isHovered ? '#2C9AD9' : '#000000';
 
   return (
     <CustomPopUp
       popupRef={popupRef}
       icon={
-        <View
-          style={[
-            styles.button,
-            fromTable
-              ? highlight
-                ? theme.filterButton.selected
-                : theme.filterButton.unselected
-              : highlight
-              ? theme.filterButton.selected
-              : theme.filterButton.unselected,
-          ]}
+        <div
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 4,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            background: highlight
+              ? theme.filterButton.selected.backgroundColor
+              : theme.filterButton.unselected.backgroundColor,
+            cursor: 'pointer',
+          }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => setHighlight(true)}
         >
           {fromTable ? (
-            <Image
-              source={{ uri: SVGS.DownloadPath }}
+            <img
+              src={SVGS.DownloadPath}
+              alt="Download"
+              width={18}
+              height={18}
               style={{
-                width: 18,
-                height: 18,
-                // marginRight: 4,
+                filter:
+                  iconColor === '#000000'
+                    ? 'none'
+                    : 'invert(43%) sepia(98%) saturate(2943%) hue-rotate(189deg) brightness(95%) contrast(88%)',
               }}
             />
           ) : (
             <CustomSvg
               svg={SVGS.Download}
-              colors={{
-                fill: fromTable
-                  ? highlight
-                    ? theme.filter.highlight
-                    : theme.filter.highlight
-                  : highlight
-                  ? theme.filter.highlight
-                  : theme.filter.highlight,
-              }}
+              colors={{ fill: iconColor }}
+              // colors={{
+              //   fill: fromTable
+              //     ? highlight
+              //       ? theme.filter.highlight
+              //       : theme.filter.highlight
+              //     : highlight
+              //       ? theme.filter.highlight
+              //       : theme.filter.highlight,
+              // }}
             />
           )}
-        </View>
+        </div>
       }
       event={fromTable ? 'click' : 'hover'}
       arrow={false}
@@ -84,33 +97,48 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
       border={{
         borderRadius: 4,
       }}
-      padding={'16px'}
+      padding={'0px'}
       content={
-        <View>
+        <div
+          style={{
+            padding: '8px 0',
+            boxShadow: 'rgba(0, 0, 0, 0.29) 0px 4px 12px',
+            borderRadius: '4px',
+            border: '1px solid #d9d9d9',
+          }}
+        >
           <Text
             style={{
               color: '#808285',
               letterSpacing: 0.5,
+              paddingHorizontal: 16,
               fontSize: 12,
               ...theme.fontConfig.regular,
             }}
           >
             Download
           </Text>
-          <TouchableOpacity
-            onPress={() => {
-              onSubmit && onSubmit('bill', 'PDF');
-              // popupRef?.current?.close();
-            }}
+          <div
+            onMouseEnter={() => setHoveredItem('receipt')}
+            onMouseLeave={() => setHoveredItem(null)}
+            // onPress={() => {
+            //   onSubmit && onSubmit('bill', 'PDF');
+            //   // popupRef?.current?.close();
+            // }}
+            onClick={() => onSubmit && onSubmit('bill', 'PDF')}
             style={{
-              flexDirection: 'row',
-              marginVertical: 10,
-              marginTop: 13,
+              display: 'flex',
               alignItems: 'center',
+              padding: '8px 16px',
+              borderRadius: 4,
+              cursor: 'pointer',
+              backgroundColor:
+                hoveredItem === 'receipt' ? '#EBF6FD' : 'transparent',
+              transition: 'background-color 0.2s ease',
             }}
           >
-            <Image
-              source={{ uri: SVGS.DownloadBlue }}
+            <img
+              src={SVGS.DownloadPath}
               style={{
                 width: 16,
                 height: 16,
@@ -126,20 +154,28 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             >
               Order Receipt
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              onSubmit && onSubmit('receipt', 'PDF');
-              // popupRef?.current?.close();
-            }}
+          </div>
+          <div
+            onMouseEnter={() => setHoveredItem('receiptDetails')}
+            onMouseLeave={() => setHoveredItem(null)}
+            // onPress={() => {
+            //   onSubmit && onSubmit('receipt', 'PDF');
+            //   // popupRef?.current?.close();
+            // }}
+            onClick={() => onSubmit && onSubmit('receipt', 'PDF')}
             style={{
-              flexDirection: 'row',
-              marginVertical: 10,
+              display: 'flex',
               alignItems: 'center',
+              padding: '8px 16px',
+              borderRadius: 4,
+              cursor: 'pointer',
+              backgroundColor:
+                hoveredItem === 'receiptDetails' ? '#EBF6FD' : 'transparent',
+              transition: 'background-color 0.2s ease',
             }}
           >
-            <Image
-              source={{ uri: SVGS.DownloadBlue }}
+            <img
+              src={SVGS.DownloadPath}
               style={{
                 width: 16,
                 height: 16,
@@ -155,21 +191,28 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             >
               Order Details
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              onSubmit && onSubmit('bill', 'CSV');
-              // popupRef?.current?.close();
-            }}
+          </div>
+          <div
+            onMouseEnter={() => setHoveredItem('bill')}
+            onMouseLeave={() => setHoveredItem(null)}
+            // onPress={() => {
+            //   onSubmit && onSubmit('bill', 'CSV');
+            //   // popupRef?.current?.close();
+            // }}
+            onClick={() => onSubmit && onSubmit('bill', 'CSV')}
             style={{
-              flexDirection: 'row',
-              marginVertical: 10,
-              marginTop: 13,
+              display: 'flex',
               alignItems: 'center',
+              padding: '8px 16px',
+              borderRadius: 4,
+              cursor: 'pointer',
+              backgroundColor:
+                hoveredItem === 'bill' ? '#EBF6FD' : 'transparent',
+              transition: 'background-color 0.2s ease',
             }}
           >
-            <Image
-              source={{ uri: SVGS.DownloadBlue }}
+            <img
+              src={SVGS.DownloadPath}
               style={{
                 width: 16,
                 height: 16,
@@ -185,21 +228,28 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             >
               Order CSV
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              onSubmit && onSubmit('sheet', 'XLSX');
-              // popupRef?.current?.close();
-            }}
+          </div>
+          <div
+            onMouseEnter={() => setHoveredItem('sheet')}
+            onMouseLeave={() => setHoveredItem(null)}
+            // onPress={() => {
+            //   onSubmit && onSubmit('sheet', 'XLSX');
+            //   // popupRef?.current?.close();
+            // }}
+            onClick={() => onSubmit && onSubmit('sheet', 'XLSX')}
             style={{
-              flexDirection: 'row',
-              marginVertical: 10,
-              marginTop: 13,
+              display: 'flex',
               alignItems: 'center',
+              padding: '8px 16px',
+              borderRadius: 4,
+              cursor: 'pointer',
+              backgroundColor:
+                hoveredItem === 'sheet' ? '#EBF6FD' : 'transparent',
+              transition: 'background-color 0.2s ease',
             }}
           >
-            <Image
-              source={{ uri: SVGS.DownloadBlue }}
+            <img
+              src={SVGS.DownloadPath}
               style={{
                 width: 16,
                 height: 16,
@@ -215,7 +265,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             >
               Order XLSX
             </Text>
-          </TouchableOpacity>
+          </div>
           {!isEmpty(invoices) && (
             <>
               <Divider
@@ -234,7 +284,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               />
             </>
           )}
-        </View>
+        </div>
       }
     />
   );
@@ -244,10 +294,12 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   button: {
-    paddingVertical: 4,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    borderWidth: 1,
+    paddingVertical: 0,
+    borderRadius: 4,
+    paddingHorizontal: 0,
+    borderWidth: 0,
+    width: 36,
+    height: 36,
   },
 });
 export default OrderDownloadButton;
