@@ -6,6 +6,7 @@ import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
 import { ScreenWrapper } from '../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import { NetworkStatus } from '@zonofi/seller-hub';
 
 export const CustomerProfileScreen: React.FC = () => {
   const {
@@ -17,7 +18,7 @@ export const CustomerProfileScreen: React.FC = () => {
     mobileNumber,
     modules,
     outStandingAmount,
-    onBack,
+    // onBack,
   } = useCustomerProfileScreen();
 
   return (
@@ -25,6 +26,10 @@ export const CustomerProfileScreen: React.FC = () => {
       headerProps={{
         title: 'Customer Profile',
         rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
           {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: () => {},

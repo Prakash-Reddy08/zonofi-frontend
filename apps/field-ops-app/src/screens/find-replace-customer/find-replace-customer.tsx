@@ -8,6 +8,7 @@ import {
   CommonButton,
   CustomerListCard,
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   ReplaceCustomer,
 } from '@zonofi/seller-hub';
 import './find-replace-customer.scss';
@@ -26,6 +27,10 @@ export const FindReplaceCustomer = () => {
             },
           },
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             {
               icon: SVGS.SearchWhite,
               onPress: () => {
