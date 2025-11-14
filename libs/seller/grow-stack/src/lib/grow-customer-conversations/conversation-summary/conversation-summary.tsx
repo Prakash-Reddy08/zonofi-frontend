@@ -190,8 +190,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                     </span>
                     <div className="conversation-tags-modal-each-options">
                       <SHARED_SVGS.EditIcon
-                        width={16}
-                        height={16}
+                        width={14}
+                        height={14}
                         className="conversation-tags-modal-each-options-edit"
                         onClick={() => {
                           setTagtoEdit(x);

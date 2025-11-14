@@ -18,6 +18,7 @@ import {
   FilterModal,
   DateRangeFilter,
   InvoiceActions,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
@@ -70,6 +71,10 @@ export const DaybookScreen = () => {
             usingBaseLayout: sendInvoicesType?.length === 0,
           },
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             [FIELD_OPS_ROUTES.ORDERS_LIST, FIELD_OPS_ROUTES.PAYMENT].includes(
               path
             ) && {

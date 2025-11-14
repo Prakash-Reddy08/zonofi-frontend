@@ -711,8 +711,8 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                                   {' '}
                                   <SHARED_SVGS.EditIcon
                                     style={{
-                                      height: 17,
-                                      width: 17,
+                                      height: 14,
+                                      width: 14,
                                       marginRight: 5,
                                       opacity: 1,
                                     }}
@@ -1030,8 +1030,8 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                             {' '}
                             <SHARED_SVGS.EditIcon
                               style={{
-                                height: 17,
-                                width: 17,
+                                height: 14,
+                                width: 14,
                                 marginRight: 5,
                                 opacity: 1,
                               }}
