@@ -30,6 +30,7 @@ export const useGrowDashboard = () => {
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
   const [deleteFunnelAPI, deleteFunnelAPIResponse] = useDeleteFunnelMutation();
+  const [openFunnelSettings, setOpenFunnelSettings] = useState(false);
   const conversationId = useMemo(() => {
     let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
@@ -257,5 +258,7 @@ export const useGrowDashboard = () => {
     editFunnelAPIResponse,
     updateFunnel,
     deleteFunnel,
+    openFunnelSettings,
+    setOpenFunnelSettings,
   };
 };
