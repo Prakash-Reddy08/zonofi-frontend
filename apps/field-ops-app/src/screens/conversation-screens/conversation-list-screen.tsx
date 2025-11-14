@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ConversationListContent,
   DateRangeFilter,
+  NetworkStatus,
   useCustomDateRange,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
@@ -20,6 +21,10 @@ export const ConversationListScreen: React.FC = () => {
       headerProps={{
         title: 'Conversations',
         rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
           {
             icon: (
               <DateRangeFilter

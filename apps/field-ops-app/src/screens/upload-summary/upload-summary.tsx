@@ -9,6 +9,7 @@ import {
   FieldOpsUploadSummaryScreenProvider,
   InternalNotes,
   IssueCard,
+  NetworkStatus,
   OrderCardComp,
   PaymentCardComp,
   useFieldOpsUploadSummaryScreen,
@@ -34,6 +35,12 @@ const UploadSummaryInner: React.FC = () => {
         headerProps={{
           title: 'Upload Summary',
           subtitle: 'Today',
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+          ],
         }}
         screenProps={{}}
       >

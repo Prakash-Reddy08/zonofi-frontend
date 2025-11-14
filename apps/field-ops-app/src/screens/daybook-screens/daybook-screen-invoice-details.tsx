@@ -2,6 +2,7 @@ import {
   FIELD_OPS_ROUTES,
   InvoiceActions,
   InvoiceDetailsScreenContent,
+  NetworkStatus,
   useInvoiceDownload,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
@@ -52,6 +53,10 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
         title: 'Invoice Details',
 
         rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
           {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: handleInvoiceDownload,
