@@ -101,34 +101,6 @@ export const useLogin = ({
     }));
   };
 
-  const handleInputChange = (e: { target: { value: string } }) => {
-    const inputValue = e.target.value;
-
-    // Only allow email on login screen
-    if (loginDetails.isEmail) {
-      setLoginVal(inputValue);
-    } else {
-      // For non-login screens, only allow numeric input
-      if (inputValue.length > 0 && !/^\d+$/.test(inputValue)) {
-        setInputErrors({
-          isError: true,
-          errorMsg: 'Only numbers allowed',
-        });
-        return;
-      }
-
-      const value = inputValue.replace(/\D/g, '');
-      setLoginVal(value);
-
-      // Clear or validate error message
-      if (value.length === 0) {
-        setInputErrors({ isError: false, errorMsg: '' });
-      } else if (inputErrors?.isError) {
-        validateInput(value);
-      }
-    }
-  };
-
   const validateInput = (val: string): boolean => {
     const isValidEmail = (email: string): boolean => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -341,7 +313,6 @@ export const useLogin = ({
             setOtpToLogin('');
             setResendEnabled(false);
             setTimer(timeLeft);
-            // setTimeLeft({ time: timeLeft, uom: uom });
           }
         }
       }
@@ -363,7 +334,6 @@ export const useLogin = ({
         setErrorMessage(resendOTPApiRes?.error?.data?.message);
       }
     }
-    // handleOTPResponse(resendOTPApiRes);
   }, [resendOTPApiRes]);
 
   useEffect(() => {
@@ -406,7 +376,6 @@ export const useLogin = ({
     inputErrors,
     validateInput,
     setInputErrors,
-    handleInputChange,
     isLoading,
     selectedCountry,
     setSelectedCountry,
