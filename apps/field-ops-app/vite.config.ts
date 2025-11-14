@@ -8,6 +8,7 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   srcDir: 'src/sw',
   filename: 'fo-sw.js',
   registerType: 'autoUpdate',
+  scope: '/',
   injectManifest: {
     swSrc: 'src/sw/fo-sw.js',
     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
@@ -48,7 +49,7 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
     type: 'module',
   },
 };

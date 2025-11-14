@@ -247,7 +247,7 @@ export const useErpSyncConfigMapping = ({
     } else if (selectedMaster.startsWith('Trial')) {
       master = 'TrialBalance';
     } else if (selectedMaster.startsWith('Dispatch')) {
-      master = 'DispatchInbound';
+      master = 'Dispatch';
     }
 
     getErpColumnMappingRequest({
