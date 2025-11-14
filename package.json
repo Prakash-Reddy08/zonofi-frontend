@@ -41,7 +41,7 @@
     "publish-zono-money-web:prod": "nx run web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod web zono-digital",
     "_7": "----------** SELLER AND REMOTES QA BUILD **----------",
     "start-seller-web-app-zono-digital:qa": "node scripts/update-and-serve-seller.js --env=qa",
-    "build-seller-web-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build seller-web-app --configuration=development",
+    "build-seller-web-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build seller-web-app --configuration=production",
     "build-commerce-web-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build commerce --configuration=production",
     "build-support-web-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build support --configuration=production",
     "build-super-admin-web-app-zono-digital:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build super_admin --configuration=production",
