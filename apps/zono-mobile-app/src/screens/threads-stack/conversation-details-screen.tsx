@@ -47,7 +47,6 @@ export const ConversationDetailsScreen: React.FC<
     listLoading,
     handleSortOrderChange,
     sortOrder,
-    channelId,
     onRefresh,
     refreshing,
   } = useConversationDetails(conversationId, isNotification);
@@ -156,7 +155,6 @@ export const ConversationDetailsScreen: React.FC<
           <ConversationMessageList
             messages={messagesState}
             loading={listLoading}
-            channelId={channelId}
           />
         </ScrollView>
       </View>

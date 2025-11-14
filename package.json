@@ -249,6 +249,7 @@
     "react-native-shadow-2": "^7.1.0",
     "react-native-share": "^10.2.1",
     "react-native-shimmer-placeholder": "^2.0.9",
+    "react-native-sound": "^0.13.0",
     "react-native-step-indicator": "^1.0.3",
     "react-native-swiper": "^1.6.0",
     "react-native-tab-view": "^3.3.0",

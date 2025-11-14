@@ -44,6 +44,7 @@ import {
   getMessageActionsData,
   getValidUnifiedId,
   isOwnMessage,
+  parsePhoneFromVCard,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
@@ -435,6 +436,22 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     return payload;
   };
 
+  const locationData = message?.location
+    ? {
+        thumbnail: message.location.thumbnail,
+        latitude: message.location.latitude,
+        longitude: message.location.longitude,
+      }
+    : undefined;
+
+  const contactData = message?.contact
+    ? {
+        displayName: message.contact.displayName,
+        vcard: message.contact.vcard,
+        phoneNumber: parsePhoneFromVCard(message.contact.vcard || ''),
+      }
+    : undefined;
+
   return {
     deleted,
     variant,
@@ -488,5 +505,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
     isInternalNote,
+    locationData,
+    contactData,
   };
 };

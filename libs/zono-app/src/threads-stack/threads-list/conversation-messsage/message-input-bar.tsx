@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -31,19 +31,6 @@ const DEFAULT_HEIGHT = 46;
 const MAX_LINES = 3;
 const MAX_HEIGHT = DEFAULT_HEIGHT * MAX_LINES;
 
-const messageTypes = [
-  {
-    key: 'customer',
-    icon: <SVGS.UserSmall />,
-    title: Strings.SEND_TO_CUSTOMER,
-  },
-  {
-    key: 'note',
-    icon: <SVGS.Notepad />,
-    title: Strings.INTERNAL_NOTES,
-  },
-];
-
 export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   value,
   onChangeText,
@@ -53,6 +40,22 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   sendDisable = false,
   ...rest
 }) => {
+  const messageTypes = useMemo(
+    () => [
+      {
+        key: 'customer',
+        icon: <SVGS.UserSmall />,
+        title: Strings.SEND_TO_CUSTOMER,
+      },
+      {
+        key: 'note',
+        icon: <SVGS.Notepad />,
+        title: Strings.INTERNAL_NOTES,
+      },
+    ],
+    []
+  );
+
   const textInputRef = useRef<RNTextInput | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 

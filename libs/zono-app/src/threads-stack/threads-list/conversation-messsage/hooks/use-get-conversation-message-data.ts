@@ -19,13 +19,17 @@ import {
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 import { useGetPresignedUrl } from '@zonofi/chats-common';
+import {
+  getConversationChannelId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const useGetConversationMessageData = ({
   pubnubMessage,
   timetoken,
-  channelId,
 }: ConversationMessageCardProps) => {
   const { getPresignedUrl } = useGetPresignedUrl();
+  const channelId = useAppSelector(getConversationChannelId);
 
   const {
     actionBy,
@@ -41,6 +45,7 @@ export const useGetConversationMessageData = ({
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
+    location = {},
   } = pubnubMessage || {};
 
   const {
@@ -72,7 +77,6 @@ export const useGetConversationMessageData = ({
       updateMediaUrl(msgMedia);
     }
   }, [msgMedia]);
-
   const updateMediaUrl = useCallback(
     async (media: Media[]) => {
       if (media.length) {
@@ -104,7 +108,7 @@ export const useGetConversationMessageData = ({
         }
       }
     },
-    [msgId]
+    [msgId, channelId]
   );
 
   const text = textSchema.safeParse(msgText).success ? msgText : undefined;
@@ -143,9 +147,24 @@ export const useGetConversationMessageData = ({
         buttons: [],
       };
     }
-
     return result;
   }, [originalTemplate, type, text, media, fileUrl]);
 
-  return { userId, userName, isWhatsapp, msgTime, ...template };
+  const locationData = location
+    ? {
+        thumbnail: location.thumbnail,
+        latitude: location.latitude,
+        longitude: location.longitude,
+      }
+    : undefined;
+
+  return {
+    userId,
+    userName,
+    isWhatsapp,
+    msgTime,
+    msgType,
+    locationData,
+    ...template,
+  };
 };

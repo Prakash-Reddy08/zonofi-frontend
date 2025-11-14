@@ -22,6 +22,7 @@ export interface ConversationSliceState {
   waConfig: WaConfigData[];
   alreadyAssignedMembers: ConversationAssignee[];
   notesPaginationKey: { [channel: string]: InternalNoteLastKey };
+  conversationChannelId: string;
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -36,6 +37,7 @@ export const initialConversationDataState: ConversationSliceState = {
   waConfig: [] as WaConfigData[],
   alreadyAssignedMembers: [],
   notesPaginationKey: {},
+  conversationChannelId: '',
 };
 
 export const conversationSlice = createSlice({
@@ -78,6 +80,9 @@ export const conversationSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.notesPaginationKey[channelId] = pagination;
     },
+    updateConversationChannelId(state, action: PayloadAction<string>) {
+      state.conversationChannelId = action.payload;
+    },
   },
 });
 
@@ -88,6 +93,7 @@ export const {
   updateWaConfig,
   updateAlreadyAssignedMembers,
   updateInternalNotesPagination,
+  updateConversationChannelId,
 } = conversationSlice.actions;
 
 export const getConversationSliceState = (
@@ -123,3 +129,8 @@ export const getCurrentChannelInternalNotePaginationKey = (channelId: string) =>
     getConversationSliceState,
     (state) => state.notesPaginationKey?.[channelId] || false
   );
+
+export const getConversationChannelId = createSelector(
+  getConversationSliceState,
+  (state) => state.conversationChannelId
+);
