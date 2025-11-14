@@ -40,6 +40,11 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               onClick={() => {
                 setActiveTabId(tab.id);
                 setActiveTabName(tab?.name);
+                if (tab.name === 'Conversations') {
+                  setIsListView?.(true);
+                } else {
+                  setIsListView?.(false);
+                }
               }}
             >
               {tab.name}
@@ -61,7 +66,12 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               border: '1px solid #D9D9D9',
               backgroundColor: !isListView ? '#32A7E8' : 'transparent',
             }}
-            onClick={() => setIsListView && setIsListView(false)}
+            onClick={() => {
+              setIsListView && setIsListView(false);
+              const tab = tabs[0].name !== 'Conversations' ? tabs[0] : tabs[1];
+              setActiveTabId(tab.id);
+              setActiveTabName(tab.name);
+            }}
           >
             <img
               src={
@@ -83,7 +93,12 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               border: '1px solid #D9D9D9',
               backgroundColor: isListView ? '#32A7E8' : 'transparent',
             }}
-            onClick={() => setIsListView && setIsListView(true)}
+            onClick={() => {
+              setIsListView && setIsListView(true);
+              const tab = tabs.find((tab) => tab.name === 'Conversations');
+              setActiveTabId(tab?.id);
+              setActiveTabName(tab?.name);
+            }}
           >
             <CustomSvg
               svg={SHARED_SVGS.ListViewComp}

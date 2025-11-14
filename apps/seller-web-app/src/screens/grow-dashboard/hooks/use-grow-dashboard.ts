@@ -224,19 +224,6 @@ export const useGrowDashboard = () => {
     }
   }, [deleteFunnelAPIResponse]);
 
-  useEffect(() => {
-    if (isListView) {
-      navigate(ALL_ROUTES.GROW_DASHBOARD.method('Conversations'), {
-        replace: true,
-      });
-    }
-  }, [isListView]);
-
-  useEffect(() => {
-    if (params.funnelName !== 'Conversations') {
-      setIsListView(false);
-    }
-  }, [params.funnelName]);
   return {
     activeTabId,
     setActiveTabId,
