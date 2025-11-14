@@ -41,6 +41,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './invoices-list.scss';
+import { Tooltip } from '@mui/material';
 
 interface Loaders {
   pdf: boolean;
@@ -126,6 +127,25 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   const [toast, setToast] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const popupRef = useRef(null) as any;
+
+  const useEllipsisTooltip = () => {
+    const ref = React.useRef(null);
+    const [isEllipsed, setIsEllipsed] = React.useState(false);
+
+    const checkEllipsis = () => {
+      if (!ref.current) return;
+      const element = ref.current;
+      setIsEllipsed(element.scrollWidth > element.clientWidth);
+    };
+
+    React.useEffect(() => {
+      checkEllipsis();
+      window.addEventListener('resize', checkEllipsis);
+      return () => window.removeEventListener('resize', checkEllipsis);
+    }, []);
+
+    return { ref, isEllipsed };
+  };
 
   const checkboxData = {
     checkboxIcon:
@@ -275,6 +295,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           ? EngagedStatus.raise_an_issue
           : null
         : null;
+
+      const { ref: nameRef, isEllipsed } = useEllipsisTooltip();
+
       return {
         invoiceNumberDate: (
           <CheckboxNavigate
@@ -392,28 +415,73 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         //   onClick: () => { },
         //   textOverflowLimit: 25,
         // },
+        // customerName: (
+        //   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        //     <ZoAvatar
+        //       title={item?.customerName ? item.customerName : ''}
+        //       shape="round"
+        //       variant={AvatarSizeVariants.LARGE}
+        //     />
+        //     <span
+        //       style={{
+        //         fontFamily: theme.fontConfig.regular.fontFamily,
+        //         fontSize: '16px',
+        //         color: '#454545',
+        //         whiteSpace: 'nowrap',
+        //         overflow: 'hidden',
+        //         textOverflow: 'ellipsis',
+        //         maxWidth: 180,
+        //       }}
+        //     >
+        //       {item?.customerName ?? '-'}
+        //     </span>
+        //   </div>
+        // ),
+
         customerName: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              maxWidth: 220,
+              overflow: 'hidden',
+            }}
+          >
             <ZoAvatar
-              title={item?.customerName ? item.customerName : ''}
+              title={item?.customerName ?? ''}
               shape="round"
               variant={AvatarSizeVariants.LARGE}
             />
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: '16px',
-                color: '#454545',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: 180,
+
+            <Tooltip
+              title={item?.customerName ?? '-'}
+              disableHoverListener={!isEllipsed}
+              componentsProps={{
+                tooltip: {
+                  sx: { fontSize: '12px', padding: '5px 10px' },
+                },
               }}
             >
-              {item?.customerName ?? '-'}
-            </span>
+              <span
+                ref={nameRef}
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: '16px',
+                  color: '#454545',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: 180,
+                  display: 'inline-block',
+                }}
+              >
+                {item?.customerName ?? '-'}
+              </span>
+            </Tooltip>
           </div>
         ),
+
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
