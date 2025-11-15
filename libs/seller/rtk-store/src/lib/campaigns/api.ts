@@ -676,7 +676,7 @@ export const campaginsApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/api-qa.zono.digital/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
+          url: `/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
           method: 'POST',
           params: { sellerWorkspaceId: args.sellerWorkspaceId },
           body: args.body,

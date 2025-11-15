@@ -79,9 +79,9 @@ export const RazorPayInstallView: React.FC = () => {
       }
     }
   }, [getCredentialsAPIResponse]);
-  const link = `https://api-${
-    getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod'
-  }.zono.digital/commerce-v2/razorpay/${workspaceId}`;
+  const apiEndpoint =
+    getConfigValue('API_ENDPOINT') || 'https://api-qa.zotok.ai';
+  const link = `${apiEndpoint}/commerce-v2/razorpay/${workspaceId}`;
   const onSuccess = () => {
     triggerToastMessage({
       message: 'Credentials saved successfully',
