@@ -13,8 +13,8 @@
     "noFallthroughCasesInSwitch": true,
     "resolveJsonModule": true
   },
-  "files": [],
-  "include": ["src"],
+  "files": ["../../global.d.ts"],
+  "include": ["src", "../../global.d.ts"],
   "references": [
     {
       "path": "./tsconfig.app.json"
