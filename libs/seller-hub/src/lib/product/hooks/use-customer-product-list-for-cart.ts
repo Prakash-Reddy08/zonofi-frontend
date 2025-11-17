@@ -243,7 +243,7 @@ export const useCustomerProductListForCart = () => {
       description: product?.shortDescription,
       unitPrice: product?.price?.toString(),
       productVariantId: product?.productVariantId,
-      quantity: product?.quantity ?? product?.minOrderQty ?? 1,
+      quantity: product?.minOrderQty ?? 1,
       linePrice: product?.price?.toString(),
       minOrderQty: product?.minOrderQty || 1,
     };
@@ -254,6 +254,7 @@ export const useCustomerProductListForCart = () => {
       customerName: orderInfo.customerName || '',
       companyName: orderInfo.companyName || '',
     };
+    console.log('itemToAddInCart: ', itemToAddInCart);
     dispatch(addItemToCart(itemToAddInCart));
 
     showProductAddedToCardToast();

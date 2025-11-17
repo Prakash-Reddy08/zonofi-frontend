@@ -10,7 +10,6 @@ import {
   PriceUpdatedProduct,
   ProductList,
   useCustomerProductListForCart,
-  useProductByCustomerList,
 } from '@zonofi/seller-hub';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import {
