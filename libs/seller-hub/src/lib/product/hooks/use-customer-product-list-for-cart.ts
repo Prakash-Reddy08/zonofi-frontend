@@ -248,7 +248,12 @@ export const useCustomerProductListForCart = () => {
       minOrderQty: product?.minOrderQty || 1,
     };
 
-    const itemToAddInCart = { customerId: customerId!, line: orderLineForCart };
+    const itemToAddInCart = {
+      customerId: customerId!,
+      line: orderLineForCart,
+      customerName: orderInfo.customerName || '',
+      companyName: orderInfo.companyName || '',
+    };
     dispatch(addItemToCart(itemToAddInCart));
 
     showProductAddedToCardToast();
@@ -271,7 +276,12 @@ export const useCustomerProductListForCart = () => {
     };
     lastActionRef.current = 'updateOrRemove';
     if (type === OrderProductActionType.REMOVE) {
-      dispatch(removeItemFromCart({ customerId: customerId!, line: line }));
+      dispatch(
+        removeItemFromCart({
+          customerId: customerId!,
+          line: line,
+        })
+      );
     } else if (type === OrderProductActionType.EDIT) {
       dispatch(updateItemInCart({ customerId: customerId!, line: line }));
     }

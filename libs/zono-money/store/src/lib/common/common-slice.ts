@@ -13,6 +13,7 @@ export interface CommonDataState {
   isSimulation: boolean;
   extraDetails: {
     customerName: string;
+    companyName: string;
     customerId: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
@@ -35,6 +36,7 @@ export const initialCommonDataState: CommonDataState = {
   isSimulation: false,
   extraDetails: {
     customerName: '',
+    companyName: '',
     orderRefCode: '',
     customerId: '',
     variantType: ProductCardVariant.ORDER_ADD,
