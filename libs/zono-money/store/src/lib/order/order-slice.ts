@@ -67,7 +67,10 @@ export const orderDataSlice = createSlice({
         customerCode: customerCode,
       };
 
-      state.cart[customerId].lines.push(line);
+      state.cart[customerId].lines = [
+        ...(state.cart[customerId]?.lines || []),
+        line,
+      ];
     },
     removeItemFromCart(
       state,
