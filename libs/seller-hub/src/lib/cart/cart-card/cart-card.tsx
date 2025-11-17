@@ -13,7 +13,6 @@ import { ProductImage } from '../../components';
 import { CategoryTags } from '../../product/category-tags';
 import { OrderProductActionType } from '../../constants';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
-import { OrderActions } from '../../product/product-card/order-actions';
 import { StockToggle } from '../../product/product-card/stock-toggle';
 import { EditPriceFields } from '../../product/product-card/edit-price-fields';
 import { ProductMeta } from '../../product/product-card/product-meta';
@@ -23,6 +22,7 @@ import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
 import { PromotionsList } from '../../product/product-card/promotions-list';
 import { ProductFacets } from '../../product/product-facets/product-facets';
 import { ProductSegments } from '../../product/product-segments/product-segments';
+import { CartActions } from '../cart-actions/cart-actions';
 
 interface CartCardProps {
   variant: ProductCardVariant;
@@ -193,7 +193,7 @@ export const CartCard: React.FC<CartCardProps> = ({
             {product?.name}
           </span>
           {isOrderFlow && (
-            <OrderActions
+            <CartActions
               variant={variant}
               product={product}
               onAddProductPress={onAddProductPress}

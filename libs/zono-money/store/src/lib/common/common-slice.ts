@@ -119,7 +119,7 @@ export const commonDataSlice = createSlice({
       state,
       action: PayloadAction<CommonDataState['extraDetails']>
     ) => {
-      state.extraDetails = action.payload;
+      state.extraDetails = { ...state.extraDetails, ...action.payload };
     },
     clearExtraDetails: (state) => {
       state.extraDetails = initialCommonDataState.extraDetails;

@@ -18,13 +18,13 @@ interface OrderDataState {
 
 export const initialOrderDataState: OrderDataState = {
   orderStatus: '',
-  // cart: {
-  //   '6809325c-cb40-4e8b-8ff4-679147573b67': {
-  //     customerName: 'Hello',
-  //     companyName: 'Hello INC',
-  //     lines: [],
-  //   },
-  // },
+  cart: {
+    '6809325c-cb40-4e8b-8ff4-679147573b67': {
+      customerName: 'Hello',
+      companyName: 'Hello INC',
+      lines: [],
+    },
+  },
 };
 
 export const orderDataSlice = createSlice({
@@ -50,7 +50,13 @@ export const orderDataSlice = createSlice({
       if (!state.cart) {
         state.cart = {};
       }
-      state.cart[customerId].lines.push(line);
+
+      const data = {
+        customerName: '',
+        companyName: '',
+        lines: [...(state.cart?.[customerId]?.lines || []), line],
+      };
+      state.cart[customerId] = data;
     },
     removeItemFromCart(
       state,
@@ -92,7 +98,10 @@ export const orderDataSlice = createSlice({
       if (index === -1) return;
 
       // Replace the line
-      state.cart[customerId].lines[index] = line;
+      state.cart[customerId].lines[index] = {
+        ...state.cart[customerId].lines[index],
+        ...line,
+      };
     },
     clearCartByCustomer(state, action: PayloadAction<string>) {
       if (!state.cart || !state.cart[action.payload]) return;
