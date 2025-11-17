@@ -7,10 +7,7 @@ import { Settings } from '../settings/settings';
 export const SettingInstructions: React.FC = () => {
   const navigate = useNavigate();
   const columnMappingCompleted = useAppSelector(getSettingsPreference);
-  const appUrl =
-    process.env.NX_APP_ENV === 'PROD'
-      ? 'https://app-prod.zono.digital/'
-      : 'https://app-qa.zono.digital/';
+  const appUrl = process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai/';
 
   const handleNavigation = () => {
     window.open(appUrl, '_blank');
@@ -44,8 +41,8 @@ export const SettingInstructions: React.FC = () => {
           <h5>Step 1:</h5>
           <p>
             Go to the web app:{' '}
-            <a href="https://app-prod.zono.digital" target="_blank">
-              https://app-prod.zono.digital/
+            <a href={appUrl} target="_blank" rel="noopener noreferrer">
+              {appUrl}
             </a>
             {''}
             and configure column mapping settings.
