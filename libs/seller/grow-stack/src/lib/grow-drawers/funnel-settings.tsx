@@ -1,4 +1,4 @@
-import { Drawer } from '@mui/material';
+import { Checkbox, Drawer, FormControl, MenuItem, Select } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useRef, useState } from 'react';
 import './funnel-settings.scss';
@@ -43,6 +43,11 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
   const [editFunnelId, setEditFunnelId] = useState('');
   const [deleteInputText, setDeleteInputText] = useState('');
   const popupRef = useRef<PopupActions>(null);
+
+  const [selectedGroup, setSelectedGroup] = useState<string[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const groupOptions = ['🔥 Warm', '🆕 New Lead', '❄️ Cold', '🚫 Irrelevant'];
 
   useEffect(() => {
     if (updateFunnelResponse.isSuccess || editFunnelAPIResponse.isSuccess) {
@@ -353,6 +358,100 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
               </div>
             </div>
             <ZoSwitch checked={true} onClick={() => {}} color="#2ABB7F" />
+          </div>
+          <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup">
+            <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-relevant">
+              <span className="title primary-font-regular">
+                Specify your Relevant Groups
+              </span>
+              <div className="selectDropdown primary-font-regular seller-font-size-regular">
+                <FormControl fullWidth size="small">
+                  <Select
+                    value=""
+                    onOpen={() => setIsOpen(true)}
+                    onClose={() => setIsOpen(false)}
+                    displayEmpty
+                    sx={{
+                      background: '#EBF6FD',
+                      borderRadius: '4px',
+                      height: '32px',
+                      padding: '4px 8px 4px 2px',
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      color: '#32A7E8',
+                      border: 0,
+                      width: '130px',
+
+                      '& .MuiSelect-select': {
+                        paddingRight: '0px !important',
+                        paddingLeft: '8px',
+                      },
+                    }}
+                    IconComponent={() => (
+                      <div
+                        style={{
+                          transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.2s ease',
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <img
+                          src={SHARED_SVGS.ArrowDownBlue}
+                          style={{ width: 16, height: 16 }}
+                          alt=""
+                        />
+                      </div>
+                    )}
+                  >
+                    <MenuItem disabled value="">
+                      Select Group
+                    </MenuItem>
+                    {groupOptions.map((item) => (
+                      <MenuItem
+                        key={item}
+                        value={item}
+                        onClick={(e) => {
+                          e.stopPropagation();
+
+                          if (!selectedGroup.includes(item)) {
+                            setSelectedGroup([...selectedGroup, item]); // ADD
+                          }
+                        }}
+                        sx={{
+                          width: '250px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                        }}
+                      >
+                        <Checkbox
+                          checked={selectedGroup.includes(item)}
+                          onChange={() => {}}
+                          size="small"
+                          sx={{ padding: 0 }}
+                        />
+                        <span>{item}</span>
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </div>
+              <div className="menuitemSec">
+                {selectedGroup.map((grp) => (
+                  <div key={grp} className="listSec">
+                    <span className="primary-font-regular listText">{grp}</span>
+                    <SHARED_SVGS.DeleteNewIcon
+                      style={{ width: 20, height: 20, cursor: 'pointer' }}
+                      onClick={() =>
+                        setSelectedGroup(selectedGroup.filter((v) => v !== grp))
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-irrelevant"></div>
           </div>
         </div>
       </div>
