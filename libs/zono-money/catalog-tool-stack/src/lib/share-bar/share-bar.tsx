@@ -1,7 +1,9 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import axios from 'axios';
 import styles from './share-bar.module.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { shareImageUrlsNative, ShareResult } from './share-native';
+import { shareFileNative, SharePayload } from './share-native';
+import { getImageBlobFromLambda } from '../folder-list/hooks/use-folder-list';
 
 const SHARE_TITLE = 'Shared from ZoTok Catalogue';
 
@@ -23,21 +25,42 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     return '';
   }, [selectedImages]);
 
-  const primaryPreview = useMemo(() => selectedImages[0], [selectedImages]);
+  const primaryPreview = selectedImages[0];
 
-  const whatsappMessage = useMemo(() => {
-    if (!selectedImages.length) {
+  console.log('primaryPreview', selectedImages[0]);
+
+  useEffect(() => {
+    setSharePayload(null);
+    setShareSourceUrl(null);
+    setShareError(null);
+    setShareInfoMessage(null);
+  }, [selectedImages]);
+
+  const previewSource = sharePayload?.dataUrl || selectedImages[0];
+
+  const whatsappFallbackUrl = useMemo(() => {
+    if (!shareText) {
       return '';
     }
+    return `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  }, [shareText]);
 
-    if (selectedImages.length > 1) {
-      return `Check out ${
-        selectedImages.length
-      } products from ZoTok Catalogue!\n\n${selectedImages.join('\n')}`;
+  const downloadSharedImage = useCallback(() => {
+    if (!sharePayload?.dataUrl) {
+      return;
     }
 
-    return `Check out this product from ZoTok Catalogue!\n\n${selectedImages[0]}`;
-  }, [selectedImages]);
+    const link = document.createElement('a');
+    link.href = sharePayload.dataUrl;
+    link.download =
+      sharePayload.file?.name || `zotok-image-${Date.now().toString(36)}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setShareInfoMessage(
+      'Image downloaded. Attach it from your gallery when sharing.'
+    );
+  }, [sharePayload]);
 
   const whatsappFallbackUrl = useMemo(() => {
     if (!whatsappMessage) {
@@ -66,74 +89,71 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     }
   }, []);
 
-  function fallbackShareLink(s3Url: string, caption = '') {
-    // Best-effort fallback: prefill WhatsApp text with the link (opens WhatsApp Web / app)
+  const fallbackShareLink = useCallback((s3Url: string, caption = '') => {
     const text = encodeURIComponent((caption ? caption + '\n' : '') + s3Url);
-    const whatsappUrl = `https://api.whatsapp.com/send?text=${text}`; // works on mobile
-    // open in new tab/window
-    window.open(whatsappUrl, '_blank');
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${text}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     return false;
-  }
+  }, []);
 
-  async function shareImageToWhatsapp(
-    s3Url: string,
-    filename = 'image.jpg',
-    caption = ''
-  ) {
-    // 1) Feature check
-    // if (!navigator.share) {
-    //   // No Web Share API at all — fallback below
-    //   return fallbackShareLink(s3Url, caption);
-    // }
+  const shareImageToWhatsapp = useCallback(
+    async (s3Url: string, filename = 'image.jpg', caption = '') => {
+      try {
+        if (s3Url) {
+          const blob = await getImageBlobFromLambda(s3Url);
 
-    try {
-      // 2) Fetch the image as a blob (S3 must have CORS allowing your origin).
-      const res = await fetch(s3Url, { mode: 'cors' });
-      if (!res.ok) throw new Error('Failed to fetch image: ' + res.status);
+          const file = new File([blob], filename, {
+            type: blob.type || 'image/jpeg',
+          });
 
-      const blob = await res.blob();
+          if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+            throw new Error('files-not-supported');
+          }
 
-      // 3) Make a File (set correct type from blob)
-      const file = new File([blob], filename, {
-        type: blob.type || 'image/jpeg',
-      });
+          await navigator.share({
+            files: [file],
+            text: caption,
+            title: 'Share image',
+          });
+        }
 
-      // 4) Check if we can share files
-      // if (navigator.canShare && !navigator.canShare({ files: [file] })) {
-      //   // Browser doesn't allow sharing files — fallback
-      //   return fallbackShareLink(s3Url, caption);
-      // }
-
-      // 5) Share (this opens native share sheet including WhatsApp when available)
-      await navigator.share({
-        files: [file],
-        text: caption,
-        title: 'Share image',
-      });
-
-      // optionally return success true
-      return true;
-    } catch (err) {
-      console.error('Share failed:', err);
-      return fallbackShareLink(s3Url, caption);
-    }
-  }
+        return true;
+      } catch (err) {
+        console.error('Share failed:', err);
+        // await prepareFallbackSheet();
+        return fallbackShareLink(s3Url, caption);
+      }
+    },
+    [fallbackShareLink]
+  );
 
   const handleShareClick = useCallback(async () => {
     if (isLoading || selectedImages.length === 0) {
       return;
     }
-
+    setOpenSheet(true);
     setShareError(null);
     setShareInfoMessage(null);
-    setIsLoading(true);
+    setIsLoading(false);
+  }, [
+    isLoading,
+    primaryPreview,
+    selectedImages.length,
+    sharePayload?.file?.name,
+    shareText,
+  ]);
 
-    console.log('primaryPreview', primaryPreview);
+  const shareWhatsApp = useCallback(async () => {
+    if (!selectedImages.length) {
+      return;
+    }
+    setIsLoading(true);
     await shareImageToWhatsapp(
       primaryPreview,
       sharePayload?.file?.name,
       shareText
     );
+
     setIsLoading(false);
     // try {
     //   const payload = await prepareSharePayload();
@@ -171,43 +191,47 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     //   setIsLoading(false);
     // }
   }, [
-    attemptNativeShare,
     isLoading,
-    prepareSharePayload,
+    primaryPreview,
     selectedImages.length,
+    sharePayload?.file?.name,
+    shareText,
   ]);
 
   const shareWhatsApp = useCallback(async () => {
-    if (!selectedImages.length) {
+    if (isLoading || selectedImages.length === 0) {
       return;
     }
-
-    if (
-      typeof navigator === 'undefined' ||
-      typeof navigator.share !== 'function'
-    ) {
-      openWhatsAppFallback();
-      return;
-    }
-
     setIsLoading(true);
+    await shareImageToWhatsapp(
+      primaryPreview,
+      sharePayload?.file?.name,
+      shareText
+    );
+
+    setIsLoading(false);
+
+    setShareError(null);
+    setShareInfoMessage(null);
+
     try {
-      const result = await attemptNativeShare();
-
-      if (result.success) {
-        setOpenSheet(false);
-        return;
-      }
-
-      if (result.reason === 'aborted') {
-        return;
-      }
-
+      openWhatsAppFallback();
+    } catch (error) {
+      console.error('WhatsApp share failed', error);
+      setShareError(
+        'We were unable to share the image right now. Please try again.'
+      );
       openWhatsAppFallback();
     } finally {
       setIsLoading(false);
     }
-  }, [attemptNativeShare, openWhatsAppFallback, selectedImages.length]);
+  }, [
+    attemptNativeShare,
+    isLoading,
+    openWhatsAppFallback,
+    selectedImages.length,
+    tryCopyImageToClipboard,
+  ]);
 
   const shareFacebook = useCallback(() => {
     if (!selectedImages.length) {
@@ -244,7 +268,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
             selectedImages.length === 1 ? 'Image' : 'Images'
           }`}
         >
-          <img src={SVGS.ShareIcon} className={styles.shareIcon} />
+          <img src={SVGS.ShareIcon} className={styles.shareIcon} alt="Share" />
           <span>
             {isLoading
               ? 'Preparing...'
