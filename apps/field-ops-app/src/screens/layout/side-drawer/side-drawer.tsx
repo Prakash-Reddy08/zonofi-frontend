@@ -16,7 +16,6 @@ import {
   useRegenerateTokenMutation,
   Workspace,
   logOut,
-  getAppType,
   APP_TYPE,
   updateAppType,
 } from '@zonofi/zono-money-store';
@@ -25,7 +24,7 @@ import { useInstaller } from '@zonofi/seller-hub';
 
 import './side-drawer.scss';
 import { isEmpty } from 'lodash';
-import { DRAWER_ITEMS, FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
+import { FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
 
@@ -45,9 +44,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const [regenerateToken] = useRegenerateTokenMutation();
   const [logoutApi] = useLogoutMutation();
   const { canInstall, handleInstall } = useInstaller();
-  const appType = useAppSelector(getAppType);
 
-  const [items, setItems] = useState(DRAWER_ITEMS);
+  const [items, setItems] = useState(FIELD_OPS_DRAWER_ITEMS);
   const [switchWorkspace, setSwitchWorkspace] = useState(false);
   const [loadingWorkspaceId, setLoadingWorkspaceId] = useState('');
 
@@ -70,12 +68,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       })
     );
   }, [currentPath, open]);
-
-  useEffect(() => {
-    if (appType === APP_TYPE.FIELDS_OPS) {
-      setItems(FIELD_OPS_DRAWER_ITEMS);
-    }
-  }, [appType]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);
@@ -118,7 +110,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       PaperProps={{
         sx: {
           width: '80vw',
-          bgcolor: '#1A2B44',
+          bgcolor: '#000000ff',
           color: '#fff',
           display: 'flex',
           flexDirection: 'column',

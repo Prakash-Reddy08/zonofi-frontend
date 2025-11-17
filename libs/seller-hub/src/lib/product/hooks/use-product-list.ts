@@ -176,10 +176,6 @@ export const useProductList = () => {
     ]
   );
 
-  const onAddProductPress = (customerId: string, item: ActiveOrderLine) => {
-    dispatch(addItemToCart({ customerId, line: item }));
-  };
-
   useEffect(() => {
     if (
       productsResponse?.data?.total &&
@@ -391,6 +387,5 @@ export const useProductList = () => {
     setSelectedSegment,
     isEndOfList,
     showImage,
-    onAddProductPress,
   };
 };

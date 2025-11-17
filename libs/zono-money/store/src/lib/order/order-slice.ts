@@ -36,14 +36,41 @@ export const orderDataSlice = createSlice({
 
     addItemToCart(
       state,
-      action: PayloadAction<{ customerId: string; line: ActiveOrderLine }>
+      action: PayloadAction<{
+        customerId: string;
+        line: ActiveOrderLine;
+        customerName: string;
+        companyName: string;
+        customerCode?: string;
+        phone?: string;
+      }>
     ) {
-      const { customerId, line } = action.payload;
+      const {
+        customerId,
+        line,
+        customerName,
+        companyName,
+        customerCode,
+        phone,
+      } = action.payload;
+
       // Ensure state.cart exists
       if (!state.cart) {
         state.cart = {};
       }
-      state.cart[customerId].lines.push(line);
+
+      state.cart[customerId] = {
+        ...state.cart[customerId],
+        customerName: customerName,
+        companyName: companyName,
+        phone: phone,
+        customerCode: customerCode,
+      };
+
+      state.cart[customerId].lines = [
+        ...(state.cart[customerId]?.lines || []),
+        line,
+      ];
     },
     removeItemFromCart(
       state,
@@ -85,7 +112,10 @@ export const orderDataSlice = createSlice({
       if (index === -1) return;
 
       // Replace the line
-      state.cart[customerId].lines[index] = line;
+      state.cart[customerId].lines[index] = {
+        ...state.cart[customerId].lines[index],
+        ...line,
+      };
     },
     clearCartByCustomer(state, action: PayloadAction<string>) {
       if (!state.cart || !state.cart[action.payload]) return;
@@ -124,4 +154,14 @@ export const getShippingAddress = createSelector(
 export const getCheckoutNotes = createSelector(
   getOrderDataSliceState,
   (state) => state.checkoutNotes
+);
+
+export const getAllCustomersCart = createSelector(
+  getOrderDataSliceState,
+  (state) => state.cart
+);
+
+export const getCartByCustomer = createSelector(
+  [getOrderDataSliceState, (_, customerId: string) => customerId],
+  (orderData, customerId) => orderData?.cart?.[customerId]
 );

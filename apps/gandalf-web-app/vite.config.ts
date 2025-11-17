@@ -3,8 +3,6 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-// import federation from '@originjs/vite-plugin-federation';
-import { federation } from '@module-federation/vite';
 import path from 'path';
 
 function stripVQueryForDeps(): Plugin {
@@ -12,10 +10,9 @@ function stripVQueryForDeps(): Plugin {
     name: 'strip-v-query-for-deps',
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
-        // only touch the Vite prebundle path
         if (req.url?.startsWith('/node_modules/.vite/deps/')) {
           const i = req.url.indexOf('?v=');
-          if (i !== -1) req.url = req.url.slice(0, i); // drop ?v=...
+          if (i !== -1) req.url = req.url.slice(0, i);
         }
         next();
       });
@@ -24,8 +21,6 @@ function stripVQueryForDeps(): Plugin {
 }
 
 export default defineConfig({
-  // cacheDir: '../../node_modules/.vite/gandalf',
-
   server: {
     port: 4200,
     host: 'localhost',
@@ -43,58 +38,29 @@ export default defineConfig({
 
   plugins: [
     stripVQueryForDeps(),
+
+    // ✔ FIXED: Only process SVGs with ?component
     svgr({
+      include: '**/*.svg?component',
       svgrOptions: {
         plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
         svgoConfig: {
-          plugins: [
-            {
-              name: 'removeViewBox',
-              active: false,
-            },
-          ],
+          plugins: [{ name: 'removeViewBox', active: false }],
         },
         exportType: 'default',
         namedExport: 'ReactComponent',
         ref: false,
         titleProp: true,
-        template: (variables, { tpl }) => {
-          return tpl`
-${variables.imports};
-${variables.interfaces};
-const ${variables.componentName} = (${variables.props}) => (
-  ${variables.jsx}
-);
-${variables.componentName}.displayName = "${variables.componentName}";
-export { ${variables.componentName} as ReactComponent };
-export default ${variables.componentName};
-`;
-        },
       },
-      include: '**/*.svg',
     }),
+
     react(),
-    federation({
-      dev: true,
-      name: 'gandalf',
-      remotes: {
-        'chat-simulator-app': {
-          type: 'module',
-          name: 'chat-simulator-app',
-          entry: 'http://localhost:4205/remoteEntry.js',
-        },
-      },
-    }),
+
     nxViteTsPaths(),
   ],
 
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
   resolve: {
     dedupe: ['react', 'react-dom', 'react-redux', '@reduxjs/toolkit'],
-
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
       {
@@ -104,6 +70,7 @@ export default ${variables.componentName};
       { find: 'react-native-localization', replacement: 'react-localization' },
       { find: 'react-native-maps', replacement: 'react-native-web-maps' },
       { find: 'victory-native', replacement: 'victory' },
+
       // React Native mocks
       {
         find: 'react-native-fast-image',

@@ -109,6 +109,7 @@ export enum ListInputItemOptions {
   audienceType = 'Audience Type',
   adSource = 'adSource',
   botTypeList = 'Bot Name',
+  accountStatus = 'Account Status',
 }
 
 export enum TreeInputItemOptions {
