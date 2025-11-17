@@ -18,13 +18,6 @@ interface OrderDataState {
 
 export const initialOrderDataState: OrderDataState = {
   orderStatus: '',
-  // cart: {
-  //   '6809325c-cb40-4e8b-8ff4-679147573b67': {
-  //     customerName: 'Hello',
-  //     companyName: 'Hello INC',
-  //     lines: [],
-  //   },
-  // },
 };
 
 export const orderDataSlice = createSlice({
