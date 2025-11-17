@@ -3,7 +3,6 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-import { federation } from '@module-federation/vite';
 import path from 'path';
 
 function stripVQueryForDeps(): Plugin {
@@ -56,18 +55,6 @@ export default defineConfig({
     }),
 
     react(),
-
-    federation({
-      dev: true,
-      name: 'gandalf',
-      remotes: {
-        'chat-simulator-app': {
-          type: 'module',
-          name: 'chat-simulator-app',
-          entry: 'http://localhost:4205/remoteEntry.js',
-        },
-      },
-    }),
 
     nxViteTsPaths(),
   ],
