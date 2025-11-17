@@ -1,0 +1,123 @@
+.offline-cart-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  background-color: #f0f0f0;
+  overflow: auto;
+
+  &-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding: 12px 12px 0px 16px;
+    box-sizing: border-box;
+    gap: 4px;
+
+    &-text {
+      font-size: 16px;
+      line-height: 22px;
+    }
+  }
+
+  &-wrapper {
+    display: flex;
+    flex: 1;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+
+    &-products {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: auto;
+      width: 100%;
+    }
+  }
+}
+
+.offline-cart-billing-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  background-color: #ffffff;
+  padding-block: 4px;
+  box-sizing: border-box;
+
+  &-header {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 12px 12px 0px 12px;
+    box-sizing: border-box;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  &-bill {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    flex: 1;
+    padding: 0px 12px 0px 12px;
+    box-sizing: border-box;
+    border-radius: 12px;
+
+    &-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+      padding-bottom: 1px;
+      box-sizing: border-box;
+      width: 100%;
+
+      &:not(:last-child) {
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      &-content {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 18px;
+        font-size: 14px;
+        line-height: 20px;
+        width: 100%;
+
+        .green {
+          color: #2abb7f;
+        }
+
+        &-total {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+
+          &-key {
+            font-size: 16px;
+            line-height: 22px;
+          }
+
+          &-subKey {
+            font-size: 12px;
+            line-height: 16px;
+          }
+        }
+
+        &-totalValue {
+          font-size: 16px;
+          line-height: 22px;
+          align-self: center;
+        }
+      }
+    }
+  }
+}

@@ -117,6 +117,7 @@ import TrashIcon from './trash.svg';
 import PhoneIcon from './phone.svg';
 import DispatchNoteNotFound from './dispatch-note-not-found.svg';
 import UsersIcon from './users-icon.svg';
+import BillIcon from './bill.svg';
 
 export const SVGS = {
   PhoneIcon,
@@ -238,4 +239,5 @@ export const SVGS = {
   RadioDefault,
   TrashIcon,
   UsersIcon,
+  BillIcon,
 };

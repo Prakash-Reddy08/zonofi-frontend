@@ -642,7 +642,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     {
       heading: 'Total Amount Saved',
       value: summaryData?.totalAmountSaved,
-      color: '#4F9E52',
+      color: '#2ABB7F',
     },
     {
       heading: 'Total Orders',
@@ -692,7 +692,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <div>
+        <div
+          style={{ paddingLeft: 12, paddingRight: 12, boxSizing: 'border-box' }}
+        >
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['newTabs']}
@@ -705,6 +707,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                     'columns',
                     'calendar',
                     'settings',
+                    'break',
                     'other',
                     'break',
                     'pagination',

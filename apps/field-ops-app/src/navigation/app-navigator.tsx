@@ -35,6 +35,8 @@ import { FindReplaceCustomer } from '../screens/find-replace-customer/find-repla
 import { FieldOpsRouteDetailsScreen } from '../screens/field-ops-customer-list/field-ops-route-details';
 import { ConversationListScreen } from '../screens/conversation-screens';
 import { ConversationMessagesScreen } from '../screens/conversation-screens/conversation-messages-screen';
+import { OfflineCartScreen } from '../screens/cart-screens';
+import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -111,6 +113,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.UPLOAD}
               element={<FieldOpsUploadSummaryScreen />}
+            />
+            <Route
+              path={FIELD_OPS_ROUTES.PRODUCTS_LIST}
+              element={<FieldOpsProductsScreen />}
             />
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
@@ -205,6 +211,13 @@ export const AppNavigator: React.FC = () => {
                 path={':conversationId'}
                 element={<ConversationMessagesScreen />}
               />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_CART}
+              element={<OfflineCartScreen />}
+            >
+              <Route path=":orderId" element={<OfflineCartScreen />} />
             </Route>
 
             {/* Catch-all for authenticated users with workspace */}

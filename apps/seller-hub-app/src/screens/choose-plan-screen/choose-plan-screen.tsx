@@ -23,9 +23,7 @@ export const ChoosePlan: React.FC = () => {
     setTimeout(async () => {
       if (navigator.clipboard)
         await navigator.clipboard.writeText(
-          `https://app-${
-            process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'
-          }.zono.digital/login`
+          `${process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'}/login`
         );
       setCopied(false);
     }, 1500);
@@ -40,7 +38,9 @@ export const ChoosePlan: React.FC = () => {
         await navigator.share({
           title: 'WABA Setup Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: `https://app-${process.env.NX_APP_ENV}.zono.digital/login`,
+          url: `${
+            process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'
+          }/login`,
         });
       } catch (error) {
         console.error('Error sharing:', error);
@@ -99,12 +99,11 @@ export const ChoosePlan: React.FC = () => {
             <View className="choose-plan-container-content-link font-semibold">
               <a
                 className="choose-plan-container-content-link-text"
-                href={`https://app-${
-                  process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'
-                }.zono.digital/login`}
+                href={`${
+                  process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'
+                }/login`}
               >
-                https://app-{process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'}
-                .zono.digital/login
+                {process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'}/login
               </a>
             </View>
             <View className="choose-plan-container-content-btns">

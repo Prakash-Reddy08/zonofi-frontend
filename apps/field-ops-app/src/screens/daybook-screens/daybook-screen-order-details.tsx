@@ -8,12 +8,13 @@ import { ScreenWrapper } from '../layout';
 import { useState } from 'react';
 import {
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   OrderDetailsScreenContent,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.svg';
 import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
-import { useNavigate, useParams } from 'react-router-dom';
 
 interface Tabs {
   title: string;
@@ -22,7 +23,8 @@ interface Tabs {
 
 export const DaybookOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { orderId } = useParams();
+  const [searchParams] = useSearchParams();
+  const orderNumId = searchParams.get('orderId');
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
 
@@ -36,7 +38,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         poFileId: orderData?.pofileId,
       })
     );
-    navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderId}`);
+    navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderNumId}`);
   };
 
   const RightAddComponent = () => (
@@ -100,14 +102,21 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Order Details',
-        ...(orderData?.orderState === 'Approved' ||
-        orderData?.orderState === 'Billed'
-          ? {}
-          : {
-              rightIcons: [
-                { icon: <RightAddComponent />, allowCustomStyle: true },
-              ],
-            }),
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          ...(orderData?.orderState === 'Approved' ||
+          orderData?.orderState === 'Billed'
+            ? []
+            : [
+                {
+                  icon: <RightAddComponent />,
+                  allowCustomStyle: true,
+                },
+              ]),
+        ],
       }}
       tabs={renderTabs(tabs)}
       disableScroll={true}

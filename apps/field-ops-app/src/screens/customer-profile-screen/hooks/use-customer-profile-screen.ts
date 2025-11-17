@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { SVGS } from '../../../assets';
+import { FIELD_OPS_ROUTES } from '@zonofi/seller-hub';
 
 export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
@@ -15,7 +16,11 @@ export const useCustomerProfileScreen = () => {
     {
       moduleName: 'Products',
       icon: SVGS.ProductsIcon,
-      onClick: () => {},
+      onClick: () => {
+        navigate(
+          FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(':customerId', customerId)
+        );
+      },
     },
     {
       moduleName: 'Orders',

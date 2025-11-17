@@ -25,6 +25,7 @@ export interface CommonDataState {
   isSelectedAll: boolean;
   searchParameter?: OrderSearchParameter;
   showSearchWindow?: boolean;
+  isOnline?: boolean;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -46,6 +47,7 @@ export const initialCommonDataState: CommonDataState = {
     updateSearchValue: '',
   } as OrderSearchParameter,
   showSearchWindow: false,
+  isOnline: false,
 };
 
 export const commonDataSlice = createSlice({
@@ -137,6 +139,9 @@ export const commonDataSlice = createSlice({
     updateShowSearchWindow: (state, action: PayloadAction<boolean>) => {
       state.showSearchWindow = action.payload;
     },
+    updateIsOnline: (state, action: PayloadAction<boolean>) => {
+      state.isOnline = action.payload;
+    },
   },
 });
 
@@ -156,6 +161,7 @@ export const {
   updateIsSelectedAll,
   updateSearchParameterInStore,
   updateShowSearchWindow,
+  updateIsOnline,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -205,4 +211,9 @@ export const getSearchParameter = createSelector(
 export const getShowSearchWindow = createSelector(
   getCommonDataSliceState,
   (state) => state.showSearchWindow
+);
+
+export const getIsOnline = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isOnline
 );
