@@ -522,6 +522,7 @@ export interface ActiveOrderLine {
   suggestedQuantity?: number;
   changedValue?: string;
   adjustments?: any[];
+  minOrderQty?: number;
 }
 
 export interface DeletePoFileRequest {
