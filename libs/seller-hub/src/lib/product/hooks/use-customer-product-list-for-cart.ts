@@ -243,12 +243,18 @@ export const useCustomerProductListForCart = () => {
       description: product?.shortDescription,
       unitPrice: product?.price?.toString(),
       productVariantId: product?.productVariantId,
-      quantity: product?.quantity ?? product?.minOrderQty ?? 1,
+      quantity: product?.minOrderQty ?? 1,
       linePrice: product?.price?.toString(),
       minOrderQty: product?.minOrderQty || 1,
     };
 
-    const itemToAddInCart = { customerId: customerId!, line: orderLineForCart };
+    const itemToAddInCart = {
+      customerId: customerId!,
+      line: orderLineForCart,
+      customerName: orderInfo.customerName || '',
+      companyName: orderInfo.companyName || '',
+    };
+    console.log('itemToAddInCart: ', itemToAddInCart);
     dispatch(addItemToCart(itemToAddInCart));
 
     showProductAddedToCardToast();
@@ -271,7 +277,12 @@ export const useCustomerProductListForCart = () => {
     };
     lastActionRef.current = 'updateOrRemove';
     if (type === OrderProductActionType.REMOVE) {
-      dispatch(removeItemFromCart({ customerId: customerId!, line: line }));
+      dispatch(
+        removeItemFromCart({
+          customerId: customerId!,
+          line: line,
+        })
+      );
     } else if (type === OrderProductActionType.EDIT) {
       dispatch(updateItemInCart({ customerId: customerId!, line: line }));
     }

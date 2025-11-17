@@ -21,8 +21,6 @@ import {
   CreatePriceListRequest,
   updateSelectedProducts,
   updateSearchKey,
-  ActiveOrderLine,
-  addItemToCart,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -229,23 +227,6 @@ export const useProductByCustomerList = () => {
   const onAddProductPress = (product: ProductVariant) => {
     lastActionRef.current = 'addProduct';
     handleEditOrder(product.productVariantId, product.minOrderQty, 'add');
-  };
-
-  const onAddProductToCart = (product: ProductVariant) => {
-    lastActionRef.current = 'addToCart';
-    const orderLineForCart: ActiveOrderLine = {
-      sku: product?.sku,
-      skuName: product?.name,
-      divisionId: product?.division?.[0]?.divisionId,
-      description: product?.shortDescription,
-      unitPrice: product?.price?.toString(),
-      productVariantId: product?.productVariantId,
-      quantity: product?.quantity,
-      linePrice: product?.price?.toString(),
-    };
-
-    const itemToAddInCart = { customerId: customerId!, line: orderLineForCart };
-    dispatch(addItemToCart(itemToAddInCart));
   };
 
   const onProductRemoveAndUpdate = (
@@ -526,6 +507,5 @@ export const useProductByCustomerList = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
-    onAddProductToCart,
   };
 };

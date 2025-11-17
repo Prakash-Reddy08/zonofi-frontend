@@ -36,20 +36,41 @@ export const orderDataSlice = createSlice({
 
     addItemToCart(
       state,
-      action: PayloadAction<{ customerId: string; line: ActiveOrderLine }>
+      action: PayloadAction<{
+        customerId: string;
+        line: ActiveOrderLine;
+        customerName: string;
+        companyName: string;
+        customerCode?: string;
+        phone?: string;
+      }>
     ) {
-      const { customerId, line } = action.payload;
+      const {
+        customerId,
+        line,
+        customerName,
+        companyName,
+        customerCode,
+        phone,
+      } = action.payload;
+
       // Ensure state.cart exists
       if (!state.cart) {
         state.cart = {};
       }
 
-      const data = {
-        customerName: '',
-        companyName: '',
-        lines: [...(state.cart?.[customerId]?.lines || []), line],
+      state.cart[customerId] = {
+        ...state.cart[customerId],
+        customerName: customerName,
+        companyName: companyName,
+        phone: phone,
+        customerCode: customerCode,
       };
-      state.cart[customerId] = data;
+
+      state.cart[customerId].lines = [
+        ...(state.cart[customerId]?.lines || []),
+        line,
+      ];
     },
     removeItemFromCart(
       state,
