@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActiveOrderLine,
+  addItemToCart,
   CategoryTreeItem,
   clearExtraDetails,
   dispatch,
@@ -173,6 +175,10 @@ export const useProductList = () => {
       selectedSegment,
     ]
   );
+
+  const onAddProductPress = (customerId: string, item: ActiveOrderLine) => {
+    dispatch(addItemToCart({ customerId, line: item }));
+  };
 
   useEffect(() => {
     if (
@@ -385,5 +391,6 @@ export const useProductList = () => {
     setSelectedSegment,
     isEndOfList,
     showImage,
+    onAddProductPress,
   };
 };
