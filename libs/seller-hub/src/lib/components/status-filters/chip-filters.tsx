@@ -22,6 +22,8 @@ export const ChipFilters: React.FC<ChipFiltersProps> = ({
 }) => {
   if (sections?.length === 0) return null;
 
+  console.log('searchInChipFilters : ', search);
+
   const searchInput = search?.searchInput;
   const searchResult = search?.searchResult;
 
@@ -53,7 +55,9 @@ export const ChipFilters: React.FC<ChipFiltersProps> = ({
             </React.Fragment>
           );
         })}
-      {filter && filter.icon}
+      {(!searchInput || (searchInput && searchInput?.state?.showSearch)) &&
+        filter &&
+        filter.icon}
       {searchResult &&
         searchResult?.state?.showSearchWindow &&
         searchResult?.component}

@@ -17,6 +17,39 @@
   }
 }
 
+.product-image-view {
+  display: flex;
+  border-radius: 4px;
+  padding: 5px;
+  border: 1px solid #d9d9d9;
+  align-self: flex-start;
+  width: 58px;
+  height: 58px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box; /* Added this */
+  .product-image-bg {
+    background-color: var(--white);
+  }
+
+  .placeholder-image-bg {
+    background-color: #f9f9f9;
+  }
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.placeholder-image {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
 .cart-details-view {
   display: flex;
   min-width: 0;
