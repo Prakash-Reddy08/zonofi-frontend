@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   DateRangeState,
-  FilterRoute,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
@@ -14,18 +13,16 @@ import { BaseLayout } from '../layout';
 import './daybook-screen.scss';
 import {
   FIELD_OPS_ROUTES,
-  FilterButton,
   FilterModal,
   DateRangeFilter,
   InvoiceActions,
   NetworkStatus,
 } from '@zonofi/seller-hub';
-import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import { useDaybookScreen } from './use-daybook-screen';
 import { useLocation } from 'react-router-dom';
 
-export const DaybookScreen = () => {
+export const DaybookScreen: React.FC = () => {
   const { pathname: path } = useLocation();
 
   const workspace = useAppSelector(getWorkspace);
@@ -38,15 +35,13 @@ export const DaybookScreen = () => {
     showFilter,
     onInvoicePress,
     onPaymentRequest,
-    renderSelectAllInvoicesCheckboxInHeader,
     renderTabContent,
     renderTabs,
     setShowFilter,
-    setShowSearch,
     setSelectInvoice,
     appliedDateRange,
     applyNewDateRange,
-    searchProps,
+    filterProps,
   } = useDaybookScreen();
 
   return (
@@ -74,12 +69,6 @@ export const DaybookScreen = () => {
             {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
-            },
-            [FIELD_OPS_ROUTES.ORDERS_LIST, FIELD_OPS_ROUTES.PAYMENT].includes(
-              path
-            ) && {
-              icon: <FilterButton route={FilterRoute.Payment} />,
-              onPress: () => setShowFilter(true),
             },
             {
               icon: (
@@ -111,10 +100,7 @@ export const DaybookScreen = () => {
           disableScroll: true,
         }}
         filterProps={{
-          ...(path === FIELD_OPS_ROUTES.INVOICES_LIST &&
-            sendInvoicesType?.length !== 0 && {
-              selectCheckbox: renderSelectAllInvoicesCheckboxInHeader(),
-            }),
+          ...filterProps,
         }}
       >
         {renderTabContent()}

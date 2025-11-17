@@ -24,10 +24,15 @@ import { SearchConfig } from '../../constants';
 interface DispatchNoteListContentProps {
   searchConfig?: SearchConfig;
   setShowSearch?: (val: boolean) => void;
+  setShowFilter?: (val: boolean) => void;
 }
 export const DispatchNoteListContent: React.FC<
   DispatchNoteListContentProps
-> = ({ searchConfig = {} as SearchConfig, setShowSearch = () => {} }) => {
+> = ({
+  searchConfig = {} as SearchConfig,
+  setShowSearch = () => {},
+  setShowFilter = () => {},
+}) => {
   const {
     dispatchNoteListData,
     isEndOfList,
