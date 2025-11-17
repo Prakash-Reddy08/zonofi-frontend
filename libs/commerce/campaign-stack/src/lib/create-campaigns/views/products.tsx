@@ -111,7 +111,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         image: (
           <img
             src={
-              parsedSelectedProducts
+              !item?.enabled
+                ? SHARED_SVGS.NeutralGrey
+                : parsedSelectedProducts
                 ? SVGS.Checked
                 : assignedParsedProductIds?.includes(
                     item?.productVariants?.[0]?.id ?? 0
