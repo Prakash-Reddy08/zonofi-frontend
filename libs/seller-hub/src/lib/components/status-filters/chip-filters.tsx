@@ -10,6 +10,7 @@ interface ChipFiltersProps {
   chipFilterStyles?: React.CSSProperties;
   setShowSearch?: (val: boolean) => void;
   search?: SearchComponent;
+  filter?: { icon: React.ReactNode };
 }
 
 export const ChipFilters: React.FC<ChipFiltersProps> = ({
@@ -17,6 +18,7 @@ export const ChipFilters: React.FC<ChipFiltersProps> = ({
   startElement,
   chipFilterStyles = {} as React.CSSProperties,
   search,
+  filter = undefined,
 }) => {
   if (sections?.length === 0) return null;
 
@@ -51,6 +53,7 @@ export const ChipFilters: React.FC<ChipFiltersProps> = ({
             </React.Fragment>
           );
         })}
+      {filter && filter.icon}
       {searchResult &&
         searchResult?.state?.showSearchWindow &&
         searchResult?.component}

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from 'react';
 import './products-screen.scss';
 import { ScreenWrapper } from '../layout';
@@ -13,8 +15,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
     data: productsData,
     pageNo,
     lastItemRef,
-    resetAll,
-    isPageLoading,
     onScroll,
     isEndOfList,
   } = usePaginatedList<any>({

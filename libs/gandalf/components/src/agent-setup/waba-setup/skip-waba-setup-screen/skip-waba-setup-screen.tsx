@@ -29,7 +29,7 @@ export const SkipWABASetupScreen: React.FC = () => {
 
     try {
       await navigator.clipboard.writeText(
-        `https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`
+        process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'
       );
       // Show copied notification
       setCopied(true);
@@ -53,7 +53,7 @@ export const SkipWABASetupScreen: React.FC = () => {
         await navigator.share({
           title: 'WABA Setup Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: `https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`,
+          url: process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai',
         });
       } catch (error) {
         console.error('Error sharing:', error);

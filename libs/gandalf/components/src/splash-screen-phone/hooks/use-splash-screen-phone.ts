@@ -1,29 +1,27 @@
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
-import { SellerDetails } from '@zonofi/zo-types';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSwipeable } from 'react-swipeable';
 import type { AuthChannel } from '@zonofi/seller-rtk-store';
 import { CountryObject } from '@zonofi/i18n';
 import { isPhoneNumberValid } from '@zonofi/common';
 
 interface useSplashScreenPhoneProps {
-  goBack: () => void;
-  goToNextScreen: () => void;
   onUpdateValue?: (key: string, value: string | boolean) => void;
-  screenNumber: number;
-  sellerDetails?: SellerDetails;
+  slides: {
+    description: JSX.Element;
+    heading: JSX.Element;
+    imageUrl: string;
+  }[];
 }
 
 export const useSplashScreenPhone = ({
-  goBack,
-  goToNextScreen,
   onUpdateValue,
-  screenNumber,
-  sellerDetails,
+  slides,
 }: useSplashScreenPhoneProps) => {
   const navigate = useNavigate();
+  const totalSlides = slides.length;
   const mobileInputRef = useRef<HTMLDivElement | null>(null);
+  const [currentSlide, setCurrentSlide] = useState<number>(0);
   const [inputErrors, setInputErrors] = useState<{
     isError: boolean;
     errorMsg: string;
@@ -35,20 +33,9 @@ export const useSplashScreenPhone = ({
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>(null);
   const [countryDrawerOpen, setCountryDrawerOpen] = useState<boolean>(false);
   const [sendOtpReq, sendOtpRes] = useSendOTPMutation();
-
-  const imageHandlers = useSwipeable({
-    onSwipedLeft: () => goToNextScreen(),
-    onSwipedRight: () => goBack(),
-    preventScrollOnSwipe: true,
-    trackMouse: true,
-  });
-
-  const textHandlers = useSwipeable({
-    onSwipedLeft: () => goToNextScreen(),
-    onSwipedRight: () => goBack(),
-    preventScrollOnSwipe: true,
-    trackMouse: true,
-  });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const loaderRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mediaRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   const validateInput = useCallback(
     (val: string): boolean => {
@@ -70,6 +57,30 @@ export const useSplashScreenPhone = ({
     },
     [selectedCountry, setInputErrors]
   );
+
+  const preloadMedia = (index: number) => {
+    const media = mediaRefs.current[index];
+    if (media && !media.classList.contains('loaded')) {
+      const src = media.src;
+      media.src = '';
+      media.src = src;
+    }
+  };
+
+  const updateSlide = (index: number) => {
+    setCurrentSlide(index);
+    preloadMedia(index + 1);
+  };
+
+  const nextSlide = () => {
+    if (currentSlide < totalSlides - 1) {
+      updateSlide(currentSlide + 1);
+    }
+  };
+
+  const previousSlide = () => {
+    if (currentSlide > 0) updateSlide(currentSlide - 1);
+  };
 
   const navigateToLogin = () => {
     if (onUpdateValue) {
@@ -193,7 +204,7 @@ export const useSplashScreenPhone = ({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [screenNumber, goBack, goToNextScreen, onGenerateOtp]);
+  }, [onGenerateOtp]);
 
   useEffect(() => {
     const country = localStorage.getItem('selectedCountry');
@@ -232,22 +243,53 @@ export const useSplashScreenPhone = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [countryDrawerOpen]);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    let startX = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      startX = e.touches[0].clientX;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      const endX = e.changedTouches[0].clientX;
+      const diff = startX - endX;
+      const threshold = 50;
+
+      if (Math.abs(diff) > threshold) {
+        diff > 0 ? nextSlide() : previousSlide();
+      }
+    };
+
+    container?.addEventListener('touchstart', handleTouchStart);
+    container?.addEventListener('touchend', handleTouchEnd);
+
+    return () => {
+      container?.removeEventListener('touchstart', handleTouchStart);
+      container?.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [currentSlide]);
+
   return {
     closeCountriesDrawer,
+    containerRef,
     countryDrawerOpen,
     countryObjectToLocal,
+    currentSlide,
     inputErrors,
-    imageHandlers,
     isSendingOtp: sendOtpRes?.isLoading,
+    loaderRefs,
     loginVal,
+    mediaRefs,
     mobileInputRef,
     navigateToLogin,
+    nextSlide,
     onChange,
     onGenerateOtp,
     onKeyDown,
     openCountriesDrawer,
+    previousSlide,
     selectedCountry,
     setSelectedCountry,
-    textHandlers,
   };
 };
