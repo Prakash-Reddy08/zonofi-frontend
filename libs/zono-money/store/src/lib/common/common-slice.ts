@@ -13,7 +13,7 @@ export interface CommonDataState {
   isSimulation: boolean;
   extraDetails: {
     customerName: string;
-    companyName: string;
+    companyName?: string;
     customerId: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
