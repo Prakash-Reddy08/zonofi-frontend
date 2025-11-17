@@ -18,6 +18,13 @@ interface OrderDataState {
 
 export const initialOrderDataState: OrderDataState = {
   orderStatus: '',
+  // cart: {
+  //   '6809325c-cb40-4e8b-8ff4-679147573b67': {
+  //     customerName: 'Hello',
+  //     companyName: 'Hello INC',
+  //     lines: [],
+  //   },
+  // },
 };
 
 export const orderDataSlice = createSlice({
@@ -124,4 +131,14 @@ export const getShippingAddress = createSelector(
 export const getCheckoutNotes = createSelector(
   getOrderDataSliceState,
   (state) => state.checkoutNotes
+);
+
+export const getAllCustomersCart = createSelector(
+  getOrderDataSliceState,
+  (state) => state.cart
+);
+
+export const getCartByCustomer = createSelector(
+  [getOrderDataSliceState, (_, customerId: string) => customerId],
+  (orderData, customerId) => orderData?.cart?.[customerId]
 );

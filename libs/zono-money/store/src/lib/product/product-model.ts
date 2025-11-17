@@ -23,6 +23,7 @@ export interface ProductsRequestBody {
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
+  includeFields?: string[];
   categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
