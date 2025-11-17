@@ -16,8 +16,6 @@ if (appName === 'web-app') {
 } else if (appName === 'seller-hub-app') {
   directoryPath.push(path.resolve('./dist/apps/seller-hub-app/assets'));
   directoryPath.push(path.resolve('./dist/apps/seller-hub-app'));
-} else if (appName === 'chat-simulator-app') {
-  directoryPath.push(path.resolve('./dist/apps/chat-simulator-app'));
 } else {
   directoryPath.push(path.resolve(`./dist/apps/${appName}-web-app`));
 }
