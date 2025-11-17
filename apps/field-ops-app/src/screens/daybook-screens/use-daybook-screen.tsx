@@ -6,6 +6,7 @@ import {
   AcceptPaymentScreenContent,
   DispatchNoteListContent,
   FIELD_OPS_ROUTES,
+  FilterProps,
   InvoiceListScreenContent,
   OrderListScreenContent,
   OrderSearchResult,
@@ -27,6 +28,7 @@ import {
   getIsSelectedAll,
   getSearchParameter,
   getSelectedItemIds,
+  getSendInvoiceType,
   getShowSearchWindow,
   updateIsSelectedAll,
   updateSendInvoiceType,
@@ -49,6 +51,7 @@ export const useDaybookScreen = () => {
   const isSelectedAll = useAppSelector(getIsSelectedAll);
   const searchParameter = useAppSelector(getSearchParameter);
   const showSearchWindow = useAppSelector(getShowSearchWindow);
+  const sendInvoicesType = useAppSelector(getSendInvoiceType);
 
   const [showSearch, setShowSearch] = useState(false);
   const [filterPage, setFilterPage] = useState<string>();
@@ -104,6 +107,16 @@ export const useDaybookScreen = () => {
     ]
   );
 
+  const filterProps: FilterProps = useMemo(
+    () => ({
+      ...(path === FIELD_OPS_ROUTES.INVOICES_LIST &&
+        sendInvoicesType?.length !== 0 && {
+          selectCheckbox: renderSelectAllInvoicesCheckboxInHeader(),
+        }),
+    }),
+    [sendInvoicesType]
+  );
+
   const routeTabMap = {
     [FIELD_OPS_ROUTES.ORDERS_LIST]: 'Orders',
     [FIELD_OPS_ROUTES.INVOICES_LIST]: 'Invoices',
@@ -143,6 +156,7 @@ export const useDaybookScreen = () => {
             searchResult={searchResult}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
+            setShowFilter={setShowFilter}
           />
         );
       case FIELD_OPS_ROUTES.INVOICES_LIST:
@@ -153,6 +167,7 @@ export const useDaybookScreen = () => {
             setSelectInvoice={setSelectInvoice}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
+            setShowFilter={setShowFilter}
           />
         );
       case FIELD_OPS_ROUTES.PAYMENT:
@@ -160,6 +175,7 @@ export const useDaybookScreen = () => {
           <AcceptPaymentScreenContent
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
+            setShowFilter={setShowFilter}
           />
         );
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
@@ -167,10 +183,18 @@ export const useDaybookScreen = () => {
           <DispatchNoteListContent
             searchConfig={searchProps}
             setShowSearch={setShowSearch}
+            setShowFilter={setShowFilter}
           />
         );
       default:
-        return <OrderListScreenContent />;
+        return (
+          <OrderListScreenContent
+            searchResult={searchResult}
+            setShowSearch={setShowSearch}
+            searchConfig={searchProps}
+            setShowFilter={setShowFilter}
+          />
+        );
     }
   };
 
@@ -261,5 +285,6 @@ export const useDaybookScreen = () => {
     searchResult,
     isSearchListApiLoading,
     searchProps,
+    filterProps,
   };
 };

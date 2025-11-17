@@ -26,3 +26,16 @@
 .order-list-screen-skeleton {
   width: 100%;
 }
+
+.filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0px 16px;
+  box-sizing: border-box;
+  position: absolute;
+  right: 0;
+  background-color: #ffffff;
+}
