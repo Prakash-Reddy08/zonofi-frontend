@@ -21,6 +21,8 @@ import {
   CreatePriceListRequest,
   updateSelectedProducts,
   updateSearchKey,
+  ActiveOrderLine,
+  addItemToCart,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -36,7 +38,7 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { orderId } = useParams();
+  const { orderId, customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -67,7 +69,7 @@ export const useProductByCustomerList = () => {
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
-    'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
+    'addProduct' | 'updateOrRemove' | 'replaceProduct' | 'addToCart' | null
   >(null);
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
@@ -229,6 +231,23 @@ export const useProductByCustomerList = () => {
     handleEditOrder(product.productVariantId, product.minOrderQty, 'add');
   };
 
+  const onAddProductToCart = (product: ProductVariant) => {
+    lastActionRef.current = 'addToCart';
+    const orderLineForCart: ActiveOrderLine = {
+      sku: product?.sku,
+      skuName: product?.name,
+      divisionId: product?.division?.[0]?.divisionId,
+      description: product?.shortDescription,
+      unitPrice: product?.price?.toString(),
+      productVariantId: product?.productVariantId,
+      quantity: product?.quantity,
+      linePrice: product?.price?.toString(),
+    };
+
+    const itemToAddInCart = { customerId: customerId!, line: orderLineForCart };
+    dispatch(addItemToCart(itemToAddInCart));
+  };
+
   const onProductRemoveAndUpdate = (
     product: ProductVariant,
     type: OrderProductActionType
@@ -311,6 +330,17 @@ export const useProductByCustomerList = () => {
           })
         );
         navigate(-1);
+      }
+
+      if (lastActionRef.current === 'addToCart') {
+        dispatch(
+          showToast({
+            message: 'Product added to cart successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
       }
 
       lastActionRef.current = null;
@@ -496,5 +526,6 @@ export const useProductByCustomerList = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    onAddProductToCart,
   };
 };

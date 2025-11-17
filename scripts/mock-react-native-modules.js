@@ -9,10 +9,7 @@ const path = require('path');
 
 // Path constants
 const MOCKS_DIR = path.resolve(__dirname, '../mocks');
-const VITE_CONFIG_PATH = path.resolve(
-  __dirname,
-  '../apps/chat-simulator-app/vite.config.ts'
-);
+const VITE_CONFIG_PATH = path.resolve(__dirname);
 
 // Ensure mocks directory exists
 if (!fs.existsSync(MOCKS_DIR)) {
