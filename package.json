@@ -16,7 +16,7 @@
     "build-gandalf-web-app:qa": "NODE_OPTIONS=\"--max-old-space-size=28000\" npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build gandalf ",
     "start-gandalf-web-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve gandalf",
     "build-gandalf-web-app:prod": "NODE_OPTIONS=\"--max-old-space-size=28000\" npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build gandalf",
-    "publish-gandalf-web-app-zono-digital:qa": "node scripts/copy-files-to-s3.js qa gandalf zono-digital",
+    "publish-gandalf-web-app-zono-digital:qa": "nx run gandalf:compress-before-publish && node scripts/copy-files-to-s3.js qa gandalf zono-digital",
     "publish-gandalf-web-app-zono-digital:prod": "nx run gandalf:compress-before-publish && node scripts/copy-files-to-s3.js prod gandalf zono-digital",
     "start-seller-mobile-web:qa": "npx env-cmd -f config/web/seller-hub/.env.seller-hub.qa nx serve seller-hub-app",
     "build-seller-mobile-web:qa": "npx env-cmd -f config/web/seller-hub/.env.seller-hub.qa nx build seller-hub-app",
