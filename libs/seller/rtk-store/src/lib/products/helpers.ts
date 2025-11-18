@@ -14,11 +14,10 @@ import {
   addListInputItems,
   updateMobileFiltersByScreen,
 } from '../filter/slice';
-import { UnknownAction } from 'redux';
 import { ThunkDispatch } from '@reduxjs/toolkit';
 
 export const handleProductListFilters = (
-  dispatch: ThunkDispatch<any, any, UnknownAction>,
+  dispatch: ThunkDispatch<any, any, any>,
   data: Products
 ) => {
   if (isWeb()) {
