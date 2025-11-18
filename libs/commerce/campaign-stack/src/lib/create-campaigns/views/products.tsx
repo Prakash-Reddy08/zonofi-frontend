@@ -109,12 +109,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               !item?.enabled
                 ? SHARED_SVGS.NeutralGrey
                 : parsedSelectedProducts
-                ? SVGS.Checked
-                : assignedParsedProductIds?.includes(
-                    item?.productVariants?.[0]?.id ?? 0
-                  )
-                ? SVGS.Checked
-                : SVGS.DefaultCheck
+                  ? SVGS.Checked
+                  : assignedParsedProductIds?.includes(
+                        item?.productVariants?.[0]?.id ?? 0
+                      )
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
@@ -333,12 +333,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
               <div
                 onClick={() => {
-                  onChange('assignedParsedProductIds', []);
+                  if (parsedSelectedProducts) {
+                    onClearSelection && onClearSelection(true);
+                  } else {
+                    onClearSelection && onClearSelection(false);
+                  }
                 }}
                 style={{ cursor: 'ponter' }}
               >
                 <GetString
-                  text={'Clear Selection'}
+                  text={'Clear Selectionsss'}
                   fontColor="#DD360C"
                   fontSize="14px"
                   fontStyle="regular"
