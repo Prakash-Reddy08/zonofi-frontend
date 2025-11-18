@@ -26,7 +26,7 @@
     margin: 16px;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-y: auto;
     gap: 12px;
 
     &-manage-funnels {
@@ -130,8 +130,8 @@
 
       &-specifygroup {
         display: flex;
-        gap: 10px;
-
+        gap: 20px;
+        flex-direction: column;
         &-relevant {
           display: flex;
           flex-direction: column;
@@ -145,38 +145,34 @@
             text-transform: uppercase;
             letter-spacing: 1.5px;
           }
+        }
+        &-dataset {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          width: 100%;
 
-          .menuitemSec {
-            // background-color: #F5F5F5;
-            border-radius: 6px;
-            padding: 8px 0;
+          .title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #8c8c8c;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-            width: 100%;
-
-            .listSec {
-              background-color: #F5F5F5;
-              padding: 8px 16px;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 8px;
-              font-size: 14px;
-              border-radius: 4px;
-
-              &:hover {
-                background-color: #EBF6FD;
-              }
-
-              .listText {
-                font-size: 14px;
-              }
-            }
+            align-items: center;
+            justify-content: space-between;
           }
         }
       }
     }
+  }
+  &-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    padding: 12px 24px;
+    background-color: #132c45;
   }
 }
 

@@ -26,9 +26,19 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   setIsListView,
   showViewType,
 }) => {
+  const [showPinTab, setShowPinTab] = React.useState(false);
+  const [showIcon, setShowIcon] = React.useState(false);
   return (
     <div className="grow-dashboard-header">
-      <div className="grow-dashboard-header-options">
+      <div
+        className="grow-dashboard-header-options"
+        onMouseEnter={() => {
+          setShowIcon(true);
+        }}
+        onMouseLeave={() => {
+          setShowIcon(false);
+        }}
+      >
         <div className="grow-dashboard-header-options-tabs">
           {tabs.map((tab) => (
             <div
@@ -50,6 +60,74 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               {tab.name}
             </div>
           ))}
+        </div>
+        <div
+          className={`grow-dashboard-header-settings ${
+            showIcon || showPinTab ? 'show' : ''
+          }`}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.PinComponent}
+            colors={{
+              fill: showPinTab || showPinTab ? '#32a7e8' : '#000',
+            }}
+            width={20}
+            height={20}
+            onClick={() => {
+              setShowPinTab((prev) => !prev);
+            }}
+          />
+          {showPinTab && (
+            <React.Fragment>
+              <div className="grow-dashboard-header-manage-tabs">
+                <div className="grow-dashboard-header-manage-tabs-header">
+                  <div className="grow-dashboard-header-manage-tabs-header-title primary-font-semibold">
+                    Pin Funnel
+                  </div>
+                  <img
+                    src={SHARED_SVGS.CloseWhiteIcon}
+                    className={`grow-dashboard-header-manage-tabs-header-close-button`}
+                    onClick={() => {
+                      setShowPinTab(false);
+                    }}
+                    width={16}
+                    alt=""
+                  />
+                </div>
+
+                <div className="grow-dashboard-header-manage-tabs-middle primary-font-regular seller-font-size-small">
+                  <img src={SHARED_SVGS.InfoIcon} alt="" width={16} />
+                  Pin any funnel to make it as first tab
+                </div>
+                <div className="grow-dashboard-header-manage-tabs-list primary-font-regular seller-font-size-regular">
+                  {tabs.map((tab, index) => (
+                    <div
+                      className={`grow-dashboard-header-manage-tabs-list-item ${
+                        index !== tabs.length - 1 && 'border-bottom'
+                      }`}
+                      key={tab.id}
+                    >
+                      <img
+                        src={SHARED_SVGS.PaperPinBlack}
+                        alt=""
+                        width={16}
+                        height={16}
+                      />
+                      {tab.name}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div
+                className="grow-dashboard-header-backdrop"
+                onClick={() => {
+                  setShowPinTab(false);
+                  setShowIcon(false);
+                  setActiveTabId('');
+                }}
+              />
+            </React.Fragment>
+          )}
         </div>
       </div>
 
@@ -96,6 +174,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
             onClick={() => {
               setIsListView && setIsListView(true);
               const tab = tabs.find((tab) => tab.name === 'Conversations');
+              if (!tab) return;
               setActiveTabId(tab?.id);
               setActiveTabName(tab?.name);
             }}

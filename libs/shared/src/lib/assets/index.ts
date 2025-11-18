@@ -885,7 +885,7 @@ import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
 import EventSquareIcon from './svgs/event-square-icon.svg';
 import SegmentSquareIcon from './svgs/segement-square-icon.svg';
 import StandardSquareIcon from './svgs/standard-square-icon.svg';
-
+import PinComponent from './svgs/un-pinned.svg?component';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1764,6 +1764,7 @@ export const SHARED_SVGS = {
   EventSquareIcon,
   SegmentSquareIcon,
   StandardSquareIcon,
+  PinComponent,
 };
 
 export * from './svgs/sidebar-icons';

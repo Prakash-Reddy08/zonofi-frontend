@@ -365,3 +365,38 @@ export interface DeleteFunnelRequest {
   };
   funnelId: string;
 }
+
+export enum LeadType {
+  RELEVANT = 'RELEVANT',
+  IRRELEVANT = 'IRRELEVANT',
+}
+export interface GetMetaConversationalDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+export interface GetMetaConversationalDetailsResponse {
+  workspaceId: string;
+  datasetId: string;
+  provider: string;
+  isActive: boolean;
+  groupIds: {
+    qualified: Array<string>;
+    unqualified: Array<string>;
+  };
+}
+
+export interface UpdateMetaConversationalDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    datasetId: string;
+    provider: string;
+    groupIds: {
+      qualified: Array<string>;
+      unqualified: Array<string>;
+    };
+    isActive: boolean;
+  };
+}

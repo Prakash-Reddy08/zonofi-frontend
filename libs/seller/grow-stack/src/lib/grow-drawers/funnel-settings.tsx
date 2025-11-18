@@ -1,6 +1,6 @@
-import { Checkbox, Drawer, FormControl, MenuItem, Select } from '@mui/material';
+import { Drawer } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './funnel-settings.scss';
 import {
   DragDropContext,
@@ -10,12 +10,21 @@ import {
 } from '@hello-pangea/dnd';
 import { GrowDashboardTabs } from '../grow-dashboard-header/grow-dashboard-header';
 import {
+  CustomerGroupListItem,
+  FolderItem,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAllGroupsQuery,
+  useLazyGetMetaConversationalDetailsQuery,
   useUpdateCustomerFunnelGroupMutation,
   useUpdateFunnelMutation,
+  useUpdateMetaConversationalDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import { CustomerGroupDropdown } from '../components/customer-group-dropdown/customer-group-dropdown';
+import { triggerToastMessage } from '@zonofi/seller-design-system';
 interface FunnelSettingsProps {
   onClose: () => void;
   tabs: GrowDashboardTabs[];
@@ -38,23 +47,139 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
   updateFunnel,
   updateFunnelResponse,
 }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [showAddFunnelInput, setShowAddFunnelInput] = useState(false);
   const [funnelName, setFunnelName] = useState('');
   const [editFunnelId, setEditFunnelId] = useState('');
   const [deleteInputText, setDeleteInputText] = useState('');
   const popupRef = useRef<PopupActions>(null);
-
-  const [selectedGroup, setSelectedGroup] = useState<string[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-
-  const groupOptions = ['🔥 Warm', '🆕 New Lead', '❄️ Cold', '🚫 Irrelevant'];
-
+  const [isConversationalAPIActive, setIsConversationalAPIActive] =
+    useState(false);
+  const [selectedRelevantGroups, setSelectedRelevantGroups] = useState<
+    CustomerGroupListItem[]
+  >([]);
+  const [selectedIrrelevantGroups, setSelectedIrrelevantGroups] = useState<
+    CustomerGroupListItem[]
+  >([]);
+  const [datasetId, setDatasetId] = useState<string>('');
+  const [
+    getMetaConversationalDetailsAPI,
+    getMetaConversationalDetailsAPIResponse,
+  ] = useLazyGetMetaConversationalDetailsQuery();
+  const [
+    updateMetaConversationalDetailsAPI,
+    updateMetaConversationalDetailsAPIResponse,
+  ] = useUpdateMetaConversationalDetailsMutation();
+  const [getAllGroupsAPI, getAllGroupsAPIResponse] = useLazyGetAllGroupsQuery();
+  const [errorData, setErrorData] = useState<Record<string, string>>({});
+  const getGroupsById = useCallback(
+    (ids: string[]) => {
+      const groups: CustomerGroupListItem[] = [];
+      const traverse = (items: FolderItem[]) => {
+        for (const folder of items) {
+          folder.customerGroups.forEach((group) => {
+            if (ids.includes(group.id)) {
+              groups.push(group);
+            }
+          });
+          if (folder.subFolders) {
+            traverse(folder.subFolders);
+          }
+        }
+      };
+      traverse(getAllGroupsAPIResponse?.data?.[0]?.folders || []);
+      return groups;
+    },
+    [getAllGroupsAPIResponse]
+  );
+  const validateForm = () => {
+    if (!datasetId || !datasetId?.trim()) {
+      setErrorData({
+        datasetId: 'Dataset ID is required',
+      });
+      return false;
+    }
+    return true;
+  };
+  const onSave = () => {
+    if (!validateForm()) return;
+    updateMetaConversationalDetailsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        datasetId: isConversationalAPIActive ? datasetId : '',
+        groupIds: {
+          qualified: isConversationalAPIActive
+            ? selectedRelevantGroups.map((g) => g.id)
+            : [],
+          unqualified: isConversationalAPIActive
+            ? selectedIrrelevantGroups.map((g) => g.id)
+            : [],
+        },
+        isActive: isConversationalAPIActive,
+        provider: 'Meta',
+      },
+    });
+  };
   useEffect(() => {
     if (updateFunnelResponse.isSuccess || editFunnelAPIResponse.isSuccess) {
       setEditFunnelId('');
       setFunnelName('');
     }
   }, [updateFunnelResponse, editFunnelAPIResponse]);
+
+  useEffect(() => {
+    getAllGroupsAPI({
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
+    });
+    getMetaConversationalDetailsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+  useEffect(() => {
+    if (
+      getMetaConversationalDetailsAPIResponse.isSuccess &&
+      getAllGroupsAPIResponse.isSuccess
+    ) {
+      setDatasetId(getMetaConversationalDetailsAPIResponse?.data?.datasetId);
+      const relevantGroupIds =
+        getMetaConversationalDetailsAPIResponse?.data?.groupIds?.qualified ||
+        [];
+      const irrelevantGroupIds =
+        getMetaConversationalDetailsAPIResponse?.data?.groupIds?.unqualified ||
+        [];
+      setSelectedRelevantGroups(getGroupsById(relevantGroupIds));
+      setSelectedIrrelevantGroups(getGroupsById(irrelevantGroupIds));
+      setIsConversationalAPIActive(
+        getMetaConversationalDetailsAPIResponse?.data?.isActive
+      );
+    }
+  }, [
+    getMetaConversationalDetailsAPIResponse,
+    getAllGroupsAPIResponse,
+    getGroupsById,
+  ]);
+  useEffect(() => {
+    if (updateMetaConversationalDetailsAPIResponse.isSuccess) {
+      onClose();
+      triggerToastMessage({
+        message: 'Settings updated successfully',
+        type: 'success',
+      });
+    }
+    if (updateMetaConversationalDetailsAPIResponse.isError) {
+      triggerToastMessage({
+        message:
+          (updateMetaConversationalDetailsAPIResponse.error as any)?.data
+            ?.message?.message || 'Something went wrong',
+        type: 'error',
+      });
+    }
+  }, [updateMetaConversationalDetailsAPIResponse]);
   return (
     <Drawer
       open={true}
@@ -275,9 +400,6 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
                         alt=""
                         width={12}
                         height={12}
-                        style={{
-                          opacity: 0.4,
-                        }}
                       />
                       <input
                         name="new-funnel-name"
@@ -333,18 +455,12 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
               width: 'max-content',
             }}
           />
-          <div className="horizontal-divider"></div>
+          {/* <div className="horizontal-divider"></div>
           <div className="grow-dashboard-funnel-settings-body-manage-funnels-checkbox-section primary-font-regular seller-font-size-regular">
-            <img
-              src={SHARED_SVGS.DefaultCheckboxNew}
-              alt=""
-              style={{
-                opacity: 0.4,
-              }}
-            />
+            <img src={SHARED_SVGS.DefaultCheckboxNew} alt="" />
             Apply this funnel sequence as the default for all your team members.
             Once applied, they won't be able to rearrange their funnel tabs.
-          </div>
+          </div> */}
         </div>
         <div className="grow-dashboard-funnel-settings-body-conversational-api-settings">
           <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-checkbox">
@@ -357,103 +473,92 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
                 campaign to the right audience.
               </div>
             </div>
-            <ZoSwitch checked={true} onClick={() => {}} color="#2ABB7F" />
+            <ZoSwitch
+              checked={isConversationalAPIActive}
+              onClick={() => {
+                setIsConversationalAPIActive((prev) => !prev);
+              }}
+              color="#2ABB7F"
+            />
           </div>
-          <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup">
-            <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-relevant">
-              <span className="title primary-font-regular">
-                Specify your Relevant Groups
-              </span>
-              <div className="selectDropdown primary-font-regular seller-font-size-regular">
-                <FormControl fullWidth size="small">
-                  <Select
-                    value=""
-                    onOpen={() => setIsOpen(true)}
-                    onClose={() => setIsOpen(false)}
-                    displayEmpty
-                    sx={{
-                      background: '#EBF6FD',
-                      borderRadius: '4px',
-                      height: '32px',
-                      padding: '4px 8px 4px 2px',
-                      fontSize: '14px',
-                      fontWeight: 500,
-                      color: '#32A7E8',
-                      border: 0,
-                      width: '130px',
-
-                      '& .MuiSelect-select': {
-                        paddingRight: '0px !important',
-                        paddingLeft: '8px',
-                      },
-                    }}
-                    IconComponent={() => (
-                      <div
-                        style={{
-                          transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.2s ease',
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <img
-                          src={SHARED_SVGS.ArrowDownBlue}
-                          style={{ width: 16, height: 16 }}
-                          alt=""
-                        />
-                      </div>
-                    )}
-                  >
-                    <MenuItem disabled value="">
-                      Select Group
-                    </MenuItem>
-                    {groupOptions.map((item) => (
-                      <MenuItem
-                        key={item}
-                        value={item}
-                        onClick={(e) => {
-                          e.stopPropagation();
-
-                          if (!selectedGroup.includes(item)) {
-                            setSelectedGroup([...selectedGroup, item]); // ADD
-                          }
-                        }}
-                        sx={{
-                          width: '250px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '12px',
-                        }}
-                      >
-                        <Checkbox
-                          checked={selectedGroup.includes(item)}
-                          onChange={() => {}}
-                          size="small"
-                          sx={{ padding: 0 }}
-                        />
-                        <span>{item}</span>
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </div>
-              <div className="menuitemSec">
-                {selectedGroup.map((grp) => (
-                  <div key={grp} className="listSec">
-                    <span className="primary-font-regular listText">{grp}</span>
-                    <SHARED_SVGS.DeleteNewIcon
-                      style={{ width: 20, height: 20, cursor: 'pointer' }}
-                      onClick={() =>
-                        setSelectedGroup(selectedGroup.filter((v) => v !== grp))
+          {isConversationalAPIActive && (
+            <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup">
+              <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-dataset">
+                <span className="title primary-font-regular">Data Set ID</span>
+                <ZoInputText
+                  name="datasetid"
+                  inputFieldProps={{
+                    value: datasetId,
+                    onChange: (e) => {
+                      if (errorData['datasetId']) {
+                        setErrorData((prev) => {
+                          const copy = { ...prev };
+                          delete copy['datasetId'];
+                          return copy;
+                        });
                       }
-                    />
-                  </div>
-                ))}
+                      setDatasetId(e.target.value);
+                    },
+                    placeholder: 'Enter Id',
+                  }}
+                  placeholder="Enter Id"
+                  onBlur={() => {}}
+                  error={Boolean(errorData['datasetId'])}
+                  helperText={errorData['datasetId']}
+                  helperTextProps={{
+                    style: {
+                      color: 'red',
+                    },
+                  }}
+                />
+              </div>
+              <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-relevant">
+                <span className="title primary-font-regular">
+                  Specify your Relevant Groups
+                </span>
+                <CustomerGroupDropdown
+                  rootGroups={
+                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
+                      ?.customerGroups || []
+                  }
+                  subFolders={
+                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
+                      ?.subFolders || []
+                  }
+                  onChange={setSelectedRelevantGroups}
+                  selected={selectedRelevantGroups}
+                />
+              </div>
+              <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-relevant">
+                <span className="title primary-font-regular">
+                  Specify your IRRelevant Groups
+                </span>
+                <CustomerGroupDropdown
+                  rootGroups={
+                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
+                      ?.customerGroups || []
+                  }
+                  subFolders={
+                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
+                      ?.subFolders || []
+                  }
+                  onChange={setSelectedIrrelevantGroups}
+                  selected={selectedIrrelevantGroups}
+                />
               </div>
             </div>
-            <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-irrelevant"></div>
-          </div>
+          )}
         </div>
+      </div>
+      <div className="grow-dashboard-funnel-settings-footer">
+        <ZoButton
+          onClick={() => {
+            onClose();
+          }}
+          variant="secondaryDanger"
+          label="Cancel"
+        />
+        <ZoButton onClick={onSave} variant="primary" label="Save" />
       </div>
     </Drawer>
   );
