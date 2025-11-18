@@ -28,10 +28,10 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   };
 
   return (
-    <div className="custom-footer-container" style={containerStyle}>
-      <div className="custom-footer" style={footerStyle}>
-        <div className="custom-footer-left">{left}</div>
-        <div className="custom-footer-right">{right}</div>
+    <div className="custom_footer-container" style={containerStyle}>
+      <div className="custom_footer" style={footerStyle}>
+        <div className="custom_footer-left">{left}</div>
+        <div className="custom_footer-right">{right}</div>
       </div>
     </div>
   );
