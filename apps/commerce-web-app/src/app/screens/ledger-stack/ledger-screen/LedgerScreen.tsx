@@ -576,7 +576,7 @@ export const LedgerScreen: React.FC = () => {
   };
 
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Ledger'}
         cards={cards}
