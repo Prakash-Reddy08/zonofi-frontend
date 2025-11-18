@@ -111,7 +111,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         image: (
           <img
             src={
-              parsedSelectedProducts
+              !item?.enabled
+                ? SHARED_SVGS.NeutralGrey
+                : parsedSelectedProducts
                 ? SVGS.Checked
                 : assignedParsedProductIds?.includes(
                     item?.productVariants?.[0]?.id ?? 0
@@ -304,7 +306,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
               <div
                 onClick={() => {
-                  onChange('assignedParsedProductIds', []);
+                  if (parsedSelectedProducts) {
+                    onClearSelection && onClearSelection(true);
+                  } else {
+                    onClearSelection && onClearSelection(false);
+                  }
                 }}
                 style={{ cursor: 'ponter' }}
               >
@@ -326,7 +332,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 primary={{
                   text: `${
                     campaignData?.assignedParsedProductIds?.length ===
-                    productsData?.length
+                      productsData?.length || parsedSelectedProducts
                       ? 'Remove All'
                       : 'Remove'
                   }`,

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useRef, useEffect } from 'react';
 import Menu from '@mui/material/Menu';
 import { MenuItem, IconButton } from '@mui/material';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
@@ -67,8 +67,7 @@ export const useReactTableCell = (
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
-  console.log(checkboxData, 'return the checkBox');
-
+  const menuRef = useRef<HTMLDivElement | null>(null);
   // const options: checkBoxOptionsList[] = [
   //   {
   //     onClick: () => {},
@@ -85,6 +84,35 @@ export const useReactTableCell = (
   const checkBoxHandleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+
+      // if click is inside the menu, do nothing
+      if (menuRef.current && target && menuRef.current.contains(target)) {
+        return undefined;
+      }
+
+      // if click is inside the anchor button, do nothing (since button toggles)
+      if (anchorEl && target && anchorEl.contains(target as Node)) {
+        return undefined;
+      }
+
+      // otherwise close the menu
+      setAnchorEl(null);
+    };
+
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [open, anchorEl]);
 
   const checkBoxHandleClose = () => {
     setAnchorEl(null);
@@ -346,7 +374,7 @@ export const useReactTableCell = (
                 />
               </button>
               {(checkboxData?.options?.length ?? 0) > 0 && (
-                <div>
+                <div style={{ position: 'relative' }}>
                   <IconButton
                     onClick={checkBoxHandleClick}
                     style={{ padding: '0px' }}
@@ -356,10 +384,11 @@ export const useReactTableCell = (
 
                   {open && (
                     <div
+                      ref={menuRef}
                       style={{
                         position: 'absolute',
                         top: '100%', // directly below the icon
-                        left: '25%',
+                        left: '84px',
                         transform: 'translateX(-50%)',
                         marginTop: 4,
                         backgroundColor: '#fff',

@@ -15,7 +15,7 @@ import {
   updateSearchKey,
   useCreateCampaignMutation,
   useGetCampaignProductsMutation,
-  useRemoveProductFromCampaignMutation,
+  useRemoveAllProductFromCampaignMutation,
   CampaignDataProps,
   getPaginationKey,
   getSearchKey,
@@ -26,7 +26,7 @@ import {
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
 
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import {} from '../CreateCampaigns';
 import _ from 'lodash';
@@ -79,7 +79,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
-    useRemoveProductFromCampaignMutation();
+    useRemoveAllProductFromCampaignMutation();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -194,43 +194,43 @@ export const useProductsList = (props: ProductListHookProps) => {
         onChange('draftProductIds', newSelectedIds);
       }
     },
-    // options: [
-    //   {
-    //     text: 'Select this page',
-    //     onClick: () => {
-    //       const currentPageIds =
-    //         productsResponse.data?.products?.flatMap((item) =>
-    //           item?.productVariants
-    //             ?.filter(
-    //               (variant) =>
-    //                 !assignedProductIds?.includes(variant?.id?.toString()) &&
-    //                 variant?.enabled
-    //             )
-    //             ?.map((x) => x?.id)
-    //         ) || [];
-    //       if (selectedAllProducts) {
-    //         onChange('draftProductIds', currentPageIds);
-    //       } else {
-    //         const newSelectedIds = [
-    //           ...(campaignData.draftProductIds ?? []),
-    //           ...currentPageIds.filter(
-    //             (id) => !(campaignData?.draftProductIds ?? []).includes(id)
-    //           ),
-    //         ];
+    options: [
+      {
+        text: 'Select this page',
+        onClick: () => {
+          const currentPageIds =
+            productsResponse.data?.products?.flatMap((item) =>
+              item?.productVariants
+                ?.filter(
+                  (variant) =>
+                    !assignedProductIds?.includes(variant?.id?.toString()) &&
+                    variant?.enabled
+                )
+                ?.map((x) => x?.id)
+            ) || [];
+          if (selectedAllProducts) {
+            onChange('draftProductIds', currentPageIds);
+          } else {
+            const newSelectedIds = [
+              ...(campaignData.draftProductIds ?? []),
+              ...currentPageIds.filter(
+                (id) => !(campaignData?.draftProductIds ?? []).includes(id)
+              ),
+            ];
 
-    //         onChange('draftProductIds', newSelectedIds);
-    //       }
+            onChange('draftProductIds', newSelectedIds);
+          }
 
-    //       setSelelectAllProducts(false);
-    //     },
-    //   },
-    //   {
-    //     text: 'Select all products',
-    //     onClick: () => {
-    //       setSelelectAllProducts(true);
-    //     },
-    //   },
-    // ],
+          setSelelectAllProducts(false);
+        },
+      },
+      {
+        text: 'Select all products',
+        onClick: () => {
+          setSelelectAllProducts(true);
+        },
+      },
+    ],
   };
 
   const updateIntoSelectedPage = (id: string) => {
@@ -323,31 +323,32 @@ export const useProductsList = (props: ProductListHookProps) => {
         setParsedSelectedProducts(false);
       }
     },
-    // options: [
-    //   {
-    //     text: 'Select this Page',
-    //     onClick: () => {
-    //       setParsedSelectedProducts(false);
-    //       const currentPageIds =
-    //         productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
-    //       const newSelectedIds = Array.from(
-    //         new Set([...(assignedParsedProductIds ?? []), ...currentPageIds])
-    //       );
+    options: [
+      {
+        text: 'Select this Page',
+        onClick: () => {
+          setParsedSelectedProducts(false);
+          const currentPageIds =
+            productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
+          const newSelectedIds = Array.from(
+            new Set([...(assignedParsedProductIds ?? []), ...currentPageIds])
+          );
 
-    //       onChange('assignedParsedProductIds', newSelectedIds);
-    //     },
-    //   },
-    //   {
-    //     text: 'Select all products',
-    //     onClick: () => {
-    //       setParsedSelectedProducts(true);
-    //     },
-    //   },
-    // ],
+          onChange('assignedParsedProductIds', newSelectedIds);
+        },
+      },
+      {
+        text: 'Select all products',
+        onClick: () => {
+          setParsedSelectedProducts(true);
+        },
+      },
+    ],
   };
 
   useEffect(() => {
     if (removeProductFromCampaignResponse?.isSuccess) {
+      setParsedSelectedProducts(false);
       getCampaignProduct();
     }
   }, [removeProductFromCampaignResponse]);
@@ -405,11 +406,92 @@ export const useProductsList = (props: ProductListHookProps) => {
       });
     }
   };
+  const selectedFilters = React.useMemo(() => {
+    return appliedFilters?.listInputItem
+      ? Object.entries(appliedFilters.listInputItem)
+      : [];
+  }, [appliedFilters?.listInputItem]);
+
+  const getFilterFn = () => {
+    let temp: any[] = [];
+    let selectedDivisions: any[] = [];
+    let selectedStatus: any = [];
+    let selectedCollections: any = [];
+    let selectedInventories: any[] = [];
+    let selectedStocks: any[] = [];
+    let selectedCFAs: any[] = [];
+    let selectedSchemes: any[] = [];
+    const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
+    const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
+    const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+    const findCollections = selectedFilters.find((x) => x[0] === 'Collections');
+    const findInventories = selectedFilters.find(
+      (x) => x[0] === 'CFA Inventory'
+    );
+    const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
+    const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
+    selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
+    selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
+    selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+    selectedCollections = !_.isUndefined(findCollections)
+      ? findCollections[1]
+      : [];
+    selectedInventories = !_.isUndefined(findInventories)
+      ? findInventories[1]
+      : [];
+    selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
+    selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
+    selectedFilters
+      ?.filter(
+        (x) =>
+          x[0] !== 'Divisions' &&
+          'Status ' &&
+          'Category' &&
+          'CFA Inventory' &&
+          'Stock Level' &&
+          'CFAs'
+      )
+      ?.map((x) => (temp = [...temp, ...x[1]]));
+    const collections = selectedCollections
+      ?.filter((x) => x.selected)
+      ?.map((x) => x.id);
+    const finalCollections = collections?.map((x) => x?.toString());
+
+    const filterResult = {
+      statusFilter: selectedStatus
+        ?.filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString(),
+      inventoryFilter: selectedInventories
+        ?.filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString(),
+      stockFilter: selectedStocks
+        ?.filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString(),
+      divisionIds: selectedDivisions
+        ?.filter((x) => x.selected)
+        .map((x) => x.id),
+      categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+      cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
+      schemeType: selectedSchemes
+        ?.filter((x) => x.selected)
+        .map((x) => {
+          if (x.value === 'Free Product') {
+            return 'buy_x_get_y_free';
+          } else {
+            return 'product_discount';
+          }
+        }),
+
+      collectionIds: finalCollections,
+    };
+    return filterResult;
+  };
 
   const getProduct = () => {
-    const selectedFilters =
-      appliedFilters?.listInputItem &&
-      Object.entries(appliedFilters?.listInputItem);
+    const filterResult = getFilterFn();
     let composition = '';
     if (appliedFilters) {
       composition = appliedFilters?.stringInputItem
@@ -423,82 +505,6 @@ export const useProductsList = (props: ProductListHookProps) => {
       setSkuCode(skuCode);
     }
     if (selectedFilters) {
-      let temp: any[] = [];
-      let selectedDivisions: any[] = [];
-      let selectedStatus: any = [];
-      let selectedCollections: any = [];
-      let selectedInventories: any[] = [];
-      let selectedStocks: any[] = [];
-      let selectedCFAs: any[] = [];
-      let selectedSchemes: any[] = [];
-      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-      const findCollections = selectedFilters.find(
-        (x) => x[0] === 'Collections'
-      );
-      const findInventories = selectedFilters.find(
-        (x) => x[0] === 'CFA Inventory'
-      );
-      const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
-      const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
-      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
-      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
-      selectedCollections = !_.isUndefined(findCollections)
-        ? findCollections[1]
-        : [];
-      selectedInventories = !_.isUndefined(findInventories)
-        ? findInventories[1]
-        : [];
-      selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
-      selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
-      selectedFilters
-        ?.filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level' &&
-            'CFAs'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
-      const collections = selectedCollections
-        ?.filter((x) => x.selected)
-        ?.map((x) => x.id);
-      const finalCollections = collections?.map((x) => x?.toString());
-
-      const filterResult = {
-        statusFilter: selectedStatus
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        inventoryFilter: selectedInventories
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        stockFilter: selectedStocks
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        divisionIds: selectedDivisions
-          ?.filter((x) => x.selected)
-          .map((x) => x.id),
-        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
-        cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
-        schemeType: selectedSchemes
-          ?.filter((x) => x.selected)
-          .map((x) => {
-            if (x.value === 'Free Product') {
-              return 'buy_x_get_y_free';
-            } else {
-              return 'product_discount';
-            }
-          }),
-
-        collectionIds: finalCollections,
-      };
       getData(filterResult, composition);
     } else {
       getData(
@@ -563,17 +569,25 @@ export const useProductsList = (props: ProductListHookProps) => {
     campaignId: string
   ) => {
     const formData = new FormData();
+    const filterResult = getFilterFn();
     //@ts-ignore
     formData.append('sendNow', false);
-
-    const newProductIds = productIds?.filter(
-      (id) => !campaignData.assignedProductIds?.includes(id?.toString())
-    );
-    if (newProductIds && !_.isEmpty(newProductIds)) {
-      newProductIds.forEach((id) => {
-        !_.isUndefined(id) &&
-          formData.append('productVariants[]', id?.toString());
-      });
+    if (selectedAllProducts) {
+      formData.append('isSelectAllProducts', 'true');
+      formData.append(
+        'productFilters',
+        JSON.stringify(selectedFilters ? filterResult : {})
+      );
+    } else {
+      const newProductIds = productIds?.filter(
+        (id) => !campaignData.assignedProductIds?.includes(id?.toString())
+      );
+      if (newProductIds && !_.isEmpty(newProductIds)) {
+        newProductIds.forEach((id) => {
+          !_.isUndefined(id) &&
+            formData.append('productVariants[]', id?.toString());
+        });
+      }
     }
 
     formData.append('id', campaignId);
@@ -631,7 +645,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       await removeProductFromCampaign({
         campaignId: campaignId || campaignData?.selectedCampaignId || '',
         sellerWorkspaceId: workspace.id,
-        productVariantIds: productIds,
+        body: {
+          productVariantIds: productIds,
+          ...(parsedSelectedProducts
+            ? { isSelectAllProducts: true, productFilters: {} }
+            : {}),
+        },
       });
       setProductIds(productIds);
     }
