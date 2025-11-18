@@ -1,5 +1,5 @@
 import { ModuleFederationConfig } from '@nx/module-federation';
-import { mfSharedRemote } from '../../tools/mf-shared';
+import { mfShared } from '../../tools/mf-shared';
 
 const config: ModuleFederationConfig = {
   name: 'comms',
@@ -7,7 +7,7 @@ const config: ModuleFederationConfig = {
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  shared: mfSharedRemote,
+  shared: mfShared,
 };
 
 /**

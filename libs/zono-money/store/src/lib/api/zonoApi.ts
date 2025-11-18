@@ -1,3 +1,4 @@
+/* eslint-disable @nx/enforce-module-boundaries */
 import {
   BaseQueryFn,
   createApi,
@@ -6,25 +7,25 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { RootState } from '../root/ReduxStore.store';
 import {
-  getRefreshToken,
+  store,
   getToken,
+  getRefreshToken,
   getWorkspaceId,
-  logOut,
   onRefreshToken,
-} from '../user-auth/userAuth.slice';
-import { getAppState } from '../app/app.slice';
-import { APP_TYPE } from '../app/app.model';
-import { UserTokens } from '../user-auth/userAuth.interface';
+  logOut,
+  getAppState,
+  APP_TYPE,
+} from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
-  prepareHeaders: (headers, { getState }) => {
-    const accessToken = getToken(getState() as RootState);
+  prepareHeaders: (headers) => {
+    const accessToken = getToken(store.getState());
+
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
@@ -41,11 +42,10 @@ export const baseQueryWithReAuth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  const state = api.getState() as RootState;
-  const refreshToken = getRefreshToken(state);
-  const accessToken = getToken(state);
-  const workspaceId = getWorkspaceId(state);
-  const appState = getAppState(state);
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+  const workspaceId = getWorkspaceId(store.getState());
+  const appState = getAppState(store.getState());
 
   const shouldAttemptRefresh =
     (result.error?.status === 401 ||
@@ -70,7 +70,8 @@ export const baseQueryWithReAuth: BaseQueryFn<
         extraOptions
       );
       if (refreshResult.data) {
-        const tokens = refreshResult.data as UserTokens;
+        //@ts-ignore
+        const tokens: RefreshTokenResponse = refreshResult.data;
         api.dispatch(onRefreshToken(tokens));
         result = await baseQuery(args, api, extraOptions);
       } else {

@@ -23,7 +23,7 @@ import {
   getSelectedWabaUser,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from './components/template-search-card';
-import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { ZoAvatar } from '@zonofi/zo-components';
 
 // export interface TostMsg {
