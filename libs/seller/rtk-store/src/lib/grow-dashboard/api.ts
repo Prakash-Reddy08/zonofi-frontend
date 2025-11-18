@@ -14,6 +14,9 @@ import {
   UpdateNewFunnelResponse,
   UpdateNewFunnelRequest,
   DeleteFunnelRequest,
+  GetMetaConversationalDetailsRequest,
+  GetMetaConversationalDetailsResponse,
+  UpdateMetaConversationalDetailsRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -124,6 +127,31 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    getMetaConversationalDetails: builder.query<
+      GetMetaConversationalDetailsResponse,
+      GetMetaConversationalDetailsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/ad-setup/${arg.params.sellerWorkspaceId}/META`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    updateMetaConversationalDetails: builder.mutation<
+      any,
+      UpdateMetaConversationalDetailsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/ad-setup/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -137,4 +165,6 @@ export const {
   useGetFunnelGroupMembersMutation,
   useUpdateFunnelMutation,
   useDeleteFunnelMutation,
+  useLazyGetMetaConversationalDetailsQuery,
+  useUpdateMetaConversationalDetailsMutation,
 } = growDashboardApi;

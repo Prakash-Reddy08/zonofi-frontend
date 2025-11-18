@@ -3,6 +3,7 @@ import './order-list-screen-content.scss';
 import {
   APP_TYPE,
   CustomerData,
+  FilterRoute,
   OrderDataResponse,
   Product,
   TeamMember,
@@ -17,11 +18,13 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  WrapperdFilterButton,
   searchComponents,
 } from '../../components';
 import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
 import { SearchConfig } from '../../constants';
+import { useLocation } from 'react-router-dom';
 
 export interface OrderListScreenContentProps {
   searchResult?:
@@ -31,13 +34,16 @@ export interface OrderListScreenContentProps {
     | Product[];
   setShowSearch?: (val: boolean) => void;
   searchConfig?: SearchConfig;
+  setShowFilter?: (val: boolean) => void;
 }
 
 export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
   searchResult = [],
   setShowSearch = () => {},
   searchConfig = {} as SearchConfig,
+  setShowFilter = () => {},
 }) => {
+  const path = useLocation().pathname;
   const {
     ordersData,
     onOrderItemPress,
@@ -68,6 +74,22 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
 
+  const filter =
+    appState === APP_TYPE.FIELDS_OPS
+      ? {
+          icon: (
+            <div className="filter">
+              <WrapperdFilterButton
+                key={path}
+                route={FilterRoute.Order}
+                color="#000000"
+                onClick={() => setShowFilter(true)}
+              />
+            </div>
+          ),
+        }
+      : undefined;
+
   return (
     <div
       className="order-list-content"
@@ -91,6 +113,7 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
             searchConfig?.enabled && { padding: 0 }),
         }}
         setShowSearch={setShowSearch}
+        filter={filter}
         {...(searchProp && searchProp)}
       />
       {isLoading ? (

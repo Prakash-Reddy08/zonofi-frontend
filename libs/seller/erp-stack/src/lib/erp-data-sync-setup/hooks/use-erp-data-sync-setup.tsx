@@ -145,7 +145,7 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
     { id: 'trial balance', title: 'Trial Balance', icon: Z_SVGS.OrdersIcon },
     {
       id: 'dispatch',
-      title: 'Dispatch Inbound',
+      title: 'Dispatch Notes',
       icon: Z_SVGS.OrdersIcon,
     },
   ];

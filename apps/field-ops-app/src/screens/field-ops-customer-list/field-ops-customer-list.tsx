@@ -14,11 +14,13 @@ import {
   CustomerListCard,
   ChipFilterItem,
   RouteListCard,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
+  getAllCustomersCart,
   getSelectedItemIds,
   getWorkspace,
   useAppSelector,
@@ -27,10 +29,14 @@ import { BaseLayout } from '../layout';
 import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
+import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
+  const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
+  const cartData = useAppSelector(getAllCustomersCart);
 
   const {
     showCalender,
@@ -61,9 +67,9 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
     isEndOfListRoute,
     onClickRoute,
+    onCartClick,
   } = useFieldOpsCustomers();
 
-  const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
 
   return (
@@ -73,7 +79,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           title:
             selectedCustomerIds?.length > 0
               ? `${selectedCustomerIds.length} Selected`
-              : 'Customers',
+              : 'Beat Plan',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
@@ -89,6 +95,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           }),
           subtitle: workspace?.user?.firstName || '',
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             // { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
             {
               icon: <DownloadIcon color="#ffffff" />,
@@ -217,6 +227,18 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
         bottomButton="Apply"
         onBottomAction={applyNewDateRange}
       />
+      {cartData && Object?.keys(cartData)?.length !== 0 ? (
+        <div
+          className="field-ops-customers-list-cart-button font-semibold"
+          onClick={onCartClick}
+        >
+          <div className="field-ops-customers-list-cart-button-main">
+            <CartIcon />
+            <span>{Object.keys(cartData)?.length} Pending Cart(s)</span>
+            <ArrowRightIcon width={13} />
+          </div>
+        </div>
+      ) : null}
     </>
   );
 };

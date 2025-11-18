@@ -417,7 +417,11 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                       heading: `${
                         selectedIds?.length === data?.length ||
                         allCustomerSelection
-                          ? `Delete ${totalRecords} ${audienceType}`
+                          ? `Delete ${
+                              allCustomerSelection
+                                ? totalRecords
+                                : selectedIds?.length
+                            } ${audienceType}`
                           : `Delete ${audienceType}`
                       }`,
                       description: `${

@@ -504,24 +504,25 @@ export interface ActiveOrder {
 }
 
 export interface ActiveOrderLine {
-  id: number;
-  sku: string;
-  skuName: string;
-  divisionId: string;
-  description: string;
-  unitPrice: string;
-  productVariantId: number;
-  quantity: number;
-  linePrice: string;
-  linePriceWithTax: string;
-  discountedLinePrice: string;
-  discountedLinePriceWithTax: string;
-  proratedLinePrice: string;
-  proratedLinePriceWithTax: string;
-  suggestedValue: string;
-  suggestedQuantity: number;
-  changedValue: string;
-  adjustments: any[];
+  id?: number;
+  sku?: string;
+  skuName?: string;
+  divisionId?: string;
+  description?: string;
+  unitPrice?: string;
+  productVariantId?: number;
+  quantity?: number;
+  linePrice?: string;
+  linePriceWithTax?: string;
+  discountedLinePrice?: string;
+  discountedLinePriceWithTax?: string;
+  proratedLinePrice?: string;
+  proratedLinePriceWithTax?: string;
+  suggestedValue?: string;
+  suggestedQuantity?: number;
+  changedValue?: string;
+  adjustments?: any[];
+  minOrderQty?: number;
 }
 
 export interface DeletePoFileRequest {
@@ -1186,4 +1187,14 @@ export interface CreateOrderNoteRequest {
     sellerWorkspaceId: string;
   };
   body: JsonSchema;
+}
+
+export type Cart = Record<string, CustomerCart>;
+
+export interface CustomerCart {
+  customerName: string;
+  companyName: string;
+  phone?: string;
+  customerCode?: string;
+  lines: ActiveOrderLine[];
 }

@@ -13,6 +13,7 @@ export interface CommonDataState {
   isSimulation: boolean;
   extraDetails: {
     customerName: string;
+    companyName?: string;
     customerId: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
@@ -25,6 +26,7 @@ export interface CommonDataState {
   isSelectedAll: boolean;
   searchParameter?: OrderSearchParameter;
   showSearchWindow?: boolean;
+  isOnline?: boolean;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -34,6 +36,7 @@ export const initialCommonDataState: CommonDataState = {
   isSimulation: false,
   extraDetails: {
     customerName: '',
+    companyName: '',
     orderRefCode: '',
     customerId: '',
     variantType: ProductCardVariant.ORDER_ADD,
@@ -46,6 +49,7 @@ export const initialCommonDataState: CommonDataState = {
     updateSearchValue: '',
   } as OrderSearchParameter,
   showSearchWindow: false,
+  isOnline: false,
 };
 
 export const commonDataSlice = createSlice({
@@ -117,7 +121,7 @@ export const commonDataSlice = createSlice({
       state,
       action: PayloadAction<CommonDataState['extraDetails']>
     ) => {
-      state.extraDetails = action.payload;
+      state.extraDetails = { ...state.extraDetails, ...action.payload };
     },
     clearExtraDetails: (state) => {
       state.extraDetails = initialCommonDataState.extraDetails;
@@ -136,6 +140,9 @@ export const commonDataSlice = createSlice({
     },
     updateShowSearchWindow: (state, action: PayloadAction<boolean>) => {
       state.showSearchWindow = action.payload;
+    },
+    updateIsOnline: (state, action: PayloadAction<boolean>) => {
+      state.isOnline = action.payload;
     },
   },
 });
@@ -156,6 +163,7 @@ export const {
   updateIsSelectedAll,
   updateSearchParameterInStore,
   updateShowSearchWindow,
+  updateIsOnline,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -205,4 +213,9 @@ export const getSearchParameter = createSelector(
 export const getShowSearchWindow = createSelector(
   getCommonDataSliceState,
   (state) => state.showSearchWindow
+);
+
+export const getIsOnline = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isOnline
 );

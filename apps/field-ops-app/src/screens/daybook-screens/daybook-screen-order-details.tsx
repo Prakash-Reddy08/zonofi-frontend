@@ -8,6 +8,7 @@ import { ScreenWrapper } from '../layout';
 import { useState } from 'react';
 import {
   FIELD_OPS_ROUTES,
+  NetworkStatus,
   OrderDetailsScreenContent,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
@@ -101,14 +102,21 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Order Details',
-        ...(orderData?.orderState === 'Approved' ||
-        orderData?.orderState === 'Billed'
-          ? {}
-          : {
-              rightIcons: [
-                { icon: <RightAddComponent />, allowCustomStyle: true },
-              ],
-            }),
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          ...(orderData?.orderState === 'Approved' ||
+          orderData?.orderState === 'Billed'
+            ? []
+            : [
+                {
+                  icon: <RightAddComponent />,
+                  allowCustomStyle: true,
+                },
+              ]),
+        ],
       }}
       tabs={renderTabs(tabs)}
       disableScroll={true}

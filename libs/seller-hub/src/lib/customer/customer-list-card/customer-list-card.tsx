@@ -16,7 +16,11 @@ interface Customer {
 interface CustomerListCardProps {
   customer: Customer;
   onCheckboxToggle?: (customer: string) => void;
-  onCustomerSelect?: (customer: string) => void;
+  onCustomerSelect?: (
+    customer: string,
+    customerName: string,
+    companyName: string
+  ) => void;
   isFirst?: boolean;
   isLast?: boolean;
   selectionMode?: boolean;
@@ -61,7 +65,11 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
       onClick={() =>
         selectionMode
           ? onCheckboxToggle?.(customer?.id)
-          : onCustomerSelect?.(customer?.id)
+          : onCustomerSelect?.(
+              customer?.id,
+              customer?.customerName || customer?.companyName,
+              customer?.companyName
+            )
       }
     >
       {selectionMode && (

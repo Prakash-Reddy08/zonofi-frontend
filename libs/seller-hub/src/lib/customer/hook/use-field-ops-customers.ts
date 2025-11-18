@@ -12,6 +12,7 @@ import {
   useLazyGetRouteScheduleQuery,
   RouteScheduleResponse,
   Route,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -158,10 +159,24 @@ export const useFieldOpsCustomers = () => {
     }
   };
 
-  const onClickCustomer = (customerId: string) => {
+  const onClickCustomer = (
+    customerId: string,
+    customerName: string,
+    companyName: string
+  ) => {
+    dispatch(
+      updateExtraDetails({
+        customerId: customerId,
+        customerName: customerName,
+      })
+    );
     navigate(
       `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
     );
+  };
+
+  const onCartClick = () => {
+    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
   };
 
   const onClickRoute = (route: Route) => {
@@ -219,5 +234,6 @@ export const useFieldOpsCustomers = () => {
     isPageLoadingRoute,
     isEndOfListRoute,
     onClickRoute,
+    onCartClick,
   };
 };
