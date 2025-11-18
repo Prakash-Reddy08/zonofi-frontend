@@ -37,6 +37,7 @@ import { ConversationListScreen } from '../screens/conversation-screens';
 import { ConversationMessagesScreen } from '../screens/conversation-screens/conversation-messages-screen';
 import { OfflineCartScreen } from '../screens/cart-screens';
 import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
+import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -86,7 +87,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={
                 <Navigate
-                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  to={FIELD_OPS_ROUTES.CUSTOMER_LIST}
                   replace
                   state={{
                     replace: true,
@@ -100,7 +101,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.HOME}
               element={
                 <Navigate
-                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  to={FIELD_OPS_ROUTES.CUSTOMER_LIST}
                   replace
                   state={{
                     replace: true,
@@ -216,6 +217,13 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.OFFLINE_CART}
               element={<OfflineCartScreen />}
+            >
+              <Route path=":customerId" element={<OfflineCartScreen />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_CART_LIST}
+              element={<FieldOpsCart />}
             >
               <Route path=":customerId" element={<OfflineCartScreen />} />
             </Route>

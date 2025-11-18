@@ -3,7 +3,6 @@ import {
   ProductVariant,
   dispatch,
   getCartByCustomer,
-  getProductLineItems,
   removeItemFromCart,
   updateItemInCart,
   useAppSelector,
@@ -16,8 +15,6 @@ import { OrderProductActionType } from '../../constants';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const { customerId } = useParams();
-  const selectedProducts = useAppSelector(getProductLineItems);
-  const selectedProductsCount = selectedProducts?.length;
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
   );
@@ -57,7 +54,8 @@ export const OfflineCartScreenContent: React.FC = () => {
       <div className="offline-cart-content-header">
         <img src={SVGS.Products} alt="products-icon" />
         <span className="offline-cart-content-header-text font-semibold">
-          {selectedProductsCount} item{selectedProductsCount > 1 ? 's' : ''}
+          {cartData?.lines?.length} item
+          {cartData?.lines?.length || 0 > 1 ? 's' : ''}
         </span>
       </div>
       <div className="offline-cart-content-wrapper">
