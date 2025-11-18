@@ -64,8 +64,3 @@ const reduxStore = configureStore({
 export const store = reduxStore;
 export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
-
-// ✅ Typed Selector Hook
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
-export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

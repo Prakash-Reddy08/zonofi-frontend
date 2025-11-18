@@ -24,7 +24,7 @@ import {
   useGetUnreadCount,
 } from './get-unread-count';
 import { sortThreads } from '../functions';
-import Pubnub, { AppContext } from 'pubnub';
+import { AppContext } from 'pubnub';
 
 interface ThreadsListPayload {
   type: ChannelCustomType;

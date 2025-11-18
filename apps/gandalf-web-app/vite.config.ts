@@ -130,6 +130,10 @@ const config = createViteConfig({
           '../../mocks/react-native-vector-icons'
         ),
       },
+      {
+        find: '@react-native-clipboard/clipboard',
+        replacement: path.resolve(__dirname, '../../mocks/clipboard.js'),
+      },
     ],
   },
 

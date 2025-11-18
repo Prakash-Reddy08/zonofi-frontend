@@ -170,7 +170,7 @@ export const RootNavigator = () => {
 
   React.useEffect(() => {
     if (userId) {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       if (isNewrelicStarted) NewRelic.setUserId(userId);
       if (isBugsnagStarted) Bugsnag.setUser(userId);
     }
