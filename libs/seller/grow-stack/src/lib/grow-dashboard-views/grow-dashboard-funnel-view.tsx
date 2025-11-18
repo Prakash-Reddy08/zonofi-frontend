@@ -23,11 +23,12 @@ import './grow-dashboard-funnel-view.scss';
 interface GrowDashboardFunnelViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
+  openFunnelSettings?: () => void;
 }
 
 export const GrowDashboardFunnelView: React.FC<
   GrowDashboardFunnelViewProps
-> = ({ id, funnelsData }) => {
+> = ({ id, funnelsData, openFunnelSettings }) => {
   const {
     getGroupAPIResponse,
     funnelGroups,
@@ -119,6 +120,7 @@ export const GrowDashboardFunnelView: React.FC<
         setAppliedFilters={setAppliedFilters}
         searchKey={searchText}
         setSearchKey={setSearchText}
+        openFunnelSettings={openFunnelSettings}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
