@@ -178,6 +178,7 @@ export const GalleryViewScreen: React.FC = () => {
 
   const captureCanvasImage = useCallback(async (): Promise<SharePayload> => {
     const node = imageContainerRef.current;
+
     if (!node) {
       throw new Error('Preview canvas not available');
     }
@@ -216,18 +217,43 @@ export const GalleryViewScreen: React.FC = () => {
 
     offscreenWrapper.style.background = backgroundColor;
     offscreenWrapper.style.display = 'flex';
+    // offscreenWrapper.style.transformOrigin = 'center center';
+    offscreenWrapper.style.transform = 'none';
+    offscreenWrapper.style.position = 'relative';
+    offscreenWrapper.style.alignItems = 'center';
+    offscreenWrapper.style.justifyContent = 'center';
+    // offscreenWrapper.style.overflow = 'visible';
+    // offscreenWrapper.style.pointerEvents = 'none';
+    // offscreenWrapper.style.opacity = '0';
+    offscreenWrapper.style.zIndex = '9999';
 
     // deep clone
     const clone = node.cloneNode(true) as HTMLDivElement;
     clone.style.width = '100%';
     clone.style.height = '100%';
     clone.style.transform = 'none';
+    clone.style.transformOrigin = 'center center';
+
     const cloneImg = clone.querySelector('img');
     if (cloneImg && cloneImg instanceof HTMLImageElement) {
       cloneImg.style.width = '100%';
       cloneImg.style.height = '100%';
       cloneImg.width = targetWidth;
       cloneImg.height = targetHeight;
+    }
+    // Helper: Copy all computed styles (and children) from source to target
+    function copyComputedStyles(sourceEl: Element, targetEl: HTMLElement) {
+      const computed = window.getComputedStyle(sourceEl);
+      for (let i = 0; i < computed.length; i++) {
+        const key = computed[i];
+        try {
+          targetEl.style.setProperty(
+            key,
+            computed.getPropertyValue(key),
+            computed.getPropertyPriority(key)
+          );
+        } catch (err) {}
+      }
     }
     // --- Begin diagnostic for canvas tag overlays ---
     const tagElems = clone.querySelectorAll('[class*="canvasTag"]');
@@ -236,27 +262,24 @@ export const GalleryViewScreen: React.FC = () => {
       console.warn('No .canvasTag elements found in clone!');
     } else {
       tagElems.forEach((el) => {
-        // Get computed style from original markup (if possible)
+        const elem = el as HTMLElement;
+        // Find original
         const original = node.querySelector(
-          `[data-canvas-tag-id="${el.getAttribute('data-canvas-tag-id')}"]`
+          `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`
         );
-        const reference = original || el;
-        const computed = window.getComputedStyle(reference);
-        // Inline some key styles
-        el.style.background = computed.background;
-        el.style.backgroundColor = computed.backgroundColor;
-        el.style.color = computed.color;
-        el.style.borderRadius = computed.borderRadius;
-        el.style.border = computed.border;
-        el.style.left = computed.left;
-        el.style.top = computed.top;
-        el.style.transform = computed.transform;
-        el.style.boxShadow = computed.boxShadow;
-        el.style.font = computed.font;
-        el.style.fontSize = computed.fontSize;
-        el.style.fontFamily = computed.fontFamily;
-        el.style.fontWeight = computed.fontWeight;
-        // (add others if desired)
+        if (original) {
+          copyComputedStyles(original, elem);
+          // Also style any .canvasTagContent child
+          const origContent = original.querySelector(
+            '[class*="canvasTagContent"]'
+          );
+          const cloneContent = elem.querySelector(
+            '[class*="canvasTagContent"]'
+          ) as HTMLElement | null;
+          if (origContent && cloneContent) {
+            copyComputedStyles(origContent, cloneContent);
+          }
+        }
       });
     }
     // Log structure for debug
@@ -270,11 +293,12 @@ export const GalleryViewScreen: React.FC = () => {
       const blob = await toBlob(offscreenWrapper, {
         cacheBust: true,
         pixelRatio,
-        width: targetWidth,
+        width: 360,
         height: targetHeight,
+
         backgroundColor,
         style: {
-          width: `${targetWidth}px`,
+          width: `360px`,
           height: `${targetHeight}px`,
           transform: 'none',
           transformOrigin: 'top left',
@@ -495,7 +519,6 @@ export const GalleryViewScreen: React.FC = () => {
       }
       const payload = await captureCanvasImage();
       setSharePayload(payload);
-      console.log('payload27', payload?.dataUrl);
 
       if (navigator.share) {
         const activeImage = imgs[activeIndex];
@@ -753,13 +776,13 @@ export const GalleryViewScreen: React.FC = () => {
                   '--canvas-shape-mask'
                 ] = `url(${SVGS.CanvasShapeActive})`;
               }
-
               return (
                 <div
                   key={tag.id}
                   className={`${styles.canvasTag} ${
                     isSelected ? styles.canvasTagSelected : ''
                   }`}
+                  data-canvas-tag-id={tag.id}
                   style={{
                     left: `${tag.x}%`,
                     top: `${tag.y}%`,
@@ -781,6 +804,7 @@ export const GalleryViewScreen: React.FC = () => {
                         ? styles.canvasTagBurst
                         : styles.canvasTagRect
                     }`}
+                    // Inline font and colors (override CSS vars)
                     style={{
                       ...tagStyle,
                       backgroundColor:
