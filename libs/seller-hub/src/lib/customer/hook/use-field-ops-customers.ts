@@ -175,6 +175,10 @@ export const useFieldOpsCustomers = () => {
     );
   };
 
+  const onCartClick = () => {
+    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
+  };
+
   const onClickRoute = (route: Route) => {
     navigate(
       `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
@@ -230,5 +234,6 @@ export const useFieldOpsCustomers = () => {
     isPageLoadingRoute,
     isEndOfListRoute,
     onClickRoute,
+    onCartClick,
   };
 };

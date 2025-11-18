@@ -333,7 +333,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
               <div
                 onClick={() => {
-                  onChange('assignedParsedProductIds', []);
+                  if (parsedSelectedProducts) {
+                    onClearSelection && onClearSelection(true);
+                  } else {
+                    onClearSelection && onClearSelection(false);
+                  }
                 }}
                 style={{ cursor: 'ponter' }}
               >
