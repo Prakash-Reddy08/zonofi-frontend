@@ -72,6 +72,32 @@ export const orderDataSlice = createSlice({
         line,
       ];
     },
+    addBulkItemsToCart(
+      state,
+      action: PayloadAction<{
+        customerId: string;
+        poFileId: string;
+        tax: number;
+        orderAmount: number;
+        lines: ActiveOrderLine[];
+      }>
+    ) {
+      const { customerId, poFileId, lines, orderAmount, tax } = action.payload;
+
+      // Ensure state.cart exists
+      if (!state.cart) {
+        state.cart = {};
+      }
+
+      state.cart[customerId] = {
+        ...state.cart[customerId],
+        poFileId,
+        orderAmount,
+        tax,
+      };
+
+      state.cart[customerId].lines = [...lines];
+    },
     removeItemFromCart(
       state,
       action: PayloadAction<{ customerId: string; line: ActiveOrderLine }>
@@ -135,6 +161,7 @@ export const {
   removeItemFromCart,
   updateItemInCart,
   clearCartByCustomer,
+  addBulkItemsToCart,
 } = orderDataSlice.actions;
 
 export const getOrderDataSliceState = (

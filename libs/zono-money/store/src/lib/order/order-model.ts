@@ -510,7 +510,7 @@ export interface ActiveOrderLine {
   divisionId?: string;
   description?: string;
   unitPrice?: string;
-  productVariantId?: number;
+  productVariantId: number;
   quantity?: number;
   linePrice?: string;
   linePriceWithTax?: string;
@@ -1196,5 +1196,8 @@ export interface CustomerCart {
   companyName: string;
   phone?: string;
   customerCode?: string;
+  poFileId?: string;
+  orderAmount?: number;
+  tax?: number;
   lines: ActiveOrderLine[];
 }
