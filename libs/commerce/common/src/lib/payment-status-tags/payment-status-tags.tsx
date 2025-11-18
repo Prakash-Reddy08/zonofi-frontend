@@ -114,9 +114,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    height: 17,
+    // height: 17,
   },
   tagText: {
-    lineHeight: 25,
+    // lineHeight: 25,
   },
 });
