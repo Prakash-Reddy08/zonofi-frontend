@@ -15,7 +15,7 @@ import {
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { getMediaType, resetTemplateStates, ToastType } from '@zonofi/shared';
 import { To, useNavigate } from 'react-router-dom';
-import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
