@@ -69,6 +69,7 @@ export function toImagesObject(
 }
 
 const BASE_URL = `https://umk7dugplzeyuarkdzeefifvja0gwblu.lambda-url.ap-south-1.on.aws`;
+const BLOB_BASE_URL = `https://veidemdwrtcvrrmqx3a32jwi440glfso.lambda-url.ap-south-1.on.aws`;
 
 async function listGallery(workspaceId: string) {
   const res = await fetch(`${BASE_URL}/gallery/${workspaceId}`);
@@ -98,6 +99,22 @@ async function listFolderFiles(workspaceId: string, folderPath: string) {
     throw new Error(`Failed to fetch folder files: ${res.statusText}`);
   const data = await res.json();
   return data.files as S3File[];
+}
+
+export async function getImageBlobFromLambda(s3Url: string): Promise<Blob> {
+  // We send the S3 key, not the full URL
+  const url = `${BLOB_BASE_URL}/blob/${encodeURIComponent(s3Url)}`;
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(
+      `Failed to fetch image blob: ${res.status} ${res.statusText}`
+    );
+  }
+
+  const contentType = res.headers.get('Content-Type') || 'image/png';
+  const arrayBuffer = await res.arrayBuffer();
+  return new Blob([arrayBuffer], { type: contentType });
 }
 
 // ✅ Hook: fetches folders + files from Lambda

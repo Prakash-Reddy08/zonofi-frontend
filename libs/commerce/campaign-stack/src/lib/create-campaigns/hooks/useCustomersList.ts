@@ -246,10 +246,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     const newCustomerIds = customerIds?.filter(
       (id) => !campaignData.assignedCustomerIds?.includes(id)
     );
+    const appliedFilterpayload = appliedFilterFn();
 
     if (selectedAllCustomers) {
       formData.append('isSelectAllCustomers', 'true');
-      formData.append('filters', JSON.stringify({}));
+      formData.append('filters', JSON.stringify(appliedFilterpayload));
     } else if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
         !_.isUndefined(id) && formData.append('customerIds[]', id);
@@ -525,21 +526,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
 
-  const buildData = async (searchText?: string) => {
-    let payloadObj: any = {
-      workspaceId: workspace?.id,
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      includeTeamCustomersMapping: true,
-      pageNo: searchAddPageNo,
-      pageSize: searchAddPageSize,
-      ...(!_.isUndefined(searchText)
-        ? {}
-        : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
-    };
-
+  const appliedFilterFn = () => {
+    let payloadObj: any = {};
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
@@ -646,6 +634,25 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
+    return payloadObj;
+  };
+
+  const buildData = async (searchText?: string) => {
+    let payloadObj: any = {
+      workspaceId: workspace?.id,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      pageNo: searchAddPageNo,
+      pageSize: searchAddPageSize,
+      ...(!_.isUndefined(searchText)
+        ? {}
+        : !_.isEmpty(searchKey)
+        ? { searchKey }
+        : {}),
+    };
+    const appliedFilterPayload = appliedFilterFn();
+    payloadObj = { ...payloadObj, ...appliedFilterPayload };
 
     customerFilter({
       sellerWorkspaceId: workspace?.id,
