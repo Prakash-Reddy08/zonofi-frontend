@@ -45,6 +45,10 @@ export const FieldOpsCart: React.FC = () => {
         {carts &&
           Object?.keys(carts)?.map((customerId, idx) => {
             let details = carts[customerId];
+            let orderAmount =
+              details?.lines?.reduce((acc, i) => {
+                return acc + Number(i?.unitPrice) * (i?.quantity || 1);
+              }, 0) || 0;
             return (
               <div
                 className="field-ops-cart-customer-card"
@@ -89,7 +93,7 @@ export const FieldOpsCart: React.FC = () => {
                       Order Amount
                     </div>
                     <div className="field-ops-cart-customer-card-section-2-item-content">
-                      {getFormattedAmount(100)}
+                      {getFormattedAmount(orderAmount)}
                     </div>
                   </div>
                 </div>

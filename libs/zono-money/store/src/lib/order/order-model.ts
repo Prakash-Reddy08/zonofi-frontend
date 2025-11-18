@@ -510,7 +510,7 @@ export interface ActiveOrderLine {
   divisionId?: string;
   description?: string;
   unitPrice?: string;
-  productVariantId?: number;
+  productVariantId: number;
   quantity?: number;
   linePrice?: string;
   linePriceWithTax?: string;
