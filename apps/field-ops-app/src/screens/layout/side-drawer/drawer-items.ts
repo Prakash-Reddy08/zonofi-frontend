@@ -19,7 +19,7 @@ export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
     route: FIELD_OPS_ROUTES.UPLOAD,
   },
   {
-    label: 'Customers',
+    label: 'Beat Plan',
     icon: CustomersIcon,
     route: FIELD_OPS_ROUTES.CUSTOMER_LIST,
   },

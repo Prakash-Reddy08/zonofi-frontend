@@ -205,8 +205,15 @@ export const GalleryViewScreen: React.FC = () => {
       transformOrigin: node.style.transformOrigin,
     };
 
-    node.style.width = `${measuredWidth}px`;
-    node.style.height = `${measuredHeight}px`;
+    // Use natural image dimensions if possible
+    const mainImg = node.querySelector('img');
+    if (mainImg && mainImg.naturalWidth && mainImg.naturalHeight) {
+      node.style.width = `${mainImg.naturalWidth}px`;
+      node.style.height = `${mainImg.naturalHeight}px`;
+    } else {
+      node.style.width = `${measuredWidth}px`;
+      node.style.height = `${measuredHeight}px`;
+    }
     node.style.transform = 'none';
     node.style.transformOrigin = 'top left';
 
@@ -480,7 +487,7 @@ export const GalleryViewScreen: React.FC = () => {
 
       switch (platform) {
         case 'whatsapp':
-          open(`https://wa.me/?text=${encodedMessage}%0A${encodedDataUrl}`);
+          // open(`https://wa.me/?text=${encodedMessage}%0A${encodedDataUrl}`);
           break;
         case 'facebook':
           open(
@@ -578,13 +585,13 @@ export const GalleryViewScreen: React.FC = () => {
         }
       }
 
-      setOpenShareSheet(true);
+      // setOpenShareSheet(true);
     } catch (error) {
       console.error('Failed to prepare share payload', error);
       setShareError(
         'We could not generate the edited image. Please try again in a moment.'
       );
-      setOpenShareSheet(true);
+      // setOpenShareSheet(true);
     } finally {
       setIsGeneratingSharePayload(false);
     }
@@ -596,8 +603,6 @@ export const GalleryViewScreen: React.FC = () => {
     isGeneratingSharePayload,
     selected.length,
   ]);
-
-  console.log('galleryFolders', images, files, loading, error);
 
   if (!folderId) {
     return (
