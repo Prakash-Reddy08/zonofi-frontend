@@ -23,12 +23,6 @@ switch (appName) {
   case 'gandalf':
     patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
     break;
-  case 'chat-simulator-app':
-    patterns = [
-      `./dist/apps/chat-simulator-app/*.js`,
-      `./dist/apps/chat-simulator-app/assets/*.js`,
-    ];
-    break;
   case 'seller-hub-app':
     patterns = [
       `./dist/apps/seller-hub-app/assets/*.js`,

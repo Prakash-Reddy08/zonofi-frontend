@@ -1,35 +1,70 @@
-import React from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import React, { useCallback } from 'react';
 import './products-screen.scss';
 import { ScreenWrapper } from '../layout';
 import {
+  CustomerProductList,
+  FIELD_OPS_ROUTES,
   NetworkStatus,
+  PriceUpdatedProduct,
   ProductList,
-  usePaginatedList,
+  useCustomerProductListForCart,
 } from '@zonofi/seller-hub';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import {
+  CategoryTreeItem,
+  ProductCardVariant,
+  getAllCustomersCart,
+  getCartByCustomer,
+  getExtraDetails,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowRightIcon } from '@mui/x-date-pickers';
 
 export const FieldOpsProductsScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const { customerId } = useParams();
+  const orderInfo = useAppSelector(getExtraDetails);
+  const customerCart = useAppSelector((state) =>
+    getCartByCustomer(state, customerId)
+  );
+
+  console.log('allCustomersCart: ', customerCart);
+
   const {
-    data: productsData,
-    pageNo,
+    productsData,
     lastItemRef,
-    resetAll,
-    isPageLoading,
+    onReplaceProductPress,
+    onProductRemoveAndUpdate,
+    categoryTree,
+    setSelectedCategories,
+    total,
+    onSearchCancel,
+    searchKey,
     onScroll,
+    isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
+    segmentFilters,
+    setSelectedSegment,
     isEndOfList,
-  } = usePaginatedList<any>({
-    fetchDataApiCall: () => {},
-    apiResponseData: null,
-    isLoading: null,
-    uniqueKey: 'id',
-    dependencies: [],
-    isError: null,
-    paginationMeta: {
-      startRecord: 0,
-      endRecord: 0,
-      totalCount: 0,
-    },
-  });
+    onAddProductToCart,
+    searchConfig,
+  } = useCustomerProductListForCart();
+
+  const getQuantityFromAllCustomerCart = useCallback(() => {
+    let quantity = 0;
+    const lines = customerCart?.lines || [];
+    lines.forEach((line) => {
+      quantity += line.quantity;
+    });
+    return quantity;
+  }, [customerCart]);
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -47,27 +82,56 @@ export const FieldOpsProductsScreen: React.FC = () => {
       }}
       disableScroll
     >
-      <div className="field-ops-products-screen">
-        <ProductList
-          data={[]}
-          lastItemRef={lastItemRef}
-          onScroll={onScroll}
-          variant={undefined}
-          total={0}
-          searchKey={''}
-          onAddProductPress={() => {}}
-          onProductRemoveAndUpdate={(item, type) => {}}
-          onReplaceProductPress={() => {}}
-          isLoading={false}
-          setShowFilter={() => {}}
-          showFilter={false}
-          isEndOfList={isEndOfList}
-          segments={[]}
-          categories={null}
-          updateSelectedCategories={() => {}}
-          updateSelectedSegments={() => {}}
-        />
-      </div>
+      <CustomerProductList
+        data={productsData}
+        lastItemRef={lastItemRef}
+        onScroll={onScroll}
+        variant={orderInfo?.variantType as ProductCardVariant}
+        total={0}
+        searchKey={''}
+        onAddProductPress={onAddProductToCart}
+        onProductRemoveAndUpdate={(item, type) => {
+          onProductRemoveAndUpdate(item, type);
+        }}
+        onReplaceProductPress={() => {}}
+        isLoading={false}
+        setShowFilter={() => {}}
+        showFilter={showFilter}
+        isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
+        searchConfig={searchConfig}
+        setShowSearch={setShowSearch}
+        onUpdatePrice={(item: PriceUpdatedProduct) => {
+          console.log('updating item price : ', item);
+        }}
+      />
+      {customerCart?.lines && customerCart?.lines?.length > 0 && (
+        <div className="add-to-cart-container">
+          <div
+            className="add-to-cart font-regular"
+            onClick={() => {
+              navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART}/${customerId}`);
+            }}
+          >
+            <div className="add-to-cart-info">
+              <span>
+                {String(customerCart?.lines?.length).padStart(2, '0')} Items
+              </span>
+              {'   '}•{'   '}
+              <span>
+                {String(getQuantityFromAllCustomerCart()).padStart(2, '0')}{' '}
+                Quantity
+              </span>
+            </div>
+            <div className="add-to-cart-action">
+              Go To Cart <ArrowRightIcon htmlColor="#ffffff" />
+            </div>
+          </div>
+        </div>
+      )}
     </ScreenWrapper>
   );
 };

@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import './header.scss';
 import {
   TouchableOpacity,
@@ -10,7 +10,12 @@ import {
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
-import { dispatch, updateSearchKey, Workspace } from '@zonofi/zono-money-store';
+import {
+  clearExtraDetails,
+  dispatch,
+  updateSearchKey,
+  Workspace,
+} from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 
 interface RightIconConfig {
@@ -49,7 +54,10 @@ export const Header: React.FC<HeaderProps> = ({
   layout = {},
 }) => {
   const navigate = useNavigate();
-  const DEFAULT_LEFT_PRESS = () => navigate(-1);
+  const DEFAULT_LEFT_PRESS = () => {
+    navigate(-1);
+    dispatch(clearExtraDetails());
+  };
 
   const {
     enabled: showSearch = false,

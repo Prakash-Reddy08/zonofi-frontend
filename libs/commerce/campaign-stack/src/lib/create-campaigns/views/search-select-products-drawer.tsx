@@ -214,7 +214,7 @@ export const SearchSelectProductsDrawer: React.FC<
           image: (
             <div
               onClick={() => {
-                if (selectedAllProducts) {
+                if (selectedAllProducts && product?.enabled) {
                   updateIntoSelectedPage &&
                     updateIntoSelectedPage(product?.id?.toString());
                 } else {
@@ -243,17 +243,19 @@ export const SearchSelectProductsDrawer: React.FC<
             >
               <img
                 src={
-                  selectedAllProducts
+                  !product?.enabled
+                    ? SHARED_SVGS.NeutralGrey
+                    : selectedAllProducts
                     ? SVGS.Checked
                     : assignedProductIds?.includes(
-                          (product?.id ?? '')?.toString()
-                        )
-                      ? SHARED_SVGS.ChechBoxGreySVG
-                      : !product?.enabled
-                        ? SHARED_SVGS.NeutralGrey
-                        : productIds?.includes(product.id ?? 0)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck
+                        (product?.id ?? '')?.toString()
+                      )
+                    ? SHARED_SVGS.ChechBoxGreySVG
+                    : !product?.enabled
+                    ? SHARED_SVGS.NeutralGrey
+                    : productIds?.includes(product.id ?? 0)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
                 }
                 width={'15px'}
                 height={'15px'}

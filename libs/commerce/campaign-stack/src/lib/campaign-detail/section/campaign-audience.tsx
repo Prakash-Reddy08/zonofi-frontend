@@ -182,8 +182,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                   allCustomerSelection
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : selectedIds?.includes(id)
-                      ? SHARED_SVGS.CheckBoxBlueSVG
-                      : SHARED_SVGS.CheckBoxDefault
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
                   height: 15,
@@ -417,7 +417,11 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                       heading: `${
                         selectedIds?.length === data?.length ||
                         allCustomerSelection
-                          ? `Delete ${totalRecords} ${audienceType}`
+                          ? `Delete ${
+                              allCustomerSelection
+                                ? totalRecords
+                                : selectedIds?.length
+                            } ${audienceType}`
                           : `Delete ${audienceType}`
                       }`,
                       description: `${

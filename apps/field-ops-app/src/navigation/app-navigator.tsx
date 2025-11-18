@@ -217,7 +217,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.OFFLINE_CART}
               element={<OfflineCartScreen />}
             >
-              <Route path=":orderId" element={<OfflineCartScreen />} />
+              <Route path=":customerId" element={<OfflineCartScreen />} />
             </Route>
 
             {/* Catch-all for authenticated users with workspace */}

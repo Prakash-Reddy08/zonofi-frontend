@@ -6,19 +6,22 @@ import {
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useOfflineCartScreen } from './use-offline-cart-screen';
 
 export const OfflineCartScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { orderId } = useParams();
+  const { customerId } = useParams();
 
-  const onAddComponentPress = () => {
-    navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderId}`);
-  };
+  const { onCheckoutClick, onSyncClick } = useOfflineCartScreen();
+
+  // const onAddComponentPress = () => {
+  //   navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderId}`);
+  // };
 
   const RightAddComponent = () => (
     <TouchableOpacity
       className="header-right-container"
-      onPress={onAddComponentPress}
+      // onPress={onAddComponentPress}
     >
       <span className="header-right-container-text font-semibold">
         {'+ Add'}
