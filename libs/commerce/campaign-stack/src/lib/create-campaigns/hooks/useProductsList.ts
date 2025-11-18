@@ -348,6 +348,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   useEffect(() => {
     if (removeProductFromCampaignResponse?.isSuccess) {
+      setParsedSelectedProducts(false);
       getCampaignProduct();
     }
   }, [removeProductFromCampaignResponse]);
