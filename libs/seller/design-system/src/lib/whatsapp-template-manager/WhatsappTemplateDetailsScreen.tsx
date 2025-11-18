@@ -32,7 +32,7 @@ import {
   ConSumptionMetricData,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
-import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { FileUploadOutput, getAmountByCurrencyCode } from '@zonofi/common';
 import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
 import { useSearchParams } from 'react-router-dom';

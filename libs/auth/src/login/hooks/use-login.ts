@@ -14,7 +14,7 @@ import {
   VerifyOTPRequest,
 } from '../../types/interface';
 import { SerializedError } from '@reduxjs/toolkit';
-import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
 interface LoginDetails {
   emailId: string;
