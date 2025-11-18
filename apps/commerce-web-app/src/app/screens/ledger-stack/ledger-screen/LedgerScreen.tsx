@@ -576,7 +576,7 @@ export const LedgerScreen: React.FC = () => {
   };
 
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Ledger'}
         cards={cards}
@@ -610,14 +610,14 @@ export const LedgerScreen: React.FC = () => {
               }
               pagination={{
                 startRecord: isZonoIndiaV1
-                  ? (ledgerTransactionResponse?.data?.startRecord ?? 0)
-                  : (response?.data?.startRecord ?? 0),
+                  ? ledgerTransactionResponse?.data?.startRecord ?? 0
+                  : response?.data?.startRecord ?? 0,
                 endRecord: isZonoIndiaV1
-                  ? (ledgerTransactionResponse?.data?.endRecord ?? 0)
-                  : (response?.data?.endRecord ?? 0),
+                  ? ledgerTransactionResponse?.data?.endRecord ?? 0
+                  : response?.data?.endRecord ?? 0,
                 totalRecords: isZonoIndiaV1
-                  ? (ledgerTransactionResponse?.data?.totalCount ?? 0)
-                  : (response?.data?.totalPartyAccountBook ?? 0),
+                  ? ledgerTransactionResponse?.data?.totalCount ?? 0
+                  : response?.data?.totalPartyAccountBook ?? 0,
                 setPageNo: setPageNo,
                 pageNo: pageNo,
                 lastPage: Math.ceil(
