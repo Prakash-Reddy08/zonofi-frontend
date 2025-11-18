@@ -62,13 +62,13 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     );
   }, [sharePayload]);
 
-  const whatsappFallbackUrl = useMemo(() => {
-    if (!whatsappMessage) {
-      return '';
-    }
+  // const openWhatsAppFallback = useCallback(() => {
+  //   if (!whatsappFallbackUrl) {
+  //     return;
+  //   }
 
-    return `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
-  }, [whatsappMessage]);
+  //   window.open(whatsappFallbackUrl, '_blank', 'noopener,noreferrer');
+  // }, [whatsappFallbackUrl]);
 
   const attemptNativeShare = useCallback(async (): Promise<ShareResult> => {
     try {
@@ -107,8 +107,8 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
 
         await navigator.share({
           files: [file],
-          text: caption,
-          title: filename,
+          text: 'bla bla bla',
+          title: 'bla bla bla',
         });
 
         return true;
@@ -207,20 +207,20 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     setShareInfoMessage(null);
 
     try {
-      openWhatsAppFallback();
+      // openWhatsAppFallback();
     } catch (error) {
       console.error('WhatsApp share failed', error);
       setShareError(
         'We were unable to share the image right now. Please try again.'
       );
-      openWhatsAppFallback();
+      // openWhatsAppFallback();
     } finally {
       setIsLoading(false);
     }
   }, [
     attemptNativeShare,
     isLoading,
-    openWhatsAppFallback,
+    // openWhatsAppFallback,
     selectedImages.length,
     tryCopyImageToClipboard,
   ]);
