@@ -347,7 +347,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 style={{ cursor: 'ponter' }}
               >
                 <GetString
-                  text={'Clear Selectionsss'}
+                  text={'Clear Selection'}
                   fontColor="#DD360C"
                   fontSize="14px"
                   fontStyle="regular"
