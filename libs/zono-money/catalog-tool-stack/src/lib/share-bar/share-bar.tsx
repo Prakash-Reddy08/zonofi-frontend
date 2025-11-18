@@ -129,29 +129,21 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const shareImageToWhatsapp = useCallback(
     async (s3Url: string, filename = 'image.jpg', caption = '') => {
       try {
-        if (s3Url) {
-          const blob = await getImageBlobFromLambda(s3Url);
+        const blob = await getImageBlobFromLambda(s3Url);
 
-          const file = new File([blob], filename, {
-            type: blob.type || 'image/jpeg',
-          });
+        const file = new File([blob], filename, {
+          type: blob.type || 'image/jpeg',
+        });
 
-          if (navigator.canShare && !navigator.canShare({ files: [file] })) {
-            throw new Error('files-not-supported');
-          }
-
-          await navigator.share({
-            files: [file],
-            text: caption,
-            title: 'Share image',
-          });
-        }
+        await navigator.share({
+          files: [file],
+          text: caption,
+          title: filename,
+        });
 
         return true;
       } catch (err) {
         console.error('Share failed:', err);
-        // await prepareFallbackSheet();
-        return fallbackShareLink(s3Url, caption);
       }
     },
     [fallbackShareLink]
