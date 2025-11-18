@@ -137,8 +137,8 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
 
         await navigator.share({
           files: [file],
-          text: 'bla bla bla',
-          title: 'bla bla bla',
+          text: filename,
+          title: SHARE_TITLE,
         });
 
         return true;
@@ -148,22 +148,6 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     },
     [fallbackShareLink]
   );
-
-  const handleShareClick = useCallback(async () => {
-    if (isLoading || selectedImages.length === 0) {
-      return;
-    }
-    setOpenSheet(true);
-    setShareError(null);
-    setShareInfoMessage(null);
-    setIsLoading(false);
-  }, [
-    isLoading,
-    primaryPreview,
-    selectedImages.length,
-    sharePayload?.file?.name,
-    shareText,
-  ]);
 
   const shareWhatsApp = useCallback(async () => {
     if (isLoading || selectedImages.length === 0) {
@@ -198,6 +182,22 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     // openWhatsAppFallback,
     selectedImages.length,
     tryCopyImageToClipboard,
+  ]);
+
+  const handleShareClick = useCallback(async () => {
+    if (isLoading || selectedImages.length === 0) {
+      return;
+    }
+    setIsLoading(false);
+    shareWhatsApp();
+    setShareError(null);
+    setShareInfoMessage(null);
+  }, [
+    isLoading,
+    primaryPreview,
+    selectedImages.length,
+    sharePayload?.file?.name,
+    shareText,
   ]);
 
   const shareFacebook = useCallback(() => {
