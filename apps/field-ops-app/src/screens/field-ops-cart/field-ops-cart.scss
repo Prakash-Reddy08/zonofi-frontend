@@ -1,0 +1,50 @@
+.field-ops-cart {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  flex: 1;
+  overflow: scroll;
+  gap: 10px;
+
+  &-customer-card {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: white;
+    gap: 8px;
+
+    &-divider {
+      height: 1px;
+      border-bottom: 1px solid #d9d9d9;
+    }
+
+    &-section-1 {
+      display: flex;
+      align-items: center;
+
+      &-info {
+        flex: 1;
+      }
+    }
+
+    &-section-2 {
+      display: flex;
+      justify-content: space-between;
+
+      &-item {
+        display: flex;
+        flex-direction: column;
+
+        &-header {
+          color: #8c8c8c;
+          font-size: 13px;
+        }
+
+        &-content {
+          font-size: 15px;
+        }
+      }
+    }
+  }
+}

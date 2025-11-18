@@ -72,5 +72,6 @@ export const FIELD_OPS_ROUTES = {
   FIND_REPLACE_CUSTOMER: '/find-replace-customer',
   ISSUES: '/daybook/issues',
   ISSUE_DETAILS: '/daybook/issues/details',
-  OFFLINE_CART: '/cart',
+  OFFLINE_CART: '/cart/:customerId',
+  OFFLINE_CART_LIST: '/cart',
 };
