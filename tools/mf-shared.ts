@@ -1,8 +1,8 @@
 import { SharedFunction } from '@nx/module-federation';
 
-const EagerSingleton = ['react', 'react-dom'];
-const NotEagerSingleton = ['react-router-dom'];
-const NotEagerNotSingleton = [
+const EagerSingletonModules = ['react', 'react-dom', 'react-router-dom'];
+
+const SharedZonofiPackages = [
   '@zonofi/common',
   '@zonofi/zo-components',
   '@zonofi/shared',
@@ -10,14 +10,47 @@ const NotEagerNotSingleton = [
   '@zonofi/seller-rtk-store',
 ];
 
-export const mfShared: SharedFunction = (libraryName, libraryConfig) => {
-  if (EagerSingleton.includes(libraryName)) {
-    return { ...libraryConfig, eager: true, singleton: true };
-  }
-  if (NotEagerSingleton.includes(libraryName)) {
-    return { ...libraryConfig, eager: false, singleton: true };
-  }
-  if (NotEagerNotSingleton.includes(libraryName))
-    return { ...libraryConfig, eager: false, singleton: false };
-  return { ...libraryConfig, singleton: false };
+const ReduxToolkitModules = [
+  '@reduxjs/toolkit',
+  '@reduxjs/toolkit/query',
+  '@reduxjs/toolkit/query/react',
+];
+
+const AllSharedModules = [
+  ...EagerSingletonModules,
+  ...SharedZonofiPackages,
+  ...ReduxToolkitModules,
+];
+
+export const createMfShared = (isHost: boolean): SharedFunction => {
+  return (libraryName, libraryConfig) => {
+    const isSharedModule = AllSharedModules.includes(libraryName);
+
+    if (!isSharedModule) {
+      return {
+        ...libraryConfig,
+        singleton: false,
+        eager: false,
+      };
+    }
+
+    if (isHost) {
+      return {
+        ...libraryConfig,
+        eager: true,
+        singleton: true,
+        strictVersion: true,
+        requiredVersion: libraryConfig.requiredVersion || '*',
+      };
+    }
+
+    return {
+      ...libraryConfig,
+      eager: false,
+      singleton: true,
+      strictVersion: false,
+      import: false,
+      requiredVersion: libraryConfig.requiredVersion || '*',
+    };
+  };
 };

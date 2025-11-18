@@ -12,7 +12,7 @@ import { convertSchemaToFields, SchemaFields } from '@zonofi/seller-rtk-store';
 import { Mode } from '../types';
 import { Z_SVGS } from '../../assets';
 import { camelCase, startCase } from 'lodash';
-import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { Hoverable } from '@zonofi/shared';
 
 interface OrderNoteCreateOrUpdateProps {
