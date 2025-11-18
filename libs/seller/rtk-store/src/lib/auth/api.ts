@@ -52,6 +52,7 @@ export const userApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           dispatch(onSendOTPSuccess(response.data));
+          console.log('<><><><><>CHECKING RTK UPDATE<><><><><>');
         });
       },
     }),
