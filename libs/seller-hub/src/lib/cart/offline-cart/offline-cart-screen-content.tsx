@@ -2,6 +2,8 @@ import {
   Line,
   ProductCardVariant,
   ProductVariant,
+  addBulkItemsToCart,
+  clearCartByCustomer,
   dispatch,
   getCartByCustomer,
   getWorkspaceId,
@@ -9,13 +11,14 @@ import {
   updateItemInCart,
   useAddItemToActiveOrderMutation,
   useAppSelector,
+  useCheckoutOrdersMutation,
 } from '@zonofi/zono-money-store';
 import './offline-cart-screen-content.scss';
 import { SVGS } from '../../assets';
 import { useParams } from 'react-router-dom';
 import { CartCard } from '../cart-card/cart-card';
 import { OrderProductActionType } from '../../constants';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { CircularProgress } from '@mui/material';
 
@@ -28,6 +31,8 @@ export const OfflineCartScreenContent: React.FC = () => {
 
   const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
     useAddItemToActiveOrderMutation();
+  const [cartCheckoutAPI, cartCheckoutAPIResponse] =
+    useCheckoutOrdersMutation();
 
   const onProductRemoveAndUpdate = (
     productVariant: ProductVariant,
@@ -59,17 +64,19 @@ export const OfflineCartScreenContent: React.FC = () => {
     }
   };
 
-  const orderData = useMemo(() => {
+  const orderSummary = useMemo(() => {
     let skuCount = cartData?.lines?.length;
     let quantity = cartData?.lines?.reduce((acc, i) => {
       return acc + (i?.quantity || 0);
     }, 0);
     let orderAmount =
+      cartData?.orderAmount ||
       cartData?.lines?.reduce((acc, i) => {
         return acc + Number(i?.unitPrice) * (i?.quantity || 1);
-      }, 0) || 0;
+      }, 0) ||
+      0;
     let schemeSaving = 0;
-    let tax = 0;
+    let tax = cartData?.tax || 0;
     return {
       skuCount,
       quantity,
@@ -80,6 +87,14 @@ export const OfflineCartScreenContent: React.FC = () => {
       orderValue: orderAmount + tax,
     };
   }, [cartData]);
+
+  const isSynced = useMemo(
+    () =>
+      cartData?.lines?.every(
+        (line) => line?.id !== undefined && line?.id !== null
+      ),
+    [cartData]
+  );
 
   const onClickSync = () => {
     let lines: Line[] =
@@ -98,7 +113,36 @@ export const OfflineCartScreenContent: React.FC = () => {
     });
   };
 
-  const onClickCheckout = () => {};
+  const onClickCheckout = () => {
+    if (cartData?.poFileId) {
+      cartCheckoutAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        poFileIds: [cartData?.poFileId],
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (addItemToActiveOrderAPIResponse?.isSuccess) {
+      let orderInfo = addItemToActiveOrderAPIResponse?.data?.orders?.[0];
+      dispatch(
+        addBulkItemsToCart({
+          customerId: customerId || '',
+          orderAmount: Number(orderInfo?.suggestedValueWithTax),
+          tax: Number(orderInfo?.taxAmount),
+          poFileId: orderInfo?.pofileId,
+          lines: orderInfo?.orderLine,
+        })
+      );
+    }
+  }, [addItemToActiveOrderAPIResponse]);
+
+  useEffect(() => {
+    if (cartCheckoutAPIResponse?.isSuccess && customerId) {
+      dispatch(clearCartByCustomer(customerId));
+    }
+  }, [cartCheckoutAPIResponse]);
 
   console.log(
     'addItemToActiveOrderAPIResponse?.data: ',
@@ -194,19 +238,19 @@ export const OfflineCartScreenContent: React.FC = () => {
         <div className="offline-cart-billing-summary-bill">
           {/* Row 1 */}
           <div className="offline-cart-billing-summary-bill-section font-regular">
-            <SummaryRow label="Total Items" value={orderData.skuCount} />
-            <SummaryRow label="Total Quantity" value={orderData.quantity} />
+            <SummaryRow label="Total Items" value={orderSummary.skuCount} />
+            <SummaryRow label="Total Quantity" value={orderSummary.quantity} />
           </div>
 
           {/* Row 2 */}
           <div className="offline-cart-billing-summary-bill-section font-regular">
             <SummaryRow
               label="Order Amount"
-              value={getFormattedAmount(orderData.orderAmount)}
+              value={getFormattedAmount(orderSummary.orderAmount)}
             />
             <SummaryRow
               label="Schema Savings"
-              value={`-${getFormattedAmount(orderData.schemeSaving)}`}
+              value={`-${getFormattedAmount(orderSummary.schemeSaving)}`}
               valueClass="green"
             />
           </div>
@@ -215,11 +259,11 @@ export const OfflineCartScreenContent: React.FC = () => {
           <div className="offline-cart-billing-summary-bill-section font-regular">
             <SummaryRow
               label="Gross Amount"
-              value={getFormattedAmount(orderData.grossAmount)}
+              value={getFormattedAmount(orderSummary.grossAmount)}
             />
             <SummaryRow
               label="GST Tax"
-              value={`+${getFormattedAmount(orderData.tax)}`}
+              value={`+${getFormattedAmount(orderSummary.tax)}`}
             />
           </div>
 
@@ -233,7 +277,7 @@ export const OfflineCartScreenContent: React.FC = () => {
                 </span>
               </div>
               <span className="offline-cart-billing-summary-bill-section-content-totalValue font-semibold">
-                {getFormattedAmount(orderData.orderValue)}
+                {getFormattedAmount(orderSummary.orderValue)}
               </span>
             </div>
           </div>
@@ -241,35 +285,46 @@ export const OfflineCartScreenContent: React.FC = () => {
       </div>
 
       {/* FOOTER */}
-      <div className="offline-cart-button-section">
-        <div className="offline-cart-button-section-warning">
-          <span className="font-semibold">
-            Amount are only a cart estimate. Connect to the internet and click
-            ‘Sync’ to fetch the actual details and values.
-          </span>
+      {isSynced ? (
+        <div className="offline-cart-button-section">
+          <div className="offline-cart-button-section-checkout">
+            <button
+              className="offline-cart-button-section-checkout-button font-bold"
+              onClick={onClickCheckout}
+            >
+              {cartCheckoutAPIResponse?.isLoading ? (
+                <CircularProgress size={20} style={{ color: '#fff' }} />
+              ) : (
+                <>Checkout</>
+              )}
+            </button>
+          </div>
         </div>
-        <div
-          className="offline-cart-button-section-checkout"
-          onClick={onClickSync}
-          aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
-        >
-          <button className="offline-cart-button-section-sync-button font-bold">
-            {addItemToActiveOrderAPIResponse?.isLoading ? (
-              <CircularProgress size={20} style={{ color: '#fff' }} />
-            ) : (
-              <>Sync Cart</>
-            )}
-          </button>
+      ) : (
+        <div className="offline-cart-button-section">
+          <div className="offline-cart-button-section-warning">
+            <span className="font-semibold">
+              Amount are only a cart estimate. Connect to the internet and click
+              ‘Sync’ to fetch the actual details and values.
+            </span>
+          </div>
+          <div
+            className="offline-cart-button-section-sync"
+            aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
+          >
+            <button
+              className="offline-cart-button-section-sync-button font-bold"
+              onClick={onClickSync}
+            >
+              {addItemToActiveOrderAPIResponse?.isLoading ? (
+                <CircularProgress size={20} style={{ color: '#fff' }} />
+              ) : (
+                <>Sync Cart</>
+              )}
+            </button>
+          </div>
         </div>
-      </div>
-
-      {/* <div className="offline-cart-button-section">
-        <div className="offline-cart-button-section-checkout">
-          <button className="offline-cart-button-section-checkout-button font-bold">
-            Checkout
-          </button>
-        </div>
-      </div> */}
+      )}
     </div>
   );
 };

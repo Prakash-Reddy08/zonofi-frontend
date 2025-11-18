@@ -1196,5 +1196,8 @@ export interface CustomerCart {
   companyName: string;
   phone?: string;
   customerCode?: string;
+  poFileId?: string;
+  orderAmount?: number;
+  tax?: number;
   lines: ActiveOrderLine[];
 }
