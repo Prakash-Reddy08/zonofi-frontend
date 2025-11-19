@@ -23,19 +23,6 @@ const normalizedParameterTypeSchema = z
   .transform((val) => val.toLowerCase())
   .pipe(parameterTypeSchema);
 
-export const componentTypeSchema = z.enum([
-  'HEADER',
-  'BODY',
-  'FOOTER',
-  'BUTTONS',
-  'CAROUSEL',
-]);
-
-const normalizedComponentTypeSchema = z
-  .string()
-  .transform((val) => val.toUpperCase())
-  .pipe(componentTypeSchema);
-
 const exampleSchema = z.object({
   header_handle: z.array(z.string()).optional(),
   body_text: z.array(z.array(z.string())).optional(),
@@ -54,20 +41,9 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
-type Component = {
-  type: string;
-  example?: z.infer<typeof exampleSchema>;
-  format?: z.infer<typeof formatTypeSchema>;
-  text?: string;
-  buttons?: z.infer<typeof buttonSchema>[];
-  cards?: Array<{
-    components: Component[];
-  }>;
-};
-
-export const componentSchema: z.ZodType<Component> = z.lazy(() =>
+export const componentSchema: z.ZodType<any> = z.lazy(() =>
   z.object({
-    type: normalizedComponentTypeSchema,
+    type: z.string(),
     example: exampleSchema.optional(),
     format: formatTypeSchema.optional(),
     text: z.string().optional(),
