@@ -239,14 +239,14 @@ export const GalleryViewScreen: React.FC = () => {
       cloneImg.style.objectFit = 'cover';
       cloneImg.width = targetWidth;
       cloneImg.height = targetHeight;
-      (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
+      // (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
     }
     // Defensive: Insert solid BG rect absolutely positioned as first child
     const bgRect = document.createElement('div');
     bgRect.style.position = 'absolute';
     bgRect.style.inset = '0';
-    bgRect.style.background = backgroundColor || '#111111';
-    bgRect.style.zIndex = '-1';
+    // bgRect.style.background = backgroundColor || '#111111';
+    bgRect.style.zIndex = '99999999';
     bgRect.style.pointerEvents = 'none';
     bgRect.style.borderRadius = '16px'; // matches main container
     clone.insertBefore(bgRect, clone.firstChild);
