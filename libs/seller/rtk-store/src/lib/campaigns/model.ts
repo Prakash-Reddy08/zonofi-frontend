@@ -389,60 +389,6 @@ export interface UpdateCampaignRequest {
   body: UpdateCampaignBodyRequest;
 }
 
-interface User {
-  firstName: string;
-  lastName: string;
-  mobile: string;
-  email: string;
-  id: string;
-}
-
-interface Product_ {
-  name: string;
-  price: number;
-  qty?: number;
-  sku?: string;
-  assetUrl?: string;
-  description?: string;
-  minOrderQty?: number;
-}
-
-interface Data {
-  id: string;
-  name: string;
-  description: string;
-  type: string;
-  sellerName: string;
-  assetUrl: string;
-  products: Product_[];
-}
-
-interface Conversation {
-  id: any;
-}
-
-export interface SendChannelCampaignRequest {
-  sellerWorkspaceId: string;
-  message: {
-    _id: string;
-    type: string;
-    sId: string;
-    cId: string;
-    cAt: number;
-    user: User;
-    data: Data;
-    intent: string;
-    workspaceId: string;
-    conversation: Conversation;
-    chnType: string;
-    _v: number;
-    source: string;
-  };
-  channelId: string;
-}
-
-export interface SendChannelCampaignResponse {}
-
 export interface CampaignType {
   id: number;
   title: string;

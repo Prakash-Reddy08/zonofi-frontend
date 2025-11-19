@@ -7,7 +7,6 @@ import {
   updateActiveChecklistItemIndex,
   updateActiveChecklistItemIndexDB,
   updateActiveTourTooltipIndex,
-  updateShowChecklistCompletionModal,
 } from './../tour/slice';
 import _ from 'lodash';
 import { Api } from '../api';
@@ -32,8 +31,6 @@ import {
   CampaignRequest,
   CampaignResponse,
   UpdateCampaignRequest,
-  SendChannelCampaignResponse,
-  SendChannelCampaignRequest,
   CampaignDetailsResponse,
   CampaignDetailsRequest,
   CampaignCustomersResponse,
@@ -55,8 +52,6 @@ import {
   CampaignCustomerReportDownloadRequest,
   CampaignRevenueResponse,
   CampaignRevenueRequest,
-  RevenueBreakdownResponse,
-  RevenueBreakdownRequest,
   CampaignReportResponse,
   CampaignReportRequest,
   CreateTrialCampaignResponse,
@@ -193,18 +188,6 @@ export const campaginsApi = Api.injectEndpoints({
           method: 'PUT',
           params: { sellerWorkspaceId },
           body: body,
-        };
-      },
-    }),
-    sendChannelCampaign: builder.mutation<
-      SendChannelCampaignResponse,
-      SendChannelCampaignRequest
-    >({
-      query(props) {
-        return {
-          url: `hub/communication-v2/api/communicate/send`,
-          method: 'POST',
-          body: props,
         };
       },
     }),
@@ -724,7 +707,6 @@ export const {
   useGetAllCampaignsMutation,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
-  useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
   useLazyGetCampaignDetailsV2Query,

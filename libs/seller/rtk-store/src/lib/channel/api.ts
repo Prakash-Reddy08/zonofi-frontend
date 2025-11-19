@@ -816,7 +816,6 @@ export const {
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
   usePublishMessageMutation,
-
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
