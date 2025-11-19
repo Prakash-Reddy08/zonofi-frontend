@@ -232,14 +232,32 @@ export const GalleryViewScreen: React.FC = () => {
     clone.style.height = '100%';
     clone.style.transform = 'none';
     clone.style.transformOrigin = 'center center';
+    clone.style.background = backgroundColor || '#111111'; // Ensure solid BG on clone
 
+    // Also, set background for .imageCanvas if present
+    const canvasDiv = clone.querySelector('[class*="imageCanvas"]');
+    if (canvasDiv) {
+      (canvasDiv as HTMLElement).style.background =
+        backgroundColor || '#111111';
+    }
+    // Fallback: set background for the main IMG as well
     const cloneImg = clone.querySelector('img');
     if (cloneImg && cloneImg instanceof HTMLImageElement) {
       cloneImg.style.width = '100%';
       cloneImg.style.height = '100%';
       cloneImg.width = targetWidth;
       cloneImg.height = targetHeight;
+      (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
     }
+    // Defensive: Insert solid BG rect absolutely positioned as first child
+    const bgRect = document.createElement('div');
+    bgRect.style.position = 'absolute';
+    bgRect.style.inset = '0';
+    bgRect.style.background = backgroundColor || '#111111';
+    bgRect.style.zIndex = '-1';
+    bgRect.style.pointerEvents = 'none';
+    bgRect.style.borderRadius = '16px'; // matches main container
+    clone.insertBefore(bgRect, clone.firstChild);
     // Helper: Copy all computed styles (and children) from source to target
     function copyComputedStyles(sourceEl: Element, targetEl: HTMLElement) {
       const computed = window.getComputedStyle(sourceEl);
