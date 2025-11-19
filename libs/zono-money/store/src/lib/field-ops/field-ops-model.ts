@@ -159,3 +159,38 @@ export interface CustomerGroupMember {
   totalPaymentValue: string;
   daysSinceLastOrder: string;
 }
+
+export interface GetTripSummaryRequest {
+  params: {
+    sellerWorkspaceId: string;
+    teamMemberId: string;
+    status: 'PROCESSED' | 'PENDING';
+    date: string;
+  };
+}
+
+export interface GetTripSummaryResponse {
+  customerId: string;
+  customerName: string;
+  groupedMessages: GroupedMessage[];
+}
+
+export interface GroupedMessage {
+  id: string;
+  entityType: GroupedMessageEntityType;
+  entityId: string;
+  totalLineItems: number;
+  totalWithTax: number;
+  originalMessages: OriginalMessage[];
+}
+
+export interface OriginalMessage {
+  content: string;
+  timestamp: string;
+}
+
+export type GroupedMessageEntityType =
+  | 'payment'
+  | 'issue'
+  | 'order'
+  | 'internal_note';

@@ -1,9 +1,9 @@
-import { WhatsappTemplateData } from '@zonofi/seller-rtk-store';
+import { WhatsappTemplateData } from '@zonofi/common';
 import { TemplateComponentTypeEnum } from './interface ';
 
 export function updateTemplateWithHighlightedKeys(
   template: WhatsappTemplateData,
-  highlightedKeysData: { key: string; label: string; value: string }[]
+  highlightedKeysData: { key: string; label: string; value: string }[],
 ) {
   const bodyTextArray = highlightedKeysData.map((item) => {
     if (item.label === 'custom_message') return `${item.value}`;

@@ -19,7 +19,8 @@ interface CustomerListCardProps {
   onCustomerSelect?: (
     customer: string,
     customerName: string,
-    companyName: string
+    companyName: string,
+    mobile?: string
   ) => void;
   isFirst?: boolean;
   isLast?: boolean;
@@ -68,7 +69,8 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
           : onCustomerSelect?.(
               customer?.id,
               customer?.customerName || customer?.companyName,
-              customer?.companyName
+              customer?.companyName,
+              customer?.phone
             )
       }
     >

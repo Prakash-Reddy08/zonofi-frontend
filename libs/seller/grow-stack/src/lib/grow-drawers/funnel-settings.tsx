@@ -53,6 +53,7 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
   const [editFunnelId, setEditFunnelId] = useState('');
   const [deleteInputText, setDeleteInputText] = useState('');
   const popupRef = useRef<PopupActions>(null);
+  const alertPopupRef = useRef<PopupActions>(null);
   const [isConversationalAPIActive, setIsConversationalAPIActive] =
     useState(false);
   const [selectedRelevantGroups, setSelectedRelevantGroups] = useState<
@@ -484,7 +485,99 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
           {isConversationalAPIActive && (
             <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup">
               <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-dataset">
-                <span className="title primary-font-regular">Data Set ID</span>
+                <div className="grow-dashboard-funnel-settings-body-conversational-api-settings-specifygroup-dataset-header">
+                  <span className="title primary-font-regular">
+                    Data Set ID
+                  </span>
+                  <Popup
+                    trigger={
+                      <div className="sub-title primary-font-semibold seller-font-size-regular">
+                        Where to find?
+                      </div>
+                    }
+                    position={'left center'}
+                    contentStyle={{
+                      zIndex: 10000000,
+                    }}
+                    closeOnDocumentClick
+                    ref={alertPopupRef}
+                    className="grow-dashboard-dialog"
+                    arrow={true}
+                    offsetX={14}
+                    arrowStyle={{
+                      zIndex: 10000000,
+                    }}
+                  >
+                    <div className="grow-dashboard-dialog-header">
+                      <span className="primary-font-semibold seller-font-size-sub-heading">
+                        Where to find data set id?
+                      </span>
+                      <img
+                        src={SHARED_SVGS.CloseCrossIcon}
+                        onClick={() => {
+                          alertPopupRef.current?.close();
+                        }}
+                        alt=""
+                      />
+                    </div>
+                    <div className="grow-dashboard-dialog-body">
+                      <div className="grow-dashboard-step">
+                        <div className="primary-font-semibold seller-font-size-medium">
+                          Step 1 → Access Data Sources:
+                        </div>
+                        <ul>
+                          <li className="primary-font-regular seller-font-size-medium">
+                            Login into{' '}
+                            <a
+                              href="https://business.facebook.com/events_manager2/"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              business.facebook.com/events_manager2/
+                            </a>{' '}
+                            Facebook Business Manager Account.
+                          </li>
+                          <li className="primary-font-regular seller-font-size-medium">
+                            Begin on the homepage and use the left-hand menu to
+                            click on the “Data Sources” tab.
+                          </li>
+                        </ul>
+                      </div>
+
+                      <div className="grow-dashboard-step">
+                        <div className="primary-font-semibold seller-font-size-medium">
+                          Step 2 → Navigate to Store Settings:
+                        </div>
+                        <ul>
+                          <li className="primary-font-regular seller-font-size-medium">
+                            Once in your Data Sources, use the search function
+                            to locate the desired store.
+                          </li>
+                          <li className="primary-font-regular seller-font-size-medium">
+                            Within the box titled with your store name, use the
+                            top navigation menu to locate and click on the
+                            “Settings” tab.
+                          </li>
+                        </ul>
+                      </div>
+
+                      <div className="grow-dashboard-step">
+                        <div className="primary-font-semibold seller-font-size-medium">
+                          Step 3 → Locate Dataset ID:
+                        </div>
+                        <ul>
+                          <li className="primary-font-regular seller-font-size-medium">
+                            Once in your store settings, locate the section of
+                            the page titled “Dataset ID”.
+                          </li>
+                          <li className="primary-font-regular seller-font-size-medium">
+                            Copy the number to input here.
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </Popup>
+                </div>
                 <ZoInputText
                   name="datasetid"
                   inputFieldProps={{

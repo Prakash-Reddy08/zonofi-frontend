@@ -8,13 +8,9 @@ import React, {
 } from 'react';
 import {
   ThemeContext,
-  SHARED_SVGS,
-  globalStyles,
   Strings,
   getDocumentAsync,
   getFileSize,
-  colors,
-  Modal,
   TostMsg,
   ToastType,
 } from '@zonofi/shared';
@@ -32,22 +28,22 @@ import {
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
-  useSendChannelCampaignMutation,
   getUserData,
   store,
-  SendChannelCampaignRequest,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignDetailsV2Query,
   usePublishCampaignMutation,
   useRemoveProductFromCampaignMutation,
   CampaignTemplate,
   CampaignMessage,
-  WhatsappTemplateData,
   useUploadOrgsWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
-import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
+import {
+  WhatsappTemplateData,
+  checkIsValidFile,
+  uploadVideoToS3,
+} from '@zonofi/common';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -76,7 +72,7 @@ export const useChatActionCreateCampaign = () => {
   const [campaignDescription, setCampaignDescription] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
-    ActiveCampaignView.Campaign_List_View
+    ActiveCampaignView.Campaign_List_View,
   );
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
 
@@ -100,7 +96,6 @@ export const useChatActionCreateCampaign = () => {
   const [sendCampaign] = useSendCampaignsMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
-  const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [campaignEdit, setCampaignEdit] = useState(true);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -155,7 +150,7 @@ export const useChatActionCreateCampaign = () => {
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
   const [openStates, setOpenStates] = useState<boolean[]>(
-    selectedTemplate?.messages?.map(() => false) || []
+    selectedTemplate?.messages?.map(() => false) || [],
   );
 
   const handleOpen = (index: number) => {
@@ -171,13 +166,13 @@ export const useChatActionCreateCampaign = () => {
   };
 
   const setData = (
-    newData: { id: string; value: string; msgId: string; isActive: boolean }[]
+    newData: { id: string; value: string; msgId: string; isActive: boolean }[],
   ) => {
     const updatedArray =
       newData
         ?.map((x: any) => x?.value)
         ?.map((y) =>
-          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y
+          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y,
         ) ?? [];
 
     const components = selectedTemplate?.template?.components?.map((x) => {
@@ -215,7 +210,7 @@ export const useChatActionCreateCampaign = () => {
       msgId: string;
       isActive: boolean;
     },
-    isActive: boolean
+    isActive: boolean,
   ) => {
     const updatedData = selectedTemplate?.messages?.map((x) => {
       if (x?.msgId === item?.msgId) {
@@ -246,7 +241,7 @@ export const useChatActionCreateCampaign = () => {
   const translateXRef = useRef(0);
 
   const handleMouseDown = (
-    e: React.MouseEvent<HTMLImageElement, MouseEvent>
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>,
   ) => {
     dragging.current = true;
     startX.current = e.clientX;
@@ -254,7 +249,7 @@ export const useChatActionCreateCampaign = () => {
   };
 
   const handleMouseMove = (
-    e: React.MouseEvent<HTMLImageElement, MouseEvent>
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>,
   ) => {
     if (dragging.current) {
       const diffX = e.clientX - startX.current;
@@ -366,8 +361,8 @@ export const useChatActionCreateCampaign = () => {
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
           ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
           : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE'
-          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
-          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+            ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+            : Strings.DOC_SIZE_EXCEEDED_ERROR;
       if (
         (videoValidation || imageValidation || docformatValidation) &&
         fileSize.unit === 'mb'
@@ -441,14 +436,14 @@ export const useChatActionCreateCampaign = () => {
     if (data?.template) {
       const campaign = data?.template as WhatsappTemplateData;
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER'
+        (x) => x?.type === 'HEADER',
       );
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY'
+        (x) => x?.type === 'BODY',
       );
 
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL'
+        (x) => x?.type === 'CAROUSEL',
       );
 
       const footerText =
@@ -472,7 +467,7 @@ export const useChatActionCreateCampaign = () => {
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1]
+          (_, index) => bodyTextValues[index - 1],
         ) ?? '';
 
       const productList =
@@ -503,24 +498,23 @@ export const useChatActionCreateCampaign = () => {
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
             )
               ? value?.replace('{{', '')?.replace('}}', '')
               : CampaignMessage.CUSTOM_MESSAGE,
             value: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
             )
               ? value?.replace('{{', '')?.replace('}}', '')
               : '',
             msgId: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
             )
               ? value?.replace('{{', '')?.replace('}}', '')
               : `customTemplate${index}`,
             isActive: false,
           }))
         : [];
-      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
       const template = {
         campaignTitle: campaign?.name,
         environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
@@ -612,13 +606,13 @@ export const useChatActionCreateCampaign = () => {
       resetValues();
       setSelectedIds(
         campaignByIdResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.id
-        ) ?? []
+          (x) => x?.productVariants?.[0]?.id,
+        ) ?? [],
       );
       setSelectedProductIds(
         campaignByIdResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.id
-        ) ?? []
+          (x) => x?.productVariants?.[0]?.id,
+        ) ?? [],
       );
 
       selectedCampaignId &&
@@ -645,7 +639,7 @@ export const useChatActionCreateCampaign = () => {
               ? timings?.startTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss'
+          'YYYY-MM-DD HH:mm:ss',
         )
       : '';
     const end = !_.isEmpty(timings?.endDate)
@@ -655,7 +649,7 @@ export const useChatActionCreateCampaign = () => {
               ? timings?.endTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss'
+          'YYYY-MM-DD HH:mm:ss',
         )
       : '';
 
@@ -727,7 +721,7 @@ export const useChatActionCreateCampaign = () => {
             0,
             0,
             canvas.width,
-            canvas.height
+            canvas.height,
           );
 
         const base64Image = canvas.toDataURL('image/png');
@@ -757,31 +751,26 @@ export const useChatActionCreateCampaign = () => {
     type: string,
     varient: string,
     s3Url?: string,
-    campId?: string
+    campId?: string,
   ) => {
     const formData = new FormData();
 
     const campaignBody = selectedTemplate?.template?.components?.find(
-      (x) => x?.type === 'BODY'
+      (x) => x?.type === 'BODY',
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-      bodyTextValues?.find(
-        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
-      ) ?? '--';
 
-    const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
     formData.append('template', JSON.stringify(selectedTemplate?.template));
     if (varient === 'product' || type === 'create') {
       const productIds = selectedProductIds?.filter(
-        (id) => !selectedIds?.includes(id)
+        (id) => !selectedIds?.includes(id),
       );
       const includedIds =
         selectedProductIds?.filter((id) => selectedIds?.includes(id)) ?? [];
 
       const deletedIds = selectedIds?.filter(
-        (id) => !includedIds?.includes(id)
+        (id) => !includedIds?.includes(id),
       );
 
       if (deletedIds?.length > 0) {
@@ -816,7 +805,7 @@ export const useChatActionCreateCampaign = () => {
             !_.isEmpty(timings?.startTime)
               ? timings?.startTime?.format('HH:mm:ss')
               : '00:00:00'
-          }` || ''
+          }` || '',
         );
       }
 
@@ -827,14 +816,14 @@ export const useChatActionCreateCampaign = () => {
             !_.isEmpty(timings?.endTime)
               ? timings?.endTime?.format('HH:mm:ss')
               : '00:00:00'
-          }` || ''
+          }` || '',
         );
       }
     }
 
     if (sendNow) {
       const channelCustomers = currentChannel?.customers?.map(
-        (x) => x?.inviteId
+        (x) => x?.inviteId,
       );
       if (currentChannel?.channelType === 'T') {
         channelCustomers?.map((customerId) => {
@@ -915,7 +904,7 @@ export const useChatActionCreateCampaign = () => {
             sku: i?.productVariants?.[0]?.sku,
             assetUrl: i?.productVariants?.[0]?.assets?.[0]?.redirectUrl,
           };
-        }
+        },
       ) ?? [];
 
     const prefilledVariables = {
@@ -942,43 +931,6 @@ export const useChatActionCreateCampaign = () => {
 
       conversation,
       inviteId: currentChannel?.customerId ?? '',
-      channelId: currentChannel?.id ?? '',
-    };
-    const messageId = uuidv4() as string;
-    const sendChannelCampaignPayload: SendChannelCampaignRequest = {
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      message: {
-        _id: messageId,
-        type: 'campaign',
-        sId: userId,
-        cId: currentChannel?.id ?? '',
-        cAt: moment().valueOf(),
-        user: {
-          firstName: user?.firstName,
-          lastName: user?.lastName,
-          mobile: user?.mobile,
-          email: user?.email ?? '',
-          id: userId,
-        },
-        data: {
-          id: campaignItem?.id,
-          name: campaignItem?.name,
-          description: campaignItem?.description,
-          type: selectedCampaignType,
-          sellerName:
-            loggedInUserType === 'distributor'
-              ? selectedSeller?.spaceName ?? ''
-              : workspace?.spaceName,
-          assetUrl: campaignItem?.source,
-          products: products,
-        },
-        intent: 'campaign',
-        workspaceId,
-        conversation: { id: uuidv4() },
-        chnType: 'T',
-        _v: 2,
-        source: 'system',
-      },
       channelId: currentChannel?.id ?? '',
     };
     formData.append('activity', JSON.stringify(activity));
@@ -1056,7 +1008,7 @@ export const useChatActionCreateCampaign = () => {
                 minOrderQty: i?.productVariants?.[0]?.minOrderQty,
                 price: i?.productVariants?.[0]?.price,
               };
-            }
+            },
           ),
       });
     }
@@ -1090,13 +1042,13 @@ export const useChatActionCreateCampaign = () => {
     ) {
       setSelectedIds(
         fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.productVariantId
-        ) ?? []
+          (x) => x?.productVariants?.[0]?.productVariantId,
+        ) ?? [],
       );
       setSelectedProductIds(
         fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.productVariantId
-        ) ?? []
+          (x) => x?.productVariants?.[0]?.productVariantId,
+        ) ?? [],
       );
       setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
@@ -1255,8 +1207,8 @@ export const useChatActionCreateCampaign = () => {
   const goBack = () => {
     setSelectedProductIds(
       campaignByIdResponse?.data?.data?.productVariants?.map(
-        (x) => x?.productVariants?.[0]?.id
-      ) ?? []
+        (x) => x?.productVariants?.[0]?.id,
+      ) ?? [],
     );
     setSelectedProductIds(selectedIds);
     setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);

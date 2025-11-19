@@ -8,7 +8,6 @@ import {
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
-  PublishMessagePayloadZoGrow,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
@@ -158,15 +157,6 @@ export const conversationApi = Api.injectEndpoints({
         return response.presignedUrl;
       },
     }),
-    publishMessageZoGrow: build.mutation<void, PublishMessagePayloadZoGrow>({
-      query(arg) {
-        return {
-          url: 'hub/communication-v2/api/communicate/send',
-          method: 'POST',
-          body: { ...arg },
-        };
-      },
-    }),
     getWhatsappConfig: build.query<
       WaConfigData[],
       { sellerWorkspaceId: string }
@@ -249,7 +239,6 @@ export const {
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,
   useGetMessageMediaUrlMutation,
-  usePublishMessageZoGrowMutation,
   useLazyGetWhatsappConfigQuery,
   useLazyGetConversationTagsQuery,
   useUpdateConversationTagsMutation,

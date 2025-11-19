@@ -129,7 +129,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
             (x) =>
               x.id !== id &&
               !assignedCustomerIds?.includes(x?.id) &&
-              !(x?.isActive === 0)
+              !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
       onChange('draftCustomerIds', currentPageIds);
@@ -147,12 +147,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        draftCustomerIds?.includes(id)
+        draftCustomerIds?.includes(id),
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -167,7 +168,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
 
@@ -175,11 +177,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         // Deselect only the customers from current page
         const currentPageIds = customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id);
         const newSelectedIds = draftCustomerIds?.filter(
-          (id) => !currentPageIds?.includes(id)
+          (id) => !currentPageIds?.includes(id),
         );
         onChange('draftCustomerIds', newSelectedIds);
         setSelectedAllCustomers(false);
@@ -189,11 +192,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           customersListResponse?.data?.customers
             ?.filter(
               (x) =>
-                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
             )
             ?.map((item) => item.id) ?? [];
         const newSelectedIds = Array.from(
-          new Set([...(draftCustomerIds ?? []), ...currentPageIds])
+          new Set([...(draftCustomerIds ?? []), ...currentPageIds]),
         );
 
         onChange('draftCustomerIds', newSelectedIds);
@@ -207,7 +210,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
             customersListResponse?.data?.customers
               ?.filter(
                 (x) =>
-                  !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+                  !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
               )
               ?.map((item) => item.id) ?? [];
           if (selectedAllCustomers) {
@@ -216,7 +219,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
             const newSelectedIds = [
               ...(draftCustomerIds ?? []),
               ...currentPageIds.filter(
-                (id) => !(draftCustomerIds ?? []).includes(id)
+                (id) => !(draftCustomerIds ?? []).includes(id),
               ),
             ];
 
@@ -237,19 +240,20 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const onAddCustomersToCampaign = async (
     customerIds: string[],
-    campaignId: string
+    campaignId: string,
   ) => {
     const formData = new FormData();
     //@ts-ignore
     formData.append('sendNow', false);
 
     const newCustomerIds = customerIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
+      (id) => !campaignData.assignedCustomerIds?.includes(id),
     );
+    const appliedFilterpayload = appliedFilterFn();
 
     if (selectedAllCustomers) {
       formData.append('isSelectAllCustomers', 'true');
-      formData.append('filters', JSON.stringify({}));
+      formData.append('filters', JSON.stringify(appliedFilterpayload));
     } else if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
         !_.isUndefined(id) && formData.append('customerIds[]', id);
@@ -273,8 +277,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
@@ -290,7 +294,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           title: `Customers Removed Successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       setParsedSelectedCustomers(false);
     } else if (deleteCampaignAudienceResponse?.isError) {
@@ -300,7 +304,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           title: `failed to removed customers`,
           description: '',
           type: MultiToastType.ERROR,
-        })
+        }),
       );
     }
   }, [deleteCampaignAudienceResponse]);
@@ -318,7 +322,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           title: `failed to add customers`,
           description: '',
           type: MultiToastType.ERROR,
-        })
+        }),
       );
     }
   }, [createCampaignResponse]);
@@ -359,7 +363,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     ) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
-        campaignData?.selectedCampaignId || campaignId
+        campaignData?.selectedCampaignId || campaignId,
       );
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
@@ -375,11 +379,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       setOpenCustomersDrawer(false);
       onChange(
         'customersIds',
-        customersData?.map((x) => x?.inviteId)
+        customersData?.map((x) => x?.inviteId),
       );
       onChange(
         'totalCustomers',
-        campaignCustomersResponse?.data?.data?.totalItems
+        campaignCustomersResponse?.data?.data?.totalItems,
       );
     }
   }, [campaignCustomersResponse]);
@@ -398,7 +402,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const currentPageIds = customersData?.map((item) => item.inviteId) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        assignedParsedCustomerIds.includes(id)
+        assignedParsedCustomerIds.includes(id),
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -418,7 +422,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         // Deselect only the customers from current page
         const currentPageIds = customersData.map((item) => item.inviteId);
         const newSelectedIds = assignedParsedCustomerIds?.filter(
-          (id) => !currentPageIds?.includes(id)
+          (id) => !currentPageIds?.includes(id),
         );
         onChange('assignedParsedCustomerIds', newSelectedIds);
         setParsedSelectedCustomers(false);
@@ -427,7 +431,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         const currentPageIds =
           customersData?.map((item) => item.inviteId) ?? [];
         const newSelectedIds = Array.from(
-          new Set([...(assignedParsedCustomerIds ?? []), ...currentPageIds])
+          new Set([...(assignedParsedCustomerIds ?? []), ...currentPageIds]),
         );
 
         onChange('assignedParsedCustomerIds', newSelectedIds);
@@ -441,7 +445,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           const currentPageIds =
             customersData?.map((item) => item.inviteId) ?? [];
           const newSelectedIds = Array.from(
-            new Set([...(assignedParsedCustomerIds ?? []), ...currentPageIds])
+            new Set([...(assignedParsedCustomerIds ?? []), ...currentPageIds]),
           );
 
           onChange('assignedParsedCustomerIds', newSelectedIds);
@@ -459,7 +463,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
   let isActive;
   let statusArray: boolean[] = [];
@@ -473,18 +477,18 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const selectedRoutes: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
   const selectedDivisions: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
 
   const selectRoutes =
     (appliedFilters?.treeInputItem &&
       getSelectedPaths(
-        appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || [],
       )) ||
     [];
 
@@ -493,14 +497,15 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       getSelectedPaths(
         appliedFilters?.treeInputItem[
           TreeInputItemOptions.threadDynamicSegments
-        ] || []
+        ] || [],
       )) ||
     [];
 
   const selectedSegment =
     (appliedFilters?.treeInputItem &&
       getSelectedPaths(
-        appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] || []
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] ||
+          [],
       )) ||
     [];
   const customerLifecycle =
@@ -508,7 +513,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       getSelectedPaths(
         appliedFilters?.treeInputItem[
           TreeInputItemOptions.threadCustomerLifeCycleGroups
-        ] || []
+        ] || [],
       )) ||
     [];
 
@@ -525,40 +530,27 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
 
-  const buildData = async (searchText?: string) => {
-    let payloadObj: any = {
-      workspaceId: workspace?.id,
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      includeTeamCustomersMapping: true,
-      pageNo: searchAddPageNo,
-      pageSize: searchAddPageSize,
-      ...(!_.isUndefined(searchText)
-        ? {}
-        : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
-    };
-
+  const appliedFilterFn = () => {
+    let payloadObj: any = {};
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedDivisions: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedCfa: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
@@ -646,6 +638,25 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
+    return payloadObj;
+  };
+
+  const buildData = async (searchText?: string) => {
+    let payloadObj: any = {
+      workspaceId: workspace?.id,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      pageNo: searchAddPageNo,
+      pageSize: searchAddPageSize,
+      ...(!_.isUndefined(searchText)
+        ? {}
+        : !_.isEmpty(searchKey)
+          ? { searchKey }
+          : {}),
+    };
+    const appliedFilterPayload = appliedFilterFn();
+    payloadObj = { ...payloadObj, ...appliedFilterPayload };
 
     customerFilter({
       sellerWorkspaceId: workspace?.id,
@@ -694,7 +705,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     () => {},
     '',
     () => {},
-    checkboxData
+    checkboxData,
   );
 
   const parsedColumns = useReactTableCell(
@@ -704,7 +715,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     () => {},
     '',
     () => {},
-    parsedCheckboxData
+    parsedCheckboxData,
   );
 
   const handleKeyEnter = () => {

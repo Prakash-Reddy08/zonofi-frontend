@@ -1,8 +1,21 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+} from 'react';
 import { BottomModalProps } from '../components';
 import { SelectCustomers } from '../components/select-customers/select-customers';
 import { SelectIntent } from '../components/select-intent/select-intent';
 import { DeleteMessage } from '../components/delete-message/delete-message';
+import {
+  GetTripSummaryResponse,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetTripSummaryQuery,
+} from '@zonofi/zono-money-store';
 
 interface FieldOpsUploadSummaryScreenContextValue extends BottomModalProps {
   openModal: (config: Partial<BottomModalProps>) => void;
@@ -10,6 +23,11 @@ interface FieldOpsUploadSummaryScreenContextValue extends BottomModalProps {
   openSelectCustomerModal: () => void;
   openChangeIntentModal: () => void;
   openDeleteModal: () => void;
+  getTripSummaryAPIResponse: {
+    data?: GetTripSummaryResponse[];
+    isLoading: boolean;
+    isError: boolean;
+  };
 }
 
 const FieldOpsUploadSummaryScreenContext = createContext<
@@ -30,6 +48,12 @@ const initialModalState: BottomModalProps = {
 export const FieldOpsUploadSummaryScreenProvider: React.FC<{
   children: ReactNode;
 }> = ({ children }) => {
+  const teamMemberId = useAppSelector(getUserData).inviteId || '';
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const [getTripSummaryAPI, getTripSummaryAPIResponse] =
+    useLazyGetTripSummaryQuery();
+
   const [modalState, setModalState] =
     useState<BottomModalProps>(initialModalState);
 
@@ -70,6 +94,7 @@ export const FieldOpsUploadSummaryScreenProvider: React.FC<{
       onBottomAction: () => {},
     });
   };
+
   const openDeleteModal = () => {
     openModal({
       children: <DeleteMessage />,
@@ -78,6 +103,17 @@ export const FieldOpsUploadSummaryScreenProvider: React.FC<{
       showDivider: false,
     });
   };
+
+  useEffect(() => {
+    getTripSummaryAPI({
+      params: {
+        sellerWorkspaceId: sellerWorkspaceId,
+        date: '2025-11-16',
+        status: 'PENDING',
+        teamMemberId: teamMemberId,
+      },
+    });
+  }, []);
 
   return (
     <FieldOpsUploadSummaryScreenContext.Provider
@@ -88,6 +124,11 @@ export const FieldOpsUploadSummaryScreenProvider: React.FC<{
         openSelectCustomerModal,
         openChangeIntentModal,
         openDeleteModal,
+        getTripSummaryAPIResponse: {
+          data: getTripSummaryAPIResponse?.data,
+          isError: getTripSummaryAPIResponse?.isError,
+          isLoading: getTripSummaryAPIResponse?.isLoading,
+        },
       }}
     >
       {children}

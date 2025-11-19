@@ -195,6 +195,7 @@ import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
 import TagIcon from './svgs/orderTag-icon.svg?component';
 import iconInfo from './svgs/icon-info.svg';
+import InfoIconBlue from './svgs/info_icon_blue.svg';
 import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
 import Rename from './svgs/rename.svg';
@@ -1431,6 +1432,7 @@ export const SHARED_SVGS = {
   DocumentIcon,
   ScheduleIcon,
   iconInfo,
+  InfoIconBlue,
   SchedulerIcon,
   DeactivateIcon,
   ExecuteIcon,

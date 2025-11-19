@@ -1,4 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable prefer-const */
 import {
+  ErrorVariants,
   Line,
   ProductCardVariant,
   ProductVariant,
@@ -8,6 +11,7 @@ import {
   getCartByCustomer,
   getWorkspaceId,
   removeItemFromCart,
+  showToast,
   updateItemInCart,
   useAddItemToActiveOrderMutation,
   useAppSelector,
@@ -15,15 +19,20 @@ import {
 } from '@zonofi/zono-money-store';
 import './offline-cart-screen-content.scss';
 import { SVGS } from '../../assets';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { CartCard } from '../cart-card/cart-card';
 import { OrderProductActionType } from '../../constants';
 import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
-import { CircularProgress } from '@mui/material';
+import { useNetworkContext } from '../../network';
+import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
 
 export const OfflineCartScreenContent: React.FC = () => {
+  const navigate = useNavigate();
   const { customerId } = useParams();
+
+  const { networkStatus } = useNetworkContext();
+
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
@@ -92,7 +101,7 @@ export const OfflineCartScreenContent: React.FC = () => {
     () =>
       cartData?.lines?.every(
         (line) => line?.id !== undefined && line?.id !== null
-      ),
+      ) || false,
     [cartData]
   );
 
@@ -106,11 +115,13 @@ export const OfflineCartScreenContent: React.FC = () => {
         };
       }) || [];
     console.log('lines: ', lines);
-    addItemToActiveOrderAPI({
-      customerId: customerId || '',
-      sellerWorkspaceId: sellerWorkspaceId,
-      lines: lines,
-    });
+    lines &&
+      lines?.length > 0 &&
+      addItemToActiveOrderAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        lines: lines,
+      });
   };
 
   const onClickCheckout = () => {
@@ -132,7 +143,15 @@ export const OfflineCartScreenContent: React.FC = () => {
           orderAmount: Number(orderInfo?.suggestedValueWithTax),
           tax: Number(orderInfo?.taxAmount),
           poFileId: orderInfo?.pofileId,
-          lines: orderInfo?.orderLine,
+          lines: orderInfo?.orderLine || [],
+        })
+      );
+      dispatch(
+        showToast({
+          message: 'Cart Synced Successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
         })
       );
     }
@@ -141,12 +160,23 @@ export const OfflineCartScreenContent: React.FC = () => {
   useEffect(() => {
     if (cartCheckoutAPIResponse?.isSuccess && customerId) {
       dispatch(clearCartByCustomer(customerId));
+      dispatch(
+        showToast({
+          message: 'Cart Checked out Successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      navigate(`/customers/profile/${customerId}`);
     }
   }, [cartCheckoutAPIResponse]);
 
   console.log(
     'addItemToActiveOrderAPIResponse?.data: ',
-    addItemToActiveOrderAPIResponse?.data
+    addItemToActiveOrderAPIResponse?.data,
+    ' networkStatus : ',
+    networkStatus
   );
 
   return (
@@ -285,46 +315,13 @@ export const OfflineCartScreenContent: React.FC = () => {
       </div>
 
       {/* FOOTER */}
-      {isSynced ? (
-        <div className="offline-cart-button-section">
-          <div className="offline-cart-button-section-checkout">
-            <button
-              className="offline-cart-button-section-checkout-button font-bold"
-              onClick={onClickCheckout}
-            >
-              {cartCheckoutAPIResponse?.isLoading ? (
-                <CircularProgress size={20} style={{ color: '#fff' }} />
-              ) : (
-                <>Checkout</>
-              )}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="offline-cart-button-section">
-          <div className="offline-cart-button-section-warning">
-            <span className="font-semibold">
-              Amount are only a cart estimate. Connect to the internet and click
-              ‘Sync’ to fetch the actual details and values.
-            </span>
-          </div>
-          <div
-            className="offline-cart-button-section-sync"
-            aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
-          >
-            <button
-              className="offline-cart-button-section-sync-button font-bold"
-              onClick={onClickSync}
-            >
-              {addItemToActiveOrderAPIResponse?.isLoading ? (
-                <CircularProgress size={20} style={{ color: '#fff' }} />
-              ) : (
-                <>Sync Cart</>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
+      <CartSyncAndCheckout
+        isSynced={isSynced}
+        onClickSync={onClickSync}
+        onClickCheckout={onClickCheckout}
+        addItemToActiveOrderAPIResponse={addItemToActiveOrderAPIResponse}
+        cartCheckoutAPIResponse={cartCheckoutAPIResponse}
+      />
     </div>
   );
 };
