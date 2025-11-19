@@ -27,6 +27,8 @@ export const DaybookScreenAddProduct: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
 
+  console.log('orderId : ', orderId);
+
   const orderInfo = useAppSelector(getExtraDetails);
   const selectedProducts = useAppSelector(getSelectedProducts);
 
@@ -75,7 +77,7 @@ export const DaybookScreenAddProduct: React.FC = () => {
           orderInfo?.variantType as ProductCardVariant,
           orderInfo.customerName
         ),
-        subtitle: `Order ID: #${orderInfo.orderRefCode}`,
+        subtitle: `Order ID: #${orderId}`,
         leftIcon: {
           icon: <CrossIcon color="#ffffff" />,
           onPress: () => navigate(-1),
