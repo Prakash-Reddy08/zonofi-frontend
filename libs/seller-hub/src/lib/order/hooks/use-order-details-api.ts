@@ -318,5 +318,6 @@ export const useOrderDetailsApi = ({
     currentOrderId,
     onApplyDiscount,
     onReplacePress,
+    isLoading: pODetailsApiResponse?.isLoading || false,
   };
 };

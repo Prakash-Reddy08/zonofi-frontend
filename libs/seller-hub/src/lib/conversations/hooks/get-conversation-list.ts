@@ -40,7 +40,7 @@ export const useGetConversationList = () => {
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const [appliedStatus, setAppliedStatus] = useState<string>('assigned');
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 

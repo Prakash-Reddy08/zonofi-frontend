@@ -279,7 +279,7 @@ export const OfflineCartScreenContent: React.FC = () => {
               value={getFormattedAmount(orderSummary.orderAmount)}
             />
             <SummaryRow
-              label="Schema Savings"
+              label="Scheme Savings"
               value={`-${getFormattedAmount(orderSummary.schemeSaving)}`}
               valueClass="green"
             />
