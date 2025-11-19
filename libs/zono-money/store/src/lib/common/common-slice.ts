@@ -15,6 +15,7 @@ export interface CommonDataState {
     customerName: string;
     companyName?: string;
     customerId: string;
+    mobile?: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
     productVariantId?: number;
@@ -38,6 +39,7 @@ export const initialCommonDataState: CommonDataState = {
     customerName: '',
     companyName: '',
     orderRefCode: '',
+    mobile: '',
     customerId: '',
     variantType: ProductCardVariant.ORDER_ADD,
   },
