@@ -1,21 +1,18 @@
 import {
-  FIELD_OPS_ROUTES,
   NetworkStatus,
   OfflineCartScreenContent,
   TouchableOpacity,
   useNetworkContext,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useOfflineCartScreen } from './use-offline-cart-screen';
+import { useParams } from 'react-router-dom';
 
 export const OfflineCartScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
-  const navigate = useNavigate();
   const { customerId } = useParams();
 
-  const { onCheckoutClick, onSyncClick } = useOfflineCartScreen();
+  console.log('customerId: ', customerId);
 
   // const onAddComponentPress = () => {
   //   navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderId}`);

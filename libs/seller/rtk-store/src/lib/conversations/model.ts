@@ -211,14 +211,6 @@ export interface MessageMediaRequest {
   userId?: string;
 }
 
-export interface PublishMessagePayloadZoGrow {
-  sellerWorkspaceId: string;
-  conversationId?: string;
-  channelId?: string;
-  inviteIds?: string[];
-  message: MessagePayload;
-}
-
 export interface GetConversationTagsRequest {
   sellerWorkspaceId: string;
   conversationId: string;
