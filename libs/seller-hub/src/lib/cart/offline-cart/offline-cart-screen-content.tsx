@@ -21,9 +21,13 @@ import { OrderProductActionType } from '../../constants';
 import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { CircularProgress } from '@mui/material';
+import { useNetworkContext } from '../../network';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const { customerId } = useParams();
+
+  const { networkStatus } = useNetworkContext();
+
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
@@ -106,11 +110,13 @@ export const OfflineCartScreenContent: React.FC = () => {
         };
       }) || [];
     console.log('lines: ', lines);
-    addItemToActiveOrderAPI({
-      customerId: customerId || '',
-      sellerWorkspaceId: sellerWorkspaceId,
-      lines: lines,
-    });
+    lines &&
+      lines?.length > 0 &&
+      addItemToActiveOrderAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        lines: lines,
+      });
   };
 
   const onClickCheckout = () => {
@@ -146,7 +152,9 @@ export const OfflineCartScreenContent: React.FC = () => {
 
   console.log(
     'addItemToActiveOrderAPIResponse?.data: ',
-    addItemToActiveOrderAPIResponse?.data
+    addItemToActiveOrderAPIResponse?.data,
+    ' networkStatus : ',
+    networkStatus
   );
 
   return (
@@ -313,7 +321,11 @@ export const OfflineCartScreenContent: React.FC = () => {
             aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
           >
             <button
-              className="offline-cart-button-section-sync-button font-bold"
+              className={`offline-cart-button-section-sync-button ${
+                cartData?.lines && cartData?.lines?.length > 0 && networkStatus
+                  ? ''
+                  : 'disabled'
+              } font-bold`}
               onClick={onClickSync}
             >
               {addItemToActiveOrderAPIResponse?.isLoading ? (

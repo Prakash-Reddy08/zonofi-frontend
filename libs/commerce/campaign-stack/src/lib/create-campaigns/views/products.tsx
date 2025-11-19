@@ -114,12 +114,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               !item?.enabled
                 ? SHARED_SVGS.NeutralGrey
                 : parsedSelectedProducts
-                ? SVGS.Checked
-                : assignedParsedProductIds?.includes(
-                    item?.productVariants?.[0]?.id ?? 0
-                  )
-                ? SVGS.Checked
-                : SVGS.DefaultCheck
+                  ? SVGS.Checked
+                  : assignedParsedProductIds?.includes(
+                        item?.productVariants?.[0]?.id ?? 0,
+                      )
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
@@ -131,17 +131,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             onClick={() => {
               if (parsedSelectedProducts) {
                 updateIntoSelectedPage(
-                  (item?.productVariants?.[0]?.id ?? '').toString()
+                  (item?.productVariants?.[0]?.id ?? '').toString(),
                 );
               } else {
                 assignedParsedProductIds?.some(
-                  (id) => item?.productVariants?.[0]?.id === id
+                  (id) => item?.productVariants?.[0]?.id === id,
                 )
                   ? onChange(
                       'assignedParsedProductIds',
                       assignedParsedProductIds?.filter(
-                        (x) => x !== item?.productVariants?.[0]?.id
-                      )
+                        (x) => x !== item?.productVariants?.[0]?.id,
+                      ),
                     )
                   : onChange('assignedParsedProductIds', [
                       ...(assignedParsedProductIds
@@ -191,7 +191,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            (campaignProductsResponse?.data?.data?.total || 0) / pageSize
+            (campaignProductsResponse?.data?.data?.total || 0) / pageSize,
           ),
           setPageSize: setPageSize,
           pageSize: pageSize,
@@ -338,7 +338,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
               <div
                 onClick={() => {
-                  onChange('assignedParsedProductIds', []);
+                  if (parsedSelectedProducts) {
+                    onClearSelection && onClearSelection(true);
+                  } else {
+                    onClearSelection && onClearSelection(false);
+                  }
                 }}
                 style={{ cursor: 'ponter' }}
               >

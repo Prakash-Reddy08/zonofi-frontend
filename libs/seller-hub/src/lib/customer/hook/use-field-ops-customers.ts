@@ -162,12 +162,15 @@ export const useFieldOpsCustomers = () => {
   const onClickCustomer = (
     customerId: string,
     customerName: string,
-    companyName: string
+    companyName: string,
+    mobile?: string
   ) => {
     dispatch(
       updateExtraDetails({
         customerId: customerId,
         customerName: customerName,
+        companyName: companyName,
+        ...(mobile && { mobile: mobile }),
       })
     );
     navigate(

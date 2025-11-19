@@ -97,8 +97,6 @@ export const GalleryViewScreen: React.FC = () => {
     shape: CanvasTagShape;
   }
 
-  type SharePlatform = 'whatsapp' | 'instagram' | 'facebook' | 'twitter';
-
   interface SharePayload {
     blob: Blob;
     file: File;
@@ -178,16 +176,28 @@ export const GalleryViewScreen: React.FC = () => {
 
   const captureCanvasImage = useCallback(async (): Promise<SharePayload> => {
     const node = imageContainerRef.current;
+
     if (!node) {
       throw new Error('Preview canvas not available');
     }
 
-    const rect = node.getBoundingClientRect();
-    const measuredWidth = Math.round(node.offsetWidth || rect.width);
-    const measuredHeight = Math.round(node.offsetHeight || rect.height);
-
-    if (!measuredWidth || !measuredHeight) {
-      throw new Error('Preview canvas dimensions unavailable');
+    // Try to find the underlying img in the preview canvas
+    const mainImg = node.querySelector('img');
+    let targetWidth: number;
+    let targetHeight: number;
+    if (
+      mainImg &&
+      mainImg instanceof HTMLImageElement &&
+      mainImg.naturalWidth > 0 &&
+      mainImg.naturalHeight > 0
+    ) {
+      targetWidth = mainImg.naturalWidth;
+      targetHeight = mainImg.naturalHeight;
+    } else {
+      // fallback: use layout
+      const rect = node.getBoundingClientRect();
+      targetWidth = Math.round(rect.width);
+      targetHeight = Math.round(rect.height);
     }
 
     const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
@@ -198,63 +208,110 @@ export const GalleryViewScreen: React.FC = () => {
         ? computedStyles.backgroundColor
         : '#000000';
 
-    const previousInlineStyles: Record<string, string> = {
-      width: node.style.width,
-      height: node.style.height,
-      transform: node.style.transform,
-      transformOrigin: node.style.transformOrigin,
-    };
+    const offscreenWrapper = document.createElement('div');
 
-    node.style.width = `${measuredWidth}px`;
-    node.style.height = `${measuredHeight}px`;
-    node.style.transform = 'none';
-    node.style.transformOrigin = 'top left';
+    offscreenWrapper.style.width = `${targetWidth}px`;
+    offscreenWrapper.style.height = `${targetHeight}px`;
+
+    // FIX: Always set background for iOS/Safari PNG/JPG composition
+    offscreenWrapper.style.background = backgroundColor || '#111111';
+    offscreenWrapper.style.display = 'flex';
+    // offscreenWrapper.style.transformOrigin = 'center center';
+    offscreenWrapper.style.transform = 'none';
+    offscreenWrapper.style.position = 'relative';
+    offscreenWrapper.style.alignItems = 'center';
+    offscreenWrapper.style.justifyContent = 'center';
+    // offscreenWrapper.style.overflow = 'visible';
+    // offscreenWrapper.style.pointerEvents = 'none';
+    // offscreenWrapper.style.opacity = '0';
+    offscreenWrapper.style.zIndex = '9999999';
+
+    // deep clone
+    const clone = node.cloneNode(true) as HTMLDivElement;
+    clone.style.width = '100%';
+    clone.style.height = '100%';
+    clone.style.transform = 'none';
+    clone.style.transformOrigin = 'center center';
+
+    const cloneImg = clone.querySelector('img');
+    if (cloneImg && cloneImg instanceof HTMLImageElement) {
+      cloneImg.style.width = '100%';
+      cloneImg.style.height = '100%';
+      cloneImg.width = targetWidth;
+      cloneImg.height = targetHeight;
+    }
+    // Helper: Copy all computed styles (and children) from source to target
+    function copyComputedStyles(sourceEl: Element, targetEl: HTMLElement) {
+      const computed = window.getComputedStyle(sourceEl);
+      for (let i = 0; i < computed.length; i++) {
+        const key = computed[i];
+        try {
+          targetEl.style.setProperty(
+            key,
+            computed.getPropertyValue(key),
+            computed.getPropertyPriority(key)
+          );
+        } catch (err) {}
+      }
+    }
+    // --- Begin diagnostic for canvas tag overlays ---
+    const tagElems = clone.querySelectorAll('[class*="canvasTag"]');
+    if (tagElems.length === 0) {
+      // eslint-disable-next-line no-console
+      console.warn('No .canvasTag elements found in clone!');
+    } else {
+      tagElems.forEach((el) => {
+        const elem = el as HTMLElement;
+        // Find original
+        const original = node.querySelector(
+          `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`
+        );
+        if (original) {
+          copyComputedStyles(original, elem);
+          // Also style any .canvasTagContent child
+          const origContent = original.querySelector(
+            '[class*="canvasTagContent"]'
+          );
+          const cloneContent = elem.querySelector(
+            '[class*="canvasTagContent"]'
+          ) as HTMLElement | null;
+          if (origContent && cloneContent) {
+            copyComputedStyles(origContent, cloneContent);
+          }
+        }
+      });
+    }
+    // Log structure for debug
+    console.log('Canvas clone for html-to-image:', clone.innerHTML);
+    // --- End diagnostic ---
+
+    offscreenWrapper.appendChild(clone);
+    document.body.appendChild(offscreenWrapper);
 
     try {
-      const blob = await toBlob(node, {
+      const blob = await toBlob(offscreenWrapper, {
         cacheBust: true,
         pixelRatio,
+        width: 360,
+        height: targetHeight,
+
+        backgroundColor,
         style: {
-          width: `${measuredWidth}px`,
-          height: `${measuredHeight}px`,
+          width: `360px`,
+          height: `${targetHeight}px`,
           transform: 'none',
           transformOrigin: 'top left',
-          backgroundColor,
         },
       });
-
       if (!blob) {
         throw new Error('Failed to generate edited image');
       }
-
       const dataUrl = await blobToDataUrl(blob);
       const fileName = `zotok-canvas-${Date.now()}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
       return { blob, file, dataUrl };
     } finally {
-      if (previousInlineStyles.width) {
-        node.style.width = previousInlineStyles.width;
-      } else {
-        node.style.removeProperty('width');
-      }
-
-      if (previousInlineStyles.height) {
-        node.style.height = previousInlineStyles.height;
-      } else {
-        node.style.removeProperty('height');
-      }
-
-      if (previousInlineStyles.transform) {
-        node.style.transform = previousInlineStyles.transform;
-      } else {
-        node.style.removeProperty('transform');
-      }
-
-      if (previousInlineStyles.transformOrigin) {
-        node.style.transformOrigin = previousInlineStyles.transformOrigin;
-      } else {
-        node.style.removeProperty('transform-origin');
-      }
+      offscreenWrapper.remove();
     }
   }, [blobToDataUrl]);
 
@@ -440,85 +497,26 @@ export const GalleryViewScreen: React.FC = () => {
     }));
   };
 
-  const resetActiveTag = () => {
-    setActiveTagId(null);
-    setActiveControlTab('shape');
-  };
-
-  const closeShareSheet = useCallback(() => {
-    setOpenShareSheet(false);
-    setShareError(null);
-    setShareInfoMessage(null);
-    setSharePayload(null);
-  }, []);
-
-  const downloadShareImage = useCallback(() => {
-    if (!sharePayload?.dataUrl) return;
-    const link = document.createElement('a');
-    link.href = sharePayload.dataUrl;
-    link.download = `zotok-canvas-${Date.now()}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setShareInfoMessage(
-      'Edited image downloaded. Upload it to your preferred app to share.'
-    );
-  }, [sharePayload]);
-
-  const handleManualShare = useCallback(
-    async (platform: SharePlatform) => {
-      if (!sharePayload?.dataUrl) return;
-      const message =
-        selected.length > 1
-          ? `Check out ${selected.length} products from ZoTok Catalogue!`
-          : 'Check out this product from ZoTok Catalogue!';
-      const encodedMessage = encodeURIComponent(message);
-      const encodedDataUrl = encodeURIComponent(sharePayload.dataUrl);
-
-      const open = (url: string) =>
-        window.open(url, '_blank', 'noopener,noreferrer');
-
-      switch (platform) {
-        case 'whatsapp':
-          open(`https://wa.me/?text=${encodedMessage}%0A${encodedDataUrl}`);
-          break;
-        case 'facebook':
-          open(
-            `https://www.facebook.com/sharer/sharer.php?u=${encodedDataUrl}&quote=${encodedMessage}`
-          );
-          break;
-        case 'twitter':
-          open(
-            `https://twitter.com/intent/tweet?text=${encodedMessage}&url=${encodedDataUrl}`
-          );
-          break;
-        case 'instagram':
-          open('https://www.instagram.com/');
-          break;
-        default:
-          break;
-      }
-
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(sharePayload.dataUrl);
-          setShareInfoMessage(
-            'Edited image copied to clipboard. Paste it after the app opens.'
-          );
-        } catch {
-          setShareInfoMessage(
-            'If the image is not attached automatically, use the download option and upload it manually.'
-          );
-        }
-      }
-    },
-    [selected.length, sharePayload]
-  );
   useEffect(() => {
     if (!openShareSheet) {
       setShareInfoMessage(null);
     }
   }, [openShareSheet]);
+
+  function base64ToFile(base64: string, filename: string): File {
+    const arr = base64.split(',');
+    const mimeMatch = arr[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+
+    return new File([u8arr], filename, { type: mime });
+  }
 
   const handleShareClick = useCallback(async () => {
     if (isGeneratingSharePayload || imgs.length === 0) return;
@@ -536,55 +534,44 @@ export const GalleryViewScreen: React.FC = () => {
       const payload = await captureCanvasImage();
       setSharePayload(payload);
 
-      if (navigator.share) {
-        const activeImage = imgs[activeIndex];
-        const shareTitle = activeImage
-          ? `${activeImage.name} • ZoTok Catalogue`
-          : 'ZoTok Catalogue';
-        const shareText =
-          selected.length > 1
-            ? `Check out ${selected.length} products from ZoTok Catalogue!`
-            : 'Check out this product from ZoTok Catalogue!';
+      console.log('payload', payload?.dataUrl);
 
-        const shareData: ShareData = {
-          title: shareTitle,
+      const file = base64ToFile(payload?.dataUrl, 'zotok-canvas.png');
+
+      const activeImage = imgs[activeIndex];
+      const shareTitle = activeImage
+        ? `${activeImage.name} • ZoTok Catalogue`
+        : 'ZoTok Catalogue';
+      const shareText =
+        selected.length > 1
+          ? `Check out ${selected.length} products from ZoTok Catalogue!`
+          : 'Check out this product from ZoTok Catalogue!';
+
+      try {
+        await navigator.share({
+          files: [file],
           text: shareText,
-        };
-
-        if (
-          typeof navigator.canShare === 'function' &&
-          navigator.canShare({ files: [payload.file] })
-        ) {
-          shareData.files = [payload.file];
-        } else {
-          shareData.url = payload.dataUrl;
-        }
-
-        try {
-          await navigator.share(shareData);
-          setSharePayload(null);
+          title: shareTitle,
+        });
+        setSharePayload(null);
+        setIsGeneratingSharePayload(false);
+        return;
+      } catch (error) {
+        const err = error as DOMException;
+        if (err?.name === 'AbortError') {
           setIsGeneratingSharePayload(false);
           return;
-        } catch (error) {
-          const err = error as DOMException;
-          if (err?.name === 'AbortError') {
-            setIsGeneratingSharePayload(false);
-            return;
-          }
-          console.warn(
-            'Native share failed, falling back to manual share',
-            error
-          );
         }
+        console.warn(
+          'Native share failed, falling back to manual share',
+          error
+        );
       }
-
-      setOpenShareSheet(true);
     } catch (error) {
       console.error('Failed to prepare share payload', error);
       setShareError(
         'We could not generate the edited image. Please try again in a moment.'
       );
-      setOpenShareSheet(true);
     } finally {
       setIsGeneratingSharePayload(false);
     }
@@ -596,8 +583,6 @@ export const GalleryViewScreen: React.FC = () => {
     isGeneratingSharePayload,
     selected.length,
   ]);
-
-  console.log('galleryFolders', images, files, loading, error);
 
   if (!folderId) {
     return (
@@ -804,13 +789,13 @@ export const GalleryViewScreen: React.FC = () => {
                   '--canvas-shape-mask'
                 ] = `url(${SVGS.CanvasShapeActive})`;
               }
-
               return (
                 <div
                   key={tag.id}
                   className={`${styles.canvasTag} ${
                     isSelected ? styles.canvasTagSelected : ''
                   }`}
+                  data-canvas-tag-id={tag.id}
                   style={{
                     left: `${tag.x}%`,
                     top: `${tag.y}%`,
@@ -832,6 +817,7 @@ export const GalleryViewScreen: React.FC = () => {
                         ? styles.canvasTagBurst
                         : styles.canvasTagRect
                     }`}
+                    // Inline font and colors (override CSS vars)
                     style={{
                       ...tagStyle,
                       backgroundColor:
@@ -1032,84 +1018,6 @@ export const GalleryViewScreen: React.FC = () => {
                 </div>
               );
             })}
-          </div>
-        )}
-
-        {openShareSheet && (
-          <div className={styles.shareSheet} role="dialog" aria-modal="true">
-            <div className={styles.shareSheetContent}>
-              <div className={styles.shareSheetHeader}>Share via</div>
-              {shareError && (
-                <div className={styles.shareSheetError} role="alert">
-                  {shareError}
-                </div>
-              )}
-              {sharePayload?.dataUrl && (
-                <div className={styles.shareSheetPreview}>
-                  <img
-                    src={sharePayload.dataUrl}
-                    alt="Edited preview ready to share"
-                  />
-                  <button
-                    type="button"
-                    onClick={downloadShareImage}
-                    className={styles.shareSheetDownload}
-                  >
-                    Download edited image
-                  </button>
-                </div>
-              )}
-              {shareInfoMessage && (
-                <div
-                  className={styles.shareSheetInfo}
-                  role="status"
-                  aria-live="polite"
-                >
-                  {shareInfoMessage}
-                </div>
-              )}
-              <div className={styles.shareSheetButtons}>
-                <button
-                  type="button"
-                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonWhatsapp}`}
-                  onClick={() => handleManualShare('whatsapp')}
-                  disabled={!sharePayload}
-                >
-                  WhatsApp
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonInstagram}`}
-                  onClick={() => handleManualShare('instagram')}
-                  disabled={!sharePayload}
-                >
-                  Instagram
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonFacebook}`}
-                  onClick={() => handleManualShare('facebook')}
-                  disabled={!sharePayload}
-                >
-                  Facebook
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.shareSheetButton} ${styles.shareSheetButtonTwitter}`}
-                  onClick={() => handleManualShare('twitter')}
-                  disabled={!sharePayload}
-                >
-                  Twitter / X
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={closeShareSheet}
-                className={styles.cancelBtn}
-              >
-                Cancel
-              </button>
-            </div>
           </div>
         )}
       </div>
