@@ -328,7 +328,7 @@ export const useCatalogScreen = () => {
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
-        includeFields: ['title', 'sku', 'category', 'facets'],
+        includeFields: ['title', 'sku', 'category', 'facets', 'facetValues'],
         productVariantIds: pvIdsPayload,
         ...(searchKey?.length !== 0 ? {} : { groupByProduct: true }),
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
