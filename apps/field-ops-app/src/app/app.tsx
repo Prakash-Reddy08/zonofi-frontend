@@ -7,6 +7,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { BrowserRouter } from 'react-router-dom';
 import {
   LoadingScreen,
+  NetworkContextProvider,
   NotificationToastProvider,
   useInstaller,
 } from '@zonofi/seller-hub';
@@ -34,11 +35,13 @@ export function App() {
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
         <BrowserRouter>
           <div className="app-container">
-            <NotificationToastProvider>
-              <ErrorBoundary>
-                <AppNavigator />
-              </ErrorBoundary>
-            </NotificationToastProvider>
+            <NetworkContextProvider>
+              <NotificationToastProvider>
+                <ErrorBoundary>
+                  <AppNavigator />
+                </ErrorBoundary>
+              </NotificationToastProvider>
+            </NetworkContextProvider>
           </div>
         </BrowserRouter>
       </PersistGate>

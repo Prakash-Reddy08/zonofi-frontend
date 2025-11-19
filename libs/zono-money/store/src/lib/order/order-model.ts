@@ -494,6 +494,7 @@ export interface ActiveOrder {
   suggestedValueWithTax: string;
   taxAmount: string;
   discount: string;
+  inviteId?: string;
   fullFillmentLocationId: string;
   CFA: string;
   headDivisionName: null;

@@ -1,17 +1,12 @@
 import {
   CampaignDetails,
   CampaignMessage,
-  WhatsappTemplateData,
   CampaignDataProps,
   Product,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  CampaignMobilePreview,
-  processProductText,
-  processText,
-} from '../../create-campaigns/views';
+import { processProductText, processText } from '../../create-campaigns/views';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import {
@@ -98,14 +93,14 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const data_ = data.data;
       const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY'
+        (x) => x?.type === 'BODY',
       );
 
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL'
+        (x) => x?.type === 'CAROUSEL',
       );
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER'
+        (x) => x?.type === 'HEADER',
       );
 
       const headerDetails = {
@@ -123,7 +118,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1]
+          (_, index) => bodyTextValues[index - 1],
         ) ?? '';
 
       const productList =
@@ -161,7 +156,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
             )
               ? value
               : CampaignMessage.CUSTOM_MESSAGE,
@@ -200,9 +195,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
@@ -345,15 +340,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 ? campaignData.productView === 'LIST'
                   ? '#8C3CFF'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#d9d9d9'
-                  : '#D99100'
+                    ? '#d9d9d9'
+                    : '#D99100'
                 : '-',
               color: campaignData.productView
                 ? campaignData.productView === 'LIST'
                   ? '#fff'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#000'
-                  : '#fff'
+                    ? '#000'
+                    : '#fff'
                 : '#fff',
             }}
           >
@@ -361,8 +356,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
               ? campaignData.productView === 'LIST'
                 ? 'One Frame'
                 : campaignData.productView === 'CUSTOM'
-                ? 'Custom'
-                : 'Carousel'
+                  ? 'Custom'
+                  : 'Carousel'
               : '-'}
           </div>
         </div>
@@ -393,7 +388,7 @@ const MobilePreview = ({
         id: string;
         value: string;
       }[];
-    }
+    },
   ) => {
     const product = item.productVariants?.[0];
     return (
@@ -457,7 +452,7 @@ const MobilePreview = ({
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
-              theme
+              theme,
             )}
           </div>
         </div>
@@ -535,7 +530,7 @@ const MobilePreview = ({
               templateDescription: campaignData?.templateDescription ?? '',
             },
             theme,
-            true
+            true,
           )}
         </div>
       </div>
@@ -704,7 +699,7 @@ const MobilePreview = ({
               templateDescription: campaignData?.templateDescription ?? '',
             },
             theme,
-            true
+            true,
           )}
         </div>
       </div>
@@ -765,7 +760,7 @@ const MobilePreview = ({
               templateDescription: campaignData?.templateDescription ?? '',
             },
             theme,
-            true
+            true,
           )}
         </div>
       </div>

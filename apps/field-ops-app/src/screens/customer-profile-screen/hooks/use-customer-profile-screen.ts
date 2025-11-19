@@ -1,12 +1,15 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { SVGS } from '../../../assets';
 import { FIELD_OPS_ROUTES } from '@zonofi/seller-hub';
+import { getExtraDetails, useAppSelector } from '@zonofi/zono-money-store';
 
 export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
   console.log('test: customerId: ', customerId);
+
+  const customerData = useAppSelector(getExtraDetails);
 
   const modules: {
     moduleName: string;
@@ -54,7 +57,7 @@ export const useCustomerProfileScreen = () => {
   return {
     address: 'Nagole, Hyderabad',
     creditLimit: 0,
-    customerName: 'Apple Electronics Ltd',
+    customerName: customerData?.customerName || '',
     lastCheckin: 'Last Check-in by Arjun Rampal on 24/10/25',
     latestInvoice: {
       date: '24/10/25',
@@ -62,7 +65,7 @@ export const useCustomerProfileScreen = () => {
       invoiceName: 'INV8384000',
       invoiceValue: 2000000,
     },
-    mobileNumber: '+91 7022477834',
+    mobileNumber: `+${customerData?.mobile}` || '',
     modules,
     outStandingAmount: 2600000,
     onBack,

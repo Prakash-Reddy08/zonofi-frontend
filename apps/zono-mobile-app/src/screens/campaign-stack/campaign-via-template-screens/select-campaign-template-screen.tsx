@@ -7,7 +7,6 @@ import {
   updateHeaderSteps,
   getCurrentChannel,
   updateTemplateData,
-  WhatsappTemplateData,
   updateTemplateCampaignType,
   useGetWhatsappTemplatesMutation,
   MobileSiftScreen,
@@ -31,7 +30,7 @@ import {
   getSelectedFilterIds,
   ScreenWrapper,
 } from '@zonofi/zono-app';
-import { getConfigValue } from '@zonofi/common';
+import { WhatsappTemplateData, getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -68,7 +67,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES),
   );
   // api
   const [getTemplatesAPI, templatesResponse] =
@@ -79,7 +78,7 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   const templateType = useMemo(
     () => getSelectedFilterIds(appliedFilters, ListFilterKeys.TemplateType)[0],
-    [appliedFilters]
+    [appliedFilters],
   );
 
   // derived state
@@ -90,7 +89,7 @@ export const SelectCampaignTemplateScreen: React.FC<
     templates?.forEach((template) => {
       if (
         template.components.find(
-          (item) => item.type === TemplateComponentTypeEnum.carousel
+          (item) => item.type === TemplateComponentTypeEnum.carousel,
         )
       )
         carousalTemplates.push(template);
@@ -133,7 +132,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   const onTemplatePress = (template: WhatsappTemplateData) => {
     dispatch(updateTemplateData(template));
     const isTemplateCrousal = template?.components.some(
-      (item) => item.type === TemplateComponentTypeEnum.carousel
+      (item) => item.type === TemplateComponentTypeEnum.carousel,
     );
 
     const templateCampaignType = isTemplateCrousal

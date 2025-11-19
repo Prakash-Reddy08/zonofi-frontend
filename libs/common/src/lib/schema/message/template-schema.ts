@@ -41,12 +41,19 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
-export const componentSchema = z.object({
-  type: z.string(),
-  example: exampleSchema.optional(),
-  format: formatTypeSchema.optional(),
-  text: z.string().optional(),
-  buttons: z.array(buttonSchema).optional(),
+export const componentSchema: z.ZodType<any> = z.lazy(() =>
+  z.object({
+    type: z.string(),
+    example: exampleSchema.optional(),
+    format: formatTypeSchema.optional(),
+    text: z.string().optional(),
+    buttons: z.array(buttonSchema).optional(),
+    cards: z.array(cardSchema).optional(),
+  }),
+);
+
+const cardSchema = z.object({
+  components: z.array(componentSchema),
 });
 
 export const parameterSchema = z.object({
@@ -81,7 +88,7 @@ export const templateSchemaV2 = z.object({
       type: z.string(),
       parameters: z.array(parameterSchema).optional(),
       buttons: z.array(buttonSchema).optional(),
-    })
+    }),
   ),
   name: z.string(),
   language: z.object({
@@ -132,8 +139,8 @@ export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
         imageParameters?.length > 0
           ? 'IMAGE'
           : docParameters?.length > 0
-          ? 'DOCUMENT'
-          : 'TEXT',
+            ? 'DOCUMENT'
+            : 'TEXT',
     };
   });
 
@@ -141,7 +148,7 @@ export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
     ({ type, parameters = [] }) => ({
       type,
       parameters,
-    })
+    }),
   );
 
   return { [name]: { components: updatedComponents, params } };
@@ -161,23 +168,23 @@ export const transformSchemaV3toV1 = templateSchemaV3.transform((template) => {
       } else if (format === 'VIDEO') {
         parameters.push({
           type: 'video',
-          image: { link: example?.header_handle?.[0] || '' },
+          video: { link: example?.header_handle?.[0] || '' },
         });
       } else if (format === 'DOCUMENT') {
         parameters.push({
           type: 'document',
-          image: { link: example?.header_handle?.[0] || '' },
+          document: { link: example?.header_handle?.[0] || '' },
         });
       } else if (text) {
-        example?.body_text?.[0]?.forEach((text) =>
+        example?.body_text?.[0]?.forEach((text: string) =>
           parameters.push({
             type: 'text',
             text,
-          })
+          }),
         );
       }
       return { type, parameters };
-    }
+    },
   );
 
   return { [name]: { components, params } };
@@ -189,10 +196,16 @@ export const noIntentTemplateSchema = z.record(
     url: z.string(),
     caption: z.string(),
     filename: z.string().optional(),
-  })
+  }),
 );
 
 export const messageTemplateSchema = z.record(z.string(), templateSchema);
+
+export const sendMsgTemplateSchema = z.object({
+  components: templateComponents.optional(),
+  language: z.string().optional(),
+  name: z.string(),
+});
 
 export const mappedTemplateSchema = z.array(
   z.object({
@@ -200,5 +213,5 @@ export const mappedTemplateSchema = z.array(
     format: formatTypeSchema.optional(),
     text: z.string().optional(),
     parameters: z.array(parameterSchema),
-  })
+  }),
 );

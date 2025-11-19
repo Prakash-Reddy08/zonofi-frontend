@@ -1,4 +1,4 @@
-import { WhatsappTemplateData } from '@zonofi/seller-rtk-store';
+import { WhatsappTemplateData } from '@zonofi/common';
 import './campaign-description.scss';
 
 import React from 'react';

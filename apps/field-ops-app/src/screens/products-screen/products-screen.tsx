@@ -113,7 +113,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
           <div
             className="add-to-cart font-regular"
             onClick={() => {
-              navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART}/${customerId}`);
+              navigate(`/cart/${customerId}`);
             }}
           >
             <div className="add-to-cart-info">
