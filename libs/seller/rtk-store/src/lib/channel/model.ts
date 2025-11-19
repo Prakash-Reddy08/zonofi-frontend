@@ -1,4 +1,4 @@
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload, WhatsappTemplateData } from '@zonofi/common';
 import { CustomerSearchResponse } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
@@ -361,16 +361,6 @@ export interface GetWhatsappTemplateResponse {
   error_data: any;
   status: string;
   data: WhatsappTemplateData;
-}
-
-export interface WhatsappTemplateData {
-  name: string;
-  components: TemplateComponent[];
-  language: string;
-  status: string;
-  category: string;
-  id: string;
-  isCustomized?: boolean;
 }
 
 export interface GetCampaignCustomTemplatesRequest {

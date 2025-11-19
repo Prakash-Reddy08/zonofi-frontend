@@ -1,7 +1,7 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
-import { WhatsappTemplateData } from '../channel';
 import { CustomerSegment } from '../customers';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',

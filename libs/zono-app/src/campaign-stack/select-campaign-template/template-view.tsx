@@ -2,11 +2,11 @@ import { TouchableOpacity, View } from 'react-native';
 import { Text } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { WhatsappTemplateData } from '@zonofi/seller-rtk-store';
 import { CampaignHeaderSection } from './campaign-header-section';
 import { CampaignCarouselSection } from './campaign-carousel-section';
 import { CampaignTemplateMessageBody } from './campaign-template-message';
 import { TemplateComponentTypeEnum, processCampaignName } from '../helper';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 interface TemplateViewProps {
   template: WhatsappTemplateData;
@@ -18,15 +18,15 @@ export const TemplateView: React.FC<TemplateViewProps> = ({
   onTemplatePress,
 }) => {
   const bodyPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.body
+    (item) => item.type === TemplateComponentTypeEnum.body,
   );
 
   const carouselPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.carousel
+    (item) => item.type === TemplateComponentTypeEnum.carousel,
   );
 
   const headerPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.header
+    (item) => item.type === TemplateComponentTypeEnum.header,
   );
 
   return (
