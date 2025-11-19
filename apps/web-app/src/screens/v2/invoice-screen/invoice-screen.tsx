@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './invoice-screen.scss';
 import {
-  getWorkspaceId,
+  getCustomerInvite,
   useAppSelector,
   useLazyGetDocumentsQuery,
 } from '@zonofi/zono-money-store';
@@ -15,7 +15,8 @@ export const InvoiceScreen: React.FC = () => {
   const docNumber = searchParams?.get('docNumber');
   const { invoiceId } = params;
 
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller } = inviteDetails;
 
   const [pdfURL, setPdfURL] = useState<string>();
 
@@ -23,7 +24,7 @@ export const InvoiceScreen: React.FC = () => {
 
   useEffect(() => {
     getPDFUrlAPI({
-      workspaceId: workspaceId,
+      workspaceId: seller?.workspaceId,
       documentType: 'invoice',
       entityId: invoiceId,
       subType: subFolder,
