@@ -167,6 +167,9 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   src={updatedImageURL ? updatedImageURL : SVGS.DefaultProduct}
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
+                  onError={(e) => {
+                    e.currentTarget.src = SVGS.DefaultProduct;
+                  }}
                 />
                 {/* <img
                   src={selectedImage}
