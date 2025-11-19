@@ -97,8 +97,6 @@ export const GalleryViewScreen: React.FC = () => {
     shape: CanvasTagShape;
   }
 
-  type SharePlatform = 'whatsapp' | 'instagram' | 'facebook' | 'twitter';
-
   interface SharePayload {
     blob: Blob;
     file: File;
@@ -215,7 +213,8 @@ export const GalleryViewScreen: React.FC = () => {
     offscreenWrapper.style.width = `${targetWidth}px`;
     offscreenWrapper.style.height = `${targetHeight}px`;
 
-    // offscreenWrapper.style.background = backgroundColor;
+    // FIX: Always set background for iOS/Safari PNG/JPG composition
+    offscreenWrapper.style.background = backgroundColor || '#111111';
     offscreenWrapper.style.display = 'flex';
     // offscreenWrapper.style.transformOrigin = 'center center';
     offscreenWrapper.style.transform = 'none';
