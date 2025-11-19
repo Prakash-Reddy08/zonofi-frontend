@@ -5,6 +5,8 @@ import {
   GetGroupMembersRequest,
   GetGroupMembersResponse,
   GetScheduleRequest,
+  GetTripSummaryRequest,
+  GetTripSummaryResponse,
   RouteScheduleResponse,
 } from './field-ops-model';
 
@@ -47,6 +49,18 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getTripSummary: builder.query<
+      GetTripSummaryResponse[],
+      GetTripSummaryRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/trip/upload-summary',
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -55,4 +69,5 @@ export const {
   useLazyGetBeatPlanCustomerListQuery,
   useLazyGetRouteScheduleQuery,
   useLazyGetGroupMembersQuery,
+  useLazyGetTripSummaryQuery,
 } = FieldOpsApi;
