@@ -3,13 +3,13 @@ import { handleDownload } from '../../helper';
 import {
   ErrorVariants,
   Invoice,
-  SendInvoiceRequest,
+  PublishMessagePayload,
   dispatch,
   getSelectedItems,
   getWorkspaceId,
   showToast,
   useAppSelector,
-  useSendInvoiceMutation,
+  usePublishMessageMutation,
 } from '@zonofi/zono-money-store';
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
@@ -19,7 +19,7 @@ export const useInvoiceDownload = (id?: string) => {
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
-  const [sendInvoiceApi, sendInvoiceApiResponse] = useSendInvoiceMutation();
+  const [sendInvoiceApi, sendInvoiceApiResponse] = usePublishMessageMutation();
 
   const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null>(null);
   const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
@@ -50,7 +50,7 @@ export const useInvoiceDownload = (id?: string) => {
     if (selectedInvoicesMap?.length === 0) return;
     console.log('selectedInvoicesMap : ', selectedInvoicesMap);
 
-    const payload: SendInvoiceRequest[] = selectedInvoicesMap.map(
+    const payload: PublishMessagePayload[] = selectedInvoicesMap.map(
       (invoice: Invoice) => {
         const messageId = uuidv4();
         const inviteIds = [invoice.inviteId];
@@ -66,21 +66,18 @@ export const useInvoiceDownload = (id?: string) => {
         ];
 
         return {
-          body: {
-            inviteIds,
-            sellerWorkspaceId,
-            message: {
-              type: MessageType.INVOICE_LIST,
-              _id: messageId,
-              cAt: moment().valueOf().toString(),
-              chnType: 'C',
-              _v: 2,
-              source: 'system',
-              data: newData,
-            },
+          sellerWorkspaceId,
+          inviteIds,
+          message: {
+            type: MessageType.INVOICE_LIST,
+            _id: messageId,
+            cAt: moment().valueOf().toString(),
+            chnType: 'C',
+            _v: 2,
+            source: 'system',
+            data: newData,
           },
-          params: { sellerWorkspaceId },
-        };
+        } as PublishMessagePayload;
       }
     );
 

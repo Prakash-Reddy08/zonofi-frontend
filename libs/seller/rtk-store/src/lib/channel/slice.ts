@@ -5,7 +5,6 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
-  WhatsappTemplateData,
   ChannelTypeEnum,
   ChannelThread,
 } from './model';
@@ -19,6 +18,7 @@ import { isNull, isUndefined } from 'lodash';
 import { MultiToastType, UnreadMessageCount } from '../helpers';
 import { IssueStatus } from '../thread';
 import { getUnreadMesssageCount } from '../message';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -126,7 +126,7 @@ export const commsSlice = createSlice({
   reducers: {
     addRecentThreadSearchList(
       state,
-      action: PayloadAction<RecentThreadSearcList[]>
+      action: PayloadAction<RecentThreadSearcList[]>,
     ) {
       state.recentThreadSearchList = action.payload;
     },
@@ -135,7 +135,7 @@ export const commsSlice = createSlice({
     },
     updateChannelListForUnread(
       state,
-      action: PayloadAction<UpdateChannelListForUnreadParams>
+      action: PayloadAction<UpdateChannelListForUnreadParams>,
     ) {
       const data: { folders: Record<string, StoredFolder> } = {
         folders: state.tempFolderData,
@@ -177,8 +177,8 @@ export const commsSlice = createSlice({
           channel.channelSubType === 'WA'
             ? state.waChannels
             : channel.type === 'app'
-            ? state.appChannels
-            : state.channels;
+              ? state.appChannels
+              : state.channels;
 
         if (targetState[channel.id]) {
           targetState[channel.id] = {
@@ -191,7 +191,7 @@ export const commsSlice = createSlice({
       });
 
       state.folders = Object.fromEntries(
-        folders.map((folder) => [folder.id, folder])
+        folders.map((folder) => [folder.id, folder]),
       );
       state.tempFolderData = state.folders;
     },
@@ -221,7 +221,7 @@ export const commsSlice = createSlice({
     },
     updateThreadTabNavigationValue(
       state,
-      action: PayloadAction<ChannelTypeEnum>
+      action: PayloadAction<ChannelTypeEnum>,
     ) {
       state.threadTabNavigationValue = action.payload;
     },
@@ -233,13 +233,13 @@ export const commsSlice = createSlice({
     },
     updateGreaterThanChannelsFetchedForNotFoundChannel(
       state,
-      action: PayloadAction<boolean>
+      action: PayloadAction<boolean>,
     ) {
       state.greaterThanChannelsFetchedForNotFoundChannel = action.payload;
     },
     updateLessThanChannelsFetchedForNotFoundChannel(
       state,
-      action: PayloadAction<boolean>
+      action: PayloadAction<boolean>,
     ) {
       state.lessThanChannelsFetchedForNotFoundChannel = action.payload;
     },
@@ -248,7 +248,7 @@ export const commsSlice = createSlice({
     },
     upsertChannel(
       state,
-      action: PayloadAction<Record<string, Partial<ChannelDetails>>>
+      action: PayloadAction<Record<string, Partial<ChannelDetails>>>,
     ) {
       const data = action.payload;
 
@@ -274,10 +274,10 @@ export const commsSlice = createSlice({
           type === ChannelTypeEnum.CUSTOMERTHREAD
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
-            ? state.issueThreads
-            : type === ChannelTypeEnum.GROUPTHREAD
-            ? state.groupThreads
-            : state.channels;
+              ? state.issueThreads
+              : type === ChannelTypeEnum.GROUPTHREAD
+                ? state.groupThreads
+                : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
           targetState[cId] = updatedData as ChannelDetails;
@@ -296,7 +296,7 @@ export const commsSlice = createSlice({
       const channelId = action.payload;
       const allChannels = Object.entries({ ...state.channels });
       const filteredChannels = allChannels.filter(
-        ([key, _v]) => key !== channelId
+        ([key, _v]) => key !== channelId,
       );
       state.channels = Object.fromEntries(filteredChannels);
       const newChannelId = Object.keys(state.channels)[0];
@@ -384,15 +384,15 @@ export const commsSlice = createSlice({
       communicationApi.endpoints.getChannels.matchFulfilled,
       (state, action) => {
         commsSlice.caseReducers.addChannelsAndFolders(state, action);
-      }
+      },
     );
     builder.addMatcher(
       communicationApi.endpoints.getChannelDetails.matchFulfilled,
       (state, action) => {
         const channelData: Partial<ChannelDetails> = Object.fromEntries(
           Object.entries(action.payload).filter(
-            ([_key, value]) => !isNull(value) && !isUndefined(value)
-          )
+            ([_key, value]) => !isNull(value) && !isUndefined(value),
+          ),
         );
         const { id = '', channelName } = channelData;
         const oldChannelName = {
@@ -413,7 +413,7 @@ export const commsSlice = createSlice({
           },
         };
         commsSlice.caseReducers.upsertChannel(state, payload);
-      }
+      },
     );
     builder.addMatcher(
       communicationApi.endpoints.deleteChannelV2.matchFulfilled,
@@ -424,7 +424,7 @@ export const commsSlice = createSlice({
           payload: channelId,
         };
         commsSlice.caseReducers.removeChannel(state, payload);
-      }
+      },
     );
     builder.addMatcher(
       communicationApi.endpoints.leaveChannel.matchFulfilled,
@@ -436,13 +436,13 @@ export const commsSlice = createSlice({
         };
         commsSlice.caseReducers.removeChannel(state, payload);
         commsSlice.caseReducers.removeThread(state, payload);
-      }
+      },
     );
     builder.addMatcher(
       communicationApi.endpoints.getWhatsappTemplates.matchFulfilled,
       (state, action) => {
         state.whatsappTemplateData = action.payload;
-      }
+      },
     );
   },
 });
@@ -480,42 +480,42 @@ export const getCommsSliceState = (rootState: RootState): CommsState =>
 
 export const getCurrentChannelId = createSelector(
   getCommsSliceState,
-  (state) => state.currentChannelId
+  (state) => state.currentChannelId,
 );
 
 export const getAllRecentThreadSearchList = createSelector(
   getCommsSliceState,
-  (state) => state.recentThreadSearchList
+  (state) => state.recentThreadSearchList,
 );
 
 export const getAllChannels = createSelector(
   getCommsSliceState,
-  (state) => state.channels
+  (state) => state.channels,
 );
 
 export const getAllFolders = createSelector(
   getCommsSliceState,
-  (state) => state.folders
+  (state) => state.folders,
 );
 
 export const getWaConfigId = createSelector(
   getCommsSliceState,
-  (state) => state.waConfigId
+  (state) => state.waConfigId,
 );
 
 export const getNotFoundChannelId = createSelector(
   getCommsSliceState,
-  (state) => state.notFoundChannelId
+  (state) => state.notFoundChannelId,
 );
 
 export const getGreaterThanChannelsFetchedForNotFoundChannel = createSelector(
   getCommsSliceState,
-  (state) => state.greaterThanChannelsFetchedForNotFoundChannel
+  (state) => state.greaterThanChannelsFetchedForNotFoundChannel,
 );
 
 export const getLessThanChannelsFetchedForNotFoundChannel = createSelector(
   getCommsSliceState,
-  (state) => state.lessThanChannelsFetchedForNotFoundChannel
+  (state) => state.lessThanChannelsFetchedForNotFoundChannel,
 );
 
 export const getCurrentChannel = createSelector(getCommsSliceState, (state) =>
@@ -528,46 +528,46 @@ export const getCurrentChannel = createSelector(getCommsSliceState, (state) =>
         ...state.issueThreads,
         ...state.groupThreads,
       }[state.currentChannelId]
-    : undefined
+    : undefined,
 );
 
 export const getActionToastData = createSelector(
   getCommsSliceState,
-  (state) => state?.actionToastData
+  (state) => state?.actionToastData,
 );
 
 export const getInviteChannelData = createSelector(
   getCommsSliceState,
-  (state) => state?.inviteChannelData
+  (state) => state?.inviteChannelData,
 );
 
 export const getChannelListSearchQuery = createSelector(
   getCommsSliceState,
-  (state) => state?.channelListSearchQuery
+  (state) => state?.channelListSearchQuery,
 );
 
 export const getIsUnreadSwitchEnabled = createSelector(
   getCommsSliceState,
-  (state) => state?.isUnreadSwitchEnabled
+  (state) => state?.isUnreadSwitchEnabled,
 );
 
 export const getChannelMemberRoleLoader = createSelector(
   getCommsSliceState,
-  (state) => state?.channelMemberRoleLoader
+  (state) => state?.channelMemberRoleLoader,
 );
 
 export const getAllWaChannels = createSelector(
   getCommsSliceState,
-  (state) => state.waChannels
+  (state) => state.waChannels,
 );
 
 export const getAllAppChannels = createSelector(
   getCommsSliceState,
-  (state) => state?.appChannels
+  (state) => state?.appChannels,
 );
 
 export const getCustomerThreads = createSelector(getCommsSliceState, (state) =>
-  Object.values(state.customerThreads)
+  Object.values(state.customerThreads),
 );
 
 export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
@@ -576,7 +576,7 @@ export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
   const issues = threads.filter(
     (thread) =>
       thread.issueStatus !== IssueStatus.CLOSED ||
-      (unreadCount?.[thread?.id]?.count ?? 0) > 0
+      (unreadCount?.[thread?.id]?.count ?? 0) > 0,
   );
   return issues;
 });
@@ -586,19 +586,19 @@ export const getClosedIssueThreads = createSelector(
   (state) => {
     const threads = Object.values(state.issueThreads);
     const issues = threads.filter(
-      (thread) => thread.issueStatus === IssueStatus.CLOSED
+      (thread) => thread.issueStatus === IssueStatus.CLOSED,
     );
     return issues;
-  }
+  },
 );
 
 export const getAllIssueThreads = createSelector(
   getCommsSliceState,
-  (state) => state.issueThreads
+  (state) => state.issueThreads,
 );
 
 export const getGroupThreads = createSelector(getCommsSliceState, (state) =>
-  Object.values(state.groupThreads)
+  Object.values(state.groupThreads),
 );
 
 export const getAllChannelsAndThreads = createSelector(
@@ -610,52 +610,52 @@ export const getAllChannelsAndThreads = createSelector(
     ...state.customerThreads,
     ...state.issueThreads,
     ...state.groupThreads,
-  })
+  }),
 );
 
 export const getThreadTabNavigationValue = createSelector(
   getCommsSliceState,
-  (state) => state.threadTabNavigationValue
+  (state) => state.threadTabNavigationValue,
 );
 
 export const getWhatsappTemplateData = createSelector(
   getCommsSliceState,
-  (state) => state.whatsappTemplateData
+  (state) => state.whatsappTemplateData,
 );
 
 export const getLogInTracked = createSelector(
   getCommsSliceState,
-  (state) => state.logInTracked
+  (state) => state.logInTracked,
 );
 
 export const getIsSessionStarted = createSelector(
   getCommsSliceState,
-  (state) => state.isSessionStarted
+  (state) => state.isSessionStarted,
 );
 
 export const getZoeyChannel = createSelector(
   getCommsSliceState,
-  (state) => state.zoaiChannel
+  (state) => state.zoaiChannel,
 );
 
 export const getCommonThreads = createSelector(
   getCommsSliceState,
-  (state) => state.commonThreads
+  (state) => state.commonThreads,
 );
 
 export const getCustomerIssueThreadsMap = createSelector(
   getCommsSliceState,
-  (state) => state.customersIssueThreadsMap
+  (state) => state.customersIssueThreadsMap,
 );
 
 export const getUserChannelGroups = createSelector(
   getCommsSliceState,
-  (state) => state.channelGroups
+  (state) => state.channelGroups,
 );
 
 export const getShowTypingIndicator = createSelector(
   getCommsSliceState,
-  (state) => state.showTypingIndicator
+  (state) => state.showTypingIndicator,
 );
 
 export const getChannelById = (channelId: string) =>
@@ -669,5 +669,5 @@ export const getChannelById = (channelId: string) =>
         ...state.customerThreads,
         ...state.issueThreads,
         ...state.groupThreads,
-      }?.[channelId])
+      })?.[channelId],
   );

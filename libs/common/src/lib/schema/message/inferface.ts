@@ -16,8 +16,10 @@ import {
   messageTemplateSchema,
   noIntentTemplateSchema,
   parameterSchema,
+  sendMsgTemplateSchema,
   templateComponents,
   templateSchema,
+  templateSchemaV3,
 } from './template-schema';
 import {
   invoiceListItemSchema,
@@ -61,6 +63,8 @@ export type TemplateComponents = z.infer<typeof templateComponents>;
 
 export type Template = z.infer<typeof templateSchema>;
 
+export type WhatsappTemplateData = z.infer<typeof templateSchemaV3>;
+
 export type InvoiceListItem = z.infer<typeof invoiceListItemSchema>;
 
 export type PriceListItem = z.infer<typeof pricelistItemSchema>;
@@ -86,6 +90,8 @@ export type InteractiveFlowAction = z.infer<typeof flowActionSchema>;
 export type Parameters = z.infer<typeof parameterSchema>;
 
 export type ContactsTemplate = z.infer<typeof contactTemplateSchema>;
+
+export type SendMsgTemplate = z.infer<typeof sendMsgTemplateSchema>;
 
 export interface MenuItem {
   title: string;
