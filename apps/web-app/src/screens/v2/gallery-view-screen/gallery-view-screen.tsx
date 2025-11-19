@@ -215,7 +215,7 @@ export const GalleryViewScreen: React.FC = () => {
     offscreenWrapper.style.width = `${targetWidth}px`;
     offscreenWrapper.style.height = `${targetHeight}px`;
 
-    offscreenWrapper.style.background = backgroundColor;
+    // offscreenWrapper.style.background = backgroundColor;
     offscreenWrapper.style.display = 'flex';
     // offscreenWrapper.style.transformOrigin = 'center center';
     offscreenWrapper.style.transform = 'none';
@@ -225,7 +225,7 @@ export const GalleryViewScreen: React.FC = () => {
     // offscreenWrapper.style.overflow = 'visible';
     // offscreenWrapper.style.pointerEvents = 'none';
     // offscreenWrapper.style.opacity = '0';
-    offscreenWrapper.style.zIndex = '9999';
+    offscreenWrapper.style.zIndex = '9999999';
 
     // deep clone
     const clone = node.cloneNode(true) as HTMLDivElement;
