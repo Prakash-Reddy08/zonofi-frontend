@@ -1,23 +1,42 @@
 import {
+  Line,
   ProductCardVariant,
   ProductVariant,
+  addBulkItemsToCart,
+  clearCartByCustomer,
   dispatch,
   getCartByCustomer,
+  getWorkspaceId,
   removeItemFromCart,
   updateItemInCart,
+  useAddItemToActiveOrderMutation,
   useAppSelector,
+  useCheckoutOrdersMutation,
 } from '@zonofi/zono-money-store';
 import './offline-cart-screen-content.scss';
 import { SVGS } from '../../assets';
 import { useParams } from 'react-router-dom';
 import { CartCard } from '../cart-card/cart-card';
 import { OrderProductActionType } from '../../constants';
+import { useEffect, useMemo } from 'react';
+import { getFormattedAmount } from '@zonofi/common';
+import { CircularProgress } from '@mui/material';
+import { useNetworkContext } from '../../network';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const { customerId } = useParams();
+
+  const { networkStatus } = useNetworkContext();
+
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
   );
+
+  const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
+    useAddItemToActiveOrderMutation();
+  const [cartCheckoutAPI, cartCheckoutAPIResponse] =
+    useCheckoutOrdersMutation();
 
   const onProductRemoveAndUpdate = (
     productVariant: ProductVariant,
@@ -48,6 +67,95 @@ export const OfflineCartScreenContent: React.FC = () => {
       );
     }
   };
+
+  const orderSummary = useMemo(() => {
+    let skuCount = cartData?.lines?.length;
+    let quantity = cartData?.lines?.reduce((acc, i) => {
+      return acc + (i?.quantity || 0);
+    }, 0);
+    let orderAmount =
+      cartData?.orderAmount ||
+      cartData?.lines?.reduce((acc, i) => {
+        return acc + Number(i?.unitPrice) * (i?.quantity || 1);
+      }, 0) ||
+      0;
+    let schemeSaving = 0;
+    let tax = cartData?.tax || 0;
+    return {
+      skuCount,
+      quantity,
+      orderAmount,
+      schemeSaving: schemeSaving,
+      grossAmount: orderAmount + schemeSaving,
+      tax,
+      orderValue: orderAmount + tax,
+    };
+  }, [cartData]);
+
+  const isSynced = useMemo(
+    () =>
+      cartData?.lines?.every(
+        (line) => line?.id !== undefined && line?.id !== null
+      ),
+    [cartData]
+  );
+
+  const onClickSync = () => {
+    let lines: Line[] =
+      cartData?.lines?.map((i) => {
+        return {
+          operator: 'add',
+          productVariantId: i?.productVariantId,
+          quantity: i?.quantity || 1,
+        };
+      }) || [];
+    console.log('lines: ', lines);
+    lines &&
+      lines?.length > 0 &&
+      addItemToActiveOrderAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        lines: lines,
+      });
+  };
+
+  const onClickCheckout = () => {
+    if (cartData?.poFileId) {
+      cartCheckoutAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        poFileIds: [cartData?.poFileId],
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (addItemToActiveOrderAPIResponse?.isSuccess) {
+      let orderInfo = addItemToActiveOrderAPIResponse?.data?.orders?.[0];
+      dispatch(
+        addBulkItemsToCart({
+          customerId: customerId || '',
+          orderAmount: Number(orderInfo?.suggestedValueWithTax),
+          tax: Number(orderInfo?.taxAmount),
+          poFileId: orderInfo?.pofileId,
+          lines: orderInfo?.orderLine,
+        })
+      );
+    }
+  }, [addItemToActiveOrderAPIResponse]);
+
+  useEffect(() => {
+    if (cartCheckoutAPIResponse?.isSuccess && customerId) {
+      dispatch(clearCartByCustomer(customerId));
+    }
+  }, [cartCheckoutAPIResponse]);
+
+  console.log(
+    'addItemToActiveOrderAPIResponse?.data: ',
+    addItemToActiveOrderAPIResponse?.data,
+    ' networkStatus : ',
+    networkStatus
+  );
 
   return (
     <div className="offline-cart-content">
@@ -128,82 +236,126 @@ export const OfflineCartScreenContent: React.FC = () => {
           })}
         </div>
       </div>
+
+      {/* BILL SUMMARY */}
       <div className="offline-cart-billing-summary">
         <div className="offline-cart-billing-summary-header font-semibold">
           <img src={SVGS.BillIcon} alt="bill summary icon" /> Order Summary
         </div>
+
         <div className="offline-cart-billing-summary-bill">
+          {/* Row 1 */}
           <div className="offline-cart-billing-summary-bill-section font-regular">
-            <div className="offline-cart-billing-summary-bill-section-content">
-              <span className="offline-cart-billing-summary-content-text">
-                Total Items
-              </span>
-              <span className="offline-cart-billing-summary-content-value">
-                2
-              </span>
-            </div>
-            <div className="offline-cart-billing-summary-bill-section-content">
-              <span className="offline-cart-billing-summary-content-text">
-                Total Quantity
-              </span>
-              <span className="offline-cart-billing-summary-content-value">
-                14
-              </span>
-            </div>
+            <SummaryRow label="Total Items" value={orderSummary.skuCount} />
+            <SummaryRow label="Total Quantity" value={orderSummary.quantity} />
           </div>
+
+          {/* Row 2 */}
           <div className="offline-cart-billing-summary-bill-section font-regular">
-            <div className="offline-cart-billing-summary-bill-section-content">
-              <span className="offline-cart-billing-summary-content-tex">
-                Order Amount
-              </span>
-              <span className="offline-cart-billing-summary-content-value">
-                ₹2
-              </span>
-            </div>
-            <div className="offline-cart-billing-summary-bill-section-content font-regular">
-              <span className="offline-cart-billing-summary-content-text">
-                Schema Savings
-              </span>
-              <span className="offline-cart-billing-summary-content-value green">
-                -₹0
-              </span>
-            </div>
+            <SummaryRow
+              label="Order Amount"
+              value={getFormattedAmount(orderSummary.orderAmount)}
+            />
+            <SummaryRow
+              label="Schema Savings"
+              value={`-${getFormattedAmount(orderSummary.schemeSaving)}`}
+              valueClass="green"
+            />
           </div>
+
+          {/* Row 3 */}
           <div className="offline-cart-billing-summary-bill-section font-regular">
-            <div className="offline-cart-billing-summary-bill-section-content">
-              <span className="offline-cart-billing-summary-content-tex">
-                Gross Amount
-              </span>
-              <span className="offline-cart-billing-summary-content-value">
-                ₹560
-              </span>
-            </div>
-            <div className="offline-cart-billing-summary-bill-section-content font-regular">
-              <span className="offline-cart-billing-summary-content-text">
-                GST Tax
-              </span>
-              <span className="offline-cart-billing-summary-content-value green">
-                + ₹20
-              </span>
-            </div>
+            <SummaryRow
+              label="Gross Amount"
+              value={getFormattedAmount(orderSummary.grossAmount)}
+            />
+            <SummaryRow
+              label="GST Tax"
+              value={`+${getFormattedAmount(orderSummary.tax)}`}
+            />
           </div>
+
+          {/* FINAL TOTAL */}
           <div className="offline-cart-billing-summary-bill-section font-semibold">
             <div className="offline-cart-billing-summary-bill-section-content">
               <div className="offline-cart-billing-summary-bill-section-content-total">
-                <span className="offline-cart-billing-summary-bill-section-content-total-key font-semibold">
-                  Estimated Order Value
-                </span>
+                <span className="font-semibold">Estimated Order Value</span>
                 <span className="offline-cart-billing-summary-bill-section-content-total-subKey">
                   Incl. all taxes and charges
                 </span>
               </div>
               <span className="offline-cart-billing-summary-bill-section-content-totalValue font-semibold">
-                ₹580
+                {getFormattedAmount(orderSummary.orderValue)}
               </span>
             </div>
           </div>
         </div>
       </div>
+
+      {/* FOOTER */}
+      {isSynced ? (
+        <div className="offline-cart-button-section">
+          <div className="offline-cart-button-section-checkout">
+            <button
+              className="offline-cart-button-section-checkout-button font-bold"
+              onClick={onClickCheckout}
+            >
+              {cartCheckoutAPIResponse?.isLoading ? (
+                <CircularProgress size={20} style={{ color: '#fff' }} />
+              ) : (
+                <>Checkout</>
+              )}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="offline-cart-button-section">
+          <div className="offline-cart-button-section-warning">
+            <span className="font-semibold">
+              Amount are only a cart estimate. Connect to the internet and click
+              ‘Sync’ to fetch the actual details and values.
+            </span>
+          </div>
+          <div
+            className="offline-cart-button-section-sync"
+            aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
+          >
+            <button
+              className={`offline-cart-button-section-sync-button ${
+                cartData?.lines && cartData?.lines?.length > 0 && networkStatus
+                  ? ''
+                  : 'disabled'
+              } font-bold`}
+              onClick={onClickSync}
+            >
+              {addItemToActiveOrderAPIResponse?.isLoading ? (
+                <CircularProgress size={20} style={{ color: '#fff' }} />
+              ) : (
+                <>Sync Cart</>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
+const SummaryRow = ({
+  label,
+  value,
+  valueClass = '',
+}: {
+  label: string;
+  value: any;
+  valueClass?: string;
+}) => (
+  <div className="offline-cart-billing-summary-bill-section-content">
+    <span className="offline-cart-billing-summary-content-text">{label}</span>
+    <span
+      className={`offline-cart-billing-summary-content-value ${valueClass}`}
+    >
+      {value}
+    </span>
+  </div>
+);

@@ -345,6 +345,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   useEffect(() => {
     if (removeProductFromCampaignResponse?.isSuccess) {
+      setParsedSelectedProducts(false);
       getCampaignProduct();
     }
   }, [removeProductFromCampaignResponse]);
@@ -387,8 +388,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           ...(!_.isUndefined(searchText)
             ? {}
             : !_.isEmpty(searchKey)
-            ? { searchKey }
-            : {}),
+              ? { searchKey }
+              : {}),
           includeFacets: true,
           includeDivisions: true,
           includeCategoryCodesList: true,

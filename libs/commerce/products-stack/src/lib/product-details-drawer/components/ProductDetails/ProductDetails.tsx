@@ -171,6 +171,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     boxQuantity: productDetails?.caseSize?.toString() || '-',
     categories: productDetails?.categories || [],
     facets: productDetails?.facets || [],
+    // headerDivsion: productDetails.division?.[0]?.headDivision,
+    // divisions: productDetails?.division?.[0]?.divisionCode
+    headerDivsion: productDetails.division?.[0]?.headDivision
+      ? {
+          value: productDetails.division?.[0]?.headDivision.code || '',
+          label: productDetails.division?.[0]?.headDivision.name || '',
+        }
+      : null,
+    divisions: productDetails?.division?.[0]?.name || '',
     // isFreeProduct: productDetails.isFreeProduct || false
   };
 

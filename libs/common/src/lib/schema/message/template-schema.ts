@@ -23,6 +23,19 @@ const normalizedParameterTypeSchema = z
   .transform((val) => val.toLowerCase())
   .pipe(parameterTypeSchema);
 
+export const componentTypeSchema = z.enum([
+  'HEADER',
+  'BODY',
+  'FOOTER',
+  'BUTTONS',
+  'CAROUSEL',
+]);
+
+const normalizedComponentTypeSchema = z
+  .string()
+  .transform((val) => val.toUpperCase())
+  .pipe(componentTypeSchema);
+
 const exampleSchema = z.object({
   header_handle: z.array(z.string()).optional(),
   body_text: z.array(z.array(z.string())).optional(),
@@ -41,12 +54,30 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
-export const componentSchema = z.object({
-  type: z.string(),
-  example: exampleSchema.optional(),
-  format: formatTypeSchema.optional(),
-  text: z.string().optional(),
-  buttons: z.array(buttonSchema).optional(),
+type Component = {
+  type: string;
+  example?: z.infer<typeof exampleSchema>;
+  format?: z.infer<typeof formatTypeSchema>;
+  text?: string;
+  buttons?: z.infer<typeof buttonSchema>[];
+  cards?: Array<{
+    components: Component[];
+  }>;
+};
+
+export const componentSchema: z.ZodType<Component> = z.lazy(() =>
+  z.object({
+    type: normalizedComponentTypeSchema,
+    example: exampleSchema.optional(),
+    format: formatTypeSchema.optional(),
+    text: z.string().optional(),
+    buttons: z.array(buttonSchema).optional(),
+    cards: z.array(cardSchema).optional(),
+  })
+);
+
+const cardSchema = z.object({
+  components: z.array(componentSchema),
 });
 
 export const parameterSchema = z.object({
@@ -161,15 +192,15 @@ export const transformSchemaV3toV1 = templateSchemaV3.transform((template) => {
       } else if (format === 'VIDEO') {
         parameters.push({
           type: 'video',
-          image: { link: example?.header_handle?.[0] || '' },
+          video: { link: example?.header_handle?.[0] || '' },
         });
       } else if (format === 'DOCUMENT') {
         parameters.push({
           type: 'document',
-          image: { link: example?.header_handle?.[0] || '' },
+          document: { link: example?.header_handle?.[0] || '' },
         });
       } else if (text) {
-        example?.body_text?.[0]?.forEach((text) =>
+        example?.body_text?.[0]?.forEach((text: string) =>
           parameters.push({
             type: 'text',
             text,
@@ -193,6 +224,12 @@ export const noIntentTemplateSchema = z.record(
 );
 
 export const messageTemplateSchema = z.record(z.string(), templateSchema);
+
+export const sendMsgTemplateSchema = z.object({
+  components: templateComponents.optional(),
+  language: z.string().optional(),
+  name: z.string(),
+});
 
 export const mappedTemplateSchema = z.array(
   z.object({

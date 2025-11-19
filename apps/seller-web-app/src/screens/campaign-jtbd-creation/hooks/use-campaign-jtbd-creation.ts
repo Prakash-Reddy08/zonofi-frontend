@@ -6,7 +6,6 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
-  WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
   SelectedTemplate,
@@ -33,6 +32,7 @@ import {
   getFileSize,
 } from '@zonofi/shared';
 import {
+  WhatsappTemplateData,
   checkIsValidFile,
   convertKebabToRegular,
   uploadVideoToS3,
@@ -148,7 +148,6 @@ const getCampaignTemplateResponse = (
         };
       });
 
-      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
       return {
         campaignTitle: convertKebabToRegular(
           campaign?.name

@@ -3,12 +3,15 @@ import {
   NetworkStatus,
   OfflineCartScreenContent,
   TouchableOpacity,
+  useNetworkContext,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useOfflineCartScreen } from './use-offline-cart-screen';
 
 export const OfflineCartScreen: React.FC = () => {
+  const { networkStatus } = useNetworkContext();
+
   const navigate = useNavigate();
   const { customerId } = useParams();
 
@@ -43,7 +46,7 @@ export const OfflineCartScreen: React.FC = () => {
       }}
       disableScroll
     >
-      <OfflineCartScreenContent />
+      <OfflineCartScreenContent key={`${networkStatus}`} />
     </ScreenWrapper>
   );
 };
