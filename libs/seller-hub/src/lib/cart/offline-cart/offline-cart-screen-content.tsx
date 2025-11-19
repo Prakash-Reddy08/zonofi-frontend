@@ -168,7 +168,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           responseStatus: 'Success',
         })
       );
-      navigate(`customers/profile/${customerId}`);
+      navigate(`/customers/profile/${customerId}`);
     }
   }, [cartCheckoutAPIResponse]);
 
