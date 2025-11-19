@@ -215,7 +215,7 @@ export const GalleryViewScreen: React.FC = () => {
     offscreenWrapper.style.width = `${targetWidth}px`;
     offscreenWrapper.style.height = `${targetHeight}px`;
 
-    offscreenWrapper.style.background = backgroundColor;
+    // offscreenWrapper.style.background = backgroundColor;
     offscreenWrapper.style.display = 'flex';
     // offscreenWrapper.style.transformOrigin = 'center center';
     offscreenWrapper.style.transform = 'none';
@@ -225,7 +225,7 @@ export const GalleryViewScreen: React.FC = () => {
     // offscreenWrapper.style.overflow = 'visible';
     // offscreenWrapper.style.pointerEvents = 'none';
     // offscreenWrapper.style.opacity = '0';
-    offscreenWrapper.style.zIndex = '9999';
+    offscreenWrapper.style.zIndex = '9999999';
 
     // deep clone
     const clone = node.cloneNode(true) as HTMLDivElement;
@@ -504,6 +504,21 @@ export const GalleryViewScreen: React.FC = () => {
     }
   }, [openShareSheet]);
 
+  function base64ToFile(base64: string, filename: string): File {
+    const arr = base64.split(',');
+    const mimeMatch = arr[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+
+    return new File([u8arr], filename, { type: mime });
+  }
+
   const handleShareClick = useCallback(async () => {
     if (isGeneratingSharePayload || imgs.length === 0) return;
     setShareError(null);
@@ -520,39 +535,38 @@ export const GalleryViewScreen: React.FC = () => {
       const payload = await captureCanvasImage();
       setSharePayload(payload);
 
-      if (navigator.share) {
-        const activeImage = imgs[activeIndex];
-        const shareTitle = activeImage
-          ? `${activeImage.name} • ZoTok Catalogue`
-          : 'ZoTok Catalogue';
-        const shareText =
-          selected.length > 1
-            ? `Check out ${selected.length} products from ZoTok Catalogue!`
-            : 'Check out this product from ZoTok Catalogue!';
+      console.log('payload', payload?.dataUrl);
 
-        const shareData: ShareData = {
-          title: shareTitle,
+      const file = base64ToFile(payload?.dataUrl, 'zotok-canvas.png');
+
+      const activeImage = imgs[activeIndex];
+      const shareTitle = activeImage
+        ? `${activeImage.name} • ZoTok Catalogue`
+        : 'ZoTok Catalogue';
+      const shareText =
+        selected.length > 1
+          ? `Check out ${selected.length} products from ZoTok Catalogue!`
+          : 'Check out this product from ZoTok Catalogue!';
+
+      try {
+        await navigator.share({
+          files: [file],
           text: shareText,
-          files: [payload.file],
-          url: payload.dataUrl,
-        };
-
-        try {
-          await navigator.share(shareData);
-          setSharePayload(null);
+          title: shareTitle,
+        });
+        setSharePayload(null);
+        setIsGeneratingSharePayload(false);
+        return;
+      } catch (error) {
+        const err = error as DOMException;
+        if (err?.name === 'AbortError') {
           setIsGeneratingSharePayload(false);
           return;
-        } catch (error) {
-          const err = error as DOMException;
-          if (err?.name === 'AbortError') {
-            setIsGeneratingSharePayload(false);
-            return;
-          }
-          console.warn(
-            'Native share failed, falling back to manual share',
-            error
-          );
         }
+        console.warn(
+          'Native share failed, falling back to manual share',
+          error
+        );
       }
     } catch (error) {
       console.error('Failed to prepare share payload', error);
