@@ -23,12 +23,14 @@ export const InvoiceScreen: React.FC = () => {
   const [getPDFUrlAPI, getPDFUrlAPIResponse] = useLazyGetDocumentsQuery();
 
   useEffect(() => {
-    getPDFUrlAPI({
-      workspaceId: seller?.workspaceId,
-      documentType: 'invoice',
-      entityId: invoiceId,
-      subType: subFolder,
-    });
+    if (invoiceId && subFolder) {
+      getPDFUrlAPI({
+        workspaceId: seller?.workspaceId,
+        documentType: 'invoice',
+        entityId: invoiceId,
+        subType: subFolder,
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -46,11 +48,17 @@ export const InvoiceScreen: React.FC = () => {
   return (
     <div className="invoice-screen">
       <div className="invoice-screen-header">
-        <span className=" font-primary-semibold">Invoice - {docNumber}</span>
+        <span className=" font-primary-semibold">
+          Invoice Details - {docNumber}
+        </span>
       </div>
-      <div className="invoice-screen-body">
-        <iframe src={pdfURL} width="100%" height="100%" title="PDF Viewer" />
-      </div>
+      {pdfURL ? (
+        <iframe src={pdfURL} title="PDF Viewer" />
+      ) : (
+        <div className="invoice-screen-body">
+          <span className="font-semibold">Something went wrong!</span>
+        </div>
+      )}
     </div>
   );
 };
