@@ -11,7 +11,12 @@ import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
-import { CommonButton, EmptyStateView, StatusBadge } from '../../components';
+import {
+  CommonButton,
+  EmptyStateView,
+  ListSkeleton,
+  StatusBadge,
+} from '../../components';
 import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
@@ -50,6 +55,7 @@ export const OrderDetailsScreenContent: React.FC<
     checkoutApiResponse,
     onApplyDiscount,
     onReplacePress,
+    isLoading,
   } = useOrderDetailsApi({ orderId });
 
   const [showDiscountModal, setShowDiscountModal] = useState(false);
@@ -153,12 +159,9 @@ export const OrderDetailsScreenContent: React.FC<
           </div>
 
           <div className="order-details-product-card">
-            {isEmpty(poDetailsData?.lines) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
-                message="No Products found"
-              />
-            ) : (
+            {isLoading ? (
+              <ListSkeleton className="order-list-screen-skeleton" />
+            ) : poDetailsData?.lines?.length ? (
               <>
                 <span className="order-details-product-card-title font-semibold">
                   {`${poDetailsData?.lines.length} Products`}
@@ -184,6 +187,11 @@ export const OrderDetailsScreenContent: React.FC<
                   ))}
                 </div>
               </>
+            ) : (
+              <EmptyStateView
+                imageSrc={SVGS.NoProductIcon}
+                message="No Products found"
+              />
             )}
           </div>
         </div>
