@@ -245,7 +245,6 @@ export const GalleryViewScreen: React.FC = () => {
     const bgRect = document.createElement('div');
     bgRect.style.position = 'absolute';
     bgRect.style.inset = '0';
-    // bgRect.style.background = backgroundColor || '#111111';
     bgRect.style.zIndex = '99999999';
     bgRect.style.pointerEvents = 'none';
     bgRect.style.borderRadius = '16px'; // matches main container
