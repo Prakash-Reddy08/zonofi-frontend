@@ -14,6 +14,7 @@ import {
   PaymentCardComp,
   useFieldOpsUploadSummaryScreen,
 } from '@zonofi/seller-hub';
+import moment from 'moment';
 
 const UploadSummaryInner: React.FC = () => {
   const {
@@ -27,6 +28,7 @@ const UploadSummaryInner: React.FC = () => {
     children: bottomModalChildren,
     bottomButton,
     onBottomAction,
+    getTripSummaryAPIResponse,
   } = useFieldOpsUploadSummaryScreen();
 
   return (
@@ -45,16 +47,16 @@ const UploadSummaryInner: React.FC = () => {
         screenProps={{}}
       >
         <div className="upload-summary font-regular">
-          {[1, 2, 4, 5].map((i, idx) => {
+          {getTripSummaryAPIResponse?.data?.map((i, idx) => {
             return (
               <Accordion className="upload-summary-accordion" key={idx}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                   <div className="upload-summary-accordion-summary">
-                    <Avatar title="MK Traders" />
+                    <Avatar title={i?.customerName} />
                     <div className="upload-summary-accordion-summary-title">
-                      <span className="font-semibold">MK Traders</span>
+                      <span className="font-semibold">{i?.customerName}</span>
                       <div className="upload-summary-accordion-summary-info">
-                        <span>Code: 4601</span>
+                        <span>Code: NA</span>
                         <div className="upload-summary-accordion-summary-dot" />
                         <span>7022477834</span>
                       </div>
@@ -65,10 +67,44 @@ const UploadSummaryInner: React.FC = () => {
                   sx={{ p: 0, backgroundColor: '#f5f5f5', borderRadius: 10 }}
                 >
                   <div className="upload-summary-accordion-details">
-                    <IssueCard />
-                    <OrderCardComp />
-                    <PaymentCardComp />
-                    <InternalNotes />
+                    {i?.groupedMessages?.map((msg) => {
+                      let id = msg?.entityId;
+                      let content = msg?.originalMessages?.[0]?.content || '';
+                      let time =
+                        moment(msg?.originalMessages?.[0]?.timestamp).format(
+                          'hh:mm A'
+                        ) || '';
+                      switch (msg?.entityType) {
+                        case 'payment':
+                          return <PaymentCardComp />;
+                        case 'issue':
+                          return (
+                            <IssueCard
+                              msg={content}
+                              time={time}
+                              id={id}
+                              status="Open"
+                            />
+                          );
+                        case 'order':
+                          return (
+                            <OrderCardComp
+                              id={id}
+                              time={time}
+                              orderNumber={'-'}
+                              skus={0}
+                              amount={0}
+                              msgs={msg?.originalMessages?.map(
+                                (i) => i?.content
+                              )}
+                            />
+                          );
+                        case 'internal_note':
+                          return <InternalNotes note={content} time={time} />;
+                        default:
+                          return null;
+                      }
+                    })}
                   </div>
                 </AccordionDetails>
               </Accordion>

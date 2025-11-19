@@ -3,6 +3,7 @@ import './payment-card.scss';
 import { SVGS } from '../../assets';
 import '../../conversations/_conversation-utils.scss';
 import { MessageKebabMenu } from '../message-kebab-menu/message-kebab-menu';
+
 export const PaymentCardComp: React.FC = () => {
   return (
     <div className="payment-card-comp">
