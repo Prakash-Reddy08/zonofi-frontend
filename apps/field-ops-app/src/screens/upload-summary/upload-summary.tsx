@@ -1,4 +1,5 @@
-import React from 'react';
+/* eslint-disable prefer-const */
+import React /*{ useState }*/ from 'react';
 import { BaseLayout } from '../layout';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -6,15 +7,20 @@ import './upload-summary.scss';
 import {
   Avatar,
   BottomModal,
+  // DateRangeFilter,
   FieldOpsUploadSummaryScreenProvider,
+  // FilterModal,
   InternalNotes,
   IssueCard,
   NetworkStatus,
   OrderCardComp,
   PaymentCardComp,
+  // useCustomDateRange,
   useFieldOpsUploadSummaryScreen,
+  // useUrlDateRange,
 } from '@zonofi/seller-hub';
 import moment from 'moment';
+// import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
 
 const UploadSummaryInner: React.FC = () => {
   const {
@@ -29,7 +35,14 @@ const UploadSummaryInner: React.FC = () => {
     bottomButton,
     onBottomAction,
     getTripSummaryAPIResponse,
+    renderTabs,
   } = useFieldOpsUploadSummaryScreen();
+
+  // const [showFilter, setShowFilter] = useState<boolean>(false);
+  // const [filterPage, setFilterPage] = useState<string>('');
+
+  // const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  // const { applyNewDateRange } = useCustomDateRange();
 
   return (
     <>
@@ -42,9 +55,26 @@ const UploadSummaryInner: React.FC = () => {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
+            // {
+            //   icon: (
+            //     <DateRangeFilter
+            //       dateRange={appliedDateRange}
+            //       setDateRange={(datesRange) => {
+            //         applyNewDateRange(datesRange as DateRangeState);
+            //       }}
+            //       handleCustomRange={() => {
+            //         setFilterPage('DateRange');
+            //         setShowFilter(true);
+            //       }}
+            //     />
+            //   ),
+            //   allowCustomStyle: true,
+            // },
           ],
         }}
-        screenProps={{}}
+        screenProps={{
+          tabs: renderTabs(),
+        }}
       >
         <div className="upload-summary font-regular">
           {getTripSummaryAPIResponse?.data?.map((i, idx) => {
@@ -69,6 +99,7 @@ const UploadSummaryInner: React.FC = () => {
                   <div className="upload-summary-accordion-details">
                     {i?.groupedMessages?.map((msg) => {
                       let id = msg?.entityId;
+                      console.log('entityId : ', id);
                       let content = msg?.originalMessages?.[0]?.content || '';
                       let time =
                         moment(msg?.originalMessages?.[0]?.timestamp).format(
@@ -76,10 +107,11 @@ const UploadSummaryInner: React.FC = () => {
                         ) || '';
                       switch (msg?.entityType) {
                         case 'payment':
-                          return <PaymentCardComp />;
+                          return <PaymentCardComp key={id} />;
                         case 'issue':
                           return (
                             <IssueCard
+                              key={id}
                               msg={content}
                               time={time}
                               id={id}
@@ -87,20 +119,28 @@ const UploadSummaryInner: React.FC = () => {
                             />
                           );
                         case 'order':
+                          console.log('msg, ', msg, ' id : ', id);
                           return (
                             <OrderCardComp
+                              key={id}
                               id={id}
                               time={time}
                               orderNumber={'-'}
-                              skus={0}
-                              amount={0}
+                              skus={msg?.totalLineItems}
+                              amount={msg?.totalWithTax}
                               msgs={msg?.originalMessages?.map(
                                 (i) => i?.content
                               )}
                             />
                           );
                         case 'internal_note':
-                          return <InternalNotes note={content} time={time} />;
+                          return (
+                            <InternalNotes
+                              key={id}
+                              note={content}
+                              time={time}
+                            />
+                          );
                         default:
                           return null;
                       }
@@ -129,6 +169,12 @@ const UploadSummaryInner: React.FC = () => {
           }}
         />
       )}
+      {/* <FilterModal
+        route={FilterRoute.Order}
+        onClose={() => setShowFilter(false)}
+        open={showFilter}
+        filterPage={filterPage}
+      /> */}
     </>
   );
 };

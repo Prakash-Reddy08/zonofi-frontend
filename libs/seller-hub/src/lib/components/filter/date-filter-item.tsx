@@ -14,17 +14,20 @@ interface DateFilterItemProps {
   data: DateRangeState;
   dateRangeSelection: DateRangeState | null;
   setDateRangeSelection: (val: DateRangeState | null) => void;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const DateFilterItem: React.FC<DateFilterItemProps> = ({
   data,
   setDateRangeSelection,
   dateRangeSelection,
+  dateSelectionMode = 'dateRange',
 }) => {
   const { showCalender, setShowCalender, dateRangeFromUrl, handleSelect } =
     useCustomDateRange(
       dateRangeSelection as DateRangeState,
-      setDateRangeSelection
+      setDateRangeSelection,
+      dateSelectionMode
     );
 
   const [selectedRange, setSelectedRange] = useState<DateRangeState>({
@@ -187,6 +190,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
             },
           ]}
           onDateChange={handleSelect}
+          dateSelectionMode={dateSelectionMode}
         />
       </BottomModal>
     </View>

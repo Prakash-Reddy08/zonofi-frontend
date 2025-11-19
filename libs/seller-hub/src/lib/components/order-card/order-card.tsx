@@ -21,6 +21,8 @@ export const OrderCardComp: React.FC<{
     navigate(FIELD_OPS_ROUTES.ORDER_DETAILS + '/' + id);
   };
 
+  console.log('id : ', id, ' rendering order card');
+
   return (
     <div className="order-card-comp">
       <div className="order-card-comp__header">
@@ -43,18 +45,16 @@ export const OrderCardComp: React.FC<{
           {msgs?.map((msg) => {
             return (
               <div className="order-card-comp-message-with-image">
-                <>
-                  {img ? (
-                    <img
-                      src={'https://picsum.photos/241/122'}
-                      alt=""
-                      className=""
-                    />
-                  ) : null}
-                  <span className="message-with-image-message font-regular">
-                    {msg}
-                  </span>
-                </>
+                {img ? (
+                  <img
+                    src={'https://picsum.photos/241/122'}
+                    alt=""
+                    className=""
+                  />
+                ) : null}
+                <span className="message-with-image-message font-regular">
+                  {msg}
+                </span>
               </div>
             );
           })}
@@ -67,9 +67,7 @@ export const OrderCardComp: React.FC<{
           <div className="order-card-comp__extra-details-item-heading">
             Order Id
           </div>
-          <div className="order-card-comp__extra-details-item-value">
-            #{orderNumber}
-          </div>
+          <div className="order-card-comp__extra-details-item-value">#{id}</div>
         </div>
         <div className="order-card-comp__extra-details-item">
           <div className="order-card-comp__extra-details-item-heading">
