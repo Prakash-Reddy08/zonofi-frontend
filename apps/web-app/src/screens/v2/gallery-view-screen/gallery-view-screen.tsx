@@ -211,7 +211,7 @@ export const GalleryViewScreen: React.FC = () => {
     offscreenWrapper.style.overflow = 'visible';
     // offscreenWrapper.style.pointerEvents = 'none';
     // offscreenWrapper.style.opacity = '0';
-    offscreenWrapper.style.zIndex = '9999999';
+    offscreenWrapper.style.zIndex = '0';
 
     // deep clone
     const clone = node.cloneNode(true) as HTMLDivElement;
