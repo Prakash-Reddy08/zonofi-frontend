@@ -106,11 +106,13 @@ export const OfflineCartScreenContent: React.FC = () => {
         };
       }) || [];
     console.log('lines: ', lines);
-    addItemToActiveOrderAPI({
-      customerId: customerId || '',
-      sellerWorkspaceId: sellerWorkspaceId,
-      lines: lines,
-    });
+    lines &&
+      lines?.length > 0 &&
+      addItemToActiveOrderAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        lines: lines,
+      });
   };
 
   const onClickCheckout = () => {
@@ -313,7 +315,9 @@ export const OfflineCartScreenContent: React.FC = () => {
             aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
           >
             <button
-              className="offline-cart-button-section-sync-button font-bold"
+              className={`offline-cart-button-section-sync-button ${
+                cartData?.lines && cartData?.lines?.length > 0 ? '' : 'disabled'
+              } font-bold`}
               onClick={onClickSync}
             >
               {addItemToActiveOrderAPIResponse?.isLoading ? (
