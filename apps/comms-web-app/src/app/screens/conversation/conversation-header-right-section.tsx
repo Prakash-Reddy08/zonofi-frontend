@@ -63,6 +63,7 @@ export const ConversationHeaderRightSection: React.FC<
         issueStatus === IssueStatus.CLOSED
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
+      isActive: issueStatus !== IssueStatus.CLOSED,
     });
   };
 
