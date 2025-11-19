@@ -4,6 +4,7 @@ import React, {
   useState,
   ReactNode,
   useEffect,
+  useCallback,
 } from 'react';
 import { BottomModalProps } from '../components';
 import { SelectCustomers } from '../components/select-customers/select-customers';
@@ -16,6 +17,12 @@ import {
   useAppSelector,
   useLazyGetTripSummaryQuery,
 } from '@zonofi/zono-money-store';
+import moment from 'moment';
+
+enum TAB {
+  PENDING = 'PENDING',
+  PROCESSED = 'PROCESSED',
+}
 
 interface FieldOpsUploadSummaryScreenContextValue extends BottomModalProps {
   openModal: (config: Partial<BottomModalProps>) => void;
@@ -28,6 +35,10 @@ interface FieldOpsUploadSummaryScreenContextValue extends BottomModalProps {
     isLoading: boolean;
     isError: boolean;
   };
+  selectedTab: TAB;
+  setSelectedTab: (tab: TAB) => void;
+  tabs: { id: TAB; value: string }[];
+  renderTabs: () => ReactNode;
 }
 
 const FieldOpsUploadSummaryScreenContext = createContext<
@@ -56,6 +67,34 @@ export const FieldOpsUploadSummaryScreenProvider: React.FC<{
 
   const [modalState, setModalState] =
     useState<BottomModalProps>(initialModalState);
+  const [selectedTab, setSelectedTab] = useState<TAB>(TAB.PENDING);
+
+  const tabs = [
+    {
+      id: TAB.PENDING,
+      value: 'Pending',
+    },
+    { id: TAB.PROCESSED, value: 'Processed' },
+  ];
+
+  const renderTabs = useCallback(
+    () => (
+      <div className="upload-summary-tabs font-regular">
+        {tabs.map((tab, idx) => (
+          <div
+            key={tab.id}
+            className={`upload-summary-tab ${
+              selectedTab === tab.id ? 'active' : ''
+            }`}
+            onClick={() => setSelectedTab(tab.id)}
+          >
+            {tab.value}
+          </div>
+        ))}
+      </div>
+    ),
+    [selectedTab]
+  );
 
   const openModal = (config: Partial<BottomModalProps>) => {
     setModalState({
@@ -104,16 +143,20 @@ export const FieldOpsUploadSummaryScreenProvider: React.FC<{
     });
   };
 
-  useEffect(() => {
+  const fetchTripSummaryData = useCallback(() => {
     getTripSummaryAPI({
       params: {
         sellerWorkspaceId: sellerWorkspaceId,
-        date: '2025-11-16',
-        status: 'PENDING',
+        date: moment(new Date()).format('YYYY-MM-DD'),
+        status: selectedTab,
         teamMemberId: teamMemberId,
       },
     });
-  }, []);
+  }, [selectedTab]);
+
+  useEffect(() => {
+    fetchTripSummaryData();
+  }, [selectedTab]);
 
   return (
     <FieldOpsUploadSummaryScreenContext.Provider
@@ -124,6 +167,10 @@ export const FieldOpsUploadSummaryScreenProvider: React.FC<{
         openSelectCustomerModal,
         openChangeIntentModal,
         openDeleteModal,
+        selectedTab,
+        setSelectedTab,
+        tabs,
+        renderTabs,
         getTripSummaryAPIResponse: {
           data: getTripSummaryAPIResponse?.data,
           isError: getTripSummaryAPIResponse?.isError,
