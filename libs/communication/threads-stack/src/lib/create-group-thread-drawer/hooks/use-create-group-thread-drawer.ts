@@ -18,6 +18,7 @@ interface useCreateGroupThreadDrawerProps {
   groupTeamMembers: any[];
   onClose: () => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  resetDrawerState: boolean;
 }
 
 export const useCreateGroupThreadDrawer = ({
@@ -25,6 +26,7 @@ export const useCreateGroupThreadDrawer = ({
   groupTeamMembers,
   onClose,
   setGroupCreationToast,
+  resetDrawerState,
 }: useCreateGroupThreadDrawerProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [groupDetails, setGroupDetails] = useState<GroupDetails>(
@@ -77,10 +79,15 @@ export const useCreateGroupThreadDrawer = ({
     }
   }, [createGroupRes]);
 
+  useEffect(() => {
+    if (resetDrawerState) {
+      setGroupDetails(groupDetailsInitialState);
+    }
+  }, [resetDrawerState]);
+
   return {
     groupDetails,
     onCreateGroupClick,
     onUpdateValue,
-    setGroupDetails,
   };
 };

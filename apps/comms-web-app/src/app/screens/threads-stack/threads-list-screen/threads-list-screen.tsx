@@ -69,6 +69,7 @@ export const ThreadsListScreen: React.FC = () => {
     display: false,
     message: '',
   });
+  const [resetDrawerState, setResetDrawerState] = useState<boolean>(false);
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
@@ -124,9 +125,11 @@ export const ThreadsListScreen: React.FC = () => {
 
   const onOpenCreateGroupDrawer = () => {
     setOpenCreateGroupDrawer(true);
+    setResetDrawerState(false);
   };
 
   const onCloseCreateGroupDrawer = () => {
+    setResetDrawerState(true);
     setOpenCreateGroupDrawer(false);
   };
 
@@ -179,6 +182,12 @@ export const ThreadsListScreen: React.FC = () => {
     }
     return () => clearTimeout(timer);
   }, [groupCreationToast.display]);
+
+  useEffect(() => {
+    if (resetDrawerState) {
+      setGroupTeamMembers([]);
+    }
+  }, [resetDrawerState]);
 
   return (
     <div className="threads-root">
@@ -268,12 +277,14 @@ export const ThreadsListScreen: React.FC = () => {
         groupTeamMembers={groupTeamMembers}
         removeTeamMembers={removeTeamMembers}
         setGroupCreationToast={setGroupCreationToast}
+        resetDrawerState={resetDrawerState}
       />
       <AddMemberToGroupDrawer
         open={openAddMemberDrawer}
         onClose={onCloseAddMemberDrawer}
         onAddMembers={onAddTeamMembers}
         groupTeamMembers={groupTeamMembers}
+        resetDrawerState={resetDrawerState}
       />
       <ZoToast
         displayToast={groupCreationToast?.display}

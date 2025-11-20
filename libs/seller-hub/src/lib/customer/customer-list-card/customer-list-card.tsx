@@ -1,16 +1,23 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import './customer-list-card.scss';
-import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  ThreadListChannel,
+  getSelectedItemIds,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
-import { Avatar } from '../../components';
+import { Avatar, SpinnerLoader } from '../../components';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { VisitTag } from './visit-tag';
+import { useNetworkContext } from '../../network';
 
 interface Customer {
   id: string;
   customerName: string;
   companyName: string;
   phone?: string;
+  activity?: ThreadListChannel;
 }
 
 interface CustomerListCardProps {
@@ -29,6 +36,7 @@ interface CustomerListCardProps {
   titleKey?: string;
   fallbackKeys?: string[];
   showCountryCode?: boolean;
+  downloadStatus?: boolean;
 }
 
 export const CustomerListCard: React.FC<CustomerListCardProps> = ({
@@ -42,6 +50,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
   titleKey = '',
   fallbackKeys = [''],
   showCountryCode = false,
+  downloadStatus = false,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -51,6 +60,8 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
 
     return 'N/A';
   };
+
+  const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
 
@@ -101,7 +112,9 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
               <span className="customer-details-name font-semibold">
                 {getDisplayTitle(customer)}
               </span>
-              <VisitTag status={status[Math.round(Math.random())]} />
+              <VisitTag
+                status={status[customer?.activity?.visitedAt ? 1 : 0]}
+              />
             </div>
 
             <span className="customer-details-phone font-regular">
@@ -109,7 +122,12 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
               {customer?.phone ? `+${customer?.phone}` : 'N/A'}
             </span>
           </div>
-          <ArrowRight color="#8C8C8C" width={16} />
+          <div className="customer-details-actions">
+            {!downloadStatus && networkStatus && (
+              <SpinnerLoader color="#32A7E8" size={16} />
+            )}
+            <ArrowRight color="#8C8C8C" width={16} />
+          </div>
         </div>
       </div>
     </div>

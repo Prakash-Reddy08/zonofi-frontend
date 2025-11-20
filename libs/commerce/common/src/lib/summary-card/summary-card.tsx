@@ -66,15 +66,17 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               fontFamily: theme.fontConfig.bold.fontFamily,
               marginRight: 4,
               fontSize,
+              display: 'flex',
+              alignItems: 'center',
             },
           ]}
           nativeID="summary-card-value-text"
         >
           {isNotCurrency
             ? value
-            : Number(value) < 0
+            : Number(value) <= 0
             ? `${
-                heading === 'Opening Balance' ? 'DR ' : '-'
+                heading === 'Opening Balance' ? 'DR ' : ''
               }${getCalculatedAmount(
                 Math.abs(Number(value)).toString(),
                 isMajorCurrency

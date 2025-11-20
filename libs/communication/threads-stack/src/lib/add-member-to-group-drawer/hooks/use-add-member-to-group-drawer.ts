@@ -6,11 +6,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 
+interface useAddMemberToGroupDrawerProps {
+  groupTeamMembers: any[];
+  resetDrawerState: boolean;
+}
+
 export const useAddMemberToGroupDrawer = ({
   groupTeamMembers,
-}: {
-  groupTeamMembers: any[];
-}) => {
+  resetDrawerState,
+}: useAddMemberToGroupDrawerProps) => {
   const pagination = useAppSelector(getPaginationKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [pageNo, setPageNo] = useState<number>(1);
@@ -119,6 +123,14 @@ export const useAddMemberToGroupDrawer = ({
       return updated;
     });
   }, [groupTeamMembers]);
+
+  useEffect(() => {
+    if (resetDrawerState) {
+      setSelected({});
+      setPageNo(1);
+      setPageSize(pagination);
+    }
+  }, [resetDrawerState, pagination]);
 
   return {
     clearAllInPage,
