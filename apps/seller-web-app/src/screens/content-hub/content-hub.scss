@@ -1,0 +1,22 @@
+.content-hub {
+  margin: 20px;
+  overflow: hidden;
+  &-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0px;
+    align-self: stretch;
+    padding: 40px;
+    gap: 32px;
+    border-radius: 12px;
+    &-header {
+      color: #262626;
+      font-size: 24px;
+      font-style: normal;
+      line-height: 32px;
+      font-weight: 600;
+      letter-spacing: 0px;
+    }
+  }
+}

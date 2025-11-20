@@ -370,6 +370,15 @@ export const SecondarySidebar: Record<
       activePaths: [ALL_ROUTES.BANK_DETAILS.path],
     },
     {
+      key: 'contentHub',
+      section: 'section2',
+      displayText: 'Content Hub',
+      permissions: [],
+      icon: 'FileManager',
+      path: ALL_ROUTES.CONTENT_HUB.path,
+      activePaths: [ALL_ROUTES.CONTENT_HUB.path],
+    },
+    {
       key: 'fileManager',
       section: 'section2',
       displayText: 'File Manager',

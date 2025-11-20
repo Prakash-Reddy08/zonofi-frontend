@@ -50,6 +50,13 @@ const ZoFileManager = lazy(() =>
     (m) => ({ default: m.ZoFileManager })
   )
 );
+
+const ContentHub = lazy(() =>
+  import('../../../screens/content-hub/content-hub').then((m) => ({
+    default: m.ContentHub,
+  }))
+);
+
 const AiAgentScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
 );
@@ -177,6 +184,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.FILE_MANAGER.path,
     element: ZoFileManager,
     permissions: ALL_ROUTES.FILE_MANAGER.permissions,
+  },
+  {
+    value: ALL_ROUTES.CONTENT_HUB.path,
+    element: ContentHub,
+    permissions: ALL_ROUTES.CONTENT_HUB.permissions,
   },
   {
     value: ALL_ROUTES.BANK_DETAILS.path,

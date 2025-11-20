@@ -74,6 +74,7 @@ type SettingsMenuKey =
   | 'notification'
   | 'bankDetails'
   | 'fileManager'
+  | 'contentHub'
   | 'gstPortal'
   | 'configSettings';
 

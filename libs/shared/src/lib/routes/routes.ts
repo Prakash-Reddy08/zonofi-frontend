@@ -220,6 +220,12 @@ export const ALL_ROUTES: any = {
     permissions: [],
     isSellerPath: true,
   },
+  CONTENT_HUB: {
+    path: '/admin/content-hub',
+    permissions: [],
+    isSellerPath: true,
+  },
+
   FILE_MANAGER: {
     path: '/admin/filemanager',
     permissions: [],
