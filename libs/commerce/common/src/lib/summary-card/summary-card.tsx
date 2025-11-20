@@ -72,7 +72,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
         >
           {isNotCurrency
             ? value
-            : Number(value) < 0
+            : Number(value) <= 0
             ? `${
                 heading === 'Opening Balance' ? 'DR ' : '-'
               }${getCalculatedAmount(
