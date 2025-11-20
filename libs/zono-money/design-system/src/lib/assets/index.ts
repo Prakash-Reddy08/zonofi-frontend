@@ -150,6 +150,13 @@ import CloseIcon from './svgs/close-icon.svg';
 import ForwardIcon from './svgs/forward-icon.svg';
 import CopyIconGray from './svgs/copy.svg';
 import BankIcon from './svgs/bank-icon.svg';
+import ProductIcon from './svgs/product-img.svg';
+import SkuTag from './svgs/sku-tag.svg';
+import PriceTag from './svgs/price-tag.svg';
+import linkIcon from './svgs/share-link.svg';
+import CanvasShape from './svgs/canvas-shape.svg';
+import CanvasShapeActive from './svgs/canvas-shape-active.svg';
+
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -287,6 +294,12 @@ export const SVGS = {
   ForwardIcon,
   CopyIconGray,
   BankIcon,
+  ProductIcon,
+  SkuTag,
+  PriceTag,
+  linkIcon,
+  CanvasShape,
+  CanvasShapeActive,
 };
 
 export const PNGS = {
