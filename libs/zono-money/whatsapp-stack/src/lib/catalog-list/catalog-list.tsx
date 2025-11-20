@@ -202,50 +202,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
               <div
                 className={`catalog-list-item${listView ? '-grid-' : '-'}info`}
               >
-                <span
-                  className={`catalog-list-item${
-                    listView ? '-grid-' : '-'
-                  }info-name font-primary`}
-                >
-                  {item?.name}
-                </span>
-                {item?.pvIds?.length === 1 && (
-                  <div className="catalog-list-item-facets">
-                    {item?.facets?.map((f) => {
-                      return (
-                        <span className="catalog-list-item-facets-facet">
-                          {f?.name}: {f?.values?.[0]?.facetValue}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-                {showPrice && (
-                  <span className="catalog-list-item-info-price-container font-primary-semibold">
-                    {showStrikeThroughPrice ? (
-                      <div className="catalog-list-item-info-price-container">
-                        <span className="catalog-list-item-info-price-container font-primary-semibold">
-                          {getFormattedAmount(item?.pts ?? 0) ?? 0}
-                        </span>
-                        <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
-                          {getFormattedAmount(item?.mrp ?? 0) ?? 0}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="catalog-list-item-info-price-container font-primary-semibold">
-                        {getFormattedAmount(item?.pts ?? 0) ?? 0}
-                      </span>
-                    )}
-                    {isNumber(item?.ptr) && item?.ptr > 1 && margin > 0 && (
-                      <>
-                        <span> • </span>
-                        <span className="catalog-list-item-info-price-container-margin font-primary">
-                          {`Margin: ${getFormattedAmount(margin)}`}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                )}
                 <div
                   style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
                 >
@@ -285,6 +241,50 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     </div>
                   )}
                 </div>
+                <span
+                  className={`catalog-list-item${
+                    listView ? '-grid-' : '-'
+                  }info-name font-primary`}
+                >
+                  {item?.name}
+                </span>
+                {item?.pvIds?.length === 1 && item?.facets?.length !== 0 && (
+                  <div className="catalog-list-item-facets">
+                    {item?.facets?.map((f) => {
+                      return (
+                        <span className="catalog-list-item-facets-facet">
+                          {f?.name}: {f?.values?.[0]?.facetValue}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+                {showPrice && (
+                  <span className="catalog-list-item-info-price-container font-primary-semibold">
+                    {showStrikeThroughPrice ? (
+                      <div className="catalog-list-item-info-price-container">
+                        <span className="catalog-list-item-info-price-container font-primary-semibold">
+                          {getFormattedAmount(item?.pts ?? 0) ?? 0}
+                        </span>
+                        <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
+                          {getFormattedAmount(item?.mrp ?? 0) ?? 0}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="catalog-list-item-info-price-container font-primary-semibold">
+                        {getFormattedAmount(item?.pts ?? 0) ?? 0}
+                      </span>
+                    )}
+                    {isNumber(item?.ptr) && item?.ptr > 1 && margin > 0 && (
+                      <>
+                        <span> • </span>
+                        <span className="catalog-list-item-info-price-container-margin font-primary">
+                          {`Margin: ${getFormattedAmount(margin)}`}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                )}
 
                 {item?.promotions && item?.promotions?.length !== 0 && (
                   <div className="catalog-list-item-promotion">
