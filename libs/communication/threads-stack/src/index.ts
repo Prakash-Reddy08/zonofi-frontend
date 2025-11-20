@@ -8,3 +8,5 @@ export * from './lib/thread-summary/thread-summary';
 export * from './lib/thread-payments/thread-payments';
 export * from './lib/thread-activities/thread-activities';
 export * from './lib/thread-summary/tab-content';
+export * from './lib/create-group-thread-drawer/create-group-thread-drawer';
+export * from './lib/add-member-to-group-drawer/add-member-to-group-drawer';

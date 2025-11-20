@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import moment from 'moment';
 import {
@@ -13,8 +14,9 @@ import {
   RouteScheduleResponse,
   Route,
   updateExtraDetails,
+  addCatalogDownloadItems,
 } from '@zonofi/zono-money-store';
-import { usePaginatedList, useUrlDateRange } from '../../hooks';
+import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
 
@@ -28,8 +30,6 @@ export const useFieldOpsCustomers = () => {
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
-  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
-
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
 
@@ -40,27 +40,27 @@ export const useFieldOpsCustomers = () => {
     useLazyGetRouteScheduleQuery();
 
   const fetchFieldOpsCustomerList = useCallback(
-    (params: { pageNo: number; pageSize: number; refresh?: boolean }) => {
+    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
       getFieldOpsCustomerListApi({
         sellerWorkspaceId: sellerWorkspaceId,
         teamMemberId: teamMemberId || '',
         pageNo: params.refresh ? 1 : params.pageNo,
-        pageSize: params.pageSize,
+        pageSize: params.maxPageSize,
       });
     },
-    [appliedDateRange]
+    []
   );
 
   const fetchFieldOpsRouteList = useCallback(
-    (params: { pageNo: number; pageSize: number; refresh?: boolean }) => {
+    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
       getFieldOpsRouteListAPI({
         sellerWorkspaceId: sellerWorkspaceId,
         teamMemberId: teamMemberId || '',
         pageNo: params.refresh ? 1 : params.pageNo,
-        pageSize: params.pageSize,
+        pageSize: params.maxPageSize,
       });
     },
-    [appliedDateRange]
+    []
   );
 
   const memoizedCustomersList = useMemo(
@@ -89,23 +89,16 @@ export const useFieldOpsCustomers = () => {
 
   const {
     data: fieldOpsCustomer,
-    lastItemRef,
-    resetAll,
-    pageNo,
-    onScroll,
     isPageLoading,
-    isEndOfList,
-  } = usePaginatedList<FieldOpsCustomerListData>({
+    resetAll,
+  } = useLoadAllApiData<FieldOpsCustomerListData>({
     fetchDataApiCall: fetchFieldOpsCustomerList,
     apiResponseData: memoizedCustomersList,
     isLoading: getFieldOpsCustomerListResponse.isLoading,
     isError: getFieldOpsCustomerListResponse.isError,
     uniqueKey: 'id',
-    dependencies: [
-      appliedDateRange?.startDate.toString(),
-      appliedDateRange?.endDate.toString(),
-      selectedTab,
-    ],
+    maxPageSize: 100,
+    dependencies: [selectedTab],
     paginationMeta: {
       startRecord:
         getFieldOpsCustomerListResponse?.data?.pagination?.startIndex || 0,
@@ -118,23 +111,16 @@ export const useFieldOpsCustomers = () => {
 
   const {
     data: routeData,
-    lastItemRef: lastItemRefRoute,
-    resetAll: resetAllRoute,
-    pageNo: pageNoRoute,
-    onScroll: onScrollRoute,
     isPageLoading: isPageLoadingRoute,
-    isEndOfList: isEndOfListRoute,
-  } = usePaginatedList<RouteScheduleResponse>({
+    resetAll: resetAllRoute,
+  } = useLoadAllApiData<RouteScheduleResponse>({
     fetchDataApiCall: fetchFieldOpsRouteList,
     apiResponseData: memoizedRouteList,
     isLoading: getFieldOpsRouteListAPIResponse.isLoading,
     isError: getFieldOpsRouteListAPIResponse.isError,
     uniqueKey: 'id',
-    dependencies: [
-      appliedDateRange?.startDate.toString(),
-      appliedDateRange?.endDate.toString(),
-      selectedTab,
-    ],
+    maxPageSize: 100,
+    dependencies: [selectedTab],
     paginationMeta: {
       startRecord: 0,
       endRecord: 0,
@@ -151,13 +137,12 @@ export const useFieldOpsCustomers = () => {
     setDateRangeSelection(newRange);
   };
 
-  const applyNewDateRange = () => {
+  const applyNewDateRange = useCallback(() => {
     if (dateRangeSelection) {
-      updateRange(dateRangeSelection);
       setShowCalender(false);
-      resetAll();
+      selectedTab === 0 ? resetAll() : resetAllRoute();
     }
-  };
+  }, [selectedTab, dateRangeSelection]);
 
   const onClickCustomer = (
     customerId: string,
@@ -203,24 +188,33 @@ export const useFieldOpsCustomers = () => {
     setSearchParams({ tab: `${selectedTab}` });
   }, [selectedTab]);
 
+  useEffect(() => {
+    if (selectedTab === 0) {
+      dispatch(
+        addCatalogDownloadItems(
+          memoizedCustomersList.map((customer) => customer.id)
+        )
+      );
+    }
+    // if (selectedTab === 1) {
+    //   dispatch(
+    //     addCatalogDownloadItems(memoizedRouteList.map((route) => route.id))
+    //   );
+    // }
+  }, [memoizedCustomersList, memoizedRouteList]);
+
   return {
     showCalender,
     setShowCalender,
-    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
     handleSelect,
     applyNewDateRange,
     fieldOpsCustomer,
-    lastItemRef,
     isPageLoading,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
-    pageNo,
-    onScroll,
     isLoading:
-      pageNo === 1 &&
-      (getFieldOpsCustomerListResponse.isUninitialized ||
-        getFieldOpsCustomerListResponse.isLoading),
-    isEndOfList,
+      getFieldOpsCustomerListResponse.isUninitialized ||
+      getFieldOpsCustomerListResponse.isLoading,
     selectedTab,
     setSelectedTab,
     showCheckboxes,
@@ -230,12 +224,7 @@ export const useFieldOpsCustomers = () => {
     onSelectItem,
     routeData,
     isEmptyData,
-    lastItemRefRoute,
-    resetAllRoute,
-    pageNoRoute,
-    onScrollRoute,
     isPageLoadingRoute,
-    isEndOfListRoute,
     onClickRoute,
     onCartClick,
   };
