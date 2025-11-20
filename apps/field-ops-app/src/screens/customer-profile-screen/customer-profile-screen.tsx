@@ -7,6 +7,7 @@ import { SVGS } from '../../assets/svgs';
 import { ScreenWrapper } from '../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { NetworkStatus } from '@zonofi/seller-hub';
+import moment from 'moment';
 
 export const CustomerProfileScreen: React.FC = () => {
   const {
@@ -18,6 +19,8 @@ export const CustomerProfileScreen: React.FC = () => {
     mobileNumber,
     modules,
     outStandingAmount,
+    lastUpdateAt,
+    latestPayment,
     // onBack,
   } = useCustomerProfileScreen();
 
@@ -25,6 +28,9 @@ export const CustomerProfileScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
+        subtitle: `Last Updated : ${moment(lastUpdateAt).format(
+          'MMM DD, YYYY, hh:mm A'
+        )}`,
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -71,7 +77,11 @@ export const CustomerProfileScreen: React.FC = () => {
                     </div>
                   </div>
                   <span className="customer-details-info-text-more font-regular">
-                    {mobileNumber + ' • ' + address}
+                    {mobileNumber +
+                      ' • ' +
+                      Object.entries(address)
+                        .map(([key, val]) => val)
+                        ?.join(', ')}
                   </span>
                 </div>
               </div>
@@ -99,7 +109,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   />
                 </div>
                 <span className="data-card-value font-bold">
-                  {getFormattedAmount(creditLimit)}
+                  {getFormattedAmount(Number(creditLimit))}
                 </span>
               </div>
               <div className="data-card">
@@ -144,9 +154,6 @@ export const CustomerProfileScreen: React.FC = () => {
                       <span className="heading font-semibold">
                         {latestInvoice.invoiceName}
                       </span>
-                      <span className="description font-semibold">
-                        {'Invoiced by ' + latestInvoice.invoicedBy}
-                      </span>
                     </div>
                   </div>
                   <div className="latest-details-card-body-right">
@@ -173,7 +180,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       alt=""
                       className="calendar-icon"
                     />
-                    {latestInvoice?.date}
+                    {latestPayment?.date}
                   </span>
                 </div>
                 <div className="latest-details-card-separator" />
@@ -182,10 +189,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     <img src={PNGS.SuccessfulPayment} alt="" />
                     <div className="latest-details-card-body-left-text">
                       <span className="heading font-semibold">
-                        {latestInvoice.invoiceName}
-                      </span>
-                      <span className="description font-semibold">
-                        {'Invoiced by ' + latestInvoice.invoicedBy}
+                        {latestPayment.paymentName}
                       </span>
                     </div>
                   </div>
@@ -195,7 +199,7 @@ export const CustomerProfileScreen: React.FC = () => {
                         Invoice Value
                       </span>
                       <span className="description font-semibold">
-                        {getFormattedAmount(latestInvoice.invoiceValue)}
+                        {getFormattedAmount(latestPayment.paymentValue)}
                       </span>
                     </div>
                     <img src={SVGS.ArrowRight} alt="" />

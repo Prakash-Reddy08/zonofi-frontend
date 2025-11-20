@@ -17,7 +17,8 @@ export interface ProductState {
     productMOQ: number;
     replaceProductVariantId?: number;
   }[];
-  catalogDownloadStatus: Record<string, boolean>;
+  catalogDownloadStatus: Record<string, { catalog: boolean; profile: boolean }>;
+  allCustomerProfileSynced: boolean;
 }
 
 export const initialProductState: ProductState = {
@@ -25,7 +26,11 @@ export const initialProductState: ProductState = {
   selectedProductsIds: [],
   selectedTemplate: SelectedTemplateType.PARENT_PRODUCT_CATALOGUE,
   productLineItems: [],
-  catalogDownloadStatus: {} as Record<string, boolean>,
+  catalogDownloadStatus: {} as Record<
+    string,
+    { catalog: boolean; profile: boolean }
+  >,
+  allCustomerProfileSynced: false,
 };
 
 export const productSlice = createSlice({
@@ -123,17 +128,31 @@ export const productSlice = createSlice({
       state.catalogDownloadStatus = {
         ...state.catalogDownloadStatus,
         ...action.payload.reduce((acc, customerId) => {
-          acc[customerId] = false;
+          if (!state.catalogDownloadStatus[customerId]) {
+            acc[customerId] = { catalog: false, profile: false };
+            return acc;
+          }
+          acc[customerId] = { ...state.catalogDownloadStatus[customerId] };
           return acc;
-        }, {} as Record<string, boolean>),
+        }, {} as Record<string, { catalog: boolean; profile: boolean }>),
       };
     },
     updateCatalogDownloadStatus: (
       state,
       action: PayloadAction<{ customerId: string; status: boolean }>
     ) => {
-      state.catalogDownloadStatus[action.payload.customerId] =
+      state.catalogDownloadStatus[action.payload.customerId].catalog =
         action.payload.status;
+    },
+    updateCustomerProfileDownloadStatus: (
+      state,
+      action: PayloadAction<{ customerId: string; status: boolean }>
+    ) => {
+      state.catalogDownloadStatus[action.payload.customerId].profile =
+        action.payload.status;
+    },
+    updateAllCustomerProfileSynced: (state, action: PayloadAction<boolean>) => {
+      state.allCustomerProfileSynced = action.payload;
     },
   },
 });
@@ -148,7 +167,9 @@ export const {
   removeSelectedProducts,
   updateSelectedTemplate,
   updateCatalogDownloadStatus,
+  updateCustomerProfileDownloadStatus,
   addCatalogDownloadItems,
+  updateAllCustomerProfileSynced,
 } = productSlice.actions;
 
 export const getproductsSliceState = (
@@ -177,5 +198,23 @@ export const getCatalogDownloadStatus = createSelector(
 
 export const getCatalogDownloadStatusForCustomer = createSelector(
   getproductsSliceState,
-  (state) => (customerId: string) => state.catalogDownloadStatus[customerId]
+  (state) => (customerId: string) =>
+    state.catalogDownloadStatus[customerId].catalog
+);
+
+export const getCustomerProfileSyncStatusForCustomer = createSelector(
+  getproductsSliceState,
+  (state) => (customerId: string) =>
+    state.catalogDownloadStatus[customerId].profile
+);
+
+export const allCustomerCatalogDownloadStatus = createSelector(
+  getproductsSliceState,
+  (state) =>
+    Object.values(state.catalogDownloadStatus)?.every((x) => x.catalog === true)
+);
+
+export const getAllCustomerProfileSynced = createSelector(
+  getproductsSliceState,
+  (state) => state.allCustomerProfileSynced
 );

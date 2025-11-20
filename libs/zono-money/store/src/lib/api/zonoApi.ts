@@ -24,6 +24,7 @@ const REDUCER_PATH_ZONO_API = 'zonoAPI';
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
+    console.log('baseUrl : ', getConfigValue('API_ENDPOINT'));
     const accessToken = getToken(store.getState());
 
     if (!headers.has('authorization') && accessToken) {
