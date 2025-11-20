@@ -19,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
 import { isEmpty } from 'lodash';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface MyCustomFileData extends FileData {
   documentType: string;
@@ -78,6 +79,45 @@ export const useZoFileManager = () => {
 
     return { bucket, key };
   };
+
+  const dummyArrayList = [
+    {
+      icon: SHARED_SVGS.BookTextIcon,
+      title: 'ZoAI Knowledge',
+      total: 20,
+      list: [
+        { icon: SHARED_SVGS.PdfIcon, title: 'about company.pdf' },
+        {
+          icon: SHARED_SVGS.PdfIcon,
+          title: 'Product catagloue with image 2025.pdf',
+        },
+        { icon: SHARED_SVGS.PdfIcon, title: 'isntruction to the doc.pdf' },
+      ],
+      moreText: 'View All Files',
+    },
+    {
+      icon: SHARED_SVGS.LayoutTemplateIcon,
+      title: 'PDF Templates',
+      total: 5,
+      list: [
+        { icon: SHARED_SVGS.PdfIcon, title: 'dispatch_note_pdf.html' },
+        { icon: SHARED_SVGS.PdfIcon, title: 'invoice_generate_pdf.html' },
+        { icon: SHARED_SVGS.PdfIcon, title: 'credit_note_pdf.html' },
+      ],
+      moreText: 'Manage All Templates',
+    },
+    {
+      icon: SHARED_SVGS.PackageSearchIcon,
+      title: 'Product Assets / Media',
+      total: 5,
+      list: [
+        { icon: SHARED_SVGS.PdfIcon, title: 'dispatch_note_pdf.html' },
+        { icon: SHARED_SVGS.PdfIcon, title: 'invoice_generate_pdf.html' },
+        { icon: SHARED_SVGS.PdfIcon, title: 'credit_note_pdf.html' },
+      ],
+      moreText: 'View All Files',
+    },
+  ];
 
   const AddTagsAction = defineFileAction({
     id: 'add_tags',
@@ -841,5 +881,6 @@ export const useZoFileManager = () => {
     toastObj,
     loadMoreFiles,
     nextToken,
+    dummyArrayList,
   };
 };
