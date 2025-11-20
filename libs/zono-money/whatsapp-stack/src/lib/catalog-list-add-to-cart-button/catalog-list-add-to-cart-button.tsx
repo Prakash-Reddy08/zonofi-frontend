@@ -105,7 +105,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           onClickAddBtn(e);
         }}
       >
-        <span>Add</span>
+        <span>View</span>
       </button>
     );
   }
