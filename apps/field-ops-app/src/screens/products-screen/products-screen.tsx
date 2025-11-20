@@ -15,17 +15,17 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import {
   CategoryTreeItem,
   ProductCardVariant,
-  getAllCustomersCart,
   getCartByCustomer,
   getExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowRightIcon } from '@mui/x-date-pickers';
+import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 
 export const FieldOpsProductsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { customerId } = useParams();
+  const { customerId, orderId } = useParams();
   const orderInfo = useAppSelector(getExtraDetails);
   const customerCart = useAppSelector((state) =>
     getCartByCustomer(state, customerId)
@@ -65,6 +65,24 @@ export const FieldOpsProductsScreen: React.FC = () => {
     return quantity;
   }, [customerCart]);
 
+  const CartComponent = () => {
+    return (
+      <div
+        className="cart-icon"
+        onClick={() => {
+          navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART_LIST}/${customerId}`);
+        }}
+      >
+        <CartIcon color={'#ffffff'} />
+        {customerCart?.lines?.length > 0 && (
+          <div className="cart-icon-count font-regular">
+            {customerCart?.lines?.length}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -78,6 +96,10 @@ export const FieldOpsProductsScreen: React.FC = () => {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: () => {},
           },
+          {
+            icon: <CartComponent />,
+            allowCustomStyle: true,
+          },
         ],
       }}
       disableScroll
@@ -87,15 +109,14 @@ export const FieldOpsProductsScreen: React.FC = () => {
         lastItemRef={lastItemRef}
         onScroll={onScroll}
         variant={orderInfo?.variantType as ProductCardVariant}
-        total={0}
-        searchKey={''}
+        total={productsData?.length || 0}
         onAddProductPress={onAddProductToCart}
         onProductRemoveAndUpdate={(item, type) => {
           onProductRemoveAndUpdate(item, type);
         }}
         onReplaceProductPress={() => {}}
-        isLoading={false}
-        setShowFilter={() => {}}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
         showFilter={showFilter}
         isEndOfList={isEndOfList}
         segments={segmentFilters}
@@ -113,7 +134,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
           <div
             className="add-to-cart font-regular"
             onClick={() => {
-              navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART}/${customerId}`);
+              navigate(`/cart/${customerId}`);
             }}
           >
             <div className="add-to-cart-info">

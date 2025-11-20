@@ -73,11 +73,15 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           {isNotCurrency
             ? value
             : Number(value) < 0
-              ? `-${getCalculatedAmount(
+              ? `${
+                  heading === 'Opening Balance' ? 'DR ' : '-'
+                }${getCalculatedAmount(
                   Math.abs(Number(value)).toString(),
                   isMajorCurrency
                 )}`
-              : getCalculatedAmount(value, isMajorCurrency)}
+              : `${
+                  heading === 'Opening Balance' ? 'CR ' : ''
+                }${getCalculatedAmount(value, isMajorCurrency)}`}
           {isNotCurrency ? null : (
             <TogglePopUp
               heading={heading}

@@ -181,24 +181,11 @@ export const GalleryViewScreen: React.FC = () => {
       throw new Error('Preview canvas not available');
     }
 
-    // Try to find the underlying img in the preview canvas
-    const mainImg = node.querySelector('img');
-    let targetWidth: number;
-    let targetHeight: number;
-    if (
-      mainImg &&
-      mainImg instanceof HTMLImageElement &&
-      mainImg.naturalWidth > 0 &&
-      mainImg.naturalHeight > 0
-    ) {
-      targetWidth = mainImg.naturalWidth;
-      targetHeight = mainImg.naturalHeight;
-    } else {
-      // fallback: use layout
-      const rect = node.getBoundingClientRect();
-      targetWidth = Math.round(rect.width);
-      targetHeight = Math.round(rect.height);
-    }
+    // Always use the container's bounding rect for width/height
+
+    const rect = node.getBoundingClientRect();
+    const targetWidth = Math.round(rect.width);
+    const targetHeight = Math.round(rect.height);
 
     const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
     const computedStyles = window.getComputedStyle(node);
@@ -216,23 +203,27 @@ export const GalleryViewScreen: React.FC = () => {
     // FIX: Always set background for iOS/Safari PNG/JPG composition
     offscreenWrapper.style.background = backgroundColor || '#111111';
     offscreenWrapper.style.display = 'flex';
-    // offscreenWrapper.style.transformOrigin = 'center center';
+    offscreenWrapper.style.transformOrigin = 'center center';
     offscreenWrapper.style.transform = 'none';
     offscreenWrapper.style.position = 'relative';
     offscreenWrapper.style.alignItems = 'center';
     offscreenWrapper.style.justifyContent = 'center';
-    // offscreenWrapper.style.overflow = 'visible';
+    offscreenWrapper.style.overflow = 'visible';
     // offscreenWrapper.style.pointerEvents = 'none';
     // offscreenWrapper.style.opacity = '0';
-    offscreenWrapper.style.zIndex = '9999999';
+    offscreenWrapper.style.zIndex = '0';
 
     // deep clone
     const clone = node.cloneNode(true) as HTMLDivElement;
-    clone.style.width = '100%';
-    clone.style.height = '100%';
+    clone.style.width = `${targetWidth}px`;
+    clone.style.height = `${targetHeight}px`;
+    clone.style.background = backgroundColor || '#111111';
     clone.style.transform = 'none';
     clone.style.transformOrigin = 'center center';
-    clone.style.background = backgroundColor || '#111111'; // Ensure solid BG on clone
+    clone.style.display = 'flex';
+    clone.style.alignItems = 'center';
+    clone.style.justifyContent = 'center';
+    clone.style.aspectRatio = '3 / 4';
 
     // Also, set background for .imageCanvas if present
     const canvasDiv = clone.querySelector('[class*="imageCanvas"]');
@@ -245,16 +236,16 @@ export const GalleryViewScreen: React.FC = () => {
     if (cloneImg && cloneImg instanceof HTMLImageElement) {
       cloneImg.style.width = '100%';
       cloneImg.style.height = '100%';
+      cloneImg.style.objectFit = 'cover';
       cloneImg.width = targetWidth;
       cloneImg.height = targetHeight;
-      (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
+      // (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
     }
     // Defensive: Insert solid BG rect absolutely positioned as first child
     const bgRect = document.createElement('div');
     bgRect.style.position = 'absolute';
     bgRect.style.inset = '0';
-    bgRect.style.background = backgroundColor || '#111111';
-    bgRect.style.zIndex = '-1';
+    bgRect.style.zIndex = '99999999';
     bgRect.style.pointerEvents = 'none';
     bgRect.style.borderRadius = '16px'; // matches main container
     clone.insertBefore(bgRect, clone.firstChild);
@@ -306,16 +297,33 @@ export const GalleryViewScreen: React.FC = () => {
     offscreenWrapper.appendChild(clone);
     document.body.appendChild(offscreenWrapper);
 
+    // Force layout to ensure pixels are painted (iOS Safari workaround)
+    await new Promise((resolve) => setTimeout(resolve, 20)); // short delay for paint
+
+    // Wait for ALL images in the clone to fully load (fixes iOS blank export)
+    const imgsInClone = Array.from(clone.querySelectorAll('img'));
+    await Promise.all(
+      imgsInClone
+        .filter((img) => img && !img.complete)
+        .map(
+          (img) =>
+            new Promise((resolve, reject) => {
+              img.onload = () => resolve(null);
+              img.onerror = reject;
+            })
+        )
+    );
+
     try {
       const blob = await toBlob(offscreenWrapper, {
         cacheBust: true,
         pixelRatio,
-        width: 360,
+        width: targetWidth,
         height: targetHeight,
 
         backgroundColor,
         style: {
-          width: `360px`,
+          width: `${targetWidth}px`,
           height: `${targetHeight}px`,
           transform: 'none',
           transformOrigin: 'top left',

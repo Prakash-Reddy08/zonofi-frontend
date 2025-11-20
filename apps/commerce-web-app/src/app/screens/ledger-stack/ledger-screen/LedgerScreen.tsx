@@ -341,14 +341,14 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    let heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
+    let heading = summaryData?.closingBalance > 0 ? 'To Receive' : 'To Pay';
     let color =
       heading === 'To Receive'
         ? colors.middleGreen.color
         : theme.orderStatusTags.cancelled.text;
     return {
       heading,
-      value: Math.abs(summaryData?.outStandingBalance ?? 0),
+      value: Math.abs(summaryData?.closingBalance ?? 0),
       color,
       isButton: true,
       buttonAction: () => {
@@ -579,6 +579,7 @@ export const LedgerScreen: React.FC = () => {
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Ledger'}
+        description={selectedCustomerDetails?.name || ''}
         cards={cards}
         setSelected={setSelected}
         selected={selected}

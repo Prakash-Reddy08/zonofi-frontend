@@ -5,6 +5,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface TogglePopUpProps {
   heading?: string;
@@ -26,12 +27,15 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
   const { theme } = currentTheme;
   const popupRef = useRef() as any;
   const [modal, setModal] = useState(false);
+
+  const InfoIcon = modal ? SHARED_SVGS.InfoIconBlue : SHARED_SVGS.InfoIconBlack;
+
   return !_.isNull(value) && !_.isUndefined(value) && value?.length > 1 ? (
     <Popup
       ref={popupRef}
       trigger={
-        <View style={[iconStyles, { marginTop: 5, marginLeft: 4, zIndex: 0 }]}>
-          <Icon
+        <View style={[iconStyles, { marginTop: 2, marginLeft: 4, zIndex: 0 }]}>
+          {/* <Icon
             name="info"
             type="foundation"
             size={16}
@@ -44,7 +48,8 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
                   ? colors.vividSkyBlue.color
                   : '#707D92'
             }
-          />
+          /> */}
+          <img src={InfoIcon} width={20} height={20} />
         </View>
       }
       open={modal}

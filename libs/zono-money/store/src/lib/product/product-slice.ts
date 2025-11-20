@@ -17,6 +17,7 @@ export interface ProductState {
     productMOQ: number;
     replaceProductVariantId?: number;
   }[];
+  catalogDownloadStatus: Record<string, boolean>;
 }
 
 export const initialProductState: ProductState = {
@@ -24,6 +25,7 @@ export const initialProductState: ProductState = {
   selectedProductsIds: [],
   selectedTemplate: SelectedTemplateType.PARENT_PRODUCT_CATALOGUE,
   productLineItems: [],
+  catalogDownloadStatus: {} as Record<string, boolean>,
 };
 
 export const productSlice = createSlice({
@@ -117,6 +119,25 @@ export const productSlice = createSlice({
 
       state.productLineItems = updatedItems;
     },
+    addCatalogDownloadItems: (state, action: PayloadAction<string[]>) => {
+      state.catalogDownloadStatus = {
+        ...state.catalogDownloadStatus,
+        ...action.payload.reduce(
+          (acc, customerId) => {
+            acc[customerId] = false;
+            return acc;
+          },
+          {} as Record<string, boolean>
+        ),
+      };
+    },
+    updateCatalogDownloadStatus: (
+      state,
+      action: PayloadAction<{ customerId: string; status: boolean }>
+    ) => {
+      state.catalogDownloadStatus[action.payload.customerId] =
+        action.payload.status;
+    },
   },
 });
 
@@ -129,6 +150,8 @@ export const {
   updateSelectedProducts,
   removeSelectedProducts,
   updateSelectedTemplate,
+  updateCatalogDownloadStatus,
+  addCatalogDownloadItems,
 } = productSlice.actions;
 
 export const getproductsSliceState = (
@@ -148,4 +171,14 @@ export const getSelectedProducts = createSelector(
 export const getSelectedTemplate = createSelector(
   getproductsSliceState,
   (state) => state.selectedTemplate
+);
+
+export const getCatalogDownloadStatus = createSelector(
+  getproductsSliceState,
+  (state) => state.catalogDownloadStatus
+);
+
+export const getCatalogDownloadStatusForCustomer = createSelector(
+  getproductsSliceState,
+  (state) => (customerId: string) => state.catalogDownloadStatus[customerId]
 );

@@ -40,6 +40,8 @@ interface InputTextAreaProps {
   inputFieldProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+
+  hideResize?: boolean;
 }
 
 const Textarea = styled(BaseTextareaAutosize)(
@@ -89,6 +91,7 @@ export const ZoInputTextArea = ({
   containerStyles,
   inputFieldProps,
   onChange = () => {},
+  hideResize = false,
 }: InputTextAreaProps) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -127,6 +130,7 @@ export const ZoInputTextArea = ({
         // style={styleContainer}
         style={{
           ...inputTextAreaStyle,
+          ...(hideResize ? { resize: 'none' } : {}),
         }}
         value={val}
         required={required}

@@ -119,6 +119,7 @@ export const OrderListScreen: React.FC = () => {
         onClose={() => setShowFilter(false)}
         open={showFilter}
         filterPage={filterPage}
+        dateSelectionMode="dateRange"
       />
     </>
   );

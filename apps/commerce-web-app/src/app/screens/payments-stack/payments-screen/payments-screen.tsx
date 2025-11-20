@@ -402,43 +402,49 @@ export const PaymentsScreen: React.FC = () => {
                   borderColor: colors.chineseWhite.primary,
                   borderRadius: 6,
                   borderStyle: 'solid',
+                  paddingVertical: 8,
                 }}
               >
-                <TouchableOpacity
-                  onPress={() => {
-                    setPopup(false);
-                    getPaymentsData('download');
-                  }}
-                  style={[
-                    {
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    },
-                  ]}
-                >
-                  <CustomSvg
-                    svg={SVGS.Download}
-                    height={18.5}
-                    width={18.5}
-                    colors={{
-                      fill: hovered ? '#33A7E8' : '#3E3C3C',
-                    }}
-                  />
-                  <Text
-                    style={[
-                      {
-                        paddingLeft: 8,
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Download Payments
-                  </Text>
-                </TouchableOpacity>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setPopup(false);
+                        getPaymentsData('download');
+                      }}
+                      style={[
+                        {
+                          paddingHorizontal: 14,
+                          paddingVertical: 10,
+                          alignItems: 'center',
+                          flexDirection: 'row',
+                          backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                        },
+                      ]}
+                    >
+                      <CustomSvg
+                        svg={SVGS.Download}
+                        height={18.5}
+                        width={18.5}
+                        colors={{
+                          fill: '#3E3C3C',
+                        }}
+                      />
+                      <Text
+                        style={[
+                          {
+                            paddingLeft: 8,
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Download Payments
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
               </View>
             }
           />

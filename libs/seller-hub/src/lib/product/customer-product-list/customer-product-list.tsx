@@ -6,6 +6,7 @@ import {
   ProductCardVariant,
   ProductVariant,
   getAppState,
+  getSearchKey,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ProductCardProps } from '../product-card/product-card';
@@ -31,7 +32,6 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   onScroll: () => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   total: number;
-  searchKey: string;
   isLoading: boolean;
   setShowFilter: React.Dispatch<React.SetStateAction<boolean>>;
   showFilter: boolean;
@@ -53,7 +53,6 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
   onScroll,
   lastItemRef,
   total,
-  searchKey,
   variant,
   isLoading,
   setShowFilter,
@@ -69,6 +68,8 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
   ...props
 }) => {
   const appState = useAppSelector(getAppState);
+  const searchKey = useAppSelector(getSearchKey);
+
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
@@ -117,16 +118,17 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
                 />
               ) : (
                 <>
-                  {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
-                    <div className="cart-card-container-header">
-                      <span className="cart-card-container-header-text-v1 font-semibold">
-                        {'Products'}
-                      </span>
-                      <span className="cart-card-container-header-text-v1 price-text-gap font-semibold">
-                        {'Price'}
-                      </span>
-                    </div>
-                  )}
+                  {!isEmpty(data) &&
+                    variant === ProductCardVariant.EDIT_PRICE && (
+                      <div className="cart-card-container-header">
+                        <span className="cart-card-container-header-text-v1 font-semibold">
+                          {'Products'}
+                        </span>
+                        <span className="cart-card-container-header-text-v1 price-text-gap font-semibold">
+                          {'Price'}
+                        </span>
+                      </div>
+                    )}
 
                   {data?.map((product) => {
                     return (

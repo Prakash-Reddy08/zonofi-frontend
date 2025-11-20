@@ -415,6 +415,15 @@
   justify-content: center;
 }
 
+.new-group-btn {
+  align-self: center;
+  padding: 10px 16px;
+  border-radius: 50px;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.06), 0 4px 6px 0 rgba(0, 0, 0, 0.1);
+  width: fit-content;
+  margin-bottom: 12px;
+}
+
 @media screen and (max-width: 1366px) {
   .threads-tab-issue-thread-avatar {
     width: 36px;
