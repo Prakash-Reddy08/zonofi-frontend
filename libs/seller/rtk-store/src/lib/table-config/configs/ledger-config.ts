@@ -30,16 +30,6 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
       title: 'DOCUMENT TYPE',
     },
   },
-  credited: {
-    name: 'Credited',
-    alignment: 'flex-end',
-    headerExtra: {
-      type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
-      title: 'CREDITED',
-    },
-    sortField: 'credited',
-  },
   debited: {
     name: 'Debited',
     alignment: 'flex-end',
@@ -50,6 +40,17 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
     },
     sortField: 'debited',
   },
+  credited: {
+    name: 'Credited',
+    alignment: 'flex-end',
+    headerExtra: {
+      type: 'info',
+      details: 'Credited amount: Invoice & Debit Note Transaction',
+      title: 'CREDITED',
+    },
+    sortField: 'credited',
+  },
+
   balance: {
     name: 'Balance',
     alignment: 'flex-end',
