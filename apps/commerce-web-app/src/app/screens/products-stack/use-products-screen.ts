@@ -387,7 +387,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
-              groupByProduct: true,
+              groupByProduct: searchKey?.length > 0 ? false : true,
               ...filter,
             },
             dispatchFilter:
@@ -409,7 +409,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
-              groupByProduct: true,
+              groupByProduct: searchKey?.length > 0 ? false : true,
               ...filter,
             },
             dispatchFilter:
@@ -547,7 +547,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
-        groupByProduct: true,
+        groupByProduct: searchKey.length > 0 ? false : true,
       },
     };
     if (eventType === 'searchTerm') {
