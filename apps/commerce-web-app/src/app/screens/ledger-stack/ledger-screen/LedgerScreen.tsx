@@ -70,6 +70,7 @@ export const LedgerScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const customerLedgerCreditLimit = useAppSelector(getLedgerCreditLimit);
   const customerLedgerLastUpdateDate = useAppSelector(getLedgerLastUpdatedDate);
   const [fetchLedgerTransaction, ledgerTransactionResponse] =
@@ -304,10 +305,7 @@ export const LedgerScreen: React.FC = () => {
 
   const connectedPOD = useGetConnectedPOD();
 
-  const isZonoIndiaV1 = useMemo(
-    () => connectedPOD.pod === 'zono-india',
-    [connectedPOD]
-  );
+  const isZonoIndiaV1 = false;
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
