@@ -121,9 +121,6 @@
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
       "@zonofi/seller-jtbd-stack": ["libs/seller/jtbd-stack/src/index.ts"],
       "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
-      "@zonofi/seller-onboarding-stack": [
-        "libs/seller/onboarding-stack/src/index.ts"
-      ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],

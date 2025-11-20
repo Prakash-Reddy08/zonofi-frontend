@@ -15,11 +15,6 @@ const DualOtpScreen = lazy(() =>
     default: m.DualOtpScreen,
   }))
 );
-const FirmDetailsScreen = lazy(() =>
-  import('../../../screens/onboarding-stack').then((m) => ({
-    default: m.FirmDetailsScreen,
-  }))
-);
 const GetStartedScreen = lazy(() =>
   import('../../../screens/onboarding-stack').then((m) => ({
     default: m.GetStartedScreen,
@@ -51,11 +46,6 @@ const TeamMemberAcceptInviteScreen = lazy(() =>
       default: m.TeamMemberAcceptInviteScreen,
     })
   )
-);
-const WorkspaceSuccessScreen = lazy(() =>
-  import('../../../screens/onboarding-stack').then((m) => ({
-    default: m.WorkspaceSuccessScreen,
-  }))
 );
 const TermsAndPoliciesLayout = lazy(() =>
   import('../../../screens/TermsAndConditions').then((m) => ({
@@ -113,16 +103,6 @@ const onboardingRoutes = [
   {
     value: '/addMobile',
     element: AddMobileScreen,
-    permissions: [],
-  },
-  {
-    value: '/firmDetails',
-    element: FirmDetailsScreen,
-    permissions: [],
-  },
-  {
-    value: '/workspaceSuccess',
-    element: WorkspaceSuccessScreen,
     permissions: [],
   },
   {
