@@ -5,23 +5,22 @@ import {
   useNetworkContext,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const OfflineCartScreen: React.FC = () => {
-  const { networkStatus } = useNetworkContext();
-
+  const navigate = useNavigate();
   const { customerId } = useParams();
 
-  console.log('customerId: ', customerId);
+  const { networkStatus } = useNetworkContext();
 
-  // const onAddComponentPress = () => {
-  //   navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderId}`);
-  // };
+  const onAddComponentPress = () => {
+    navigate(`/products/${customerId}`);
+  };
 
   const RightAddComponent = () => (
     <TouchableOpacity
       className="header-right-container"
-      // onPress={onAddComponentPress}
+      onPress={onAddComponentPress}
     >
       <span className="header-right-container-text font-semibold">
         {'+ Add'}

@@ -5,7 +5,6 @@ import {
   ProductList,
   getTitleByVariant,
   FilterButton,
-  FIELD_OPS_ROUTES,
   NetworkStatus,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -15,12 +14,10 @@ import {
   FilterRoute,
   ProductCardVariant,
   CategoryTreeItem,
-  getSelectedProducts,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ScreenWrapper } from '../layout';
-import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import './daybook-screen-add-product.scss';
 
 export const DaybookScreenAddProduct: React.FC = () => {
@@ -30,7 +27,6 @@ export const DaybookScreenAddProduct: React.FC = () => {
   console.log('orderId : ', orderId);
 
   const orderInfo = useAppSelector(getExtraDetails);
-  const selectedProducts = useAppSelector(getSelectedProducts);
 
   const {
     productsData,
@@ -53,22 +49,6 @@ export const DaybookScreenAddProduct: React.FC = () => {
     setSelectedSegment,
     isEndOfList,
   } = useProductByCustomerList();
-
-  const CartComponent = () => {
-    return (
-      <div
-        className="cart-icon"
-        onClick={() => {
-          navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART}/${orderId}`);
-        }}
-      >
-        <CartIcon color={'#ffffff'} />
-        {selectedProducts?.length > 0 && (
-          <div className="cart-icon-count">{selectedProducts?.length}</div>
-        )}
-      </div>
-    );
-  };
 
   return (
     <ScreenWrapper
@@ -102,10 +82,6 @@ export const DaybookScreenAddProduct: React.FC = () => {
           {
             icon: <FilterButton route={FilterRoute.Product} />,
             onPress: () => setShowFilter(true),
-          },
-          {
-            icon: <CartComponent />,
-            allowCustomStyle: true,
           },
         ],
       }}
