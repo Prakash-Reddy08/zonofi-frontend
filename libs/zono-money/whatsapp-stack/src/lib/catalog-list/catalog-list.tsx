@@ -103,16 +103,16 @@ export const CatalogList: React.FC<CatalogListProps> = ({
       item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
     );
 
-    const segments =
-      item?.segments?.filter(
-        (x) =>
-          x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
-          x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
-      ) || [];
+    // const segments =
+    //   item?.segments?.filter(
+    //     (x) =>
+    //       x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
+    //       x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
+    //   ) || [];
 
-    const visibleSegments = segments.slice(0, visibleTagsCount);
+    // const visibleSegments = segments.slice(0, visibleTagsCount);
 
-    const moreSegments = segments.slice(visibleTagsCount);
+    // const moreSegments = segments.slice(visibleTagsCount);
 
     // !isNaN(disc) &&
     // discType !== 'buy_x_get_y_free' &&
@@ -249,7 +249,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 <div
                   style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
                 >
-                  {visibleSegments?.length > 0 && (
+                  {/* {visibleSegments?.length > 0 && (
                     <div className="catalog-list-item-info-tags">
                       {visibleSegments.map((item, index) =>
                         item ? (
@@ -260,7 +260,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                         <SegmentTagsPopup tags={moreSegments} />
                       )}
                     </div>
-                  )}
+                  )} */}
 
                   {sortedCategories && sortedCategories?.length !== 0 && (
                     <div className="catalog-list-item-info-tags">
