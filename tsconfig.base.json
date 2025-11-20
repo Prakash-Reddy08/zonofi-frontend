@@ -112,7 +112,6 @@
         "libs/commerce/sales-team-stack/src/index.ts"
       ],
       "@zonofi/seller-agent-stack": ["libs/seller/agent-stack/src/index.ts"],
-      "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-design-system": [
         "libs/seller/design-system/src/index.ts"
