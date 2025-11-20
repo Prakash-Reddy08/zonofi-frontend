@@ -176,22 +176,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 /> */}
-                {listView && (
-                  <RenderAddButton
-                    item={item}
-                    seller={seller}
-                    inviteId={inviteId}
-                    onDelete={onDelete}
-                    onIncrement={onIncrement}
-                    onDecrement={onDecrement}
-                    onChangeQuantity={onChangeQuantity}
-                    setQuantityMap={setQuantityMap}
-                    quantityMap={quantityMap}
-                    onAddToCart={onAddToCart}
-                    listView={listView}
-                    parentInfo={parentInfo}
-                  />
-                )}
               </div>
             )}
             <div
@@ -319,6 +303,22 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 </div>
               )}
             </div>
+            {listView && (
+              <RenderAddButton
+                item={item}
+                seller={seller}
+                inviteId={inviteId}
+                onDelete={onDelete}
+                onIncrement={onIncrement}
+                onDecrement={onDecrement}
+                onChangeQuantity={onChangeQuantity}
+                setQuantityMap={setQuantityMap}
+                quantityMap={quantityMap}
+                onAddToCart={onAddToCart}
+                listView={listView}
+                parentInfo={parentInfo}
+              />
+            )}
           </div>
           {/* {item?.moqError && (
               <span className="catalog-list-item-container-moq-error font-primary">

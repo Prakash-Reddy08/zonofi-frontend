@@ -355,9 +355,6 @@
     display: flex;
     justify-content: center;
     background-color: #fff;
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
     gap: 8px;
 
     &-active {
@@ -392,8 +389,6 @@
     align-items: center;
     width: 100%;
     justify-content: space-between;
-    position: absolute;
-    bottom: 8px;
     padding-left: 8px;
     padding-right: 8px;
   }
@@ -402,7 +397,7 @@
     background-color: #e6f0ff;
     border: 1px solid #0067af;
     border-bottom-width: 2px;
-    border-radius: 6px;
+    border-radius: 20px;
     font-size: 14px;
     height: 34px;
     width: 88px;
@@ -430,7 +425,7 @@
     border-top: 1px solid #dd360c;
     border-bottom: 2px solid #dd360c;
     padding: 7px 8px 7px 8px;
-    border-radius: 6px;
+    border-radius: 20px;
     position: relative;
     justify-content: center;
     align-items: center;
