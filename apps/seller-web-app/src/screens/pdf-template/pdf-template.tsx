@@ -1,0 +1,103 @@
+import React from 'react';
+import './pdf-template.scss';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { KebabMenu, ZoButton } from '@zonofi/zo-components';
+import { usePdfTemplate } from './components/usePdfTemplate';
+import { useNavigate } from 'react-router-dom';
+
+export const PdfTemplate: React.FC = () => {
+  const { items } = usePdfTemplate();
+  const navigate = useNavigate();
+  return (
+    <div className="pdf-template-container">
+      <div className="pdf-template-container-left">
+        <div className="pdf-template-container-left-container">
+          <div className="pdf-template-container-left-container-arrow">
+            <img
+              src={SHARED_SVGS.ArrowLeft}
+              alt="arrow"
+              className="pdf-template-container-left-container-arrow-img"
+              onClick={() => {
+                navigate(ALL_ROUTES.FILE_MANAGER.path);
+              }}
+            />
+            <span className="pdf-template-container-left-container-arrow-text primary-font-semibold">
+              PDF Templates
+            </span>
+          </div>
+          <ZoButton onClick={() => {}} label="upload" size="small" />
+        </div>
+        <div className="default-template-container">
+          <span className="default-template-container-title primary-font-semibold">
+            Default Templates
+          </span>
+          <div className="default-template-container-list">
+            {items?.map((each) => (
+              <div
+                key={each?.id}
+                className="default-template-container-list-each"
+              >
+                <div className="default-template-container-list-each-con">
+                  <img
+                    src={SHARED_SVGS.htmlIcon}
+                    alt="htmlIcon"
+                    className="default-template-container-list-each-con-img"
+                  />
+                  <span className="default-template-container-list--each-con-name primary-font-regular">
+                    {each?.name}
+                  </span>
+                </div>
+                <div className="default-template-container-list-each-icon">
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.CloneIcon,
+                        text: 'Clone',
+                        onClick: () => {},
+                        fontColor: 'black',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="custom-template-container">
+          <span className="custom-template-container-title primary-font-semibold">
+            Your Templates
+          </span>
+          <span className="custom-template-container-description primary-font-regular">
+            No PDF templates uploaded.Upload HTML templates to start generating
+            PDFs
+          </span>
+        </div>
+      </div>
+      <div className="template-container-body">
+        <div className="template-container-body-empty">
+          <img
+            src={SHARED_SVGS.htmlIcon}
+            alt="htmlIcon"
+            width={40}
+            height={40}
+            className="template-container-body-empty-img"
+          />
+          <span className="template-container-body-empty-title primary-font-semibold">
+            No templates selected
+          </span>
+          <span className="template-container-body-empty-description primary-font-regular">
+            Pick a template from the list to view or edit it
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};

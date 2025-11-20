@@ -125,6 +125,7 @@ export const ZoFileManager: React.FC = () => {
                     <div
                       className="file-manager-cards-each-body-item"
                       key={item?.title}
+                      onClick={item?.onClick}
                     >
                       <img
                         src={item?.icon}

@@ -6,6 +6,7 @@ import {
   FileData,
 } from 'chonky';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import {
   embedFiles,
@@ -30,6 +31,8 @@ interface MyCustomFileData extends FileData {
 
 export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const navigate = useNavigate();
   const [folderPath, setFolderPath] = useState<{
     documentType: string;
     name: string;
@@ -84,9 +87,13 @@ export const useZoFileManager = () => {
     {
       icon: SHARED_SVGS.BookTextIcon,
       title: 'ZoAI Knowledge',
-      total: 20,
+      total: 3,
       list: [
-        { icon: SHARED_SVGS.PdfIcon, title: 'about company.pdf' },
+        {
+          icon: SHARED_SVGS.PdfIcon,
+          title: 'about company.pdf',
+          onClick: () => {},
+        },
         {
           icon: SHARED_SVGS.PdfIcon,
           title: 'Product catagloue with image 2025.pdf',
@@ -100,9 +107,27 @@ export const useZoFileManager = () => {
       title: 'PDF Templates',
       total: 5,
       list: [
-        { icon: SHARED_SVGS.PdfIcon, title: 'dispatch_note_pdf.html' },
-        { icon: SHARED_SVGS.PdfIcon, title: 'invoice_generate_pdf.html' },
-        { icon: SHARED_SVGS.PdfIcon, title: 'credit_note_pdf.html' },
+        {
+          icon: SHARED_SVGS.htmlIcon,
+          title: 'dispatch_note_pdf.html',
+          onClick: () => {
+            navigate(`/admin/pdf-templates`);
+          },
+        },
+        {
+          icon: SHARED_SVGS.htmlIcon,
+          title: 'invoice_generate_pdf.html',
+          onClick: () => {
+            navigate(`/admin/pdf-templates`);
+          },
+        },
+        {
+          icon: SHARED_SVGS.htmlIcon,
+          title: 'credit_note_pdf.html',
+          onClick: () => {
+            navigate(`/admin/pdf-templates`);
+          },
+        },
       ],
       moreText: 'Manage All Templates',
     },
