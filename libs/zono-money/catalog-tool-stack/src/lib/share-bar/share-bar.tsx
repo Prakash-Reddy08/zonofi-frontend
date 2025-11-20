@@ -14,6 +14,10 @@ interface ShareBarProps {
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const [openSheet, setOpenSheet] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
+  const [shareSourceUrl, setShareSourceUrl] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [shareInfoMessage, setShareInfoMessage] = useState<string | null>(null);
 
   const shareText = useMemo(() => {
     if (selectedImages.length > 1) {
@@ -70,22 +74,48 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   //   window.open(whatsappFallbackUrl, '_blank', 'noopener,noreferrer');
   // }, [whatsappFallbackUrl]);
 
-  const attemptNativeShare = useCallback(async (): Promise<ShareResult> => {
-    try {
-      const result = await shareImageUrlsNative({
-        imageUrls: selectedImages,
+  const attemptNativeShare = useCallback(
+    async (payload: SharePayload) => {
+      return await shareFileNative({
+        file: payload.file,
         title: SHARE_TITLE,
         text: shareText,
       });
+    },
+    [shareText]
+  );
 
-      if (!result.success && result.error) {
-        console.error('Share failed', result.error);
-      }
+  const canUseClipboardForImages = () => {
+    if (typeof navigator === 'undefined' || typeof window === 'undefined') {
+      return false;
+    }
 
-      return result;
+    return (
+      typeof navigator.clipboard !== 'undefined' &&
+      typeof navigator.clipboard.write === 'function' &&
+      'ClipboardItem' in window
+    );
+  };
+
+  const tryCopyImageToClipboard = useCallback(async (payload: SharePayload) => {
+    if (!canUseClipboardForImages()) {
+      return false;
+    }
+
+    try {
+      const ClipboardItemCtor = (window as Window & typeof globalThis)
+        .ClipboardItem;
+      const clipboardItem = new ClipboardItemCtor({
+        [payload.file.type]: payload.file,
+      });
+      await navigator.clipboard.write([clipboardItem]);
+      setShareInfoMessage(
+        'Image copied to clipboard. After WhatsApp opens, paste it into the message box.'
+      );
+      return true;
     } catch (error) {
-      console.error('Share failed', error);
-      return { success: false, reason: 'unknown', error };
+      console.warn('Clipboard image copy failed', error);
+      return false;
     }
   }, []);
 
@@ -118,61 +148,6 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     },
     [fallbackShareLink]
   );
-
-  const shareWhatsApp = useCallback(async () => {
-    if (!selectedImages.length) {
-      return;
-    }
-    setIsLoading(true);
-    await shareImageToWhatsapp(
-      primaryPreview,
-      sharePayload?.file?.name,
-      shareText
-    );
-
-    setIsLoading(false);
-    // try {
-    //   const payload = await prepareSharePayload();
-    //   if (!payload) {
-    //     setShareError('We could not find an image to share.');
-    //     setOpenSheet(true);
-    //     return;
-    //   }
-
-    //   const result = await attemptNativeShare(payload);
-
-    //   if (result.success) {
-    //     setOpenSheet(false);
-    //     return;
-    //   }
-
-    //   if (result.reason === 'aborted') {
-    //     return;
-    //   }
-
-    //   if (result.reason === 'files-not-supported') {
-    //     setShareInfoMessage(
-    //       'Your browser does not support sharing images directly. Use the options below to share manually.'
-    //     );
-    //   }
-
-    //   setOpenSheet(true);
-    // } catch (error) {
-    //   console.error('Share failed', error);
-    //   setShareError(
-    //     'We were unable to prepare the image for sharing. Please try again.'
-    //   );
-    //   setOpenSheet(true);
-    // } finally {
-    //   setIsLoading(false);
-    // }
-  }, [
-    isLoading,
-    primaryPreview,
-    selectedImages.length,
-    sharePayload?.file?.name,
-    shareText,
-  ]);
 
   const shareWhatsApp = useCallback(async () => {
     if (isLoading || selectedImages.length === 0) {
@@ -226,28 +201,32 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   ]);
 
   const shareFacebook = useCallback(() => {
-    if (!selectedImages.length) {
+    if (!primaryPreview) {
       return;
     }
-    const url = encodeURIComponent(selectedImages[0]);
+    const url = encodeURIComponent(primaryPreview);
     const quote = encodeURIComponent('Check out these products!');
     const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
     window.open(fbUrl, '_blank', 'noopener,noreferrer');
-  }, [selectedImages]);
+  }, [primaryPreview]);
 
   const shareInstagram = useCallback(() => {
     window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
   }, []);
 
   const shareTwitter = useCallback(() => {
-    if (!selectedImages.length) {
+    if (!primaryPreview) {
       return;
     }
-    const url = encodeURIComponent(selectedImages[0]);
+    const url = encodeURIComponent(primaryPreview);
     const text = encodeURIComponent('Check out these products!');
     const twitterUrl = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
     window.open(twitterUrl, '_blank', 'noopener,noreferrer');
-  }, [selectedImages]);
+  }, [primaryPreview]);
+
+  const handleCloseSheet = useCallback(() => {
+    setOpenSheet(false);
+  }, []);
 
   return (
     <div className="catalog-tool">
@@ -273,10 +252,33 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
           <div className={styles.sheet} role="dialog" aria-modal="true">
             <div className={styles.sheetContent}>
               <div className={styles.sheetHeader}>Share via</div>
-              {primaryPreview && (
-                <div className={styles.sheetPreview}>
-                  <img src={primaryPreview} alt="Selected preview" />
+              {shareError && (
+                <div className={styles.sheetError} role="alert">
+                  {shareError}
                 </div>
+              )}
+              {previewSource && (
+                <div className={styles.sheetPreview}>
+                  <img src={previewSource} alt="Selected preview" />
+                </div>
+              )}
+              {shareInfoMessage && (
+                <div
+                  className={styles.sheetInfo}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {shareInfoMessage}
+                </div>
+              )}
+              {sharePayload?.dataUrl && (
+                <button
+                  type="button"
+                  onClick={downloadSharedImage}
+                  className={styles.sheetDownload}
+                >
+                  Download image
+                </button>
               )}
               <div className={styles.sheetButtons}>
                 <button
@@ -311,7 +313,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
               </div>
               <button
                 type="button"
-                onClick={() => setOpenSheet(false)}
+                onClick={handleCloseSheet}
                 className={styles.cancelBtn}
               >
                 Cancel
