@@ -24,15 +24,19 @@ export interface S3File {
   key: string;
   size: number;
   lastModified: string | null;
+  productId: string;
+  productName: string;
+  sku: string;
+  price: number;
+  sourceLink: string;
 }
-
 export function toImagesFormat(
   files: S3File[],
   opts?: {
-    defaultName?: string; // fallback name for all
-    defaultSku?: string; // fallback SKU for all
-    defaultPrice?: number; // fallback price for all
-    defaultLinkUrl?: string; // fallback link for all
+    defaultName?: string;
+    defaultSku?: string;
+    defaultPrice?: number;
+    defaultLinkUrl?: string;
   }
 ): ImageItem[] {
   const isImage = (n: string) =>
@@ -47,15 +51,15 @@ export function toImagesFormat(
       .replace(/\b\w/g, (c) => c.toUpperCase());
 
   return files
-    .filter((f) => f.name && !f.name.startsWith('.') && isImage(f.name))
+    ?.filter((f) => f.productName && !f.productName.startsWith('.'))
     .map((f, i) => {
-      const autoName = toTitle(f.name);
+      const autoName = toTitle(f.productName);
       return {
-        src: f.path, // <-- from Lambda
-        name: opts?.defaultName ?? autoName, // hard-code or filename
-        sku: opts?.defaultSku ?? `SKU${String(i + 1).padStart(9, '0')}`,
-        price: opts?.defaultPrice ?? 600,
-        linkUrl: opts?.defaultLinkUrl ?? f.path, // or any product page
+        src: f.path,
+        name: autoName ?? opts?.defaultName,
+        sku: f?.sku ?? opts?.defaultSku,
+        price: f?.price ?? opts?.defaultPrice,
+        linkUrl: f?.sourceLink ?? opts?.defaultLinkUrl,
       };
     });
 }
