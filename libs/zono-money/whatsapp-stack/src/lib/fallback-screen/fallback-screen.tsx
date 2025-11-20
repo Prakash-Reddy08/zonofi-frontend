@@ -8,10 +8,11 @@ export const FallBackScreen: React.FC<FallBackScreenProps> = ({
   description,
   buttonName,
   onButtonClick,
+  contentStyle,
 }) => {
   return (
     <div className="fallback-screen-container">
-      <div className="fallback-content">
+      <div className="fallback-content" style={{ ...contentStyle }}>
         <img
           className="fallback-content-img"
           src={image}
