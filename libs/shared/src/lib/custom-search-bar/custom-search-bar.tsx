@@ -13,7 +13,7 @@ import Icon from 'react-native-easy-icon';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+} from '../helpers/responsive-native';
 import {
   addSearchKeyToList,
   dispatch,

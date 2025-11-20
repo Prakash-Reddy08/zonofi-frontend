@@ -1,14 +1,6 @@
 import React from 'react';
-import { ImageBackground, StyleSheet, Text, View } from 'react-native';
-import { Z_SVGS } from '../assets';
-import {
-  Environment,
-  SHARED_SVGS,
-  Strings,
-  colors,
-  fontConfig,
-} from '@zonofi/shared';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { StyleSheet, View } from 'react-native';
+import { Environment, colors, fontConfig } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */

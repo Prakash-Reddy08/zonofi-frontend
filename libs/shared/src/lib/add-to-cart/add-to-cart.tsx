@@ -32,7 +32,7 @@ import { useGetCurrentChannelData } from '@zonofi/chats-common';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '../helpers/responsive-native';
 import { SHARED_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import { colors } from '../colors/colors';

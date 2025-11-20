@@ -1,4 +1,5 @@
 export * from './responsive-dimensions-viewport';
+export * from './responsive-native';
 export { default as Strings } from './constants/strings';
 export * from './are-nil';
 export * from './image-title';

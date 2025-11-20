@@ -8,8 +8,12 @@ import {
   useAppSelector,
   ErrorVariants,
 } from '@zonofi/seller-rtk-store';
-import { Strings, colors, fontConfig } from '@zonofi/shared';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  Strings,
+  colors,
+  fontConfig,
+  widthPercentageToDP as wp,
+} from '@zonofi/shared';
 import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
