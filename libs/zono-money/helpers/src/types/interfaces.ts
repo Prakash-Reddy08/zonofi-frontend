@@ -137,6 +137,7 @@ export interface FallBackScreenProps {
   description: string;
   buttonName?: string;
   onButtonClick?: () => void;
+  contentStyle?: React.CSSProperties;
 }
 
 export type DiscountType = 'percent' | 'direct';

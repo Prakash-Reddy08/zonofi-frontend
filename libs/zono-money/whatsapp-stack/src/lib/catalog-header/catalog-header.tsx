@@ -46,6 +46,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   isCatalogueViewToggleDisabled,
   showCategory,
 }) => {
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
@@ -75,6 +76,13 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             autoFocus
             onChange={(e) => {
               setSearchKey(e?.target?.value);
+            }}
+            ref={searchInputRef}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                searchInputRef?.current?.blur();
+              }
             }}
           />
           {searchKey?.length !== 0 && (
