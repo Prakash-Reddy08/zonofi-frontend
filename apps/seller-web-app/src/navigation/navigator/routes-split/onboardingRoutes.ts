@@ -77,16 +77,6 @@ const PrincipalInviteScreen = lazy(() =>
     default: m.PrincipalInviteScreen,
   }))
 );
-const SignUp = lazy(() =>
-  import('../../../screens/SignUp/SignUp').then((m) => ({
-    default: m.SignUp,
-  }))
-);
-const PaymentLoader = lazy(() =>
-  import('../../../screens/PaymentLoader/PaymentLoader').then((m) => ({
-    default: m.PaymentLoader,
-  }))
-);
 
 const onboardingRoutes = [
   {
@@ -158,16 +148,6 @@ const onboardingRoutes = [
   {
     value: '/terms-and-policies',
     element: TermsAndPoliciesLayout,
-    permissions: [],
-  },
-  {
-    value: '/signup',
-    element: SignUp,
-    permissions: [],
-  },
-  {
-    value: '/signup/onboard',
-    element: PaymentLoader,
     permissions: [],
   },
 ];
