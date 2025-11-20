@@ -879,6 +879,15 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+
+import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
+import EventSquareIcon from './svgs/event-square-icon.svg';
+import SegmentSquareIcon from './svgs/segement-square-icon.svg';
+import StandardSquareIcon from './svgs/standard-square-icon.svg';
+import PinComponent from './svgs/un-pinned.svg?component';
+import BroadcastIcon from './svgs/broadcast-icon.svg';
+import CoworkingIcon from './svgs/coworking-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1752,6 +1761,13 @@ export const SHARED_SVGS = {
   PublishSendIconBlue,
   ConnectIconWhite,
   EditIconBlue,
+  AdSourceSquareIcon,
+  EventSquareIcon,
+  SegmentSquareIcon,
+  StandardSquareIcon,
+  PinComponent,
+  BroadcastIcon,
+  CoworkingIcon,
 };
 
 export * from './svgs/sidebar-icons';
