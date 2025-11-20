@@ -585,6 +585,7 @@ export const LedgerScreen: React.FC = () => {
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
       <SummaryCardHeader
         heading={'Ledger'}
+        description={selectedCustomerDetails?.name || ''}
         cards={cards}
         setSelected={setSelected}
         selected={selected}

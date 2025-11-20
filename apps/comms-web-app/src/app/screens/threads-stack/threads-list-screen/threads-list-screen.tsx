@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ConversationView } from '../../conversation/conversation-view';
-import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
+import {
+  AddMemberToGroupDrawer,
+  ThreadsListLeftContainer,
+} from '@zonofi/comms-threads-stack';
 import {
   useAppSelector,
   dispatch,
@@ -24,12 +27,15 @@ import { ChatActionType } from '@zonofi/common';
 import _ from 'lodash';
 import { ThreadsRight } from './threads-right';
 import { IdentificationConfirmationModal } from '@zonofi/comms-threads-stack/identify-customer';
+import { CreateGroupThreadDrawer } from '@zonofi/comms-threads-stack';
 import { CustomerAddDrawerV2 } from '@zonofi/commerce-customers-stack';
 import {
   AddSalesTeamDrawer,
   OpenMemberDrawerProps,
   SalesTeamDetailsList,
 } from '@zonofi/sales-team-stack';
+import { ZoToast } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const ThreadsListScreen: React.FC = () => {
   const [openMemberDrawer, setOpenMemberDrawer] =
@@ -51,6 +57,18 @@ export const ThreadsListScreen: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const listRef = useRef<HTMLDivElement | null>(null);
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
+  const [openCreateGroupDrawer, setOpenCreateGroupDrawer] =
+    useState<boolean>(false);
+  const [openAddMemberDrawer, setOpenAddMembersDrawer] =
+    useState<boolean>(false);
+  const [groupTeamMembers, setGroupTeamMembers] = useState<any[]>([]);
+  const [groupCreationToast, setGroupCreationToast] = useState<{
+    display: boolean;
+    message: string;
+  }>({
+    display: false,
+    message: '',
+  });
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
@@ -104,6 +122,30 @@ export const ThreadsListScreen: React.FC = () => {
     });
   };
 
+  const onOpenCreateGroupDrawer = () => {
+    setOpenCreateGroupDrawer(true);
+  };
+
+  const onCloseCreateGroupDrawer = () => {
+    setOpenCreateGroupDrawer(false);
+  };
+
+  const onOpenAddMemberDrawer = () => {
+    setOpenAddMembersDrawer(true);
+  };
+
+  const onCloseAddMemberDrawer = () => {
+    setOpenAddMembersDrawer(false);
+  };
+
+  const onAddTeamMembers = (members: any[]) => {
+    setGroupTeamMembers(members);
+  };
+
+  const removeTeamMembers = (ids: string[]) => {
+    setGroupTeamMembers((prev) => prev.filter((m) => !ids.includes(m.id)));
+  };
+
   const actionToastData = useAppSelector(getActionToastData);
 
   React.useEffect(() => {
@@ -128,10 +170,24 @@ export const ThreadsListScreen: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    let timer;
+    if (groupCreationToast.display) {
+      timer = setTimeout(() => {
+        setGroupCreationToast({ message: '', display: false });
+      }, 3000);
+    }
+    return () => clearTimeout(timer);
+  }, [groupCreationToast.display]);
+
   return (
     <div className="threads-root">
       {((viewportWidth <= 766 && _.isUndefined(channelId)) ||
-        viewportWidth > 766) && <ThreadsListLeftContainer />}
+        viewportWidth > 766) && (
+        <ThreadsListLeftContainer
+          onOpenCreateGroupDrawer={onOpenCreateGroupDrawer}
+        />
+      )}
       {(viewportWidth > 766 ||
         (!_.isEmpty(channelId) &&
           actionDrawer?.type === ChatActionType.NONE)) && (
@@ -204,6 +260,25 @@ export const ThreadsListScreen: React.FC = () => {
             role: '',
           }));
         }}
+      />
+      <CreateGroupThreadDrawer
+        open={openCreateGroupDrawer}
+        onClose={onCloseCreateGroupDrawer}
+        onOpenAddMemberDrawer={onOpenAddMemberDrawer}
+        groupTeamMembers={groupTeamMembers}
+        removeTeamMembers={removeTeamMembers}
+        setGroupCreationToast={setGroupCreationToast}
+      />
+      <AddMemberToGroupDrawer
+        open={openAddMemberDrawer}
+        onClose={onCloseAddMemberDrawer}
+        onAddMembers={onAddTeamMembers}
+        groupTeamMembers={groupTeamMembers}
+      />
+      <ZoToast
+        displayToast={groupCreationToast?.display}
+        toastMessage={groupCreationToast?.message}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
       />
     </div>
   );

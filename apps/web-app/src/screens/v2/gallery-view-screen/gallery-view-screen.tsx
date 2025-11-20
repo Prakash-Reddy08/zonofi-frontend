@@ -297,6 +297,23 @@ export const GalleryViewScreen: React.FC = () => {
     offscreenWrapper.appendChild(clone);
     document.body.appendChild(offscreenWrapper);
 
+    // Force layout to ensure pixels are painted (iOS Safari workaround)
+    await new Promise((resolve) => setTimeout(resolve, 20)); // short delay for paint
+
+    // Wait for ALL images in the clone to fully load (fixes iOS blank export)
+    const imgsInClone = Array.from(clone.querySelectorAll('img'));
+    await Promise.all(
+      imgsInClone
+        .filter((img) => img && !img.complete)
+        .map(
+          (img) =>
+            new Promise((resolve, reject) => {
+              img.onload = () => resolve(null);
+              img.onerror = reject;
+            })
+        )
+    );
+
     try {
       const blob = await toBlob(offscreenWrapper, {
         cacheBust: true,

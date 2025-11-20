@@ -81,7 +81,6 @@ export const useCustomerProductListForCart = () => {
       placeholderText: 'Search for Products',
       onSearchAction: () => {
         setShowSearch(false);
-        onSearchCancel();
       },
     }),
     [showSearch]

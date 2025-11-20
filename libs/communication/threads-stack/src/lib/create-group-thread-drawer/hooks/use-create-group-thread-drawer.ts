@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { GroupDetails } from '../components';
+import {
+  getWorkspaceId,
+  GroupTypeEnum,
+  useAppSelector,
+  useCreateGroupThreadMutation,
+} from '@zonofi/seller-rtk-store';
+
+const groupDetailsInitialState = {
+  groupName: '',
+  grouptype: null,
+  description: '',
+};
+
+interface useCreateGroupThreadDrawerProps {
+  drawerOpen: boolean;
+  groupTeamMembers: any[];
+  onClose: () => void;
+  setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+}
+
+export const useCreateGroupThreadDrawer = ({
+  drawerOpen,
+  groupTeamMembers,
+  onClose,
+  setGroupCreationToast,
+}: useCreateGroupThreadDrawerProps) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [groupDetails, setGroupDetails] = useState<GroupDetails>(
+    groupDetailsInitialState
+  );
+  const [createGroupReq, createGroupRes] = useCreateGroupThreadMutation();
+
+  const onUpdateValue = <K extends keyof GroupDetails>(
+    key: K,
+    value: GroupDetails[K]
+  ) => {
+    setGroupDetails((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const onCreateGroupClick = () => {
+    createGroupReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        workspaceId: workspaceId,
+        channelName: groupDetails.groupName,
+        channelSubType: groupDetails.grouptype || GroupTypeEnum.BRODCAST,
+        description: groupDetails.description,
+        groupMembers: {
+          teamMembers: groupTeamMembers?.map((teamMember) => ({
+            role: teamMember?.teamMemberRole?.[0]?.title,
+            displayName: teamMember?.name,
+            customerId: teamMember?.id,
+            mobile: teamMember?.mobile,
+          })),
+        },
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (!drawerOpen) {
+      setGroupDetails(groupDetailsInitialState);
+    }
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (createGroupRes.isSuccess) {
+      setGroupCreationToast({
+        display: true,
+        message: 'Group created successfully',
+      });
+      onClose();
+    }
+  }, [createGroupRes]);
+
+  return {
+    groupDetails,
+    onCreateGroupClick,
+    onUpdateValue,
+    setGroupDetails,
+  };
+};
