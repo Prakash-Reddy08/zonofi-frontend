@@ -17,6 +17,7 @@ interface AddMemberToGroupDrawerProps {
   onClose: () => void;
   onAddMembers: (members: any[]) => void;
   groupTeamMembers: any[];
+  resetDrawerState: boolean;
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
@@ -24,6 +25,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   onClose,
   onAddMembers,
   groupTeamMembers,
+  resetDrawerState,
 }) => {
   const groupName = 'New Group';
   const {
@@ -41,7 +43,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     setSelected,
     toggleSelect,
     totalSelected,
-  } = useAddMemberToGroupDrawer({ groupTeamMembers });
+  } = useAddMemberToGroupDrawer({ groupTeamMembers, resetDrawerState });
 
   const selectAllInPage = () => {
     const idsInPage = data.map((item) => item.id); // you MUST have item.id
