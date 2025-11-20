@@ -9,7 +9,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
   CommonButton,
@@ -38,7 +38,9 @@ export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
 > = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const { orderId } = useParams();
-  //   const orderNumId = searchParams.get('orderId');
+  const [searchParams] = useSearchParams();
+  const orderNumId = searchParams.get('orderId');
+  console.log('orderId: ', orderId, Number(orderNumId));
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
@@ -56,7 +58,7 @@ export const OrderDetailsScreenContent: React.FC<
     onApplyDiscount,
     onReplacePress,
     isLoading,
-  } = useOrderDetailsApi({ orderId });
+  } = useOrderDetailsApi({ orderId: orderId });
 
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
