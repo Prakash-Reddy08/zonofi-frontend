@@ -16,6 +16,7 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getAllCustomersCart,
+  getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
   getWorkspace,
   useAppSelector,
@@ -47,6 +48,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     onClickRoute,
     onCartClick,
   } = useFieldOpsCustomers();
+
+  const customerProfileDownloadStatus = useAppSelector(
+    getCustomerProfileSyncStatusForCustomer
+  );
 
   return (
     <>
@@ -124,6 +129,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                     customerName: customer?.name,
                     companyName: customer?.companyName,
                     phone: customer?.phone,
+                    activity: customer?.activity,
                   }}
                   onCheckboxToggle={onSelectItem}
                   onCustomerSelect={onClickCustomer}
@@ -132,6 +138,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   titleKey="customerName"
                   fallbackKeys={['companyName']}
                   selectionMode={showCheckboxes}
+                  downloadStatus={customerProfileDownloadStatus(customer?.id)}
                 />
               ))
             ) : (
