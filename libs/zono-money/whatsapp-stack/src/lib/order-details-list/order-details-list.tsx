@@ -10,6 +10,7 @@ import React, { useMemo } from 'react';
 import { useOrderDetailsList } from './useOrderDetailsList';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { isNumber } from 'lodash';
+import { TailSpin } from 'react-loader-spinner';
 
 interface OrderDetailsListProps {
   orderDetails: OrderData;
@@ -134,12 +135,22 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           <div className="order-details-list-item-qty-root">
             {showOrderEdit ? (
               <div className="order-details-list-item-qty-selector-container">
-                <img
-                  src={SVGS.DeleteRed}
-                  alt="delete"
-                  onClick={() => onDelete(item, seller?.workspaceId, inviteId)}
-                  className="order-details-list-item-qty-selector-delete"
-                />
+                {item?.isDeleting ? (
+                  <TailSpin
+                    width={15}
+                    height={15}
+                    wrapperClass="order-details-list-item-qty-selector-delete"
+                  />
+                ) : (
+                  <img
+                    src={SVGS.DeleteRed}
+                    alt="delete"
+                    onClick={() =>
+                      onDelete(item, seller?.workspaceId, inviteId)
+                    }
+                    className="order-details-list-item-qty-selector-delete"
+                  />
+                )}
                 {isNumber(item.productVariantId) && (
                   <div className="order-details-list-item-qty-selector font-primary-semibold">
                     <img
