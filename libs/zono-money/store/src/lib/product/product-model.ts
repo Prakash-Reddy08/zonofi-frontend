@@ -265,6 +265,7 @@ export interface CatalogListData {
   productImage?: string;
   updatingQty?: boolean;
   isLoading?: boolean;
+  isDeleting?: boolean;
   categories?: ProductVariantCategory[];
   productId: number;
   pvIds: number[];

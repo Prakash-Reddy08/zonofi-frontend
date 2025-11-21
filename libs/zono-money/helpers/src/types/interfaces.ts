@@ -124,6 +124,7 @@ export interface OrderDataLine {
   moqError?: boolean;
   productImage?: string;
   isLoading?: boolean;
+  isDeleting?: boolean;
   facets?: {
     facetName: string;
     facetValue: string;

@@ -655,13 +655,21 @@ export const useCatalogScreen = () => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      const isDeleting =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.quantity === 0;
       if (pvid) {
         setProductsList((prevState) => {
           return prevState?.map((i) => {
             if (i?.productVariantId === pvid) {
               return {
                 ...i,
-                isLoading: true,
+                ...(isDeleting
+                  ? {
+                      isDeleting: isDeleting,
+                    }
+                  : {
+                      isLoading: true,
+                    }),
               };
             }
             return i;
@@ -674,6 +682,7 @@ export const useCatalogScreen = () => {
           return {
             ...i,
             isLoading: false,
+            isDeleting: false,
           };
         });
       });

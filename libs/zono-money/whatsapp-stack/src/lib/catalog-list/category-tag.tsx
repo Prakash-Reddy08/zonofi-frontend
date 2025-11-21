@@ -25,10 +25,10 @@ export const CategoryTag: React.FC<{ category: ProductVariantCategory }> = ({
       }}
     >
       <span
-        className="category-tag-text font-primary-semibold"
-        style={{
-          color: category?.categoryCode === '' ? '#000' : selectedColor?.color,
-        }}
+        className="category-tag-text font-primary"
+        // style={{
+        //   color: category?.categoryCode === '' ? '#000' : selectedColor?.color,
+        // }}
       >
         {category?.categoryName}
       </span>
