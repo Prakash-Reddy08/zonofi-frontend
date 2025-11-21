@@ -32,15 +32,14 @@ import { useGetCurrentChannelData } from '@zonofi/chats-common';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '../helpers/responsive-native';
 import { SHARED_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import { colors } from '../colors/colors';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { Strings } from '../helpers';
-import { KeyboardAction, KeyboardItemMetaData } from '../hooks';
-import { CustomSvg } from '../custom-svg/custom-svg';
+import { KeyboardAction, KeyboardItemMetaData } from '../helpers';
 
 interface AddToCartProps {
   selectedOrder?: any;
@@ -520,8 +519,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 color: isKeyboardActiveRow
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline,
+                    ? '#808285'
+                    : theme?.table.underline,
               },
             ]}
           >
@@ -533,8 +532,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 isKeyboardActiveRow
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline
+                    ? '#808285'
+                    : theme?.table.underline
               }
               size={12}
               style={styles.addToCartIcon}
@@ -578,8 +577,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 moqError
                   ? theme.status.danger
                   : isLoading
-                  ? colors.cadetGrey.color
-                  : theme?.table.underline
+                    ? colors.cadetGrey.color
+                    : theme?.table.underline
               }
               size={20}
               style={[

@@ -18,13 +18,12 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useGetProductsListMutation,
   useGetLoggedInUserType,
   useCancelOrderMutation,
   SchemaFields,
+  useGetIsUserPermitted,
   UpdatedLine,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';
@@ -352,7 +351,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               quantity: line?.quantity,
               productVariantId: line?.productVariantId,
               unitPrice: line?.price,
-            } as UpdatedLine)
+            }) as UpdatedLine
         )}
         otherAdditionalState={{
           poNumber: 'saitereadsdfa',

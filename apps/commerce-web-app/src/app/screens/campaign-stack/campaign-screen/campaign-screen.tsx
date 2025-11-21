@@ -24,7 +24,11 @@ import {
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
+import {
+  CreateCampaign,
+  DayWiseReport,
+  RevenueBreakdown,
+} from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
 import {
   GetStatus,
@@ -33,10 +37,6 @@ import {
   ZoButton,
 } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
-import {
-  DayWiseReport,
-  RevenueBreakdown,
-} from '@zonofi/commerce-campaign-stack';
 import {
   PublishStatus,
   SiftScreenEnum,
@@ -53,6 +53,7 @@ import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 import Popup from 'reactjs-popup';
 import { SVGS } from '@zonofi/commerce-design-system';
+
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -152,14 +153,14 @@ export const CampaignScreen: React.FC<{}> = () => {
                   (item?.imagePreview === 'LIST' || format === 'IMAGE')
                     ? item?.assets[0]?.source
                     : !_.isNull(item?.eventTriggers)
-                    ? SHARED_SVGS.EventSquareIcon
-                    : !_.isNull(item?.adSource)
-                    ? SHARED_SVGS.AdSourceSquareIcon
-                    : item?.audienceType === 'static'
-                    ? SHARED_SVGS.StandardSquareIcon
-                    : item?.audienceType === 'dynamic'
-                    ? SHARED_SVGS.SegmentSquareIcon
-                    : SHARED_SVGS.CampaignDefaultImg
+                      ? SHARED_SVGS.EventSquareIcon
+                      : !_.isNull(item?.adSource)
+                        ? SHARED_SVGS.AdSourceSquareIcon
+                        : item?.audienceType === 'static'
+                          ? SHARED_SVGS.StandardSquareIcon
+                          : item?.audienceType === 'dynamic'
+                            ? SHARED_SVGS.SegmentSquareIcon
+                            : SHARED_SVGS.CampaignDefaultImg
                 }
                 width={'52px'}
                 height={'52px'}
@@ -319,12 +320,12 @@ export const CampaignScreen: React.FC<{}> = () => {
         type: !_.isNull(item?.eventTriggers)
           ? 'Event'
           : !_.isNull(item?.adSource)
-          ? `${item?.adSource}`
-          : item?.audienceType === 'static'
-          ? 'Standard'
-          : item?.audienceType === 'dynamic'
-          ? 'Segments'
-          : '',
+            ? `${item?.adSource}`
+            : item?.audienceType === 'static'
+              ? 'Standard'
+              : item?.audienceType === 'dynamic'
+                ? 'Segments'
+                : '',
         assignedBot: (
           <div
             style={{
@@ -500,8 +501,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                               ? SHARED_SVGS?.CampaignGraphHideHoverIcon
                               : SHARED_SVGS?.CampaignGraphHideIcon
                             : isHovered
-                            ? SHARED_SVGS?.CampaignGraphShowHoverIcon
-                            : SHARED_SVGS?.CampaignGraphShowIcon
+                              ? SHARED_SVGS?.CampaignGraphShowHoverIcon
+                              : SHARED_SVGS?.CampaignGraphShowIcon
                         }
                         alt="CampaignGraphView"
                         style={{

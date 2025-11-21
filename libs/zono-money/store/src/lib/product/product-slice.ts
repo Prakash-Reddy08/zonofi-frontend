@@ -127,14 +127,17 @@ export const productSlice = createSlice({
     addCatalogDownloadItems: (state, action: PayloadAction<string[]>) => {
       state.catalogDownloadStatus = {
         ...state.catalogDownloadStatus,
-        ...action.payload.reduce((acc, customerId) => {
-          if (!state.catalogDownloadStatus[customerId]) {
-            acc[customerId] = { catalog: false, profile: false };
+        ...action.payload.reduce(
+          (acc, customerId) => {
+            if (!state.catalogDownloadStatus[customerId]) {
+              acc[customerId] = { catalog: false, profile: false };
+              return acc;
+            }
+            acc[customerId] = { ...state.catalogDownloadStatus[customerId] };
             return acc;
-          }
-          acc[customerId] = { ...state.catalogDownloadStatus[customerId] };
-          return acc;
-        }, {} as Record<string, { catalog: boolean; profile: boolean }>),
+          },
+          {} as Record<string, { catalog: boolean; profile: boolean }>
+        ),
       };
     },
     updateCatalogDownloadStatus: (

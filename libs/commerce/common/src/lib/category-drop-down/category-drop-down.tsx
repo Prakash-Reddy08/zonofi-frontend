@@ -14,7 +14,10 @@ export interface CategoryDropDownProps {}
 
 export const CategoryDropDown: React.FC<CategoryDropDownProps> = () => {
   const requiredList: DropDownOptions[] = Object.entries(CategoryEnum).map(
-    ([k, v]) => ({ id: v, mainText: _.startCase(_.camelCase(k)) })
+    ([k, v]) => ({
+      id: v,
+      mainText: _.startCase(_.camelCase(k)),
+    })
   );
 
   const selectedCategory = useAppSelector(getSelectedCategory);

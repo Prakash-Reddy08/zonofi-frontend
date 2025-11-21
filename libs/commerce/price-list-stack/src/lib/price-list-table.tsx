@@ -27,7 +27,7 @@ import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { tooltipClasses } from '@mui/material/Tooltip';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import { TooltipProps } from '@mui/material';
 import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import './list.scss';

@@ -1,4 +1,8 @@
-import axios, { AxiosInstance, AxiosResponse, AxiosRequestConfig } from 'axios';
+import axios, {
+  AxiosInstance,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import {
   getCustomerToken,
   getWorkspaceId,
@@ -21,14 +25,12 @@ const createAxiosWithAuth = (): AxiosInstance => {
   const axiosInstance = axios.create();
 
   axiosInstance.interceptors.request.use(
-    (config: AxiosRequestConfig) => {
+    (config: InternalAxiosRequestConfig) => {
       const token = getCustomerToken(store.getState());
       if (token) {
-        const headers = config.headers || {};
-        if (!headers.Authorization) {
-          headers.Authorization = `Bearer ${token}`;
+        if (!config.headers['Authorization']) {
+          config.headers['Authorization'] = `Bearer ${token}`;
         }
-        config.headers = headers;
       }
       return config;
     },

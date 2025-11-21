@@ -432,16 +432,7 @@ export interface CampaignDetails {
   source: string;
   botId: string;
   audienceType: 'static' | 'dynamic';
-  schedule: {
-    startDate: string;
-    endDate: string;
-    repeatFrequency: number;
-    repeatType: string;
-    weekDays: null;
-    triggerOnDay: null;
-    isActive: number;
-    scheduleId: string;
-  };
+  schedule: CampaignScheduleDetails;
   imagePreview: string;
   isCTWAEnabled: boolean;
   productVariants: Product[];
@@ -461,6 +452,17 @@ export interface CampaignDetails {
   endDate: string;
   repeatFrequency: string;
   repeatType: RepeatTypeEnum;
+}
+
+export interface CampaignScheduleDetails {
+  startDate: string;
+  endDate: string;
+  repeatFrequency: number;
+  repeatType: string;
+  weekDays: null;
+  triggerOnDay: null;
+  isActive: number;
+  scheduleId: string;
 }
 
 export interface CampaignFunnelDetails {
@@ -861,8 +863,8 @@ export interface CampaignCustomerUploadRequest {
 
 export interface CampaignCustomerReportDownloadRequest {
   sellerWorkspaceId: string;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   campaignId: string;
   filters: {
     campaignStatus?: string[];
@@ -1046,15 +1048,7 @@ export interface CampaignAudienceResponse {
   statusCode: number;
   message: string;
   data: {
-    data: {
-      id: number;
-      createdAt: string;
-      dynamicSegmentId?: string;
-      customerGroupId?: string;
-      customerGroupType?: 'SEGMENT' | 'ROUTE' | 'CUSTOMER_LIFE_CYCLE';
-      customerId?: string;
-      name: string;
-    }[];
+    data: CampaignAudienceData[];
     total: number;
     pageNo: string;
     pageSize: string;
@@ -1073,7 +1067,20 @@ export interface CampaignAudienceRequest {
   searchKey?: string;
 }
 
+export interface CampaignAudienceData {
+  id: number;
+  createdAt: string;
+  dynamicSegmentId?: string;
+  customerGroupId?: string;
+  customerGroupType?: 'SEGMENT' | 'ROUTE' | 'CUSTOMER_LIFE_CYCLE';
+  customerId?: string;
+  name: string;
+}
+
 export interface CampaignAttemptCustomer {
+  lastMessage?: string;
+  results?: number;
+  conversationId?: string;
   stats?: MetricData;
   firstName?: string;
   firmName?: string;
@@ -1183,4 +1190,27 @@ export interface DeleteBotFromCampaignRequest {
   body: {
     botIds: string[];
   };
+}
+
+export enum CampaignScheduleTimingEnum {
+  SCHEDULE = 'schedule',
+  RECURRENCE = 'recurrence',
+}
+
+export enum ActiveDateFieldEnum {
+  START = 'start',
+  END = 'end',
+}
+
+export enum RecurrenceTypeEnum {
+  DAY = 'day',
+  WEEK = 'week',
+  MONTH = 'month',
+}
+
+export enum CampaignAudienceType {
+  CUSTOMER = 'Customers',
+  DYNAMIC_SEGMENTS = 'Dynamic Segments',
+  SEGMENTS = 'Segments',
+  ROUTES = 'Routes',
 }

@@ -1,8 +1,9 @@
 {
   "name": "@zonofi/zo-types",
   "version": "0.0.1",
-  "dependencies": {},
+  "private": true,
+  "type": "module",
   "main": "./index.js",
-  "module": "./index.mjs",
-  "typings": "./index.d.ts"
+  "types": "./index.d.ts",
+  "dependencies": {}
 }

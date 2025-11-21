@@ -322,9 +322,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               ...globalStyles.pB12,
               ...globalStyles.borderRd6,
               cursor: 'pointer',
-              background: `linear-gradient(90deg, ${Object.values(
-                theme.gradientButton
-              )})`,
+              background: `linear-gradient(90deg, ${Object.values(theme.gradientButton)})`,
             }}
             onClick={() => {
               setFileUploaded(true);
@@ -684,9 +682,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                       )
                                         ? item?.value
                                         : item?.id ===
-                                          CampaignMessage.CUSTOM_MESSAGE
-                                        ? CampaignMessage.CUSTOM_MESSAGE
-                                        : ''
+                                            CampaignMessage.CUSTOM_MESSAGE
+                                          ? CampaignMessage.CUSTOM_MESSAGE
+                                          : ''
                                     }
                                     options={Object.values(CampaignMessage)
                                       ?.filter(
@@ -1000,9 +998,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           <GetString
                             text={
                               !_.isEmpty(timings?.startDate)
-                                ? `${timings?.startDate?.format(
-                                    'YYYY-MM-DD'
-                                  )} ${
+                                ? `${timings?.startDate?.format('YYYY-MM-DD')} ${
                                     !_.isEmpty(timings?.startTime)
                                       ? timings?.startTime?.format('HH:mm:ss')
                                       : '00:00:00'
@@ -1182,8 +1178,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   campaignName={
                     campaignEdit
                       ? campaignName
-                      : campaignByIdResponse?.data?.data?.campaignName ??
-                        'Campaign name appears here'
+                      : (campaignByIdResponse?.data?.data?.campaignName ??
+                        'Campaign name appears here')
                   }
                   selectedTemplate={selectedTemplate}
                   selectedProductView={selectedProductView}
@@ -1225,10 +1221,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   selectedCampaignId
                     ? renderDateError()
                     : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                    ? `${selectedProductIds?.length} Products Selected`
-                    : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
-                    ? 'Select Products'
-                    : ''}
+                      ? `${selectedProductIds?.length} Products Selected`
+                      : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                        ? 'Select Products'
+                        : ''}
                 </div>
               </div>
             ) : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
@@ -1425,10 +1421,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
                   ? 'Go to Preview'
                   : activeScreen === ActiveCampaignView.PREVIEW_VIEW
-                  ? _.isEmpty(timings.startDate)
-                    ? 'Publish Now'
-                    : 'Save & Schedule'
-                  : 'Continue to select Products'}
+                    ? _.isEmpty(timings.startDate)
+                      ? 'Publish Now'
+                      : 'Save & Schedule'
+                    : 'Continue to select Products'}
 
                 {activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
                   <Icon
@@ -1570,8 +1566,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
       selectedTemplate?.productView === 'LIST'
         ? 'Click here to upload image'
         : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-        ? 'Click here to upload file'
-        : 'Click here to upload video';
+          ? 'Click here to upload file'
+          : 'Click here to upload video';
     const icon =
       selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       selectedTemplate?.productView === 'LIST' ? (

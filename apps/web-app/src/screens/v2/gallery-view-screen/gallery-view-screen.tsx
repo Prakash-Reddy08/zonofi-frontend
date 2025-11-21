@@ -1087,9 +1087,8 @@ export const GalleryViewScreen: React.FC = () => {
               } as React.CSSProperties;
 
               if (tag.shape === 'burst') {
-                tagStyle[
-                  '--canvas-shape-mask'
-                ] = `url(${SVGS.CanvasShapeActive})`;
+                tagStyle['--canvas-shape-mask'] =
+                  `url(${SVGS.CanvasShapeActive})`;
               }
               const tagScale = tag.scale ?? 1;
               return (
@@ -1164,8 +1163,8 @@ export const GalleryViewScreen: React.FC = () => {
                       tag.shape === 'pill'
                         ? styles.canvasTagPill
                         : tag.shape === 'burst'
-                        ? styles.canvasTagBurst
-                        : styles.canvasTagRect
+                          ? styles.canvasTagBurst
+                          : styles.canvasTagRect
                     }`}
                     // Inline font and colors (override CSS vars)
                     style={{
@@ -1400,15 +1399,13 @@ export const GalleryViewScreen: React.FC = () => {
                 <div className={styles.headerSub}>{folderMeta?.name}</div>
               </>
             ) : (
-              <>
-                <div className={styles.headerTitleRow}>
-                  <img src={SVGS.FolderIcon} alt="folder" />
-                  <div className={styles.titleTextGroup}>
-                    <div className={styles.headerTitle}>{folderMeta?.name}</div>
-                    <div className={styles.headerSub}>{imgs.length} items</div>
-                  </div>
+              <div className={styles.headerTitleRow}>
+                <img src={SVGS.FolderIcon} alt="folder" />
+                <div className={styles.titleTextGroup}>
+                  <div className={styles.headerTitle}>{folderMeta?.name}</div>
+                  <div className={styles.headerSub}>{imgs.length} items</div>
                 </div>
-              </>
+              </div>
             )}
           </div>
           <div className={styles.headerRight} />

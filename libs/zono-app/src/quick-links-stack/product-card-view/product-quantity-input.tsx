@@ -1,10 +1,12 @@
 import React, { useRef } from 'react';
-import { TextInput, Text } from 'react-native';
+import { TextInput as RNTextInput } from 'react-native';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { InputKeyboardType } from '../../types';
 import { Strings } from '../../locales';
 import { camelCase, startCase } from 'lodash';
+import { Text, TextInput } from '../../common';
+import { onlyDigits } from '@zonofi/common';
 
 interface ProductQuantityInputProps {
   item: ProductVariants;
@@ -19,7 +21,7 @@ export const ProductQuantityInput: React.FC<ProductQuantityInputProps> = ({
   quantityValue,
   onChangeText,
 }) => {
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<RNTextInput>(null);
 
   if (!needToEditCount) {
     return (
@@ -55,6 +57,7 @@ export const ProductQuantityInput: React.FC<ProductQuantityInputProps> = ({
       placeholder={Strings.QTY}
       placeholderTextColor={colors['lightTheme'].mistGray}
       keyboardType={InputKeyboardType.PHONE}
+      validateInput={onlyDigits}
     />
   );
 };

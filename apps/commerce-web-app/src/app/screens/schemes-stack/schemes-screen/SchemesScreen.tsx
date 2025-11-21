@@ -60,13 +60,11 @@ import {
   useGetLoggedInUserType,
   useLazyGetSchemeQuery,
   getConfigByTableKey,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -118,6 +116,7 @@ export const SchemesScreen: React.FC = () => {
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const loggedInUserType = useGetLoggedInUserType();
+  const cfaId = useAppSelector(findCfaId);
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
@@ -460,8 +459,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
+              ? (item.variantIdsX ?? '[0]')
+              : (item.productVariantIds ?? '[0]')
           )[0]
         ),
         quantity: item?.minimumQty,

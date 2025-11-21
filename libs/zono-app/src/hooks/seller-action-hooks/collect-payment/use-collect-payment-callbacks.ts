@@ -114,9 +114,7 @@ export const useCollectPaymentCallabcks = ({
       } else {
         key = PaymentFieldKeys.PAYMENT_TIME;
         const { hours, minutes } = params;
-        const timeIn24Hour = `${hours}:${
-          minutes < 10 ? `0${minutes}` : minutes
-        }`;
+        const timeIn24Hour = `${hours}:${minutes < 10 ? `0${minutes}` : minutes}`;
         value = formatTo12Hour(timeIn24Hour);
       }
 

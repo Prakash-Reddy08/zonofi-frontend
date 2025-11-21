@@ -275,10 +275,10 @@ export function ZoSelect(props: SingleSelectProps) {
             color: open
               ? '#32a7e8'
               : error
-              ? 'red'
-              : !titleClassName
-              ? '#000000'
-              : undefined,
+                ? 'red'
+                : !titleClassName
+                  ? '#000000'
+                  : undefined,
           }}
         >
           {title}

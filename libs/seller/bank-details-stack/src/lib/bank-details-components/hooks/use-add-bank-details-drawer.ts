@@ -350,7 +350,10 @@ export const useAddBankDetailsDrawer = ({
     const validationResult = validationRules[field]?.(
       value,
       bankDetailsState
-    ) || { error: '', success: true };
+    ) || {
+      error: '',
+      success: true,
+    };
     setBankDetailsState((prev) => ({
       ...prev,
       addBankDetailsData: {
@@ -377,7 +380,10 @@ export const useAddBankDetailsDrawer = ({
     const validationResult = validationRules[field]?.(
       value,
       bankDetailsState
-    ) || { error: '', success: true };
+    ) || {
+      error: '',
+      success: true,
+    };
     setBankDetailsState((prev) => ({
       ...prev,
       addUpiIdsData: {
@@ -405,7 +411,10 @@ export const useAddBankDetailsDrawer = ({
           const validationResult = validationRules[key]?.(
             value,
             bankDetailsState
-          ) || { error: '', success: true };
+          ) || {
+            error: '',
+            success: true,
+          };
 
           setBankDetailsState((prev) => ({
             ...prev,
@@ -425,7 +434,10 @@ export const useAddBankDetailsDrawer = ({
         const validationResult = validationRules[key]?.(
           value,
           bankDetailsState
-        ) || { error: '', success: true };
+        ) || {
+          error: '',
+          success: true,
+        };
 
         setBankDetailsState((prev) => ({
           ...prev,

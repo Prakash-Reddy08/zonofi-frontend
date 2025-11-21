@@ -5,15 +5,12 @@ import {
   colors,
   Environment,
   fontConfig,
-  SHARED_SVGS,
   ThemeContext,
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { WorkspaceRoleEntry } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 

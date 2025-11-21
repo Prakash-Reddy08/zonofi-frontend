@@ -327,8 +327,8 @@ export const CreateAndEditCategory: React.FC<CreateAndEditCategory> = ({
                           const errorType = isEmpty
                             ? 'required'
                             : isInvalid
-                            ? 'invalid'
-                            : '';
+                              ? 'invalid'
+                              : '';
                           item?.name !== 'description' &&
                             inputMethods[item?.name]({
                               value: inputItem[item?.name]?.value,
@@ -349,8 +349,8 @@ export const CreateAndEditCategory: React.FC<CreateAndEditCategory> = ({
                           inputItem[item?.name]?.errorType === 'required'
                             ? 'Required field'
                             : inputItem[item?.name]?.errorType === 'invalid'
-                            ? 'Invalid'
-                            : null
+                              ? 'Invalid'
+                              : null
                         }
                       />
                     </View>

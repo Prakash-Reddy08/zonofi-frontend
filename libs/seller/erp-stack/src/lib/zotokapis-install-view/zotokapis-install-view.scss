@@ -20,28 +20,46 @@
   background-color: #ebf6fd;
 }
 
-.fixActionColumn.zotokapis-install-view-table .generic-table.table tr th:first-child {
+.fixActionColumn.zotokapis-install-view-table
+  .generic-table.table
+  tr
+  th:first-child {
   padding-left: 20px !important;
   min-width: 40px !important;
 }
 
-.fixActionColumn.zotokapis-install-view-table .generic-table.table tr td:first-child {
+.fixActionColumn.zotokapis-install-view-table
+  .generic-table.table
+  tr
+  td:first-child {
   padding-left: 20px !important;
   background-color: #fff !important;
 }
 
-.fixActionColumn.zotokapis-install-view-table .generic-table.table tr:hover td:first-child {
+.fixActionColumn.zotokapis-install-view-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
   background-color: #ebf6fd !important;
 }
 
-.fixActionColumn.zotokapis-install-view-table .generic-table.table tr td:last-child {
+.fixActionColumn.zotokapis-install-view-table
+  .generic-table.table
+  tr
+  td:last-child {
   background-color: #fff !important;
 }
 
-.fixActionColumn.zotokapis-install-view-table .generic-table.table tr:hover td:last-child {
+.fixActionColumn.zotokapis-install-view-table
+  .generic-table.table
+  tr:hover
+  td:last-child {
   background-color: #ebf6fd !important;
 }
 
-.fixActionColumn.zotokapis-install-view-table .generic-table.table tr:last-child td {
+.fixActionColumn.zotokapis-install-view-table
+  .generic-table.table
+  tr:last-child
+  td {
   border-bottom: 1px solid transparent !important;
 }

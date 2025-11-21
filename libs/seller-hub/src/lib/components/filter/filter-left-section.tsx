@@ -87,7 +87,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
         return (
           <TouchableOpacity
             key={item}
-            onPress={() => setCurrentIndex(idx)}
+            onPress={() => setCurrentIndex(index)}
             className={`filter-modal-left-box-item ${
               isActive ? 'selected-item-bg' : ''
             }`}

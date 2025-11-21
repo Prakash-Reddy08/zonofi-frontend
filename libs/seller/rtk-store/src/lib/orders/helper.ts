@@ -9,7 +9,7 @@ import {
   POLines,
   PoOrderDetailsResponse,
 } from './model';
-import { OrderStatusEnum } from '../helpers';
+import { OrderStatusEnum } from '../utils/helpers/enum';
 
 const extractDataFromOrder = (
   data: CreateOrderResponse,
@@ -39,6 +39,7 @@ const extractDataFromOrder = (
     tags,
     userType,
     orderDiscount,
+    shippingAddress,
   } = data || {};
   const orderlines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -115,6 +116,7 @@ const extractDataFromOrder = (
     tags: tags,
     userType,
     orderDiscount,
+    shippingAddress,
   };
 };
 
@@ -141,6 +143,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     tags,
     userType,
     orderDiscount,
+    shippingAddress,
   } = data || {};
   const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -221,6 +224,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     tags,
     userType: userType as OrderedUserType,
     orderDiscount: orderDiscount,
+    shippingAddress,
   };
 };
 

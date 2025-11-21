@@ -33,6 +33,11 @@ const ToastVariantConfig = {
     //@ts-ignore
     icon: <SVGS.ThreadWarning width={24} height={24} />,
   },
+  [ErrorVariants.NEUTRAL]: {
+    backgroundColor: colors['lightTheme'].red10,
+    //@ts-ignore
+    icon: <SVGS.ThreadWarning width={24} height={24} />,
+  },
 };
 
 export interface ToastProps {
@@ -48,7 +53,8 @@ export const Toast: React.FC<ToastProps> = ({
 }) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
-  const { backgroundColor, icon } = ToastVariantConfig[toast?.type];
+  const { backgroundColor, icon } =
+    ToastVariantConfig[toast?.type ?? ErrorVariants.SUCCESS];
   const viewStyle = useAnimatedStyle(() => {
     return {
       opacity: withSpring(canDisplay ? 1 : 0),

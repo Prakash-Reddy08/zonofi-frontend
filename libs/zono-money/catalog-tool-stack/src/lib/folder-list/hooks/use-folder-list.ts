@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
 
@@ -69,11 +69,17 @@ export function toImagesObject(
   return { [folderName]: toImagesFormat(files, opts) };
 }
 
-const BASE_URL = `https://umk7dugplzeyuarkdzeefifvja0gwblu.lambda-url.ap-south-1.on.aws`;
-const BLOB_BASE_URL = `https://veidemdwrtcvrrmqx3a32jwi440glfso.lambda-url.ap-south-1.on.aws`;
+const BASE_URL_QA = `https://umk7dugplzeyuarkdzeefifvja0gwblu.lambda-url.ap-south-1.on.aws`;
 
-async function listGallery(workspaceId: string) {
-  const res = await fetch(`${BASE_URL}/gallery/${workspaceId}`);
+const BLOB_BASE_URL_QA = `https://veidemdwrtcvrrmqx3a32jwi440glfso.lambda-url.ap-south-1.on.aws`;
+
+const BASE_URL_PROD = `https://2ym7iirhraezwjg3u3jplm33im0yaexh.lambda-url.ap-south-1.on.aws/`;
+
+const BLOB_BASE_URL_PROD = `https://4dhieovjs2cd2gtasl5s3pajlq0nuqaj.lambda-url.ap-south-1.on.aws/`;
+
+async function listGallery(workspaceId: string, isQa: boolean) {
+  const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
+  const res = await fetch(`${baseUrl}/gallery/${workspaceId}`);
   if (!res.ok) throw new Error(`Failed to fetch gallery: ${res.statusText}`);
   return res.json() as Promise<{
     workspaceId: string;
@@ -83,18 +89,28 @@ async function listGallery(workspaceId: string) {
   }>;
 }
 
-async function getSignedImageUrl(workspaceId: string, objectPath: string) {
+async function getSignedImageUrl(
+  workspaceId: string,
+  objectPath: string,
+  isQa: boolean
+) {
+  const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
   const res = await fetch(
-    `${BASE_URL}/gallery/${workspaceId}/${encodeURIComponent(objectPath)}`
+    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(objectPath)}`
   );
   if (!res.ok) throw new Error(`Failed to get image URL: ${res.statusText}`);
   const data = await res.json();
   return data.url as string;
 }
 
-async function listFolderFiles(workspaceId: string, folderPath: string) {
+async function listFolderFiles(
+  workspaceId: string,
+  folderPath: string,
+  isQa: boolean
+) {
+  const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
   const res = await fetch(
-    `${BASE_URL}/gallery/${workspaceId}/${encodeURIComponent(folderPath)}`
+    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(folderPath)}`
   );
   if (!res.ok)
     throw new Error(`Failed to fetch folder files: ${res.statusText}`);
@@ -102,9 +118,14 @@ async function listFolderFiles(workspaceId: string, folderPath: string) {
   return data.files as S3File[];
 }
 
-export async function getImageBlobFromLambda(s3Url: string): Promise<Blob> {
+export async function getImageBlobFromLambda(
+  s3Url: string,
+  isQa: boolean
+): Promise<Blob> {
+  const baseUrl = isQa ? BLOB_BASE_URL_QA : BLOB_BASE_URL_PROD;
+
   // We send the S3 key, not the full URL
-  const url = `${BLOB_BASE_URL}/blob/${encodeURIComponent(s3Url)}`;
+  const url = `${baseUrl}/blob/${encodeURIComponent(s3Url)}`;
 
   const res = await fetch(url);
   if (!res.ok) {
@@ -126,18 +147,20 @@ export const useFolderList = () => {
   const [error, setError] = useState<string | null>(null);
   const params = useParams();
   const [searchParams] = useSearchParams(); // <-- add support for query string
+  const location = useLocation();
+  const isQa =
+    location?.pathname?.includes('-qa') ||
+    !location?.pathname?.includes('mobile');
 
   // Example: convert query params to an object
   const query = Object.fromEntries(searchParams.entries());
   const workspaceId = query.id;
-  console.log('workspaceId', workspaceId, 'queryParams', query);
   useEffect(() => {
-    console.log('workspaceId', workspaceId, 'queryParams', query);
     if (!workspaceId) return;
 
     if (_.isEmpty(folders)) {
       setLoading(true);
-      listGallery(workspaceId)
+      listGallery(workspaceId, isQa)
         .then((data) => {
           setFolders(data.folders);
           setFiles(data.files);
@@ -165,7 +188,7 @@ export const useFolderList = () => {
       console.log('folder', folders, params?.folderId, folder);
       if (!folder) return;
       setLoading(true);
-      listFolderFiles(workspaceId, folder.path)
+      listFolderFiles(workspaceId, folder.path, isQa)
         .then(setFiles)
         .catch((err) => setError(err.message))
         .finally(() => setLoading(false));

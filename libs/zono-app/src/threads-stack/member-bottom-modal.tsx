@@ -1,11 +1,6 @@
-import { ReactNode, Ref, forwardRef, useMemo } from 'react';
+import { ReactNode, Ref, forwardRef } from 'react';
 import { View, ViewStyle } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 
@@ -18,24 +13,10 @@ interface MemberBottomSheetModalProps {
 export const MemberBottomSheetModal = forwardRef(
   (props: MemberBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
     const { onBackdropPress, content, containerStyle } = props;
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        topInset={statusBarHeight}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackdropPress={onBackdropPress}
@@ -44,11 +25,9 @@ export const MemberBottomSheetModal = forwardRef(
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
         handleIndicatorStyle={{ width: 0 }}
+        enableDynamicSizing
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
-        >
+        <BottomSheetView>
           <View
             style={[
               globalStyles.flex1,

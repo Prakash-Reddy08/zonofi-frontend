@@ -18,7 +18,6 @@ import {
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CurrentWorkspaceCard } from './current-workspace-card';
 import { WorkspaceItem } from './workspace-item-card';
 import { forceAppReload } from '../../helpers';
@@ -32,10 +31,6 @@ interface WorkspacesListModalProps {
 export const WorkspacesListModal = forwardRef(
   (props: WorkspacesListModalProps, ref: Ref<BottomSheetModal>) => {
     const { onBackdropPress } = props;
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => [isIos() ? '65%' : '60%'], []);
 
     const workspacesList = useAppSelector(getWorkspaces);
     const currentWorkspace = useAppSelector(getWorkspace);
@@ -70,12 +65,11 @@ export const WorkspacesListModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].white,
         }}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackdropPress={onBackdropPress}

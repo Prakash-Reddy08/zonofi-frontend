@@ -11,8 +11,10 @@ import {
   TreeFilterKeys,
   TrackEventType,
   Invoice,
+  TemplateComponent,
 } from '@zonofi/seller-rtk-store';
 import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
+import { ValidationRule } from '@zonofi/common';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -124,7 +126,6 @@ export interface OrderDetailsEditModalGroupRefObject {
   showReorderModal: () => void;
   showAddProductModal: () => void;
   showDiscountModal: () => void;
-  showOrderLineDetailModal: () => void;
   showOrderSummaryModal: () => void;
   showOrderTagModal: () => void;
   showCancelOrderModal: () => void;
@@ -140,6 +141,7 @@ export interface ConversationModalRef {
   onDownloadInvoice: () => void;
   onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
   onModifyTags: () => void;
+  onViewContact: () => void;
 }
 
 export interface AssignSegmentsOrRoutesModalRef {
@@ -147,7 +149,6 @@ export interface AssignSegmentsOrRoutesModalRef {
 }
 
 export interface ThreadScreenModalRef {
-  onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenActiveCheckInModal: () => void;
   onCustomerSuccessModal: (val: {
@@ -155,7 +156,16 @@ export interface ThreadScreenModalRef {
     address?: string;
     routeName?: string;
   }) => void;
+  onChangeStatusModal: (val: {
+    id: string;
+    name: string;
+    status: string;
+  }) => void;
+  onAssignMembersModal: (val: { id: string; name: string }) => void;
+  onConversationFilterPress: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
 }
+
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;
@@ -373,6 +383,8 @@ export interface CollectPaymentModalRef {
   closeDeleteActionModal: () => void;
   viewImageModal: (item: CollectMediaItem) => void;
   viewSuccessModal: (type?: string) => void;
+  viewPendingInvoicesModal: () => void;
+  closePendingInvoicesModal: () => void;
 }
 
 export type PaymentDetailValue = string | number | undefined;
@@ -399,6 +411,7 @@ export interface PaymentFieldState {
   keyboardType?: InputKeyboardType;
   value?: string;
   required?: boolean;
+  validateInput?: ValidationRule;
 }
 
 export interface PaymentDataState {
@@ -411,4 +424,64 @@ export interface MappedPaymentDetailsState {
   mappedPaymentDetails: PaymentFieldState[];
   paymentMediaFiles: CollectMediaItem[];
   mappedPaymentInvoice: Invoice[];
+}
+
+export type CampaignTabActions = 'search' | 'filter' | 'download';
+
+export interface CampaignAnalyticsState {
+  funnelData: CampaignFunnelDataState | null;
+  campaignPublishedData: CampaignPublishedData | null;
+  campaignInfoData: CampaignInfoData | null;
+  schedulePeriod: SchedulePeriod | null;
+}
+
+export interface CampaignPublishedData {
+  mediafile: MediaFile;
+  campaignData: CampaignData;
+  template: TemplateComponent[];
+}
+
+export interface CampaignData {
+  campaignName: string;
+  publishedDate: string;
+  productCount: number;
+  customerCount: number;
+}
+
+export interface CampaignInfoData {
+  audienceType: string;
+  assignTo: string;
+  publishedDate: string;
+  updatedDate: string;
+}
+
+export interface SchedulePeriod {
+  startDate: string;
+  endDate: string;
+}
+
+export interface CampaignCustomerWithStat {
+  id: string;
+  customerInfo: {
+    name: string;
+    firmName: string;
+    code: string;
+  };
+  stats: {
+    key: string;
+    value: boolean;
+  }[];
+}
+
+export interface MessageTypeData {
+  key: string;
+  icon: React.ReactNode;
+  title: string;
+}
+
+export interface ConversationDetailsModalRef {
+  onAssignMembersModal: () => void;
+  onConversationInfoModal: () => void;
+  onAddTagsModal: () => void;
+  closeAddTagsModal: () => void;
 }

@@ -27,6 +27,7 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -45,10 +46,7 @@ import {
   Mode,
   OrderNoteDrawer,
 } from '@zonofi/seller-design-system';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -193,9 +191,7 @@ export const OrderScreen: React.FC = () => {
       );
     } else if (loggedInUserType === 'principal') {
       navigate(
-        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-          id
-        )}?customerId=${customerId}`,
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${customerId}`,
         {
           state: {
             selectedTab,
@@ -552,26 +548,26 @@ export const OrderScreen: React.FC = () => {
   const summaryData = {
     totalOrders:
       selectedTab === 0
-        ? response?.data?.totalRecords?.toString() ?? 0
-        : responsePo?.data?.totalRecords?.toString() ?? 0,
+        ? (response?.data?.totalRecords?.toString() ?? 0)
+        : (responsePo?.data?.totalRecords?.toString() ?? 0),
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? response?.data?.totalOrderValue
         : selectedTab === 1 &&
-          responsePo?.data?.summary?.grossOrderValue.toString()
-        ? responsePo?.data?.summary?.grossOrderValue.toString()
-        : 0,
+            responsePo?.data?.summary?.grossOrderValue.toString()
+          ? responsePo?.data?.summary?.grossOrderValue.toString()
+          : 0,
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? response?.data?.totalAmountSaved
         : selectedTab === 1 &&
-          responsePo?.data?.summary?.totalDiscount.toString()
-        ? responsePo?.data?.summary?.totalDiscount.toString()
-        : 0,
+            responsePo?.data?.summary?.totalDiscount.toString()
+          ? responsePo?.data?.summary?.totalDiscount.toString()
+          : 0,
     totalInvoicedValue:
-      selectedTab === 0 ? response?.data?.invoicedTotalAmount ?? 0 : 0,
+      selectedTab === 0 ? (response?.data?.invoicedTotalAmount ?? 0) : 0,
     totalInvoicedQty:
-      selectedTab === 0 ? response?.data?.invoicedTotalQuantity ?? 0 : 0,
+      selectedTab === 0 ? (response?.data?.invoicedTotalQuantity ?? 0) : 0,
   };
 
   const selectedColumnConfig =
@@ -619,8 +615,8 @@ export const OrderScreen: React.FC = () => {
             ? ordersEnterlistResponse?.data?.[field]
             : response?.data?.[field]
           : isSearchShow
-          ? poOrderEnterResponse?.data?.[field]
-          : responsePo?.data?.[field]) ?? 0
+            ? poOrderEnterResponse?.data?.[field]
+            : responsePo?.data?.[field]) ?? 0
       );
     },
     [
@@ -689,8 +685,8 @@ export const OrderScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   // const showAssignTag =
   // selectedTab === 0 && loggedInUserType === 'distributor';

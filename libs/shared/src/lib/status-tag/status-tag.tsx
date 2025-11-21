@@ -2,6 +2,7 @@ import React from 'react';
 import { fontConfig } from '../fonts/fonts';
 import Popup from 'reactjs-popup';
 import './status-tag.scss';
+import { ProductSegmentMetric } from '@zonofi/seller-rtk-store';
 
 interface StatusTagProps {
   mainText: string;
@@ -39,33 +40,6 @@ export const StatusTag: React.FC<StatusTagProps> = ({
     </div>
   );
 };
-
-enum ProductSegmentMetric {
-  NON_MOVING = 'Non Moving',
-  NEW_LAUNCH = 'New Launch',
-  SLOW_MOVING = 'Slow Moving',
-  FAST_MOVING = 'Fast Moving',
-  TOP_GROSSING = 'Top Grossing',
-}
-
-// const getProductSegmentColorGradient = (
-//   metric: ProductSegmentMetric
-// ): [string, string] => {
-//   switch (metric) {
-//     case ProductSegmentMetric.FAST_MOVING:
-//       return ['#AA4B4B', '#793232'];
-//     case ProductSegmentMetric.NEW_LAUNCH:
-//       return ['#527A5F', '#47855C'];
-//     case ProductSegmentMetric.NON_MOVING:
-//       return ['#7A7452', '#857A47'];
-//     case ProductSegmentMetric.SLOW_MOVING:
-//       return ['#527A7A', '#478585'];
-//     case ProductSegmentMetric.TOP_GROSSING:
-//       return ['#7A5F52', '#855C47'];
-//     default:
-//       return ['#default1', '#default2'];
-//   }
-// };
 
 const getProductSegmentStyle = (
   metric: ProductSegmentMetric

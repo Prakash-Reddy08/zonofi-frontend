@@ -505,9 +505,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
           left={['heading', 'other']}
           right={['search', 'pagination']}
           heading={{
-            text: `Imported ${fileData?.length} ${
-              fileData?.length > 1 ? 'CFAs' : 'CFA'
-            }`,
+            text: `Imported ${fileData?.length} ${fileData?.length > 1 ? 'CFAs' : 'CFA'}`,
           }}
           headingStyle={{
             fontSize: 16,
@@ -559,9 +557,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
               text={
                 cfasResponse?.isLoading
                   ? 'Please Wait...'
-                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
-                      convertedData?.length
-                    } ${
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${convertedData?.length} ${
                       convertedData?.length > 1 || convertedData?.length === 0
                         ? 'CFAs'
                         : 'CFA'

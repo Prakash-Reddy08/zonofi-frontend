@@ -71,7 +71,9 @@ table.flex-widths.flex-table-2-aligned thead > tr {
   height: 1050px;
 }
 .dateRangeInputContent {
-  font-family: Fira Sans, sans-serif;
+  font-family:
+    Fira Sans,
+    sans-serif;
   font-weight: 300;
 }
 .editInputBoxSuccess {

@@ -1,7 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SchemeActionButtons, SchemeTypes } from '../helpers';
-import { RootState } from '../root';
-import { CreateBuyXGetYRequest } from './model';
+import { SchemeActionButtons, SchemeTypes } from './model';
+import { RootState } from '../root/root-types';
 
 export const SCHEMES_FEATURE_KEY = 'schemesData';
 

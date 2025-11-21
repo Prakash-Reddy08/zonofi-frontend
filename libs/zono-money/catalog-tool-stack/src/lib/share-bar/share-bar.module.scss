@@ -4,7 +4,7 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    background: #32A7E8;
+    background: #32a7e8;
     color: #fff;
     display: flex;
     justify-content: center;
@@ -28,12 +28,14 @@
     font-family: 'Segoe-UI-VF';
   }
 
-  .shareIcon { color: #2b5cff; }
+  .shareIcon {
+    color: #2b5cff;
+  }
 
   .sheet {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.4);
+    background: rgba(0, 0, 0, 0.4);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -47,7 +49,10 @@
     padding: 16px;
   }
 
-  .sheetHeader { font-weight: 700; margin-bottom: 12px; }
+  .sheetHeader {
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
 
   .sheetError {
     background: rgba(255, 61, 87, 0.2);
@@ -74,7 +79,9 @@
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
     margin-bottom: 16px;
 
     &:hover {
@@ -111,7 +118,10 @@
     font-weight: 700;
     color: #fff;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
 
     &:hover {
       transform: translateY(-3px);
@@ -142,5 +152,8 @@
     background: linear-gradient(135deg, #1d9bf0 0%, #198cd8 100%);
   }
 
-  .cancelBtn { background: #ffffff33; color: #fff; }
+  .cancelBtn {
+    background: #ffffff33;
+    color: #fff;
+  }
 }

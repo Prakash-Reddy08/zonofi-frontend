@@ -23,18 +23,18 @@ export const BulkUploadScreen: React.FC<any> = () => {
   const screen = location?.pathname?.includes('customer')
     ? 'Customers'
     : location?.pathname?.includes('product')
-    ? 'Products'
-    : location?.pathname?.includes('head/divisions')
-    ? 'Head Divisions'
-    : location?.pathname?.includes('divisions')
-    ? 'Divisions'
-    : location?.pathname?.includes('schemes')
-    ? 'Schemes'
-    : location?.pathname?.includes('cfa')
-    ? 'Cfas'
-    : location?.pathname?.includes('ledger')
-    ? 'Ledger'
-    : '';
+      ? 'Products'
+      : location?.pathname?.includes('head/divisions')
+        ? 'Head Divisions'
+        : location?.pathname?.includes('divisions')
+          ? 'Divisions'
+          : location?.pathname?.includes('schemes')
+            ? 'Schemes'
+            : location?.pathname?.includes('cfa')
+              ? 'Cfas'
+              : location?.pathname?.includes('ledger')
+                ? 'Ledger'
+                : '';
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));

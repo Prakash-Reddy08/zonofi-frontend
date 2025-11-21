@@ -1172,8 +1172,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               highlight
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected,
             ]}
           >
             {icon ?? (

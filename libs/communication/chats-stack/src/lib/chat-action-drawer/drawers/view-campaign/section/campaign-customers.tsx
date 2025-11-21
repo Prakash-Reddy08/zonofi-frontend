@@ -17,10 +17,10 @@ import {
   CustomTextInputItems,
   CustomListInputItems,
 } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomersProps {

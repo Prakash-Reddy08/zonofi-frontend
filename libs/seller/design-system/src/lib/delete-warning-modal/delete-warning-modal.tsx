@@ -1,8 +1,13 @@
-import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  Modal,
+  ThemeContext,
+  colors,
+  heightPercentageToDP as hp,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Z_SVGS } from '../assets';
 
 /* eslint-disable-next-line */

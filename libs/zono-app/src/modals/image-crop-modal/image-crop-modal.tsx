@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, StatusBar, StyleSheet, Vibration, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { isNumber } from 'lodash';
@@ -15,7 +15,6 @@ import { Footer } from './footer';
 import { Header } from './header';
 import { IHeaderAction } from './type';
 import { v4 as uuidv4 } from 'uuid';
-import { isIos } from '@zonofi/common';
 
 interface Props {
   media: UploadFile[];
@@ -26,8 +25,10 @@ interface Props {
 export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { media, currentMediaId, onSubmit } = props;
+    const snapPoints = useMemo(() => ['100%'], []);
+    const activeOffsetY: [number, number] = [-300, 300];
+
     const carouselRef = React.useRef<ICarouselInstance>(null);
-    const snapPoints = React.useMemo(() => ['100%'], []);
     const [localImages, setLocalImages] = React.useState<UploadFile[]>([]);
     const undeletedImgs = React.useMemo(
       () => localImages.filter((img) => !img?.isArchive) || [],
@@ -35,10 +36,11 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     );
 
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
+
     const onClose = () => {
       setCurrentImageIndex(0);
       setLocalImages([]);
-      ref?.current?.dismiss();
+      ref?.current?.close();
     };
 
     const onUpdateCurrentImgIndex = (index: number) => {
@@ -122,6 +124,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       onClose();
       onSubmit?.(localImages);
     };
+
     const actions: IHeaderAction[] = [
       {
         icon: (
@@ -188,9 +191,9 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
-        enableContentPanningGesture={false}
         enablePanDownToClose={false}
-        topInset={isIos() ? -25 : 0}
+        handleComponent={null}
+        activeOffsetY={activeOffsetY}
       >
         <StatusBar
           backgroundColor={colors['lightTheme'].black}
@@ -213,10 +216,10 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
               data={undeletedImgs}
               pagingEnabled={true}
               onSnapToItem={(index: number) => setCurrentImageIndex(index)}
-              renderItem={({ item, index }) => {
+              renderItem={({ item }) => {
                 return (
                   <Image
-                    key={index}
+                    key={item.id}
                     src={item.path}
                     source={{ uri: item.path }}
                     style={[globalStyles.height100, globalStyles.width100]}
@@ -244,7 +247,7 @@ const styles = StyleSheet.create({
   img: {
     height: ACTUAL_HEIGHT * 0.3,
     width: ACTUAL_WIDTH * 0.7,
-    resizeMode: 'cotain',
+    resizeMode: 'contain',
   },
   carousal: {
     height: ACTUAL_HEIGHT * 0.4,

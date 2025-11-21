@@ -8,11 +8,7 @@ import {
   showToast,
   store,
 } from '@zonofi/seller-rtk-store';
-import {
-  UploadFileToBotApi,
-  formatTo12Hour,
-  formatToIndianCurrency,
-} from '../../../helpers';
+import { UploadFileToBotApi, formatTo12Hour } from '../../../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import { Strings } from '../../../locales';
 import {
@@ -27,6 +23,7 @@ import {
   paymentTypeFields,
 } from '../../../seller-action-stack';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface UsePaymentFileParserProps {
   mediaFileState: MediaFileState;
@@ -79,7 +76,7 @@ export const usePaymentFileParser = ({
       const modeKey = Object.keys(PaymentModeType).find(
         (key) => key === res.paymentMode.toUpperCase()
       ) as keyof typeof PaymentModeType;
-      const mode = PaymentModeType[modeKey];
+      const mode = PaymentModeType[modeKey] || res.paymentMode;
       setPaymentState((prev) => ({
         ...prev,
         selectedPaymentMode: mode as PaymentModeType,
@@ -97,12 +94,6 @@ export const usePaymentFileParser = ({
           extractedData[field.key] = mode;
         } else if (field.key === PaymentFieldKeys.PAYMENT_REFERENCE_CODE) {
           extractedData[field.key] = String(Date.now());
-        } else if (
-          field.key === PaymentFieldKeys.AMOUNT_PAID &&
-          res[field.key]
-        ) {
-          const amountValue = res[field.key];
-          extractedData[field.key] = `${formatToIndianCurrency(amountValue)}`;
         } else if (field.key === PaymentFieldKeys.PAYMENT_DATE) {
           if (res[field.key] === 'Invalid Date') {
             extractedData[field.key] = '';

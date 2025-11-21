@@ -87,14 +87,14 @@ export const useSegmentAnalysisCard = ({
         return drilldownLevel === 1
           ? 'District Dimensions'
           : drilldownLevel === 2
-          ? 'Pincode Dimensions'
-          : 'Location Dimensions';
+            ? 'Pincode Dimensions'
+            : 'Location Dimensions';
       case SegmentDimension.CUSTOMER:
         return drilldownLevel === 1
           ? 'Category Dimensions'
           : drilldownLevel === 2
-          ? 'Product Dimensions'
-          : 'Customer Dimensions';
+            ? 'Product Dimensions'
+            : 'Customer Dimensions';
       default:
         return '';
     }

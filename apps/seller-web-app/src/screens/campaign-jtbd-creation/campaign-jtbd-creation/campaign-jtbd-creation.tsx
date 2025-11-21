@@ -6,13 +6,10 @@ import { Modal, globalStyles } from '@zonofi/shared';
 import { ImageUploadModalContent } from '../image-upload-modal-content/image-upload-modal-content';
 import { CampaignForm } from '../campaign-form/campaign-form';
 import { GetString } from '@zonofi/zo-components';
-import { PaymentModal } from '@zonofi/seller-tour-stack';
-import { BookSlotDrawer, WabaSetupDrawerNew } from '@zonofi/seller-components';
 import {
   dispatch,
   getWorkspace,
   updateIsPaymentModalOpen,
-  updateIsWabaSetupDrawerOpen,
   updateOverlay,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';

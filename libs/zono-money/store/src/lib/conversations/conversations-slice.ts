@@ -4,7 +4,7 @@ import {
   ConversationStatusGroup,
   WaConfigData,
 } from './conversations-model';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 import { ChannelDetails } from '../invoice';
 
 export const CONVERSATION_FETAURE_KEY = 'conversations';

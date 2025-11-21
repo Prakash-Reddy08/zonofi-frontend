@@ -25,12 +25,9 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-
-import React, { useCallback, useEffect, useState } from 'react';
-import { debounce } from 'lodash';
-import {} from '../CreateCampaigns';
+import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
 import { SVGS } from '@zonofi/commerce-design-system';
 
@@ -128,7 +125,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           title: createCampaignResponse?.error?.data?.message ?? '',
           description: '',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [createCampaignResponse]);
@@ -146,13 +143,13 @@ export const useProductsList = (props: ProductListHookProps) => {
             .filter(
               (variant) =>
                 !assignedProductIds?.includes(variant?.id?.toString()) &&
-                variant?.enabled,
+                variant?.enabled
             )
-            ?.map((x) => x.id),
+            ?.map((x) => x.id)
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        campaignData.draftProductIds?.includes(id),
+        campaignData.draftProductIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -170,9 +167,9 @@ export const useProductsList = (props: ProductListHookProps) => {
             ?.filter(
               (variant) =>
                 !assignedProductIds?.includes(variant?.id?.toString()) &&
-                variant?.enabled,
+                variant?.enabled
             )
-            ?.map((x) => x?.id),
+            ?.map((x) => x?.id)
         ) || [];
 
       if (
@@ -180,7 +177,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       ) {
         // Deselect only the products from current page
         const newSelectedIds = campaignData.draftProductIds?.filter(
-          (id) => !currentPageIds.includes(id),
+          (id) => !currentPageIds.includes(id)
         );
         onChange('draftProductIds', newSelectedIds);
         setSelelectAllProducts(false);
@@ -204,9 +201,9 @@ export const useProductsList = (props: ProductListHookProps) => {
                 ?.filter(
                   (variant) =>
                     !assignedProductIds?.includes(variant?.id?.toString()) &&
-                    variant?.enabled,
+                    variant?.enabled
                 )
-                ?.map((x) => x?.id),
+                ?.map((x) => x?.id)
             ) || [];
           if (selectedAllProducts) {
             onChange('draftProductIds', currentPageIds);
@@ -214,7 +211,7 @@ export const useProductsList = (props: ProductListHookProps) => {
             const newSelectedIds = [
               ...(campaignData.draftProductIds ?? []),
               ...currentPageIds.filter(
-                (id) => !(campaignData?.draftProductIds ?? []).includes(id),
+                (id) => !(campaignData?.draftProductIds ?? []).includes(id)
               ),
             ];
 
@@ -238,7 +235,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       const currentPageIds =
         productsData?.filter(
           (item) =>
-            item?.productVariants?.[0]?.id?.toString() !== id?.toString(),
+            item?.productVariants?.[0]?.id?.toString() !== id?.toString()
         ) || [];
 
       onChange('assignedParsedProductIds', currentPageIds);
@@ -251,9 +248,9 @@ export const useProductsList = (props: ProductListHookProps) => {
               (variant) =>
                 !assignedProductIds?.includes(variant?.id?.toString()) &&
                 variant?.enabled &&
-                variant?.id?.toString() !== id?.toString(),
+                variant?.id?.toString() !== id?.toString()
             )
-            ?.map((x) => x?.id),
+            ?.map((x) => x?.id)
         ) || [];
       onChange('draftProductIds', currentPageIds);
       setSelelectAllProducts(false);
@@ -283,7 +280,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        assignedParsedProductIds.includes(id),
+        assignedParsedProductIds.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -303,10 +300,10 @@ export const useProductsList = (props: ProductListHookProps) => {
       ) {
         // Deselect only the products from current page
         const currentPageIds = productsData.map(
-          (item) => item?.productVariants?.[0]?.id,
+          (item) => item?.productVariants?.[0]?.id
         );
         const newSelectedIds = assignedParsedProductIds?.filter(
-          (id) => !currentPageIds?.includes(id),
+          (id) => !currentPageIds?.includes(id)
         );
         onChange('assignedParsedProductIds', newSelectedIds);
         setParsedSelectedProducts(false);
@@ -331,7 +328,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           const currentPageIds =
             productsData?.map((item) => item?.productVariants?.[0]?.id) || [];
           const newSelectedIds = Array.from(
-            new Set([...(assignedParsedProductIds ?? []), ...currentPageIds]),
+            new Set([...(assignedParsedProductIds ?? []), ...currentPageIds])
           );
 
           onChange('assignedParsedProductIds', newSelectedIds);
@@ -360,7 +357,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     () => {},
     '',
     () => {},
-    checkboxData,
+    checkboxData
   );
 
   const getData = (
@@ -374,7 +371,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       collectionIds: string[];
     },
     composition: string,
-    searchText?: string,
+    searchText?: string
   ) => {
     const checkNewFilters =
       filter?.inventoryFilter === '' &&
@@ -426,7 +423,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
     const findCollections = selectedFilters.find((x) => x[0] === 'Collections');
     const findInventories = selectedFilters.find(
-      (x) => x[0] === 'CFA Inventory',
+      (x) => x[0] === 'CFA Inventory'
     );
     const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
     const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
@@ -449,7 +446,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           'Category' &&
           'CFA Inventory' &&
           'Stock Level' &&
-          'CFAs',
+          'CFAs'
       )
       ?.map((x) => (temp = [...temp, ...x[1]]));
     const collections = selectedCollections
@@ -517,7 +514,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           statusFilter: '',
           collectionIds: [],
         },
-        composition,
+        composition
       );
     }
   };
@@ -528,7 +525,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       setOpenProductsDrawer(false);
       onChange(
         'productsIds',
-        productsData?.map((x) => x?.productVariants?.[0]?.productVariantId),
+        productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
       );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
       onChange('productsData', campaignProductsResponse?.data?.data?.products);
@@ -566,7 +563,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const onAddProductsToCampaign = async (
     productIds: number[],
-    campaignId: string,
+    campaignId: string
   ) => {
     const formData = new FormData();
     const filterResult = getFilterFn();
@@ -576,11 +573,11 @@ export const useProductsList = (props: ProductListHookProps) => {
       formData.append('isSelectAllProducts', 'true');
       formData.append(
         'productFilters',
-        JSON.stringify(selectedFilters ? filterResult : {}),
+        JSON.stringify(selectedFilters ? filterResult : {})
       );
     } else {
       const newProductIds = productIds?.filter(
-        (id) => !campaignData.assignedProductIds?.includes(id?.toString()),
+        (id) => !campaignData.assignedProductIds?.includes(id?.toString())
       );
       if (newProductIds && !_.isEmpty(newProductIds)) {
         newProductIds.forEach((id) => {
@@ -607,7 +604,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     ) {
       onAddProductsToCampaign(
         campaignData?.draftProductIds ?? [],
-        campaignData?.selectedCampaignId || campaignId,
+        campaignData?.selectedCampaignId || campaignId
       );
       onChange('draftProductIds', []);
 
@@ -623,14 +620,14 @@ export const useProductsList = (props: ProductListHookProps) => {
     () => {},
     '',
     () => {},
-    parsedCheckboxData,
+    parsedCheckboxData
   );
 
   const setProductIds = (productIds: number[]) => {
     if (campaignData?.productsIds) {
       onChange('productIds', [
         ...campaignData?.productsIds?.filter(
-          (x) => !productIds?.includes(Number(x)),
+          (x) => !productIds?.includes(Number(x))
         ),
       ]);
     }
@@ -671,7 +668,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         statusFilter: '',
         collectionIds: [],
       },
-      '',
+      ''
     );
   };
 
@@ -691,7 +688,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         collectionIds: [],
       },
       '',
-      '',
+      ''
     );
   };
 

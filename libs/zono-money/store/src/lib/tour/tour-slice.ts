@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 
 export const TOUR_FEATURE_KEY = 'tourData';
 

@@ -461,8 +461,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
               hasError
                 ? 'input_text__error'
                 : isFocused
-                ? 'input_text__focused'
-                : ''
+                  ? 'input_text__focused'
+                  : ''
             }`}
             style={{
               ...customZoInputContainerTitle,

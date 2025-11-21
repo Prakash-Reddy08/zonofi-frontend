@@ -15,11 +15,7 @@ export const getTallySalesOrderVoucher = (
           <STATICVARIABLES>
             <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
             <SVFROMDATE Type="DATE">${date}</SVFROMDATE>
-            ${
-              companyName
-                ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                : ''
-            }
+            ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
           </STATICVARIABLES>
           <TDL>
             <TDLMESSAGE>
@@ -66,11 +62,7 @@ export const getTallySalesOrderInsert = (
       <BODY>
         <DESC>
           <STATICVARIABLES>
-            ${
-              companyName
-                ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                : ''
-            }
+            ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
           </STATICVARIABLES>
         </DESC>
         <DATA>

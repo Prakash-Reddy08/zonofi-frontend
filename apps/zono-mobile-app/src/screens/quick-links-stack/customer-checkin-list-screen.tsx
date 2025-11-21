@@ -30,8 +30,8 @@ export const CustomerCheckinListScreen: React.FC<
   // state variable
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [dateRange, setDateRange] = React.useState<DateRangeInString>({
-    startDate: moment().subtract(7, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
+    startDate: moment().subtract(7, 'days').toISOString(),
+    endDate: moment().endOf('day').toISOString(),
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
@@ -200,7 +200,6 @@ export const CustomerCheckinListScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="apply"
         label="Select Range"
       />
       <CheckinSearchModal ref={checkinSearchModalRef} data={sortedData || []} />

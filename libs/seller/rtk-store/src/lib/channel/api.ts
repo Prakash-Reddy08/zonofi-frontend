@@ -1,4 +1,3 @@
-import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -40,7 +39,6 @@ import {
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
-  WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
   GetBotResponsesRequest,
@@ -48,7 +46,7 @@ import {
   PublishMessageToBotPayload,
 } from './model';
 import {
-  commsSlice,
+  updateActionToastData,
   updateChannelGroups,
   updateChannelMemberRoleLoader,
   updateZoaiChannel,
@@ -58,7 +56,10 @@ import { ErrorVariants, showToast } from '../toast';
 import { WhatsappTemplateData, isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
 import { isNull } from 'lodash';
-import { SiftScreenEnum, updateSiftByScreen } from '../filter';
+import { updateSiftByScreen } from '../filter/slice';
+import { SiftScreenEnum } from '../filter/model';
+import { actionToastContent } from '../utils/helpers/action-toast-content';
+import { MultiToastType } from '../utils/helpers/enum';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -75,7 +76,7 @@ export const communicationApi = Api.injectEndpoints({
               ...request,
               random: Math.random(),
               sellerWorkspaceId: request.sellerWorkspaceId,
-            }),
+            })
           );
           if (request?.showToast && !isWeb()) {
             if (request?.isIssueRoleChange) {
@@ -85,7 +86,7 @@ export const communicationApi = Api.injectEndpoints({
                   type: ErrorVariants.SUCCESS,
                   canDisplay: true,
                   responseStatus: 'Success',
-                }),
+                })
               );
             } else {
               dispatch(
@@ -94,7 +95,7 @@ export const communicationApi = Api.injectEndpoints({
                   type: ErrorVariants.SUCCESS,
                   canDisplay: true,
                   responseStatus: 'Success',
-                }),
+                })
               );
             }
           }
@@ -115,7 +116,7 @@ export const communicationApi = Api.injectEndpoints({
               ...request,
               random: Math.random(),
               sellerWorkspaceId: request.sellerWorkspaceId,
-            }),
+            })
           );
 
           if (
@@ -132,7 +133,7 @@ export const communicationApi = Api.injectEndpoints({
                 type: ErrorVariants.SUCCESS,
                 canDisplay: true,
                 responseStatus: 'Success',
-              }),
+              })
             );
           }
         });
@@ -151,7 +152,7 @@ export const communicationApi = Api.injectEndpoints({
               ...request,
               random: Math.random(),
               sellerWorkspaceId: request.sellerWorkspaceId,
-            }),
+            })
           );
           if (request?.showToast && !isWeb()) {
             dispatch(
@@ -162,7 +163,7 @@ export const communicationApi = Api.injectEndpoints({
                 type: ErrorVariants.SUCCESS,
                 canDisplay: true,
                 responseStatus: 'Success',
-              }),
+              })
             );
           }
         });
@@ -181,7 +182,7 @@ export const communicationApi = Api.injectEndpoints({
               communicationApi.endpoints.getChannels.initiate({
                 ...request,
                 sellerWorkspaceId: request.sellerWorkspaceId,
-              }),
+              })
             );
 
             const actionToastContentData = actionToastContent({
@@ -189,12 +190,12 @@ export const communicationApi = Api.injectEndpoints({
               entity: 'channel',
             });
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
                 type: MultiToastType.SUCCESS,
-              }),
+              })
             );
           });
         }
@@ -214,12 +215,12 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
               type: MultiToastType.SUCCESS,
-            }),
+            })
           );
         });
       },
@@ -238,7 +239,7 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
               // added so that communication api gets triggered everytime you move a channel.
               random: Math.random(),
-            }),
+            })
           );
         });
         const actionToastContentData = actionToastContent({
@@ -246,12 +247,12 @@ export const communicationApi = Api.injectEndpoints({
           entity: 'channel',
         });
         dispatch(
-          commsSlice.actions.updateActionToastData({
+          updateActionToastData({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
-          }),
+          })
         );
       },
     }),
@@ -267,26 +268,26 @@ export const communicationApi = Api.injectEndpoints({
             dispatch(
               upsertChannel({
                 [request?.id]: { ...res?.data },
-              }),
+              })
             );
           }
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,
-            }),
+            })
           );
           const actionToastContentData = actionToastContent({
             actionPerformed: request.id ? 'edited' : 'created',
             entity: 'channel',
           });
-          request.id &&
+          if (request.id)
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
                 type: MultiToastType.SUCCESS,
-              }),
+              })
             );
         });
       },
@@ -303,19 +304,19 @@ export const communicationApi = Api.injectEndpoints({
             communicationApi.endpoints.getChannels.initiate({
               ...request,
               sellerWorkspaceId: request.body.sellerWorkspaceId,
-            }),
+            })
           );
           const actionToastContentData = actionToastContent({
             actionPerformed: request.body.id ? 'edited' : 'created',
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
               type: MultiToastType.SUCCESS,
-            }),
+            })
           );
         });
       },
@@ -332,19 +333,19 @@ export const communicationApi = Api.injectEndpoints({
             communicationApi.endpoints.getChannels.initiate({
               ...request,
               sellerWorkspaceId: request.body.sellerWorkspaceId,
-            }),
+            })
           );
           const actionToastContentData = actionToastContent({
             actionPerformed: 'moved',
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
               type: MultiToastType.SUCCESS,
-            }),
+            })
           );
         });
       },
@@ -368,7 +369,7 @@ export const communicationApi = Api.injectEndpoints({
 
         return {
           url: `hub/communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join(
-            '&',
+            '&'
           )}`,
           method: 'GET',
         };
@@ -384,7 +385,7 @@ export const communicationApi = Api.injectEndpoints({
         }
         return {
           url: `hub/communication-v2/api/folder/${workspaceId}?${queryParams.join(
-            '&',
+            '&'
           )}`,
           method: 'GET',
           params: {
@@ -446,7 +447,7 @@ export const communicationApi = Api.injectEndpoints({
             communicationApi.endpoints.getChannels.initiate({
               ...request,
               sellerWorkspaceId: request.sellerWorkspaceId,
-            }),
+            })
           );
         });
       },
@@ -506,11 +507,11 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
       transformResponse: (
-        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[],
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
       ) => {
         if ('data' in response[0]) {
           return (response as GetWhatsappTemplateResponse[]).map(
-            (res) => res.data,
+            (res) => res.data
           ) as WhatsappTemplateData[];
         } else return response as WhatsappTemplateData[];
       },
@@ -528,11 +529,11 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
       transformResponse: (
-        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[],
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
       ) => {
         if ('data' in response[0]) {
           return (response as GetWhatsappTemplateResponse[]).map(
-            (res) => res.data,
+            (res) => res.data
           ) as WhatsappTemplateData[];
         } else return response as WhatsappTemplateData[];
       },
@@ -595,7 +596,7 @@ export const communicationApi = Api.injectEndpoints({
             communicationApi.endpoints.getChannels.initiate({
               sellerWorkspaceId: request.sellerWorkspaceId,
               workspaceId: request.sellerWorkspaceId,
-            }),
+            })
           );
         });
       },
@@ -790,7 +791,7 @@ export const communicationApi = Api.injectEndpoints({
               filters: {
                 customers: [],
               },
-            }),
+            })
           );
         });
       },

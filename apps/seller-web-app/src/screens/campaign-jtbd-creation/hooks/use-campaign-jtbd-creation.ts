@@ -19,6 +19,8 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   updateOverlay,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -36,10 +38,6 @@ import {
   uploadVideoToS3,
 } from '@zonofi/common';
 import dayjs from 'dayjs';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 export interface fileData {
   uri: string;
@@ -67,18 +65,18 @@ const getCampaignTemplateResponse = (
   responseData: WhatsappTemplateData[],
   templateType: SelectedTemplate,
   selectedLanguage: string,
-  searchKey: string,
+  searchKey: string
 ) => {
   const data =
     responseData?.map((campaign) => {
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER',
+        (x) => x?.type === 'HEADER'
       );
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY',
+        (x) => x?.type === 'BODY'
       );
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL',
+        (x) => x?.type === 'CAROUSEL'
       );
       const footerText =
         campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
@@ -101,7 +99,7 @@ const getCampaignTemplateResponse = (
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1],
+          (_, index) => bodyTextValues[index - 1]
         ) ?? '';
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
@@ -139,7 +137,7 @@ const getCampaignTemplateResponse = (
         const key = value.replace(/^{{|}}$/g, '');
 
         const isPredefined = Object.values(CampaignMessage).includes(
-          key as CampaignMessage,
+          key as CampaignMessage
         );
 
         return {
@@ -156,7 +154,7 @@ const getCampaignTemplateResponse = (
             ?.replace('_2_zono_digital_prod_v1', '')
             ?.replace('_zono_digital_qa_v1', '')
             ?.replace('zono_digital_qa', '')
-            ?.replace('zono_digital_prod', ''),
+            ?.replace('zono_digital_prod', '')
         ),
         environment: 'all',
         campaignName: '',
@@ -184,7 +182,7 @@ const getCampaignTemplateResponse = (
       x?.campaignTitle
         ?.toLowerCase()
         ?.replace(/\s/g, '')
-        ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, '')),
+        ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
     );
   }
 
@@ -327,14 +325,14 @@ export const useCampaignJtbdCreation = () => {
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
       const data_ = campaignListResponse?.data?.data?.find((x) =>
-        x?.name?.includes('Trial'),
+        x?.name?.includes('Trial')
       );
       if (data_ && data_.customersCount > 0) {
         const data = getCampaignTemplateResponse(
           [data_.template],
           SelectedTemplate.ALL,
           'en',
-          '',
+          ''
         );
         onChange('messages', data?.[0]?.messages);
         onChange('selectedCampaignId', data_.id);
@@ -354,7 +352,7 @@ export const useCampaignJtbdCreation = () => {
               ? campaignData?.startTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss',
+          'YYYY-MM-DD HH:mm:ss'
         )
       : '';
     const end = !_.isEmpty(campaignData?.endDate)
@@ -364,7 +362,7 @@ export const useCampaignJtbdCreation = () => {
               ? campaignData?.endTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss',
+          'YYYY-MM-DD HH:mm:ss'
         )
       : '';
 
@@ -483,7 +481,7 @@ export const useCampaignJtbdCreation = () => {
   const onClickPublish = async (
     publishedNow: boolean,
     s3Url?: string,
-    campId?: string,
+    campId?: string
   ) => {
     const formData = new FormData();
 
@@ -493,7 +491,7 @@ export const useCampaignJtbdCreation = () => {
       'imagePreview',
       campaignData?.productView === 'CUSTOM'
         ? 'CUSTOM'
-        : campaignData?.productView,
+        : campaignData?.productView
     );
     if (campaignData?.whatsAddEnabled) {
       //@ts-ignore
@@ -556,7 +554,7 @@ export const useCampaignJtbdCreation = () => {
             'Failed to Send Campaign',
           description: '',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [createCampaignResponse]);
@@ -608,12 +606,12 @@ export const useCampaignJtbdCreation = () => {
       console.log(
         'tourDataFromFirebase, activeChecklistItemIndex',
         tourDataFromFirebase?.find(
-          (item) => item?.order === activeChecklistItemIndex,
+          (item) => item?.order === activeChecklistItemIndex
         ),
-        activeChecklistItemIndex,
+        activeChecklistItemIndex
       );
       const checklistItemId = tourDataFromFirebase?.find(
-        (tour) => tour.order === activeChecklistItemIndex,
+        (tour) => tour.order === activeChecklistItemIndex
       )?.id;
       checklistItemId && updateTourProgress(checklistItemId);
     } else {
@@ -627,13 +625,13 @@ export const useCampaignJtbdCreation = () => {
           isSubscribed: true,
           imageUri,
           selectedTemplate,
-        }),
+        })
       );
       onClickPublish(false);
       navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
     } else {
       dispatch(
-        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri }),
+        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
       );
       onClickPublish(false);
       dispatch(updateOverlay(false));

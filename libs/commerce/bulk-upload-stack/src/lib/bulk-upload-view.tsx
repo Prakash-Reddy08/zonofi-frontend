@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   fileBox: {
     width: '100%',
     height: '50%',
-    border: '2px dashed #D5DBE8',
+    // border: '2px dashed #D5DBE8',
     padding: '5%',
     textAlign: 'center',
     justifyContent: 'center',
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
     width: '45%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

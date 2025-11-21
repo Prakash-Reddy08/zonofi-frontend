@@ -8,6 +8,7 @@ import {
   TopHeader,
   colors,
   ScreenWrapper,
+  sanitizePayload,
 } from '@zonofi/zono-app';
 import { ScrollView } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
@@ -22,10 +23,12 @@ import {
   updateSpaceName,
   updateWorkspaceBusinessDetails,
   useAppSelector,
+  getFieldError,
   useUpdateWorkspaceDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
+import { onlyDigits } from '@zonofi/common';
 
 interface FirmDetails {
   companyName: string | null;
@@ -65,6 +68,7 @@ export const FirmDetailsScreen: React.FC<
 
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
     useUpdateWorkspaceDetailsMutation();
+  const fieldErrors = useAppSelector(getFieldError);
 
   const isValidPostcode = (str: string) => str.match(/^[1-9]{1}[0-9]{5}$/);
   const isValidName = (str: string | any[]) => str.length > 3;
@@ -74,7 +78,25 @@ export const FirmDetailsScreen: React.FC<
     return false;
   };
 
-  const isValidate = (details) => {
+  useEffect(() => {
+    if (!fieldErrors) return;
+    const firstError = Object.values(fieldErrors).find(
+      (error: any) => error?.isShow && error?.msg
+    );
+
+    if (firstError) {
+      dispatch(
+        showToast({
+          message: firstError.msg,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [fieldErrors]);
+
+  const isValidate = (details: any) => {
     if (isEmpty(details?.companyName)) {
       return setErrorMessage(
         FirmDetailsErrorKeys.COMPANY_NAME,
@@ -135,28 +157,30 @@ export const FirmDetailsScreen: React.FC<
 
   useEffect(() => {
     const firmData = {
-      companyName: workSpaceDetails?.businessDetails?.legalName ?? 'N.A',
-      spaceName: workSpaceDetails?.spaceName ?? 'N.A',
-      companyEmail: workSpaceDetails?.businessDetails?.companyEmail ?? 'N.A',
-      companyPhone1: `+${workSpaceDetails?.user?.mobile}` ?? 'N.A',
+      companyName: workSpaceDetails?.businessDetails?.legalName || 'N.A',
+      spaceName: workSpaceDetails?.spaceName || 'N.A',
+      companyEmail: workSpaceDetails?.businessDetails?.companyEmail || 'N.A',
+      companyPhone1: workSpaceDetails?.user?.mobile
+        ? `+${workSpaceDetails?.user?.mobile}`
+        : 'N.A',
     };
     setFirmdetails(firmData);
 
     const firmAddress = {
       address: getAddress([
-        String(firm.neighborhood),
-        String(firm?.formatted),
-        String(firm?.suburb),
+        String(firm?.address1),
+        String(firm?.address2),
+        String(firm?.city),
       ]),
-      postcode: firm?.postcode,
-      city: firm?.city,
-      state: firm?.state,
+      postcode: firm?.pinCode || 'N.A',
+      city: firm?.city || 'N.A',
+      state: firm?.state || 'N.A',
       country: 'India',
     };
     setFirmAddress(firmAddress as FirmAddress);
 
     const firmOtherDetails = {
-      gstin: workSpaceDetails?.businessDetails?.gstin,
+      gstin: workSpaceDetails?.businessDetails?.gstin || 'N.A',
     };
     setFirmOther(firmOtherDetails as FirmOther);
   }, [workSpaceDetails]);
@@ -341,7 +365,7 @@ export const FirmDetailsScreen: React.FC<
         gstin: gstin,
       };
 
-      updateWorkspaceDetails(detailsData);
+      updateWorkspaceDetails(sanitizePayload(detailsData));
     }
   };
 

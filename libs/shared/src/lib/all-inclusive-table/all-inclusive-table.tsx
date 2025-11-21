@@ -194,12 +194,12 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       backgroundColor: isTransparentTable
         ? 'transparent'
         : row?.original?.isParent
-        ? '#cbdceb'
-        : isSelected
-        ? '#E1F9DC'
-        : evenRow
-        ? theme.dropDown.background
-        : theme.table.secondRow,
+          ? '#cbdceb'
+          : isSelected
+            ? '#E1F9DC'
+            : evenRow
+              ? theme.dropDown.background
+              : theme.table.secondRow,
       ...(row?.original?.style ? row?.original.style : {}),
       borderTop: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
       borderBottom: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
