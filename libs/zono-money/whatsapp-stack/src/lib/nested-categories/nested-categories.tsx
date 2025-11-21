@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
+  initialState: CategoryTreeItem[];
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
 }
 
@@ -25,7 +26,11 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
     <button
       key={id}
       className={`category-button ${
-        selectedCategories.some((c) => c?.id === category?.id) ? 'selected' : ''
+        selectedCategories.some(
+          (c) => c?.categoryCode === category?.categoryCode
+        )
+          ? 'selected'
+          : ''
       }`}
       onClick={() => handleCategoryClick(category)}
     >
@@ -38,12 +43,12 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
 };
 export const NestedCategories: React.FC<NestedCategoriesProps> = ({
   categories,
+  initialState,
   updateSelectedCategories,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedCategories, setSelectedCategories] = useState<
-    CategoryTreeItem[]
-  >([]);
+  const [selectedCategories, setSelectedCategories] =
+    useState<CategoryTreeItem[]>(initialState);
   const [activeParent, setActiveParent] = useState<CategoryTreeItem | null>(
     null
   );
