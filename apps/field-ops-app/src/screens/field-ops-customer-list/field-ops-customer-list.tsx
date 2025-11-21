@@ -32,6 +32,9 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const workspace = useAppSelector(getWorkspace);
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const cartData = useAppSelector(getAllCustomersCart);
+  const customerProfileDownloadStatus = useAppSelector(
+    getCustomerProfileSyncStatusForCustomer
+  );
 
   const {
     fieldOpsCustomer,
@@ -47,11 +50,8 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     routeData,
     onClickRoute,
     onCartClick,
+    downloadCatalogForCustomers,
   } = useFieldOpsCustomers();
-
-  const customerProfileDownloadStatus = useAppSelector(
-    getCustomerProfileSyncStatusForCustomer
-  );
 
   return (
     <>
@@ -163,7 +163,9 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           <div className="field-ops-customers-button">
             <CommonButton
               text="Download Products"
-              onPress={() => {}}
+              onPress={() => {
+                downloadCatalogForCustomers(selectedCustomerIds);
+              }}
               spinnerStyle="field-ops-customers-button-view-spinner"
               loading={false}
               spinnerColor={'white'}

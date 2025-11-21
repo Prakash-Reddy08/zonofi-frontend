@@ -35,7 +35,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
 
   const {
     productsData,
-    lastItemRef,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
     categoryTree,
@@ -43,7 +42,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
     total,
     onSearchCancel,
     searchKey,
-    onScroll,
     isLoading,
     setShowFilter,
     showFilter,
@@ -51,7 +49,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
     showSearch,
     segmentFilters,
     setSelectedSegment,
-    isEndOfList,
     onAddProductToCart,
     searchConfig,
   } = useCustomerProductListForCart();
@@ -106,8 +103,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
     >
       <CustomerProductList
         data={productsData}
-        lastItemRef={lastItemRef}
-        onScroll={onScroll}
         variant={orderInfo?.variantType as ProductCardVariant}
         total={productsData?.length || 0}
         onAddProductPress={onAddProductToCart}
@@ -118,7 +113,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
-        isEndOfList={isEndOfList}
         segments={segmentFilters}
         categories={categoryTree as CategoryTreeItem}
         updateSelectedCategories={setSelectedCategories}

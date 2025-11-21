@@ -3,17 +3,24 @@ import { SVGS } from '../../../assets';
 import { FIELD_OPS_ROUTES } from '@zonofi/seller-hub';
 import {
   FetchCustomerProfileResponse,
+  getCatalogDownloadStatusForCustomer,
   getWorkspaceId,
   useAppSelector,
   useGetFieldOpsCustomerProfileDetailsMutation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 
 export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const catalogDownloadData = useAppSelector(
+    getCatalogDownloadStatusForCustomer
+  );
+
+  const catalogDownloaded = catalogDownloadData(customerId);
 
   const [
     getFieldOpsCustomerProfileDetails,
@@ -42,43 +49,50 @@ export const useCustomerProfileScreen = () => {
   const modules: {
     moduleName: string;
     icon: string;
+    extraIcon?: JSX.Element;
     onClick: () => void;
-  }[] = [
-    {
-      moduleName: 'Products',
-      icon: SVGS.ProductsIcon,
-      onClick: () => {
-        navigate(
-          FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(':customerId', customerId)
-        );
+  }[] = useMemo(
+    () => [
+      {
+        moduleName: 'Products',
+        icon: SVGS.ProductsIcon,
+        ...(catalogDownloaded && {
+          extraIcon: <DownloadIcon color="#D9D9D9" width={16} />,
+        }),
+        onClick: () => {
+          navigate(
+            FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(':customerId', customerId)
+          );
+        },
       },
-    },
-    {
-      moduleName: 'Orders',
-      icon: SVGS.OrdersIcon,
-      onClick: () => {},
-    },
-    {
-      moduleName: 'Payments',
-      icon: SVGS.ProductsIcon,
-      onClick: () => {},
-    },
-    {
-      moduleName: 'Invoices',
-      icon: SVGS.OrdersIcon,
-      onClick: () => {},
-    },
-    {
-      moduleName: 'Ledger',
-      icon: SVGS.ProductsIcon,
-      onClick: () => {},
-    },
-    {
-      moduleName: 'Check-in List',
-      icon: SVGS.OrdersIcon,
-      onClick: () => {},
-    },
-  ];
+      {
+        moduleName: 'Orders',
+        icon: SVGS.OrdersIcon,
+        onClick: () => {},
+      },
+      {
+        moduleName: 'Payments',
+        icon: SVGS.ProductsIcon,
+        onClick: () => {},
+      },
+      {
+        moduleName: 'Invoices',
+        icon: SVGS.OrdersIcon,
+        onClick: () => {},
+      },
+      {
+        moduleName: 'Ledger',
+        icon: SVGS.ProductsIcon,
+        onClick: () => {},
+      },
+      {
+        moduleName: 'Check-in List',
+        icon: SVGS.OrdersIcon,
+        onClick: () => {},
+      },
+    ],
+    [catalogDownloaded]
+  );
 
   const onBack = () => navigate(-1);
 

@@ -19,10 +19,14 @@ import {
   getAllCustomerProfileSynced,
   updateCustomerProfileDownloadStatus,
   updateAllCustomerProfileSynced,
+  useGetProductsByCustomerMutation,
+  updateCatalogDownloadStatus,
+  clearSelectedItemIds,
+  getCatalogDownloadStatus,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FIELD_OPS_ROUTES } from '../../constants';
+import { FIELD_OPS_ROUTES, SortDirection } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { DisplayNotificationObject } from '../../types';
 
@@ -40,6 +44,7 @@ export const useFieldOpsCustomers = () => {
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
+  const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
   const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
@@ -50,6 +55,8 @@ export const useFieldOpsCustomers = () => {
 
   const [getFieldOpsCustomerProfileDetails] =
     useGetFieldOpsCustomerProfileDetailsMutation();
+
+  const [getProductsListApi] = useGetProductsByCustomerMutation();
 
   // Display custom notification
   const displayNotification = useCallback(
@@ -218,6 +225,104 @@ export const useFieldOpsCustomers = () => {
     return routeData?.length === 0;
   }, [routeData, fieldOpsCustomer]);
 
+  const handleGetAllDataApi = (
+    pageNo: number = 0,
+    totalCount: number | undefined = undefined,
+    endRecord: number | undefined = undefined,
+    customerId: string,
+    promiseList: Promise<void>[] = []
+  ) => {
+    if (totalCount && endRecord && totalCount === endRecord) {
+      dispatch(updateCatalogDownloadStatus({ customerId, status: true }));
+      return;
+    }
+    const payload = {
+      workspaceId: sellerWorkspaceId,
+      params: {
+        customerId: customerId,
+        pageNo: pageNo,
+        pageSize: 200,
+      },
+      body: {
+        sortBy: 'sortOrder',
+        sortDirection: SortDirection.ASCENDING,
+        customerId: customerId,
+        includeCategoryTreeList: true,
+      },
+    };
+    promiseList.push(
+      getProductsListApi(payload)
+        ?.then((res) => {
+          if ('data' in res) {
+            if (res?.data?.total && res?.data?.endRecord) {
+              handleGetAllDataApi(
+                pageNo + 1,
+                res?.data?.total,
+                res?.data?.endRecord,
+                customerId,
+                promiseList
+              );
+            }
+          }
+        })
+        .catch((err) => {
+          console.error(
+            'error in downloading catalog for customer : ',
+            customerId
+          );
+        })
+    );
+  };
+
+  const downloadCatalogForCustomers = useCallback(
+    (customerIds?: string[]) => {
+      let customerToDownloadCatalogsFor;
+      if (!customerIds) {
+        customerToDownloadCatalogsFor = fieldOpsCustomer;
+      } else {
+        customerToDownloadCatalogsFor = customerIds;
+      }
+      if (
+        selectedTab === 0 &&
+        ((!customerIds &&
+          totalCustomers === customerToDownloadCatalogsFor?.length) ||
+          customerIds)
+      ) {
+        setShowCheckboxes(false);
+        dispatch(clearSelectedItemIds());
+        const catalogApiCalls: Promise<void>[] = [];
+        customerToDownloadCatalogsFor?.forEach((customer) => {
+          const customerId =
+            typeof customer === 'string' ? customer : customer?.id;
+          handleGetAllDataApi(
+            1,
+            undefined,
+            undefined,
+            customerId,
+            catalogApiCalls
+          );
+        });
+        displayNotification({
+          title: 'Download : catalog',
+          body:
+            'Catalog for all ' +
+            totalCustomers +
+            ' customers are downloading in the background',
+        });
+        Promise.all(catalogApiCalls)?.then((res) => {
+          displayNotification({
+            title: 'Download Success',
+            body:
+              'Catalog for all ' +
+              totalCustomers +
+              ' customers are downloaded successfully',
+          });
+        });
+      }
+    },
+    [fieldOpsCustomer, totalCustomers]
+  );
+
   useEffect(() => {
     setSearchParams({ tab: `${selectedTab}` });
   }, [selectedTab]);
@@ -243,43 +348,55 @@ export const useFieldOpsCustomers = () => {
       totalCustomers === fieldOpsCustomer.length &&
       !allCustomerProfilesSynced
     ) {
-      const profileCalls = fieldOpsCustomer.map((customer) => {
-        const payload = {
-          customerId: customer.id,
-          sellerWorkspaceId,
-          body: {
-            pageNo: 1,
-            pageSize: 200,
-            inviteIds: [customer.id],
-          },
-        };
-
-        return getFieldOpsCustomerProfileDetails(payload)
-          .then(() => {
-            // Mark success (loading finished)
-            dispatch(
-              updateCustomerProfileDownloadStatus({
-                customerId: customer.id,
-                status: true,
-              })
-            );
+      const subscriptions: any[] = [];
+      const fieldOpsCustomerListForProfileDownload =
+        Object.entries(catalogDownloadStatusMap)
+          .filter(([_, value]) => {
+            return value.profile === false;
           })
-          .catch((err) => {
-            dispatch(
-              updateCustomerProfileDownloadStatus({
-                customerId: customer.id,
-                status: true,
-              })
-            );
-            console.error(
-              'Error fetching customer profile for ' + customer.id,
-              err
-            );
-          });
-      });
+          ?.map(([key, _]) => ({
+            id: key,
+          })) || fieldOpsCustomer;
+      const profileCalls = fieldOpsCustomerListForProfileDownload.map(
+        (customer) => {
+          const payload = {
+            customerId: customer.id,
+            sellerWorkspaceId,
+            body: {
+              pageNo: 1,
+              pageSize: 200,
+              inviteIds: [customer.id],
+            },
+          };
+          const req = getFieldOpsCustomerProfileDetails(payload);
+          subscriptions.push(req);
+          return req
+            .then(() => {
+              // Mark success (loading finished)
+              dispatch(
+                updateCustomerProfileDownloadStatus({
+                  customerId: customer.id,
+                  status: true,
+                })
+              );
+            })
+            .catch((err) => {
+              dispatch(
+                updateCustomerProfileDownloadStatus({
+                  customerId: customer.id,
+                  status: true,
+                })
+              );
+              console.error(
+                'Error fetching customer profile for ' + customer.id,
+                err
+              );
+            });
+        }
+      );
 
       displayNotification({
-        title: 'Downloading Customer Profiles',
+        title: 'Download : Customer Profiles',
         body:
           'Customer profiles for all ' +
           totalCustomers +
@@ -290,7 +407,7 @@ export const useFieldOpsCustomers = () => {
         .then(() => {
           dispatch(updateAllCustomerProfileSynced(true));
           displayNotification({
-            title: 'Downloading Customer Profiles',
+            title: 'Download Success',
             body:
               'Successfully downloaded profiles for all ' +
               totalCustomers +
@@ -302,6 +419,8 @@ export const useFieldOpsCustomers = () => {
         .catch((err) => {
           console.error('Error fetching one or more profiles: ', err);
         });
+
+      return () => subscriptions.forEach((sub) => sub.abort());
     }
   }, [
     selectedTab,
@@ -335,5 +454,6 @@ export const useFieldOpsCustomers = () => {
     onClickRoute,
     onCartClick,
     displayNotification,
+    downloadCatalogForCustomers,
   };
 };
