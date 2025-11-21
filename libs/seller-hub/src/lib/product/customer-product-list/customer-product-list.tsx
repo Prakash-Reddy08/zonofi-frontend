@@ -13,10 +13,8 @@ import { ProductCardProps } from '../product-card/product-card';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
-  EndListView,
   FilterModal,
   ListSkeleton,
-  SpinnerLoader,
   searchComponents,
 } from '../../components';
 import { SVGS } from '../../assets';
@@ -29,15 +27,12 @@ import { SearchConfig } from '../../constants';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
-  onScroll: () => void;
-  lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   total: number;
   isLoading: boolean;
   setShowFilter: React.Dispatch<React.SetStateAction<boolean>>;
   showFilter: boolean;
   filterIndex?: number;
   setFilterIndex?: (val: number) => void;
-  isEndOfList?: boolean;
   segments?: ChipFilterSection[];
   categories?: CategoryTreeItem;
   updateSelectedCategories?: React.Dispatch<
@@ -50,15 +45,12 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
 
 export const CustomerProductList: React.FC<ProductListProps> = ({
   data,
-  onScroll,
-  lastItemRef,
   total,
   variant,
   isLoading,
   setShowFilter,
   showFilter,
   selectedProducts,
-  isEndOfList,
   segments: segmentFilters = [] as ChipFilterSection[],
   categories: categoryTree = {} as CategoryTreeItem,
   updateSelectedCategories: setSelectedCategories = () => {},
@@ -87,7 +79,6 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        onScroll={onScroll}
       >
         <ProductFilters
           key={appState}
@@ -139,9 +130,6 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
                       />
                     );
                   })}
-                  <div ref={lastItemRef} />
-                  {!isEndOfList && <SpinnerLoader />}
-                  {isEndOfList && <EndListView />}
                 </>
               )}
             </div>

@@ -36,20 +36,6 @@ export const CustomerGroupDropdown: React.FC<DropdownProps> = ({
     setExpandedFolders(newExpanded);
   };
 
-  const getAllGroups = () => {
-    const allGroups = [...rootGroups];
-
-    const collect = (folders: FolderItem[]) => {
-      folders.forEach((folder) => {
-        allGroups.push(...folder.customerGroups);
-        if (folder.subFolders?.length) collect(folder.subFolders);
-      });
-    };
-
-    collect(subFolders);
-    return allGroups;
-  };
-
   const getSelectedGroups = () => {
     return (
       <div className="grow-dashboard-selected-groups-container">
@@ -173,6 +159,7 @@ export const CustomerGroupDropdown: React.FC<DropdownProps> = ({
         }}
         onClose={() => {
           setIsOpen(false);
+          setExpandedFolders(new Set());
         }}
       >
         {rootGroups.map((x) => renderCustomerGroup(x))}

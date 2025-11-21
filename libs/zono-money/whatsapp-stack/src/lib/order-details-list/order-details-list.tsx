@@ -143,7 +143,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 {isNumber(item.productVariantId) && (
                   <div className="order-details-list-item-qty-selector font-primary-semibold">
                     <img
-                      src={SVGS.MinusPrimaryCyan}
+                      src={SVGS.MinusIconWhite}
                       alt="Minus"
                       onClick={() =>
                         onDecrement(item, seller?.workspaceId, inviteId)
@@ -206,7 +206,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                       />
                     )}
                     <img
-                      src={SVGS.PlusPrimaryCyan}
+                      src={SVGS.PlusIconWhite}
                       alt="plus"
                       onClick={() =>
                         onIncrement(item, seller?.workspaceId, inviteId)
