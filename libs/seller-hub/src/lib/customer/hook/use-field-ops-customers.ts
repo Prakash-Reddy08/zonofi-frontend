@@ -15,10 +15,16 @@ import {
   Route,
   updateExtraDetails,
   addCatalogDownloadItems,
+  useGetFieldOpsCustomerProfileDetailsMutation,
+  getAllCustomerProfileSynced,
+  updateCustomerProfileDownloadStatus,
+  updateAllCustomerProfileSynced,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
+import { useNotificationToast } from '../../notification';
+import { DisplayNotificationObject } from '../../types';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
@@ -30,14 +36,37 @@ export const useFieldOpsCustomers = () => {
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
+  const { onShowToast, onCloseToast } = useNotificationToast();
+
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
+  const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
     useLazyGetBeatPlanCustomerListQuery();
 
   const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
     useLazyGetRouteScheduleQuery();
+
+  const [getFieldOpsCustomerProfileDetails] =
+    useGetFieldOpsCustomerProfileDetailsMutation();
+
+  // Display custom notification
+  const displayNotification = useCallback(
+    (payload: { title: string; body: string }) => {
+      const data = payload as unknown as DisplayNotificationObject;
+
+      onShowToast({
+        body: data.body,
+        title: data.title,
+      });
+
+      setTimeout(() => {
+        onCloseToast();
+      }, 8000);
+    },
+    []
+  );
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
@@ -61,6 +90,11 @@ export const useFieldOpsCustomers = () => {
       });
     },
     []
+  );
+
+  const totalCustomers = useMemo(
+    () => getFieldOpsCustomerListResponse?.data?.pagination?.totalItems,
+    [getFieldOpsCustomerListResponse?.data?.pagination?.totalItems]
   );
 
   const memoizedCustomersList = useMemo(
@@ -203,6 +237,79 @@ export const useFieldOpsCustomers = () => {
     // }
   }, [memoizedCustomersList, memoizedRouteList]);
 
+  useEffect(() => {
+    if (
+      selectedTab === 0 &&
+      totalCustomers === fieldOpsCustomer.length &&
+      !allCustomerProfilesSynced
+    ) {
+      const profileCalls = fieldOpsCustomer.map((customer) => {
+        const payload = {
+          customerId: customer.id,
+          sellerWorkspaceId,
+          body: {
+            pageNo: 1,
+            pageSize: 200,
+            inviteIds: [customer.id],
+          },
+        };
+
+        return getFieldOpsCustomerProfileDetails(payload)
+          .then(() => {
+            // Mark success (loading finished)
+            dispatch(
+              updateCustomerProfileDownloadStatus({
+                customerId: customer.id,
+                status: true,
+              })
+            );
+          })
+          .catch((err) => {
+            dispatch(
+              updateCustomerProfileDownloadStatus({
+                customerId: customer.id,
+                status: true,
+              })
+            );
+            console.error(
+              'Error fetching customer profile for ' + customer.id,
+              err
+            );
+          });
+      });
+
+      displayNotification({
+        title: 'Downloading Customer Profiles',
+        body:
+          'Customer profiles for all ' +
+          totalCustomers +
+          ' customers will be downloaded in a few seconds',
+      });
+
+      Promise.all(profileCalls)
+        .then(() => {
+          dispatch(updateAllCustomerProfileSynced(true));
+          displayNotification({
+            title: 'Downloading Customer Profiles',
+            body:
+              'Successfully downloaded profiles for all ' +
+              totalCustomers +
+              ' customers.',
+          });
+
+          console.log('Fetched Customer Profile Data Successfully');
+        })
+        .catch((err) => {
+          console.error('Error fetching one or more profiles: ', err);
+        });
+    }
+  }, [
+    selectedTab,
+    totalCustomers,
+    fieldOpsCustomer,
+    allCustomerProfilesSynced,
+  ]);
+
   return {
     showCalender,
     setShowCalender,
@@ -227,5 +334,6 @@ export const useFieldOpsCustomers = () => {
     isPageLoadingRoute,
     onClickRoute,
     onCartClick,
+    displayNotification,
   };
 };
