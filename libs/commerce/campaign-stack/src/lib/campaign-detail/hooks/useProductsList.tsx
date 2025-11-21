@@ -368,10 +368,10 @@ export const useProductsList = (props: ProductsListProps) => {
     checkboxIcon: selectedAllProducts
       ? SVGS.Checked
       : selectedIds?.length > 0
-      ? selectedData?.every((x) => selectedIds?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+        ? selectedData?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (selectedData?.every((x) => selectedIds?.includes(x))) {
         setSelectedIds(selectedIds?.filter((x) => !selectedData?.includes(x)));
@@ -453,8 +453,8 @@ export const useProductsList = (props: ProductsListProps) => {
                   selectedAllProducts
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : selectedIds?.includes(product?.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.CheckBoxDefault
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
                   height: 16,
@@ -498,7 +498,7 @@ export const useProductsList = (props: ProductsListProps) => {
                 open: true,
                 heading: `Delete ${
                   selectedAllProducts
-                    ? campaignProductsResponse?.data?.data?.total ?? 0
+                    ? (campaignProductsResponse?.data?.data?.total ?? 0)
                     : selectedIds?.length
                 } Product`,
                 description: `${product?.name} will be removed from the campaign`,

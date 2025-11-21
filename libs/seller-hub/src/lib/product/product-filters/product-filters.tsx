@@ -103,8 +103,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
     return selectedFilterType === 'segments'
       ? segmentSections
       : selectedFilterType === 'categories'
-      ? categoriesSection
-      : initialProductFilters;
+        ? categoriesSection
+        : initialProductFilters;
   }, [
     categoriesSection,
     initialProductFilters,

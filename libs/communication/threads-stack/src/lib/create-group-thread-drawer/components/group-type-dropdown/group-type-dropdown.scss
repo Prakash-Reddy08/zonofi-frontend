@@ -62,7 +62,10 @@
     border-radius: 6px;
     box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
     overflow: hidden;
-    transition: opacity 0.2s ease, transform 0.2s ease, max-height 0.2s ease;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      max-height 0.2s ease;
 
     &.closed {
       opacity: 0;
