@@ -7,7 +7,7 @@ const config: ModuleFederationConfig = {
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  shared: mfShared,
+  shared: mfSharedRemote,
 };
 
 /**
