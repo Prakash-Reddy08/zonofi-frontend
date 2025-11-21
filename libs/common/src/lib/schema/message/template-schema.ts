@@ -41,7 +41,16 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
-export const componentSchema: z.ZodType<any> = z.lazy(() =>
+type Component = {
+  type: string;
+  example?: z.infer<typeof exampleSchema>;
+  format?: z.infer<typeof formatTypeSchema>;
+  text?: string;
+  buttons?: z.infer<typeof buttonSchema>[];
+  cards?: z.infer<typeof cardSchema>[];
+};
+
+export const componentSchema: z.ZodType<Component> = z.lazy(() =>
   z.object({
     type: z.string(),
     example: exampleSchema.optional(),
