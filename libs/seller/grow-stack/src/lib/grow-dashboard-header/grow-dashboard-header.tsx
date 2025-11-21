@@ -15,6 +15,8 @@ interface GrowDashboardHeaderProps {
   setIsListView: (val: boolean) => void;
   isListView: boolean;
   showViewType: boolean;
+  pinnedFunnelId?: string;
+  onPinnedFunnelClick: (id: string) => void;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
@@ -25,6 +27,8 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   isListView,
   setIsListView,
   showViewType,
+  pinnedFunnelId,
+  onPinnedFunnelClick,
 }) => {
   const [showPinTab, setShowPinTab] = React.useState(false);
   const [showIcon, setShowIcon] = React.useState(false);
@@ -106,9 +110,14 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                         index !== tabs.length - 1 && 'border-bottom'
                       }`}
                       key={tab.id}
+                      onClick={() => onPinnedFunnelClick(tab.id)}
                     >
                       <img
-                        src={SHARED_SVGS.PaperPinBlack}
+                        src={
+                          pinnedFunnelId === tab.id
+                            ? SHARED_SVGS.PinnedIcon
+                            : SHARED_SVGS.PaperPinBlack
+                        }
                         alt=""
                         width={16}
                         height={16}

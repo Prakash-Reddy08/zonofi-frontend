@@ -31,6 +31,8 @@ export const GrowDashboard: React.FC = () => {
     editFunnelAPIResponse,
     openFunnelSettings,
     setOpenFunnelSettings,
+    pinnedFunnelId,
+    onPinnedFunnelClick,
   } = useGrowDashboard();
 
   if (
@@ -63,6 +65,8 @@ export const GrowDashboard: React.FC = () => {
             setIsListView={setIsListView}
             isListView={isListView}
             showViewType={true}
+            pinnedFunnelId={pinnedFunnelId}
+            onPinnedFunnelClick={onPinnedFunnelClick}
           />
           {/* <div className="divider" /> */}
           {activeTabId === conversationId ? (
