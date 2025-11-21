@@ -15,11 +15,8 @@ import {
   getUserId,
   getWorkspaceId,
   updateActiveTourTooltipIndex,
-  updateShowChecklistCompletionModal,
   useAppSelector,
   getUserData,
-  Api,
-  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
 import { BookSlotDrawer, WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -38,10 +35,6 @@ import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { WABACreateDropdown } from './waba-create-dropdown';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { getConfigValue } from '@zonofi/common';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
-import { finService } from '@zonofi/seller-rtk-store';
 
 interface ERPEventResponse {
   sellerWorkspaceId: string;

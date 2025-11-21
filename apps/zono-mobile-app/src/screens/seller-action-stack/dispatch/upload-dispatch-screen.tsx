@@ -482,7 +482,6 @@ export const UploadDispatchScreen: React.FC<
         date={uploadForm.dispatchDate}
         onDismiss={onCloseDatePicker}
         onConfirm={onConfirmDate}
-        saveLabel="apply"
         label="Select Dispatch Date"
       />
     </ScreenWrapper>

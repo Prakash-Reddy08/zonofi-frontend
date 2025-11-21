@@ -1,7 +1,7 @@
 import { MessagePayload, WhatsappTemplateData } from '@zonofi/common';
 import { CustomerSearchResponse } from '../customers';
-import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -381,11 +381,11 @@ interface LogZoAIActionsRequestBody {
 
 export interface PublishMessagePayload {
   sellerWorkspaceId: string;
-  isInternalNote?: boolean;
+  conversationId?: string;
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
-  conversationId?: string;
+  isInternalNote?: boolean;
 }
 
 export interface PublishMessageToBotPayload {

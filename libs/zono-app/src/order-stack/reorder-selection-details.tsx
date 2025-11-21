@@ -22,7 +22,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { InviteUserType } from '../types';
 import { Strings } from '../locales';
-import { isIos } from '@zonofi/common';
+import { getFormattedAmount, isIos } from '@zonofi/common';
 
 interface Props {
   handleCloseModalPress?: () => void;
@@ -102,7 +102,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
             status: errStatus,
           });
         });
-        handleCloseModalPress();
+        handleCloseModalPress?.();
         dispatch(
           showToast({
             message: failedProducts?.length
@@ -125,52 +125,54 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         totalWithTax += Number(i?.price) * Number(i?.quantity);
       }
     });
-    return totalWithTax.toFixed(2);
+    return getFormattedAmount(totalWithTax);
   };
 
   return (
     <>
       <ReorderHeader handleCloseModalPress={() => handleCloseModalPress?.()} />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        style={[
-          globalStyles.p20,
-          globalStyles.pT5,
-          { backgroundColor: colors['lightTheme'].background },
-        ]}
-      >
-        <View style={[globalStyles.mB100]}>
-          {productList
-            ?.filter(
-              (i) =>
-                i?.skuCode?.toString()?.includes(String(searchedKey)) ||
-                i?.title?.includes(String(searchedKey))
-            )
-            ?.map((item, index) => {
-              return <OrderedProductsInfoCard item={item} index={index} />;
-            })}
-        </View>
-      </ScrollView>
-      <ViewCart
-        totalSkuCounts={productsCount}
-        totalOrderValue={totalValue()}
-        onPress={() => onReorder()}
-        screen="reorder"
-        disabled={productsCount === 0}
-        buttonText={Strings.ADD_TO_CART}
-        gradientColors={
-          productsCount === 0
-            ? [
-                colors['lightTheme'].disabledGrey,
-                colors['lightTheme'].disabledGrey,
-              ]
-            : [colors['lightTheme'].black, colors['lightTheme'].black]
-        }
-        gradientStyles={[
-          isIos() ? globalStyles.posBottom30 : globalStyles.posBottom12,
-          isIos() ? globalStyles.pV18 : globalStyles.pV16,
-        ]}
-      />
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={[
+            globalStyles.p20,
+            globalStyles.pT5,
+            { backgroundColor: colors['lightTheme'].background },
+          ]}
+        >
+          <View>
+            {productList
+              ?.filter(
+                (i) =>
+                  i?.skuCode?.toString()?.includes(String(searchedKey)) ||
+                  i?.title?.includes(String(searchedKey))
+              )
+              ?.map((item, index) => {
+                return <OrderedProductsInfoCard item={item} index={index} />;
+              })}
+          </View>
+        </ScrollView>
+        <ViewCart
+          totalSkuCounts={productsCount}
+          totalOrderValue={totalValue()}
+          onPress={() => onReorder()}
+          screen="reorder"
+          disabled={productsCount === 0}
+          buttonText={Strings.ADD_TO_CART}
+          gradientColors={
+            productsCount === 0
+              ? [
+                  colors['lightTheme'].disabledGrey,
+                  colors['lightTheme'].disabledGrey,
+                ]
+              : [colors['lightTheme'].black, colors['lightTheme'].black]
+          }
+          gradientStyles={[
+            isIos() ? globalStyles.posBottom30 : globalStyles.posBottom12,
+            isIos() ? globalStyles.pV18 : globalStyles.pV16,
+          ]}
+        />
+      </View>
     </>
   );
 };

@@ -167,9 +167,9 @@ export const GrowDashboardFunnelView: React.FC<
                                   'Number of days since last order'
                                     ? ''
                                     : rules.metricPeriod &&
-                                      !_.isNull(rules.metricPeriod)
-                                    ? ` in last ${rules.metricPeriod} days`
-                                    : ''
+                                        !_.isNull(rules.metricPeriod)
+                                      ? ` in last ${rules.metricPeriod} days`
+                                      : ''
                                 }`}
                                 style={{ color: 'inherit' }}
                                 className="seller-font-size-medium"

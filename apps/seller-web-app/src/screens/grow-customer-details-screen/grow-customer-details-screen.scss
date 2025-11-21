@@ -4,7 +4,9 @@
   flex: 1;
   margin: 8px 10px;
   overflow: hidden;
-  background: radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
+  background:
+    radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%),
+    radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
 
   &-tab {
     text-transform: none !important;
@@ -420,10 +422,14 @@
   border-left: 0;
 }
 
-.grow-customer-details-ledger-lifecycle-group:not(.grow-customer-details-ledger-lifecycle-group-active):hover {
-  background: #CEEAF9;
+.grow-customer-details-ledger-lifecycle-group:not(
+    .grow-customer-details-ledger-lifecycle-group-active
+  ):hover {
+  background: #ceeaf9;
 }
 
-.grow-customer-details-ledger-lifecycle-group:not(.grow-customer-details-ledger-lifecycle-group-active):hover::after {
-  border-left-color: #CEEAF9;
+.grow-customer-details-ledger-lifecycle-group:not(
+    .grow-customer-details-ledger-lifecycle-group-active
+  ):hover::after {
+  border-left-color: #ceeaf9;
 }

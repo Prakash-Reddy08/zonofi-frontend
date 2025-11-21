@@ -445,7 +445,6 @@ import DragHandleComp from './svgs/drag-handle.svg?component';
 import UploadOrder from './pngs/upload-order.png';
 import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
-import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
 import FilterIcon from './svgs/filter.svg?component';
 import CloseIconNew from './svgs/closeIconNew.svg';
@@ -631,7 +630,7 @@ import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 import FacebookSystemAccessToken from './pngs/Facebook-System-AccessToken.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
-import CloseRedIconRounded from './svgs/CloseRed.svg';
+import CloseRedIconRounded from './svgs/closeRed.svg';
 import DeleteNewIconComponent from './svgs/deleteNew.svg?component';
 import WalletComp from './svgs/Wallet.svg?component';
 import WelcomeCup from './pngs/welcome-cup.png';
@@ -740,25 +739,19 @@ import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
 import LoyalCustomersIconNew from './svgs/loyal-customers-iconNew.svg';
 import InfrequentCustomersIcon from './svgs/infrequent-customers-icon.svg';
 import InfrequentCustomersIconNew from './svgs/infrequent-customers-iconNew.svg';
-import DormantCustomersIcon from './svgs/dormant-customers-icon.svg';
 import DormantCustomersIconNew from './svgs/dormant-customers-iconNew.svg';
 import PotentialCustomersIcon from './svgs/potential-customers-icon.svg';
 import PotentialCustomersIconNew from './svgs/potential-customers-iconNew.svg';
-import NudgeCustomersIcon from './svgs/nudge-customers-icon.svg';
 import NudgeCustomersIconNew from './svgs/nudge-customers-iconNew.svg';
-import MeaningfulConversationsIcon from './svgs/meaningful-conversations-icon.svg';
 import MeaningfulConversationsIconNew from './svgs/meaningful-conversations-iconNew.svg';
 import TargetCampaignsIcon from './svgs/target-campaigns-icon.svg';
 import TargetCampaignsIconNew from './svgs/target-campaigns-iconNew.svg';
-import PersonalizeCatalogueIcon from './svgs/personalize-catalogue-icon.svg';
+
 import PersonalizeCatalogueIconNew from './svgs/personalize-catalogue-iconNew.svg';
-import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
 import ExploreCatalogueIconNew from './svgs/explore-catalogue-iconNew.svg';
-import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
 import SpecificOffersIconNew from './svgs/specific-offers-iconNew.svg';
 import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
 import CatalogExperienceIconNew from './svgs/catalog-experience-iconNew.svg';
-import OrderFormatIcon from './svgs/order-format-icon.svg';
 import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
 import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
@@ -851,6 +844,10 @@ import ClockIcon from './svgs/clock-icon.svg';
 import RaisedByPerson from './svgs/raised-by-person.svg';
 import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
 import TeamMembers from './svgs/team-members.svg';
+import ComingSoon from './svgs/coming-soon.svg';
+import Expired from './svgs/expired.svg';
+import Active from './svgs/active.svg';
+
 import GroupByIcon from './svgs/group-by.svg';
 import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
@@ -887,6 +884,16 @@ import EventSquareIcon from './svgs/event-square-icon.svg';
 import SegmentSquareIcon from './svgs/segement-square-icon.svg';
 import StandardSquareIcon from './svgs/standard-square-icon.svg';
 import PinComponent from './svgs/un-pinned.svg?component';
+import BroadcastIcon from './svgs/broadcast-icon.svg';
+import CoworkingIcon from './svgs/coworking-icon.svg';
+
+import BookTextIcon from './svgs/book-text.svg';
+import LayoutTemplateIcon from './svgs/layout-template.svg';
+import PackageSearchIcon from './svgs/package-search.svg';
+import htmlIcon from './svgs/htmlIcon.svg';
+
+import TruckDispatch from './svgs/truck-dispatch.svg';
+import PaymentReceiptOutline from './svgs/payment-outline.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1166,7 +1173,6 @@ export const SHARED_SVGS = {
   DocIconComp: DocIconComp,
   DownloadComponent,
   CrossIconComponent,
-  ConnectSuccess,
   ConnectError,
   ConnectLoading,
   dynamicSegment,
@@ -1535,7 +1541,7 @@ export const SHARED_SVGS = {
   ReminderIconNew,
   languageIcon,
   UploadFileBlack,
-  RefreshIcon,
+  RefreshIcon: ResendIcon,
   PaperPinBlack,
   FilterIcon,
   CloseIconNew,
@@ -1565,7 +1571,7 @@ export const SHARED_SVGS = {
   ZotokAppsLogo,
   TallyLogo,
   ExternalLinkBlueIcon,
-  SuccessTickMedium,
+  SuccessTickMedium: SuccessTick,
   FieldTypeCheckboxIconComponent,
   FieldTypeDateIconComponent,
   FieldTypeTimeIconComponent,
@@ -1662,25 +1668,18 @@ export const SHARED_SVGS = {
   LoyalCustomersIconNew,
   InfrequentCustomersIcon,
   InfrequentCustomersIconNew,
-  DormantCustomersIcon,
   DormantCustomersIconNew,
   PotentialCustomersIcon,
   PotentialCustomersIconNew,
-  NudgeCustomersIcon,
   NudgeCustomersIconNew,
-  MeaningfulConversationsIcon,
   MeaningfulConversationsIconNew,
   TargetCampaignsIcon,
   TargetCampaignsIconNew,
-  PersonalizeCatalogueIcon,
   PersonalizeCatalogueIconNew,
-  ExploreCatalogueIcon,
   ExploreCatalogueIconNew,
-  SpecificOffersIcon,
   SpecificOffersIconNew,
   CatalogExperienceIcon,
   CatalogExperienceIconNew,
-  OrderFormatIcon,
   OrderFormatIconNew,
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
@@ -1741,6 +1740,9 @@ export const SHARED_SVGS = {
   RaisedByPerson,
   AssignTeamMemberBtn,
   TeamMembers,
+  ComingSoon,
+  Expired,
+  Active,
   AutomaticGroupIcon,
   LocationPinCircle,
   RemoveMinusRedIcon,
@@ -1767,6 +1769,14 @@ export const SHARED_SVGS = {
   SegmentSquareIcon,
   StandardSquareIcon,
   PinComponent,
+  BroadcastIcon,
+  CoworkingIcon,
+  PackageSearchIcon,
+  LayoutTemplateIcon,
+  BookTextIcon,
+  htmlIcon,
+  TruckDispatch,
+  PaymentReceiptOutline,
 };
 
 export * from './svgs/sidebar-icons';

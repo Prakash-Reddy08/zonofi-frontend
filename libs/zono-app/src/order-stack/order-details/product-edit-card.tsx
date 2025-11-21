@@ -1,11 +1,3 @@
-import {
-  CatalogueView,
-  ComOrderDataLine,
-  getCatalogConfig,
-  useAppSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import { camelCase, startCase, uniq } from 'lodash';
 import React from 'react';
 import {
   Image,
@@ -15,17 +7,30 @@ import {
   TextInput as RNTextInput,
   View,
 } from 'react-native';
+import {
+  CatalogueView,
+  ComOrderDataLine,
+  getCatalogConfig,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, startCase, uniq } from 'lodash';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import { Strings } from '../../locales';
 import { Tag, Text, TextInput, TouchableEvent } from '../../common';
-import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { getFormattedAmount, isIos } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
+import {
+  amountValidate,
+  getCurrencySign,
+  getFormattedAmount,
+  isIos,
+  toMajorCurrency,
+} from '@zonofi/common';
 
 const size = 46;
 interface Props {
@@ -42,7 +47,6 @@ interface Props {
   onDelete?: (item: ComOrderDataLine) => void;
   onRemap?: (orderLine: ComOrderDataLine) => void;
   onOpenDiscountModal?: (line: ComOrderDataLine) => void;
-  onOpenOrderLineDetailModal?: (line: ComOrderDataLine) => void;
 }
 
 export const ProductEditCard: React.FC<Props> = ({
@@ -53,7 +57,6 @@ export const ProductEditCard: React.FC<Props> = ({
   isRemapable,
   onRemap,
   onOpenDiscountModal,
-  onOpenOrderLineDetailModal,
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
@@ -223,7 +226,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 ]}
               >
                 {promotions?.map((promotionName, index) => (
-                  <View style={globalStyles.flexRowAlCenter}>
+                  <View key={index} style={globalStyles.flexRowAlCenter}>
                     <Tag
                       containerStyle={[
                         globalStyles.alignSelfFlexStart,
@@ -297,17 +300,22 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[isEditable && globalStyles.gap4]}>
               {isPriceOrDiscountEdit ? (
                 <View style={[styles.priceContainer]}>
-                  <Icon
-                    name={'rupee'}
-                    type="font-awesome"
-                    size={14}
-                    style={styles.rupeeIcon}
-                    color={colors['lightTheme'].black}
-                  />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium15,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {getCurrencySign()}
+                  </Text>
                   <TextInput
                     ref={priceTextInputRef}
                     style={styles.priceTextInput}
-                    value={`${isEdit ? price : data.newPrice}`}
+                    value={`${
+                      isEdit
+                        ? toMajorCurrency(Number(price)).toString()
+                        : toMajorCurrency(data.newPrice)
+                    }`}
                     onChangeText={(text) => {
                       onChangePrice(text);
                     }}
@@ -315,6 +323,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     textAlign="left"
                     onBlur={onUpdatePrice}
                     onFocus={onFocus}
+                    validateInput={amountValidate}
                   />
                 </View>
               ) : (

@@ -13,7 +13,8 @@ import {
   Country,
   RemoveRequest,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions } from '../filter/model';
 import _ from 'lodash';
 import { getQueryParams } from '@zonofi/common';
 

@@ -1,4 +1,4 @@
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import { CustomerInviteResponse } from './customer-invite.interface';
 
 export const customerInviteApi = zonoApi.injectEndpoints({

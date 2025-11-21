@@ -29,8 +29,8 @@ export const GetString: React.FC<getStringProps> = ({
     fontStyle === 'bold'
       ? theme.fontConfig.bold
       : fontStyle === 'semibold'
-      ? { ...theme.fontConfig.semiBold }
-      : { ...theme.fontConfig.regular };
+        ? { ...theme.fontConfig.semiBold }
+        : { ...theme.fontConfig.regular };
   return (
     <div
       className={className && className}

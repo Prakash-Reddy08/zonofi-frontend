@@ -235,8 +235,8 @@ export const HomeScreen: React.FC<
       >
         <HomeScreenContents
           dateRange={{
-            startDate: moment(dateRange.startDate).toString(),
-            endDate: moment(dateRange.endDate).toString(),
+            startDate: moment(dateRange.startDate).toISOString(),
+            endDate: moment(dateRange.endDate).toISOString(),
           }}
           isRefetch={refreshing}
           openClockInModal={openClockInModal}

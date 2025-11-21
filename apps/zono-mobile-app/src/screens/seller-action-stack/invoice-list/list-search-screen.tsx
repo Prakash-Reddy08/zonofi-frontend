@@ -7,20 +7,16 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import { isAndroid } from '@zonofi/common';
 
 export const ListSearchScreen: React.FC<
   SellerActionStackNavProps<'ListSearchScreen'>
 > = ({ navigation, route }) => {
-  const insets = useSafeAreaInsets();
-
   const onCancel = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -36,12 +32,7 @@ export const ListSearchScreen: React.FC<
         exiting={SlideOutLeft.duration(300)}
         style={[
           globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].background,
-            marginTop: isAndroid() ? insets.top : 0,
-          },
-          globalStyles.pT10,
-          globalStyles.pB20,
+          { backgroundColor: colors['lightTheme'].background },
         ]}
       >
         <AnimatedSearchBar

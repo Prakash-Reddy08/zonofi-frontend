@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { getFormattedAmount, isAndroid, isIos } from '@zonofi/common';
+import {
+  getFormattedAmount,
+  isAndroid,
+  isIos,
+  onlyDigits,
+} from '@zonofi/common';
 import {
   POLineData,
   TrackEventType,
@@ -222,8 +227,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             remapLine
               ? remapType?.toUpperCase() || ''
               : selectedOrder?.productVariantId
-              ? Strings.ADD_TO_CART
-              : Strings.MAP_PRODUCT
+                ? Strings.ADD_TO_CART
+                : Strings.MAP_PRODUCT
           }
           loaderColor={colors['lightTheme'].black}
           isLoading={isLoading}
@@ -326,6 +331,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 setIsEdit(false);
               }}
               keyboardType={InputKeyboardType.NUMBER}
+              validateInput={onlyDigits}
             />
 
             {isLoading && (

@@ -43,6 +43,8 @@
   &-content {
     display: flex;
     flex-direction: column;
+    flex: 0.7;
+
     &-header {
       background-color: #fff;
       display: flex;
@@ -115,7 +117,6 @@
         }
       }
     }
-    flex: 0.7;
   }
   &-right-panel {
     background-color: #fff;

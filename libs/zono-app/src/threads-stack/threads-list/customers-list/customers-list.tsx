@@ -129,7 +129,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         data={customers}
         estimatedItemSize={180}
         renderItem={renderThreadItem}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => `${item.id ?? 'no-id'}-${index}`}
         ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={<ListEmptyComponent />}
         recycleItems
@@ -147,7 +147,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       data={threads || []}
       estimatedItemSize={180}
       renderItem={renderThreadItem}
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item, index) => `${item.id ?? 'no-id'}-${index}`}
       ItemSeparatorComponent={ItemSeparator}
       ListEmptyComponent={<ListEmptyComponent />}
       recycleItems

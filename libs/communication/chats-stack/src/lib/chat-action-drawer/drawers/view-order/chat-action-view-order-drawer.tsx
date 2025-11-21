@@ -21,12 +21,12 @@ import {
   useUpdateDiscountAndPriceOrderMutation,
   UpdatedLine,
   updateSelectedMessage,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';

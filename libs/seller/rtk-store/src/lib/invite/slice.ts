@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { inviteApi } from './api';
 import {
   PrincipalInvite,

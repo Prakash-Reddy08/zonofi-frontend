@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 

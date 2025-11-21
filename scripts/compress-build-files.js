@@ -23,7 +23,6 @@ switch (appName) {
   case 'gandalf':
     patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
     break;
-
   case 'seller-hub-app':
     patterns = [
       `./dist/apps/seller-hub-app/assets/*.js`,
@@ -32,8 +31,7 @@ switch (appName) {
     break;
 
   default:
-    patterns = [`./dist/apps/${appName}-web-app/*.js`];
-    // patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
+    patterns = [`./dist/apps/${appName}/*.js`];
     break;
 }
 
@@ -53,10 +51,9 @@ function gzipFile(file) {
         try {
           fs.unlinkSync(file); // delete original file
           console.log(
-            `✅ Compressed & deleted: ${path.relative(
-              '.',
-              file
-            )} → ${path.basename(dest)}`
+            `✅ Compressed: ${path.relative('.', file)} → ${path.basename(
+              dest
+            )}`
           );
           resolve();
         } catch (err) {

@@ -31,8 +31,7 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
   const [copied, setCopied] = useState(false);
   const [expandInstructions, setExpandInstructions] = useState(false);
   const [expandWebHook, setExpandWebHook] = useState(false);
-  const apiEndpoint =
-    getConfigValue('API_ENDPOINT') || 'https://api-qa.zotok.ai';
+  const apiEndpoint = getConfigValue('API_ENDPOINT');
   const link = `${apiEndpoint}/hub/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
   const tabs = [
     {

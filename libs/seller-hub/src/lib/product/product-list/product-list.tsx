@@ -91,16 +91,17 @@ export const ProductList: React.FC<ProductListProps> = ({
                 />
               ) : (
                 <>
-                  {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
-                    <div className="product-card-container-header">
-                      <span className="product-card-container-header-text-v1 font-semibold">
-                        {'Products'}
-                      </span>
-                      <span className="product-card-container-header-text-v1 price-text-gap font-semibold">
-                        {'Price'}
-                      </span>
-                    </div>
-                  )}
+                  {!isEmpty(data) &&
+                    variant === ProductCardVariant.EDIT_PRICE && (
+                      <div className="product-card-container-header">
+                        <span className="product-card-container-header-text-v1 font-semibold">
+                          {'Products'}
+                        </span>
+                        <span className="product-card-container-header-text-v1 price-text-gap font-semibold">
+                          {'Price'}
+                        </span>
+                      </div>
+                    )}
 
                   {data?.map((product) => {
                     return (

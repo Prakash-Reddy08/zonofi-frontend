@@ -71,21 +71,21 @@ export const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
             exists === CampaignMessage.CUSTOM_MESSAGE || _.isUndefined(exists);
 
           parts.push(
-            <span key={`custom-${index}`}>...</span>, // trimmed for brevity
+            <span key={`custom-${index}`}>...</span> // trimmed for brevity
           );
         } else if (msg) {
           parts.push(
             <span
               key={`msg-${index}-${num}`}
               style={{ color: '#32A7E8' }}
-            >{`{[${msg}]}`}</span>,
+            >{`{[${msg}]}`}</span>
           );
         } else {
           parts.push(
             <span
               key={`fallback-${index}-${num}`}
               style={{ color: '#32A7E8' }}
-            >{`{[${num}]}`}</span>,
+            >{`{[${num}]}`}</span>
           );
         }
 

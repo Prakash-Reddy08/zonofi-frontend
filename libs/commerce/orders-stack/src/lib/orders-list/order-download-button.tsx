@@ -73,19 +73,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               }}
             />
           ) : (
-            <CustomSvg
-              svg={SVGS.Download}
-              colors={{ fill: iconColor }}
-              // colors={{
-              //   fill: fromTable
-              //     ? highlight
-              //       ? theme.filter.highlight
-              //       : theme.filter.highlight
-              //     : highlight
-              //       ? theme.filter.highlight
-              //       : theme.filter.highlight,
-              // }}
-            />
+            <CustomSvg svg={SVGS.Download} colors={{ fill: iconColor }} />
           )}
         </div>
       }

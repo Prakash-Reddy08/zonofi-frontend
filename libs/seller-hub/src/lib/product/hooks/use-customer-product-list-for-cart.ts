@@ -20,7 +20,7 @@ import {
   updateItemInCart,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
-import { usePaginatedList } from '../../hooks';
+import { useLoadAllApiData } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
 import { useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
@@ -81,7 +81,6 @@ export const useCustomerProductListForCart = () => {
       placeholderText: 'Search for Products',
       onSearchAction: () => {
         setShowSearch(false);
-        onSearchCancel();
       },
     }),
     [showSearch]
@@ -149,7 +148,7 @@ export const useCustomerProductListForCart = () => {
   // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
 
   const fetchProducts = useCallback(
-    (pageParams: { pageNo: number; pageSize: number }) => {
+    (pageParams: { pageNo: number; maxPageSize: number }) => {
       if (pageParams.pageNo === 1 && !initialLoadRef.current) {
         return;
       }
@@ -161,20 +160,15 @@ export const useCustomerProductListForCart = () => {
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
-          customerId: orderInfo.customerId,
-          ...pageParams,
+          customerId: customerId,
+          pageNo: pageParams.pageNo,
+          pageSize: pageParams.maxPageSize,
         },
         body: {
-          ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
-          sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
-          sortDirection:
-            appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId,
+          sortBy: 'sortOrder',
+          sortDirection: SortDirection.ASCENDING,
+          customerId: customerId,
           includeCategoryTreeList: true,
-          ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          ...(selectedSegment.length > 0
-            ? { segmentIds: [selectedSegment] }
-            : {}),
         },
       });
 
@@ -200,17 +194,14 @@ export const useCustomerProductListForCart = () => {
 
   const {
     data: productsData,
-    pageNo,
-    lastItemRef,
     resetAll,
     isPageLoading,
-    onScroll,
-    isEndOfList,
-  } = usePaginatedList<ProductVariant>({
+  } = useLoadAllApiData<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
+    maxPageSize: 200,
     dependencies: [
       debouncedSearchValue,
       selectedCategories,
@@ -224,15 +215,6 @@ export const useCustomerProductListForCart = () => {
       totalCount: getProductsListApiResponse?.data?.total || 0,
     },
   });
-
-  useEffect(() => {
-    if (
-      getProductsListApiResponse?.data?.total &&
-      totalRef.current !== getProductsListApiResponse?.data?.total
-    ) {
-      totalRef.current = getProductsListApiResponse.data.total;
-    }
-  }, [getProductsListApiResponse?.data?.total]);
 
   const onAddProductToCart = (product: ProductVariant) => {
     lastActionRef.current = 'addToCart';
@@ -342,8 +324,6 @@ export const useCustomerProductListForCart = () => {
   return {
     productsData,
     total: totalRef.current ?? 0,
-    pageNo,
-    lastItemRef,
     isPageLoading,
     resetAll,
     onReplaceProductPress,
@@ -352,11 +332,10 @@ export const useCustomerProductListForCart = () => {
     setSelectedCategories,
     onSearchCancel,
     searchKey: debouncedSearchValue,
-    onScroll,
     isLoading:
-      pageNo === 1 &&
       (getProductsListApiResponse.isUninitialized ||
-        getProductsListApiResponse.isLoading),
+        getProductsListApiResponse.isLoading) &&
+      productsData?.length === 0,
     setShowFilter,
     showFilter,
     setShowSearch,
@@ -368,7 +347,6 @@ export const useCustomerProductListForCart = () => {
     setSuccessState,
     segmentFilters,
     setSelectedSegment,
-    isEndOfList,
     onAddProductToCart,
     searchConfig,
   };

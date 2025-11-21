@@ -6,9 +6,16 @@ import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
 import { ScreenWrapper } from '../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
-import { NetworkStatus } from '@zonofi/seller-hub';
+import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
+import {
+  NetworkStatus,
+  useCatalogDownlaodForCustomer,
+} from '@zonofi/seller-hub';
+import moment from 'moment';
+import { useParams } from 'react-router-dom';
 
 export const CustomerProfileScreen: React.FC = () => {
+  const { customerId } = useParams();
   const {
     address,
     creditLimit,
@@ -18,13 +25,21 @@ export const CustomerProfileScreen: React.FC = () => {
     mobileNumber,
     modules,
     outStandingAmount,
+    lastUpdateAt,
+    latestPayment,
+    salesRepName,
     // onBack,
   } = useCustomerProfileScreen();
+
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
+        subtitle: `Last Updated : ${moment(lastUpdateAt).format(
+          'MMM DD, YYYY, hh:mm A'
+        )}`,
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -32,7 +47,9 @@ export const CustomerProfileScreen: React.FC = () => {
           },
           {
             icon: <DownloadIcon color="#ffffff" />,
-            onPress: () => {},
+            onPress: () => {
+              downloadCatalogForCustomers([customerId]);
+            },
           },
         ],
       }}
@@ -71,7 +88,12 @@ export const CustomerProfileScreen: React.FC = () => {
                     </div>
                   </div>
                   <span className="customer-details-info-text-more font-regular">
-                    {mobileNumber + ' • ' + address}
+                    <PhoneIcon color="#8C8C8C" width={16} height={16} />
+                    {mobileNumber +
+                      ' • ' +
+                      Object.entries(address)
+                        .map(([key, val]) => val)
+                        ?.join(', ')}
                   </span>
                 </div>
               </div>
@@ -80,7 +102,8 @@ export const CustomerProfileScreen: React.FC = () => {
             <div className="customer-card-more">
               <img src={SVGS.CheckinIcon} alt="" />
               <span className="customer-card-more-text font-regular">
-                {lastCheckin}
+                Last Check-in by {salesRepName} on{' '}
+                {moment(lastCheckin).format('DD/MM/YY')}
               </span>
             </div>
           </div>
@@ -99,7 +122,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   />
                 </div>
                 <span className="data-card-value font-bold">
-                  {getFormattedAmount(creditLimit)}
+                  {getFormattedAmount(Number(creditLimit))}
                 </span>
               </div>
               <div className="data-card">
@@ -133,7 +156,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       alt=""
                       className="calendar-icon"
                     />
-                    {latestInvoice?.date}
+                    {moment(latestInvoice.date).format('DD/MM/YY')}
                   </span>
                 </div>
                 <div className="latest-details-card-separator" />
@@ -143,9 +166,6 @@ export const CustomerProfileScreen: React.FC = () => {
                     <div className="latest-details-card-body-left-text">
                       <span className="heading font-semibold">
                         {latestInvoice.invoiceName}
-                      </span>
-                      <span className="description font-semibold">
-                        {'Invoiced by ' + latestInvoice.invoicedBy}
                       </span>
                     </div>
                   </div>
@@ -173,7 +193,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       alt=""
                       className="calendar-icon"
                     />
-                    {latestInvoice?.date}
+                    {moment(latestPayment?.date).format('DD/MM/YY')}
                   </span>
                 </div>
                 <div className="latest-details-card-separator" />
@@ -182,10 +202,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     <img src={PNGS.SuccessfulPayment} alt="" />
                     <div className="latest-details-card-body-left-text">
                       <span className="heading font-semibold">
-                        {latestInvoice.invoiceName}
-                      </span>
-                      <span className="description font-semibold">
-                        {'Invoiced by ' + latestInvoice.invoicedBy}
+                        {latestPayment.paymentName}
                       </span>
                     </div>
                   </div>
@@ -195,7 +212,7 @@ export const CustomerProfileScreen: React.FC = () => {
                         Invoice Value
                       </span>
                       <span className="description font-semibold">
-                        {getFormattedAmount(latestInvoice.invoiceValue)}
+                        {getFormattedAmount(latestPayment.paymentValue)}
                       </span>
                     </div>
                     <img src={SVGS.ArrowRight} alt="" />
@@ -218,15 +235,20 @@ export const CustomerProfileScreen: React.FC = () => {
               {modules.map((module, index) => (
                 <div className="module" onClick={module.onClick}>
                   <div className="module-item">
-                    <img
-                      src={module.icon}
-                      alt=""
-                      className="module-item-icon"
-                    />
-                    <span className="module-item-text font-semibold">
-                      {module.moduleName}
-                    </span>
-                    <img src={SVGS.ArrowRight} alt="" />
+                    <div className="module-item-info">
+                      <img
+                        src={module.icon}
+                        alt=""
+                        className="module-item-info-icon"
+                      />
+                      <span className="module-item-info-text font-semibold">
+                        {module.moduleName}
+                      </span>
+                    </div>
+                    <div className="module-item-actions">
+                      {module.extraIcon && module.extraIcon}
+                      <img src={SVGS.ArrowRight} alt="" />
+                    </div>
                   </div>
                   {index !== modules.length - 1 && (
                     <div className="module-separator" />

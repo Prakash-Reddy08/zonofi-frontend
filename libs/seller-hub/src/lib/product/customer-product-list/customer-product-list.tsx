@@ -6,16 +6,15 @@ import {
   ProductCardVariant,
   ProductVariant,
   getAppState,
+  getSearchKey,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ProductCardProps } from '../product-card/product-card';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
-  EndListView,
   FilterModal,
   ListSkeleton,
-  SpinnerLoader,
   searchComponents,
 } from '../../components';
 import { SVGS } from '../../assets';
@@ -28,16 +27,12 @@ import { SearchConfig } from '../../constants';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
-  onScroll: () => void;
-  lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   total: number;
-  searchKey: string;
   isLoading: boolean;
   setShowFilter: React.Dispatch<React.SetStateAction<boolean>>;
   showFilter: boolean;
   filterIndex?: number;
   setFilterIndex?: (val: number) => void;
-  isEndOfList?: boolean;
   segments?: ChipFilterSection[];
   categories?: CategoryTreeItem;
   updateSelectedCategories?: React.Dispatch<
@@ -50,16 +45,12 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
 
 export const CustomerProductList: React.FC<ProductListProps> = ({
   data,
-  onScroll,
-  lastItemRef,
   total,
-  searchKey,
   variant,
   isLoading,
   setShowFilter,
   showFilter,
   selectedProducts,
-  isEndOfList,
   segments: segmentFilters = [] as ChipFilterSection[],
   categories: categoryTree = {} as CategoryTreeItem,
   updateSelectedCategories: setSelectedCategories = () => {},
@@ -69,6 +60,8 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
   ...props
 }) => {
   const appState = useAppSelector(getAppState);
+  const searchKey = useAppSelector(getSearchKey);
+
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
@@ -86,7 +79,6 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        onScroll={onScroll}
       >
         <ProductFilters
           key={appState}
@@ -117,16 +109,17 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
                 />
               ) : (
                 <>
-                  {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
-                    <div className="cart-card-container-header">
-                      <span className="cart-card-container-header-text-v1 font-semibold">
-                        {'Products'}
-                      </span>
-                      <span className="cart-card-container-header-text-v1 price-text-gap font-semibold">
-                        {'Price'}
-                      </span>
-                    </div>
-                  )}
+                  {!isEmpty(data) &&
+                    variant === ProductCardVariant.EDIT_PRICE && (
+                      <div className="cart-card-container-header">
+                        <span className="cart-card-container-header-text-v1 font-semibold">
+                          {'Products'}
+                        </span>
+                        <span className="cart-card-container-header-text-v1 price-text-gap font-semibold">
+                          {'Price'}
+                        </span>
+                      </div>
+                    )}
 
                   {data?.map((product) => {
                     return (
@@ -138,9 +131,6 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
                       />
                     );
                   })}
-                  <div ref={lastItemRef} />
-                  {!isEndOfList && <SpinnerLoader />}
-                  {isEndOfList && <EndListView />}
                 </>
               )}
             </div>

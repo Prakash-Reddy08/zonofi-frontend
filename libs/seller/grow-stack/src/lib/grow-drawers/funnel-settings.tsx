@@ -1,6 +1,12 @@
 import { Drawer } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import './funnel-settings.scss';
 import {
   DragDropContext,
@@ -73,6 +79,39 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
   ] = useUpdateMetaConversationalDetailsMutation();
   const [getAllGroupsAPI, getAllGroupsAPIResponse] = useLazyGetAllGroupsQuery();
   const [errorData, setErrorData] = useState<Record<string, string>>({});
+  const filterGroups = useCallback(
+    (groups: CustomerGroupListItem[]) => {
+      const groupIds = groups.map((g) => g.id);
+      const filteredGroups = (
+        getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]?.customerGroups || []
+      ).filter((g) => !groupIds.includes(g.id));
+      const folders = structuredClone(
+        getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]?.subFolders || []
+      );
+      const filterFolders = (folders: FolderItem[]) => {
+        folders.forEach((folder) => {
+          folder.customerGroups = folder.customerGroups.filter(
+            (g) => !groupIds.includes(g.id)
+          );
+          if (folder.subFolders?.length) filterFolders(folder.subFolders);
+        });
+      };
+      filterFolders(folders);
+      return {
+        folders,
+        groups: filteredGroups,
+      };
+    },
+    [getAllGroupsAPIResponse]
+  );
+  const [relevantGroups, relevantFolders] = useMemo(() => {
+    const { folders, groups } = filterGroups(selectedIrrelevantGroups);
+    return [groups, folders];
+  }, [filterGroups, selectedIrrelevantGroups]);
+  const [irrelevantGroups, irrelevantFolders] = useMemo(() => {
+    const { folders, groups } = filterGroups(selectedRelevantGroups);
+    return [groups, folders];
+  }, [filterGroups, selectedRelevantGroups]);
   const getGroupsById = useCallback(
     (ids: string[]) => {
       const groups: CustomerGroupListItem[] = [];
@@ -181,6 +220,7 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
       });
     }
   }, [updateMetaConversationalDetailsAPIResponse]);
+
   return (
     <Drawer
       open={true}
@@ -610,14 +650,8 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
                   Specify your Relevant Groups
                 </span>
                 <CustomerGroupDropdown
-                  rootGroups={
-                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
-                      ?.customerGroups || []
-                  }
-                  subFolders={
-                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
-                      ?.subFolders || []
-                  }
+                  rootGroups={relevantGroups}
+                  subFolders={relevantFolders}
                   onChange={setSelectedRelevantGroups}
                   selected={selectedRelevantGroups}
                 />
@@ -627,14 +661,8 @@ export const FunnelSettings: React.FC<FunnelSettingsProps> = ({
                   Specify your IRRelevant Groups
                 </span>
                 <CustomerGroupDropdown
-                  rootGroups={
-                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
-                      ?.customerGroups || []
-                  }
-                  subFolders={
-                    getAllGroupsAPIResponse?.data?.[0]?.folders?.[0]
-                      ?.subFolders || []
-                  }
+                  rootGroups={irrelevantGroups}
+                  subFolders={irrelevantFolders}
                   onChange={setSelectedIrrelevantGroups}
                   selected={selectedIrrelevantGroups}
                 />

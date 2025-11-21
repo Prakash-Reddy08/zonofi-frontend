@@ -105,7 +105,7 @@ export const MessageBots: React.FC = () => {
             tabHeight: 58,
           }}
           pagination={{
-            startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,
+            startRecord: listBotsAPIResponse?.data?.meta?.skip + 1,
             endRecord: endRecord ?? 0,
             totalRecords: listBotsAPIResponse?.data?.meta?.total ?? 0,
             setPageNo: setPageNo,

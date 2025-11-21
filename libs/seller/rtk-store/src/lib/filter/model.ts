@@ -356,9 +356,11 @@ export enum MobileSiftScreen {
   SCHEMES = 'Schemes',
   CAMPAIGN_TEMPLATES = 'Campaign Templates',
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
-  CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
   DAYBOOK = 'Daybook',
+  CONVERSATIONS = 'Conversations',
+  CAMPAIGN_CUSTOMERS_STATS = 'Campaign Customers Stats',
+  CAMPAIGN_PRODUCTS = 'Campaign Products',
 }
 
 export enum BooleanFilterKeys {
@@ -377,7 +379,7 @@ export enum ListFilterKeys {
   OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
-  CampaignStatus = 'By Status',
+  CampaignByStatus = 'By Status',
   CampaignMode = 'By Mode',
   CampaignType = 'By Type',
   LedgerTransaction = 'Ledger Transaction',
@@ -387,11 +389,15 @@ export enum ListFilterKeys {
   CustomerStatus = 'Customer Status',
   OnboardingStatus = 'Onboarding Status',
   SchemeStatus = 'Scheme Status',
-  CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
   DispatchStatus = 'Dispatch Status',
+  ConversationStatus = 'Conversation Status',
+  ThreadStatus = 'Thread Status',
+  CampaignStatus = 'Campaign Status',
+  Category = 'Category',
+  Division = 'Division',
 }
 
 export enum SectionFilterKeys {
@@ -403,6 +409,9 @@ export enum TreeFilterKeys {
   Routes = 'Routes',
   Segments = 'Segments',
   Categories = 'Categories',
+  ProductStatus = 'Product Status',
+  DynamicSegments = 'Dynamic Segments',
+  CustomerLifeCycle = 'Customer Life Cycle',
 }
 
 export type BooleanFilterInput = {

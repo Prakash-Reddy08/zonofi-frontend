@@ -153,9 +153,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       >
         <span className="primary-font-regular product-title-with-image-facets">
           {facets?.map((item, i, arr) => {
-            return `${item?.facet?.name}: ${item?.name}${
-              i < arr.length - 1 ? ' • ' : ''
-            }`;
+            return `${item?.facet?.name}: ${item?.name}${i < arr.length - 1 ? ' • ' : ''}`;
           })}
         </span>
       </Tooltip>

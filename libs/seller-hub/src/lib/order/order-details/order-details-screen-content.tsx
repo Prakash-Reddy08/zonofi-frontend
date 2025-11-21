@@ -9,9 +9,14 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
-import { CommonButton, EmptyStateView, StatusBadge } from '../../components';
+import {
+  CommonButton,
+  EmptyStateView,
+  ListSkeleton,
+  StatusBadge,
+} from '../../components';
 import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
@@ -33,7 +38,9 @@ export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
 > = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const { orderId } = useParams();
-  //   const orderNumId = searchParams.get('orderId');
+  const [searchParams] = useSearchParams();
+  const orderNumId = searchParams.get('orderId');
+  console.log('orderId: ', orderId, Number(orderNumId));
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
@@ -50,7 +57,8 @@ export const OrderDetailsScreenContent: React.FC<
     checkoutApiResponse,
     onApplyDiscount,
     onReplacePress,
-  } = useOrderDetailsApi({ orderId });
+    isLoading,
+  } = useOrderDetailsApi({ orderId: orderId });
 
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
@@ -153,12 +161,9 @@ export const OrderDetailsScreenContent: React.FC<
           </div>
 
           <div className="order-details-product-card">
-            {isEmpty(poDetailsData?.lines) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
-                message="No Products found"
-              />
-            ) : (
+            {isLoading ? (
+              <ListSkeleton className="order-list-screen-skeleton" />
+            ) : poDetailsData?.lines?.length ? (
               <>
                 <span className="order-details-product-card-title font-semibold">
                   {`${poDetailsData?.lines.length} Products`}
@@ -184,6 +189,11 @@ export const OrderDetailsScreenContent: React.FC<
                   ))}
                 </div>
               </>
+            ) : (
+              <EmptyStateView
+                imageSrc={SVGS.NoProductIcon}
+                message="No Products found"
+              />
             )}
           </div>
         </div>

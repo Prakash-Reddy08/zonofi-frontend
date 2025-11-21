@@ -5,7 +5,6 @@ import {
   getIsAuthenticated,
   getOtp,
   getUserData,
-  logOut,
 
   // Auth API
   useResendOTPMutation,
@@ -30,27 +29,17 @@ import {
   getWorkspaceId,
   JTBDEventType,
   onAuthSuccess,
-  User,
+  useEventTracking,
+  AuthChannel,
 } from '@zonofi/seller-rtk-store';
-import type { AuthChannel } from '@zonofi/seller-rtk-store';
-
 import { SellerDetails } from '@zonofi/zo-types';
-
-import {
-  ALL_ROUTES,
-  SUPER_ADMIN_ROUTES,
-  SUPPORT_USER_ROUTES,
-} from '@zonofi/shared/routes/routes';
-// import { finService } from '@zonofi/shared/finService'
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import moment from 'moment';
 import _ from 'lodash';
-import { useEventTracking } from '../use-track-event/use-track-event';
 import { AGENT_SETUP_ROUTE } from '../navigation';
-import { CountryObject, digitCounts } from '@zonofi/i18n';
-import { isPhoneNumberValid } from '@zonofi/common';
+import { CountryObject } from '@zonofi/i18n';
+import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -204,8 +193,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-          ? 'Invalid Mobile Number'
-          : '',
+            ? 'Invalid Mobile Number'
+            : '',
       });
       return isValid;
     }

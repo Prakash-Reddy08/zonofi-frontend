@@ -129,7 +129,6 @@ export const HomeModalGroup = forwardRef(
           startDate={dateRange.startDate}
           endDate={dateRange.endDate}
           onConfirm={onConfirm}
-          saveLabel="apply"
           label={Strings.SELECT_RANGE}
         />
         <WorkspacesListModal

@@ -1,88 +1,87 @@
 .waba-failure-loader-container-loader {
-    border: 6px solid #f3f3f3;
-    border-radius: 50%;
-    border-top: 6px solid #32a7e8;
-    width: 48px;
-    height: 48px;
-    -webkit-animation: spin 2s linear infinite;
-    /* Safari */
-    animation: spin 2s linear infinite;
-  }
-  
-  .waba-failure-loader-container {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 28px;
-  }
+  border: 6px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 6px solid #32a7e8;
+  width: 48px;
+  height: 48px;
+  -webkit-animation: spin 2s linear infinite;
+  /* Safari */
+  animation: spin 2s linear infinite;
+}
 
-  .waba-failure-icons {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    margin-bottom: 36px;
+.waba-failure-loader-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.waba-failure-icons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.waba-failure {
+  @include flexGap(column, 0px);
+  flex: 1;
+
+  &-footer {
+    @include flexGap(row, 12px);
+    padding: 12px 16px;
+    border-top: 1px solid #d9d9d9;
+    box-shadow: 0px 0px 6px 0px #00000040;
+    position: fixed;
+    bottom: 0;
+    width: 100vw;
+    box-sizing: border-box;
+    background-color: #ffffff;
+
+    &-back {
+      padding: 12px 16px;
+      width: fit-content;
+      border: 1px solid #32a7e8;
+      background-color: transparent;
+      color: #32a7e8;
+
+      &:hover {
+        background-color: #e6f0ff;
+      }
+    }
+
+    &-continue {
+      flex: 1;
+      width: auto;
+      border: 0px;
+    }
   }
-  
-  @mixin flexGap($direction: row, $gap: 8px) {
-    display: flex;
-    flex-direction: $direction;
-    gap: $gap;
-  }
-  
+}
+
+@media screen and (min-width: 600px) {
   .waba-failure {
-    @include flexGap(column, 0px);
-    flex: 1;
+    &-content {
+      &-text {
+        width: 310px;
+      }
+    }
 
     &-footer {
-      @include flexGap(row, 12px);
-      padding: 12px 16px;
-      border-top: 1px solid #d9d9d9;
-      box-shadow: 0px 0px 6px 0px #00000040;
-      position: fixed;
-      bottom: 0;
-      width: 100vw;
-      box-sizing: border-box;
-      background-color: #ffffff;
-  
-      &-back {
-        padding: 12px 16px;
-        width: fit-content;
-        border: 1px solid #32a7e8;
-        background-color: transparent;
-        color: #32a7e8;
-  
-        &:hover {
-          background-color: #e6f0ff;
-        }
-      }
-  
+      justify-content: space-between;
+
       &-continue {
-        flex: 1;
-        width: auto;
-        border: 0px;
+        flex: unset;
       }
     }
   }
-  
-  @media screen and (min-width: 600px) {
-    .waba-failure {
-      &-content {
-        &-text {
-          width: 310px;
-        }
-      }
-  
-      &-footer {
-        justify-content: space-between;
-  
-        &-continue {
-          flex: unset;
-        }
-      }
-    }
-  }
-  
+}

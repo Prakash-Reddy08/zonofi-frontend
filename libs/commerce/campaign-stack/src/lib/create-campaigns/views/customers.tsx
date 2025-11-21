@@ -165,8 +165,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 parsedSelectedCustomers
                   ? SVGS?.Checked
                   : assignedParsedCustomerIds?.includes(item.inviteId)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}

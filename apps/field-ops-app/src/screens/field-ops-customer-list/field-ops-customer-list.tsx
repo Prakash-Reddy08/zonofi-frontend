@@ -2,31 +2,27 @@ import React from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS,
-  BottomModal,
-  DateRangeSelector,
   CommonButton,
-  SpinnerLoader,
   EmptyStateView,
-  useUrlDateRange,
   CustomerSkeleton,
-  EndListView,
   useFieldOpsCustomers,
   CustomerListCard,
   ChipFilterItem,
   RouteListCard,
   NetworkStatus,
+  useCatalogDownlaodForCustomer,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
   getAllCustomersCart,
+  getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
-import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
@@ -37,20 +33,13 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const workspace = useAppSelector(getWorkspace);
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const cartData = useAppSelector(getAllCustomersCart);
+  const customerProfileDownloadStatus = useAppSelector(
+    getCustomerProfileSyncStatusForCustomer
+  );
 
   const {
-    showCalender,
-    setShowCalender,
-    dateRangeSelection,
-    handleSelect,
-    applyNewDateRange,
     fieldOpsCustomer,
-    lastItemRef,
-    onScroll,
-    fetchFieldOpsCustomerList,
-    setDateRangeSelection,
     isLoading,
-    isEndOfList,
     selectedTab,
     setSelectedTab,
     showCheckboxes,
@@ -60,17 +49,11 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     onClickCustomer,
     isEmptyData,
     routeData,
-    lastItemRefRoute,
-    resetAllRoute,
-    pageNoRoute,
-    onScrollRoute,
-    isPageLoadingRoute,
-    isEndOfListRoute,
     onClickRoute,
     onCartClick,
   } = useFieldOpsCustomers();
 
-  const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   return (
     <>
@@ -110,7 +93,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           ],
         }}
         screenProps={{
-          onScroll,
           childrenClassName: 'field-ops-customers-list',
         }}
       >
@@ -141,49 +123,41 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 message="No Active Customers Found"
               />
             ) : selectedTab === 0 ? (
-              <>
-                {fieldOpsCustomer.map((customer, index) => (
-                  <CustomerListCard
-                    key={customer.id}
-                    customer={{
-                      id: customer?.id,
-                      customerName: customer?.name,
-                      companyName: customer?.companyName,
-                      phone: customer?.phone,
-                    }}
-                    onCheckboxToggle={onSelectItem}
-                    onCustomerSelect={onClickCustomer}
-                    isFirst={index === 0}
-                    isLast={index === fieldOpsCustomer.length - 1}
-                    titleKey="customerName"
-                    fallbackKeys={['companyName']}
-                    selectionMode={showCheckboxes}
-                  />
-                ))}
-                <div ref={lastItemRef} className="customer-last-item" />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
+              fieldOpsCustomer.map((customer, index) => (
+                <CustomerListCard
+                  key={customer.id}
+                  customer={{
+                    id: customer?.id,
+                    customerName: customer?.name,
+                    companyName: customer?.companyName,
+                    phone: customer?.phone,
+                    activity: customer?.activity,
+                  }}
+                  onCheckboxToggle={onSelectItem}
+                  onCustomerSelect={onClickCustomer}
+                  isFirst={index === 0}
+                  isLast={index === fieldOpsCustomer.length - 1}
+                  titleKey="customerName"
+                  fallbackKeys={['companyName']}
+                  selectionMode={showCheckboxes}
+                  downloadStatus={customerProfileDownloadStatus(customer?.id)}
+                />
+              ))
             ) : (
-              <>
-                {routeData?.map((i, index) => (
-                  <RouteListCard
-                    route={{
-                      id: i?.routeId,
-                      name: i?.route?.name,
-                      numberOfCustomers: 0,
-                    }}
-                    isFirst={index === 0}
-                    isLast={index === routeData?.length - 1}
-                    selectionMode={showCheckboxes}
-                    onClick={onClickRoute}
-                    onCheckboxToggle={onSelectItem}
-                  />
-                ))}
-                <div ref={lastItemRefRoute} className="customer-last-item" />
-                {!isEndOfListRoute && <SpinnerLoader />}
-                {isEndOfListRoute && <EndListView />}
-              </>
+              routeData?.map((i, index) => (
+                <RouteListCard
+                  route={{
+                    id: i?.routeId,
+                    name: i?.route?.name,
+                    numberOfCustomers: 0,
+                  }}
+                  isFirst={index === 0}
+                  isLast={index === routeData?.length - 1}
+                  selectionMode={showCheckboxes}
+                  onClick={onClickRoute}
+                  onCheckboxToggle={onSelectItem}
+                />
+              ))
             )}
           </div>
         )}
@@ -191,7 +165,13 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           <div className="field-ops-customers-button">
             <CommonButton
               text="Download Products"
-              onPress={() => {}}
+              onPress={() => {
+                downloadCatalogForCustomers(
+                  selectedCustomerIds,
+                  setShowCheckboxes,
+                  selectedTab
+                );
+              }}
               spinnerStyle="field-ops-customers-button-view-spinner"
               loading={false}
               spinnerColor={'white'}
@@ -199,34 +179,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           </div>
         )}
       </BaseLayout>
-
-      <BottomModal
-        isVisible={showCalender}
-        title="Date Selection"
-        leftText="Close"
-        onLeftAction={() => setShowCalender(false)}
-        rightText="Reset"
-        onRightAction={() => {
-          resetRange();
-          setDateRangeSelection(null);
-          setShowCalender(false);
-        }}
-        children={
-          <DateRangeSelector
-            dateState={[
-              {
-                key: 'selection',
-                startDate: moment(dateRangeSelection.startDate).toDate(),
-                endDate: moment(dateRangeSelection.endDate).toDate(),
-              },
-            ]}
-            onDateChange={handleSelect}
-          />
-        }
-        showDivider
-        bottomButton="Apply"
-        onBottomAction={applyNewDateRange}
-      />
       {cartData && Object?.keys(cartData)?.length !== 0 ? (
         <div
           className="field-ops-customers-list-cart-button font-semibold"

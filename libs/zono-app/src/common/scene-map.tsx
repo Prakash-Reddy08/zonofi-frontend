@@ -6,7 +6,7 @@ const SceneComponent = React.memo(
     T extends {
       component: React.ComponentType<any>;
       absoluteHeaderHeight?: number;
-    }
+    },
   >({
     component,
     ...rest

@@ -73,8 +73,8 @@ export const useProductPerformanceReport = () => {
       type === 'search'
         ? productPerformanceReportSearchAPI
         : type === 'enter'
-        ? productPerformanceReportEnterAPI
-        : productPerformanceReportAPI;
+          ? productPerformanceReportEnterAPI
+          : productPerformanceReportAPI;
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,

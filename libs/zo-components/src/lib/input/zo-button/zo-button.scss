@@ -6,7 +6,9 @@
   gap: 8px;
   margin: 0;
   cursor: pointer;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
   font-family: 'Segoe-UI-VF';
 
   // Button Sizes
@@ -209,4 +211,3 @@
     font-weight: 700;
   }
 }
-

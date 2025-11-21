@@ -25,19 +25,6 @@ const normalizedParameterTypeSchema = z
   .transform((val) => val.toLowerCase())
   .pipe(parameterTypeSchema);
 
-export const componentTypeSchema = z.enum([
-  'HEADER',
-  'BODY',
-  'FOOTER',
-  'BUTTONS',
-  'CAROUSEL',
-]);
-
-const normalizedComponentTypeSchema = z
-  .string()
-  .transform((val) => val.toUpperCase())
-  .pipe(componentTypeSchema);
-
 const exampleSchema = z.object({
   header_handle: z.array(z.string()).optional(),
   body_text: z.array(z.array(z.string())).optional(),
@@ -56,18 +43,25 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
-export const componentSchema: z.ZodType<any> = z.lazy(() =>
-  z.object({
-    type: normalizedComponentTypeSchema,
-    format: formatTypeSchema.optional(),
-    text: z.string().optional(),
-    buttons: z.array(buttonSchema).optional(),
-    cards: z.array(cardSchema).optional(),
-  })
-);
-
 const cardSchema = z.object({
-  components: z.array(componentSchema),
+  components: z.array(
+    z.object({
+      type: z.string(),
+      example: exampleSchema.optional(),
+      format: formatTypeSchema.optional(),
+      text: z.string().optional(),
+      buttons: z.array(buttonSchema).optional(),
+    })
+  ),
+});
+
+export const componentSchema = z.object({
+  type: z.string(),
+  example: exampleSchema.optional(),
+  format: formatTypeSchema.optional(),
+  text: z.string().optional(),
+  buttons: z.array(buttonSchema).optional(),
+  cards: z.array(cardSchema).optional(),
 });
 
 export const parameterSchema = z.object({
@@ -153,8 +147,8 @@ export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
         imageParameters?.length > 0
           ? 'IMAGE'
           : docParameters?.length > 0
-          ? 'DOCUMENT'
-          : 'TEXT',
+            ? 'DOCUMENT'
+            : 'TEXT',
     };
   });
 

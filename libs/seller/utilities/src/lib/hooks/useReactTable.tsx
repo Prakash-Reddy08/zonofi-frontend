@@ -24,7 +24,6 @@ import {
   Button,
   AddAction,
   TexWithTruncate,
-  getConfigBasedHeaderText,
   AddToCart,
   AddToOrder,
   SHARED_SVGS,
@@ -459,11 +458,7 @@ export const useReactTableCell = (
               )}
             </div>
           )}
-
-          {/* ✅ Header Text */}
-          {getConfigBasedHeaderText(headerText)}
-
-          {/* ✅ Extra Element (non-linkButton) */}
+          {headerText}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}

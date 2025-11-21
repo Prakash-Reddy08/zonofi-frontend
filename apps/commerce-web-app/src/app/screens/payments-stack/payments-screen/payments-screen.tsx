@@ -104,8 +104,8 @@ export const PaymentsScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (paymentsResponse?.data && paymentsResponse?.isSuccess) {
@@ -172,9 +172,9 @@ export const PaymentsScreen: React.FC = () => {
     });
     const filename = `${fileName}_from_${moment(
       dateSelectionRange?.startDate
-    ).format('DD-MM-YYYY')}_to_${moment(dateSelectionRange?.endDate).format(
+    ).format(
       'DD-MM-YYYY'
-    )}.csv`;
+    )}_to_${moment(dateSelectionRange?.endDate).format('DD-MM-YYYY')}.csv`;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -230,14 +230,10 @@ export const PaymentsScreen: React.FC = () => {
 
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
         : endDate,
       startDate: !_.isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -406,43 +402,49 @@ export const PaymentsScreen: React.FC = () => {
                   borderColor: colors.chineseWhite.primary,
                   borderRadius: 6,
                   borderStyle: 'solid',
+                  paddingVertical: 8,
                 }}
               >
-                <TouchableOpacity
-                  onPress={() => {
-                    setPopup(false);
-                    getPaymentsData('download');
-                  }}
-                  style={[
-                    {
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    },
-                  ]}
-                >
-                  <CustomSvg
-                    svg={SVGS.Download}
-                    height={18.5}
-                    width={18.5}
-                    colors={{
-                      fill: hovered ? '#33A7E8' : '#3E3C3C',
-                    }}
-                  />
-                  <Text
-                    style={[
-                      {
-                        paddingLeft: 8,
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Download Payments
-                  </Text>
-                </TouchableOpacity>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setPopup(false);
+                        getPaymentsData('download');
+                      }}
+                      style={[
+                        {
+                          paddingHorizontal: 14,
+                          paddingVertical: 10,
+                          alignItems: 'center',
+                          flexDirection: 'row',
+                          backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                        },
+                      ]}
+                    >
+                      <CustomSvg
+                        svg={SVGS.Download}
+                        height={18.5}
+                        width={18.5}
+                        colors={{
+                          fill: '#3E3C3C',
+                        }}
+                      />
+                      <Text
+                        style={[
+                          {
+                            paddingLeft: 8,
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Download Payments
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
               </View>
             }
           />

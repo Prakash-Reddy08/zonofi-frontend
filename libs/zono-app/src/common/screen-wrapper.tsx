@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { isIos } from '@zonofi/common';
+import { Toast } from './toast';
 
 type ScreenWrapperProps = PropsWithChildren<{
   containerStyle?: StyleProp<ViewStyle>;
@@ -46,6 +47,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
           />
           {children}
         </View>
+        <Toast />
       </SafeAreaView>
     </ErrorBoundary>
   );

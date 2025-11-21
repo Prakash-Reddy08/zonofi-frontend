@@ -8,12 +8,7 @@ const pod = process.argv[4];
 let invalidationId = invalidationIds[pod][env][appName];
 
 // Define S3 bucket and region
-let s3Domain;
-if (pod === 'zono-digital') {
-  s3Domain = 'zono.digital';
-} else {
-  s3Domain = 'beta.pharmconnect.com';
-}
+let s3Domain = 'zono.digital';
 
 let s3Bucket = `s3://app-${env}.${s3Domain}`;
 const region = 'ap-southeast-1';
@@ -22,7 +17,11 @@ if (appName === 'gandalf') {
   s3Bucket = s3Bucket + `/apps/signup`;
 }
 
-if (appName !== 'seller' && appName !== 'gandalf') {
+if (appName === 'super_admin') {
+  s3Bucket = s3Bucket + `/apps/super-admin`;
+}
+
+if (!['seller-web-app', 'gandalf', 'super_admin'].includes(appName)) {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
 
@@ -47,13 +46,13 @@ if (appName === 'seller-hub-app' && env === 'qa') {
 }
 
 // Define AWS CLI commands
-let command1 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
+let command1 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
   --cache-control max-age=0 \
   --recursive \
   --exclude '*.js' \
   --region ${region}`;
 
-let command2 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
+let command2 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
   --cache-control max-age=0 \
   --recursive \
   --exclude '*' \

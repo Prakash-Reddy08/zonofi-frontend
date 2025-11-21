@@ -284,8 +284,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               feedback === '👎'
                 ? { display: 'none' }
                 : feedback === '👍'
-                ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
-                : {}
+                  ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
+                  : {}
             }
             onClick={() => {
               if (!feedback) {
@@ -311,8 +311,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               feedback === '👍'
                 ? { display: 'none' }
                 : feedback === '👎'
-                ? { backgroundColor: '#E35A38', color: '#ffffff' }
-                : {}
+                  ? { backgroundColor: '#E35A38', color: '#ffffff' }
+                  : {}
             }
             onClick={() => {
               if (!feedback) {

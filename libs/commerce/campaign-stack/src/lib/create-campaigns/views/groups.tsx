@@ -37,10 +37,10 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
 
   const ids =
     selectedTab === 1
-      ? customerSegmentIds ?? []
+      ? (customerSegmentIds ?? [])
       : selectedTab === 2
-      ? routeIds ?? []
-      : lifecycleIds ?? [];
+        ? (routeIds ?? [])
+        : (lifecycleIds ?? []);
 
   const renderColseIcon = () => (
     <div
@@ -81,8 +81,8 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                       selectedTab === 1
                         ? 'Segments'
                         : selectedTab === 2
-                        ? 'Routes'
-                        : 'Life Cycles'
+                          ? 'Routes'
+                          : 'Life Cycles'
                     }`,
                     fontSize: 16,
                   }
@@ -124,8 +124,8 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                 selectedTab === 1
                   ? 'Search by Segment Name'
                   : selectedTab === 2
-                  ? 'Search by Route Name'
-                  : 'Search by Life Cycle Name',
+                    ? 'Search by Route Name'
+                    : 'Search by Life Cycle Name',
             }}
             SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
             extraJSXElements={[renderColseIcon()]}
@@ -162,8 +162,8 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                     selectedTab === 1
                       ? 'customer segments'
                       : selectedTab === 2
-                      ? 'routes'
-                      : 'life cycles'
+                        ? 'routes'
+                        : 'life cycles'
                   } Selected`}
                   fontColor="#FFFFFF"
                   fontSize="14px"

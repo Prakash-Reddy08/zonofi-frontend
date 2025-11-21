@@ -15,8 +15,10 @@ export const ProductMeta: React.FC<ProductMetaProps> = ({
 }) => {
   return (
     <div className="product-price-view">
-      <span className="title title-color font-medium">{'Price:'}</span>
-      <span className="title price-color font-medium">
+      {variant !== ProductCardVariant.ADD_TO_OFFLINE_CART && (
+        <span className="title title-color font-medium">{'Price:'}</span>
+      )}
+      <span className="title price-color font-semibold">
         {getFormattedAmount(price)}
       </span>
       {(variant === ProductCardVariant.ORDER_ADD ||

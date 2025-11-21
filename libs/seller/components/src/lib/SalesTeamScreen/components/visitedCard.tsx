@@ -4,12 +4,11 @@ import { Button, Radio } from '@mui/material';
 import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
-import _ from 'lodash';
 // import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface VisitedCarsProps {
@@ -442,7 +441,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           </div>
           {/* here */}
 
-          {!_.isNull(visits?.checkoutTime) && (
+          {!isNull(visits?.checkoutTime) && (
             <div className="visited-card-loaction">
               <img
                 alt="location"

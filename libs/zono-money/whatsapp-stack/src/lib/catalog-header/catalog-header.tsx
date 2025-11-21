@@ -46,6 +46,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   isCatalogueViewToggleDisabled,
   showCategory,
 }) => {
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
@@ -75,6 +76,13 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             autoFocus
             onChange={(e) => {
               setSearchKey(e?.target?.value);
+            }}
+            ref={searchInputRef}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                searchInputRef?.current?.blur();
+              }
             }}
           />
           {searchKey?.length !== 0 && (
@@ -132,12 +140,12 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                 {isCatalogue
                   ? 'Catalogue'
                   : isPriceList
-                  ? 'Price List'
-                  : 'Campaign : ' + campaignName
-                  ? campaignName
-                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                  ? 'Campaign: Book Order'
-                  : 'Campaign: Get Quote'}
+                    ? 'Price List'
+                    : 'Campaign : ' + campaignName
+                      ? campaignName
+                      : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                        ? 'Campaign: Book Order'
+                        : 'Campaign: Get Quote'}
               </span>
             </div>
           </div>
@@ -149,20 +157,14 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               alt="search"
               onClick={() => setShowSearch(true)}
             />
-            <img
-              src={SVGS.Camera}
-              alt="camera"
-              onClick={onOpenMediaSearch}
-              width={20}
-              height={19}
-            />
+            <img src={SVGS.Camera} alt="camera" onClick={onOpenMediaSearch} />
             <img
               src={
                 isCatalogueViewToggleDisabled
                   ? SVGS.ViewToggleDisabled
                   : !listView
-                  ? SVGS.GridView
-                  : SVGS.ListView
+                    ? SVGS.GridView
+                    : SVGS.ListView
               }
               alt="list-view"
               onClick={() => {

@@ -857,7 +857,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   search: '',
                 });
                 dispatch(
-                  clearAppliedFiltersByScreen({ screen: currentScreenShiftKey })
+                  clearAppliedFiltersByScreen({
+                    screen: currentScreenShiftKey,
+                  })
                 );
               }
               preferenceScreenEnum &&

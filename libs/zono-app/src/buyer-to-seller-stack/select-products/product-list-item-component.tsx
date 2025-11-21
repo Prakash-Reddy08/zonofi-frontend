@@ -2,10 +2,14 @@ import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, TextInput, Text } from '../../common';
-import { formatToIndianCurrency } from '../../helpers';
 import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  onlyDigits,
+} from '@zonofi/common';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -124,7 +128,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     },
                   ]}
                 >
-                  {Strings.RUPEE_SIGN}
+                  {getCurrencySign()}
                 </Text>
                 <TextInput
                   editable={isSelected}
@@ -144,11 +148,10 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     },
                   ]}
                   onChangeText={handlePriceChange}
-                  value={formatToIndianCurrency(
-                    String(item?.productVariantPrice)
-                  )}
+                  value={String(item?.productVariantPrice)}
                   placeholder="000"
                   keyboardType={InputKeyboardType.NUMBER}
+                  validateInput={onlyDigits}
                 />
               </View>
             ) : (
@@ -159,9 +162,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-                    String(item?.productVariantPrice)
-                  )}`}
+                  {getFormattedAmount(item?.productVariantPrice)}
                 </Text>
               </View>
             )}

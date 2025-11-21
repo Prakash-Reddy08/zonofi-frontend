@@ -13,15 +13,11 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { isIos } from '@zonofi/common';
 
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
 > = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
-
   const onClose = () => {
     dispatch(updateSearchKey(''));
     navigation.canGoBack() && navigation.goBack();
@@ -32,7 +28,6 @@ export const ThreadSearchScreen: React.FC<
       statusColor={colors['lightTheme'].background}
       containerStyle={{
         backgroundColor: colors['lightTheme'].background,
-        marginTop: isIos() ? 0 : insets.top,
       }}
     >
       <Animated.View

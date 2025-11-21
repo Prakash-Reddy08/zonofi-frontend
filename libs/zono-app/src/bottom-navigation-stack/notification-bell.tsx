@@ -1,11 +1,6 @@
-import {
-  EntityType,
-  getHomePageLastRefreshedDateTime,
-  TrackEventType,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { EntityType, TrackEventType } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { useEventsPagination } from '../helpers';
@@ -43,9 +38,6 @@ export const NofiticationBell: React.FC<NofiticationBell> = ({ onPress }) => {
 interface NotificationIconProps {}
 
 const NotificationIcon: React.FC<NotificationIconProps> = () => {
-  const lastRefreshedDateTime = useAppSelector(
-    getHomePageLastRefreshedDateTime
-  );
   const { notifications } = useEventsPagination([
     EntityType.Order,
     EntityType.Claim,
@@ -54,13 +46,15 @@ const NotificationIcon: React.FC<NotificationIconProps> = () => {
   const isRead = notifications?.some((i) => i?.isRead?.toString() === 'false');
   return (
     isRead && (
-      <Icon
-        name="dot-single"
-        type="entypo"
-        color={colors['lightTheme'].red}
-        size={40}
-        style={[globalStyles.posAbsolute, styles.absolute]}
-      />
+      <View style={[globalStyles.posAbsolute, globalStyles.posRight0]}>
+        <Icon
+          name="dot-single"
+          type="entypo"
+          color={colors['lightTheme'].red}
+          size={39}
+          style={[styles.absolute]}
+        />
+      </View>
     )
   );
 };
@@ -68,6 +62,5 @@ const NotificationIcon: React.FC<NotificationIconProps> = () => {
 const styles = StyleSheet.create({
   absolute: {
     top: -14,
-    right: 2,
   },
 });

@@ -6,6 +6,7 @@ export interface ProductsRequest {
   params: ProductsRequestParams;
   workspaceId: string;
   body: ProductsRequestBody;
+  customerId?: string;
 }
 
 export interface ProductsRequestParams {
@@ -264,6 +265,7 @@ export interface CatalogListData {
   productImage?: string;
   updatingQty?: boolean;
   isLoading?: boolean;
+  isDeleting?: boolean;
   categories?: ProductVariantCategory[];
   productId: number;
   pvIds: number[];
@@ -414,6 +416,7 @@ export enum ProductCardVariant {
   EDIT_PRICE = 'edit-price',
   SHARE_PRODUCT = 'share-product',
   VIEW_PRODUCT = 'view-product',
+  ADD_TO_OFFLINE_CART = 'add-to-offline-cart',
 }
 
 export interface CreateProductResponse {

@@ -17,7 +17,7 @@ if (appName === 'web-app') {
   directoryPath.push(path.resolve('./dist/apps/seller-hub-app/assets'));
   directoryPath.push(path.resolve('./dist/apps/seller-hub-app'));
 } else {
-  directoryPath.push(path.resolve(`./dist/apps/${appName}-web-app`));
+  directoryPath.push(path.resolve(`./dist/apps/${appName}`));
 }
 
 async function renameGzFilesInDir(dir) {

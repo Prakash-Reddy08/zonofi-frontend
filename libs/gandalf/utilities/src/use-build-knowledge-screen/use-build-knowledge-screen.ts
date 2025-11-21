@@ -5,8 +5,6 @@ import {
   BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
 } from '../navigation';
-import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
-// import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
 
 export const useBuildKnowledgeScreen = () => {
   const navigate = useNavigate();

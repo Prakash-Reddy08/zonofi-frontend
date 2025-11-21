@@ -100,7 +100,7 @@ const GroupOperations = (props: any) => {
         <View style={{ alignSelf: 'center', marginTop: 50 }}>
           <Text
             style={[
-              fonts.regular,
+              // fonts.regular,
               //@ts-ignore
               { fontSize: 26, color: theme.text.primary, marginLeft: '5%' },
             ]}

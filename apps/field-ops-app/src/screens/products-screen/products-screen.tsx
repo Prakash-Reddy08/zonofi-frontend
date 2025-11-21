@@ -15,17 +15,17 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import {
   CategoryTreeItem,
   ProductCardVariant,
-  getAllCustomersCart,
   getCartByCustomer,
   getExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowRightIcon } from '@mui/x-date-pickers';
+import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 
 export const FieldOpsProductsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { customerId } = useParams();
+  const { customerId, orderId } = useParams();
   const orderInfo = useAppSelector(getExtraDetails);
   const customerCart = useAppSelector((state) =>
     getCartByCustomer(state, customerId)
@@ -35,7 +35,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
 
   const {
     productsData,
-    lastItemRef,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
     categoryTree,
@@ -43,7 +42,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
     total,
     onSearchCancel,
     searchKey,
-    onScroll,
     isLoading,
     setShowFilter,
     showFilter,
@@ -51,12 +49,11 @@ export const FieldOpsProductsScreen: React.FC = () => {
     showSearch,
     segmentFilters,
     setSelectedSegment,
-    isEndOfList,
     onAddProductToCart,
     searchConfig,
   } = useCustomerProductListForCart();
 
-  const getQuantityFromAllCustomerCart = useCallback(() => {
+  const getQuantityFromCustomerCart = useCallback(() => {
     let quantity = 0;
     const lines = customerCart?.lines || [];
     lines.forEach((line) => {
@@ -65,18 +62,37 @@ export const FieldOpsProductsScreen: React.FC = () => {
     return quantity;
   }, [customerCart]);
 
+  const CartComponent = () => {
+    return (
+      <div
+        className="cart-icon"
+        onClick={() => {
+          navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART_LIST}/${customerId}`);
+        }}
+      >
+        <CartIcon color={'#ffffff'} />
+        {customerCart?.lines?.length > 0 && (
+          <div className="cart-icon-count font-regular">
+            {customerCart?.lines?.length}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Products',
+        subtitle: orderInfo?.customerName,
         rightIcons: [
           {
             icon: <NetworkStatus />,
             allowCustomStyle: true,
           },
           {
-            icon: <DownloadIcon color="#ffffff" />,
-            onPress: () => {},
+            icon: <CartComponent />,
+            allowCustomStyle: true,
           },
         ],
       }}
@@ -84,20 +100,16 @@ export const FieldOpsProductsScreen: React.FC = () => {
     >
       <CustomerProductList
         data={productsData}
-        lastItemRef={lastItemRef}
-        onScroll={onScroll}
-        variant={orderInfo?.variantType as ProductCardVariant}
-        total={0}
-        searchKey={''}
+        variant={ProductCardVariant.ADD_TO_OFFLINE_CART}
+        total={productsData?.length || 0}
         onAddProductPress={onAddProductToCart}
         onProductRemoveAndUpdate={(item, type) => {
           onProductRemoveAndUpdate(item, type);
         }}
         onReplaceProductPress={() => {}}
-        isLoading={false}
-        setShowFilter={() => {}}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
         showFilter={showFilter}
-        isEndOfList={isEndOfList}
         segments={segmentFilters}
         categories={categoryTree as CategoryTreeItem}
         updateSelectedCategories={setSelectedCategories}
@@ -122,7 +134,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
               </span>
               {'   '}•{'   '}
               <span>
-                {String(getQuantityFromAllCustomerCart()).padStart(2, '0')}{' '}
+                {String(getQuantityFromCustomerCart()).padStart(2, '0')}{' '}
                 Quantity
               </span>
             </div>

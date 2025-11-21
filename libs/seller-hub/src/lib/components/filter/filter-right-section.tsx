@@ -23,6 +23,7 @@ interface FilterRightSectionProps {
   dateRangeSelection?: DateRangeState | null;
   setDateRangeSelection?: (val: DateRangeState | null) => void;
   route?: FilterRoute;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
@@ -32,6 +33,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   dateRangeSelection,
   setDateRangeSelection,
   route,
+  dateSelectionMode = 'dateRange',
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
   const { dateRangeFromUrl } = useUrlDateRange();
@@ -101,6 +103,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
           setDateRangeSelection={
             setDateRangeSelection as (val: DateRangeState | null) => void
           }
+          dateSelectionMode={dateSelectionMode}
         />
       );
     }

@@ -8,6 +8,18 @@
     overflow: scroll !important;
     resize: vertical;
   }
+  .input_text_area__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .input_text_area__constraint {
+    font-size: 12px;
+    line-height: 16px;
+    color: #8c8c8c;
+  }
+
   .input_text_area__title {
     font-size: 14px;
     padding-bottom: 4px;

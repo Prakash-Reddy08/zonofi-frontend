@@ -162,3 +162,9 @@ export interface ChannelUpdateMessageProps {
 export interface MessageReactionProps {
   reactions: ReactionList[];
 }
+
+export interface MessageModeIterface {
+  key: MessageInputModes;
+  icon: JSX.Element;
+  title: string;
+}

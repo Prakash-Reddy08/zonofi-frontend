@@ -1,26 +1,21 @@
 {
-  "name": "comms-web-app",
+  "name": "comms",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/comms-web-app",
+  "sourceRoot": "apps/comms-web-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
-        "outputPath": "dist/apps/comms-web-app",
+        "outputPath": "dist/apps/comms",
         "index": "apps/comms-web-app/src/index.html",
         "baseHref": "/",
-        "main": "apps/comms-web-app/src/main.tsx",
-        "polyfills": "apps/comms-web-app/src/polyfills.ts",
+        "main": "apps/comms-web-app/src/main.ts",
         "tsConfig": "apps/comms-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/comms-web-app/src/favicon.ico",
-          "apps/comms-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
         "progress": true
       },
       "configurations": {
@@ -30,67 +25,51 @@
           "sourceMap": true,
           "vendorChunk": true,
           "outputHashing": "none",
-          "webpackConfig": "apps/comms-web-app/webpack.config.dev.js"
+          "webpackConfig": "apps/comms-web-app/webpack.config.dev.ts"
         },
         "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/comms-web-app/src/environments/environment.ts",
-              "with": "apps/comms-web-app/src/environments/environment.prod.ts"
-            }
-          ],
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/comms-web-app/webpack.config.prod.ts"
         }
       }
     },
     "serve": {
       "executor": "@nx/react:module-federation-dev-server",
+      "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "comms-web-app:build",
+        "buildTarget": "comms:build",
         "port": 4202
       },
       "configurations": {
         "development": {
-          "buildTarget": "comms-web-app:build:development"
+          "buildTarget": "comms:build:development"
         },
         "production": {
-          "buildTarget": "comms-web-app:build:production"
+          "buildTarget": "comms:build:production",
+          "hmr": false
         }
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/comms-web-app/**/*.{ts,tsx,js,jsx}"]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/comms-web-app/jest.config.ts",
-        "passWithNoTests": true
-      }
+      "executor": "@nx/eslint:lint"
     },
     "serve-static": {
-      "executor": "@nx/web:file-server",
+      "executor": "@nx/react:module-federation-static-server",
+      "defaultConfiguration": "production",
       "options": {
-        "buildTarget": "comms-web-app:build",
-        "port": 4202
+        "serveTarget": "comms:serve"
       },
       "configurations": {
         "development": {
-          "buildTarget": "comms-web-app:build:development"
+          "serveTarget": "comms:serve:development"
         },
         "production": {
-          "buildTarget": "comms-web-app:build:production"
+          "serveTarget": "comms:serve:production"
         }
       }
     },
@@ -100,6 +79,5 @@
         "command": "node scripts/compress-build-files.js comms && node scripts/rename-build-files.js comms"
       }
     }
-  },
-  "tags": []
+  }
 }

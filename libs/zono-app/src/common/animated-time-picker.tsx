@@ -161,7 +161,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
         onConfirm={onConfirmTime}
         hours={hours}
         minutes={minutes}
-        confirmLabel="apply"
+        confirmLabel="Apply"
         animationType="slide"
       />
     </View>
