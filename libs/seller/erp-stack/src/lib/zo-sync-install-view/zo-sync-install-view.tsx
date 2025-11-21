@@ -14,6 +14,25 @@ import {
   useLazyGetColumnMappingStatusQuery,
   useLazyGetSFTPCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+
+const pdfDropdownOptions = [
+  {
+    value: 'invoice',
+    label: 'Invoice',
+    icon: SHARED_SVGS.Invoice,
+  },
+  {
+    value: 'dispatch',
+    label: 'Dispatch Note',
+    icon: SHARED_SVGS.TruckDispatch,
+  },
+  {
+    value: 'payment',
+    label: 'Payment Receipt',
+    icon: SHARED_SVGS.PaymentReceiptOutline,
+  },
+];
 const dropdownOptions = [
   {
     value: MasterEnum.CUSTOMER_MASTER,
@@ -55,6 +74,7 @@ interface ZoSyncInstallViewProps {
   getSFTPCredentialsAPIResponse?: ReturnType<
     typeof useLazyGetSFTPCredentialsQuery
   >[1];
+  openPdfUpload: (type: string) => void;
 }
 export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   onFileUpload,
@@ -63,6 +83,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   onClickInvoiceUpload,
   onClickGenerateSftpCredentials,
   getSFTPCredentialsAPIResponse,
+  openPdfUpload,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isInvalidFile, setIsInvalidFile] = useState<boolean>(false);
@@ -72,11 +93,11 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   const noOfMappedStructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.structuredColumnMappingStats?.filter(
       (item) => item.isMapped
-    ).length || 0;
+    )?.length || 0;
   const noOfMappedUnstructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats?.filter(
       (item) => item.isMapped
-    ).length || 0;
+    )?.length || 0;
   const openFileSelector = (value: MasterEnum) => {
     getDocumentAsync({
       type: acceptedFileTypes.join(','),
@@ -242,12 +263,32 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 document-based data.
               </div>
             </div>
-            <ZoButton
-              onClick={onClickInvoiceUpload}
-              label={isInvoiceUploaded ? 'View Mapping' : 'Upload'}
-              startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
-              style={{ width: '120px' }}
-            />
+            <Popup
+              trigger={
+                <div className="upload-pdf-button primary-font-regular">
+                  <img src={SHARED_SVGS.UploadWhiteIcon} alt="" />
+                  Upload
+                </div>
+              }
+              position="bottom left"
+              on="click"
+              closeOnDocumentClick
+            >
+              <div className="upload-pdf-button-options">
+                {pdfDropdownOptions?.map((option) => (
+                  <div
+                    key={option.value}
+                    className="upload-pdf-button-options-option primary-font-regular"
+                    onClick={() => {
+                      openPdfUpload(option.value);
+                    }}
+                  >
+                    <img src={option.icon} alt="" width={24} />
+                    {option.label}
+                  </div>
+                ))}
+              </div>
+            </Popup>
           </div>
           <div className="zo-sync-install-view-card-divider"></div>
           {noOfMappedUnstructuredColumns > 0 && (
