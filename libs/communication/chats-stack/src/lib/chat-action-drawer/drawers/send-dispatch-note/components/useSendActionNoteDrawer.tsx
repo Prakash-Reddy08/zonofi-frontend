@@ -124,7 +124,9 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
         //   page: pageNo,
         //   pageSize: pageSize,
         //   sortBy: sortBy,
-        customerId: [currentChannel?.customerId] || [],
+        customerId: currentChannel?.customerId
+          ? [currentChannel?.customerId]
+          : [],
         //   status:
         //     getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         //   sortDirection: sortDirection,
@@ -145,7 +147,9 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
         page: pageNo,
         pageSize: pageSize,
         sortBy: sortBy,
-        customerId: [currentChannel?.customerId] || [],
+        customerId: currentChannel?.customerId
+          ? [currentChannel?.customerId]
+          : [],
         status:
           getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         sortDirection: sortDirection,
