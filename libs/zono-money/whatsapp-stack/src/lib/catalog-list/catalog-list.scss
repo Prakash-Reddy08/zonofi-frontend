@@ -16,6 +16,7 @@
     background-color: #ffffff;
     overflow: auto;
     scrollbar-width: none;
+    padding: 0 4px;
     grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
 
     @media (max-width: 768px) {
@@ -279,6 +280,7 @@
     display: flex;
     flex-direction: column;
     background-color: white;
+    margin: 6px 0;
   }
 
   &-img-container {
@@ -293,7 +295,7 @@
     // height: 184px;
     height: auto;
     object-fit: cover;
-    padding: 8px;
+    padding: 0 4px;
     box-sizing: border-box;
     border-radius: 25px;
   }
@@ -302,7 +304,7 @@
     display: flex;
     // height: 126px;
     gap: 6px;
-    padding: 12px;
+    padding: 4px 8px;
     box-sizing: border-box;
   }
 
