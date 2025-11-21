@@ -1,5 +1,5 @@
 import { ModuleFederationConfig } from '@nx/module-federation';
-import { mfShared } from '../../tools/mf-shared';
+import { mfSharedRemote } from '../../tools/mf-shared';
 
 const config: ModuleFederationConfig = {
   name: 'support',

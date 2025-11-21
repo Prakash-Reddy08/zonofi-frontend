@@ -21,6 +21,8 @@ export default composePlugins(
 
     config = fromModuleFederation(config, { options, context });
 
-    return applyProdConfig(config, 'super-admin');
+    config = applyProdConfig(config, 'super-admin');
+
+    return config;
   }
 );
