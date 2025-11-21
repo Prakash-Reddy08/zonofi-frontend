@@ -60,6 +60,7 @@ export const CatalogScreen: React.FC = () => {
     isCatalogueViewToggleDisabled,
     catalogueView,
     isParentView,
+    selectedCategories,
   } = useCatalogScreen();
 
   return (
@@ -89,6 +90,7 @@ export const CatalogScreen: React.FC = () => {
         {categories && searchKey?.length <= 0 && (
           <NestedCategories
             categories={categories}
+            initialState={selectedCategories}
             updateSelectedCategories={setSelectedCategories}
           />
         )}
