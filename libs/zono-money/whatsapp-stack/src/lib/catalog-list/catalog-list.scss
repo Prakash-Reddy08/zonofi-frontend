@@ -297,7 +297,7 @@
     object-fit: cover;
     padding: 0 4px;
     box-sizing: border-box;
-    border-radius: 25px;
+    border-radius: 8px;
   }
 
   &-info-container {
@@ -422,10 +422,9 @@
     text-align: center;
     align-items: center;
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
     position: relative;
     box-sizing: border-box;
-    padding: 6px 8px 6px 8px;
 
     input {
       color: #fff;

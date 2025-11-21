@@ -153,8 +153,9 @@ export const useOrderDetailsScreen = () => {
     return (
       fetchOrderResponse?.isLoading ||
       fetchPoFileResponse?.isLoading ||
-      getPoDetailsWithIdAPIResponse?.isLoading ||
-      getConfigAPIResponse?.isLoading
+      getPoDetailsWithIdAPIResponse?.isLoading
+      // ||
+      // getConfigAPIResponse?.isLoading
     );
   }, [
     fetchOrderResponse,
@@ -531,6 +532,8 @@ export const useOrderDetailsScreen = () => {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
       const orderId = editOrderResponse?.originalArgs?.body?.orderId;
+      const isDeleting =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.quantity === 0;
       if (pvid && orderId) {
         setOrderDetails((prevState) => {
           return {
@@ -542,7 +545,13 @@ export const useOrderDetailsScreen = () => {
               ) {
                 return {
                   ...i,
-                  isLoading: true,
+                  ...(isDeleting
+                    ? {
+                        isDeleting: isDeleting,
+                      }
+                    : {
+                        isLoading: true,
+                      }),
                 };
               }
               return i;
@@ -558,6 +567,7 @@ export const useOrderDetailsScreen = () => {
             return {
               ...i,
               isLoading: false,
+              isDeleting: false,
             };
           }),
         };
