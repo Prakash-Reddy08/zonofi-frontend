@@ -21,17 +21,12 @@ import {
   useLazyGetCredentialsQuery,
   useLazyGetSFTPCredentialsQuery,
   useUninstallAppMutation,
-  useUploadInvoicePdfTemplateMutation,
+  useUploadPdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
-import {
-  GetString,
-  KebabMenu,
-  ZoAvatar,
-  ZoTooltip,
-} from '@zonofi/zo-components';
+import { KebabMenu, ZoAvatar, ZoTooltip } from '@zonofi/zo-components';
 import { capitalize } from 'lodash';
 import { TypeOptions } from 'react-toastify';
 import { triggerToast } from '@zonofi/seller-design-system';
@@ -62,6 +57,7 @@ export const useIntegrationDetail = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
   const navigate = useNavigate();
+  const [_, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(0);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
@@ -78,10 +74,9 @@ export const useIntegrationDetail = ({
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
-  const [uploadInvoiceApi, uploadInvoiceApiResponse] =
-    useUploadInvoicePdfTemplateMutation();
+  const [uploadPdfApi, uploadPdfApiResponse] = useUploadPdfTemplateMutation();
   const [isPreview, setIsPreview] = useState(false);
-  const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
+  const [showPdfParser, setShowPdfParser] = useState(false);
   const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
     useState(false);
   const [copiedTableCredential, setCopiedTableCredential] = useState('');
@@ -507,15 +502,15 @@ export const useIntegrationDetail = ({
     );
   };
 
-  const openInvoicePdfUpload = () => {
+  const openPdfUpload = (type: string) => {
     getDocumentAsync({
       type: 'application/pdf',
       multiple: false,
     })
-      .then(handleFileResult)
+      .then((res) => handleFileResult(res, type))
       .catch(console.log);
   };
-  const handleFileResult = (result: any) => {
+  const handleFileResult = (result: any, type: string) => {
     const file = result?.output?.[0]?.file;
 
     if (!file) return;
@@ -523,9 +518,10 @@ export const useIntegrationDetail = ({
 
     formData.append('file', file);
 
-    uploadInvoiceApi({
+    uploadPdfApi({
       params: {
         companyCode: workspaceCode,
+        type,
       },
       sellerWorkspaceId: workspaceId,
       body: formData,
@@ -547,10 +543,16 @@ export const useIntegrationDetail = ({
   }, [installAppAPIResponse]);
 
   useEffect(() => {
-    if (uploadInvoiceApiResponse?.isSuccess) {
-      setShowInvoicePdfParser(true);
+    if (uploadPdfApiResponse?.isSuccess) {
+      setSearchParams(
+        {
+          pdfType: uploadPdfApiResponse?.originalArgs?.params?.type || '',
+        },
+        { replace: true }
+      );
+      setShowPdfParser(true);
     }
-  }, [uploadInvoiceApiResponse]);
+  }, [uploadPdfApiResponse]);
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       if (selectedMaster) {
@@ -652,9 +654,9 @@ export const useIntegrationDetail = ({
     setOpenConfigSettings,
     onDownloadZosync,
     selectedMaster,
-    openInvoicePdfUpload,
-    showInvoicePdfParser,
-    setShowInvoicePdfParser,
+    openPdfUpload,
+    showPdfParser,
+    setShowPdfParser,
     isPreview,
     setIsPreview,
     onClickGenerateSftpCredentials,

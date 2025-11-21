@@ -892,6 +892,8 @@ import LayoutTemplateIcon from './svgs/layout-template.svg';
 import PackageSearchIcon from './svgs/package-search.svg';
 import htmlIcon from './svgs/htmlIcon.svg';
 
+import TruckDispatch from './svgs/truck-dispatch.svg';
+import PaymentReceiptOutline from './svgs/payment-outline.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1773,6 +1775,8 @@ export const SHARED_SVGS = {
   LayoutTemplateIcon,
   BookTextIcon,
   htmlIcon,
+  TruckDispatch,
+  PaymentReceiptOutline,
 };
 
 export * from './svgs/sidebar-icons';
