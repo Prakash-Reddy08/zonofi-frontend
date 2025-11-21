@@ -6,6 +6,7 @@ export interface ProductsRequest {
   params: ProductsRequestParams;
   workspaceId: string;
   body: ProductsRequestBody;
+  customerId?: string;
 }
 
 export interface ProductsRequestParams {

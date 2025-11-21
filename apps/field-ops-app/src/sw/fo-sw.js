@@ -96,31 +96,6 @@ registerRoute(
 
 /**
  * -------------------------------------------------------------------
- * 6. Catalogue API - POST - pagination-safe
- * -------------------------------------------------------------------
- */
-registerRoute(
-  ({ url, request }) => {
-    return (
-      request.method === 'POST' &&
-      url.origin === API_ORIGIN &&
-      url.pathname.startsWith(CATALOGUE_PATH)
-    );
-  },
-  new CacheFirst({
-    cacheName: 'catalogue-cache',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 200,
-        maxAgeSeconds: 60 * 60 * 24,
-      }),
-    ],
-  }),
-  'POST'
-);
-
-/**
- * -------------------------------------------------------------------
  * 7. Customer Profile Summary Api
  * -------------------------------------------------------------------
  */
@@ -137,6 +112,10 @@ self.addEventListener('fetch', (event) => {
     req.method === 'POST' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_PROFILE_PATH);
+
+  if (isCataloguePost) {
+    console.log('[Fo-SW] : received catalog download request : ', req);
+  }
 
   if (!isCataloguePost && !isCustomerProfilePost) return;
 

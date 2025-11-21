@@ -3,14 +3,16 @@ import React from 'react';
 import './customer-list-card.scss';
 import {
   ThreadListChannel,
+  getCatalogDownloadStatus,
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
 import { Avatar, SpinnerLoader } from '../../components';
-import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { VisitTag } from './visit-tag';
 import { useNetworkContext } from '../../network';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 
 interface Customer {
   id: string;
@@ -64,6 +66,9 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
+  const customerCatalogDownloadStatus = useAppSelector(
+    getCatalogDownloadStatus
+  );
 
   const status: any[] = ['PENDING', 'VISITED'];
 
@@ -123,6 +128,9 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
             </span>
           </div>
           <div className="customer-details-actions">
+            {customerCatalogDownloadStatus[customer.id].catalog && (
+              <DownloadIcon color="#8C8C8C" width={16} />
+            )}
             {!downloadStatus && networkStatus && (
               <SpinnerLoader color="#32A7E8" size={16} />
             )}

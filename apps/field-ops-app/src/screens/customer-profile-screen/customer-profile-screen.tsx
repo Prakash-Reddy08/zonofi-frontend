@@ -222,15 +222,20 @@ export const CustomerProfileScreen: React.FC = () => {
               {modules.map((module, index) => (
                 <div className="module" onClick={module.onClick}>
                   <div className="module-item">
-                    <img
-                      src={module.icon}
-                      alt=""
-                      className="module-item-icon"
-                    />
-                    <span className="module-item-text font-semibold">
-                      {module.moduleName}
-                    </span>
-                    <img src={SVGS.ArrowRight} alt="" />
+                    <div className="module-item-info">
+                      <img
+                        src={module.icon}
+                        alt=""
+                        className="module-item-info-icon"
+                      />
+                      <span className="module-item-info-text font-semibold">
+                        {module.moduleName}
+                      </span>
+                    </div>
+                    <div className="module-item-actions">
+                      {module.extraIcon && module.extraIcon}
+                      <img src={SVGS.ArrowRight} alt="" />
+                    </div>
                   </div>
                   {index !== modules.length - 1 && (
                     <div className="module-separator" />
