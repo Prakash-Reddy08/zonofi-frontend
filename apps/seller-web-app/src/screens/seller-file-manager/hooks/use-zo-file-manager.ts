@@ -161,7 +161,7 @@ export const useZoFileManager = () => {
         let suffixId = folderPath.subType ? `${folderPath.subType}/` : '';
         const parts = suffix.replace(/\/*$/, '').split('/');
         for (const part of parts) {
-          suffixId += `/${part}`;
+          suffixId += `${suffixId.endsWith('/') ? '' : '/'}${part}`;
           chain.push({
             id: documentType + suffixId,
             suffix: suffixId,
