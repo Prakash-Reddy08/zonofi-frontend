@@ -120,5 +120,6 @@ export const useCustomerProfileScreen = () => {
     outStandingAmount: customerProfileData?.data?.[0]?.outstandingAmount || 0,
     onBack,
     lastUpdateAt: customerProfileData?.last_updatedAt,
+    salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
   };
 };

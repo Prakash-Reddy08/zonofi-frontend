@@ -15,14 +15,14 @@ import { OrderProductActionType } from '../../constants';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
 import { StockToggle } from '../../product/product-card/stock-toggle';
 import { EditPriceFields } from '../../product/product-card/edit-price-fields';
-import { ProductMeta } from '../../product/product-card/product-meta';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { ShareProductCheckbox } from '../../product/product-card/share-product-checkbox';
 import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
-import { PromotionsList } from '../../product/product-card/promotions-list';
 import { ProductFacets } from '../../product/product-facets/product-facets';
 import { ProductSegments } from '../../product/product-segments/product-segments';
 import { CartActions } from '../cart-actions/cart-actions';
+import { CartMeta } from './cart-meta';
+import { PromotionsList } from './cart-promotion-list';
 
 interface CartCardProps {
   variant: ProductCardVariant;
@@ -45,6 +45,7 @@ const ORDER_FLOW_VARIANTS = [
   ProductCardVariant.ORDER_ADD,
   ProductCardVariant.ORDER_REPLACE,
   ProductCardVariant.ORDER_MAP,
+  ProductCardVariant.ADD_TO_OFFLINE_CART,
 ];
 
 const PRODUCT_LISTING_VARIANTS = [
@@ -113,7 +114,7 @@ export const CartCard: React.FC<CartCardProps> = ({
 
     return (
       <>
-        <ProductMeta variant={variant} product={product} price={initialPrice} />
+        <CartMeta variant={variant} product={product} price={initialPrice} />
         <PromotionsList product={product} />
       </>
     );
@@ -188,42 +189,41 @@ export const CartCard: React.FC<CartCardProps> = ({
     >
       {showImage && <ProductImage productImage={imageUrl} />}
       <div className="cart-details-view">
-        <div className="cart-details-view-heading">
+        <div className="cart-details-view-meta">
           <span className="cart-details-view-title font-medium">
             {product?.name}
           </span>
-          {isOrderFlow && (
-            <CartActions
-              variant={variant}
-              product={product}
-              onAddProductPress={onAddProductPress}
-              onReplaceProductPress={onReplaceProductPress}
-              onProductRemoveAndUpdate={onProductRemoveAndUpdate}
-            />
-          )}
-        </div>
-
-        {renderOrderFlowContent()}
-        <ProductFacets product={product} isProductPricing={isProductPricing} />
-        {renderPriceDisplay()}
-        {((product?.segments ?? [])?.length > 0 ||
-          product?.categories?.length > 0) && (
-          <div className="cart-meta-row">
-            {(product?.segments ?? [])?.length > 0 && (
-              <ProductSegments segments={product.segments ?? []} />
-            )}
-            {(product?.segments ?? [])?.length > 0 &&
-              product?.categories?.length > 0 && (
-                <div className="cart-meta-divider" />
+          {((product?.segments ?? [])?.length > 0 ||
+            product?.categories?.length > 0) && (
+            <div className="cart-meta-row">
+              {(product?.segments ?? [])?.length > 0 && (
+                <ProductSegments segments={product.segments ?? []} />
               )}
-            {product?.categories?.length > 0 && (
-              <CategoryTags categories={product.categories} />
-            )}
-          </div>
+              {(product?.segments ?? [])?.length > 0 &&
+                product?.categories?.length > 0 && (
+                  <div className="cart-meta-divider" />
+                )}
+              {product?.categories?.length > 0 && (
+                <CategoryTags categories={product.categories} />
+              )}
+            </div>
+          )}
+          {renderOrderFlowContent()}
+          <ProductFacets
+            product={product}
+            isProductPricing={isProductPricing}
+          />
+        </div>
+        {isOrderFlow && (
+          <CartActions
+            variant={variant}
+            product={product}
+            onAddProductPress={onAddProductPress}
+            onReplaceProductPress={onReplaceProductPress}
+            onProductRemoveAndUpdate={onProductRemoveAndUpdate}
+          />
         )}
       </div>
-
-      {renderVariantSpecificContent()}
     </div>
   );
 };

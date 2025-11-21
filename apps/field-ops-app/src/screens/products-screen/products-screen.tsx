@@ -53,7 +53,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
     searchConfig,
   } = useCustomerProductListForCart();
 
-  const getQuantityFromAllCustomerCart = useCallback(() => {
+  const getQuantityFromCustomerCart = useCallback(() => {
     let quantity = 0;
     const lines = customerCart?.lines || [];
     lines.forEach((line) => {
@@ -84,14 +84,11 @@ export const FieldOpsProductsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Products',
+        subtitle: orderInfo?.customerName,
         rightIcons: [
           {
             icon: <NetworkStatus />,
             allowCustomStyle: true,
-          },
-          {
-            icon: <DownloadIcon color="#ffffff" />,
-            onPress: () => {},
           },
           {
             icon: <CartComponent />,
@@ -103,7 +100,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
     >
       <CustomerProductList
         data={productsData}
-        variant={orderInfo?.variantType as ProductCardVariant}
+        variant={ProductCardVariant.ADD_TO_OFFLINE_CART}
         total={productsData?.length || 0}
         onAddProductPress={onAddProductToCart}
         onProductRemoveAndUpdate={(item, type) => {
@@ -137,7 +134,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
               </span>
               {'   '}•{'   '}
               <span>
-                {String(getQuantityFromAllCustomerCart()).padStart(2, '0')}{' '}
+                {String(getQuantityFromCustomerCart()).padStart(2, '0')}{' '}
                 Quantity
               </span>
             </div>
