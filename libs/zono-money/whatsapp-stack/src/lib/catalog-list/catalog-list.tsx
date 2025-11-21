@@ -16,7 +16,7 @@ import {
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { isNumber } from 'lodash';
+import { camelCase, isNumber, startCase } from 'lodash';
 import { MoqErrorSnackBar } from '../moq-error-snackbar/moq-error-snackbar';
 import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
 
@@ -230,7 +230,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     listView ? '-grid-' : '-'
                   }info-name font-primary`}
                 >
-                  {item?.name}
+                  {startCase(camelCase(item?.name))}
                 </span>
                 {item?.pvIds?.length === 1 && item?.facets?.length !== 0 && (
                   <div className="catalog-list-item-facets">
