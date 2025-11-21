@@ -26,6 +26,7 @@ export const useCustomerProfileScreen = () => {
   useEffect(() => {
     if (customerId) {
       getFieldOpsCustomerProfileDetails({
+        customerId,
         sellerWorkspaceId,
         body: { pageNo: 1, pageSize: 200, inviteIds: [customerId] },
       });

@@ -45,6 +45,7 @@ export interface FieldOpsCustomerListData {
 }
 
 export interface FetchCustomerProfileRequest {
+  customerId: string;
   sellerWorkspaceId: string;
   body: {
     pageNo: number;

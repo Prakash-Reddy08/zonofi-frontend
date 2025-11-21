@@ -67,9 +67,9 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
       FetchCustomerProfileResponse,
       FetchCustomerProfileRequest
     >({
-      query({ sellerWorkspaceId, body }) {
+      query({ sellerWorkspaceId, body, customerId }) {
         return {
-          url: `hub/reports/api/v1/beat-plan-customer-summary/?sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/reports/api/v1/beat-plan-customer-summary/?sellerWorkspaceId=${sellerWorkspaceId}&profileCustomerId=${customerId}`,
           method: 'POST',
           body: body,
         };

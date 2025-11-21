@@ -245,6 +245,7 @@ export const useFieldOpsCustomers = () => {
     ) {
       const profileCalls = fieldOpsCustomer.map((customer) => {
         const payload = {
+          customerId: customer.id,
           sellerWorkspaceId,
           body: {
             pageNo: 1,
