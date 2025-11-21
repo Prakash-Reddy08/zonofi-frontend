@@ -17,8 +17,10 @@ import {
   replaceXmlSpecialCharacters,
   extractLedgerNamesFromVouchers,
   addTrialBalanceTags,
+  addTypeTag,
   addVoucherTags,
   combineCustomerGroupsAndTrialBalance,
+  combineCustomerGroupsAndMultipleTrialBalances,
   replaceSpecialCharacters,
   sanitizeCompanyName,
   updateLedgerNamesByDateFromVouchers,
@@ -553,6 +555,9 @@ export const TallyVoucherAPI = async ({
         );
       }
       console.log('Total entries:', ledgerNamesByDate.size);
+
+      const allModifiedTrialBalanceResponses: string[] = [];
+
       for (const [voucherDate, customersForDate] of ledgerNamesByDate) {
         const ledgerNames = Array.from(customersForDate);
 
@@ -600,13 +605,7 @@ export const TallyVoucherAPI = async ({
               modifiedTrialBalanceResponse
             );
 
-            const combinedResponse = combineCustomerGroupsAndTrialBalance(
-              customerGroupsResponse,
-              modifiedTrialBalanceResponse
-            );
-
-            await uploadVoucherDataCallback(combinedResponse);
-
+            allModifiedTrialBalanceResponses.push(modifiedTrialBalanceResponse);
             trialBalanceResponse = trialBalanceResponseForDate;
           } else {
             console.log(
@@ -618,6 +617,24 @@ export const TallyVoucherAPI = async ({
             `No trialBalanceResponse returned for voucher date ${voucherDate}`
           );
         }
+      }
+
+      // allModifiedTrialBalanceResponses = allModifiedTrialBalanceResponses.map(
+      //   (res, index) => (index === 0 ? addTypeTag(res) : res)
+      // );
+
+      if (allModifiedTrialBalanceResponses.length > 0) {
+        console.log(
+          `Combining ${allModifiedTrialBalanceResponses.length} trial balance responses...`
+        );
+
+        let combinedResponse = combineCustomerGroupsAndMultipleTrialBalances(
+          customerGroupsResponse,
+          allModifiedTrialBalanceResponses
+        );
+
+        console.log('Uploading combined trial balance response...');
+        await uploadVoucherDataCallback(combinedResponse);
       }
     } else {
       console.log(

@@ -178,23 +178,7 @@ export const addTrialBalanceTags = (
   date: string
 ): string => {
   try {
-    const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
-    const match = dataCollectionRegex.exec(xmlResponse);
-
     let updatedXml = xmlResponse;
-
-    if (match) {
-      const dataTagEnd = match.index + match[0].indexOf('<COLLECTION');
-      const beforeData = updatedXml.substring(0, dataTagEnd);
-      const afterData = updatedXml.substring(dataTagEnd);
-
-      const typeTag = `
-        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>`;
-
-      updatedXml = beforeData + typeTag + afterData;
-    } else {
-      console.log('DATA and COLLECTION tags not found.');
-    }
 
     const dateTags = `
       <FROMDATE>${date}</FROMDATE>
@@ -212,6 +196,26 @@ export const addTrialBalanceTags = (
     return xmlResponse;
   }
 };
+
+// export const addTypeTag = (xmlResponse: string): string => {
+//   try {
+//     const collectionRegex = /(^\s*)(<COLLECTION\b[^>]*>)/m;
+
+//     if (!collectionRegex.test(xmlResponse)) {
+//       return xmlResponse;
+//     }
+
+//     const updatedResponse = xmlResponse.replace(
+//       collectionRegex,
+//       `$1<TYPE>LEDGER_TRIAL_BALANCE</TYPE>\n$1$2`
+//     );
+
+//     return updatedResponse;
+//   } catch (error) {
+//     console.error('Error adding TYPE tag:', error);
+//     return xmlResponse;
+//   }
+// };
 
 export const addStockItemTags = (xmlResponse: string): string => {
   try {
@@ -322,6 +326,63 @@ export const combineCustomerGroupsAndTrialBalance = (
   }
 };
 
+export const combineCustomerGroupsAndMultipleTrialBalances = (
+  customerGroupsResponse: string,
+  trialBalanceResponses: string[]
+): string => {
+  try {
+    let combinedContent = '';
+
+    if (customerGroupsResponse) {
+      const dataMatch = customerGroupsResponse.match(
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/g
+      );
+      if (dataMatch && dataMatch.length > 0) {
+        combinedContent += dataMatch.join('').trim();
+      }
+    }
+
+    let trialBalanceDataCombined = '';
+
+    if (trialBalanceResponses && trialBalanceResponses.length > 0) {
+      trialBalanceResponses.forEach((response) => {
+        if (!response) return;
+
+        const cleaned = response.replace(
+          /<COLLECTION[^>]*>|<\/COLLECTION>/g,
+          ''
+        );
+
+        const dataBlocks = cleaned.match(/<DATA[^>]*>[\s\S]*?<\/DATA>/g);
+
+        if (dataBlocks && dataBlocks.length > 0) {
+          trialBalanceDataCombined += dataBlocks.join('').trim();
+        }
+      });
+    }
+
+    if (trialBalanceDataCombined) {
+      const noDataTags = trialBalanceDataCombined
+        .replace(/<DATA[^>]*>/gi, '')
+        .replace(/<\/DATA>/gi, '');
+
+      combinedContent += `
+        <DATA>
+        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
+        <COLLECTION ISMSTDEPTYPE="Yes" MSTDEPTYPE="8">
+          ${noDataTags.trim()}
+        </COLLECTION>
+        </DATA>
+      `.trim();
+    }
+
+    return `<ENVELOPE><BODY>${combinedContent}</BODY></ENVELOPE>`;
+  } catch (error) {
+    console.error('Error combining multiple trial balance responses:', error);
+    return '';
+  }
+};
+
 export const replaceSpecialCharacters = (
   voucherTypeNames: string[]
 ): string[] => {
@@ -415,7 +476,7 @@ const normalizeVoucherDate = (raw: string): string | null => {
   const month = d.slice(4, 6);
   const day = d.slice(6, 8);
 
-  return `${year}-${month}-${day}`;
+  return `${day}-${month}-${year}`;
 };
 
 export const updateLedgerNamesByDateFromVouchers = (
