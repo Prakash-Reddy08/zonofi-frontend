@@ -1,60 +1,97 @@
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
   AvatarSizeVariants,
   DrawerWrapperNew,
   ZoAvatar,
   ZoButton,
 } from '@zonofi/zo-components';
-import React from 'react';
+import React, { useMemo } from 'react';
 import './add-member-to-group-drawer.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { useAddMemberToGroupDrawer } from './hooks/use-add-member-to-group-drawer';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { teamMembersConfig } from './hooks/configs/team-member-config';
+import { customerConfig } from './hooks/configs/customers-config';
+import { CustomerData, TeamMember } from '@zonofi/seller-rtk-store';
+import { DrawerVariant } from './hooks/interface';
 
 interface AddMemberToGroupDrawerProps {
-  open: boolean;
+  drawerVariant?: DrawerVariant;
+  groupCustomers?: any[];
+  groupTeamMembers?: any[];
+  headerText?: string;
+  multiSelect?: boolean;
   onClose: () => void;
-  onAddMembers: (members: any[]) => void;
-  groupTeamMembers: any[];
+  onAddCustomers?: (members: any[]) => void;
+  onAddMembers?: (members: any[]) => void;
+  open: boolean;
   resetDrawerState: boolean;
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
-  open,
-  onClose,
+  drawerVariant = 'teamMembers',
+  groupCustomers = [],
+  groupTeamMembers = [],
+  headerText = 'Add Team Member to Group',
+  multiSelect = true,
+  onAddCustomers,
   onAddMembers,
-  groupTeamMembers,
+  onClose,
+  open,
   resetDrawerState,
 }) => {
-  const groupName = 'New Group';
   const {
-    clearAllInPage,
+    clearPageSelection,
     clearSelection,
     currentSelected,
+    currentVariant,
     data,
     getSelectedObjects,
+    isLoading,
     lastPage,
     pageNo,
     pageSize,
     recordRange,
+    selectedTab,
     setPageNo,
     setPageSize,
     setSelected,
+    setSelectedTab,
+    tabs,
     toggleSelect,
-    totalSelected,
-  } = useAddMemberToGroupDrawer({ groupTeamMembers, resetDrawerState });
+    totalCustomersSelected,
+    totalTeamMembersSelected,
+  } = useAddMemberToGroupDrawer({
+    drawerOpen: open,
+    drawerVariant: drawerVariant,
+    groupCustomers,
+    groupTeamMembers,
+    multiSelect,
+    resetDrawerState,
+  });
 
   const selectAllInPage = () => {
-    const idsInPage = data.map((item) => item.id); // you MUST have item.id
+    const customerIdsInPage = data
+      .filter((item) => item?.isActive === 1)
+      .map((item) => item.id);
+
+    const teamMemberIdsInPage = data.map((item) => item.id);
+
     setSelected((prev) => ({
       ...prev,
-      [pageNo]: idsInPage,
+      [currentVariant]: {
+        ...prev[currentVariant],
+        [pageNo]:
+          currentVariant === 'teamMembers'
+            ? teamMemberIdsInPage
+            : customerIdsInPage,
+      },
     }));
   };
 
   const checkboxData = {
     checkboxIcon: (() => {
+      if (!multiSelect) return '';
       if (currentSelected?.length === data?.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       } else if (currentSelected?.length === 0) {
@@ -63,13 +100,14 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
+      if (!multiSelect) return;
       currentSelected?.length === data?.length
-        ? clearAllInPage()
+        ? clearPageSelection()
         : selectAllInPage();
     },
   };
 
-  const columns = useReactTableCell(
+  const teamMemberColumns = useReactTableCell(
     teamMembersConfig,
     () => {},
     '',
@@ -79,55 +117,114 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     checkboxData
   );
 
+  const customerColumns = useReactTableCell(
+    customerConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
+
+  const columns = useMemo(
+    () =>
+      currentVariant === 'teamMembers' ? teamMemberColumns : customerColumns,
+    [currentVariant, teamMemberColumns, customerColumns]
+  );
+
   const getColumnData = () => {
-    return data?.map((item) => {
-      const isSelected = currentSelected?.includes(item?.id);
+    return data.map((item) => {
+      const isSelected = currentSelected.includes(item.id);
+
+      if (currentVariant === 'teamMembers') {
+        const teamItem = item as TeamMember;
+
+        return {
+          teamMember: {
+            title: (
+              <div className="team-member-container">
+                <ZoAvatar
+                  title={
+                    typeof teamItem.name === 'string'
+                      ? teamItem.name
+                      : 'Default Title'
+                  }
+                  shape="round"
+                  variant={AvatarSizeVariants.LARGE}
+                />
+                <div className="team-member-container-right primary-font-regular">
+                  <span>{teamItem.name}</span>
+                  <span>{`+${teamItem.mobile}`}</span>
+                </div>
+              </div>
+            ),
+            image: (
+              <img
+                src={
+                  isSelected
+                    ? SHARED_SVGS.CheckBoxZonoBlue
+                    : SHARED_SVGS.UncheckedBox
+                }
+                alt=""
+                width={16}
+                height={16}
+                onClick={() => toggleSelect(item.id)}
+                className="team-member-checkbox"
+              />
+            ),
+          },
+          role: (
+            <span className="team-member-role">
+              {teamItem.teamMemberRole?.[0]?.title}
+            </span>
+          ),
+          type: teamItem.userType ?? '-',
+        };
+      }
+
+      const customerItem = item as CustomerData;
+      const isActiveCustomer = customerItem.isActive === 1;
+
       return {
-        teamMember: {
+        customer: {
           title: (
-            <div className="team-member-container">
+            <div className="team-member-container primary-font-regular">
               <ZoAvatar
                 title={
-                  typeof item?.name === 'string' ? item?.name : 'Default Title'
+                  typeof customerItem.name === 'string'
+                    ? customerItem.name
+                    : 'Default Title'
                 }
                 shape="round"
                 variant={AvatarSizeVariants.LARGE}
               />
-              <div className="team-member-container-right">
-                <span className="team-member-container-right-name primary-font-regular">
-                  {item?.name}
-                </span>
-                <div className="team-member-container-right-below">
-                  <span className="team-member-container-right-below-mobile primary-font-regular">
-                    {`+${item?.mobile}`}
-                  </span>
-                </div>
+              <div className="team-member-container-right primary-font-regular">
+                <span>{customerItem.name}</span>
               </div>
             </div>
           ),
           image: (
             <img
               src={
-                isSelected
-                  ? SHARED_SVGS.CheckBoxZonoBlue
-                  : SHARED_SVGS.UncheckedBox
+                isActiveCustomer
+                  ? isSelected
+                    ? SHARED_SVGS.CheckBoxZonoBlue
+                    : SHARED_SVGS.UncheckedBox
+                  : SHARED_SVGS.CheckBoxDisable
               }
               alt=""
               width={16}
               height={16}
               onClick={() => {
-                toggleSelect(item?.id);
+                if (isActiveCustomer) toggleSelect(item.id);
               }}
               className="team-member-checkbox"
             />
           ),
         },
-        role: (
-          <span className="team-member-role primary-font-regular">
-            {item?.teamMemberRole?.[0]?.title}
-          </span>
-        ),
-        type: item?.userType ?? '-',
+        customerCode: customerItem.distributorCode || '-',
+        mobileNumber: customerItem.mobile || '-',
       };
     });
   };
@@ -142,7 +239,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       <div className="add-member-to-group-drawer">
         <div className="add-member-to-group-drawer-header">
           <span className="add-member-to-group-drawer-header-text primary-font-semibold">
-            Add Team Member to "{groupName}"
+            {headerText}
           </span>
           <img
             src={SHARED_SVGS.CloseIconNew}
@@ -154,39 +251,57 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         <div className="add-member-to-group-drawer-body">
           <div className="table-custom-header">
             <CustomHeader
-              left={['heading']}
+              left={drawerVariant === 'both' ? ['tabs'] : ['heading']}
               right={['search', 'break', 'pagination']}
-              heading={{ text: 'Team Members', fontSize: 14 }}
+              heading={{
+                text:
+                  drawerVariant === 'teamMembers'
+                    ? 'Team Members'
+                    : 'Customers',
+                fontSize: 14,
+              }}
               pagination={{
-                startRecord: recordRange.startRecord,
-                endRecord: recordRange.endRecord,
+                startRecord: recordRange[currentVariant].startRecord,
+                endRecord: recordRange[currentVariant].endRecord,
                 lastPage:
-                  lastPage || Math.ceil(recordRange.totalRecords / pageSize),
+                  lastPage ||
+                  Math.ceil(
+                    recordRange[currentVariant].totalRecords / pageSize
+                  ),
                 pageNo: pageNo,
                 setPageNo: setPageNo,
-                totalRecords: recordRange.totalRecords,
+                totalRecords: recordRange[currentVariant].totalRecords,
                 pageSize: pageSize,
                 setPageSize: setPageSize,
+              }}
+              tabs={{
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
               }}
             />
           </div>
           <div className="members-table">
-            <AllInclusiveTable
-              columns={columns}
-              data={getColumnData()}
-              wrapperClassName={'fixActionColumn custom-table'}
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
-              }}
-            />
+            {isLoading ? (
+              <TableSkeleton columnCount={3} />
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getColumnData()}
+                wrapperClassName={'fixActionColumn custom-table'}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+              />
+            )}
           </div>
         </div>
         <div className="add-member-to-group-drawer-footer">
           <div className="add-member-to-group-drawer-footer-left">
             <span className="member-count-text primary-font-regular">
-              {totalSelected} Selected
+              {totalCustomersSelected + totalTeamMembersSelected} Selected
             </span>
             <span
               className="clear-selection-text-btn primary-font-regular"
@@ -199,16 +314,27 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
             <ZoButton
               onClick={() => {
-                const selectedMembers = getSelectedObjects().map((member) => ({
-                  id: member.id,
-                  name: member.name,
-                  mobile: member.mobile,
-                  title: member.teamMemberRole?.[0]?.title || '',
-                  userType: member.userType,
-                }));
+                const selectedMembers = getSelectedObjects().teamMembers.map(
+                  (member) => ({
+                    id: member.id,
+                    name: member.name,
+                    mobile: member.mobile,
+                    title: member.teamMemberRole?.[0]?.title || '',
+                    userType: member.userType,
+                  })
+                );
+                onAddMembers?.(selectedMembers || []);
 
-                onAddMembers(selectedMembers);
-                onClose();
+                const selectedCustomers = getSelectedObjects().customers.map(
+                  (customer) => ({
+                    id: customer.id,
+                    name: customer.name,
+                    mobile: customer.mobile,
+                  })
+                );
+                onAddCustomers?.(selectedCustomers || []);
+
+                // onClose();
               }}
               label="Add"
               className="add-btn"
