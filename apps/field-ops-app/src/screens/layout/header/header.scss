@@ -1,6 +1,7 @@
 .header {
   display: flex;
   flex-direction: column;
+  overflow: visible;
 
   &-container {
     display: flex;
@@ -10,6 +11,7 @@
     justify-content: space-between;
     padding: 16px;
     min-height: 36px;
+    overflow: visible;
 
     &-left {
       display: flex;

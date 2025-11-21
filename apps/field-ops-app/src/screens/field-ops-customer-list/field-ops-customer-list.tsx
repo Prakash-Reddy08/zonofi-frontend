@@ -10,6 +10,7 @@ import {
   ChipFilterItem,
   RouteListCard,
   NetworkStatus,
+  useCatalogDownlaodForCustomer,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -50,8 +51,9 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     routeData,
     onClickRoute,
     onCartClick,
-    downloadCatalogForCustomers,
   } = useFieldOpsCustomers();
+
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   return (
     <>
@@ -164,7 +166,11 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             <CommonButton
               text="Download Products"
               onPress={() => {
-                downloadCatalogForCustomers(selectedCustomerIds);
+                downloadCatalogForCustomers(
+                  selectedCustomerIds,
+                  setShowCheckboxes,
+                  selectedTab
+                );
               }}
               spinnerStyle="field-ops-customers-button-view-spinner"
               loading={false}

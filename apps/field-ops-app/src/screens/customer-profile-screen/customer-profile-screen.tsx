@@ -6,10 +6,16 @@ import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
 import { ScreenWrapper } from '../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
-import { NetworkStatus } from '@zonofi/seller-hub';
+import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
+import {
+  NetworkStatus,
+  useCatalogDownlaodForCustomer,
+} from '@zonofi/seller-hub';
 import moment from 'moment';
+import { useParams } from 'react-router-dom';
 
 export const CustomerProfileScreen: React.FC = () => {
+  const { customerId } = useParams();
   const {
     address,
     creditLimit,
@@ -21,8 +27,11 @@ export const CustomerProfileScreen: React.FC = () => {
     outStandingAmount,
     lastUpdateAt,
     latestPayment,
+    salesRepName,
     // onBack,
   } = useCustomerProfileScreen();
+
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   return (
     <ScreenWrapper
@@ -38,7 +47,9 @@ export const CustomerProfileScreen: React.FC = () => {
           },
           {
             icon: <DownloadIcon color="#ffffff" />,
-            onPress: () => {},
+            onPress: () => {
+              downloadCatalogForCustomers([customerId]);
+            },
           },
         ],
       }}
@@ -77,6 +88,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     </div>
                   </div>
                   <span className="customer-details-info-text-more font-regular">
+                    <PhoneIcon color="#8C8C8C" width={16} height={16} />
                     {mobileNumber +
                       ' • ' +
                       Object.entries(address)
@@ -90,7 +102,8 @@ export const CustomerProfileScreen: React.FC = () => {
             <div className="customer-card-more">
               <img src={SVGS.CheckinIcon} alt="" />
               <span className="customer-card-more-text font-regular">
-                {lastCheckin}
+                Last Check-in by {salesRepName} on{' '}
+                {moment(lastCheckin).format('DD/MM/YY')}
               </span>
             </div>
           </div>
@@ -143,7 +156,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       alt=""
                       className="calendar-icon"
                     />
-                    {latestInvoice?.date}
+                    {moment(latestInvoice.date).format('DD/MM/YY')}
                   </span>
                 </div>
                 <div className="latest-details-card-separator" />
@@ -180,7 +193,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       alt=""
                       className="calendar-icon"
                     />
-                    {latestPayment?.date}
+                    {moment(latestPayment?.date).format('DD/MM/YY')}
                   </span>
                 </div>
                 <div className="latest-details-card-separator" />

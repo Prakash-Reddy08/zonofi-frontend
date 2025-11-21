@@ -416,6 +416,7 @@ export enum ProductCardVariant {
   EDIT_PRICE = 'edit-price',
   SHARE_PRODUCT = 'share-product',
   VIEW_PRODUCT = 'view-product',
+  ADD_TO_OFFLINE_CART = 'add-to-offline-cart',
 }
 
 export interface CreateProductResponse {

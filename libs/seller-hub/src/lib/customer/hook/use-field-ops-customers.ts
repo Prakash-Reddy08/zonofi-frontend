@@ -29,6 +29,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES, SortDirection } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { DisplayNotificationObject } from '../../types';
+import { useCatalogDownlaodForCustomer } from './use-catalog-download-for-customer';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
@@ -55,8 +56,6 @@ export const useFieldOpsCustomers = () => {
 
   const [getFieldOpsCustomerProfileDetails] =
     useGetFieldOpsCustomerProfileDetailsMutation();
-
-  const [getProductsListApi] = useGetProductsByCustomerMutation();
 
   // Display custom notification
   const displayNotification = useCallback(
@@ -225,104 +224,6 @@ export const useFieldOpsCustomers = () => {
     return routeData?.length === 0;
   }, [routeData, fieldOpsCustomer]);
 
-  const handleGetAllDataApi = (
-    pageNo: number = 0,
-    totalCount: number | undefined = undefined,
-    endRecord: number | undefined = undefined,
-    customerId: string,
-    promiseList: Promise<void>[] = []
-  ) => {
-    if (totalCount && endRecord && totalCount === endRecord) {
-      dispatch(updateCatalogDownloadStatus({ customerId, status: true }));
-      return;
-    }
-    const payload = {
-      workspaceId: sellerWorkspaceId,
-      params: {
-        customerId: customerId,
-        pageNo: pageNo,
-        pageSize: 200,
-      },
-      body: {
-        sortBy: 'sortOrder',
-        sortDirection: SortDirection.ASCENDING,
-        customerId: customerId,
-        includeCategoryTreeList: true,
-      },
-    };
-    promiseList.push(
-      getProductsListApi(payload)
-        ?.then((res) => {
-          if ('data' in res) {
-            if (res?.data?.total && res?.data?.endRecord) {
-              handleGetAllDataApi(
-                pageNo + 1,
-                res?.data?.total,
-                res?.data?.endRecord,
-                customerId,
-                promiseList
-              );
-            }
-          }
-        })
-        .catch((err) => {
-          console.error(
-            'error in downloading catalog for customer : ',
-            customerId
-          );
-        })
-    );
-  };
-
-  const downloadCatalogForCustomers = useCallback(
-    (customerIds?: string[]) => {
-      let customerToDownloadCatalogsFor;
-      if (!customerIds) {
-        customerToDownloadCatalogsFor = fieldOpsCustomer;
-      } else {
-        customerToDownloadCatalogsFor = customerIds;
-      }
-      if (
-        selectedTab === 0 &&
-        ((!customerIds &&
-          totalCustomers === customerToDownloadCatalogsFor?.length) ||
-          customerIds)
-      ) {
-        setShowCheckboxes(false);
-        dispatch(clearSelectedItemIds());
-        const catalogApiCalls: Promise<void>[] = [];
-        customerToDownloadCatalogsFor?.forEach((customer) => {
-          const customerId =
-            typeof customer === 'string' ? customer : customer?.id;
-          handleGetAllDataApi(
-            1,
-            undefined,
-            undefined,
-            customerId,
-            catalogApiCalls
-          );
-        });
-        displayNotification({
-          title: 'Download : catalog',
-          body:
-            'Catalog for all ' +
-            totalCustomers +
-            ' customers are downloading in the background',
-        });
-        Promise.all(catalogApiCalls)?.then((res) => {
-          displayNotification({
-            title: 'Download Success',
-            body:
-              'Catalog for all ' +
-              totalCustomers +
-              ' customers are downloaded successfully',
-          });
-        });
-      }
-    },
-    [fieldOpsCustomer, totalCustomers]
-  );
-
   useEffect(() => {
     setSearchParams({ tab: `${selectedTab}` });
   }, [selectedTab]);
@@ -372,7 +273,6 @@ export const useFieldOpsCustomers = () => {
           subscriptions.push(req);
           return req
             .then(() => {
-              // Mark success (loading finished)
               dispatch(
                 updateCustomerProfileDownloadStatus({
                   customerId: customer.id,
@@ -454,6 +354,5 @@ export const useFieldOpsCustomers = () => {
     onClickRoute,
     onCartClick,
     displayNotification,
-    downloadCatalogForCustomers,
   };
 };
