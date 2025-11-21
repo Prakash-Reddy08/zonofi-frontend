@@ -15,6 +15,7 @@ const groupDetailsInitialState = {
 
 interface useCreateGroupThreadDrawerProps {
   drawerOpen: boolean;
+  groupCustomers: any[];
   groupTeamMembers: any[];
   onClose: () => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
@@ -23,6 +24,7 @@ interface useCreateGroupThreadDrawerProps {
 
 export const useCreateGroupThreadDrawer = ({
   drawerOpen,
+  groupCustomers,
   groupTeamMembers,
   onClose,
   setGroupCreationToast,
@@ -58,6 +60,12 @@ export const useCreateGroupThreadDrawer = ({
             customerId: teamMember?.id,
             mobile: teamMember?.mobile,
           })),
+          customers: groupCustomers?.map((customer) => ({
+            role: 'Customer',
+            customerId: customer?.id,
+            displayName: customer?.displayName,
+            mobile: customer?.mobile,
+          })),
         },
       },
     });
@@ -87,6 +95,7 @@ export const useCreateGroupThreadDrawer = ({
 
   return {
     groupDetails,
+    isLoading: createGroupRes?.isLoading,
     onCreateGroupClick,
     onUpdateValue,
   };

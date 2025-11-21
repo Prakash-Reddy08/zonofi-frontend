@@ -62,6 +62,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [openAddMemberDrawer, setOpenAddMembersDrawer] =
     useState<boolean>(false);
   const [groupTeamMembers, setGroupTeamMembers] = useState<any[]>([]);
+  const [groupCustomers, setGroupCustomers] = useState<any[]>([]);
   const [groupCreationToast, setGroupCreationToast] = useState<{
     display: boolean;
     message: string;
@@ -143,10 +144,20 @@ export const ThreadsListScreen: React.FC = () => {
 
   const onAddTeamMembers = (members: any[]) => {
     setGroupTeamMembers(members);
+    onCloseAddMemberDrawer();
+  };
+
+  const onAddCustomers = (customers: any[]) => {
+    setGroupCustomers(customers);
+    onCloseAddMemberDrawer();
   };
 
   const removeTeamMembers = (ids: string[]) => {
     setGroupTeamMembers((prev) => prev.filter((m) => !ids.includes(m.id)));
+  };
+
+  const removeCustomers = (ids: string[]) => {
+    setGroupCustomers((prev) => prev.filter((m) => !ids.includes(m.id)));
   };
 
   const actionToastData = useAppSelector(getActionToastData);
@@ -186,6 +197,7 @@ export const ThreadsListScreen: React.FC = () => {
   useEffect(() => {
     if (resetDrawerState) {
       setGroupTeamMembers([]);
+      setGroupCustomers([]);
     }
   }, [resetDrawerState]);
 
@@ -274,17 +286,22 @@ export const ThreadsListScreen: React.FC = () => {
         open={openCreateGroupDrawer}
         onClose={onCloseCreateGroupDrawer}
         onOpenAddMemberDrawer={onOpenAddMemberDrawer}
+        groupCustomers={groupCustomers}
         groupTeamMembers={groupTeamMembers}
+        removeCustomers={removeCustomers}
         removeTeamMembers={removeTeamMembers}
         setGroupCreationToast={setGroupCreationToast}
         resetDrawerState={resetDrawerState}
       />
       <AddMemberToGroupDrawer
-        open={openAddMemberDrawer}
-        onClose={onCloseAddMemberDrawer}
-        onAddMembers={onAddTeamMembers}
+        groupCustomers={groupCustomers}
         groupTeamMembers={groupTeamMembers}
+        onClose={onCloseAddMemberDrawer}
+        onAddCustomers={onAddCustomers}
+        onAddMembers={onAddTeamMembers}
+        open={openAddMemberDrawer}
         resetDrawerState={resetDrawerState}
+        drawerVariant={'both'}
       />
       <ZoToast
         displayToast={groupCreationToast?.display}
