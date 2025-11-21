@@ -17,7 +17,6 @@ import {
   replaceXmlSpecialCharacters,
   extractLedgerNamesFromVouchers,
   addTrialBalanceTags,
-  addTypeTag,
   addVoucherTags,
   combineCustomerGroupsAndTrialBalance,
   combineCustomerGroupsAndMultipleTrialBalances,
