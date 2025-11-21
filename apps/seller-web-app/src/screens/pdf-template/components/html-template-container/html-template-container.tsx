@@ -1,10 +1,12 @@
+import React from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React from 'react';
+
 import { useHtmlTemplateContainer } from './use-html-template-container';
+import HtmlEditorNotepad from '../html-template-editor/html-template-view';
 
 export const HtmlTemplateContainer: React.FC = () => {
-  const { isCode, setIsCode } = useHtmlTemplateContainer();
+  const { activeTab, setActiveTab } = useHtmlTemplateContainer();
 
   return (
     <div className="html-template-details">
@@ -23,20 +25,20 @@ export const HtmlTemplateContainer: React.FC = () => {
           <div className="html-template-details-header-right-button-container">
             <ZoButton
               onClick={() => {
-                setIsCode(true);
+                setActiveTab('editor');
               }}
               label="Code"
               className={`html-template-details-header-right-button-container-each ${
-                isCode ? 'active' : 'Inactive'
+                activeTab === 'editor' ? 'active' : 'Inactive'
               }`}
             />
             <ZoButton
               onClick={() => {
-                setIsCode(false);
+                setActiveTab('preview');
               }}
               label="Preview"
               className={`html-template-details-header-right-button-container-each ${
-                isCode ? 'Inactive' : 'active'
+                activeTab === 'preview' ? 'active' : 'Inactive'
               }`}
             />
           </div>
@@ -46,6 +48,9 @@ export const HtmlTemplateContainer: React.FC = () => {
             className="html-template-details-header-right-clone"
           />
         </div>
+      </div>
+      <div>
+        <HtmlEditorNotepad activeTab={activeTab} />
       </div>
     </div>
   );
