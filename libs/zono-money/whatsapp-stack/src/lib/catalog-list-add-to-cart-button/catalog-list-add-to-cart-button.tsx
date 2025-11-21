@@ -134,10 +134,8 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={SVGS.MinusPrimaryCyan}
+          src={SVGS.MinusIconWhite}
           alt="semi-quantity-selector"
-          width={16}
-          height={16}
           onClick={(e) => {
             e.stopPropagation();
             onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId);
@@ -188,10 +186,8 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           />
         )}
         <img
-          src={SVGS.PlusPrimaryCyan}
+          src={SVGS.PlusIconWhite}
           alt="add-quantity"
-          width={16}
-          height={16}
           onClick={(e) => {
             e.stopPropagation();
             onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId);
