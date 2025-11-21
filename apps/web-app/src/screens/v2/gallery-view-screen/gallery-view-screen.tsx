@@ -22,18 +22,18 @@ export const GalleryViewScreen: React.FC = () => {
   const [selected, setSelected] = useState<string[]>([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [openShareSheet, setOpenShareSheet] = useState(false);
-  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
   const [isGeneratingSharePayload, setIsGeneratingSharePayload] =
     useState(false);
-  const [shareError, setShareError] = useState<string | null>(null);
-  const [shareInfoMessage, setShareInfoMessage] = useState<string | null>(null);
   const [imageTags, setImageTags] = useState<Record<string, CanvasTag[]>>({});
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [activeControlTab, setActiveControlTab] = useState<'shape' | 'color'>(
     'shape'
   );
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
+  // Maintain refs for all selected image containers
+  const selectedImageContainerRefs = useRef<Map<string, HTMLDivElement>>(
+    new Map()
+  );
 
   interface ActiveDragState {
     tagId: string | null;
@@ -54,6 +54,25 @@ export const GalleryViewScreen: React.FC = () => {
     latest: null,
   });
 
+  interface ActiveResizeState {
+    tagId: string | null;
+    element: HTMLDivElement | null;
+    container: HTMLDivElement | null;
+    initialScale: number;
+    initialDistance: number | null;
+    pointers: Map<number, { x: number; y: number }>;
+    raf: number | null;
+  }
+  const activeResizeRef = useRef<ActiveResizeState>({
+    tagId: null,
+    element: null,
+    container: null,
+    initialScale: 1,
+    initialDistance: null,
+    pointers: new Map(),
+    raf: null,
+  });
+
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
@@ -65,11 +84,27 @@ export const GalleryViewScreen: React.FC = () => {
     setSelected((prev) => {
       const alreadySelected = prev.includes(src);
       if (alreadySelected) {
+        // Remove ref when deselected
+        selectedImageContainerRefs.current.delete(src);
         return prev.filter((s) => s !== src);
       }
       return [...prev, src];
     });
   };
+
+  // Clean up refs when selection changes
+  useEffect(() => {
+    const currentSelected = new Set(selected);
+    const refsToRemove: string[] = [];
+    selectedImageContainerRefs.current.forEach((_, src) => {
+      if (!currentSelected.has(src)) {
+        refsToRemove.push(src);
+      }
+    });
+    refsToRemove.forEach((src) => {
+      selectedImageContainerRefs.current.delete(src);
+    });
+  }, [selected]);
 
   const openPreview = (startSrc?: string) => {
     if (startSrc) {
@@ -95,6 +130,7 @@ export const GalleryViewScreen: React.FC = () => {
     y: number;
     color: string;
     shape: CanvasTagShape;
+    scale: number;
   }
 
   interface SharePayload {
@@ -174,172 +210,175 @@ export const GalleryViewScreen: React.FC = () => {
     return luminance > 180;
   };
 
-  const captureCanvasImage = useCallback(async (): Promise<SharePayload> => {
-    const node = imageContainerRef.current;
+  const captureCanvasImage = useCallback(
+    async (containerRef?: HTMLDivElement | null): Promise<SharePayload> => {
+      const node = containerRef || imageContainerRef.current;
 
-    if (!node) {
-      throw new Error('Preview canvas not available');
-    }
-
-    // Always use the container's bounding rect for width/height
-
-    const rect = node.getBoundingClientRect();
-    const targetWidth = Math.round(rect.width);
-    const targetHeight = Math.round(rect.height);
-
-    const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
-    const computedStyles = window.getComputedStyle(node);
-    const backgroundColor =
-      computedStyles.backgroundColor &&
-      computedStyles.backgroundColor !== 'rgba(0, 0, 0, 0)'
-        ? computedStyles.backgroundColor
-        : '#000000';
-
-    const offscreenWrapper = document.createElement('div');
-
-    offscreenWrapper.style.width = `${targetWidth}px`;
-    offscreenWrapper.style.height = `${targetHeight}px`;
-
-    // FIX: Always set background for iOS/Safari PNG/JPG composition
-    offscreenWrapper.style.background = backgroundColor || '#111111';
-    offscreenWrapper.style.display = 'flex';
-    offscreenWrapper.style.transformOrigin = 'center center';
-    offscreenWrapper.style.transform = 'none';
-    offscreenWrapper.style.position = 'relative';
-    offscreenWrapper.style.alignItems = 'center';
-    offscreenWrapper.style.justifyContent = 'center';
-    offscreenWrapper.style.overflow = 'visible';
-    // offscreenWrapper.style.pointerEvents = 'none';
-    // offscreenWrapper.style.opacity = '0';
-    offscreenWrapper.style.zIndex = '0';
-
-    // deep clone
-    const clone = node.cloneNode(true) as HTMLDivElement;
-    clone.style.width = `${targetWidth}px`;
-    clone.style.height = `${targetHeight}px`;
-    clone.style.background = backgroundColor || '#111111';
-    clone.style.transform = 'none';
-    clone.style.transformOrigin = 'center center';
-    clone.style.display = 'flex';
-    clone.style.alignItems = 'center';
-    clone.style.justifyContent = 'center';
-    clone.style.aspectRatio = '3 / 4';
-
-    // Also, set background for .imageCanvas if present
-    const canvasDiv = clone.querySelector('[class*="imageCanvas"]');
-    if (canvasDiv) {
-      (canvasDiv as HTMLElement).style.background =
-        backgroundColor || '#111111';
-    }
-    // Fallback: set background for the main IMG as well
-    const cloneImg = clone.querySelector('img');
-    if (cloneImg && cloneImg instanceof HTMLImageElement) {
-      cloneImg.style.width = '100%';
-      cloneImg.style.height = '100%';
-      cloneImg.style.objectFit = 'cover';
-      cloneImg.width = targetWidth;
-      cloneImg.height = targetHeight;
-      // (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
-    }
-    // Defensive: Insert solid BG rect absolutely positioned as first child
-    const bgRect = document.createElement('div');
-    bgRect.style.position = 'absolute';
-    bgRect.style.inset = '0';
-    bgRect.style.zIndex = '99999999';
-    bgRect.style.pointerEvents = 'none';
-    bgRect.style.borderRadius = '16px'; // matches main container
-    clone.insertBefore(bgRect, clone.firstChild);
-    // Helper: Copy all computed styles (and children) from source to target
-    function copyComputedStyles(sourceEl: Element, targetEl: HTMLElement) {
-      const computed = window.getComputedStyle(sourceEl);
-      for (let i = 0; i < computed.length; i++) {
-        const key = computed[i];
-        try {
-          targetEl.style.setProperty(
-            key,
-            computed.getPropertyValue(key),
-            computed.getPropertyPriority(key)
-          );
-        } catch (err) {}
+      if (!node) {
+        throw new Error('Preview canvas not available');
       }
-    }
-    // --- Begin diagnostic for canvas tag overlays ---
-    const tagElems = clone.querySelectorAll('[class*="canvasTag"]');
-    if (tagElems.length === 0) {
-      // eslint-disable-next-line no-console
-      console.warn('No .canvasTag elements found in clone!');
-    } else {
-      tagElems.forEach((el) => {
-        const elem = el as HTMLElement;
-        // Find original
-        const original = node.querySelector(
-          `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`
-        );
-        if (original) {
-          copyComputedStyles(original, elem);
-          // Also style any .canvasTagContent child
-          const origContent = original.querySelector(
-            '[class*="canvasTagContent"]'
-          );
-          const cloneContent = elem.querySelector(
-            '[class*="canvasTagContent"]'
-          ) as HTMLElement | null;
-          if (origContent && cloneContent) {
-            copyComputedStyles(origContent, cloneContent);
-          }
+
+      // Always use the container's bounding rect for width/height
+
+      const rect = node.getBoundingClientRect();
+      const targetWidth = Math.round(rect.width);
+      const targetHeight = Math.round(rect.height);
+
+      const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+      const computedStyles = window.getComputedStyle(node);
+      const backgroundColor =
+        computedStyles.backgroundColor &&
+        computedStyles.backgroundColor !== 'rgba(0, 0, 0, 0)'
+          ? computedStyles.backgroundColor
+          : '#000000';
+
+      const offscreenWrapper = document.createElement('div');
+
+      offscreenWrapper.style.width = `${targetWidth}px`;
+      offscreenWrapper.style.height = `${targetHeight}px`;
+
+      // FIX: Always set background for iOS/Safari PNG/JPG composition
+      offscreenWrapper.style.background = backgroundColor || '#111111';
+      offscreenWrapper.style.display = 'flex';
+      offscreenWrapper.style.transformOrigin = 'center center';
+      offscreenWrapper.style.transform = 'none';
+      offscreenWrapper.style.position = 'relative';
+      offscreenWrapper.style.alignItems = 'center';
+      offscreenWrapper.style.justifyContent = 'center';
+      offscreenWrapper.style.overflow = 'visible';
+      // offscreenWrapper.style.pointerEvents = 'none';
+      // offscreenWrapper.style.opacity = '0';
+      offscreenWrapper.style.zIndex = '0';
+
+      // deep clone
+      const clone = node.cloneNode(true) as HTMLDivElement;
+      clone.style.width = `${targetWidth}px`;
+      clone.style.height = `${targetHeight}px`;
+      clone.style.background = backgroundColor || '#111111';
+      clone.style.transform = 'none';
+      clone.style.transformOrigin = 'center center';
+      clone.style.display = 'flex';
+      clone.style.alignItems = 'center';
+      clone.style.justifyContent = 'center';
+      clone.style.aspectRatio = '3 / 4';
+
+      // Also, set background for .imageCanvas if present
+      const canvasDiv = clone.querySelector('[class*="imageCanvas"]');
+      if (canvasDiv) {
+        (canvasDiv as HTMLElement).style.background =
+          backgroundColor || '#111111';
+      }
+      // Fallback: set background for the main IMG as well
+      const cloneImg = clone.querySelector('img');
+      if (cloneImg && cloneImg instanceof HTMLImageElement) {
+        cloneImg.style.width = '100%';
+        cloneImg.style.height = '100%';
+        cloneImg.style.objectFit = 'cover';
+        cloneImg.width = targetWidth;
+        cloneImg.height = targetHeight;
+        // (cloneImg as HTMLElement).style.background = backgroundColor || '#111111';
+      }
+      // Defensive: Insert solid BG rect absolutely positioned as first child
+      const bgRect = document.createElement('div');
+      bgRect.style.position = 'absolute';
+      bgRect.style.inset = '0';
+      bgRect.style.zIndex = '99999999';
+      bgRect.style.pointerEvents = 'none';
+      bgRect.style.borderRadius = '16px'; // matches main container
+      clone.insertBefore(bgRect, clone.firstChild);
+      // Helper: Copy all computed styles (and children) from source to target
+      function copyComputedStyles(sourceEl: Element, targetEl: HTMLElement) {
+        const computed = window.getComputedStyle(sourceEl);
+        for (let i = 0; i < computed.length; i++) {
+          const key = computed[i];
+          try {
+            targetEl.style.setProperty(
+              key,
+              computed.getPropertyValue(key),
+              computed.getPropertyPriority(key)
+            );
+          } catch (err) {}
         }
-      });
-    }
-    // Log structure for debug
-    console.log('Canvas clone for html-to-image:', clone.innerHTML);
-    // --- End diagnostic ---
-
-    offscreenWrapper.appendChild(clone);
-    document.body.appendChild(offscreenWrapper);
-
-    // Force layout to ensure pixels are painted (iOS Safari workaround)
-    await new Promise((resolve) => setTimeout(resolve, 20)); // short delay for paint
-
-    // Wait for ALL images in the clone to fully load (fixes iOS blank export)
-    const imgsInClone = Array.from(clone.querySelectorAll('img'));
-    await Promise.all(
-      imgsInClone
-        .filter((img) => img && !img.complete)
-        .map(
-          (img) =>
-            new Promise((resolve, reject) => {
-              img.onload = () => resolve(null);
-              img.onerror = reject;
-            })
-        )
-    );
-
-    try {
-      const blob = await toBlob(offscreenWrapper, {
-        cacheBust: true,
-        pixelRatio,
-        width: targetWidth,
-        height: targetHeight,
-
-        backgroundColor,
-        style: {
-          width: `${targetWidth}px`,
-          height: `${targetHeight}px`,
-          transform: 'none',
-          transformOrigin: 'top left',
-        },
-      });
-      if (!blob) {
-        throw new Error('Failed to generate edited image');
       }
-      const dataUrl = await blobToDataUrl(blob);
-      const fileName = `zotok-canvas-${Date.now()}.png`;
-      const file = new File([blob], fileName, { type: 'image/png' });
-      return { blob, file, dataUrl };
-    } finally {
-      offscreenWrapper.remove();
-    }
-  }, [blobToDataUrl]);
+      // --- Begin diagnostic for canvas tag overlays ---
+      const tagElems = clone.querySelectorAll('[class*="canvasTag"]');
+      if (tagElems.length === 0) {
+        // eslint-disable-next-line no-console
+        console.warn('No .canvasTag elements found in clone!');
+      } else {
+        tagElems.forEach((el) => {
+          const elem = el as HTMLElement;
+          // Find original
+          const original = node.querySelector(
+            `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`
+          );
+          if (original) {
+            copyComputedStyles(original, elem);
+            // Also style any .canvasTagContent child
+            const origContent = original.querySelector(
+              '[class*="canvasTagContent"]'
+            );
+            const cloneContent = elem.querySelector(
+              '[class*="canvasTagContent"]'
+            ) as HTMLElement | null;
+            if (origContent && cloneContent) {
+              copyComputedStyles(origContent, cloneContent);
+            }
+          }
+        });
+      }
+      // Log structure for debug
+      console.log('Canvas clone for html-to-image:', clone.innerHTML);
+      // --- End diagnostic ---
+
+      offscreenWrapper.appendChild(clone);
+      document.body.appendChild(offscreenWrapper);
+
+      // Force layout to ensure pixels are painted (iOS Safari workaround)
+      await new Promise((resolve) => setTimeout(resolve, 20)); // short delay for paint
+
+      // Wait for ALL images in the clone to fully load (fixes iOS blank export)
+      const imgsInClone = Array.from(clone.querySelectorAll('img'));
+      await Promise.all(
+        imgsInClone
+          .filter((img) => img && !img.complete)
+          .map(
+            (img) =>
+              new Promise((resolve, reject) => {
+                img.onload = () => resolve(null);
+                img.onerror = reject;
+              })
+          )
+      );
+
+      try {
+        const blob = await toBlob(offscreenWrapper, {
+          cacheBust: true,
+          pixelRatio,
+          width: targetWidth,
+          height: targetHeight,
+
+          backgroundColor,
+          style: {
+            width: `${targetWidth}px`,
+            height: `${targetHeight}px`,
+            transform: 'none',
+            transformOrigin: 'top left',
+          },
+        });
+        if (!blob) {
+          throw new Error('Failed to generate edited image');
+        }
+        const dataUrl = await blobToDataUrl(blob);
+        const fileName = `zotok-canvas-${Date.now()}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        return { blob, file, dataUrl };
+      } finally {
+        offscreenWrapper.remove();
+      }
+    },
+    [blobToDataUrl]
+  );
 
   const handleAddTag = (type: CanvasTagType) => {
     const activeImage = imgs[activeIndex];
@@ -385,6 +424,7 @@ export const GalleryViewScreen: React.FC = () => {
         y: 75,
         color: '#00000099',
         shape: 'rect',
+        scale: 1,
       };
       return {
         ...prev,
@@ -486,6 +526,12 @@ export const GalleryViewScreen: React.FC = () => {
         cancelAnimationFrame(dragState.raf);
         dragState.raf = null;
       }
+      const resizeState = activeResizeRef.current;
+      if (resizeState.raf !== null) {
+        cancelAnimationFrame(resizeState.raf);
+        resizeState.raf = null;
+      }
+      resetActiveResizeState();
     },
     []
   );
@@ -523,11 +569,39 @@ export const GalleryViewScreen: React.FC = () => {
     }));
   };
 
-  useEffect(() => {
-    if (!openShareSheet) {
-      setShareInfoMessage(null);
+  const handleScaleChange = useCallback(
+    (tagId: string, scale: number) => {
+      const activeImage = imgs[activeIndex];
+      if (!activeImage) return;
+      const clampedScale = clamp(scale, 0.5, 3);
+      updateTagForImage(activeImage.src, tagId, (tag) => ({
+        ...tag,
+        scale: clampedScale,
+      }));
+    },
+    [activeIndex, imgs, updateTagForImage]
+  );
+
+  const getDistance = (
+    p1: { x: number; y: number },
+    p2: { x: number; y: number }
+  ) => {
+    return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+  };
+
+  const resetActiveResizeState = () => {
+    const resizeState = activeResizeRef.current;
+    if (resizeState.raf !== null) {
+      cancelAnimationFrame(resizeState.raf);
     }
-  }, [openShareSheet]);
+    resizeState.tagId = null;
+    resizeState.element = null;
+    resizeState.container = null;
+    resizeState.initialScale = 1;
+    resizeState.initialDistance = null;
+    resizeState.pointers.clear();
+    resizeState.raf = null;
+  };
 
   function base64ToFile(base64: string, filename: string): File {
     const arr = base64.split(',');
@@ -544,9 +618,40 @@ export const GalleryViewScreen: React.FC = () => {
     return new File([u8arr], filename, { type: mime });
   }
 
+  const captureImageBySrc = useCallback(
+    async (src: string, targetIndex: number): Promise<File | null> => {
+      // Set this image as active to render it in preview
+      setActiveIndex(targetIndex);
+      setActiveTagId(null);
+      setActiveControlTab('shape');
+
+      // Wait for the preview to render
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setTimeout(resolve, 100); // Give time for DOM update and image load
+          });
+        });
+      });
+
+      try {
+        const payload = await captureCanvasImage();
+        const file = base64ToFile(
+          payload?.dataUrl,
+          `zotok-canvas-${targetIndex}.png`
+        );
+        return file;
+      } catch (error) {
+        console.error(`Failed to capture image ${src}:`, error);
+        return null;
+      }
+    },
+    [captureCanvasImage]
+  );
+
   const handleShareClick = useCallback(async () => {
-    if (isGeneratingSharePayload || imgs.length === 0) return;
-    setShareError(null);
+    if (isGeneratingSharePayload || imgs.length === 0 || selected.length === 0)
+      return;
     setIsGeneratingSharePayload(true);
 
     try {
@@ -557,17 +662,54 @@ export const GalleryViewScreen: React.FC = () => {
           requestAnimationFrame(() => resolve(null))
         );
       }
-      const payload = await captureCanvasImage();
-      setSharePayload(payload);
 
-      console.log('payload', payload?.dataUrl);
+      // Save original state
+      const originalActiveIndex = activeIndex;
+      const originalActiveTagId = activeTagId;
+      const originalControlTab = activeControlTab;
+      const wasPreviewOpen = isPreviewOpen;
 
-      const file = base64ToFile(payload?.dataUrl, 'zotok-canvas.png');
+      // Ensure preview is open to capture images
+      if (!wasPreviewOpen) {
+        setIsPreviewOpen(true);
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            setTimeout(resolve, 100); // Wait for preview to open
+          });
+        });
+      }
 
-      const activeImage = imgs[activeIndex];
-      const shareTitle = activeImage
-        ? `${activeImage.name} • ZoTok Catalogue`
-        : 'ZoTok Catalogue';
+      // Capture all selected images sequentially to avoid conflicts
+      const files: File[] = [];
+      try {
+        for (const src of selected) {
+          const imageIndex = imgs.findIndex((img) => img.src === src);
+          if (imageIndex < 0) continue;
+          const file = await captureImageBySrc(src, imageIndex);
+          if (file) {
+            files.push(file);
+          }
+        }
+      } finally {
+        // Restore original state
+        setActiveIndex(originalActiveIndex);
+        setActiveTagId(originalActiveTagId);
+        setActiveControlTab(originalControlTab);
+        if (!wasPreviewOpen) {
+          setIsPreviewOpen(false);
+        }
+      }
+
+      if (files.length === 0) {
+        console.error('No images were captured');
+        setIsGeneratingSharePayload(false);
+        return;
+      }
+
+      const shareTitle =
+        files.length > 1
+          ? `${files.length} Products • ZoTok Catalogue`
+          : 'ZoTok Catalogue';
       const shareText =
         selected.length > 1
           ? `Check out ${selected.length} products from ZoTok Catalogue!`
@@ -575,11 +717,10 @@ export const GalleryViewScreen: React.FC = () => {
 
       try {
         await navigator.share({
-          files: [file],
+          files: files,
           text: shareText,
           title: shareTitle,
         });
-        setSharePayload(null);
         setIsGeneratingSharePayload(false);
         return;
       } catch (error) {
@@ -595,19 +736,18 @@ export const GalleryViewScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to prepare share payload', error);
-      setShareError(
-        'We could not generate the edited image. Please try again in a moment.'
-      );
     } finally {
       setIsGeneratingSharePayload(false);
     }
   }, [
-    activeIndex,
     activeTagId,
-    captureCanvasImage,
+    activeIndex,
+    activeControlTab,
+    captureImageBySrc,
     imgs,
     isGeneratingSharePayload,
-    selected.length,
+    isPreviewOpen,
+    selected,
   ]);
 
   if (!folderId) {
@@ -625,6 +765,15 @@ export const GalleryViewScreen: React.FC = () => {
         return (
           <div key={img.src} className={styles.masonryItem} role="listitem">
             <div
+              ref={(el) => {
+                if (el && isSelected) {
+                  // Store ref for selected images
+                  selectedImageContainerRefs.current.set(img.src, el);
+                } else if (!isSelected) {
+                  // Remove ref when deselected
+                  selectedImageContainerRefs.current.delete(img.src);
+                }
+              }}
               className={styles.tile}
               aria-selected={isSelected}
               onClick={() => handleToggleSelect(img.src)}
@@ -664,6 +813,13 @@ export const GalleryViewScreen: React.FC = () => {
       event: React.PointerEvent<HTMLDivElement>,
       tagId: string
     ) => {
+      // Check if this is part of an active pinch gesture (2+ pointers)
+      const resizeState = activeResizeRef.current;
+      if (resizeState.pointers.size >= 2) {
+        // Let resize handler take over - we're in pinch mode
+        return;
+      }
+
       event.preventDefault();
       event.stopPropagation();
       handleTagSelection(tagId);
@@ -712,6 +868,13 @@ export const GalleryViewScreen: React.FC = () => {
       const handlePointerEnd = (endEvent: PointerEvent) => {
         if (endEvent.pointerId !== pointerId) return;
 
+        // Check if we're now in resize mode (2 pointers) - if so, let resize handle it
+        const resizeState = activeResizeRef.current;
+        if (resizeState.pointers.size >= 2) {
+          // We're in pinch mode, let resize handler take over
+          return;
+        }
+
         document.removeEventListener('pointermove', moveHandler);
         document.removeEventListener('pointerup', handlePointerEnd);
         document.removeEventListener('pointercancel', handlePointerEnd);
@@ -735,6 +898,119 @@ export const GalleryViewScreen: React.FC = () => {
         }
 
         resetActiveDragState();
+
+        // Clean up pointer from resize state if it was tracked
+        if (resizeState.pointers.has(pointerId)) {
+          resizeState.pointers.delete(pointerId);
+        }
+      };
+
+      document.addEventListener('pointermove', moveHandler, { passive: false });
+      document.addEventListener('pointerup', handlePointerEnd);
+      document.addEventListener('pointercancel', handlePointerEnd);
+    };
+
+    const onCanvasWheel = (
+      event: React.WheelEvent<HTMLDivElement>,
+      tagId: string
+    ) => {
+      if (!activeTagId || activeTagId !== tagId) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      const activeTag = imageTagsForActive.find((tag) => tag.id === tagId);
+      if (!activeTag) return;
+
+      const delta = event.deltaY > 0 ? -0.1 : 0.1;
+      const newScale = clamp(activeTag.scale + delta, 0.5, 3);
+      handleScaleChange(tagId, newScale);
+    };
+
+    const onCanvasPointerDownForResize = (
+      event: React.PointerEvent<HTMLDivElement>,
+      tagId: string
+    ) => {
+      // Only handle resize if tag is selected and we have 2 pointers
+      if (!activeTagId || activeTagId !== tagId) return;
+
+      const resizeState = activeResizeRef.current;
+      if (resizeState.pointers.size !== 2) return;
+
+      const container = imageContainerRef.current;
+      if (!container) return;
+
+      const pointerId = event.pointerId;
+      const tagElement = event.currentTarget.closest(
+        `[data-canvas-tag-id="${tagId}"]`
+      ) as HTMLDivElement;
+      if (!tagElement) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Start pinch gesture
+      const pointersArray = Array.from(resizeState.pointers.values());
+      const distance = getDistance(pointersArray[0], pointersArray[1]);
+      const activeTag = imageTagsForActive.find((tag) => tag.id === tagId);
+      resizeState.tagId = tagId;
+      resizeState.element = tagElement;
+      resizeState.container = container;
+      resizeState.initialScale = activeTag?.scale || 1;
+      resizeState.initialDistance = distance;
+      container.setPointerCapture(pointerId);
+
+      const moveHandler = (moveEvent: PointerEvent) => {
+        if (!resizeState.pointers.has(moveEvent.pointerId)) return;
+
+        if (moveEvent.cancelable) {
+          moveEvent.preventDefault();
+        }
+
+        resizeState.pointers.set(moveEvent.pointerId, {
+          x: moveEvent.clientX,
+          y: moveEvent.clientY,
+        });
+
+        if (resizeState.pointers.size === 2 && resizeState.initialDistance) {
+          const pointersArray = Array.from(resizeState.pointers.values());
+          const currentDistance = getDistance(
+            pointersArray[0],
+            pointersArray[1]
+          );
+          const scaleRatio = currentDistance / resizeState.initialDistance;
+          const newScale = clamp(resizeState.initialScale * scaleRatio, 0.5, 3);
+
+          if (resizeState.raf !== null) {
+            cancelAnimationFrame(resizeState.raf);
+          }
+          resizeState.raf = requestAnimationFrame(() => {
+            if (resizeState.tagId) {
+              handleScaleChange(resizeState.tagId, newScale);
+            }
+            resizeState.raf = null;
+          });
+        }
+      };
+
+      const handlePointerEnd = (endEvent: PointerEvent) => {
+        if (!resizeState.pointers.has(endEvent.pointerId)) return;
+
+        resizeState.pointers.delete(endEvent.pointerId);
+
+        if (
+          resizeState.container &&
+          resizeState.container.hasPointerCapture(endEvent.pointerId)
+        ) {
+          resizeState.container.releasePointerCapture(endEvent.pointerId);
+        }
+
+        if (resizeState.pointers.size < 2) {
+          document.removeEventListener('pointermove', moveHandler);
+          document.removeEventListener('pointerup', handlePointerEnd);
+          document.removeEventListener('pointercancel', handlePointerEnd);
+          // Reset resize state when we drop below 2 pointers
+          resetActiveResizeState();
+        }
       };
 
       document.addEventListener('pointermove', moveHandler, { passive: false });
@@ -815,6 +1091,7 @@ export const GalleryViewScreen: React.FC = () => {
                   '--canvas-shape-mask'
                 ] = `url(${SVGS.CanvasShapeActive})`;
               }
+              const tagScale = tag.scale ?? 1;
               return (
                 <div
                   key={tag.id}
@@ -825,13 +1102,60 @@ export const GalleryViewScreen: React.FC = () => {
                   style={{
                     left: `${tag.x}%`,
                     top: `${tag.y}%`,
-                    transform: 'translate(-50%, -50%)',
+                    transform: `translate(-50%, -50%) scale(${tagScale})`,
+                    transformOrigin: 'center center',
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleTagSelection(tag.id);
                   }}
-                  onPointerDown={(e) => onCanvasPointerDown(e, tag.id)}
+                  onPointerDown={(e) => {
+                    // For touch devices, track pointers for potential pinch gesture
+                    // but allow drag to work normally for single touch
+                    if (e.pointerType === 'touch') {
+                      const resizeState = activeResizeRef.current;
+                      // Track this pointer for potential pinch
+                      resizeState.pointers.set(e.pointerId, {
+                        x: e.clientX,
+                        y: e.clientY,
+                      });
+                      // If we now have 2 pointers, start resize and cancel drag
+                      if (resizeState.pointers.size === 2) {
+                        // Cancel any active drag for this tag
+                        const dragState = activeDragRef.current;
+                        if (
+                          dragState.tagId === tag.id &&
+                          dragState.pointerId !== null
+                        ) {
+                          // Release pointer capture and reset drag state
+                          if (
+                            dragState.container &&
+                            dragState.container.hasPointerCapture(
+                              dragState.pointerId
+                            )
+                          ) {
+                            dragState.container.releasePointerCapture(
+                              dragState.pointerId
+                            );
+                          }
+                          resetActiveDragState();
+                        }
+                        // Start resize
+                        onCanvasPointerDownForResize(e, tag.id);
+                      } else {
+                        // Single touch - allow drag
+                        onCanvasPointerDown(e, tag.id);
+                      }
+                    } else {
+                      // For mouse, just handle drag
+                      onCanvasPointerDown(e, tag.id);
+                    }
+                  }}
+                  onWheel={(e) => {
+                    if (isSelected) {
+                      onCanvasWheel(e, tag.id);
+                    }
+                  }}
                   role="button"
                   aria-label={`${tag.type} tag`}
                 >
@@ -1076,15 +1400,13 @@ export const GalleryViewScreen: React.FC = () => {
                 <div className={styles.headerSub}>{folderMeta?.name}</div>
               </>
             ) : (
-              <>
-                <div className={styles.headerTitleRow}>
-                  <img src={SVGS.FolderIcon} alt="folder" />
-                  <div className={styles.titleTextGroup}>
-                    <div className={styles.headerTitle}>{folderMeta?.name}</div>
-                    <div className={styles.headerSub}>{imgs.length} items</div>
-                  </div>
+              <div className={styles.headerTitleRow}>
+                <img src={SVGS.FolderIcon} alt="folder" />
+                <div className={styles.titleTextGroup}>
+                  <div className={styles.headerTitle}>{folderMeta?.name}</div>
+                  <div className={styles.headerSub}>{imgs.length} items</div>
                 </div>
-              </>
+              </div>
             )}
           </div>
           <div className={styles.headerRight} />
