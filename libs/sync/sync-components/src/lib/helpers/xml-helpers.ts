@@ -181,32 +181,34 @@ export const addTrialBalanceTags = (
     const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
     const match = dataCollectionRegex.exec(xmlResponse);
 
+    let updatedXml = xmlResponse;
+
     if (match) {
       const dataTagEnd = match.index + match[0].indexOf('<COLLECTION');
-      const beforeData = xmlResponse.substring(0, dataTagEnd);
-      const afterData = xmlResponse.substring(dataTagEnd);
+      const beforeData = updatedXml.substring(0, dataTagEnd);
+      const afterData = updatedXml.substring(dataTagEnd);
 
-      const currentDate = new Date()
-        .toISOString()
-        .slice(0, 10)
-        .replace(/-/g, '');
+      const typeTag = `
+        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>`;
 
-      const formattedDate = date.replace(/-/g, '');
-
-      const tagsToInsert = `
-        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
-        <FROMDATE>${formattedDate}</FROMDATE>
-        <TODATE>${currentDate}</TODATE>`;
-
-      return beforeData + tagsToInsert + afterData;
+      updatedXml = beforeData + typeTag + afterData;
     } else {
-      console.log(
-        'DATA and COLLECTION tags not found in trial balance response, returning original response'
-      );
-      return xmlResponse;
+      console.log('DATA and COLLECTION tags not found.');
     }
+
+    const dateTags = `
+      <FROMDATE>${date}</FROMDATE>
+      <TODATE>${date}</TODATE>`;
+
+    updatedXml = updatedXml.replace(
+      /<\/LEDGER>/gi,
+      `${dateTags}
+        </LEDGER>`
+    );
+
+    return updatedXml;
   } catch (error) {
-    console.error('Error adding trial balance tags:', error);
+    console.error('Error updating trial balance XML:', error);
     return xmlResponse;
   }
 };
@@ -413,7 +415,7 @@ const normalizeVoucherDate = (raw: string): string | null => {
   const month = d.slice(4, 6);
   const day = d.slice(6, 8);
 
-  return `${day}-${month}-${year}`;
+  return `${year}-${month}-${day}`;
 };
 
 export const updateLedgerNamesByDateFromVouchers = (
