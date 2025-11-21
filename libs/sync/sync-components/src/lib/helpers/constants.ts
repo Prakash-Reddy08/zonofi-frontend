@@ -573,6 +573,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'CONTRA',
       'JOURAL',
       'MEMORANDUM',
+      'REVERSING JOURNAL',
       'Sales',
       'Credit Note',
       'Debit Note',
@@ -582,6 +583,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'Contra',
       'Journal',
       'Memorandum',
+      'Reversing Journal',
     ]);
 
     const voucherTypeNamesSet = new Set<string>();
