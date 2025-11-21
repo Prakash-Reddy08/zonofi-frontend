@@ -1,6 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import styles from './share-bar.module.scss';
-import ShareRoundedIcon from '@mui/icons-material/ShareRounded';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { getImageBlobFromLambda } from '../folder-list/hooks/use-folder-list';
 
@@ -81,19 +80,20 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
       <div className={styles.shareBar}>
         <button
           className={styles.shareCta}
-          onClick={() =>
-            typeof (navigator as any).share === 'function'
-              ? tryNativeShare()
-              : setOpenSheet(true)
-          }
+          onClick={handleShareClick}
+          disabled={isLoading}
           aria-label={`Share ${selectedImages.length} ${
             selectedImages.length === 1 ? 'Image' : 'Images'
           }`}
         >
-          <img src={SVGS.ShareIcon} className={styles.shareIcon} />
-          <span>{`Share ${selectedImages.length} ${
-            selectedImages.length === 1 ? 'Image' : 'Images'
-          }`}</span>
+          <img src={SVGS.ShareIcon} className={styles.shareIcon} alt="Share" />
+          <span>
+            {isLoading
+              ? 'Preparing...'
+              : `Share ${selectedImages.length} ${
+                  selectedImages.length === 1 ? 'Image' : 'Images'
+                }`}
+          </span>
         </button>
       </div>
     </div>
