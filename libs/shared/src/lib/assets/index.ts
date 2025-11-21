@@ -885,8 +885,8 @@ import EditIconBlue from './svgs/edit-icon-blue.svg';
 // import SegmentSquareIcon from './svgs/segement-square-icon.svg';
 // import StandardSquareIcon from './svgs/standard-square-icon.svg';
 // import PinComponent from './svgs/un-pinned.svg?component';
-// import BroadcastIcon from './svgs/broadcast-icon.svg';
-// import CoworkingIcon from './svgs/coworking-icon.svg';
+import BroadcastIcon from './svgs/broadcast-icon.svg';
+import CoworkingIcon from './svgs/coworking-icon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1766,8 +1766,8 @@ export const SHARED_SVGS = {
   // SegmentSquareIcon,
   // StandardSquareIcon,
   // PinComponent,
-  // BroadcastIcon,
-  // CoworkingIcon,
+  BroadcastIcon,
+  CoworkingIcon,
 };
 
 export * from './svgs/sidebar-icons';
