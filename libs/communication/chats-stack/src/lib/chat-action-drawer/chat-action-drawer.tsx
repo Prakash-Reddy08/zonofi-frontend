@@ -68,7 +68,7 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { type, suggestions, timetoken } = actionDrawer;
+  const { type, customerId, timetoken } = actionDrawer;
 
   React.useEffect(() => {
     dispatch(
@@ -131,6 +131,14 @@ export const ChatActionDrawer: React.FC = () => {
       console.error(e);
     }
   };
+
+  if (
+    !customerId &&
+    (type === ChatActionType.SEND_LEDGER ||
+      type === ChatActionType.CREATE_ORDER)
+  ) {
+    return null;
+  }
 
   switch (type) {
     case ChatActionType.SEND_INVOICES:

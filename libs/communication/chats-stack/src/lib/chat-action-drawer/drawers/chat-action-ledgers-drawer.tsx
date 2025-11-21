@@ -354,7 +354,7 @@ export const ChatActionsLedgersDrawer: React.FC<
     if (actionDrawer?.open) {
       fetchCustomerLedgers({
         sellerWorkspaceId: workspaceId,
-        inviteId: currentChannel?.customerId || '',
+        inviteId: currentChannel?.customerId || actionDrawer?.customerId || '',
         startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         pageNo: 1,
