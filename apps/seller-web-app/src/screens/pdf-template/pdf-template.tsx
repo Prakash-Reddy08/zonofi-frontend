@@ -4,6 +4,7 @@ import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 import { usePdfTemplate } from './components/usePdfTemplate';
 import { useNavigate } from 'react-router-dom';
+import { HtmlTemplateContainer } from './components/html-template-container';
 
 export const PdfTemplate: React.FC = () => {
   const { items } = usePdfTemplate();
@@ -82,7 +83,7 @@ export const PdfTemplate: React.FC = () => {
         </div>
       </div>
       <div className="template-container-body">
-        <div className="template-container-body-empty">
+        {/* <div className="template-container-body-empty">
           <img
             src={SHARED_SVGS.htmlIcon}
             alt="htmlIcon"
@@ -96,7 +97,8 @@ export const PdfTemplate: React.FC = () => {
           <span className="template-container-body-empty-description primary-font-regular">
             Pick a template from the list to view or edit it
           </span>
-        </div>
+        </div> */}
+        <HtmlTemplateContainer />
       </div>
     </div>
   );
