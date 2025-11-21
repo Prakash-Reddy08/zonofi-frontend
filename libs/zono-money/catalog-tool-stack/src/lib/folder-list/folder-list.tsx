@@ -97,7 +97,7 @@ export const FolderList: React.FC = () => {
                 </div>
                 <div className={styles.folderMeta}>
                   <p>
-                    {f.date} • {(images as any)[f.id]?.length ?? 0} items
+                    {f.date} • {Math.max(0, f.items - 1)} items
                   </p>
                 </div>
               </div>

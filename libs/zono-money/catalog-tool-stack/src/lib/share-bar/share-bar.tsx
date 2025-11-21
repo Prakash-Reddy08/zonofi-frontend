@@ -1,42 +1,80 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import styles from './share-bar.module.scss';
 import ShareRoundedIcon from '@mui/icons-material/ShareRounded';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { getImageBlobFromLambda } from '../folder-list/hooks/use-folder-list';
+
+const SHARE_TITLE = 'Shared from ZoTok Catalogue';
 
 interface ShareBarProps {
   selectedImages: string[];
 }
 
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
-  const [openSheet, setOpenSheet] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const tryNativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Shared from ZoTok Catalogue',
-          text: 'Check out these products!',
-          files: [],
-          url: selectedImages[0],
-        });
-      } catch (e) {
-        console.error('Share failed', e);
-      }
+  const shareText = useMemo(() => {
+    if (selectedImages.length > 1) {
+      return `Check out ${selectedImages.length} products from ZoTok Catalogue!`;
     }
-  };
+    if (selectedImages.length === 1) {
+      return 'Check out this product from ZoTok Catalogue!';
+    }
+    return '';
+  }, [selectedImages]);
 
-  const shareWhatsApp = () => {
-    const text = encodeURIComponent(selectedImages.join(' '));
-    const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank');
-  };
+  const shareImageToWhatsapp = useCallback(
+    async (s3Urls: string[], caption = '') => {
+      try {
+        // Fetch all image blobs in parallel
+        const blobPromises = s3Urls.map((url) => getImageBlobFromLambda(url));
+        const blobs = await Promise.all(blobPromises);
 
-  const shareFacebook = () => {
-    const url = encodeURIComponent(selectedImages[0]);
-    const quote = encodeURIComponent('Check out these products!');
-    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
-    window.open(fbUrl, '_blank', 'noopener');
-  };
+        // Create File objects for all images
+        const files = blobs.map((blob, index) => {
+          const extension = blob.type?.split('/')[1] || 'jpg';
+          const filename = `image-${index + 1}.${extension}`;
+          return new File([blob], filename, {
+            type: blob.type || 'image/jpeg',
+          });
+        });
+
+        await navigator.share({
+          files: files,
+          text: caption || shareText,
+          title: SHARE_TITLE,
+        });
+
+        return true;
+      } catch (err) {
+        console.error('Share failed:', err);
+        return false;
+      }
+    },
+    [shareText]
+  );
+
+  const shareOptions = useCallback(async () => {
+    if (isLoading || selectedImages.length === 0) {
+      return;
+    }
+    setIsLoading(true);
+    try {
+      await shareImageToWhatsapp(selectedImages, shareText);
+    } catch (error) {
+      console.error('WhatsApp share failed', error);
+      // openWhatsAppFallback();
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isLoading, selectedImages, shareImageToWhatsapp, shareText]);
+
+  const handleShareClick = useCallback(async () => {
+    if (isLoading || selectedImages.length === 0) {
+      return;
+    }
+    shareOptions();
+  }, [isLoading, selectedImages.length, shareOptions]);
 
   return (
     <div className="catalog-tool">
@@ -57,23 +95,6 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
             selectedImages.length === 1 ? 'Image' : 'Images'
           }`}</span>
         </button>
-        {openSheet && (
-          <div className={styles.sheet} role="dialog" aria-modal="true">
-            <div className={styles.sheetContent}>
-              <div className={styles.sheetHeader}>Share via</div>
-              <div className={styles.sheetButtons}>
-                <button onClick={shareWhatsApp}>WhatsApp</button>
-                <button onClick={shareFacebook}>Facebook</button>
-                <button
-                  onClick={() => setOpenSheet(false)}
-                  className={styles.cancelBtn}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
