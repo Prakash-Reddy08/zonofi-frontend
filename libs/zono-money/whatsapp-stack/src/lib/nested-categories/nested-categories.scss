@@ -52,8 +52,8 @@
     padding: 3px 10px;
     border-radius: 50px;
     height: fit-content;
-    border: 1px solid #F0F0F0;
-    background-color: #F5F5F5;
+    border: 1px solid #f0f0f0;
+    background-color: #f5f5f5;
     font-size: 14px;
     font-weight: 400;
     line-height: 20px;
@@ -63,6 +63,8 @@
     display: flex;
     gap: 6px;
     justify-content: space-between;
+    color: #000;
+
     &.selected {
       background-color: #000000;
       color: #fff;
@@ -90,11 +92,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background-color: #ceeaf9;
-      border-color: #32a7e8;
-      img {
-        transform: rotate(180deg);
-      }
+      background-color: #000;
+      color: #fff;
     }
 
     .child-categories {

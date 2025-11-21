@@ -161,7 +161,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
                 onClickBack();
               }}
             >
-              <img src={SVGS.RightArrow} alt="" width={4} />{' '}
+              <img src={SVGS.LeftArrowWhite} alt="" width={4} />{' '}
               {activeParent?.name}
             </button>
             <div className="child-categories">
