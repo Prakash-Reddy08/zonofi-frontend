@@ -2,6 +2,7 @@ import React, { useMemo, useState, useCallback } from 'react';
 import styles from './share-bar.module.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { getImageBlobFromLambda } from '../folder-list/hooks/use-folder-list';
+import { useLocation } from 'react-router-dom';
 
 const SHARE_TITLE = 'Shared from ZoTok Catalogue';
 
@@ -11,6 +12,10 @@ interface ShareBarProps {
 
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+  const isQa =
+    location?.pathname?.includes('-qa') ||
+    !location?.pathname?.includes('mobile');
 
   const shareText = useMemo(() => {
     if (selectedImages.length > 1) {
@@ -26,7 +31,9 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     async (s3Urls: string[], caption = '') => {
       try {
         // Fetch all image blobs in parallel
-        const blobPromises = s3Urls.map((url) => getImageBlobFromLambda(url));
+        const blobPromises = s3Urls.map((url) =>
+          getImageBlobFromLambda(url, isQa)
+        );
         const blobs = await Promise.all(blobPromises);
 
         // Create File objects for all images

@@ -1400,15 +1400,13 @@ export const GalleryViewScreen: React.FC = () => {
                 <div className={styles.headerSub}>{folderMeta?.name}</div>
               </>
             ) : (
-              <>
-                <div className={styles.headerTitleRow}>
-                  <img src={SVGS.FolderIcon} alt="folder" />
-                  <div className={styles.titleTextGroup}>
-                    <div className={styles.headerTitle}>{folderMeta?.name}</div>
-                    <div className={styles.headerSub}>{imgs.length} items</div>
-                  </div>
+              <div className={styles.headerTitleRow}>
+                <img src={SVGS.FolderIcon} alt="folder" />
+                <div className={styles.titleTextGroup}>
+                  <div className={styles.headerTitle}>{folderMeta?.name}</div>
+                  <div className={styles.headerSub}>{imgs.length} items</div>
                 </div>
-              </>
+              </div>
             )}
           </div>
           <div className={styles.headerRight} />
