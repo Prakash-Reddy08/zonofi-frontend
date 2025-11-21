@@ -225,6 +225,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
     isSellerPath: true,
   },
+  PDF_TEMPLATE: {
+    path: '/admin/pdf-templates',
+    permissions: [],
+    isSellerPath: true,
+  },
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
     permissions: ['payments_read'],

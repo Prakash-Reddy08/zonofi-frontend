@@ -75,7 +75,7 @@ export const useGetChatActions = (
     isLockedCustomer,
     channelName,
   } = currentChannel || {};
-  const isChannel = !type?.includes('TH');
+  const isGroup = type === ChannelTypeEnum.GROUPTHREAD;
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
@@ -273,21 +273,20 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (isChannel) {
+  } else if (isGroup) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [
-          'scheme',
+          'invoice',
+          'ledger',
           'template',
-          'campaign',
-          'priceList',
           'sendDispatch',
           'sendOrderReceipt',
           'sendPaymentReceipt',
         ].includes(k)
       )
       .map(([k, v]) => ({ ...v, id: k as ChatActions }));
-    return isWeb() ? [...reqActions] : [...MEDIA_ACTIONS, ...reqActions];
+    return [...reqActions, ...MEDIA_ACTIONS];
   } else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>

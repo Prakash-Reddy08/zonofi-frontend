@@ -39,9 +39,6 @@ export function toImagesFormat(
     defaultLinkUrl?: string;
   }
 ): ImageItem[] {
-  const isImage = (n: string) =>
-    /\.(jpe?g|png|webp|gif|bmp|tiff|svg)$/i.test(n);
-
   const toTitle = (base: string) =>
     base
       .replace(/\.[^/.]+$/g, '') // strip extension
