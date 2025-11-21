@@ -6,7 +6,7 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 import {
   getRefreshToken,
   getToken,
@@ -36,7 +36,6 @@ export const baseQueryWithReAuth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any,
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
@@ -87,19 +86,5 @@ export const zonoApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_API,
   baseQuery: baseQueryWithReAuth,
   endpoints: () => ({}),
-  tagTypes: [
-    'User',
-    'Invoice',
-    'Invoices',
-    'PartyAccountBook',
-    'WorkSpaceDetails',
-    'CustomerInvite',
-    'Payment',
-    'BankAccount',
-    'UPIAccount',
-    'Rewards',
-    'Profile',
-    'Visits',
-    'FiledOps',
-  ],
+  tagTypes: ['User', 'CustomerInvite', 'FiledOps'],
 });

@@ -41,28 +41,25 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
-type Component = {
-  type: string;
-  example?: z.infer<typeof exampleSchema>;
-  format?: z.infer<typeof formatTypeSchema>;
-  text?: string;
-  buttons?: z.infer<typeof buttonSchema>[];
-  cards?: z.infer<typeof cardSchema>[];
-};
-
-export const componentSchema: z.ZodType<Component> = z.lazy(() =>
-  z.object({
-    type: z.string(),
-    example: exampleSchema.optional(),
-    format: formatTypeSchema.optional(),
-    text: z.string().optional(),
-    buttons: z.array(buttonSchema).optional(),
-    cards: z.array(cardSchema).optional(),
-  })
-);
-
 const cardSchema = z.object({
-  components: z.array(componentSchema),
+  components: z.array(
+    z.object({
+      type: z.string(),
+      example: exampleSchema.optional(),
+      format: formatTypeSchema.optional(),
+      text: z.string().optional(),
+      buttons: z.array(buttonSchema).optional(),
+    })
+  ),
+});
+
+export const componentSchema = z.object({
+  type: z.string(),
+  example: exampleSchema.optional(),
+  format: formatTypeSchema.optional(),
+  text: z.string().optional(),
+  buttons: z.array(buttonSchema).optional(),
+  cards: z.array(cardSchema).optional(),
 });
 
 export const parameterSchema = z.object({
