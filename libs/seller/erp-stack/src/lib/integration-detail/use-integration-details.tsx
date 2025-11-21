@@ -475,18 +475,31 @@ export const useIntegrationDetail = ({
                   onClick: () => onCopyToClipboard(item?.clientSecret),
                 },
                 {
-                  icon: SHARED_SVGS.DeactivateIconRed,
+                  // icon: SHARED_SVGS.DeactivateIconRed,
+                  // text: item?.isActive ? 'Deactivate' : 'Activate',
+                  icon: item?.isActive
+                    ? SHARED_SVGS.ToggleOff
+                    : SHARED_SVGS.EnableIcon,
                   text: item?.isActive ? 'Deactivate' : 'Activate',
+                  fontColor: item?.isActive ? '#DD360C' : '',
                   onClick: () =>
                     onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.TrashIconNew,
+                  icon: SHARED_SVGS.DeleteNewIcon,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
                   fontColor: '#DD360C',
                 },
               ]}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
             />
           ),
         };
