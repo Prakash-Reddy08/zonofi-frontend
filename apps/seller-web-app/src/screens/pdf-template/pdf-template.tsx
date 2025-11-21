@@ -4,7 +4,7 @@ import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 import { usePdfTemplate } from './components/usePdfTemplate';
 import { useNavigate } from 'react-router-dom';
-import { HtmlTemplateContainer } from './components/html-template-container';
+import { HtmlTemplateContainer } from './components/html-template-container/html-template-container';
 
 export const PdfTemplate: React.FC = () => {
   const { items } = usePdfTemplate();
