@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
-import { isNumber } from 'lodash';
+import { camelCase, isNumber, startCase } from 'lodash';
 import {
   ProductDetails,
   ProductFacetMap,
@@ -74,7 +74,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               </div>
             </div>
             <div className="product-title font-primary-semibold">
-              {productDetails?.title}
+              {startCase(camelCase(productDetails?.title))}
             </div>
 
             {productDetails?.promotions &&
