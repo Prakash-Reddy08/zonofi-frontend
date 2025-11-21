@@ -157,13 +157,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               alt="search"
               onClick={() => setShowSearch(true)}
             />
-            <img
-              src={SVGS.Camera}
-              alt="camera"
-              onClick={onOpenMediaSearch}
-              width={20}
-              height={19}
-            />
+            <img src={SVGS.Camera} alt="camera" onClick={onOpenMediaSearch} />
             <img
               src={
                 isCatalogueViewToggleDisabled
