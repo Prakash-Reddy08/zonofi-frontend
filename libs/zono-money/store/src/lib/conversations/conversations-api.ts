@@ -1,4 +1,4 @@
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   ConversationListRequest,
   ConversationListResponse,

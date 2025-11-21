@@ -1,5 +1,5 @@
 import { getQueryParams } from '@zonofi/common/functions/get-query-param';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   InvoiceDetailsRequest,
   Invoice,

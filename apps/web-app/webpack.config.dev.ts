@@ -11,14 +11,6 @@ export default composePlugins(
     config: Configuration,
     { options, context }: { options: any; context: any }
   ) => {
-    return applyDevConfig(config, 'zono-money', {
-      experiments: { outputModule: true },
-      externalsType: 'import',
-      output: {
-        ...config.output,
-        environment: { module: true, dynamicImport: true },
-        filename: '[name].[contenthash].js',
-      },
-    });
+    return applyDevConfig(config, 'zono-money');
   }
 );
