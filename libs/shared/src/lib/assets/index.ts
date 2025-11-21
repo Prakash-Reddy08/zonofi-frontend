@@ -887,6 +887,11 @@ import PinComponent from './svgs/un-pinned.svg?component';
 import BroadcastIcon from './svgs/broadcast-icon.svg';
 import CoworkingIcon from './svgs/coworking-icon.svg';
 
+import BookTextIcon from './svgs/book-text.svg';
+import LayoutTemplateIcon from './svgs/layout-template.svg';
+import PackageSearchIcon from './svgs/package-search.svg';
+import htmlIcon from './svgs/htmlIcon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1764,6 +1769,10 @@ export const SHARED_SVGS = {
   PinComponent,
   BroadcastIcon,
   CoworkingIcon,
+  PackageSearchIcon,
+  LayoutTemplateIcon,
+  BookTextIcon,
+  htmlIcon,
 };
 
 export * from './svgs/sidebar-icons';

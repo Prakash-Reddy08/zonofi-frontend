@@ -376,7 +376,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'FileManager',
       path: ALL_ROUTES.FILE_MANAGER.path,
-      activePaths: [ALL_ROUTES.FILE_MANAGER.path],
+      activePaths: [ALL_ROUTES.FILE_MANAGER.path, ALL_ROUTES.PDF_TEMPLATE.path],
     },
     // {
     //   key: 'gstPortal',

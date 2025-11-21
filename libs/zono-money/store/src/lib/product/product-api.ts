@@ -29,11 +29,12 @@ const ProductApi = zonoApi.injectEndpoints({
       ProductListResponse,
       ProductsRequest
     >({
-      query: (args) => ({
-        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}`,
+      query: ({ body, workspaceId, customerId, ...args }) => ({
+        url: `hub/commerce-v2/products/search/customer/${workspaceId}`,
         method: 'POST',
-        body: args.body,
-        params: { ...args.params, sellerWorkspaceId: args.workspaceId },
+        body: body,
+        customerId,
+        params: { ...args.params, sellerWorkspaceId: workspaceId },
       }),
     }),
     parseFile: builder.mutation<

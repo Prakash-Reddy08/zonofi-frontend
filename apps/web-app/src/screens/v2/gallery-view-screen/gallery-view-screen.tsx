@@ -54,6 +54,25 @@ export const GalleryViewScreen: React.FC = () => {
     latest: null,
   });
 
+  interface ActiveResizeState {
+    tagId: string | null;
+    element: HTMLDivElement | null;
+    container: HTMLDivElement | null;
+    initialScale: number;
+    initialDistance: number | null;
+    pointers: Map<number, { x: number; y: number }>;
+    raf: number | null;
+  }
+  const activeResizeRef = useRef<ActiveResizeState>({
+    tagId: null,
+    element: null,
+    container: null,
+    initialScale: 1,
+    initialDistance: null,
+    pointers: new Map(),
+    raf: null,
+  });
+
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
@@ -111,6 +130,7 @@ export const GalleryViewScreen: React.FC = () => {
     y: number;
     color: string;
     shape: CanvasTagShape;
+    scale: number;
   }
 
   interface SharePayload {
@@ -404,6 +424,7 @@ export const GalleryViewScreen: React.FC = () => {
         y: 75,
         color: '#00000099',
         shape: 'rect',
+        scale: 1,
       };
       return {
         ...prev,
@@ -505,6 +526,12 @@ export const GalleryViewScreen: React.FC = () => {
         cancelAnimationFrame(dragState.raf);
         dragState.raf = null;
       }
+      const resizeState = activeResizeRef.current;
+      if (resizeState.raf !== null) {
+        cancelAnimationFrame(resizeState.raf);
+        resizeState.raf = null;
+      }
+      resetActiveResizeState();
     },
     []
   );
@@ -540,6 +567,40 @@ export const GalleryViewScreen: React.FC = () => {
       ...tag,
       color,
     }));
+  };
+
+  const handleScaleChange = useCallback(
+    (tagId: string, scale: number) => {
+      const activeImage = imgs[activeIndex];
+      if (!activeImage) return;
+      const clampedScale = clamp(scale, 0.5, 3);
+      updateTagForImage(activeImage.src, tagId, (tag) => ({
+        ...tag,
+        scale: clampedScale,
+      }));
+    },
+    [activeIndex, imgs, updateTagForImage]
+  );
+
+  const getDistance = (
+    p1: { x: number; y: number },
+    p2: { x: number; y: number }
+  ) => {
+    return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+  };
+
+  const resetActiveResizeState = () => {
+    const resizeState = activeResizeRef.current;
+    if (resizeState.raf !== null) {
+      cancelAnimationFrame(resizeState.raf);
+    }
+    resizeState.tagId = null;
+    resizeState.element = null;
+    resizeState.container = null;
+    resizeState.initialScale = 1;
+    resizeState.initialDistance = null;
+    resizeState.pointers.clear();
+    resizeState.raf = null;
   };
 
   function base64ToFile(base64: string, filename: string): File {
@@ -752,6 +813,13 @@ export const GalleryViewScreen: React.FC = () => {
       event: React.PointerEvent<HTMLDivElement>,
       tagId: string
     ) => {
+      // Check if this is part of an active pinch gesture (2+ pointers)
+      const resizeState = activeResizeRef.current;
+      if (resizeState.pointers.size >= 2) {
+        // Let resize handler take over - we're in pinch mode
+        return;
+      }
+
       event.preventDefault();
       event.stopPropagation();
       handleTagSelection(tagId);
@@ -800,6 +868,13 @@ export const GalleryViewScreen: React.FC = () => {
       const handlePointerEnd = (endEvent: PointerEvent) => {
         if (endEvent.pointerId !== pointerId) return;
 
+        // Check if we're now in resize mode (2 pointers) - if so, let resize handle it
+        const resizeState = activeResizeRef.current;
+        if (resizeState.pointers.size >= 2) {
+          // We're in pinch mode, let resize handler take over
+          return;
+        }
+
         document.removeEventListener('pointermove', moveHandler);
         document.removeEventListener('pointerup', handlePointerEnd);
         document.removeEventListener('pointercancel', handlePointerEnd);
@@ -823,6 +898,119 @@ export const GalleryViewScreen: React.FC = () => {
         }
 
         resetActiveDragState();
+
+        // Clean up pointer from resize state if it was tracked
+        if (resizeState.pointers.has(pointerId)) {
+          resizeState.pointers.delete(pointerId);
+        }
+      };
+
+      document.addEventListener('pointermove', moveHandler, { passive: false });
+      document.addEventListener('pointerup', handlePointerEnd);
+      document.addEventListener('pointercancel', handlePointerEnd);
+    };
+
+    const onCanvasWheel = (
+      event: React.WheelEvent<HTMLDivElement>,
+      tagId: string
+    ) => {
+      if (!activeTagId || activeTagId !== tagId) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      const activeTag = imageTagsForActive.find((tag) => tag.id === tagId);
+      if (!activeTag) return;
+
+      const delta = event.deltaY > 0 ? -0.1 : 0.1;
+      const newScale = clamp(activeTag.scale + delta, 0.5, 3);
+      handleScaleChange(tagId, newScale);
+    };
+
+    const onCanvasPointerDownForResize = (
+      event: React.PointerEvent<HTMLDivElement>,
+      tagId: string
+    ) => {
+      // Only handle resize if tag is selected and we have 2 pointers
+      if (!activeTagId || activeTagId !== tagId) return;
+
+      const resizeState = activeResizeRef.current;
+      if (resizeState.pointers.size !== 2) return;
+
+      const container = imageContainerRef.current;
+      if (!container) return;
+
+      const pointerId = event.pointerId;
+      const tagElement = event.currentTarget.closest(
+        `[data-canvas-tag-id="${tagId}"]`
+      ) as HTMLDivElement;
+      if (!tagElement) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Start pinch gesture
+      const pointersArray = Array.from(resizeState.pointers.values());
+      const distance = getDistance(pointersArray[0], pointersArray[1]);
+      const activeTag = imageTagsForActive.find((tag) => tag.id === tagId);
+      resizeState.tagId = tagId;
+      resizeState.element = tagElement;
+      resizeState.container = container;
+      resizeState.initialScale = activeTag?.scale || 1;
+      resizeState.initialDistance = distance;
+      container.setPointerCapture(pointerId);
+
+      const moveHandler = (moveEvent: PointerEvent) => {
+        if (!resizeState.pointers.has(moveEvent.pointerId)) return;
+
+        if (moveEvent.cancelable) {
+          moveEvent.preventDefault();
+        }
+
+        resizeState.pointers.set(moveEvent.pointerId, {
+          x: moveEvent.clientX,
+          y: moveEvent.clientY,
+        });
+
+        if (resizeState.pointers.size === 2 && resizeState.initialDistance) {
+          const pointersArray = Array.from(resizeState.pointers.values());
+          const currentDistance = getDistance(
+            pointersArray[0],
+            pointersArray[1]
+          );
+          const scaleRatio = currentDistance / resizeState.initialDistance;
+          const newScale = clamp(resizeState.initialScale * scaleRatio, 0.5, 3);
+
+          if (resizeState.raf !== null) {
+            cancelAnimationFrame(resizeState.raf);
+          }
+          resizeState.raf = requestAnimationFrame(() => {
+            if (resizeState.tagId) {
+              handleScaleChange(resizeState.tagId, newScale);
+            }
+            resizeState.raf = null;
+          });
+        }
+      };
+
+      const handlePointerEnd = (endEvent: PointerEvent) => {
+        if (!resizeState.pointers.has(endEvent.pointerId)) return;
+
+        resizeState.pointers.delete(endEvent.pointerId);
+
+        if (
+          resizeState.container &&
+          resizeState.container.hasPointerCapture(endEvent.pointerId)
+        ) {
+          resizeState.container.releasePointerCapture(endEvent.pointerId);
+        }
+
+        if (resizeState.pointers.size < 2) {
+          document.removeEventListener('pointermove', moveHandler);
+          document.removeEventListener('pointerup', handlePointerEnd);
+          document.removeEventListener('pointercancel', handlePointerEnd);
+          // Reset resize state when we drop below 2 pointers
+          resetActiveResizeState();
+        }
       };
 
       document.addEventListener('pointermove', moveHandler, { passive: false });
@@ -902,6 +1090,7 @@ export const GalleryViewScreen: React.FC = () => {
                 tagStyle['--canvas-shape-mask'] =
                   `url(${SVGS.CanvasShapeActive})`;
               }
+              const tagScale = tag.scale ?? 1;
               return (
                 <div
                   key={tag.id}
@@ -912,13 +1101,60 @@ export const GalleryViewScreen: React.FC = () => {
                   style={{
                     left: `${tag.x}%`,
                     top: `${tag.y}%`,
-                    transform: 'translate(-50%, -50%)',
+                    transform: `translate(-50%, -50%) scale(${tagScale})`,
+                    transformOrigin: 'center center',
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleTagSelection(tag.id);
                   }}
-                  onPointerDown={(e) => onCanvasPointerDown(e, tag.id)}
+                  onPointerDown={(e) => {
+                    // For touch devices, track pointers for potential pinch gesture
+                    // but allow drag to work normally for single touch
+                    if (e.pointerType === 'touch') {
+                      const resizeState = activeResizeRef.current;
+                      // Track this pointer for potential pinch
+                      resizeState.pointers.set(e.pointerId, {
+                        x: e.clientX,
+                        y: e.clientY,
+                      });
+                      // If we now have 2 pointers, start resize and cancel drag
+                      if (resizeState.pointers.size === 2) {
+                        // Cancel any active drag for this tag
+                        const dragState = activeDragRef.current;
+                        if (
+                          dragState.tagId === tag.id &&
+                          dragState.pointerId !== null
+                        ) {
+                          // Release pointer capture and reset drag state
+                          if (
+                            dragState.container &&
+                            dragState.container.hasPointerCapture(
+                              dragState.pointerId
+                            )
+                          ) {
+                            dragState.container.releasePointerCapture(
+                              dragState.pointerId
+                            );
+                          }
+                          resetActiveDragState();
+                        }
+                        // Start resize
+                        onCanvasPointerDownForResize(e, tag.id);
+                      } else {
+                        // Single touch - allow drag
+                        onCanvasPointerDown(e, tag.id);
+                      }
+                    } else {
+                      // For mouse, just handle drag
+                      onCanvasPointerDown(e, tag.id);
+                    }
+                  }}
+                  onWheel={(e) => {
+                    if (isSelected) {
+                      onCanvasWheel(e, tag.id);
+                    }
+                  }}
                   role="button"
                   aria-label={`${tag.type} tag`}
                 >
