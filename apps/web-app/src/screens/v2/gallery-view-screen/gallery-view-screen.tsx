@@ -22,12 +22,8 @@ export const GalleryViewScreen: React.FC = () => {
   const [selected, setSelected] = useState<string[]>([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [openShareSheet, setOpenShareSheet] = useState(false);
-  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
   const [isGeneratingSharePayload, setIsGeneratingSharePayload] =
     useState(false);
-  const [shareError, setShareError] = useState<string | null>(null);
-  const [shareInfoMessage, setShareInfoMessage] = useState<string | null>(null);
   const [imageTags, setImageTags] = useState<Record<string, CanvasTag[]>>({});
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [activeControlTab, setActiveControlTab] = useState<'shape' | 'color'>(
@@ -523,12 +519,6 @@ export const GalleryViewScreen: React.FC = () => {
     }));
   };
 
-  useEffect(() => {
-    if (!openShareSheet) {
-      setShareInfoMessage(null);
-    }
-  }, [openShareSheet]);
-
   function base64ToFile(base64: string, filename: string): File {
     const arr = base64.split(',');
     const mimeMatch = arr[0].match(/:(.*?);/);
@@ -546,7 +536,6 @@ export const GalleryViewScreen: React.FC = () => {
 
   const handleShareClick = useCallback(async () => {
     if (isGeneratingSharePayload || imgs.length === 0) return;
-    setShareError(null);
     setIsGeneratingSharePayload(true);
 
     try {
@@ -558,8 +547,6 @@ export const GalleryViewScreen: React.FC = () => {
         );
       }
       const payload = await captureCanvasImage();
-      setSharePayload(payload);
-
       console.log('payload', payload?.dataUrl);
 
       const file = base64ToFile(payload?.dataUrl, 'zotok-canvas.png');
@@ -579,7 +566,6 @@ export const GalleryViewScreen: React.FC = () => {
           text: shareText,
           title: shareTitle,
         });
-        setSharePayload(null);
         setIsGeneratingSharePayload(false);
         return;
       } catch (error) {
@@ -595,9 +581,6 @@ export const GalleryViewScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to prepare share payload', error);
-      setShareError(
-        'We could not generate the edited image. Please try again in a moment.'
-      );
     } finally {
       setIsGeneratingSharePayload(false);
     }
