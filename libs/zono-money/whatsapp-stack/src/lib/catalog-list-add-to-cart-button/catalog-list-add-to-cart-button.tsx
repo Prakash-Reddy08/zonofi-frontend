@@ -105,7 +105,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           onClickAddBtn(e);
         }}
       >
-        <span>Add</span>
+        <span>View</span>
       </button>
     );
   }
@@ -117,16 +117,22 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       }qty-selector-container`}
     >
       <div className={`catalog-list-item${listView ? '-grid-' : '-'}delete`}>
-        <img
-          src={SVGS.DeleteRed}
-          alt="delete"
-          width={20}
-          height={20}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(item?.lineInOrder, seller?.workspaceId, inviteId);
-          }}
-        />
+        {item?.isDeleting ? (
+          <div className="catalog-list-item-qty-selector-loader">
+            <TailSpin width={15} />
+          </div>
+        ) : (
+          <img
+            src={SVGS.DeleteRed}
+            alt="delete"
+            width={20}
+            height={20}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(item?.lineInOrder, seller?.workspaceId, inviteId);
+            }}
+          />
+        )}
       </div>
 
       <div
@@ -134,10 +140,8 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={SVGS.MinusPrimaryCyan}
+          src={SVGS.MinusIconWhite}
           alt="semi-quantity-selector"
-          width={16}
-          height={16}
           onClick={(e) => {
             e.stopPropagation();
             onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId);
@@ -188,10 +192,8 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           />
         )}
         <img
-          src={SVGS.PlusPrimaryCyan}
+          src={SVGS.PlusIconWhite}
           alt="add-quantity"
-          width={16}
-          height={16}
           onClick={(e) => {
             e.stopPropagation();
             onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId);

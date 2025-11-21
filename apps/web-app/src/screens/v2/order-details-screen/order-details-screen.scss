@@ -287,10 +287,10 @@
   }
 
   &-qty-selector {
-    background-color: #ebf6fd;
-    border: 1px solid #32a7e8;
+    background-color: #000;
+    // border: 1px solid #32a7e8;
     border-bottom-width: 3px;
-    border-radius: 6px;
+    border-radius: 20px;
     font-size: 14px;
     height: 34px;
     width: 88px;
@@ -300,6 +300,10 @@
     justify-content: space-between;
     padding: 6px 8px;
     box-sizing: border-box;
+
+    input {
+      color: #fff;
+    }
 
     &-delete {
       display: flex;

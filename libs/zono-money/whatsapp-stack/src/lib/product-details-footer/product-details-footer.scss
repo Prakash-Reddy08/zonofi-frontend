@@ -3,7 +3,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   gap: 12px;
   background-color: white;
@@ -89,9 +89,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 1px solid rgba(0, 103, 255, 1);
-    border-bottom: 2px solid rgba(0, 103, 255, 1);
-    background-color: #e6f0ff;
+    background-color: #000;
     border-radius: 12px;
     padding: 8px 12px;
     width: 100%;
@@ -102,6 +100,7 @@
       background: transparent;
       width: 100%;
       text-align: center;
+      color: #fff;
     }
   }
 

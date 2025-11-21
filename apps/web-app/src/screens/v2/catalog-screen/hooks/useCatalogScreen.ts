@@ -655,13 +655,21 @@ export const useCatalogScreen = () => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      const isDeleting =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.quantity === 0;
       if (pvid) {
         setProductsList((prevState) => {
           return prevState?.map((i) => {
             if (i?.productVariantId === pvid) {
               return {
                 ...i,
-                isLoading: true,
+                ...(isDeleting
+                  ? {
+                      isDeleting: isDeleting,
+                    }
+                  : {
+                      isLoading: true,
+                    }),
               };
             }
             return i;
@@ -674,6 +682,7 @@ export const useCatalogScreen = () => {
           return {
             ...i,
             isLoading: false,
+            isDeleting: false,
           };
         });
       });
@@ -1009,39 +1018,29 @@ export const useCatalogScreen = () => {
           );
         }
       });
-      if (linesInOrder?.length !== 0) {
-        setProductsList((prevState) => {
-          return prevState?.map((item) => {
-            let isAddedToCart = false;
-            let addedQty = 0;
-            let lineInOrder: LineInOrder = null;
-            let selectedOrder = linesInOrder?.filter(
-              (line) => item?.productVariantId === line?.productVariantId
-            )?.[0];
-            let allVariantsQtyAddedToCart = linesInOrder
-              .filter((line) => item?.pvIds?.includes(line.productVariantId))
-              .reduce((sum, item) => sum + item?.quantity, 0);
-            if (selectedOrder) {
-              isAddedToCart = true;
-              addedQty = selectedOrder?.quantity;
-              lineInOrder = {
-                quantity: selectedOrder?.quantity,
-                orderId: selectedOrder?.orderId,
-                productVariantId: selectedOrder?.productVariantId,
-                orderLineId: selectedOrder?.orderLineId,
-                poFileId: selectedOrder?.poFileId,
-              };
-            }
-            return {
-              ...item,
-              isAddedToCart: isAddedToCart,
-              addedQty: addedQty,
-              lineInOrder: lineInOrder,
-              accQty: allVariantsQtyAddedToCart,
-            };
-          });
-        });
-      }
+
+      const orderMap = Object.fromEntries(
+        linesInOrder.map((line) => [line.productVariantId, line])
+      );
+
+      setProductsList((prev) =>
+        prev.map((product) => {
+          const selectedOrder = orderMap[product.productVariantId] || null;
+
+          const accQty = (product.pvIds || []).reduce(
+            (sum, id) => sum + (orderMap[id]?.quantity || 0),
+            0
+          );
+
+          return {
+            ...product,
+            isAddedToCart: Boolean(selectedOrder),
+            addedQty: selectedOrder?.quantity || 0,
+            lineInOrder: selectedOrder ? { ...selectedOrder } : null,
+            accQty,
+          };
+        })
+      );
     }
     if (cartSummaryAPIResponse?.isSuccess) {
       setOrderSummary({
