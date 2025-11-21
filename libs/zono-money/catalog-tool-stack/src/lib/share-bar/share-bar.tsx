@@ -38,8 +38,6 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
           });
         });
 
-        console.log('files27', files, blobs);
-
         await navigator.share({
           files: files,
           text: caption || shareText,
