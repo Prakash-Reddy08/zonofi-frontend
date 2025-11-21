@@ -404,3 +404,77 @@ export const extractExcludedStockGroupNames = (
   // Step 7: Return as array
   return Array.from(allExcluded);
 };
+
+const normalizeVoucherDate = (raw: string): string | null => {
+  const d = raw.trim();
+  if (!/^\d{8}$/.test(d)) return null;
+
+  const year = d.slice(0, 4);
+  const month = d.slice(4, 6);
+  const day = d.slice(6, 8);
+
+  return `${day}-${month}-${year}`;
+};
+
+export const updateLedgerNamesByDateFromVouchers = (
+  vouchersXml: string,
+  ledgerNamesSet: Set<string>,
+  ledgerNamesByDate: Map<string, Set<string>>
+) => {
+  if (!vouchersXml) return;
+
+  const collectionMatch = vouchersXml.match(
+    /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/
+  );
+  const collectionBody = collectionMatch?.[1];
+  if (!collectionBody) return;
+
+  // Iterate over each <VOUCHER>...</VOUCHER>
+  const voucherRegex = /<VOUCHER\b[^>]*>([\s\S]*?)<\/VOUCHER>/g;
+  let voucherMatch: RegExpExecArray | null;
+
+  while ((voucherMatch = voucherRegex.exec(collectionBody)) !== null) {
+    const voucherBody = voucherMatch[1];
+
+    const dateMatch = voucherBody.match(/<DATE[^>]*>([^<]+)<\/DATE>/);
+    const rawDate = dateMatch?.[1];
+    const normalizedDate = rawDate ? normalizeVoucherDate(rawDate) : null;
+    if (!normalizedDate) {
+      continue;
+    }
+
+    const partyRegex = /<PARTYLEDGERNAME[^>]*>([^<]+)<\/PARTYLEDGERNAME>/g;
+    let partyMatch: RegExpExecArray | null;
+    let hasCustomerForVoucher = false;
+
+    while ((partyMatch = partyRegex.exec(voucherBody)) !== null) {
+      const customerName = partyMatch[1]?.trim();
+      if (!customerName) continue;
+
+      if (!ledgerNamesByDate.has(normalizedDate)) {
+        ledgerNamesByDate.set(normalizedDate, new Set<string>());
+      }
+
+      const setForDate = ledgerNamesByDate.get(normalizedDate)!;
+
+      ledgerNamesSet.add(customerName);
+      setForDate.add(customerName);
+
+      hasCustomerForVoucher = true;
+    }
+
+    if (!hasCustomerForVoucher) {
+      console.log(
+        `No PARTYLEDGERNAME found for voucher on date ${normalizedDate}`
+      );
+    }
+  }
+
+  console.log(
+    'ledgerNamesByDate snapshot:',
+    Array.from(ledgerNamesByDate.entries()).map(([date, set]) => ({
+      date,
+      customers: Array.from(set),
+    }))
+  );
+};
