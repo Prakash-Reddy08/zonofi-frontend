@@ -1,9 +1,7 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import '../../campaign-detail/campaign-detail.scss';
 import {
+  useGetIsUserPermitted,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
@@ -162,25 +160,25 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-        )
-      ? 'Dynamic Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'SEGMENT'
-      ? 'Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'CUSTOMER_LIFE_CYCLE'
-      ? 'Life Cycles'
-      : 'Routes';
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : campaignAudienceResponse?.data?.data?.data?.[0]
+                ?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? 'Life Cycles'
+            : 'Routes';
 
   const checkboxData = {
     checkboxIcon: allCustomerSelection
       ? SHARED_SVGS.CheckBoxBlueSVG
       : selectedIds?.length > 0
-      ? currentPageIds?.every((x) => selectedIds?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+        ? currentPageIds?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
 
     handleCheckboxClick: () => {
       if (allCustomerSelection) {

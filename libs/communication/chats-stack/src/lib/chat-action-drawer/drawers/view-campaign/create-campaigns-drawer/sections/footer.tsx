@@ -75,8 +75,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 currentStep === 'Details'
                   ? 'Select Products'
                   : currentStep === 'Products'
-                  ? 'Select Customers'
-                  : 'Publish Now',
+                    ? 'Select Customers'
+                    : 'Publish Now',
               onClick: () => {
                 if (currentStep === 'Customers') {
                   onChange('publishNow', true);

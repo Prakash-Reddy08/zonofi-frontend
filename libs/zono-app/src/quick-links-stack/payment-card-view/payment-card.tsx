@@ -139,7 +139,7 @@ export const PaymentCard: React.FC<Props> = ({
               }
               sub={
                 item?.amountPaid
-                  ? getCalculatedAmount(item?.amountPaid?.toString())
+                  ? getCalculatedAmount(item?.amountPaid, true)
                   : 'N/A'
               }
             />

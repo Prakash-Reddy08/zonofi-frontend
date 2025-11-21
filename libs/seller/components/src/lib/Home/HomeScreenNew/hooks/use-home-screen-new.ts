@@ -1,9 +1,8 @@
 import {
   getTourDataFromFirbase,
   useAppSelector,
+  resetTourProgress,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import { resetTourProgress } from '@zonofi/seller-tour-stack';
 
 export const useHomeScreenNew = () => {
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);

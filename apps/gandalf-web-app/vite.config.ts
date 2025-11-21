@@ -1,26 +1,12 @@
 /// <reference types='vitest' />
-import { defineConfig, type Plugin } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import svgr from 'vite-plugin-svgr';
 import path from 'path';
+import { createViteConfig } from '../../tools/vite/vite.common';
+import { stripVQueryForDeps } from '../../tools/vite/vite.helpers';
 
-function stripVQueryForDeps(): Plugin {
-  return {
-    name: 'strip-v-query-for-deps',
-    configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        if (req.url?.startsWith('/node_modules/.vite/deps/')) {
-          const i = req.url.indexOf('?v=');
-          if (i !== -1) req.url = req.url.slice(0, i);
-        }
-        next();
-      });
-    },
-  };
-}
+const config = createViteConfig({
+  root: __dirname,
+  appName: 'gandalf',
 
-export default defineConfig({
   server: {
     port: 4200,
     host: 'localhost',
@@ -36,31 +22,30 @@ export default defineConfig({
     host: 'localhost',
   },
 
-  plugins: [
-    stripVQueryForDeps(),
-
-    // ✔ FIXED: Only process SVGs with ?component
-    svgr({
-      include: '**/*.svg?component',
-      svgrOptions: {
-        plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
-        svgoConfig: {
-          plugins: [{ name: 'removeViewBox', active: false }],
-        },
-        exportType: 'default',
-        namedExport: 'ReactComponent',
-        ref: false,
-        titleProp: true,
+  svgrPlugin: {
+    include: '**/*.svg?component',
+    svgrOptions: {
+      plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
+      svgoConfig: {
+        plugins: [
+          {
+            name: 'preset-default',
+            params: {
+              overrides: {
+                removeViewBox: false,
+              },
+            },
+          },
+        ],
       },
-    }),
-
-    react(),
-
-    nxViteTsPaths(),
-  ],
-
+      exportType: 'default',
+      namedExport: 'ReactComponent',
+      ref: false,
+      titleProp: true,
+    },
+  },
+  plugins: [stripVQueryForDeps()],
   resolve: {
-    dedupe: ['react', 'react-dom', 'react-redux', '@reduxjs/toolkit'],
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
       {
@@ -70,8 +55,6 @@ export default defineConfig({
       { find: 'react-native-localization', replacement: 'react-localization' },
       { find: 'react-native-maps', replacement: 'react-native-web-maps' },
       { find: 'victory-native', replacement: 'victory' },
-
-      // React Native mocks
       {
         find: 'react-native-fast-image',
         replacement: path.resolve(
@@ -147,6 +130,10 @@ export default defineConfig({
           '../../mocks/react-native-vector-icons'
         ),
       },
+      {
+        find: '@react-native-clipboard/clipboard',
+        replacement: path.resolve(__dirname, '../../mocks/clipboard.js'),
+      },
     ],
   },
 
@@ -166,16 +153,6 @@ export default defineConfig({
     exclude: ['react-native', 'react-native-blob-util'],
   },
 
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
-  },
-
   build: {
     target: 'esnext',
     minify: false,
@@ -186,3 +163,5 @@ export default defineConfig({
     },
   },
 });
+
+export default config;

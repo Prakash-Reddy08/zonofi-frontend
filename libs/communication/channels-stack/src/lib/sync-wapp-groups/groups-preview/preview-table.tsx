@@ -59,8 +59,8 @@ export const PreviewTable: React.FC<{
       selectedUsers?.length === selectedGroupCustomers?.length
         ? COMMS_SVGS.CheckboxCheckedSVG
         : selectedUsers?.length > 0
-        ? COMMS_SVGS.CheckboxNeutralSVG
-        : COMMS_SVGS.CheckboxUncheckedSVG,
+          ? COMMS_SVGS.CheckboxNeutralSVG
+          : COMMS_SVGS.CheckboxUncheckedSVG,
     handleCheckboxClick: () => {
       if (selectedUsers?.length > 0) {
         setSelectedUsers([]);

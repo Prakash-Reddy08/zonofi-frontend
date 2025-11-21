@@ -59,13 +59,13 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
 
   React.useEffect(() => {
     const filteredData = !_.isEmpty(searchText)
-      ? listItemsData?.listItems?.filter((data) =>
+      ? (listItemsData?.listItems?.filter((data) =>
           data?.name
             ?.toLowerCase()
             .replace(' ', '')
             .includes(searchText?.toLocaleLowerCase().replace(' ', ''))
-        ) ?? []
-      : listItemsData?.listItems ?? [];
+        ) ?? [])
+      : (listItemsData?.listItems ?? []);
     setFilteredListData(filteredData);
   }, [searchText]);
 
@@ -219,8 +219,8 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                                       ? '#fff'
                                       : '#4481B4'
                                     : theme.enableEdit
-                                    ? theme.input.label
-                                    : '#1D1D22',
+                                      ? theme.input.label
+                                      : '#1D1D22',
                               },
                             ]}
                           >

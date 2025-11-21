@@ -49,7 +49,7 @@ export const componentSchema: z.ZodType<any> = z.lazy(() =>
     text: z.string().optional(),
     buttons: z.array(buttonSchema).optional(),
     cards: z.array(cardSchema).optional(),
-  }),
+  })
 );
 
 const cardSchema = z.object({
@@ -88,7 +88,7 @@ export const templateSchemaV2 = z.object({
       type: z.string(),
       parameters: z.array(parameterSchema).optional(),
       buttons: z.array(buttonSchema).optional(),
-    }),
+    })
   ),
   name: z.string(),
   language: z.object({
@@ -148,7 +148,7 @@ export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
     ({ type, parameters = [] }) => ({
       type,
       parameters,
-    }),
+    })
   );
 
   return { [name]: { components: updatedComponents, params } };
@@ -180,11 +180,11 @@ export const transformSchemaV3toV1 = templateSchemaV3.transform((template) => {
           parameters.push({
             type: 'text',
             text,
-          }),
+          })
         );
       }
       return { type, parameters };
-    },
+    }
   );
 
   return { [name]: { components, params } };
@@ -196,7 +196,7 @@ export const noIntentTemplateSchema = z.record(
     url: z.string(),
     caption: z.string(),
     filename: z.string().optional(),
-  }),
+  })
 );
 
 export const messageTemplateSchema = z.record(z.string(), templateSchema);
@@ -213,5 +213,5 @@ export const mappedTemplateSchema = z.array(
     format: formatTypeSchema.optional(),
     text: z.string().optional(),
     parameters: z.array(parameterSchema),
-  }),
+  })
 );

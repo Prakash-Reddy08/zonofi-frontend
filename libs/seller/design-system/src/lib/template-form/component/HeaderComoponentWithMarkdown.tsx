@@ -147,8 +147,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
     selectedHeaderFormat === 'IMAGE'
       ? 'image/jpeg,image/png'
       : selectedHeaderFormat === 'VIDEO'
-      ? 'video/mp4,video/quicktime' // For VIDEO
-      : '*/*';
+        ? 'video/mp4,video/quicktime' // For VIDEO
+        : '*/*';
 
   //   get signed file url for uploading to s3 when publishing
   const handleHeaderMediaUpload = async (
@@ -463,8 +463,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           {selectedHeaderFormat === 'VIDEO'
                             ? 'Drop Video here or'
                             : selectedHeaderFormat === 'IMAGE'
-                            ? 'Drop Image here or'
-                            : 'Drop File here or'}{' '}
+                              ? 'Drop Image here or'
+                              : 'Drop File here or'}{' '}
                           <span
                             className="primary-font-semibold"
                             style={{ color: '#32A7E8', cursor: 'pointer' }}
@@ -557,8 +557,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       {selectedHeaderFormat === 'VIDEO'
                         ? 'MP4,3gp Upto 16MB'
                         : selectedHeaderFormat === 'IMAGE'
-                        ? 'JPG,PNG Upto 5MB'
-                        : 'PDF, XLSX, CSV Upto 100MB'}
+                          ? 'JPG,PNG Upto 5MB'
+                          : 'PDF, XLSX, CSV Upto 100MB'}
                     </span>
                   )}
                 </div>

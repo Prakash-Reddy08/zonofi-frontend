@@ -92,9 +92,7 @@ export const AssignTeamMemberScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {`${getMetricValue(totalTeamMembers)} ${upperCase(
-            Strings.TEAM_MEMBERS
-          )}`}
+          {`${getMetricValue(totalTeamMembers)} ${upperCase(Strings.TEAM_MEMBERS)}`}
         </Text>
         {memberLoading ? (
           <CampaignCustomerLoader
@@ -136,9 +134,7 @@ export const AssignTeamMemberScreen: React.FC<
       >
         <GradientButton
           onPress={onAssignTeamMember}
-          text={`${Strings.ASSIGN} ${getMetricValue(
-            allSelectedItems?.length
-          )} ${
+          text={`${Strings.ASSIGN} ${getMetricValue(allSelectedItems?.length)} ${
             allSelectedItems?.length > 1 ? Strings.MEMBERS2 : Strings.MEMBER
           }`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}

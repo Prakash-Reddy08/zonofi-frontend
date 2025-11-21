@@ -133,8 +133,8 @@ export const FooterComponentWithMarkdown: React.FC<{
               templateLanguage === 'en'
                 ? 'in english'
                 : templateLanguage === 'hi'
-                ? 'in hindi'
-                : ''
+                  ? 'in hindi'
+                  : ''
             }`}
             endAdornment={
               <span

@@ -16,6 +16,7 @@ import {
   valueRequired,
   emailValidate,
   nameLenValidation,
+  onlyDigits,
 } from '@zonofi/common';
 import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
 
@@ -82,17 +83,14 @@ export const CustomerFirmDetailsView: React.FC<
       spaceName: getSellerCustomer?.name || 'N.A.',
       companyEmail: getSellerCustomer?.email || 'N.A.',
       customerCode: getSellerCustomer?.distributorCode || 'N.A.',
-      companyPhone1:
-        !isEmpty(getSellerCustomer?.invite?.phone) &&
-        getSellerCustomer?.invite?.phone.length === 13
-          ? `${getSellerCustomer.invite.phone}`
-          : 'N.A.',
-      companyPhone2:
-        !isEmpty(getSellerCustomer?.invite?.phone2) &&
-        getSellerCustomer?.invite?.phone2.length === 13
-          ? `${getSellerCustomer.invite.phone2}`
-          : 'N.A.',
+      companyPhone1: !isEmpty(getSellerCustomer?.invite?.phone)
+        ? `+${getSellerCustomer?.invite?.phone}`
+        : 'N.A.',
+      companyPhone2: !isEmpty(getSellerCustomer?.invite?.phone2)
+        ? `+${getSellerCustomer?.invite?.phone2}`
+        : 'N.A.',
     };
+
     setFirmdetails(firmData);
   }, [getSellerCustomer]);
 
@@ -169,19 +167,13 @@ export const CustomerFirmDetailsView: React.FC<
         : Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
       field: FirmDetailsErrorKeys.COMPANY_PHONE1,
-      maxLength: 10,
-      prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
-      validationRules: [valueRequired, mobileNumberValidate],
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
       value: firmDetailsState?.companyPhone2,
       field: FirmDetailsErrorKeys.COMPANY_PHONE2,
-      maxLength: 10,
-      prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
-      validationRules: [mobileNumberValidate],
     },
   ];
 
@@ -226,7 +218,7 @@ export const CustomerFirmDetailsView: React.FC<
     },
   ];
 
-  const onSaveDetails = (updatedData: any, title: string) => {
+  const onSaveDetails = (updatedData: any, title?: string) => {
     if (title === Strings.FIRM_DETAILS) {
       dispatch(
         updateShowLoaderState({

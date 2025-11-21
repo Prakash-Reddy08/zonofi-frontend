@@ -231,8 +231,8 @@ export const ConversationHeaderRightSection: React.FC<
                   {cartSummaryResponse?.isLoading
                     ? '...'
                     : cartCount > 999
-                    ? '999+'
-                    : cartCount}
+                      ? '999+'
+                      : cartCount}
                 </span>
               </div>
             </div>

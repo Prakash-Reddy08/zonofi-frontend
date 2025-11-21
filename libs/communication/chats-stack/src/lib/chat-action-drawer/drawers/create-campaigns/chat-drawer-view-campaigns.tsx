@@ -155,12 +155,8 @@ export const ChatDrawerForViewCampaign: React.FC<
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        startDate: `${moment(dateSelectionRange?.startDate).format(
-          'YYYY-MM-DD'
-        )} 00:00:00`,
-        endDate: `${moment(dateSelectionRange?.endDate).format(
-          'YYYY-MM-DD'
-        )} 23:59:59`,
+        startDate: `${moment(dateSelectionRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment(dateSelectionRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       },
       body: {
         ...(status ? { status } : {}),
@@ -372,8 +368,8 @@ export const ChatDrawerForViewCampaign: React.FC<
         item?.imagePreview === 'LIST'
           ? 'One Frame'
           : item?.imagePreview === 'CUSTOM'
-          ? 'Custom'
-          : 'Carousel',
+            ? 'Custom'
+            : 'Carousel',
       createdDate: (
         <span className="comms-font-size-regular">
           {' '}

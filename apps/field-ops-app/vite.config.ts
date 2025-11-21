@@ -1,10 +1,7 @@
-import { defineConfig, splitVendorChunkPlugin } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-import svgr from 'vite-plugin-svgr';
 import { analyzer } from 'vite-bundle-analyzer';
+import { createViteConfig } from '../../tools/vite/vite.common';
 
 const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   strategies: 'injectManifest',
@@ -57,9 +54,9 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   },
 };
 
-export default defineConfig({
+export default createViteConfig({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/demo-field-ops-app',
+  appName: 'field-ops-app',
   base: '/',
   server: {
     host: '0.0.0.0',
@@ -71,46 +68,27 @@ export default defineConfig({
       ],
     },
   },
+  svgrPlugin: {
+    svgrOptions: { exportType: 'named' },
+    include: ['**/svg-kit/src/icons/**/*.svg'],
+  },
   plugins: [
-    react(),
-    svgr({
-      svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
-    }),
-    nxViteTsPaths(),
     VitePWA(VitePWAPluginOptions),
-    splitVendorChunkPlugin(),
     analyzer({
       analyzerMode: 'json',
     }),
   ],
-  // build: {
-  //   rollupOptions: {
-  //     output: {
-  //       manualChunks(id) {
-  //         if (id.includes('node_modules')) {
-  //           // extract package name dynamically from path
-  //           const parts = id.split('node_modules/')[1].split('/');
-  //           const pkgName = parts[0].startsWith('@')
-  //             ? parts.slice(0, 2).join('/')
-  //             : parts[0];
-  //           return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
-  //         }
-  //       },
-  //     },
-  //   },
-  // },
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-  },
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // Replicate splitVendorChunkPlugin behavior
+          if (id.includes('node_modules')) {
+            return 'vendor';
+          }
+        },
+      },
+    },
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],

@@ -158,7 +158,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
               ? value
                 ? `${getCurrencySign()} ${value}`
                 : ''
-              : value ?? ''
+              : (value ?? '')
           }
           onChange={(e) => {
             const input = e.target.value;

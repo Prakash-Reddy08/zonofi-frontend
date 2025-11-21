@@ -1,4 +1,3 @@
-import { AgentFlowOptIn } from './../../../../seller/rtk-store/src/lib/agent/model';
 import { useEffect, useMemo, useState } from 'react';
 import { StepObject } from './interface';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +19,7 @@ import {
   useLogoutMutation,
   finService,
   AgentFlowStep,
+  AgentFlowOptIn,
 } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,

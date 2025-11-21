@@ -43,9 +43,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DueTodayByCustomersRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/due-today-by-customer`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/due-today-by-customer`,
           method: 'GET',
           params: params,
         };
@@ -70,9 +68,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: CollectionByTeamMemberRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/today-collection-by-member`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/today-collection-by-member`,
           method: 'GET',
           params: params,
         };
@@ -108,9 +104,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DueTodayByCustomersRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/due-by-customer-report`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/due-by-customer-report`,
           method: 'GET',
           params: params,
         };
@@ -122,9 +116,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: CollectionByTeamMemberRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/dueOfTeamMember`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/dueOfTeamMember`,
           method: 'GET',
           params: params,
         };
@@ -136,9 +128,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: CustomerLedgerSummaryReq) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/customer-ledger-summary`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/customer-ledger-summary`,
           method: 'GET',
           params: params,
         };
@@ -162,9 +152,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: CollectionByTeamMemberRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/dueOfTeamMember/download`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/dueOfTeamMember/download`,
           method: 'GET',
           params: params,
           responseHandler: (response) => {
@@ -176,9 +164,7 @@ export const daybookApi = Api.injectEndpoints({
     downloadDueByCustomers: builder.query<any, CollectionByTeamMemberRequest>({
       query(params: CollectionByTeamMemberRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/due-by-customer-report/download`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/due-by-customer-report/download`,
           method: 'GET',
           params: params,
           responseHandler: (response) => {
@@ -190,9 +176,7 @@ export const daybookApi = Api.injectEndpoints({
     downloadDueByRoutes: builder.query<any, CollectionByTeamMemberRequest>({
       query(params: CollectionByTeamMemberRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/due-by-route/download`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/due-by-route/download`,
           method: 'GET',
           params: params,
           responseHandler: (response) => {
@@ -239,9 +223,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: CollectionByTeamMemberRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}reports/daybook/customer-ledger-summary/download`,
+          url: `${getConfigValue('API_ENDPOINT')}reports/daybook/customer-ledger-summary/download`,
           method: 'GET',
           params: params,
           responseHandler: (response) => {

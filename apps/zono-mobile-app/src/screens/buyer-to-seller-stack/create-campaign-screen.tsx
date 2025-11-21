@@ -52,7 +52,7 @@ export const CreateCampaignScreen: React.FC<
 
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
-  const { createCampaignViaTemplate, isLoading } = useNewCreateCampaignApi();
+  // const { createCampaignViaTemplate, isLoading } = useNewCreateCampaignApi();
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
@@ -281,7 +281,7 @@ export const CreateCampaignScreen: React.FC<
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
-            isLoading={isNewCampaign ? false : isLoading}
+            // isLoading={isNewCampaign ? false : isLoading}
           />
         </View>
       )}

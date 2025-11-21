@@ -98,11 +98,7 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
           <ArrowRight
             width={16}
             height={16}
-            color={`${
-              currentImgInCarousal > carousalItems.length - 2
-                ? '#8C8C8C'
-                : '#000000'
-            }`}
+            color={`${currentImgInCarousal > carousalItems.length - 2 ? '#8C8C8C' : '#000000'}`}
           />
         </View>
       </View>

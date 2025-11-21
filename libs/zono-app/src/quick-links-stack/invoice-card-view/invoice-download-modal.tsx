@@ -1,10 +1,5 @@
 import { forwardRef, Ref, useMemo } from 'react';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { globalStyles } from '../../styles';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Strings } from '../../locales';
 import { DownloadFileUrlData } from '../../hooks';
 import {
@@ -13,7 +8,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, DownloadView } from '../../common';
-import { isIos } from '@zonofi/common';
 
 interface DownloadInvoice {
   invoiceId: string;
@@ -28,13 +22,6 @@ interface InvoiceDownloadModalProps {
 export const InvoiceDownloadModal = forwardRef(
   (props: InvoiceDownloadModalProps, ref: Ref<BottomSheetModal>) => {
     const { invoices, onClose: onCloseModal } = props;
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -65,26 +52,18 @@ export const InvoiceDownloadModal = forwardRef(
           startDate: '',
           endDate: '',
         },
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         onBackdropPress={onClose}
         enablePanDownToClose={true}
+        enableDynamicSizing
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            isIos() ? globalStyles.pB20 : globalStyles.pB10,
-          ]}
-        >
+        <BottomSheetView>
           <DownloadView
             title={Strings.SAVE_X.replace('X', Strings.INVOICES)}
             data={data}

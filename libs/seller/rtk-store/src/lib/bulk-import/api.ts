@@ -1,9 +1,7 @@
 import { Api } from '../api';
-import {
-  ListInputItemOptions,
-  addListInputItems,
-  mapDataToInputItems,
-} from '../filter';
+import { mapDataToInputItems } from '../filter/helpers';
+import { ListInputItemOptions } from '../filter/model';
+import { addListInputItems } from '../filter/slice';
 import {
   BulkImportDataRequest,
   BulkImportDataResponse,
@@ -12,7 +10,6 @@ import {
   BulkRecordMappingStatusTextEnum,
   BulkUploadRequest,
   DownloadErpFileRequest,
-  DownloadErpFileResponse,
   ERPUploadBatchUpdateRequest,
   ERPUploadBatchUpdateResponse,
   ErpFileUploadRequest,

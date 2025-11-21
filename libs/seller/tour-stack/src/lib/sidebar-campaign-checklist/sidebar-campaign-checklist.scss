@@ -64,7 +64,9 @@
   }
 
   &.Mui-expanded {
-    transition: background 0.3s ease-in-out, opacity 0.3s ease-in-out !important;
+    transition:
+      background 0.3s ease-in-out,
+      opacity 0.3s ease-in-out !important;
   }
 
   &.MuiPaper-root

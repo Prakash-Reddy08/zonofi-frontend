@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { isIos, UploadToS3 } from '@zonofi/common';
+import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
@@ -172,16 +172,11 @@ export const UploadInvoiceScreen: React.FC<
       },
       body: {
         workspaceId: workspaceId,
-        customerId: '',
+        customerId: customerId ?? '',
         pageNo: 1,
         pageSize: 20,
         searchKeyword: '',
-        includeSummary: false,
-        includeInvoice: false,
-        includeCustomer: false,
-        includeStatus: false,
-        includeCFA: false,
-        includeDivision: false,
+        includeInvoice: true,
         skip: 1,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',

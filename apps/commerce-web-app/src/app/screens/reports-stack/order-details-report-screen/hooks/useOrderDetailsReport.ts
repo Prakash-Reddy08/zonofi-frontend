@@ -112,8 +112,8 @@ export const useOrderDetailsReport = () => {
       type === 'search'
         ? orderReportSearchReq
         : type === 'enter'
-        ? orderReportEnterReq
-        : orderReportReq;
+          ? orderReportEnterReq
+          : orderReportReq;
     apiRequest && apiRequest(payload);
   };
   console.log('orderFilters', appliedSiftFilters);

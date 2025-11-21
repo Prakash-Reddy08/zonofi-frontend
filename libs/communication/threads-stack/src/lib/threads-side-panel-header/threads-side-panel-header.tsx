@@ -180,23 +180,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
           gap: 8,
-          // justifyContent: 'space-between',
-          // display: 'flex',
-          // flex: 1
         }}
       >
-        {/* <div>
-          <span 
-            className='comms-font-size-sub-heading primary-font-semibold'
-            style={{
-              marginLeft: '20px',
-              letterSpacing: '0.03em'
-            }}>
-              Threads
-          </span>
-        </div> */}
-
-        {/* <div style={{display: 'flex', alignItems: 'center'}}> */}
         <div className="thread-left-spotlight-tooltip-container">
           <button
             onClick={() => openSpotlightSearch()}
@@ -230,7 +215,6 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             </Button>
           </div>
         ) : null}
-
         {loggedInUserType === 'principal' && (
           <Tooltip title="Settings">
             <Button
@@ -346,13 +330,11 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             </Grow>
           )}
         </Popper>
-        {/* </div>         */}
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}
       />
-
       <Modal
         open={openModal}
         onClickClose={() => setOpenModal(false)}

@@ -54,5 +54,10 @@
   "MESSAGE_COPIED_SUCCESS": "Message has been successfully copied to clipboard",
   "FILE_PARSED": "File parsed",
   "FILE_PARSED_SUCCESS": "File has been successfully parsed",
-  "SEND": "SEND"
+  "SEND": "Send",
+  "SEND_ORDERS": "Send Orders",
+  "VIEW_ALL": "View All",
+  "CHAT_INPUT_PLACEHOLDER_TEMPLATE_ONLY": "You can send only template messages",
+  "CHAT_INPUT_PLACEHOLDER_INTERNAL": "Type Note...",
+  "CHAT_INPUT_PLACEHOLDER_DEFAULT": "Type message..."
 }

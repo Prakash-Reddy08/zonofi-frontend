@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { invoiceApi } from './api';
 import { Customer, SelectedInvoices } from './model';
 
@@ -9,7 +9,7 @@ export interface statusObject {
   id: string;
   value: string;
 }
-export interface InitialState {
+export interface InvoiceState {
   customerInvoiceItem: Customer;
   selectedInvoiceItems: SelectedInvoices[];
   amountToPay: number;
@@ -18,7 +18,7 @@ export interface InitialState {
   companyCodeMap: Record<string, string>;
 }
 
-export const initialState: InitialState = {
+export const initialState: InvoiceState = {
   customerInvoiceItem: {
     sellerWorkspaceId: '',
     inviteId: '',
@@ -95,7 +95,7 @@ export const {
   setCustomerSearch,
 } = invoiceSlice.actions;
 
-export const getInvoiceSliceState = (rootState: RootState): InitialState =>
+export const getInvoiceSliceState = (rootState: RootState): InvoiceState =>
   rootState[INVOICE_FEATURE_KEY];
 
 export const getCustomerInvoiceItemData = createSelector(

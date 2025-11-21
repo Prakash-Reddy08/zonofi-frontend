@@ -86,9 +86,7 @@ export const WelcomeModal = ({ onClose, tradeName }: WelcomeModalProps) => {
         <div className="welcome-modal-container-content">
           <div className="welcome-modal-container-header">
             <img src={SHARED_PNGS.WelcomeCup} alt="" className="header-image" />
-            <span className="modal-heading primary-font-bold">
-              {`Welcome! ${tradeName}`}
-            </span>
+            <span className="modal-heading primary-font-bold">{`Welcome! ${tradeName}`}</span>
             <span className="modal-description primary-font-semibold">
               You have taken the first step towards digital transformation. Pick
               any one of the following to get started!

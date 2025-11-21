@@ -296,8 +296,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     customerId: string,
     isUnMapped?: boolean
   ) => {
-    console.log('inUnMapped', isUnMapped, customerId, sellerWorkspaceId);
-    console.log('selectedLine', selectedLine);
     const payload = {
       workspaceId: sellerWorkspaceId,
       body: {

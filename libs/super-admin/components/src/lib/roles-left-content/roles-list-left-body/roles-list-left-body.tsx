@@ -75,8 +75,8 @@ const RolesListLeftBody = (props: Props) => {
             isSelected
               ? 'roleListItemSelected'
               : isCreateRoleState
-              ? 'roleListItemDisabled'
-              : 'roleListItem'
+                ? 'roleListItemDisabled'
+                : 'roleListItem'
           }
         >
           {/* {selectedRoleData?.id}

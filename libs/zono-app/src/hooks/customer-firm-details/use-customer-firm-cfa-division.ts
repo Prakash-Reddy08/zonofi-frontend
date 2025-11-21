@@ -1,5 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { DivisionDaum, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  CustomerSearchCFA,
+  DivisionDaum,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   dispatch,
   getDivisionListData,
@@ -25,8 +29,9 @@ export const useCustomerFirmCfaDivision = ({
   const divisionData = useAppSelector(getDivisionListData);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
 
-  const [cfaData, setCfaData] = useState([]);
+  const [cfaData, setCfaData] = useState<CustomerSearchCFA[] | undefined>([]);
   const [editCfaId, setEditCfaId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const { cfa } = getSellerCustomer ?? {};
   const totalCFAs = cfa?.length || '0';
@@ -36,9 +41,20 @@ export const useCustomerFirmCfaDivision = ({
   );
 
   useEffect(() => {
+    let timer: NodeJS.Timeout;
+
     if (!isEmpty(cfa)) {
       setCfaData(cfa);
+      timer = setTimeout(() => {
+        setLoading(false);
+      }, 200);
     }
+
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
   }, [cfa]);
 
   const handleEditPress = (id: string) => {
@@ -124,5 +140,6 @@ export const useCustomerFirmCfaDivision = ({
     onSaveCfaDivisionsPress,
     onRemoveCfaPress,
     divisionData,
+    loading,
   };
 };

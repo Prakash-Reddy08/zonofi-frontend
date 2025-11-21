@@ -6,13 +6,13 @@ import {
 } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { CfaCustomerData } from '@zonofi/seller-rtk-store';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import {
   colors,
   fontConfig,
   LoadingSpinner,
   ReactTable,
   ThemeContext,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';

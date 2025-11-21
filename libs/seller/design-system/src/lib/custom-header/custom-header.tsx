@@ -907,7 +907,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 60;
 
   //   useEffect(() => {
   //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
@@ -1009,7 +1009,7 @@ const styles = StyleSheet.create({
     maxWidth: '110vw',
     paddingVertical: 5,
     width: '100%',
-    zIndex: 100,
+    // zIndex: 100,
   },
   heading: {
     marginRight: 10,

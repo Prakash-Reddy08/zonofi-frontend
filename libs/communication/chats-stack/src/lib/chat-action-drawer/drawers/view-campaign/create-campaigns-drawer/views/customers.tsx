@@ -69,10 +69,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 assignedCustomerIds?.includes(item.id)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
-                  ? SHARED_SVGS.NeutralGrey
-                  : customersIds?.includes(item.id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                    ? SHARED_SVGS.NeutralGrey
+                    : customersIds?.includes(item.id)
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}

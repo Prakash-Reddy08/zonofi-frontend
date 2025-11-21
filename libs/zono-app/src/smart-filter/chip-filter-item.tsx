@@ -1,4 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ChipItem } from '../types';
 import Icon from 'react-native-easy-icon';
@@ -7,10 +7,11 @@ import { TouchableEvent, Text } from '../common';
 interface ChipFilterItemProps {
   item: ChipItem;
   onPress: (id: ChipItem) => void;
+  chipFilterItemStyle?: ViewStyle;
 }
 
 export const ChipFilterItem: React.FC<ChipFilterItemProps> = (props) => {
-  const { onPress, item } = props;
+  const { onPress, item, chipFilterItemStyle } = props;
 
   const { value, eventType, icon, selected, isParent = false } = item;
 
@@ -30,16 +31,18 @@ export const ChipFilterItem: React.FC<ChipFilterItemProps> = (props) => {
         globalStyles.borderWidth1,
         globalStyles.borderRd20,
         globalStyles.gap4,
+        chipFilterItemStyle,
+        globalStyles.flex1,
       ]}
       onPress={() => onPress(item)}
       eventType={eventType}
-      disabled={isParent && selected}
     >
       {icon}
-      <View>
+      <View style={[globalStyles.flex1]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
+            globalStyles.textAlignCenter,
             {
               color: selected
                 ? colors['lightTheme'].white

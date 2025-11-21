@@ -68,14 +68,16 @@
   }
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table .generic-table.table tr td:first-child {
+.fixActionColumn.product-data-table.tour-campaign-data-table
+  .generic-table.table
+  tr
+  td:first-child {
   padding-left: 28px !important;
 }
 
 .fixActionColumn.product-data-table.tour-campaign-data-table {
   height: 92vh !important;
 }
-
 
 .sales-team-loader-container {
   flex: 1;

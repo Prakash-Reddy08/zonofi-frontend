@@ -111,9 +111,8 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
 
       if (category.children.length) {
         for (let i = 0; i < category.children.length; i++) {
-          category.children[
-            i
-          ].categoryHeirarchy = `${category.categoryHeirarchy}-${category.children[i].name}`;
+          category.children[i].categoryHeirarchy =
+            `${category.categoryHeirarchy}-${category.children[i].name}`;
           recurseCategory(category.children[i]);
         }
       }

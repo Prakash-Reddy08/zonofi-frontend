@@ -27,7 +27,7 @@ interface ChatDrawerForSendTemplateProps {
   publishMessage: (
     type: MessageType,
     data: File | string,
-    text?: string,
+    text?: string
   ) => void;
 }
 
@@ -72,7 +72,7 @@ export const ChatDrawerForSendTemplate: React.FC<
     const messageId = uuidv4();
 
     const data = templatesResponse?.data?.find(
-      (t) => t?.id === selectedTemplate,
+      (t) => t?.id === selectedTemplate
     );
 
     if (!data) return;
@@ -95,7 +95,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       const replaced = replaceCustomTokens(bodyExample, userValues).map((p) =>
         Object.values(CampaignMessage).includes(p as CampaignMessage)
           ? `{{${p}}}`
-          : p,
+          : p
       );
 
       replacedBodyText = [replaced];
@@ -193,7 +193,7 @@ export const ChatDrawerForSendTemplate: React.FC<
                       selectedTemplate={selectedTemplate}
                       setSelectedTemplate={setSelectedTemplate}
                     />
-                  ),
+                  )
                 )
             ) : (
               <LoadingSpinner size="small" />

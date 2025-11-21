@@ -868,10 +868,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             !isSwitchEnabled
               ? 'Assign CFAs'
               : isLoading
-              ? 'Adding...'
-              : isEdit
-              ? 'Update Customer'
-              : 'Add Customer'
+                ? 'Adding...'
+                : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
           }
           variant="primary"
           size="medium"

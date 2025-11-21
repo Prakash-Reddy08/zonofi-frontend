@@ -7,23 +7,18 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  colors,
   CustomFooter,
-  CustomSvg,
   globalStyles,
   SHARED_SVGS,
   TableSkeleton,
-  Tag,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
-  dispatch,
-  updateActionToastDataVisibility,
   CampaignActionType,
   CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
@@ -116,7 +111,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 : parsedSelectedProducts
                   ? SVGS.Checked
                   : assignedParsedProductIds?.includes(
-                        item?.productVariants?.[0]?.id ?? 0,
+                        item?.productVariants?.[0]?.id ?? 0
                       )
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
@@ -131,17 +126,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             onClick={() => {
               if (parsedSelectedProducts) {
                 updateIntoSelectedPage(
-                  (item?.productVariants?.[0]?.id ?? '').toString(),
+                  (item?.productVariants?.[0]?.id ?? '').toString()
                 );
               } else {
                 assignedParsedProductIds?.some(
-                  (id) => item?.productVariants?.[0]?.id === id,
+                  (id) => item?.productVariants?.[0]?.id === id
                 )
                   ? onChange(
                       'assignedParsedProductIds',
                       assignedParsedProductIds?.filter(
-                        (x) => x !== item?.productVariants?.[0]?.id,
-                      ),
+                        (x) => x !== item?.productVariants?.[0]?.id
+                      )
                     )
                   : onChange('assignedParsedProductIds', [
                       ...(assignedParsedProductIds
@@ -191,7 +186,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            (campaignProductsResponse?.data?.data?.total || 0) / pageSize,
+            (campaignProductsResponse?.data?.data?.total || 0) / pageSize
           ),
           setPageSize: setPageSize,
           pageSize: pageSize,

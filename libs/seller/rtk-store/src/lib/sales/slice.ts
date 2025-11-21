@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { CurrentLocation, ClockInHistory } from './modal';
 import { salesApi } from './api';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import moment from 'moment';
 import { cloneDeep } from 'lodash';
 

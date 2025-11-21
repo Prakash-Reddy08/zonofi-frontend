@@ -113,8 +113,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               options.tabBarLabel !== undefined
                 ? options.tabBarLabel
                 : options.title !== undefined
-                ? options.title
-                : route.name;
+                  ? options.title
+                  : route.name;
             const onTabItemPress = () => {
               const event = navigation.emit({
                 type: 'tabPress',

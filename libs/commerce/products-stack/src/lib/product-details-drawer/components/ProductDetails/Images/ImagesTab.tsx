@@ -387,9 +387,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             </p>
           )}
           <button
-            className={`add-image-btn ${
-              isTourActive ? 'add-image-btn-disabled' : ''
-            }`}
+            className={`add-image-btn ${isTourActive ? 'add-image-btn-disabled' : ''}`}
             onClick={(e) => {
               // setShowEmptyState(false);
               e.preventDefault();

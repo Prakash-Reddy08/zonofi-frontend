@@ -3,7 +3,6 @@ import './choose-plan-screen.scss';
 import {
   choosePlanCarousalImages,
   CustomCarousal,
-  PNGS,
   Text,
   View,
 } from '@zonofi/seller-hub';
@@ -12,6 +11,7 @@ import { ReactComponent as WhatsappIcon } from '@zonofi/svg-icons/whatsapp-icon.
 import { ReactComponent as CopyIcon } from '@zonofi/svg-icons/copy.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 import { useNavigate } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const ChoosePlan: React.FC = () => {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ export const ChoosePlan: React.FC = () => {
     setTimeout(async () => {
       if (navigator.clipboard)
         await navigator.clipboard.writeText(
-          `${process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'}/login`
+          `${getConfigValue('APP_ENDPOINT')}/login`
         );
       setCopied(false);
     }, 1500);
@@ -38,9 +38,7 @@ export const ChoosePlan: React.FC = () => {
         await navigator.share({
           title: 'WABA Setup Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: `${
-            process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'
-          }/login`,
+          url: `${getConfigValue('APP_ENDPOINT')}/login`,
         });
       } catch (error) {
         console.error('Error sharing:', error);
@@ -99,11 +97,9 @@ export const ChoosePlan: React.FC = () => {
             <View className="choose-plan-container-content-link font-semibold">
               <a
                 className="choose-plan-container-content-link-text"
-                href={`${
-                  process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'
-                }/login`}
+                href={`${getConfigValue('APP_ENDPOINT')}/login`}
               >
-                {process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'}/login
+                {`${getConfigValue('APP_ENDPOINT')}/login`}
               </a>
             </View>
             <View className="choose-plan-container-content-btns">
