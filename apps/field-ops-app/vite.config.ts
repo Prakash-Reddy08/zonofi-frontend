@@ -49,7 +49,7 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: false,
+    enabled: true,
     type: 'module',
   },
 };

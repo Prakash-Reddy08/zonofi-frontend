@@ -44,6 +44,49 @@ export interface FieldOpsCustomerListData {
   activity?: ThreadListChannel;
 }
 
+export interface FetchCustomerProfileRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+  body: {
+    pageNo: number;
+    pageSize: number;
+    inviteIds: string[];
+  };
+}
+
+export interface FetchCustomerProfileResponse {
+  data: {
+    customerId: string;
+    customerName: string;
+    physicalAddress: {
+      address1: string;
+      address2: string;
+    };
+    phone: string;
+    latestOrder: string;
+    latestInvoice: {
+      invoiceNumber: string;
+      totalValue: number;
+      invoiceDate: string;
+    };
+    latestPayment: {
+      paymentCode: string;
+      totalValue: number;
+      paymentDate: string;
+    };
+    creditLimit: string;
+    outstandingAmount: number;
+    segmentName: string;
+    latestCheckInDate: string;
+    salesTeamMemberName: string;
+  }[];
+  endRecord: number;
+  last_updatedAt: string;
+  startRecord: number;
+  statusCode: number;
+  totalRecords: number;
+}
+
 export interface ThreadListChannel {
   latestMessageTimeToken?: string;
   name: string;

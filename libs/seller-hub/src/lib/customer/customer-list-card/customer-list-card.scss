@@ -70,6 +70,13 @@
       gap: 2px;
       align-items: normal;
     }
+
+    &-actions {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      align-items: center;
+    }
   }
 
   .divider-view {

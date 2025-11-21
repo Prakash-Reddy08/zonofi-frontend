@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  FetchCustomerProfileRequest,
+  FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
   FieldOpsCustomerListResponse,
   GetGroupMembersRequest,
@@ -61,6 +63,18 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getFieldOpsCustomerProfileDetails: builder.mutation<
+      FetchCustomerProfileResponse,
+      FetchCustomerProfileRequest
+    >({
+      query({ sellerWorkspaceId, body, customerId }) {
+        return {
+          url: `hub/reports/api/v1/beat-plan-customer-summary/?sellerWorkspaceId=${sellerWorkspaceId}&profileCustomerId=${customerId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -70,4 +84,5 @@ export const {
   useLazyGetRouteScheduleQuery,
   useLazyGetGroupMembersQuery,
   useLazyGetTripSummaryQuery,
+  useGetFieldOpsCustomerProfileDetailsMutation,
 } = FieldOpsApi;

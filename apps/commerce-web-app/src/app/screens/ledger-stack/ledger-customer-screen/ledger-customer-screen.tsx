@@ -118,7 +118,12 @@ export const LedgerCustomerScreen: React.FC = () => {
         ),
         customerCode: item?.customerCode,
         creditLimit: getFormattedAmount(item?.creditLimit, true),
-        outstandingAmt: getFormattedAmount(item?.outstandingAmount, true),
+        outstandingAmt:
+          item?.outstandingAmount === 0
+            ? '₹0'
+            : `${
+                item?.outstandingAmount > 0 ? 'CR ' : 'DR '
+              } ${getFormattedAmount(Math.abs(item?.outstandingAmount), true)}`,
         lastUpdatedDate: !isNaN(new Date(item?.lastUpdatedDate)?.getTime())
           ? moment(item?.lastUpdatedDate).format('DD/MM/YYYY')
           : '-',

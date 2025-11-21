@@ -31,7 +31,7 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
     >
       {category?.name}
       {category?.children && category?.children?.length > 0 && (
-        <img src={SVGS.RightArrow} alt="" />
+        <img src={SVGS.RightArrow} alt="" width={4} />
       )}
     </button>
   ));
@@ -161,7 +161,8 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
                 onClickBack();
               }}
             >
-              <img src={SVGS.RightArrow} alt="" /> {activeParent?.name}
+              <img src={SVGS.RightArrow} alt="" width={4} />{' '}
+              {activeParent?.name}
             </button>
             <div className="child-categories">
               <button

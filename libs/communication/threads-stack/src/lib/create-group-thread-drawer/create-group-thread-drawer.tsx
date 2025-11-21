@@ -20,6 +20,7 @@ interface CreateGroupThreadDrawerProps {
   groupTeamMembers: any[];
   removeTeamMembers: (ids: string[]) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  resetDrawerState: boolean;
 }
 
 export const CreateGroupThreadDrawer: React.FC<
@@ -31,6 +32,7 @@ export const CreateGroupThreadDrawer: React.FC<
   groupTeamMembers,
   removeTeamMembers,
   setGroupCreationToast,
+  resetDrawerState,
 }) => {
   const { groupDetails, onCreateGroupClick, onUpdateValue } =
     useCreateGroupThreadDrawer({
@@ -38,6 +40,7 @@ export const CreateGroupThreadDrawer: React.FC<
       groupTeamMembers: groupTeamMembers,
       onClose: onClose,
       setGroupCreationToast: setGroupCreationToast,
+      resetDrawerState: resetDrawerState,
     });
   return (
     <Drawer
@@ -90,18 +93,25 @@ export const CreateGroupThreadDrawer: React.FC<
                     onUpdateValue('groupName', value);
                   },
                 }}
+                customZoInputContainerTitle={{ fontSize: '12px' }}
               />
               <GroupTypeDropdown onUpdateValue={onUpdateValue} />
               <ZoInputTextArea
                 onChange={(e) => {
                   const value = e.currentTarget.value;
+
+                  const wordCount = value.trim().split(/\s+/).length;
+                  if (wordCount > 300) return;
+
                   onUpdateValue('description', value);
                 }}
                 title="Description"
+                constraintIndicator="Max 300 words"
                 minRows={4}
                 maxRows={4}
                 hideResize={true}
                 value={groupDetails?.description}
+                inputTextAreaTitleStyle={{ fontSize: '12px' }}
               />
             </div>
           </div>
