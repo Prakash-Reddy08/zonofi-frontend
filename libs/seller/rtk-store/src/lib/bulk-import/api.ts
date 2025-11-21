@@ -34,18 +34,18 @@ import {
   GenerateCredentialResponse,
   ChangeApiKeyStatusResponse,
   DeleteApiKeyResponse,
-  UploadInvoicePdfTemplateRequest,
-  GetInvoicePdfTemplateResponse,
-  GetInvoicePdfTemplateRequest,
   GetPdfCoordinatesRequest,
   GetPdfCoordinatesResponse,
-  UpdateInvoicePdfTemplateMappingRequest,
   GetSFTPCredentialsResponse,
   GetColumnMappingStatusResponse,
   UpdateRazorPayCredentialsRequest,
   GetRazorPayCredentialsResponse,
   GetRazorPayCredentialsRequest,
   ErpSystemsAppEnum,
+  UploadPdfTemplateRequest,
+  GetPdfTemplateResponse,
+  GetPdfTemplateRequest,
+  UpdatePdfTemplateMappingRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -415,10 +415,7 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    uploadInvoicePdfTemplate: builder.mutation<
-      any,
-      UploadInvoicePdfTemplateRequest
-    >({
+    uploadPdfTemplate: builder.mutation<any, UploadPdfTemplateRequest>({
       query(arg) {
         return {
           url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
@@ -428,13 +425,13 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    getInvoicePdfTemplate: builder.query<
-      GetInvoicePdfTemplateResponse,
-      GetInvoicePdfTemplateRequest
+    getPdfTemplate: builder.query<
+      GetPdfTemplateResponse,
+      GetPdfTemplateRequest
     >({
       query(arg) {
         return {
-          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}?type=${arg.type}`,
           method: 'GET',
         };
       },
@@ -448,18 +445,20 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `/mdm-integration/api/pdf-templates/${arg?.sellerWorkspaceId}/regex/coordinates`,
           method: 'POST',
           body: arg?.body,
+          params: arg?.params,
         };
       },
     }),
-    updateInvoicePdfTemplateMapping: builder.mutation<
+    updatePdfTemplateMapping: builder.mutation<
       any,
-      UpdateInvoicePdfTemplateMappingRequest
+      UpdatePdfTemplateMappingRequest
     >({
       query(arg) {
         return {
           url: `mdm-integration/api/pdf-templates/${arg?.workspaceId}/mappings`,
           method: 'POST',
           body: arg?.body,
+          params: arg?.params,
         };
       },
     }),
@@ -620,10 +619,10 @@ export const {
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
   useUpdateProcessingStatusMutation,
-  useUploadInvoicePdfTemplateMutation,
-  useLazyGetInvoicePdfTemplateQuery,
+  useUploadPdfTemplateMutation,
+  useLazyGetPdfTemplateQuery,
   useGetPdfCoordinatesMutation,
-  useUpdateInvoicePdfTemplateMappingMutation,
+  useUpdatePdfTemplateMappingMutation,
   useGenerateSFTPPasswordMutation,
   useLazyGetSFTPCredentialsQuery,
   useLazyGetColumnMappingStatusQuery,

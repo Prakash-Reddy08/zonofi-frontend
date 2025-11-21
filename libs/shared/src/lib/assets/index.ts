@@ -889,7 +889,8 @@ import StandardSquareIcon from './svgs/standard-square-icon.svg';
 import PinComponent from './svgs/un-pinned.svg?component';
 import BroadcastIcon from './svgs/broadcast-icon.svg';
 import CoworkingIcon from './svgs/coworking-icon.svg';
-
+import TruckDispatch from './svgs/truck-dispatch.svg';
+import PaymentReceiptOutline from './svgs/payment-outline.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1772,6 +1773,8 @@ export const SHARED_SVGS = {
   PinComponent,
   BroadcastIcon,
   CoworkingIcon,
+  TruckDispatch,
+  PaymentReceiptOutline,
 };
 
 export * from './svgs/sidebar-icons';
