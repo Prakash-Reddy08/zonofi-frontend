@@ -31,6 +31,7 @@
   "UPLOAD_PAYMENT": "Upload Payment",
   "COLLECT_PAYMENT": "Collect Payment",
   "SEND_ORDER": "Send Order",
+  "SEND_ORDERS": "Send Orders",
   "IMPRESSION": "Impression",
   "ENGAGED": "Engaged",
   "ORDERED_DRAFT": "Ordered & Draft",

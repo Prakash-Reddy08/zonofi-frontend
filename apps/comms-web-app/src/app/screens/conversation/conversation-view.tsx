@@ -328,7 +328,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const selectCustomerForActionDrawer = (customerIds: any[]) => {
     dispatch(updateChatActionCustomerId(customerIds[0]?.id || ''));
-    dispatch(updateChatActionDrawerOpen(false));
   };
 
   useEffect(() => {
@@ -344,7 +343,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.CREATE_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -356,7 +355,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.VIEW_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -373,7 +372,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         updateChatActionDrawer({
           open: true,
           type: ChatActionType.VIEW_ORDER,
-          customerId,
+          customerId: customerId || actionDrawer.customerId,
           entityId: (
             envelope?.message?.data as OrderMessage
           )?.orderId?.toString(),
