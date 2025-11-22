@@ -126,7 +126,7 @@ export const useZoFileManager = () => {
       {
         icon: SHARED_SVGS.PackageSearchIcon,
         title: 'Product Assets / Media',
-        total: 5,
+        total: 2,
         list: [
           {
             icon: SHARED_SVGS.FolderIcon,
