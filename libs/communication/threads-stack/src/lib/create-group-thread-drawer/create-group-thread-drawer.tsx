@@ -17,7 +17,9 @@ interface CreateGroupThreadDrawerProps {
   open: boolean;
   onClose: () => void;
   onOpenAddMemberDrawer: () => void;
+  groupCustomers: any[];
   groupTeamMembers: any[];
+  removeCustomers: (ids: string[]) => void;
   removeTeamMembers: (ids: string[]) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
   resetDrawerState: boolean;
@@ -29,14 +31,17 @@ export const CreateGroupThreadDrawer: React.FC<
   open,
   onClose,
   onOpenAddMemberDrawer,
+  groupCustomers,
   groupTeamMembers,
+  removeCustomers,
   removeTeamMembers,
   setGroupCreationToast,
   resetDrawerState,
 }) => {
-  const { groupDetails, onCreateGroupClick, onUpdateValue } =
+  const { groupDetails, isLoading, onCreateGroupClick, onUpdateValue } =
     useCreateGroupThreadDrawer({
       drawerOpen: open,
+      groupCustomers: groupCustomers,
       groupTeamMembers: groupTeamMembers,
       onClose: onClose,
       setGroupCreationToast: setGroupCreationToast,
@@ -71,6 +76,7 @@ export const CreateGroupThreadDrawer: React.FC<
             src={SHARED_SVGS.CloseIconNew}
             alt=""
             className="create-group-thread-drawer-header-icon"
+            onClick={onClose}
           />
         </div>
         <div className="create-group-thread-drawer-body">
@@ -118,7 +124,9 @@ export const CreateGroupThreadDrawer: React.FC<
           <div className="group-members">
             <div className="group-members-header">
               <span className="group-members-header-text primary-font-semibold">
-                {`Members (${groupTeamMembers?.length})`}
+                {`Members (${
+                  groupTeamMembers?.length + groupCustomers?.length
+                })`}
               </span>
               <div
                 className="group-members-header-btn"
@@ -134,24 +142,7 @@ export const CreateGroupThreadDrawer: React.FC<
                 </span>
               </div>
             </div>
-            {isEmpty(groupTeamMembers) ? (
-              <div className="group-members-empty">
-                <img
-                  src={SHARED_PNGS.NoCustomers}
-                  alt=""
-                  className="group-members-empty-image"
-                />
-                <span className="group-members-empty-text primary-font-regular">
-                  No group members added yet
-                </span>
-                <ZoButton
-                  onClick={onOpenAddMemberDrawer}
-                  label={'Add'}
-                  startIcon={<SHARED_SVGS.AddIconComponent />}
-                  className="group-members-empty-btn"
-                />
-              </div>
-            ) : (
+            {!isEmpty(groupTeamMembers) || !isEmpty(groupCustomers) ? (
               <div className="group-members-list">
                 {groupTeamMembers?.map((member) => (
                   <div className="group-team-member" key={member?.id}>
@@ -186,6 +177,56 @@ export const CreateGroupThreadDrawer: React.FC<
                     />
                   </div>
                 ))}
+                {groupCustomers?.map((member) => (
+                  <div className="group-team-member" key={member?.id}>
+                    <div className="team-member-container">
+                      <ZoAvatar
+                        title={
+                          typeof member?.name === 'string'
+                            ? member?.name
+                            : 'Default Title'
+                        }
+                        shape="round"
+                        variant={AvatarSizeVariants.LARGE}
+                      />
+                      <div className="team-member-container-right">
+                        <span className="team-member-container-right-name primary-font-regular">
+                          {member?.name}
+                        </span>
+                        <div className="team-member-container-right-below">
+                          <span className="team-member-container-right-below-mobile primary-font-regular">
+                            {`+${member?.mobile}`}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <img
+                      src={SHARED_SVGS.TrashIconNew}
+                      alt=""
+                      className="group-team-member-icon"
+                      onClick={() => {
+                        removeCustomers([member?.id]);
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="group-members-empty">
+                <img
+                  src={SHARED_PNGS.NoCustomers}
+                  alt=""
+                  className="group-members-empty-image"
+                />
+                <span className="group-members-empty-text primary-font-regular">
+                  No group members added yet
+                </span>
+                <ZoButton
+                  onClick={onOpenAddMemberDrawer}
+                  label={'Add'}
+                  startIcon={<SHARED_SVGS.AddIconComponent />}
+                  className="group-members-empty-btn"
+                />
               </div>
             )}
           </div>
@@ -196,6 +237,7 @@ export const CreateGroupThreadDrawer: React.FC<
             onClick={onCreateGroupClick}
             label={'Create'}
             className="create-btn"
+            isLoading={isLoading}
           />
         </div>
       </div>
