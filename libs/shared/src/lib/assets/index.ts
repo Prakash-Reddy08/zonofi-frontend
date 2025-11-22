@@ -263,6 +263,7 @@ import ShareIconComp from './svgs/share.svg?component';
 import CloneIcon from './svgs/clone.svg';
 import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
+import copySvg from './svgs/copy-icon.svg?component';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EnableIcon from './svgs/enableIcon.svg';
@@ -891,7 +892,7 @@ import BookTextIcon from './svgs/book-text.svg';
 import LayoutTemplateIcon from './svgs/layout-template.svg';
 import PackageSearchIcon from './svgs/package-search.svg';
 import htmlIcon from './svgs/htmlIcon.svg';
-
+import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
 export const SHARED_LOTTIES = {
@@ -1159,6 +1160,7 @@ export const SHARED_SVGS = {
   ShareIconComp,
   WalletComp,
   ArrowRightWhite,
+  copySvg,
   CloneIcon: CloneIcon,
   CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
@@ -1775,6 +1777,7 @@ export const SHARED_SVGS = {
   LayoutTemplateIcon,
   BookTextIcon,
   htmlIcon,
+  codeIcon,
   TruckDispatch,
   PaymentReceiptOutline,
 };

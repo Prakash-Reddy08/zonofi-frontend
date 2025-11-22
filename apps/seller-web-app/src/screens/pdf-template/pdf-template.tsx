@@ -7,7 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import { HtmlTemplateContainer } from './components/html-template-container/html-template-container';
 
 export const PdfTemplate: React.FC = () => {
-  const { items } = usePdfTemplate();
+  const { items, isDropdownOpen, setIsDropdownOpen, dropdownOptions } =
+    usePdfTemplate();
   const navigate = useNavigate();
   return (
     <div className="pdf-template-container">
@@ -26,7 +27,29 @@ export const PdfTemplate: React.FC = () => {
               PDF Templates
             </span>
           </div>
-          <ZoButton onClick={() => {}} label="upload" size="small" />
+          <ZoButton
+            onClick={() => {
+              setIsDropdownOpen(!isDropdownOpen);
+            }}
+            label="upload"
+            size="small"
+            startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
+          />
+          {isDropdownOpen && (
+            <div className="pdf-template-dropdown-options">
+              {dropdownOptions?.map((option) => (
+                <div
+                  key={option.value}
+                  className="dropdown-option primary-font-regular"
+                  onClick={() => {
+                    //  handleDropdownSelect(option.value)
+                  }}
+                >
+                  {option.label}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="default-template-container">
           <span className="default-template-container-title primary-font-semibold">

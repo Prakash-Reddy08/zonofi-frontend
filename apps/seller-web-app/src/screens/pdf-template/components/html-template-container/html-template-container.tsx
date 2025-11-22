@@ -31,6 +31,7 @@ export const HtmlTemplateContainer: React.FC = () => {
               className={`html-template-details-header-right-button-container-each ${
                 activeTab === 'editor' ? 'active' : 'Inactive'
               }`}
+              endIcon={<img src={SHARED_SVGS.codeIcon} alt="codeIcon" />}
             />
             <ZoButton
               onClick={() => {
@@ -40,12 +41,14 @@ export const HtmlTemplateContainer: React.FC = () => {
               className={`html-template-details-header-right-button-container-each ${
                 activeTab === 'preview' ? 'active' : 'Inactive'
               }`}
+              endIcon={<img src={SHARED_SVGS.ViewEye} alt="eye" />}
             />
           </div>
           <ZoButton
             onClick={() => {}}
             label="Clone Template"
             className="html-template-details-header-right-clone"
+            startIcon={<SHARED_SVGS.EditIcon />}
           />
         </div>
       </div>
