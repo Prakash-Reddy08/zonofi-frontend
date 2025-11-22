@@ -54,6 +54,7 @@ interface ChatActionsProps {
   inputDisabled?: boolean;
   actionEvents: Partial<Record<ChatActions, () => void>>;
   onCustomerLocked?: () => void;
+  treatAsCustomer?: boolean;
 }
 
 export const useGetChatActions = (
@@ -64,6 +65,7 @@ export const useGetChatActions = (
     inputDisabled = false,
     actionEvents,
     onCustomerLocked = () => {},
+    treatAsCustomer = false,
   } = props;
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
@@ -273,7 +275,7 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (isGroup) {
+  } else if (isGroup && !treatAsCustomer) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [
