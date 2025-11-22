@@ -51,8 +51,6 @@ export const useCatalogScreen = () => {
   const segmentIds = querySegmentIds?.split(',');
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
-  let categoryId = searchParams.get('categoryId');
-  const queryCategoryIds = categoryId?.split(',');
   let querySkuCode = searchParams.get('skuCode');
 
   const inviteData = useAppSelector(getCustomerInvite);
@@ -1170,18 +1168,6 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
-
-  useEffect(() => {
-    if (queryCategoryIds) {
-      setSelectedCategories(
-        queryCategoryIds?.map((i) => {
-          return {
-            categoryCode: i,
-          };
-        })
-      );
-    }
-  }, []);
 
   useEffect(() => {
     window.addEventListener('scroll', onScroll);
