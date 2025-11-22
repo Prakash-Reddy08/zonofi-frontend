@@ -62,6 +62,7 @@ export const useGetTagActions = ({
   const chatActions = useGetChatActions({
     channelId,
     actionEvents: actionEvents || {},
+    treatAsCustomer: true,
   });
   const chatActionsMap = Object.fromEntries(
     chatActions.map((action) => [action.id, action])
