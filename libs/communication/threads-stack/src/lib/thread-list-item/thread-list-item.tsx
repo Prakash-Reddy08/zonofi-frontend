@@ -1193,7 +1193,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             <>
               {getMemberItem(
                 {
-                  name: customer?.companyName ?? customer?.name ?? '',
+                  name: customer?.name ?? customer?.companyName ?? '',
                   userType: 'customer',
                   role:
                     uuid === channel?.ownerId ||

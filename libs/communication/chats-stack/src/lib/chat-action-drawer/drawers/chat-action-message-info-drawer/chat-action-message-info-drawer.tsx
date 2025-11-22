@@ -30,7 +30,8 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
             className="comms-font-size-regular"
             style={theme.fontConfig.semiBold}
           >
-            Message Info
+            Message Info{' '}
+            {actionDrawer?.msgEnvolope?.message?.user?.mobile ?? ''}
           </div>
           {actionDrawer?.msgEnvolope?.message?._id && (
             <div

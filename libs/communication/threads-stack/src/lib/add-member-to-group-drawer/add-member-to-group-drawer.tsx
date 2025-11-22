@@ -252,7 +252,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <div className="table-custom-header">
             <CustomHeader
               left={drawerVariant === 'both' ? ['tabs'] : ['heading']}
-              right={['search', 'break', 'pagination']}
+              right={['break', 'pagination']}
               heading={{
                 text:
                   drawerVariant === 'teamMembers'
