@@ -66,6 +66,7 @@ export const usePdfTemplate = () => {
     label: string;
   }>(dropdownOptions[0]);
   const [activeTemplate, setActiveTemplate] = useState<ListZoFileResponse>();
+  const [renameModal, setRenameModal] = useState<boolean>(false);
 
   const [fetchTemplateFolder, fetchTEmplateFolderRes] =
     useListZoFilePrefixesMutation();
@@ -220,5 +221,7 @@ export const usePdfTemplate = () => {
     setContent,
     downloadHtml,
     handleZoFileDelete,
+    setRenameModal,
+    renameModal,
   };
 };

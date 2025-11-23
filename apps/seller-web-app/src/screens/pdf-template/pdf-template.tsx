@@ -5,6 +5,7 @@ import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 import { usePdfTemplate } from './components/usePdfTemplate';
 import { useNavigate } from 'react-router-dom';
 import { HtmlTemplateContainer } from './components/html-template-container/html-template-container';
+import { FileRenameModal } from './components/file-rename-modal/file-rename-modal';
 
 export const PdfTemplate: React.FC = () => {
   const {
@@ -21,6 +22,8 @@ export const PdfTemplate: React.FC = () => {
     setContent,
     downloadHtml,
     handleZoFileDelete,
+    renameModal,
+    setRenameModal,
   } = usePdfTemplate();
   const navigate = useNavigate();
   return (
@@ -149,7 +152,9 @@ export const PdfTemplate: React.FC = () => {
                       {
                         icon: SHARED_SVGS.Rename,
                         text: 'Rename',
-                        onClick: () => {},
+                        onClick: () => {
+                          setRenameModal(true);
+                        },
                         fontColor: 'black',
                       },
                       {
@@ -218,6 +223,14 @@ export const PdfTemplate: React.FC = () => {
           </div>
         )}
       </div>
+      <FileRenameModal
+        fileName={activeTemplate?.name}
+        onClose={() => {
+          setRenameModal(false);
+        }}
+        onRename={() => {}}
+        open={renameModal}
+      />
     </div>
   );
 };
