@@ -49,6 +49,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     getSelectedObjects,
     isLoading,
     lastPage,
+    onSearchKeyEnter,
     pageNo,
     pageSize,
     recordRange,
@@ -252,7 +253,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <div className="table-custom-header">
             <CustomHeader
               left={drawerVariant === 'both' ? ['tabs'] : ['heading']}
-              right={['break', 'pagination']}
+              right={['search', 'break', 'pagination']}
               heading={{
                 text:
                   drawerVariant === 'teamMembers'
@@ -278,6 +279,13 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 setSelectedTab: setSelectedTab,
                 selectedTab: selectedTab,
                 tabContent: tabs,
+              }}
+              search={{
+                placeholderText:
+                  currentVariant === 'teamMembers'
+                    ? 'Search Team Members'
+                    : 'Search Customers',
+                handleKeyEnter: onSearchKeyEnter,
               }}
             />
           </div>
