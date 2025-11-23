@@ -90,7 +90,7 @@ export const usePdfTemplate = () => {
 
     return { bucket, key };
   };
-
+  const [renameInput, setRenameInput] = useState<string>('');
   const handleUploadFile = async () => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -162,6 +162,25 @@ export const usePdfTemplate = () => {
 
     input.click();
   };
+  const handleRenameFileName = () => {
+    const payload = {
+      action: 'rename',
+      suffix: activeTemplate?.id,
+      type: 'file',
+      documentType: 'template',
+      newSuffix: renameInput,
+    };
+
+    updateZoFileObjectsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: [payload],
+      },
+    });
+  };
+
   const handleZoFileDelete = async (suffix: string) => {
     const payload = {
       action: 'delete',
@@ -223,5 +242,8 @@ export const usePdfTemplate = () => {
     handleZoFileDelete,
     setRenameModal,
     renameModal,
+    renameInput,
+    setRenameInput,
+    handleRenameFileName,
   };
 };

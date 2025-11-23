@@ -9,14 +9,17 @@ interface FileRenameModalProps {
   onClose: () => void;
   onRename: () => void;
   open: boolean;
+  renameInput: string;
+  setRenameInput: (renameInput: string) => void;
 }
 export const FileRenameModal = ({
   fileName,
   onClose,
   onRename,
   open,
+  renameInput,
+  setRenameInput,
 }: FileRenameModalProps) => {
-  const [input, setInput] = useState<string>('');
   return (
     <Dialog
       open={open}
@@ -38,11 +41,11 @@ export const FileRenameModal = ({
             name={'fileName'}
             title={'Please enter the name for the file'}
             onBlur={() => {}}
-            value={input}
+            value={renameInput}
             inputFieldProps={{
               name: 'Name',
-              value: input,
-              onChange: (e) => setInput(e?.target.value),
+              value: renameInput,
+              onChange: (e) => setRenameInput(e?.target.value),
               style: {
                 width: '100%',
               },

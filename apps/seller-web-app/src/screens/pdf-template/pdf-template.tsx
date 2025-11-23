@@ -24,6 +24,9 @@ export const PdfTemplate: React.FC = () => {
     handleZoFileDelete,
     renameModal,
     setRenameModal,
+    renameInput,
+    setRenameInput,
+    handleRenameFileName,
   } = usePdfTemplate();
   const navigate = useNavigate();
   return (
@@ -228,8 +231,12 @@ export const PdfTemplate: React.FC = () => {
         onClose={() => {
           setRenameModal(false);
         }}
-        onRename={() => {}}
+        onRename={() => {
+          handleRenameFileName();
+        }}
         open={renameModal}
+        renameInput={renameInput}
+        setRenameInput={setRenameInput}
       />
     </div>
   );
