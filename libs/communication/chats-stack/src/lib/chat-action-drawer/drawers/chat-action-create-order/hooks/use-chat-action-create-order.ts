@@ -36,7 +36,7 @@ import {
   CurrentPage,
   FooterFocusedAction,
 } from './interface';
-import { getDocumentAsync } from '@zonofi/shared';
+import { ALL_ROUTES, getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
@@ -105,11 +105,16 @@ export const useChatActionCreateOrder = () => {
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
+    console.log('pathName', pathName);
     if (pathName.includes('customers/manual'))
       return CurrentPage.SEARCH_AND_ADD_PRODUCT;
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
+      return CurrentPage.THREAD_GROUPS;
+    }
+
     return CurrentPage.THREADS;
   }, []);
 
@@ -122,8 +127,15 @@ export const useChatActionCreateOrder = () => {
             CurrentPage.CUSTOMERS_PAGE,
           ].includes(currentPage)
         ? selectedCustomer?.id
+        : currentPage === CurrentPage.THREAD_GROUPS
+        ? actionDrawer?.customerId || ''
         : '',
     [currentChannel, currentPage, selectedCustomer]
+  );
+
+  console.log(
+    customerId,
+    'customerId ========================================>'
   );
   const {
     callOrderOrCartAPI,
@@ -152,7 +164,8 @@ export const useChatActionCreateOrder = () => {
 
   const isOpen = useMemo(
     () =>
-      currentPage === CurrentPage.THREADS
+      currentPage === CurrentPage.THREADS ||
+      currentPage === CurrentPage.THREAD_GROUPS
         ? actionDrawer?.open
         : [
             CurrentPage.SEARCH_AND_ADD_PRODUCT,
@@ -229,7 +242,10 @@ export const useChatActionCreateOrder = () => {
 
   const onCloseDrawer = () => {
     setIsReferenceDrawerOpen(false);
-    if (currentPage === CurrentPage.THREADS) {
+    if (
+      currentPage === CurrentPage.THREADS ||
+      currentPage === CurrentPage.THREAD_GROUPS
+    ) {
       dispatch(closeChatActionDrawer());
       dispatch(
         updateSelectedMessage({
