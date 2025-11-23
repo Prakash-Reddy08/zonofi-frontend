@@ -352,6 +352,7 @@ export const useAddMemberToGroupDrawer = ({
     pageNo: pagination[currentVariant].pageNo,
     pageSize: pagination[currentVariant].pageSize,
     recordRange,
+    selected,
     selectedTab,
     setCurrentVariant,
     setPageNo,
