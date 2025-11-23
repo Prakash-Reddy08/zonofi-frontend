@@ -1,6 +1,9 @@
 import {
+  dispatch,
   getPaginationKey,
+  getSearchKey,
   getWorkspaceId,
+  updateSearchKey,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
@@ -29,6 +32,7 @@ export const useAddMemberToGroupDrawer = ({
 }: useAddMemberToGroupDrawerProps) => {
   const paginationSize = useAppSelector(getPaginationKey);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
   const [pagination, setPagination] = useState<
     Record<listVariant, { pageNo: number; pageSize: number }>
   >({
@@ -99,11 +103,13 @@ export const useAddMemberToGroupDrawer = ({
       sellerWorkspaceId: workspaceId,
       page: pagination.teamMembers.pageNo,
       pageSize: pagination.teamMembers.pageSize,
+      ...(searchKey && { searchKey: searchKey }),
     });
   }, [
     fetchTeamMembersReq,
     pagination.teamMembers.pageNo,
     pagination.teamMembers.pageSize,
+    searchKey,
     workspaceId,
   ]);
 
@@ -112,11 +118,13 @@ export const useAddMemberToGroupDrawer = ({
       workspaceId: workspaceId,
       pageNo: pagination.customers.pageNo,
       pageSize: pagination.customers.pageSize,
+      ...(searchKey && { searchKey: searchKey }),
     });
   }, [
     fetchCustomersReq,
     pagination.customers.pageNo,
     pagination.customers.pageSize,
+    searchKey,
     workspaceId,
   ]);
 
@@ -185,6 +193,14 @@ export const useAddMemberToGroupDrawer = ({
       };
     });
   };
+
+  const onSearchKeyEnter = useCallback(() => {
+    if (currentVariant === 'teamMembers') {
+      fetchTeamMembersCall();
+    } else if (currentVariant === 'customers') {
+      fetchCustomersCall();
+    }
+  }, [currentVariant, fetchCustomersCall, fetchTeamMembersCall]);
 
   useEffect(() => {
     if (drawerVariant === 'customers' || drawerVariant === 'teamMembers') {
@@ -304,6 +320,7 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (drawerVariant === 'both') {
+      dispatch(updateSearchKey(''));
       selectedTab === 0
         ? setCurrentVariant('teamMembers')
         : setCurrentVariant('customers');
@@ -331,6 +348,7 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.totalPages
         : fetchCustomersRes?.data?.totalCount,
+    onSearchKeyEnter,
     pageNo: pagination[currentVariant].pageNo,
     pageSize: pagination[currentVariant].pageSize,
     recordRange,
