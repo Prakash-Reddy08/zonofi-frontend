@@ -335,16 +335,11 @@ export const ProductsScreen: React.FC = () => {
               // }}
               // editEnable={categoryEdit}
               search={{
-                searchData:
-                  selectedTab === 0
-                    ? productSearchResponse?.data?.products
-                    : [],
-                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
-                renderSearchCard: renderSearchCard,
-                showSearchCard: selectedTab === 0 ? showSearchCard : false,
+                handleKeyEnter: handleKeyEnter,
+                showSearchCard: false,
                 isLoading: productSearchResponse?.isLoading,
                 placeholderText: 'Search by Product Name, SKU Code',
-                searchKeyboardHandler: true,
+                showEnterIcon: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
               subHeading={{ text: '' }}
