@@ -2,6 +2,7 @@ import {
   getPaginationKey,
   getWorkspaceId,
   useAppSelector,
+  useCreateGroupThreadMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -9,23 +10,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { DrawerVariant } from './interface';
 
 interface useAddMemberToGroupDrawerProps {
+  closeDrawer: () => void;
+  dataForInternalHandler?: Record<string, any>;
   drawerOpen: boolean;
   drawerVariant: DrawerVariant;
   groupCustomers: any[];
   groupTeamMembers: any[];
   multiSelect?: boolean;
   resetDrawerState: boolean;
+  resetTrigger?: number | string | boolean; // External reset trigger
 }
 
 type listVariant = 'teamMembers' | 'customers';
 
 export const useAddMemberToGroupDrawer = ({
+  closeDrawer,
+  dataForInternalHandler,
   drawerOpen,
   drawerVariant,
   groupCustomers,
   groupTeamMembers,
   multiSelect = true,
   resetDrawerState,
+  resetTrigger,
 }: useAddMemberToGroupDrawerProps) => {
   const paginationSize = useAppSelector(getPaginationKey);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -67,6 +74,7 @@ export const useAddMemberToGroupDrawer = ({
   const [fetchTeamMembersReq, fetchTeamMembersRes] =
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
+  const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
 
   const tabs = ['Team Members', 'Customers'];
 
@@ -80,18 +88,53 @@ export const useAddMemberToGroupDrawer = ({
     0
   );
 
-  const setPageNo = (page: number) => {
-    setPagination((prev) => ({
-      ...prev,
-      [currentVariant]: { ...prev[currentVariant], pageNo: page },
-    }));
-  };
+  const setPageNo = useCallback(
+    (page: number) => {
+      setPagination((prev) => ({
+        ...prev,
+        [currentVariant]: { ...prev[currentVariant], pageNo: page },
+      }));
+    },
+    [currentVariant]
+  );
 
-  const setPageSize = (size: number) => {
-    setPagination((prev) => ({
-      ...prev,
-      [currentVariant]: { ...prev[currentVariant], pageSize: size },
-    }));
+  const setPageSize = useCallback(
+    (size: number) => {
+      setPagination((prev) => ({
+        ...prev,
+        [currentVariant]: { ...prev[currentVariant], pageSize: size },
+      }));
+    },
+    [currentVariant]
+  );
+
+  const onAddClick = () => {
+    const selectedObjects = getSelectedObjects();
+
+    addMembersReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        workspaceId: workspaceId,
+        id: dataForInternalHandler?.channelId || '',
+        channelName: dataForInternalHandler?.channelName || '',
+        groupMembers: {
+          teamMembers: selectedObjects.teamMembers.map((member) => ({
+            customerId: member.id,
+            displayName: member.displayName,
+            mobile: member.mobile,
+            role: member.role,
+          })),
+          customers: selectedObjects.customers.map((member) => ({
+            customerId: member.id,
+            displayName: member.name,
+            mobile: member.mobile,
+            role: 'Customer',
+          })),
+        },
+      },
+    });
   };
 
   const fetchTeamMembersCall = useCallback(() => {
@@ -196,13 +239,12 @@ export const useAddMemberToGroupDrawer = ({
     if (drawerOpen && currentVariant === 'teamMembers') {
       fetchTeamMembersCall();
     }
-  }, [currentVariant, drawerOpen, fetchTeamMembersCall]);
-
-  useEffect(() => {
-    if (drawerOpen && currentVariant === 'customers') {
-      fetchCustomersCall();
-    }
-  }, [currentVariant, drawerOpen, fetchCustomersCall]);
+  }, [
+    currentVariant,
+    drawerOpen,
+    pagination.teamMembers.pageNo,
+    pagination.teamMembers.pageSize,
+  ]);
 
   useEffect(() => {
     if (fetchTeamMembersRes?.isSuccess && fetchTeamMembersRes?.data) {
@@ -229,6 +271,17 @@ export const useAddMemberToGroupDrawer = ({
   }, [fetchTeamMembersRes]);
 
   useEffect(() => {
+    if (drawerOpen && currentVariant === 'customers') {
+      fetchCustomersCall();
+    }
+  }, [
+    currentVariant,
+    drawerOpen,
+    pagination.customers.pageNo,
+    pagination.customers.pageSize,
+  ]);
+
+  useEffect(() => {
     if (fetchCustomersRes?.isSuccess && fetchCustomersRes?.data) {
       const data = fetchCustomersRes?.data;
       const newPageData = fetchCustomersRes.data.customers ?? [];
@@ -251,6 +304,13 @@ export const useAddMemberToGroupDrawer = ({
       }));
     }
   }, [fetchCustomersRes]);
+
+  useEffect(() => {
+    if (addMembersRes.isSuccess) {
+      clearSelection();
+      closeDrawer();
+    }
+  }, [addMembersRes]);
 
   useEffect(() => {
     if (drawerOpen) {
@@ -300,7 +360,22 @@ export const useAddMemberToGroupDrawer = ({
       setPageNo(1);
       setPageSize(paginationSize);
     }
-  }, [resetDrawerState, paginationSize, clearSelection]);
+  }, [
+    resetDrawerState,
+    paginationSize,
+    clearSelection,
+    setPageNo,
+    setPageSize,
+  ]);
+
+  useEffect(() => {
+    if (resetTrigger) {
+      clearSelection();
+      setPageNo(1);
+      setPageSize(paginationSize);
+    }
+    console.log('test: resetTrigger: ', resetTrigger);
+  }, [resetTrigger, clearSelection, setPageNo, setPageSize, paginationSize]);
 
   useEffect(() => {
     if (drawerVariant === 'both') {
@@ -323,6 +398,7 @@ export const useAddMemberToGroupDrawer = ({
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
     getSelectedObjects,
+    isAdding: addMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.isFetching
@@ -331,6 +407,8 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.totalPages
         : fetchCustomersRes?.data?.totalCount,
+    onAddClick,
+    onSearchKeyEnter,
     pageNo: pagination[currentVariant].pageNo,
     pageSize: pagination[currentVariant].pageSize,
     recordRange,

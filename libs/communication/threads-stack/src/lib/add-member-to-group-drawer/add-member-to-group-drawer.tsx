@@ -27,20 +27,25 @@ import { ChatActionType } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
+  dataForInternalHandler?: Record<string, any>;
   drawerVariant?: DrawerVariant;
   groupCustomers?: any[];
   groupTeamMembers?: any[];
   headerText?: string;
   multiSelect?: boolean;
-  onClose: () => void;
   onAddCustomers?: (members: any[]) => void;
   onAddMembers?: (members: any[]) => void;
+  onClose: () => void;
+  onConfirm?: (data: { teamMembers?: any[]; customers?: any[] }) => void;
   open: boolean;
-  resetDrawerState: boolean;
+  resetOnClose?: boolean;
+  resetTrigger?: number | string | boolean;
+  useInternalHandler?: boolean;
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   addCustomersToRedux = false,
+  dataForInternalHandler,
   drawerVariant = 'teamMembers',
   groupCustomers = [],
   groupTeamMembers = [],
@@ -49,8 +54,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   onAddCustomers,
   onAddMembers,
   onClose,
+  onConfirm,
   open,
-  resetDrawerState,
+  resetOnClose = false,
+  resetTrigger,
+  useInternalHandler = false,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -62,8 +70,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     currentVariant,
     data,
     getSelectedObjects,
+    isAdding,
     isLoading,
     lastPage,
+    onAddClick,
+    onSearchKeyEnter,
     pageNo,
     pageSize,
     recordRange,
@@ -77,13 +88,30 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     totalCustomersSelected,
     totalTeamMembersSelected,
   } = useAddMemberToGroupDrawer({
+    closeDrawer: onClose,
+    dataForInternalHandler: dataForInternalHandler,
     drawerOpen: open,
     drawerVariant: drawerVariant,
     groupCustomers,
     groupTeamMembers,
     multiSelect,
-    resetDrawerState,
+    resetDrawerState: resetOnClose && !open,
+    resetTrigger,
   });
+
+  const suggestedCustomers = useMemo(() => {
+    if (!currentChannel?.customers || currentVariant !== 'customers') {
+      return [];
+    }
+    return currentChannel.customers.map((customer) => ({
+      id: customer.inviteId,
+      name: customer.name || '',
+      mobile: customer.phone || '',
+      distributorCode: customer.distributorCode || '',
+      isActive: 1,
+      _isSuggested: true,
+    })) as unknown as CustomerData[];
+  }, [currentChannel?.customers, currentVariant]);
 
   const selectAllInPage = () => {
     const customerIdsInPage = data
@@ -107,10 +135,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   const checkboxData = {
     checkboxIcon: (() => {
       if (!multiSelect) return '';
-      if (currentSelected?.length === data?.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
-      } else if (currentSelected?.length === 0) {
+      if (currentSelected?.length === 0) {
         return SHARED_SVGS.UncheckedBox;
+      } else if (currentSelected?.length === data?.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
@@ -149,8 +177,22 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const getColumnData = () => {
-    return data.map((item) => {
+    const allData =
+      currentVariant === 'customers'
+        ? [
+            ...suggestedCustomers,
+            ...data.filter(
+              (item) =>
+                !suggestedCustomers.some(
+                  (suggested) => suggested.id === item.id
+                )
+            ),
+          ]
+        : data;
+
+    return allData.map((item) => {
       const isSelected = currentSelected.includes(item.id);
+      const isSuggested = '_isSuggested' in item && item._isSuggested === true;
 
       if (currentVariant === 'teamMembers') {
         const teamItem = item as TeamMember;
@@ -244,6 +286,86 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     });
   };
 
+  const onAddMemberClick = () => {
+    const selectedMembers: any[] = getSelectedObjects().teamMembers.map(
+      (member) => ({
+        id: member.id,
+        name: member.name,
+        mobile: member.mobile,
+        title: member.teamMemberRole?.[0]?.title || '',
+        userType: member.userType,
+      })
+    );
+
+    const selectedCustomersFromData = getSelectedObjects().customers.map(
+      (customer) => ({
+        id: customer.id,
+        name: customer.name,
+        mobile: customer.mobile,
+      })
+    );
+
+    const allSelectedCustomerIds = new Set<string>();
+    Object.values(selected.customers).forEach((pageIds: string[]) => {
+      pageIds.forEach((id) => allSelectedCustomerIds.add(id));
+    });
+
+    const selectedSuggestedCustomers = suggestedCustomers
+      .filter((customer) => allSelectedCustomerIds.has(customer.id))
+      .map((customer) => ({
+        id: customer.id,
+        name: customer.name,
+        mobile: customer.mobile,
+      }));
+
+    const allSelectedCustomers: any[] = [
+      ...selectedCustomersFromData,
+      ...selectedSuggestedCustomers.filter(
+        (suggested) =>
+          !selectedCustomersFromData.some(
+            (selected) => selected.id === suggested.id
+          )
+      ),
+    ];
+
+    if (useInternalHandler) {
+      onAddClick();
+    }
+
+    if (addCustomersToRedux) {
+      dispatch(
+        updateChatActionDrawer({
+          ...actionDrawer,
+          customerId: allSelectedCustomers[0]?.id,
+          openCustomerSelectionDrawer: false,
+          open: true,
+          type: ChatActionType.CREATE_ORDER,
+        })
+      );
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: allSelectedCustomers[0]?.id,
+          name: allSelectedCustomers[0]?.name,
+        })
+      );
+    }
+
+    if (onConfirm) {
+      onConfirm({
+        teamMembers: selectedMembers,
+        customers: allSelectedCustomers,
+      });
+    }
+
+    if (onAddMembers) {
+      onAddMembers(selectedMembers);
+    }
+
+    if (onAddCustomers) {
+      onAddCustomers(allSelectedCustomers);
+    }
+  };
+
   return (
     <DrawerWrapperNew
       width="45%"
@@ -328,49 +450,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <div className="add-member-to-group-drawer-footer-right">
             <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
             <ZoButton
-              onClick={() => {
-                const selectedMembers = getSelectedObjects().teamMembers.map(
-                  (member) => ({
-                    id: member.id,
-                    name: member.name,
-                    mobile: member.mobile,
-                    title: member.teamMemberRole?.[0]?.title || '',
-                    userType: member.userType,
-                  })
-                );
-                onAddMembers?.(selectedMembers || []);
-
-                const selectedCustomers = getSelectedObjects().customers.map(
-                  (customer) => ({
-                    id: customer.id,
-                    name: customer.name,
-                    mobile: customer.mobile,
-                  })
-                );
-
-                onAddCustomers?.(selectedCustomers || []);
-                if (addCustomersToRedux) {
-                  dispatch(
-                    updateChatActionDrawer({
-                      ...actionDrawer,
-                      customerId: allSelectedCustomers[0]?.id,
-                      openCustomerSelectionDrawer: false,
-                      open: true,
-                      type: ChatActionType.CREATE_ORDER,
-                    })
-                  );
-                  dispatch(
-                    updateSelectedCustomerDetails({
-                      id: selectedCustomers[0]?.id,
-                      name: selectedCustomers[0]?.name,
-                    })
-                  );
-                }
-
-                // onClose();
-              }}
+              onClick={onAddMemberClick}
               label="Next"
               className="add-btn"
+              isLoading={useInternalHandler && isAdding}
             />
           </div>
         </div>

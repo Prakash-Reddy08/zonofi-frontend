@@ -36,6 +36,7 @@ interface ThreadsRightProps {
     phoneNumber: string
   ) => void;
   onAddCustomer?: () => void;
+  onAddMembersClick?: () => void;
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -47,6 +48,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   onIdentifyPress,
   openSalesTeamMemberDrawer,
   onAddCustomer,
+  onAddMembersClick,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -162,6 +164,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           channelType={channelType as ChannelTypeEnum}
           openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
           onAddCustomer={onAddCustomer}
+          onAddMembersClick={onAddMembersClick}
         />
       )}
 
