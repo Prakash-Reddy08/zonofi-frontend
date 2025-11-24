@@ -36,7 +36,7 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { orderId } = useParams();
+  const { orderId, customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -45,7 +45,6 @@ export const useProductByCustomerList = () => {
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
   );
-
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
@@ -68,7 +67,7 @@ export const useProductByCustomerList = () => {
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
-    'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
+    'addProduct' | 'updateOrRemove' | 'replaceProduct' | 'addToCart' | null
   >(null);
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
@@ -312,6 +311,17 @@ export const useProductByCustomerList = () => {
           })
         );
         navigate(-1);
+      }
+
+      if (lastActionRef.current === 'addToCart') {
+        dispatch(
+          showToast({
+            message: 'Product added to cart successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
       }
 
       lastActionRef.current = null;

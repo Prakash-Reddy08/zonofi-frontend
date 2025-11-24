@@ -7,19 +7,17 @@ import React, {
   useCallback,
 } from 'react';
 import { Strings } from '../../locales';
-import { AsyncStorageKeys, LanguageCode } from '../../types';
+import { AsyncStorageKeys } from '../../types';
 import {
   forceAppReload,
   getDataFromAsyncStorage,
   storeDataInAsyncStorage,
 } from '../../helpers';
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+import { SupportedLanguage, i18nService } from '@zonofi/i18n';
 
 type LanguageContextType = {
-  language: LanguageCode;
-  switchLanguage: (lang: LanguageCode) => void;
+  language: SupportedLanguage;
+  switchLanguage: (lang: SupportedLanguage) => void;
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
@@ -33,8 +31,8 @@ interface LanguageProviderProps {
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({
   children,
 }) => {
-  const [language, setLanguage] = useState<LanguageCode>(
-    Strings.getLanguage() as LanguageCode
+  const [language, setLanguage] = useState<SupportedLanguage>(
+    Strings.getLanguage() as SupportedLanguage
   );
 
   useEffect(() => {
@@ -42,32 +40,22 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
       const savedLanguage =
         ((await getDataFromAsyncStorage(
           AsyncStorageKeys.APPLANGUAGE
-        )) as LanguageCode) || LanguageCode.ENGLISH;
+        )) as SupportedLanguage) || SupportedLanguage.ENGLISH;
       setLanguage(savedLanguage);
       Strings.setLanguage(savedLanguage);
-      if (!i18n.isInitialized) {
-        await i18n.use(initReactI18next).init({
-          resources: i18nResources,
-          lng: savedLanguage,
-          fallbackLng: 'en',
-          ns: i18nNamespaces,
-          defaultNS: undefined,
-          interpolation: {
-            escapeValue: false,
-          },
-          react: {
-            useSuspense: false,
-          },
+      if (!i18nService.isInitialized) {
+        await i18nService.initialize({
+          language: savedLanguage,
         });
       } else {
-        await i18n.changeLanguage(savedLanguage);
+        await i18nService.setLanguage(savedLanguage);
       }
     };
     loadLanguage();
   }, []);
 
-  const switchLanguage = useCallback(async (lang: LanguageCode) => {
-    await i18n.changeLanguage(lang);
+  const switchLanguage = useCallback(async (lang: SupportedLanguage) => {
+    await i18nService.setLanguage(lang);
     Strings.setLanguage(lang);
     setLanguage(lang);
     await storeDataInAsyncStorage(lang, AsyncStorageKeys.APPLANGUAGE);

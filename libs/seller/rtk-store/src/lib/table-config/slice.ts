@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { mappingReportConfig } from './configs/mapping-report-config';
 import { wabaUserReportConfig } from './configs/waba-user-config';
 
@@ -130,7 +130,7 @@ import { salesLeaderboardClockInReportConfig } from './configs/reports/sales-rep
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
-interface TableConfig {
+export interface TableConfig {
   config: Record<TableKey, Record<any, ColumnConfig>> | undefined;
 }
 

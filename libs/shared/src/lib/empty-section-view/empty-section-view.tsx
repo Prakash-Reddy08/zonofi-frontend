@@ -1,7 +1,6 @@
-import { I18nNamespace } from '@zonofi/i18n';
+import { I18nNamespace, i18nService } from '@zonofi/i18n';
 import { isArray, isNil, isString } from 'lodash';
 import React, { PropsWithChildren } from 'react';
-import { useTranslation } from 'react-i18next';
 
 interface EmptySectionViewProps<T> {
   path: string[];
@@ -17,18 +16,10 @@ export const EmptySectionView = <T,>({
   path,
   title,
 }: PropsWithChildren<EmptySectionViewProps<T>>): React.ReactNode => {
-  const { t } = useTranslation(namespace);
-  const translationKey = [...path, 'emptyStates', title].join('.');
+  const t = i18nService.createScopedTranslator(namespace);
+  const translationKey = [...path, 'emptyStates', title];
 
   const value = t(translationKey, title);
-
-  console.log(
-    data,
-    !data ||
-      isNil(data) ||
-      ((isString(data) || isArray(data)) && data.length === 0),
-    'EmptySectionView'
-  );
 
   if (
     !data ||

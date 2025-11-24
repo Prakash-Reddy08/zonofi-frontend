@@ -120,20 +120,21 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   disabled={schemeDetails?.id ? true : false}
                 />
 
-                {viewBlocks?.length === 2 && schemeDetails?.code?.length !== 0 && (
-                  <span
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      color: colors.linkColor.color,
-                    }}
-                    onClick={() => {
-                      addViewBlock('type');
-                    }}
-                    className="scheme-add-inputs-next-btn"
-                  >
-                    Done
-                  </span>
-                )}
+                {viewBlocks?.length === 2 &&
+                  schemeDetails?.code?.length !== 0 && (
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: colors.linkColor.color,
+                      }}
+                      onClick={() => {
+                        addViewBlock('type');
+                      }}
+                      className="scheme-add-inputs-next-btn"
+                    >
+                      Done
+                    </span>
+                  )}
               </div>
             )}
           </div>

@@ -91,9 +91,7 @@ export const CreateOrderFromThreadScreen: React.FC<
                     globalStyles.ttHovesRegular12,
                     { color: colors['lightTheme'].black },
                   ]}
-                >{`${getMetricValue(
-                  convertedThreads?.length
-                )} Result Found`}</Text>
+                >{`${getMetricValue(convertedThreads?.length)} Result Found`}</Text>
               </View>
             )}
 

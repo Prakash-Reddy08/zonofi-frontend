@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import './custom-input-textarea.scss';
 
 interface InputTextAreaProps {
@@ -76,8 +76,8 @@ const AdornmentWrapper = styled('div')<{
     props.position === 'top'
       ? 'flex-start'
       : props.position === 'center'
-      ? 'center'
-      : 'flex-end'};
+        ? 'center'
+        : 'flex-end'};
   padding: 8px;
   flex-shrink: 0;
 `;
@@ -127,9 +127,7 @@ export const CustomInputTextArea = ({
     >
       {title && (
         <span
-          className={`input_text_area__title ${
-            isFocused ? 'input_text_area__focused' : ''
-          }`}
+          className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}
         >
           {title}
           {required && <span className="input_text__asterisk">*</span>}

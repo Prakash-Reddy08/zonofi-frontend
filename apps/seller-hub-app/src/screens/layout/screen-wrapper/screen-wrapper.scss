@@ -27,6 +27,8 @@
 
   &.no-scroll {
     display: flex;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
     overflow-y: hidden !important;
     transition: none !important;
     scroll-behavior: auto !important;
@@ -44,7 +46,9 @@
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, top 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    top 0.2s ease;
   z-index: 20;
 }
 

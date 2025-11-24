@@ -11,6 +11,7 @@ import {
   useGetLoggedInUserType,
   MultiToastType,
   actionToastContent,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
@@ -27,7 +28,6 @@ import {
 } from '@mui/material';
 import { Emoji } from 'emoji-picker-react';
 import _ from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import PopupItem from './popup-item';
@@ -387,10 +387,10 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
             (item) => item.name !== 'Delete Folder'
           )
         : level >= 4
-        ? popupItemContentForSubFolder.filter(
-            (i) => i.name !== 'Create New Sub-folder'
-          )
-        : popupItemContentForSubFolder
+          ? popupItemContentForSubFolder.filter(
+              (i) => i.name !== 'Create New Sub-folder'
+            )
+          : popupItemContentForSubFolder
       ).map((item) => (
         <PopupItem
           name={item.name}
@@ -760,14 +760,14 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   ...theme.fontConfig.bold,
                 }
               : !isChannel
-              ? {
-                  ...listItemTextStyleForChildFolder,
-                  ...theme.fontConfig.semiBold,
-                }
-              : {
-                  ...listItemTextStyle,
-                  ...theme.fontConfig.regular,
-                }
+                ? {
+                    ...listItemTextStyleForChildFolder,
+                    ...theme.fontConfig.semiBold,
+                  }
+                : {
+                    ...listItemTextStyle,
+                    ...theme.fontConfig.regular,
+                  }
           }
           className="comms-font-size-regular"
           primary={

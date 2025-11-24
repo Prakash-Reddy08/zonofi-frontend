@@ -1,5 +1,5 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
 import { toastSlice } from '../toast/toast.slice';
 import { userAuthSlice } from '../user-auth/userAuth.slice';
@@ -10,10 +10,10 @@ import { productSlice } from '../product/product-slice';
 import { commonDataSlice } from '../common/common-slice';
 import { filtersSlice } from '../filter/filter-slice';
 import { paymentSlice } from '../payment/payment-slice';
-import { tourSlice } from '../tour';
-import { conversationSlice } from '../conversations';
-import { fieldOpsSlice } from '../field-ops';
-import { appSlice } from '../app';
+import { tourSlice } from '../tour/tour-slice';
+import { conversationSlice } from '../conversations/conversations-slice';
+import { fieldOpsSlice } from '../field-ops/field-ops-slice';
+import { appSlice } from '../app/app.slice';
 
 const appReducer = combineReducers({
   [appSlice.name]: appSlice.reducer,

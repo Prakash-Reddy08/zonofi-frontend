@@ -113,7 +113,9 @@ export const PaymentDetailsScreen: React.FC = () => {
           navigate(goBackPath, { state: location.state });
         }}
         status={
-          location?.state?.paymentId ? response?.data?.status ?? '' : undefined
+          location?.state?.paymentId
+            ? (response?.data?.status ?? '')
+            : undefined
         }
         totalRecords={String(response?.data?.paymentInvoiceMap?.length) ?? '0'}
       />

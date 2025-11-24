@@ -65,7 +65,7 @@ const getButtonsFromInteractiveTemplate = (
           ({
             title,
             description,
-          } as MenuItem)
+          }) as MenuItem
       ),
     };
     return [button];

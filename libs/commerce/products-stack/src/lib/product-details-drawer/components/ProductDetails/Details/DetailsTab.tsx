@@ -20,7 +20,8 @@ export interface Product {
   price: string;
   tags: string[];
   description: string;
-  hsnCode: string;
+  hsnCode?: string;
+  upcCode?: string;
   baseUom: string;
   packSizeValue: string;
   boxQuantity: string;
@@ -41,6 +42,13 @@ export interface Product {
   collections?: any;
   categories?: CategoryFilterItem[];
   facets?: Facet[];
+  // headerDivsion?: {
+  //   id: string;
+  //   code: string;
+  //   name: string;
+  // };
+  headerDivsion?: { value: string; label: string } | null;
+  divisions?: string;
 }
 interface DetailsTabProps {
   product: Product;
@@ -69,14 +77,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             {product?.description ? product?.description : '-'}
           </span>
         </div>
-        <div className="details-tab-item-product-details">
+        {/* <div className="details-tab-item-product-details">
           <span className="details-tab-item-product-details-heading primary-font-regular">
             HSN Code
           </span>
           <span className="details-tab-item-product-details-text primary-font-regular">
             {product?.hsnCode ? product?.hsnCode : '-'}
           </span>
-        </div>
+        </div> */}
       </div>
       {product?.promotions &&
         product?.promotions?.length > 0 &&
@@ -213,9 +221,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             return (
               <div className="details-tab-item seller-font-size-regular">
                 <div className="details-tab-item-header">
-                  <span className="details-tab-item-header primary-font-semibold">
-                    {`Schemes`}
-                  </span>
+                  <span className="details-tab-item-header primary-font-semibold">{`Schemes`}</span>
                 </div>
 
                 {product.promotions?.map((item, index) => {
@@ -381,6 +387,58 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             );
           }
         })()}
+
+      <div className="details-tab-item">
+        <div className="details-tab-item-product-header">
+          <span className="detaills-tab-item product-header-heading primary-font-semibold">
+            Organize product
+          </span>
+        </div>
+        <div className="details-tab-item-product-container">
+          <div
+            className="details-tab-item-product-details"
+            style={{ minWidth: '190px' }}
+          >
+            <span className="details-tab-item-product-details-heading primary-font-regular">
+              HSN Code
+            </span>
+            <span className="details-tab-item-product-details-text primary-font-regular">
+              {product?.hsnCode ? product?.hsnCode : '-'}
+            </span>
+          </div>
+          <div className="details-tab-item-product-details">
+            <span className="details-tab-item-product-details-heading primary-font-regular">
+              UPC Code
+            </span>
+            <span className="details-tab-item-product-details-text primary-font-regular">
+              {product?.upcCode ? product?.upcCode : '-'}
+            </span>
+          </div>
+        </div>
+        <div className="details-tab-item-product-container">
+          <div
+            className="details-tab-item-product-details"
+            style={{ minWidth: '190px' }}
+          >
+            <span className="details-tab-item-product-details-heading">
+              Head Division
+            </span>
+            <span className="details-tab-item-product-details-text">
+              {product?.headerDivsion?.label || '-'}
+            </span>
+          </div>
+
+          <div className="details-tab-item-product-details">
+            <span className="details-tab-item-product-details-heading">
+              Division
+            </span>
+            <span className="details-tab-item-product-details-text">
+              {product?.divisions || '-'}
+            </span>
+          </div>
+        </div>
+      </div>
+
       <div className="details-tab-item">
         <div className="details-tab-item-product-header">
           <span className="detaills-tab-item product-header-heading primary-font-semibold">

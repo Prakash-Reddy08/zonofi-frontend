@@ -209,11 +209,11 @@ export const SelectProductListComponent: React.FC<
         {`${selectedProductsLength}/${
           isEmpty(productsResponse.data?.products)
             ? (getProductsByBuyerApiResponse.data?.totalCount ?? 0) > 9
-              ? getProductsByBuyerApiResponse.data?.totalCount ?? 0
+              ? (getProductsByBuyerApiResponse.data?.totalCount ?? 0)
               : `0${getProductsByBuyerApiResponse.data?.totalCount ?? 0}`
             : (productsResponse.data?.total ?? 0) > 9
-            ? productsResponse.data?.total ?? 0
-            : `0${productsResponse.data?.total ?? 0}`
+              ? (productsResponse.data?.total ?? 0)
+              : `0${productsResponse.data?.total ?? 0}`
         } ${upperCase(Strings.PRODUCTS_SELECTED)}`}
       </Text>
 

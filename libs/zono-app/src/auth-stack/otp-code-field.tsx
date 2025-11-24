@@ -24,6 +24,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
 import { Strings } from '../locales';
+import { appendCountryCode } from '@zonofi/common';
 
 interface OtpCodeFieldProps {
   mfaStatus: boolean;
@@ -146,7 +147,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         setOtp(resendOtpResponse?.data?.otp?.toString());
         setError({
           ...error,
-          errorMessage: resendOtpResponse?.data?.message,
+          errorMessage:
+            resendOtpResponse?.data?.message || Strings.SOMETHING_WENT_WRONG,
           disabled: false,
           resendCode: false,
         });
@@ -215,7 +217,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             ]}
           >
             {channel === 'mobile'
-              ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue}`
+              ? `${Strings.MOBILE_NUM_PREFIX}${displayTexts?.inputValue}`
               : displayTexts.inputValue}
           </Text>
 
@@ -369,7 +371,7 @@ const maskText = (value: string, type: string) => {
     const tempVal = value;
     const maskedPart = 'x'.repeat(tempVal.length - 4);
     const maskedValue = tempVal.slice(0, 1) + maskedPart + tempVal.slice(-3);
-    return maskedValue;
+    return appendCountryCode(maskedValue);
   }
 };
 

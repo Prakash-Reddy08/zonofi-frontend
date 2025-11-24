@@ -1,15 +1,11 @@
 import { Api } from '../api';
-import {
-  ListInputItemOptions,
-  SiftScreenEnum,
-  mapDataToInputItemsFromAppliedFilter,
-  updateSiftByScreen,
-} from '../filter';
-
+import { mapDataToInputItemsFromAppliedFilter } from '../filter/helpers';
+import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
+import { getAppliedFilters, updateSiftByScreen } from '../filter/slice';
+import { RootState } from '../root/root-types';
 import {
   GetSegmentListRequest,
   GetSegmentListResponse,
-  GetSegmentByIdRequest,
   SegmentListItem,
   CreateSegmentRequest,
   UpdateSegmentRequest,
@@ -110,10 +106,12 @@ export const segmentsApi = Api.injectEndpoints({
           body: arg,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
+            const appliedFilters = getAppliedFilters(getState() as RootState);
             const routes = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.routes,
               'name',
               'name',
@@ -121,6 +119,7 @@ export const segmentsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const segments = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.segments,
               'name',
               'name',
@@ -166,10 +165,12 @@ export const segmentsApi = Api.injectEndpoints({
         };
       },
 
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
+            const appliedFilters = getAppliedFilters(getState() as RootState);
             const routes = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.routes,
               'name',
               'name',
@@ -177,6 +178,7 @@ export const segmentsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const segments = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.segments,
               'name',
               'name',

@@ -59,17 +59,17 @@ export const useFooter = (props: FooterProps) => {
         return campaignData?.audienceType === 'static'
           ? !_.isEmpty(customersIds)
           : campaignData?.audienceType === 'dynamic'
-          ? campaignData?.selectedTab === 0
-            ? !_.isEmpty(campaignData?.dynamicSegmentIds)
-            : campaignData?.selectedTab === 1
-            ? !_.isEmpty(campaignData?.customerSegmentIds)
-            : campaignData?.selectedTab === 2
-            ? !_.isEmpty(campaignData?.routeIds)
-            : !_.isEmpty(campaignData?.lifecycleIds)
-          : campaignData?.adSource === AdSource.INDIAMART ||
-            campaignData?.audienceType === 'events'
-          ? true
-          : !_.isEmpty(campaignData?.AddId);
+            ? campaignData?.selectedTab === 0
+              ? !_.isEmpty(campaignData?.dynamicSegmentIds)
+              : campaignData?.selectedTab === 1
+                ? !_.isEmpty(campaignData?.customerSegmentIds)
+                : campaignData?.selectedTab === 2
+                  ? !_.isEmpty(campaignData?.routeIds)
+                  : !_.isEmpty(campaignData?.lifecycleIds)
+            : campaignData?.adSource === AdSource.INDIAMART ||
+                campaignData?.audienceType === 'events'
+              ? true
+              : !_.isEmpty(campaignData?.AddId);
       case 'Settings':
         return (
           (!campaignData?.scheduleEnable ||

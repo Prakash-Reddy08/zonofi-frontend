@@ -20,22 +20,6 @@ export const BeatPlanHeaderTools: React.FC<BeatPlanHeaderProps> = ({
   const [popup, setPopup] = useState(false);
   return (
     <div className="beat-plan-header-container">
-      {/* <CustomSvg
-          svg={SHARED_SVGS.SchedulerIcon}
-          colors={{
-            fill: '#000',
-          }}
-        />
-
-        <div
-          style={{
-            height: 36,
-            width: 1,
-            ...globalStyles.mL12,
-            ...globalStyles.mR12,
-            backgroundColor: '#BFBFBF',
-          }}
-        /> */}
       {showCreateBeatPlans && (
         <CreateBeatPlanDropdown popup={popup} setPopup={setPopup} />
       )}

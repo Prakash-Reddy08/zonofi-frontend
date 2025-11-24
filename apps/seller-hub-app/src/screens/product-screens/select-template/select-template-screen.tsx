@@ -35,6 +35,7 @@ export const SelectTemplateScreen = () => {
             },
           },
         }}
+        disableScroll
       >
         <SelectedTemplate
           selectedTemplate={selectedTemplate}

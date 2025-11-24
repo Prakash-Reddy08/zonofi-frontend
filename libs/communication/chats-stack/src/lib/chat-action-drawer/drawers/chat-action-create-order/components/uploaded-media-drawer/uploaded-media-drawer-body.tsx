@@ -117,9 +117,7 @@ export const UploadedMediaDrawerBody: React.FC<
                     {obj?.filename}
                   </span> */}
                   <span className="uploaded-media-drawer-body-image-date primary-font-regular">
-                    {`Uploaded on ${moment(obj?.uploadeddate).format(
-                      'Do MMM YYYY'
-                    )} by `}{' '}
+                    {`Uploaded on ${moment(obj?.uploadeddate).format('Do MMM YYYY')} by `}{' '}
                     <span className="primary-font-semibold">
                       {obj?.uploadedby}
                     </span>
@@ -200,9 +198,7 @@ export const UploadedMediaDrawerBody: React.FC<
                   <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
                     <span className="uploaded-media-drawer-body-image-date primary-font-regular">
                       {obj?.uploadeddate && obj?.uploadeddate !== '-'
-                        ? `Uploaded on ${moment(obj?.uploadeddate).format(
-                            'Do MMM YYYY'
-                          )} by `
+                        ? `Uploaded on ${moment(obj?.uploadeddate).format('Do MMM YYYY')} by `
                         : null}{' '}
                       <span className="primary-font-semibold">
                         {obj?.uploadedby}

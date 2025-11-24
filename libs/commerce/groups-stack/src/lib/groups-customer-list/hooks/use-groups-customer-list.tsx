@@ -130,9 +130,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `${
-            count === 1 ? 'customer' : `${count} customers`
-          } removed successfully`,
+          title: `${count === 1 ? 'customer' : `${count} customers`} removed successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })

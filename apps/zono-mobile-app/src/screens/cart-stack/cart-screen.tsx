@@ -39,7 +39,6 @@ import {
   ProductCard,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
@@ -68,8 +67,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   // Ref
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
-  // hooks
-  const bottomInsets = useSafeAreaInsets().bottom;
   // data manipulation
   const isLoading = false;
 
@@ -94,11 +91,12 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   useFocusEffect(
     React.useCallback(() => {
       const onBackPress = () => handleGoBack();
-      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
 
-      return () => {
-        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
-      };
+      return () => backHandler.remove();
     }, [isNewOrder])
   );
 
@@ -244,6 +242,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                     : RemapProductType.REMAP
                 }
                 hideActiveView
+                showRemap
               />
             );
           }}

@@ -2,9 +2,8 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
 import { Avatar } from 'react-native-paper';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
-import { fontConfig } from '@zonofi/shared';
 import { hash } from '@zonofi/common';
 
 enum AvatarSizeVariants {

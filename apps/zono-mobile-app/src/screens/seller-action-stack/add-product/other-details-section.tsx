@@ -14,7 +14,7 @@ import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { AssignCfaItem } from './assigned-cfa-item';
 import { RouteProp, useRoute } from '@react-navigation/native';
-import { isIos } from '@zonofi/common';
+import { isIos, onlyDigits } from '@zonofi/common';
 
 interface Props {
   onAssignCfaBtnPress: () => void;
@@ -44,6 +44,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
           keyVal: 'division',
           label: 'Head Division (Division)',
           keyboardType: InputKeyboardType.NUMBER,
+          validateInput: onlyDigits,
         },
       ],
       [
@@ -52,12 +53,14 @@ export const OtherDetailsSection: React.FC<Props> = ({
           keyVal: 'minOrderQty',
           label: 'Min Order Qty',
           keyboardType: InputKeyboardType.NUMBER,
+          validateInput: onlyDigits,
         },
         {
           type: 'text',
           keyVal: 'maxOrderQty',
           label: 'Max Order Qty',
           keyboardType: InputKeyboardType.NUMBER,
+          validateInput: onlyDigits,
         },
       ],
       [
@@ -66,28 +69,16 @@ export const OtherDetailsSection: React.FC<Props> = ({
           keyVal: 'packSize',
           label: 'Pack Size',
           keyboardType: InputKeyboardType.NUMBER,
+          validateInput: onlyDigits,
         },
         {
           type: 'text',
           keyVal: 'qtyMultiplier',
           label: 'Qty Multiplier',
           keyboardType: InputKeyboardType.NUMBER,
+          validateInput: onlyDigits,
         },
       ],
-      //   [
-      //     {
-      //       type: 'text',
-      //       key: 'currentStock',
-      //       label: 'Current Stock',
-      //       keyboardType: InputKeyboardType.NUMBER,
-      //     },
-      //     {
-      //       type: 'text',
-      //       key: 'expiryDate',
-      //       label: 'Inventory Days',
-      //       keyboardType: InputKeyboardType.NUMBER,
-      //     },
-      //   ],
     ],
     []
   );
@@ -199,6 +190,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                     globalStyles.flex1,
                     isIos() ? globalStyles.pV2 : globalStyles.pV0,
                   ]}
+                  validateInput={inputProps.validateInput}
                 />
               );
             })}

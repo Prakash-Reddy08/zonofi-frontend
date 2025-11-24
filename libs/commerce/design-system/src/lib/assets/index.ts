@@ -72,9 +72,6 @@ import FilterIcon from './svgs/FilterIcon';
 import checkCircleIcon from './svgs/CheckCircleIcon';
 import circleIcon from './svgs/CircleIcon';
 import CreateIcon from './svgs/createIcon.svg?component';
-import Expired from './svgs/expired.svg';
-import CommingSoon from './svgs/commingSoon.svg';
-import Active from './svgs/active.svg';
 import Filters from './svgs/filter.svg';
 import NoProducts from './svgs/NoProducts.svg';
 import OtherNoProducts from './svgs/OtherNoProducts.svg';
@@ -259,9 +256,6 @@ export const SVGS = {
   FilterBlue: FilterBlue,
   NoCFA: NoCFA,
   Free: Free,
-  Expired: Expired,
-  CommingSoon: CommingSoon,
-  Active: Active,
   NoSchemeIcon: NoSchemeIcon,
   NewCalenderIcon,
   Ascending: Ascending,

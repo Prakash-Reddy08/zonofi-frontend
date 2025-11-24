@@ -15,7 +15,6 @@ interface ChatWidgetSettings {
     launcherLogo?: string;
     headerBackground: string;
   };
-  welcomeMessage: string;
   launcher: {
     position: string;
     sideSpacing: number;
@@ -32,7 +31,6 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
     primaryColor: '#589981',
     headerBackground: '#F5F1EB',
   },
-  welcomeMessage: 'Hi, How can I help you today?',
   launcher: {
     position: 'right',
     sideSpacing: 20,
@@ -303,13 +301,6 @@ export const useBotSettings = () => {
     }));
   };
 
-  const updateWelcomeMessage = (welcomeMessage: string) => {
-    setChatWidgetSettings((prev) => ({
-      ...prev,
-      welcomeMessage: welcomeMessage,
-    }));
-  };
-
   useEffect(() => {
     if (!workspaceId) return;
 
@@ -321,6 +312,10 @@ export const useBotSettings = () => {
       setSettingsJson(chatWidgetSettings);
     }
   }, [updateChatWidgetSettingsRes]);
+
+  useEffect(() => {
+    console.log('test: chatWidgetSettings: ', chatWidgetSettings);
+  }, [chatWidgetSettings]);
 
   return {
     chatWidgetSettings,
@@ -356,7 +351,6 @@ export const useBotSettings = () => {
     updateLanuchMessageEnabled,
     updatePrimaryColor,
     updatePrimaryColorPalette,
-    updateWelcomeMessage,
     widgetScript,
   };
 };

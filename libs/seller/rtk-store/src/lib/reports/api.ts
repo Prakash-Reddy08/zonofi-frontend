@@ -6,10 +6,10 @@ import {
 import {
   addListInputItems,
   addListInputItemsWithSearch,
+  getAppliedFilters,
   updateSiftByScreen,
 } from '../filter/slice';
 import { Api } from '../api/root-api';
-import { InvoiceStatusNames } from '../helpers';
 import {
   OtifAbsoluteOrdersDetailResponse,
   OtifDetailsRequest,
@@ -114,7 +114,9 @@ import {
 import {
   mapDataToInputItems,
   mapDataToInputItemsFromAppliedFilter,
-} from '../filter';
+} from '../filter/helpers';
+import { InvoiceStatusNames } from '../utils/helpers/enum';
+import { RootState } from '../root/root-types';
 
 export const reportsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -393,10 +395,12 @@ export const reportsApi = Api.injectEndpoints({
           body: arg.body,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
+            const appliedFilters = getAppliedFilters(getState() as RootState);
             const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.cfas,
               'cfaId',
               'cfaName',
@@ -547,10 +551,12 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
 
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
+            const appliedFilters = getAppliedFilters(getState() as RootState);
             const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.fulfillments,
               'cfaId',
               'cfaName',
@@ -558,6 +564,7 @@ export const reportsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const salesManInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.salesmen,
               'salesmenId',
               'salesTeamMemberName',
@@ -753,9 +760,10 @@ export const reportsApi = Api.injectEndpoints({
           body: arg.body,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
+            const appliedFilters = getAppliedFilters(getState() as RootState);
             const invoiceStatusData = response?.data?.invoiceStatus?.map(
               (x) => ({
                 statusId: x,
@@ -764,6 +772,7 @@ export const reportsApi = Api.injectEndpoints({
             );
             const invoioceStatusInputItems =
               mapDataToInputItemsFromAppliedFilter(
+                appliedFilters,
                 invoiceStatusData,
                 'statusId',
                 'statusName',
@@ -776,6 +785,7 @@ export const reportsApi = Api.injectEndpoints({
             }));
             const orderNumberDataInputItems =
               mapDataToInputItemsFromAppliedFilter(
+                appliedFilters,
                 orderNumberData,
                 'orderId',
                 'orderRefNumber',
@@ -787,6 +797,7 @@ export const reportsApi = Api.injectEndpoints({
               dueDate: x,
             }));
             const dueDateDataInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               dueDateData,
               'dueDateId',
               'dueDate',
@@ -799,6 +810,7 @@ export const reportsApi = Api.injectEndpoints({
             }));
             const dispatchDateDataInputItems =
               mapDataToInputItemsFromAppliedFilter(
+                appliedFilters,
                 dispatchDateData,
                 'dispatchDateId',
                 'dispatchDate',
@@ -810,6 +822,7 @@ export const reportsApi = Api.injectEndpoints({
               customerName: x?.customerName,
             }));
             const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               customerData,
               'customerId',
               'customerName',
@@ -900,10 +913,12 @@ export const reportsApi = Api.injectEndpoints({
           body: arg.body,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
+          const appliedFilters = getAppliedFilters(getState() as RootState);
           queryFulfilled?.then((response) => {
             const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.customers,
               'customerId',
               'customerName',
@@ -911,6 +926,7 @@ export const reportsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const salesTeamMembers = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.salesTeamMembers,
               'salesTeamMemberId',
               'salesTeamMemberName',
@@ -942,12 +958,14 @@ export const reportsApi = Api.injectEndpoints({
           body: arg?.body,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
             console.log('request?.filterScreen response: ', response?.data);
+            const appliedFilters = getAppliedFilters(getState() as RootState);
 
             const categoriesInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.category,
               'categoryId',
               'category',
@@ -955,6 +973,7 @@ export const reportsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.division,
               'divisionId',
               'division',
@@ -1005,12 +1024,14 @@ export const reportsApi = Api.injectEndpoints({
           body: arg?.body,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
             console.log('request?.filterScreen response: ', response?.data);
+            const appliedFilters = getAppliedFilters(getState() as RootState);
 
             const districtInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.district,
               'district',
               'district',
@@ -1018,6 +1039,7 @@ export const reportsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const stateInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.state,
               'stateId',
               'state',
@@ -1025,6 +1047,7 @@ export const reportsApi = Api.injectEndpoints({
             )?.filter((x: any) => x.value);
 
             const pincodeInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.pinCode,
               'inviteId',
               'inviteId',
@@ -1151,10 +1174,12 @@ export const reportsApi = Api.injectEndpoints({
           body: arg?.body,
         };
       },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
+      onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
+            const appliedFilters = getAppliedFilters(getState() as RootState);
             const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
               response?.data?.fulfillments,
               'cfaId',
               'cfaName',

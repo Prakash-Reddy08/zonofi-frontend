@@ -139,7 +139,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId === ''
             ? workspaceId
-            : selectedPrincipal?.principalWorkspaceId ?? '',
+            : (selectedPrincipal?.principalWorkspaceId ?? ''),
       };
     }
     getChannels(payload);

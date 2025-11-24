@@ -9,13 +9,9 @@ import {
   getActivePoOrderFiles,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { Strings } from '../locales';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { isAndroid, isIos } from '@zonofi/common';
+import { Strings } from '../locales';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -35,25 +31,14 @@ export const CheckoutModal = forwardRef(
       deleteLinesCount,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
+        enableDynamicSizing
       >
         <CheckoutModalBottomSheetView
-          handleContentLayout={handleContentLayout}
           cancelButtonOnPress={cancelButtonOnPress}
           deleteLinesCount={deleteLinesCount}
           isLoading={isLoading}
@@ -66,17 +51,6 @@ export const CheckoutModal = forwardRef(
 );
 
 interface CheckoutModalBottomSheetViewProps {
-  handleContentLayout: ({
-    nativeEvent: {
-      layout: { height },
-    },
-  }: {
-    nativeEvent: {
-      layout: {
-        height: number;
-      };
-    };
-  }) => void;
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
@@ -87,7 +61,6 @@ interface CheckoutModalBottomSheetViewProps {
 const CheckoutModalBottomSheetView: React.FC<
   CheckoutModalBottomSheetViewProps
 > = ({
-  handleContentLayout,
   variant,
   primaryButtonOnPress,
   cancelButtonOnPress,
@@ -127,7 +100,6 @@ const CheckoutModalBottomSheetView: React.FC<
 
   return (
     <BottomSheetView
-      onLayout={handleContentLayout}
       style={[
         globalStyles.flex1,
         isAndroid() && globalStyles.pV24,

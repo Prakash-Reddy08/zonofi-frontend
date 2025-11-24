@@ -12,8 +12,8 @@ export const UseTableConfigSelector = (screen: string) => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   const configKey: any = `${loginType}${screen}`;
 

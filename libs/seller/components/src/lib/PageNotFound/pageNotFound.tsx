@@ -5,14 +5,12 @@ import {
   ALL_ROUTES,
   Button,
   fontConfig,
-} from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
-import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '@zonofi/shared';
+import { useContext } from 'react';
+import { StyleSheet, View, Text, Image } from 'react-native';
+import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import { PNGS } from '../Assets';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';

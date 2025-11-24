@@ -51,9 +51,7 @@ export const CampaignTemplateDropDown: React.FC<
             className="campaign-template-dropDown"
           >
             <span
-              className={`input_text__title ${
-                item?.isActive ? 'input_label_text_focused' : ''
-              }`}
+              className={`input_text__title ${item?.isActive ? 'input_label_text_focused' : ''}`}
               style={{ ...globalStyles.mR8, minWidth: 32 }}
             >
               {`{{${index + 1}}}`}
@@ -67,8 +65,8 @@ export const CampaignTemplateDropDown: React.FC<
                   )
                     ? item?.value
                     : item?.id === CampaignMessage.CUSTOM_MESSAGE
-                    ? CampaignMessage.CUSTOM_MESSAGE
-                    : ''
+                      ? CampaignMessage.CUSTOM_MESSAGE
+                      : ''
                 }
                 options={Object.values(CampaignMessage)
                   ?.filter(

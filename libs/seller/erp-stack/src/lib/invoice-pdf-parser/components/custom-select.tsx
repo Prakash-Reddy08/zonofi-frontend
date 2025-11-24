@@ -49,9 +49,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   ).length;
   return (
     <div
-      className={`custom-select-container ${
-        error ? 'custom-select-error' : ''
-      }`}
+      className={`custom-select-container ${error ? 'custom-select-error' : ''}`}
     >
       <label className="custom-select-label primary-font-semibold">
         <span className="dot" style={{ backgroundColor: color }}></span>

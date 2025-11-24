@@ -248,7 +248,6 @@
   }
 }
 
-
 .fixActionColumn.zoho-install-view-table .generic-table.table tr td {
   background-color: transparent !important;
   border-bottom: 1px solid #f0f0f0 !important;
@@ -263,17 +262,26 @@
   background-color: #ebf6fd;
 }
 
-.fixActionColumn.zoho-install-view-table .generic-table.table tr th:first-child {
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr
+  th:first-child {
   padding-left: 20px !important;
   min-width: 40px !important;
 }
 
-.fixActionColumn.zoho-install-view-table .generic-table.table tr td:first-child {
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr
+  td:first-child {
   padding-left: 20px !important;
   background-color: #fff !important;
 }
 
-.fixActionColumn.zoho-install-view-table .generic-table.table tr:hover td:first-child {
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
   background-color: #ebf6fd !important;
 }
 
@@ -281,7 +289,10 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.zoho-install-view-table .generic-table.table tr:hover td:last-child {
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr:hover
+  td:last-child {
   background-color: #ebf6fd !important;
 }
 

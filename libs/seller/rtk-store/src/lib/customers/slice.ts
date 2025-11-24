@@ -21,7 +21,7 @@ import {
   NewCustomerData,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import moment from 'moment-timezone';
 import _, { isEmpty, isNull } from 'lodash';
 import { customersApi } from './api';

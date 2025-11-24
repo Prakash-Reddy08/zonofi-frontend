@@ -9,11 +9,11 @@ import {
   useAppSelector,
   getCurrentChannel,
   ActiveCampaignView,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './chat-details-header.scss';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface ChatDetailsHeader {
   onClose: () => void;

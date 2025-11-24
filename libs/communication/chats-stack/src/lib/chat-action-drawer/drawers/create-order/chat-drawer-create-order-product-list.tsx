@@ -533,14 +533,14 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                   return item === 'isSpecial'
                     ? getTag('Special Product', SHARED_SVGS.Special, index)
                     : item?.toLowerCase() === 'new'
-                    ? getTag(
-                        item,
-                        item?.toLowerCase() === 'new'
-                          ? SHARED_SVGS.New
-                          : SHARED_SVGS.Folder,
-                        index
-                      )
-                    : null;
+                      ? getTag(
+                          item,
+                          item?.toLowerCase() === 'new'
+                            ? SHARED_SVGS.New
+                            : SHARED_SVGS.Folder,
+                          index
+                        )
+                      : null;
                 } else
                   return (
                     <OfferTooltip

@@ -1,10 +1,10 @@
 import React from 'react';
 import {
+  CategoryTreeItem,
   FilterRoute,
   ProductCardVariant,
   ProductVariant,
 } from '@zonofi/zono-money-store';
-import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from '../product-card/product-card';
 import { isEmpty } from 'lodash';
 import {
@@ -16,6 +16,9 @@ import {
 } from '../../components';
 import { SVGS } from '../../assets';
 import './product-list.scss';
+import { ProductFilters } from '../product-filters';
+import { ChipFilterSection } from '../../types';
+import { useScroll } from '../../hooks';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
@@ -29,6 +32,12 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   filterIndex?: number;
   setFilterIndex?: (val: number) => void;
   isEndOfList?: boolean;
+  segments?: ChipFilterSection[];
+  categories?: CategoryTreeItem;
+  updateSelectedCategories?: React.Dispatch<
+    React.SetStateAction<CategoryTreeItem[]>
+  >;
+  updateSelectedSegments?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
@@ -43,19 +52,38 @@ export const ProductList: React.FC<ProductListProps> = ({
   showFilter,
   selectedProducts,
   isEndOfList,
+  segments: segmentFilters = [] as ChipFilterSection[],
+  categories: categoryTree = {} as CategoryTreeItem,
+  updateSelectedCategories: setSelectedCategories = () => {},
+  updateSelectedSegments: setSelectedSegment = () => {},
   ...props
 }) => {
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
   return (
     <>
-      <View className="product-list">
+      <div
+        className="product-list"
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onScroll={onScroll}
+      >
+        <ProductFilters
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
+        />
         {isLoading ? (
           <ListSkeleton />
         ) : (
           <>
             {searchKey?.length > 0 && total > 0 && (
-              <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
+              <span className="product-list-total-text font-semibold">{`${total} Products Found`}</span>
             )}
-            <View className="product-card-container" onScroll={onScroll}>
+            <div className="product-card-container">
               {isEmpty(data) ? (
                 <EmptyStateView
                   imageSrc={SVGS.NoProductIcon}
@@ -63,16 +91,17 @@ export const ProductList: React.FC<ProductListProps> = ({
                 />
               ) : (
                 <>
-                  {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
-                    <View className="product-card-container-header">
-                      <Text className="product-card-container-header-text-v1 font-semibold">
-                        {'Products'}
-                      </Text>
-                      <Text className="product-card-container-header-text-v1 price-text-gap font-semibold">
-                        {'Price'}
-                      </Text>
-                    </View>
-                  )}
+                  {!isEmpty(data) &&
+                    variant === ProductCardVariant.EDIT_PRICE && (
+                      <div className="product-card-container-header">
+                        <span className="product-card-container-header-text-v1 font-semibold">
+                          {'Products'}
+                        </span>
+                        <span className="product-card-container-header-text-v1 price-text-gap font-semibold">
+                          {'Price'}
+                        </span>
+                      </div>
+                    )}
 
                   {data?.map((product) => {
                     return (
@@ -90,10 +119,10 @@ export const ProductList: React.FC<ProductListProps> = ({
                   {isEndOfList && <EndListView />}
                 </>
               )}
-            </View>
+            </div>
           </>
         )}
-      </View>
+      </div>
       <FilterModal
         route={FilterRoute.Product}
         onClose={() => setShowFilter(false)}

@@ -60,4 +60,7 @@ export const CustomerSegmentsReportConfig: Record<
   noOrdersSince: {
     name: 'No Orders Since',
   },
+  teamMemberNames: {
+    name: 'Team Members',
+  },
 };

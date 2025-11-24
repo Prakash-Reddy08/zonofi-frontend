@@ -3,7 +3,6 @@ import { colors } from '../colors/colors';
 import React, { useContext } from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
 import { hash } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -59,13 +58,13 @@ export const Avatar: React.FC<AvatarProps> = ({
       source={{
         uri: profileUrl,
       }}
-      size={hvp(size)}
+      size={size}
       style={{ backgroundColor: emoji ? bgColor : 'transparent' }}
     />
   ) : (
     <RNPAvatar.Text
       label={cfa ? title?.slice(0, 2).toLocaleUpperCase() : title[0]}
-      size={hvp(size)}
+      size={size}
       labelStyle={{
         ...fontConfig.default.regular,
         fontFamily: theme.fontConfig.regular.fontFamily,

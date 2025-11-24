@@ -50,6 +50,7 @@ import {
   isOpenDrawerParentProps,
   useGenerateCatalogPDFMutation,
   SelectedTemplateType,
+  useGetIsUserPermitted,
   useLazyDataFlushQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -59,7 +60,6 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
-  useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -539,6 +539,7 @@ export const useProductScreen = ({ extraComponents }) => {
       params: {
         customerId: selectedPrincipal?.inviteId,
         pageSize: pageSize,
+        pageNo: 1,
       },
       body: {
         searchKey: searchKey,
@@ -756,8 +757,8 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', 'other', 'break', 'pagination']
-      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+        ? ['search', 'filter', 'other', 'break', 'pagination']
+        : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };
@@ -966,41 +967,41 @@ export const useProductScreen = ({ extraComponents }) => {
     (window as any).setIsProductDetailsDrawerOpen = setIsOpenDeatilsDrawer;
   }, []);
 
-  useEffect(() => {
-    if (selectedTab === 0 && searchKey) {
-      setShowSearchCard(true);
-      salesView
-        ? searchKey
-          ? getProductSearch('searchTerm')
-          : productSearch({
-              workspaceId: selectedPrincipal?.sellerId || workspaceId,
-              params: { pageSize: pageSize },
-              body: {
-                searchKey: searchKey,
-                includeFacets: true,
-                includeDivisions: true,
-                includeCategoryCodesList: true,
-                includeCollections: true,
-                includeCfas: true,
-              },
-            })
-        : productSearch({
-            workspaceId: selectedPrincipal?.sellerId || workspaceId,
-            params: {
-              customerId: selectedPrincipal?.inviteId,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCollections: true,
-              includeCategoryCodesList: true,
-              includeCfas: true,
-            },
-          });
-    }
-  }, [searchKey]);
+  // useEffect(() => {
+  //   if (selectedTab === 0 && searchKey) {
+  //     setShowSearchCard(true);
+  //     salesView
+  //       ? searchKey
+  //         ? getProductSearch('searchTerm')
+  //         : productSearch({
+  //             workspaceId: selectedPrincipal?.sellerId || workspaceId,
+  //             params: { pageSize: pageSize },
+  //             body: {
+  //               searchKey: searchKey,
+  //               includeFacets: true,
+  //               includeDivisions: true,
+  //               includeCategoryCodesList: true,
+  //               includeCollections: true,
+  //               includeCfas: true,
+  //             },
+  //           })
+  //       : productSearch({
+  //           workspaceId: selectedPrincipal?.sellerId || workspaceId,
+  //           params: {
+  //             customerId: selectedPrincipal?.inviteId,
+  //             pageSize: pageSize,
+  //           },
+  //           body: {
+  //             searchKey: searchKey,
+  //             includeFacets: true,
+  //             includeDivisions: true,
+  //             includeCollections: true,
+  //             includeCategoryCodesList: true,
+  //             includeCfas: true,
+  //           },
+  //         });
+  //   }
+  // }, [searchKey]);
 
   //   useEffect(() => {
   //     setPageNo(1);

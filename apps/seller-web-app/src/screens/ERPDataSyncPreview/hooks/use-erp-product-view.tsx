@@ -30,7 +30,7 @@ import { ERPDataSyncProductConfig } from '../configs/products';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import {
   confirmModalDataProduct,
@@ -81,7 +81,7 @@ export const useErpProductView = (
     useUpdateProcessingStatusMutation();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
   const headers: any = {};
   const [tabs, setTabs] = useState(['All']);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -269,8 +269,8 @@ export const useErpProductView = (
             isMapped
               ? mappedTo?.name
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Product'
-              : 'Add as new or select existing product'
+                ? 'Create as New Product'
+                : 'Add as new or select existing product'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {
@@ -807,8 +807,8 @@ export const useErpProductView = (
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {
@@ -860,13 +860,19 @@ export const useErpProductView = (
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

@@ -74,14 +74,14 @@ export const MessageTagPopover: React.FC<PopoverProps> = ({
             getPlacement() === 'bottom'
               ? 'bottom'
               : getPlacement() === 'top'
-              ? 'top'
-              : 'center',
+                ? 'top'
+                : 'center',
           horizontal:
             getPlacement() === 'right'
               ? 'right'
               : getPlacement() === 'left'
-              ? 'left'
-              : 'center',
+                ? 'left'
+                : 'center',
         }}
         transformOrigin={{
           vertical: 'top',

@@ -112,9 +112,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
     <React.Fragment>
       {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
         <div
-          className={`threads-order-drawer ${
-            showOrderDrawer ? 'threads-order-drawer-open' : ''
-          } ${
+          className={`threads-order-drawer ${showOrderDrawer ? 'threads-order-drawer-open' : ''} ${
             actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
           }`}
           style={{
@@ -136,9 +134,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
         <div
           className={`threads-order-drawer ${
             showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-          } ${
-            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
-          }`}
+          } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
           style={{
             minWidth:
               showInvoiceDrawer && viewportWidth > 766 ? 600 : undefined,
@@ -150,9 +146,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
 
       {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
         <div
-          className={`threads-order-drawer ${
-            showPaymentDrawer ? 'threads-order-drawer-open' : ''
-          }`}
+          className={`threads-order-drawer ${showPaymentDrawer ? 'threads-order-drawer-open' : ''}`}
           style={{
             minWidth:
               showPaymentDrawer && viewportWidth > 766 ? 600 : undefined,

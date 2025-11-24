@@ -18,7 +18,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
 import moment from 'moment';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 
 const instructionsOptions = [
   {

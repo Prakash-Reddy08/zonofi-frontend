@@ -63,8 +63,8 @@ export const SearchSelectAudienceDrawer: React.FC<
               audienceType === 'Segments'
                 ? 1
                 : audienceType === 'Routes'
-                ? 2
-                : 3
+                  ? 2
+                  : 3
             }
             fromCreate={false}
             onClose={onClose}

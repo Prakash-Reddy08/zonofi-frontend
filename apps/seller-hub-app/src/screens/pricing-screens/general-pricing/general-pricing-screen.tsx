@@ -3,7 +3,6 @@ import './general-pricing-screen.scss';
 import {
   CommonButton,
   FilterButton,
-  ProductFilters,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
@@ -106,17 +105,7 @@ export const GeneralPricingScreen: React.FC = () => {
             },
           },
         }}
-        screenProps={{ onScroll }}
-        filterProps={{
-          chipFilters: (
-            <ProductFilters
-              segments={segmentFilters}
-              categories={categoryTree as CategoryTreeItem}
-              updateSelectedCategories={setSelectedCategories}
-              updateSelectedSegments={setSelectedSegment}
-            />
-          ),
-        }}
+        screenProps={{ disableScroll: true }}
       >
         <ProductList
           data={productsData}
@@ -139,6 +128,10 @@ export const GeneralPricingScreen: React.FC = () => {
           selectedProducts={selectedProducts}
           onSelectProduct={onSelectProduct}
           isEndOfList={isEndOfList}
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       </BaseLayout>
       {Object.keys(updatedProducts).length > 0 && (
