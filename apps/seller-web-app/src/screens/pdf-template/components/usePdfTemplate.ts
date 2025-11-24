@@ -8,6 +8,7 @@ import {
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
+import { useOuterClick } from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 const items = [
@@ -72,9 +73,6 @@ export const usePdfTemplate = () => {
     useListZoFilePrefixesMutation();
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
     useUpdateZoFileObjectsMutation();
-  const [templateDetails, setTemplateDetails] = useState<ListZoFileResponse[]>(
-    []
-  );
   const [content, setContent] = useState<string>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
@@ -90,7 +88,22 @@ export const usePdfTemplate = () => {
 
     return { bucket, key };
   };
+  const uploadRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.year-month-dropdown-button'))
+      return;
+    setIsDropdownOpen(false);
+  });
   const [renameInput, setRenameInput] = useState<string>('');
+  const fetchZoFileList = () => {
+    fetchTemplateFolder({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'templates',
+      },
+    });
+  };
   const handleUploadFile = async () => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -113,7 +126,7 @@ export const usePdfTemplate = () => {
         return {
           name: suffix,
           suffix: suffix,
-          documentType: 'template',
+          documentType: 'templates',
           type: 'file',
         };
       });
@@ -154,6 +167,7 @@ export const usePdfTemplate = () => {
           })
         );
 
+        fetchZoFileList();
         console.log('All files uploaded successfully.');
       } catch (err) {
         toast.error('Upload failed');
@@ -162,12 +176,13 @@ export const usePdfTemplate = () => {
 
     input.click();
   };
+
   const handleRenameFileName = () => {
     const payload = {
       action: 'rename',
       suffix: activeTemplate?.id,
       type: 'file',
-      documentType: 'template',
+      documentType: 'templates',
       newSuffix: renameInput,
     };
 
@@ -186,7 +201,7 @@ export const usePdfTemplate = () => {
       action: 'delete',
       suffix: suffix,
       type: 'file',
-      documentType: 'template',
+      documentType: 'templates',
     };
 
     updateZoFileObjectsReq({
@@ -200,21 +215,15 @@ export const usePdfTemplate = () => {
   };
 
   useEffect(() => {
-    fetchTemplateFolder({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        documentType: 'template',
-      },
-    });
+    fetchZoFileList();
   }, []);
 
   useEffect(() => {
-    if (fetchTEmplateFolderRes?.isSuccess) {
-      setTemplateDetails(fetchTEmplateFolderRes?.data?.data?.files);
+    if (updateZoFileObjectsRes?.isSuccess) {
+      fetchZoFileList();
+      toast.success('ZoFile updated successfully');
     }
-  }, [fetchTEmplateFolderRes]);
+  }, [updateZoFileObjectsRes]);
 
   const downloadHtml = () => {
     const blob = new Blob([content], { type: `${activeTemplate?.name}/html` });
@@ -233,7 +242,6 @@ export const usePdfTemplate = () => {
     dropdownOptions,
     setActiveSelection,
     handleUploadFile,
-    templateDetails,
     setActiveTemplate,
     activeTemplate,
     content,
@@ -245,5 +253,7 @@ export const usePdfTemplate = () => {
     renameInput,
     setRenameInput,
     handleRenameFileName,
+    fetchTEmplateFolderRes,
+    uploadRef,
   };
 };

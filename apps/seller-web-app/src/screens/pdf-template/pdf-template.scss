@@ -69,6 +69,13 @@
     line-height: 16px;
     letter-spacing: 0px;
   }
+  &-empty {
+    font-size: 12px;
+    color: #8c8c8c;
+    text-align: center;
+    width: 100%;
+
+  }
   &-list {
     display: flex;
     flex-direction: column;
@@ -134,6 +141,7 @@
     font-size: 12px;
     line-height: 16px; /* 133.333% */
     letter-spacing: 0;
+    margin: 4px 16px;
   }
 }
 .default-template-container-list-each:hover
@@ -188,7 +196,6 @@
     display: flex;
     height: 52px;
     padding: 0 12px;
-    padding-bottom: 4px;
 
     align-items: center;
     gap: 12px;

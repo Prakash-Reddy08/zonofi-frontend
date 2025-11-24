@@ -15,7 +15,6 @@ export const PdfTemplate: React.FC = () => {
     dropdownOptions,
     setActiveSelection,
     handleUploadFile,
-    templateDetails,
     setActiveTemplate,
     activeTemplate,
     content,
@@ -27,6 +26,8 @@ export const PdfTemplate: React.FC = () => {
     renameInput,
     setRenameInput,
     handleRenameFileName,
+    fetchTEmplateFolderRes,
+    uploadRef,
   } = usePdfTemplate();
   const navigate = useNavigate();
   return (
@@ -46,22 +47,27 @@ export const PdfTemplate: React.FC = () => {
               PDF Templates
             </span>
           </div>
-          <ZoButton
-            onClick={() => {
-              setIsDropdownOpen(!isDropdownOpen);
-            }}
-            label="upload"
-            size="small"
-            startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
-          />
+          <span ref={uploadRef}>
+            <ZoButton
+              onClick={() => {
+                setIsDropdownOpen(!isDropdownOpen);
+              }}
+              className="upload-file-container"
+              label="upload"
+              size="small"
+              startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
+            />
+          </span>
           {isDropdownOpen && (
             <div className="pdf-template-dropdown-options">
               {dropdownOptions?.map((option) => (
                 <div
                   key={option.value}
                   className="dropdown-option primary-font-regular"
-                  onClick={async () => {
-                    await setActiveSelection(option);
+                  onClick={() => {
+                    setActiveSelection((prev) => {
+                      return option;
+                    });
 
                     handleUploadFile();
                     //  handleDropdownSelect(option.value)
@@ -77,8 +83,14 @@ export const PdfTemplate: React.FC = () => {
           <span className="default-template-container-title primary-font-semibold">
             Default Templates
           </span>
+          {(fetchTEmplateFolderRes?.data?.data?.defaultFiles?.length || 0) ===
+            0 && (
+            <span className="default-template-container-empty primary-font-regular">
+              No Default Template
+            </span>
+          )}
           <div className="default-template-container-list">
-            {items?.map((each) => (
+            {fetchTEmplateFolderRes?.data?.data?.defaultFiles?.map((each) => (
               <div
                 key={each?.id}
                 className="default-template-container-list-each"
@@ -92,7 +104,7 @@ export const PdfTemplate: React.FC = () => {
                   <span
                     className="default-template-container-list-each-con-name primary-font-regular"
                     onClick={() => {
-                      setActiveTemplate(null);
+                      setActiveTemplate({ ...each, isDefault: true });
                     }}
                   >
                     {each?.name}
@@ -126,17 +138,19 @@ export const PdfTemplate: React.FC = () => {
           <span className="custom-template-container-title primary-font-semibold">
             Your Templates
           </span>
-          {/* <span className="custom-template-container-description primary-font-regular">
-            No PDF templates uploaded.Upload HTML templates to start generating
-            PDFs
-          </span> */}
+          {(fetchTEmplateFolderRes?.data?.data?.files?.length || 0) === 0 && (
+            <span className="custom-template-container-description primary-font-regular">
+              No PDF templates uploaded.Upload HTML templates to start
+              generating PDFs
+            </span>
+          )}
           <div className="default-template-container-list">
-            {templateDetails?.map((each) => (
+            {fetchTEmplateFolderRes?.data?.data?.files?.map((each) => (
               <div
                 key={each?.id}
                 className="default-template-container-list-each"
                 onClick={() => {
-                  setActiveTemplate(each);
+                  setActiveTemplate({ ...each, isDefault: false });
                 }}
               >
                 <div className="default-template-container-list-each-con">
