@@ -8,6 +8,7 @@ interface PaymentButtonsProps {
   isConfirming: boolean;
   isCreate: boolean;
   onUploadPayment?: () => void;
+  isDisable: boolean;
 }
 
 export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
@@ -16,6 +17,7 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
   isConfirming,
   isCreate,
   onUploadPayment,
+  isDisable,
 }) => {
   return isCreate ? (
     <div className="payment-details-payment-buttons">
@@ -30,21 +32,33 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
     </div>
   ) : (
     <div className="payment-details-payment-buttons">
-      <ZoButton
-        onClick={onRejectPayment}
-        label={'Reject'}
-        variant="primaryDanger"
-        className="payment-details-payment-button payment-details-payment-button-reject"
-        startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} />}
-      />
-      <ZoButton
-        onClick={onConfirmPayment}
-        label={'Accept & Confirm'}
-        variant="primary"
-        className="payment-details-payment-button payment-details-payment-button-accept"
-        isLoading={isConfirming}
-        startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
-      />
+      {isDisable ? (
+        <ZoButton
+          onClick={onConfirmPayment}
+          style={{ width: '100%' }}
+          label={'Sent'}
+          isLoading={isConfirming}
+          startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
+        />
+      ) : (
+        <>
+          <ZoButton
+            onClick={onRejectPayment}
+            label={'Reject'}
+            variant="primaryDanger"
+            className="payment-details-payment-button payment-details-payment-button-reject"
+            startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} />}
+          />
+          <ZoButton
+            onClick={onConfirmPayment}
+            label={'Accept & Confirm'}
+            variant="primary"
+            className="payment-details-payment-button payment-details-payment-button-accept"
+            isLoading={isConfirming}
+            startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
+          />
+        </>
+      )}
     </div>
   );
 };
