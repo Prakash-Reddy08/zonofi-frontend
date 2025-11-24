@@ -78,6 +78,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     pageNo,
     pageSize,
     recordRange,
+    selected,
     selectedTab,
     setPageNo,
     setPageSize,
@@ -257,7 +258,25 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 variant={AvatarSizeVariants.LARGE}
               />
               <div className="team-member-container-right primary-font-regular">
-                <span>{customerItem.name}</span>
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <span>{customerItem.name}</span>
+                  {isSuggested && (
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        color: '#1890ff',
+                        backgroundColor: '#e6f7ff',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        fontWeight: 500,
+                      }}
+                    >
+                      Suggested
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           ),
@@ -415,6 +434,13 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 setSelectedTab: setSelectedTab,
                 selectedTab: selectedTab,
                 tabContent: tabs,
+              }}
+              search={{
+                placeholderText:
+                  currentVariant === 'teamMembers'
+                    ? 'Search Team Members'
+                    : 'Search Customers',
+                handleKeyEnter: onSearchKeyEnter,
               }}
             />
           </div>
