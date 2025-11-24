@@ -456,13 +456,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           (actionDrawer.type === ChatActionType.SEND_LEDGER ||
             actionDrawer.type === ChatActionType.CREATE_ORDER)
         }
-        resetDrawerState={
-          !(
-            actionDrawer.openCustomerSelectionDrawer &&
-            (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-              actionDrawer.type === ChatActionType.CREATE_ORDER)
-          )
-        }
+        resetOnClose={true}
       />
     </>
   );
