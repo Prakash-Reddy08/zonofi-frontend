@@ -267,6 +267,7 @@ export interface ActionDrawer {
   timestamp?: string | number;
   msgId?: string;
   orderText?: string;
+  openCustomerSelectionDrawer?: boolean;
   formAnswerId?: string;
 }
 
