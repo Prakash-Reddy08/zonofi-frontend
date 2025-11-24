@@ -15,7 +15,7 @@ export const ProductTitleEditor: React.FC<
       el.select();
       // Tell parent: open dropdown under this input
       context.openDropdownForCell(rowIndex, column.getColId(), el);
-      context.setActiveProductItem(0);
+      context.setActiveProductItem(rowIndex);
     }
   }, []);
 
@@ -26,11 +26,47 @@ export const ProductTitleEditor: React.FC<
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    console.log('key pressed: ', e);
     if (e.key === 'Escape') {
       context.closeDropdown();
       props.stopEditing();
+      return;
     }
-    // We can let global keyboard handlers (in parent) handle arrows/enter if you keep them.
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // if nothing active, activate first result
+      if (context.activeProductItem === -1) {
+        context.setActiveProductItem(0);
+      } else {
+        context.setActiveProductItem(
+          Math.min(
+            context.activeProductItem + 1,
+            context.listProductsAPIResponse?.data?.products?.length - 1
+          )
+        );
+      }
+
+      // 🔥 Transfer focus to dropdown container so keys go there
+      context.dropdownRef.current?.focus();
+      return;
+    }
+
+    if (e.key === 'Enter' && context.dropdownState?.open) {
+      e.preventDefault();
+      e.stopPropagation();
+      // Let parent handle select-on-enter
+      const idx = context.activeProductItem;
+      const product = context.listProductsAPIResponse?.data?.products?.[idx];
+      if (product) {
+        props.stopEditing();
+        context.onSelectProduct(product);
+        context.closeDropdown();
+      }
+      return;
+    }
   };
 
   const onBlur = () => {

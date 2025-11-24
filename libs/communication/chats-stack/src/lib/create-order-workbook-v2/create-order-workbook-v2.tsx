@@ -18,6 +18,7 @@ import { DiscountRenderer } from './components/discount-rendered';
 import { DeleteRenderer } from './components/delete-rendered';
 import { CreateOrderWorkbookProps } from './model';
 import { WorkbookHeader } from './components/workbook-header';
+import { themeBalham, themeMaterial, themeQuartz } from 'ag-grid-community';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -39,7 +40,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   onChangePrice,
   replaceUnmappedProductAPIResponse,
   orderNotes,
-  setOrderNotes,
   shippingAddress,
   otherDetails,
   updateDetails,
@@ -47,53 +47,24 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   const gridRef = useRef<AgGridReact<any> | null>(null);
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [dropdownState, setDropdownState] = React.useState<{
-    open: boolean;
-    rowIndex: number | null;
-    colId: string | null;
-    top: number;
-    left: number;
-  }>({
-    open: false,
-    rowIndex: null,
-    colId: null,
-    top: 0,
-    left: 0,
-  });
 
   const {
     dataRows,
     showKeys,
     setShowKeys,
-    activeCell,
-    activeRow,
-    onChangeValue,
     onDeleteProduct,
     onSelectProduct,
     onReplaceProduct,
     searchKey,
-    setActiveCell,
-    setActiveRow,
-    setDataRows,
     setSearchKey,
     addToCartAPIResponse,
     listProductsAPIResponse,
-    // handleKeyPress, // ❌ no longer needed for grid navigation
-    onProductTitleChange,
-    onQtyChange,
     dropdownRef,
     activeProductItem,
-    setShowDropdown,
-    showDropdown,
     dropdownListItemsRef,
-    // dropdownPosition,
-    tdRef,
-    onQuantityBlur,
     onApplyDiscount,
     openDiscountForRowIndex,
     setOpenDiscountForRowIndex,
-    onPriceBlur,
-    onPriceChange,
     isUserAllowedToEditPrice,
     tableRef,
     dropDownMaxHeight,
@@ -107,6 +78,11 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     columnDefs,
     listProductsAPI,
     setActiveProductItem,
+    openDropdownForCell,
+    closeDropdown,
+    handleSearchChange,
+    dropdownState,
+    setDropdownState,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -127,64 +103,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onChangePrice,
     replaceUnmappedProductAPIResponse,
   });
-
-  const openDropdownForCell = React.useCallback(
-    (rowIndex: number, colId: string, anchorEl: HTMLElement | null) => {
-      if (!anchorEl) {
-        setDropdownState((prev) => ({ ...prev, open: false }));
-        return;
-      }
-      const rect = anchorEl.getBoundingClientRect();
-
-      setDropdownState({
-        open: true,
-        rowIndex,
-        colId,
-        top: rect.bottom,
-        left: rect.left,
-      });
-
-      // initial load (empty search) if needed
-      setSearchKey('');
-      // listProductsAPI({
-      //   workspaceId: workspaceId ? '' : '', // or inject workspaceId if needed
-      //   params: {
-      //     customerId: customerId || '',
-      //     pageNo: 1,
-      //     pageSize: 40,
-      //   },
-      //   body: {
-      //     sortDirection: 'ASC',
-      //     customerId: customerId || '',
-      //   },
-      // });
-    },
-    [listProductsAPI, setSearchKey, customerId, workspaceId]
-  );
-
-  const closeDropdown = React.useCallback(() => {
-    setDropdownState((prev) => ({ ...prev, open: false }));
-  }, []);
-
-  const handleSearchChange = React.useCallback(
-    (text: string) => {
-      setSearchKey(text);
-      // listProductsAPI({
-      //   workspaceId: workspaceId,
-      //   params: {
-      //     customerId: customerId || '',
-      //     pageNo: 1,
-      //     pageSize: 40,
-      //   },
-      //   body: {
-      //     searchKey: text,
-      //     sortDirection: 'ASC',
-      //     customerId: customerId || '',
-      //   },
-      // });
-    },
-    [listProductsAPI, setSearchKey, customerId]
-  );
 
   const context = {
     onSelectProduct,
@@ -212,7 +130,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     closeDropdown,
     handleSearchChange,
     setActiveProductItem,
+    dropdownState,
   };
+
+  console.log('activeProductItem: ', activeProductItem);
 
   if (
     (cartAPIResponse?.isLoading &&
@@ -232,11 +153,12 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       />
       {selected === 0 ? (
         <div
-          className="create-order-workbook-table-root ag-theme-quartz"
+          className="create-order-workbook-table-root primary-font-regular ag-theme-quartz"
           ref={tableRef as any}
         >
           <AgGridReact
             ref={gridRef}
+            theme={themeQuartz}
             rowData={dataRows}
             columnDefs={columnDefs}
             context={context}
@@ -275,13 +197,14 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       )}
       {dropdownState.open && (
         <div
-          className="create-order-workbook-table-dropdown-portal"
+          className="create-order-workbook-table-dropdown primary-font-regular"
           style={{
             position: 'fixed',
             top: dropdownState.top,
             left: dropdownState.left,
             zIndex: 9999,
           }}
+          tabIndex={-1}
           ref={dropdownRef}
         >
           <CreateOrderWorkbookDropdown
