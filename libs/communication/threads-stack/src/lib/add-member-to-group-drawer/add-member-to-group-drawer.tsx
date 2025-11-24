@@ -14,6 +14,8 @@ import { teamMembersConfig } from './hooks/configs/team-member-config';
 import { customerConfig } from './hooks/configs/customers-config';
 import {
   CustomerData,
+  dispatch,
+  updateSelectedCustomerDetails,
   TeamMember,
   getCurrentChannel,
   useAppSelector,
@@ -21,6 +23,7 @@ import {
 import { DrawerVariant } from './hooks/interface';
 
 interface AddMemberToGroupDrawerProps {
+  addCustomersToRedux?: boolean;
   drawerVariant?: DrawerVariant;
   groupCustomers?: any[];
   groupTeamMembers?: any[];
@@ -34,6 +37,7 @@ interface AddMemberToGroupDrawerProps {
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
+  addCustomersToRedux = false,
   drawerVariant = 'teamMembers',
   groupCustomers = [],
   groupTeamMembers = [],
@@ -432,6 +436,16 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 );
 
                 onAddCustomers?.(allSelectedCustomers || []);
+
+                if (addCustomersToRedux) {
+                  dispatch(
+                    updateSelectedCustomerDetails({
+                      id: allSelectedCustomers[0]?.id,
+                      name: allSelectedCustomers[0]?.name,
+                    })
+                  );
+                }
+
                 // onClose();
               }}
               label="Next"
