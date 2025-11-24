@@ -3,18 +3,30 @@ import './HtmlEditorNotepad.scss';
 
 interface HtmlEditorNotepadProps {
   activeTab: string;
+  activeLink: string;
+  content: string;
+  setContent: (content: string) => void;
+  isEdit: boolean;
 }
 
 export const HtmlEditorNotepad: React.FC<HtmlEditorNotepadProps> = ({
   activeTab,
+  activeLink = '',
+  content,
+  setContent,
+  isEdit,
 }) => {
-  const [content, setContent] = useState<string>(
-    '<!DOCTYPE html>\n<html>\n  <body>\n    <h1>Hello World</h1>\n  </body>\n</html>'
-  );
-
   const [lineCol, setLineCol] = useState({ line: 1, col: 1 });
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  useEffect(() => {
+    if (!activeLink) return;
+
+    fetch(activeLink)
+      .then((res) => res.text())
+      .then((html) => setContent(html))
+      .catch((err) => console.error('Error loading HTML:', err));
+  }, [activeLink]);
 
   // update preview
   useEffect(() => {
@@ -45,23 +57,6 @@ export const HtmlEditorNotepad: React.FC<HtmlEditorNotepadProps> = ({
     updateLineCol(e.target);
   };
 
-  const handleSave = () => {
-    const blob = new Blob([content], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'index.html';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleCopy = () => navigator.clipboard.writeText(content);
-
-  const handleFormat = () => {
-    const formatted = content.replace(/>\s+</g, '>\n<');
-    setContent(formatted);
-  };
-
   return (
     <div className="html-editor">
       <div className="html-editor-main">
@@ -70,22 +65,13 @@ export const HtmlEditorNotepad: React.FC<HtmlEditorNotepadProps> = ({
             ref={textareaRef}
             value={content}
             spellCheck={false}
+            readOnly={!isEdit}
             onChange={handleChange}
             onKeyUp={() => updateLineCol(textareaRef.current)}
           />
         ) : (
           <iframe ref={iframeRef} title="preview" />
         )}
-      </div>
-
-      <div className="html-editor-toolbar">
-        <button onClick={handleFormat}>Format</button>
-        <button onClick={handleCopy}>Copy</button>
-        <button onClick={handleSave}>Download</button>
-      </div>
-
-      <div className="statusbar">
-        Ln {lineCol.line}, Col {lineCol.col} | UTF-8 | HTML
       </div>
     </div>
   );

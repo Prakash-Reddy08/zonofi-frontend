@@ -7,7 +7,6 @@ import { useSearchParams } from 'react-router-dom';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
-  initialState: CategoryTreeItem[];
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
 }
 
@@ -26,7 +25,7 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
     <button
       key={id}
       className={`category-button ${
-        selectedCategories.some(
+        selectedCategories?.some(
           (c) => c?.categoryCode === category?.categoryCode
         )
           ? 'selected'
@@ -43,12 +42,12 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
 };
 export const NestedCategories: React.FC<NestedCategoriesProps> = ({
   categories,
-  initialState,
   updateSelectedCategories,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedCategories, setSelectedCategories] =
-    useState<CategoryTreeItem[]>(initialState);
+  const [selectedCategories, setSelectedCategories] = useState<
+    CategoryTreeItem[]
+  >([]);
   const [activeParent, setActiveParent] = useState<CategoryTreeItem | null>(
     null
   );
@@ -59,41 +58,80 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     setSearchParams(params);
   };
 
-  const deleteParam = (key: string) => {
+  const deleteParams = (...keys: string[]) => {
     const params = new URLSearchParams(searchParams);
-    params.delete(key);
+
+    keys.forEach((key) => params.delete(key));
+
     setSearchParams(params);
   };
 
   const handleCategoryClick = useCallback(
     (category: CategoryTreeItem) => {
-      if (category?.children && category?.children?.length > 0) {
-        setSelectedCategories([]);
+      const isParent = category?.children && category?.children.length > 0;
+
+      // --------------------------
+      // CASE 1: PARENT CATEGORY CLICKED (expand)
+      // --------------------------
+      if (isParent) {
         setActiveParent(category);
+        setSelectedCategories([]);
         updateSelectedCategories([category]);
-      } else {
-        setSelectedCategories((prev) => {
-          const newCategories = prev?.some((c) => c?.id === category?.id)
-            ? prev?.filter((c) => c?.id !== category?.id)
-            : // : [...prev, category];
-              [category];
-          if (newCategories?.length !== 0) {
-            upsertParam('categoryId', category?.categoryCode);
-          }
-          if (newCategories?.length === 0) {
-            if (activeParent) {
-              updateSelectedCategories([activeParent]);
-            } else {
-              updateSelectedCategories([]);
-              deleteParam('categoryId');
-            }
-          }
-          return newCategories;
-        });
+
+        // set only categoryId (parent)
+        upsertParam('pCategoryId', category.categoryCode);
+        return;
       }
+
+      // --------------------------
+      // CASE 2: LEAF CATEGORY CLICKED
+      // Toggle behavior:
+      // --------------------------
+      setSelectedCategories((prev) => {
+        const alreadySelected = prev.some((c) => c.id === category.id);
+
+        // ---- Deselection (remove leaf) ----
+        if (alreadySelected) {
+          // If user deselects leaf, fallback to parent as selection
+          if (activeParent) {
+            updateSelectedCategories([activeParent]);
+            upsertParam('categoryId', activeParent.categoryCode);
+            deleteParams('pCategoryId');
+          } else {
+            updateSelectedCategories([]);
+            deleteParams('categoryId', 'pCategoryId');
+          }
+
+          return [];
+        }
+
+        // ---- Selection (select leaf) ----
+        const newSelection = [category];
+
+        updateSelectedCategories(newSelection);
+
+        if (activeParent) {
+          upsertParam('pCategoryId', activeParent.categoryCode);
+        }
+        upsertParam('categoryId', category.categoryCode);
+
+        return newSelection;
+      });
     },
-    [activeParent]
+    [activeParent, updateSelectedCategories, searchParams]
   );
+
+  const findCategoryByCode = (
+    category: CategoryTreeItem,
+    code: string
+  ): CategoryTreeItem | null => {
+    if (category.categoryCode === code) return category;
+    for (const child of category?.children || []) {
+      const result = findCategoryByCode(child, code);
+      if (result) return result;
+    }
+    return null;
+  };
 
   const findParentCategory = (
     category: CategoryTreeItem,
@@ -106,35 +144,112 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     }
     return null;
   };
+
   const onClickBack = () => {
     if (activeParent?.parentId) {
       const parentCategory = findParentCategory(
         categories,
-        activeParent.parentId
+        activeParent?.parentId
       );
       if (
         parentCategory &&
-        parentCategory.categoryCode !== '__root_category__'
+        parentCategory?.categoryCode !== '__root_category__'
       ) {
         setActiveParent(parentCategory);
         setSelectedCategories([]);
         updateSelectedCategories([parentCategory]);
+        deleteParams('categoryId');
       } else {
         setSelectedCategories([]);
         updateSelectedCategories([]);
-        deleteParam('categoryId');
+        deleteParams('categoryId', 'pCategoryId');
         setActiveParent(null);
       }
     } else {
       setActiveParent(null);
+      deleteParams('pCategoryId', 'categoryId');
     }
   };
   useEffect(() => {
-    if (selectedCategories.length === 0) {
+    if (selectedCategories?.length === 0) {
       return;
     }
     updateSelectedCategories(selectedCategories);
   }, [selectedCategories]);
+
+  useEffect(() => {
+    const pCategoryId = searchParams.get('pCategoryId');
+    const categoryId = searchParams.get('categoryId');
+
+    // Case 1: Both present
+    console.log('Both present');
+    if (pCategoryId && categoryId) {
+      const parent = findCategoryByCode(categories, pCategoryId);
+
+      if (parent) {
+        setActiveParent(parent);
+
+        // Now search for categoryId within the parent's children (recursively if needed)
+        const categoryIds = categoryId.split(',');
+        const selectedChildren: CategoryTreeItem[] = [];
+
+        // Helper to collect matching children
+        const findMatchingChildren = (node: CategoryTreeItem) => {
+          for (const child of node?.children || []) {
+            if (categoryIds.includes(child.categoryCode)) {
+              selectedChildren.push(child);
+            }
+            // Also check nested children
+            findMatchingChildren(child);
+          }
+        };
+
+        findMatchingChildren(parent);
+
+        if (selectedChildren.length) {
+          updateSelectedCategories(selectedChildren);
+          setSelectedCategories(selectedChildren);
+        }
+      }
+
+      return;
+    }
+
+    // Case 2: Only pCategoryId present → select parent
+    console.log('Only pCategoryId present → select parent');
+    if (pCategoryId) {
+      const parent = findCategoryByCode(categories, pCategoryId);
+      if (parent) {
+        setActiveParent(parent);
+        updateSelectedCategories([parent]);
+      }
+      return;
+    }
+
+    // Case 3: Only categoryId present → select category
+    console.log('Only categoryId present → select category');
+    if (categoryId) {
+      const categoryIds = categoryId.split(',');
+      const selected: CategoryTreeItem[] = [];
+
+      const findMatchingCategories = (node: CategoryTreeItem) => {
+        if (categoryIds.includes(node.categoryCode)) {
+          selected.push(node);
+        }
+        for (const child of node?.children || []) {
+          findMatchingCategories(child);
+        }
+      };
+
+      findMatchingCategories(categories);
+
+      if (selected.length) {
+        updateSelectedCategories(selected);
+        setSelectedCategories(selected);
+      }
+    }
+  }, []);
+
   return (
     <div className="category-container">
       <div className="category-list">
@@ -147,7 +262,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               onClick={() => {
                 setSelectedCategories([]);
                 updateSelectedCategories([]);
-                deleteParam('categoryId');
+                deleteParams('categoryId');
               }}
             >
               All
@@ -172,11 +287,11 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
             <div className="child-categories">
               <button
                 className={`category-button primary-font-regular ${
-                  selectedCategories.length === 0 ? 'selected' : ''
+                  selectedCategories?.length === 0 ? 'selected' : ''
                 }`}
                 onClick={() => {
                   setSelectedCategories([]);
-                  deleteParam('categoryId');
+                  deleteParams('categoryId');
                   updateSelectedCategories([activeParent]);
                 }}
               >

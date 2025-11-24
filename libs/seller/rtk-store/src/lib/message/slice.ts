@@ -207,6 +207,12 @@ export const msgSlice = createSlice({
     updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
       state.chatActionDrawer = { ...action?.payload };
     },
+    updateChatActionCustomerId(state, action: PayloadAction<string>) {
+      state.chatActionDrawer.customerId = action.payload;
+    },
+    updateChatActionDrawerOpen(state, action: PayloadAction<boolean>) {
+      state.chatActionDrawer.open = action.payload;
+    },
     closeChatActionDrawer(state) {
       state.chatActionDrawer = initialMsgState.chatActionDrawer;
     },
@@ -293,6 +299,8 @@ export const {
   updateUnreadMessageCount,
   clearUnreadData,
   updateChatActionDrawer,
+  updateChatActionCustomerId,
+  updateChatActionDrawerOpen,
   updateScrollToBottom,
   updateScrollToTop,
   closeChatActionDrawer,

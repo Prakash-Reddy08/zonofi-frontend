@@ -62,6 +62,8 @@ export const useZoFileManager = () => {
   const [nextToken, setNextToken] = useState<string>('');
   const [documentType, setDocumentType] = useState<string>('');
   const [subType, setSubType] = useState<string>('');
+  const [fetchKnowledgeFolder, fetchKnowledgFoldereRes] =
+    useListZoFilePrefixesMutation();
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
   const [loadNextFilesReq, loadNextFilesRes] = useListZoFilePrefixesMutation();
@@ -69,6 +71,103 @@ export const useZoFileManager = () => {
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
     useUpdateZoFileObjectsMutation();
   const [embedFilesReq] = useEmbedFileMutation();
+
+  const dummyArrayList = useMemo(
+    () => [
+      {
+        icon: SHARED_SVGS.BookTextIcon,
+        title: 'ZoAI Knowledge',
+        total: 3,
+        list: [],
+        moreText: {
+          text: 'View All Files',
+          onClick: () => {
+            setFolderPath({
+              documentType: 'knowledge' as string,
+              name: 'knowledge',
+            });
+          },
+        },
+      },
+      {
+        icon: SHARED_SVGS.LayoutTemplateIcon,
+        title: 'PDF Templates',
+        total: 5,
+        list: [
+          {
+            icon: SHARED_SVGS.htmlIcon,
+            title: 'dispatch_note_pdf.html',
+            onClick: () => {
+              navigate(`/admin/pdf-templates`);
+            },
+          },
+          {
+            icon: SHARED_SVGS.htmlIcon,
+            title: 'invoice_generate_pdf.html',
+            onClick: () => {
+              navigate(`/admin/pdf-templates`);
+            },
+          },
+          {
+            icon: SHARED_SVGS.htmlIcon,
+            title: 'credit_note_pdf.html',
+            onClick: () => {
+              navigate(`/admin/pdf-templates`);
+            },
+          },
+        ],
+        moreText: {
+          text: 'Manage All Templates',
+          onClick: () => {
+            navigate(`/admin/pdf-templates`);
+          },
+        },
+      },
+      {
+        icon: SHARED_SVGS.PackageSearchIcon,
+        title: 'Product Assets / Media',
+        total: 2,
+        list: [
+          {
+            icon: SHARED_SVGS.FolderIcon,
+            title: 'Catalogue',
+            onClick: () => {
+              setFolderPath({
+                documentType: 'products' as string,
+                name: 'products',
+                subType: 'catalogue',
+              });
+            },
+          },
+          {
+            icon: SHARED_SVGS.FolderIcon,
+            title: 'Image gallery',
+            onClick: () => {
+              setFolderPath({
+                documentType: 'products' as string,
+                suffix: 'image-gallery/',
+                subType: 'catalogue',
+                name: 'products',
+              });
+            },
+          },
+          // { icon: SHARED_SVGS.FolderIcon, title: '' },
+        ],
+        moreText: {
+          text: 'View All Files',
+          onClick: () => {
+            setFolderPath({
+              documentType: 'products' as string,
+              name: 'products',
+            });
+          },
+        },
+      },
+    ],
+    []
+  );
+
+  const [fileMangerCards, setFileManagerCards] = useState(dummyArrayList);
 
   const extractS3Info = (presignedUrl: string) => {
     const url = new URL(presignedUrl);
@@ -82,67 +181,49 @@ export const useZoFileManager = () => {
 
     return { bucket, key };
   };
+  const iconMap = {
+    // html: SHARED_SVGS.htmlIcon,
+    pdf: SHARED_SVGS.PdfIcon,
+    // xlsx: SHARED_SVGS.ExcelIcon,
+    // xls: SHARED_SVGS.ExcelIcon,
+  };
 
-  const dummyArrayList = [
-    {
-      icon: SHARED_SVGS.BookTextIcon,
-      title: 'ZoAI Knowledge',
-      total: 3,
-      list: [
-        {
-          icon: SHARED_SVGS.PdfIcon,
-          title: 'about company.pdf',
-          onClick: () => {},
-        },
-        {
-          icon: SHARED_SVGS.PdfIcon,
-          title: 'Product catagloue with image 2025.pdf',
-        },
-        { icon: SHARED_SVGS.PdfIcon, title: 'isntruction to the doc.pdf' },
-      ],
-      moreText: 'View All Files',
-    },
-    {
-      icon: SHARED_SVGS.LayoutTemplateIcon,
-      title: 'PDF Templates',
-      total: 5,
-      list: [
-        {
-          icon: SHARED_SVGS.htmlIcon,
-          title: 'dispatch_note_pdf.html',
-          onClick: () => {
-            navigate(`/admin/pdf-templates`);
-          },
-        },
-        {
-          icon: SHARED_SVGS.htmlIcon,
-          title: 'invoice_generate_pdf.html',
-          onClick: () => {
-            navigate(`/admin/pdf-templates`);
-          },
-        },
-        {
-          icon: SHARED_SVGS.htmlIcon,
-          title: 'credit_note_pdf.html',
-          onClick: () => {
-            navigate(`/admin/pdf-templates`);
-          },
-        },
-      ],
-      moreText: 'Manage All Templates',
-    },
-    {
-      icon: SHARED_SVGS.PackageSearchIcon,
-      title: 'Product Assets / Media',
-      total: 5,
-      list: [
-        { icon: SHARED_SVGS.PdfIcon, title: 'dispatch_note_pdf.html' },
-        { icon: SHARED_SVGS.PdfIcon, title: 'invoice_generate_pdf.html' },
-        { icon: SHARED_SVGS.PdfIcon, title: 'credit_note_pdf.html' },
-      ],
-      moreText: 'View All Files',
-    },
-  ];
+  useEffect(() => {
+    if (fetchKnowledgFoldereRes?.isSuccess) {
+      const fetchKnowledgeFolderList =
+        fetchKnowledgFoldereRes?.data?.data?.files?.slice(0, 3)?.map((each) => {
+          const extension = each?.name.split('.').pop();
+          return {
+            icon: each?.isDir
+              ? SHARED_SVGS.FolderIcon
+              : (iconMap[extension] ?? SHARED_SVGS.FileNew),
+            title: each?.name,
+            onClick: () => {
+              const suffix = each?.name?.replace(/^\/+/, '');
+              const folderPath = {
+                ...(suffix
+                  ? { suffix: each.isDir ? suffix + '/' : suffix }
+                  : {}),
+                ...(each.subType ? { subType: each.subType as string } : {}),
+                documentType: 'knowledge' as string,
+                name: each.name,
+              };
+              if (each?.isDir) {
+                setFolderPath(folderPath);
+              } else {
+                handleZoFileViewOrDownload(folderPath, 'view');
+              }
+            },
+          };
+        });
+      setFileManagerCards((prev) => {
+        const updated = [...prev];
+        updated[0].list = fetchKnowledgeFolderList;
+        updated[0].total = fetchKnowledgFoldereRes?.data?.data?.files?.length;
+        return updated;
+      });
+    }
+  }, [fetchKnowledgFoldereRes]);
 
   const AddTagsAction = defineFileAction({
     id: 'add_tags',
@@ -245,6 +326,17 @@ export const useZoFileManager = () => {
     });
     return chain;
   }, [folderPath]);
+
+  useEffect(() => {
+    fetchKnowledgeFolder({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+  }, []);
 
   const fetchContent = useCallback(
     ({
@@ -904,6 +996,6 @@ export const useZoFileManager = () => {
     toastObj,
     loadMoreFiles,
     nextToken,
-    dummyArrayList,
+    fileMangerCards,
   };
 };

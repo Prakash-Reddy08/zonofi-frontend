@@ -3,70 +3,162 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
+import { DrawerVariant } from './interface';
 
 interface useAddMemberToGroupDrawerProps {
+  drawerOpen: boolean;
+  drawerVariant: DrawerVariant;
+  groupCustomers: any[];
   groupTeamMembers: any[];
+  multiSelect?: boolean;
   resetDrawerState: boolean;
 }
 
+type listVariant = 'teamMembers' | 'customers';
+
 export const useAddMemberToGroupDrawer = ({
+  drawerOpen,
+  drawerVariant,
+  groupCustomers,
   groupTeamMembers,
+  multiSelect = true,
   resetDrawerState,
 }: useAddMemberToGroupDrawerProps) => {
-  const pagination = useAppSelector(getPaginationKey);
+  const paginationSize = useAppSelector(getPaginationKey);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [pageNo, setPageNo] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(pagination);
-  const [recordRange, setRecordRange] = useState<{
-    startRecord: number;
-    endRecord: number;
-    totalRecords: number;
-  }>({
-    startRecord: 0,
-    endRecord: 0,
-    totalRecords: 0,
+  const [pagination, setPagination] = useState<
+    Record<listVariant, { pageNo: number; pageSize: number }>
+  >({
+    teamMembers: { pageNo: 1, pageSize: paginationSize },
+    customers: { pageNo: 1, pageSize: paginationSize },
   });
-  const [selected, setSelected] = useState<Record<number, string[]>>({});
-  const [pageData, setPageData] = useState<Record<number, any[]>>({});
+  const [recordRange, setRecordRange] = useState<
+    Record<
+      listVariant,
+      {
+        startRecord: number;
+        endRecord: number;
+        totalRecords: number;
+      }
+    >
+  >({
+    teamMembers: { startRecord: 0, endRecord: 0, totalRecords: 0 },
+    customers: { startRecord: 0, endRecord: 0, totalRecords: 0 },
+  });
+  const [selected, setSelected] = useState<
+    Record<listVariant, Record<number, string[]>>
+  >({
+    teamMembers: {},
+    customers: {},
+  });
+  const [pageData, setPageData] = useState<
+    Record<listVariant, Record<number, any[]>>
+  >({
+    teamMembers: {},
+    customers: {},
+  });
+  const [currentVariant, setCurrentVariant] =
+    useState<listVariant>('teamMembers');
+  const [selectedTab, setSelectedTab] = useState<number>(0);
 
   const [fetchTeamMembersReq, fetchTeamMembersRes] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
 
-  const totalSelected = Object.values(selected).reduce(
+  const tabs = ['Team Members', 'Customers'];
+
+  const totalTeamMembersSelected = Object.values(selected.teamMembers).reduce(
     (sum, ids) => sum + ids.length,
     0
   );
 
-  const fetchTeamMembersCall = useCallback(() => {
-    fetchTeamMembersReq({
-      sellerWorkspaceId: workspaceId,
-      page: pageNo,
-      pageSize: pageSize,
-    });
-  }, [fetchTeamMembersReq, pageNo, pageSize, workspaceId]);
+  const totalCustomersSelected = Object.values(selected.customers).reduce(
+    (sum, ids) => sum + ids.length,
+    0
+  );
 
-  const clearAllInPage = () => {
-    setSelected((prev) => ({
+  const setPageNo = (page: number) => {
+    setPagination((prev) => ({
       ...prev,
-      [pageNo]: [],
+      [currentVariant]: { ...prev[currentVariant], pageNo: page },
     }));
   };
 
-  const clearSelection = () => {
-    setSelected({});
+  const setPageSize = (size: number) => {
+    setPagination((prev) => ({
+      ...prev,
+      [currentVariant]: { ...prev[currentVariant], pageSize: size },
+    }));
   };
 
+  const fetchTeamMembersCall = useCallback(() => {
+    fetchTeamMembersReq({
+      sellerWorkspaceId: workspaceId,
+      page: pagination.teamMembers.pageNo,
+      pageSize: pagination.teamMembers.pageSize,
+    });
+  }, [
+    fetchTeamMembersReq,
+    pagination.teamMembers.pageNo,
+    pagination.teamMembers.pageSize,
+    workspaceId,
+  ]);
+
+  const fetchCustomersCall = useCallback(() => {
+    fetchCustomersReq({
+      workspaceId: workspaceId,
+      pageNo: pagination.customers.pageNo,
+      pageSize: pagination.customers.pageSize,
+    });
+  }, [
+    fetchCustomersReq,
+    pagination.customers.pageNo,
+    pagination.customers.pageSize,
+    workspaceId,
+  ]);
+
+  const clearCustomerSelection = useCallback(() => {
+    setSelected((prev) => ({ ...prev, customers: {} }));
+  }, []);
+
+  const clearPageSelection = () => {
+    setSelected((prev) => ({
+      ...prev,
+      [currentVariant]: {
+        ...prev[currentVariant],
+        [pagination[currentVariant].pageNo]: [],
+      },
+    }));
+  };
+
+  const clearTeamMemberSelection = useCallback(() => {
+    setSelected((prev) => ({ ...prev, teamMembers: {} }));
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    clearTeamMemberSelection();
+    clearCustomerSelection();
+  }, [clearCustomerSelection, clearTeamMemberSelection]);
+
   const getSelectedObjects = () => {
-    const results: any[] = [];
+    const results: Record<listVariant, any[]> = {
+      teamMembers: [],
+      customers: [],
+    };
 
-    Object.entries(selected).forEach(([page, ids]) => {
-      const items = pageData[Number(page)] || [];
+    (Object.keys(selected) as listVariant[]).forEach((variant) => {
+      const pages = selected[variant];
 
-      ids.forEach((id) => {
-        const obj = items.find((x) => x.id === id);
-        if (obj) results.push(obj);
+      Object.entries(pages).forEach(([page, ids]) => {
+        const items = pageData[variant][Number(page)] || [];
+
+        ids.forEach((id) => {
+          const obj = items.find((x) => x.id === id);
+          if (obj) results[variant].push({ ...obj, _variant: variant });
+        });
       });
     });
 
@@ -75,19 +167,42 @@ export const useAddMemberToGroupDrawer = ({
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
-      const pageList = prev[pageNo] || [];
+      const pageList: string[] =
+        prev[currentVariant][pagination[currentVariant].pageNo] || [];
 
       const newList = pageList.includes(id)
         ? pageList.filter((x) => x !== id)
-        : [...pageList, id];
+        : multiSelect
+        ? [...pageList, id]
+        : [id];
 
-      return { ...prev, [pageNo]: newList };
+      return {
+        ...prev,
+        [currentVariant]: {
+          ...prev[currentVariant],
+          [pagination[currentVariant].pageNo]: newList,
+        },
+      };
     });
   };
 
   useEffect(() => {
-    fetchTeamMembersCall();
-  }, [fetchTeamMembersCall]);
+    if (drawerVariant === 'customers' || drawerVariant === 'teamMembers') {
+      setCurrentVariant(drawerVariant);
+    }
+  }, [drawerVariant]);
+
+  useEffect(() => {
+    if (drawerOpen && currentVariant === 'teamMembers') {
+      fetchTeamMembersCall();
+    }
+  }, [currentVariant, drawerOpen, fetchTeamMembersCall]);
+
+  useEffect(() => {
+    if (drawerOpen && currentVariant === 'customers') {
+      fetchCustomersCall();
+    }
+  }, [currentVariant, drawerOpen, fetchCustomersCall]);
 
   useEffect(() => {
     if (fetchTeamMembersRes?.isSuccess && fetchTeamMembersRes?.data) {
@@ -96,56 +211,138 @@ export const useAddMemberToGroupDrawer = ({
 
       setPageData((prev) => ({
         ...prev,
-        [data?.page]: newPageData,
+        teamMembers: {
+          ...prev.teamMembers,
+          [data.page]: newPageData,
+        },
       }));
 
-      setRecordRange({
-        startRecord: data?.startRecord,
-        endRecord: data?.endRecord,
-        totalRecords: data?.totalRecords,
-      });
+      setRecordRange((prev) => ({
+        ...prev,
+        teamMembers: {
+          startRecord: data.startRecord,
+          endRecord: data.endRecord,
+          totalRecords: data.totalRecords,
+        },
+      }));
     }
   }, [fetchTeamMembersRes]);
 
   useEffect(() => {
-    if (!groupTeamMembers || groupTeamMembers.length === 0) return;
+    if (fetchCustomersRes?.isSuccess && fetchCustomersRes?.data) {
+      const data = fetchCustomersRes?.data;
+      const newPageData = fetchCustomersRes.data.customers ?? [];
 
-    const validIds = new Set(groupTeamMembers.map((m) => m.id));
+      setPageData((prev) => ({
+        ...prev,
+        customers: {
+          ...prev.teamMembers,
+          [pagination?.customers?.pageNo]: newPageData,
+        },
+      }));
 
-    setSelected((prev) => {
-      const updated: Record<number, string[]> = {};
+      setRecordRange((prev) => ({
+        ...prev,
+        customers: {
+          startRecord: data.startRecord ?? 0,
+          endRecord: data.endRecord ?? 0,
+          totalRecords: data.totalCount ?? 0,
+        },
+      }));
+    }
+  }, [fetchCustomersRes]);
 
-      Object.entries(prev).forEach(([page, ids]) => {
-        const filtered = ids.filter((id) => validIds.has(id));
-        updated[+page] = filtered;
+  useEffect(() => {
+    if (drawerOpen) {
+      if (!groupTeamMembers || groupTeamMembers.length === 0) return;
+
+      const validIds = new Set(groupTeamMembers.map((m) => m.id));
+
+      setSelected((prev) => {
+        const updated: Record<number, string[]> = {};
+        Object.entries(prev.teamMembers).forEach(([page, ids]) => {
+          const filtered = ids.filter((id) => validIds.has(id));
+          updated[+page] = filtered;
+        });
+
+        return {
+          ...prev,
+          teamMembers: updated,
+        };
       });
+    }
+  }, [drawerOpen, groupTeamMembers]);
 
-      return updated;
-    });
-  }, [groupTeamMembers]);
+  useEffect(() => {
+    if (drawerOpen) {
+      if (!groupCustomers || groupCustomers.length === 0) return;
+
+      const validIds = new Set(groupCustomers.map((m) => m.id));
+
+      setSelected((prev) => {
+        const updated: Record<number, string[]> = {};
+        Object.entries(prev.customers).forEach(([page, ids]) => {
+          const filtered = ids.filter((id) => validIds.has(id));
+          updated[+page] = filtered;
+        });
+
+        return {
+          ...prev,
+          customers: updated,
+        };
+      });
+    }
+  }, [drawerOpen, groupCustomers]);
 
   useEffect(() => {
     if (resetDrawerState) {
-      setSelected({});
+      clearSelection();
       setPageNo(1);
-      setPageSize(pagination);
+      setPageSize(paginationSize);
     }
-  }, [resetDrawerState, pagination]);
+  }, [resetDrawerState, paginationSize, clearSelection]);
+
+  useEffect(() => {
+    if (drawerVariant === 'both') {
+      selectedTab === 0
+        ? setCurrentVariant('teamMembers')
+        : setCurrentVariant('customers');
+    }
+  }, [drawerVariant, selectedTab]);
 
   return {
-    clearAllInPage,
+    clearCustomerSelection,
+    clearPageSelection,
     clearSelection,
-    currentSelected: selected[pageNo] || [],
-    data: fetchTeamMembersRes?.data?.data || [],
+    clearTeamMemberSelection,
+    currentSelected:
+      selected[currentVariant][pagination[currentVariant].pageNo] || [],
+    currentVariant,
+    data:
+      currentVariant === 'teamMembers'
+        ? fetchTeamMembersRes?.data?.data || []
+        : fetchCustomersRes?.data?.customers || [],
     getSelectedObjects,
-    lastPage: fetchTeamMembersRes?.data?.totalPages,
-    pageNo,
-    pageSize,
+    isLoading:
+      currentVariant === 'teamMembers'
+        ? fetchTeamMembersRes?.isFetching
+        : fetchCustomersRes?.isFetching,
+    lastPage:
+      currentVariant === 'teamMembers'
+        ? fetchTeamMembersRes?.data?.totalPages
+        : fetchCustomersRes?.data?.totalCount,
+    pageNo: pagination[currentVariant].pageNo,
+    pageSize: pagination[currentVariant].pageSize,
     recordRange,
+    selectedTab,
+    setCurrentVariant,
     setPageNo,
     setPageSize,
     setSelected,
+    setSelectedTab,
+    tabs,
     toggleSelect,
-    totalSelected,
+    totalCustomersSelected,
+    totalTeamMembersSelected,
   };
 };
