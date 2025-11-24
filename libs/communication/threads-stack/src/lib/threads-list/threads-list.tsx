@@ -259,6 +259,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
             ) : null
           )}
       </div>
+      <div style={{ height: '44px' }} />
     </div>
   );
 };
