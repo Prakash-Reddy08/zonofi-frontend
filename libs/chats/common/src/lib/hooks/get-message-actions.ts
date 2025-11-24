@@ -232,7 +232,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     info: {
       title: i18nService.t('chats:MESSAGE_INFO'),
       icon: 'InfoIcon',
-      condition: isOwn,
+      condition: true,
       onPress: () =>
         dispatch(
           updateChatActionDrawer({
