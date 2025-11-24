@@ -159,7 +159,7 @@ export const useCreateOrderWorkbook = ({
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
@@ -715,7 +715,7 @@ export const useCreateOrderWorkbook = ({
           total: undefined,
           action: '',
           productVariantId: undefined,
-          orderId: 0,
+          orderId: undefined,
           isLoading: false,
           discountedPrice: undefined,
           discountType: undefined,
@@ -751,7 +751,7 @@ export const useCreateOrderWorkbook = ({
               updateChatActionDrawer({
                 open: true,
                 type: ChatActionType.CREATE_ORDER,
-                customerId,
+                customerId: customerId || actionDrawer?.customerId,
                 orderText: undefined,
               })
             );

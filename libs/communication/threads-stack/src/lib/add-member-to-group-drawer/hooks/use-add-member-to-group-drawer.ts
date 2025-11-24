@@ -173,8 +173,8 @@ export const useAddMemberToGroupDrawer = ({
       const newList = pageList.includes(id)
         ? pageList.filter((x) => x !== id)
         : multiSelect
-        ? [...pageList, id]
-        : [id];
+          ? [...pageList, id]
+          : [id];
 
       return {
         ...prev,

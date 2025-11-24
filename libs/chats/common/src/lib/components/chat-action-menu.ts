@@ -216,6 +216,7 @@ export const useGetChatActions = (
       color: colors.mistyRose,
       disabled: isMember,
       eventType: TrackEventType.SEND_LEDGER,
+      hideInWeb: true,
     },
     paymentRequest: {
       title: i18nService.t('chats:SEND_PAYMENT_REQUEST'),
@@ -232,19 +233,19 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CAMPAIGN,
+      hideInWeb: true,
     },
-    ...(isWeb()
-      ? {
-          bot: {
-            title: 'Trigger Bot',
-            icon: 'Bot',
-            onPress: () => actionPress(ChatActionType.TRIGGER_BOT),
-            color: colors.azureishWhite,
-            disabled: isMember,
-            eventType: TrackEventType.CLICKS_BOT,
-          },
-        }
-      : {}),
+
+    bot: {
+      title: 'Trigger Bot',
+      icon: 'Bot',
+      onPress: () => actionPress(ChatActionType.TRIGGER_BOT),
+      color: colors.azureishWhite,
+      disabled: isMember,
+      eventType: TrackEventType.CLICKS_BOT,
+      hideInMobile: true,
+    },
+
     uploadPayment: {
       title: isWeb()
         ? i18nService.t('chats:UPLOAD_PAYMENT')
