@@ -1,6 +1,6 @@
 import React from 'react';
 import './customer-profile-screen.scss';
-import { useCustomerProfileScreen } from './hooks/use-customer-profile-screen';
+import { useCustomerProfileScreen } from '@zonofi/seller-hub';
 import { getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';

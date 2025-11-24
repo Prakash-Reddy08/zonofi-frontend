@@ -67,11 +67,27 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
       FetchCustomerProfileResponse,
       FetchCustomerProfileRequest
     >({
-      query({ sellerWorkspaceId, body, customerId }) {
+      query({ sellerWorkspaceId, params, customerId }) {
+        const { inviteIds, ...restParams } = params;
+
+        const searchParams = new URLSearchParams();
+
+        searchParams.append('sellerWorkspaceId', sellerWorkspaceId);
+        searchParams.append('profileCustomerId', customerId);
+
+        // append all inviteIds correctly
+        inviteIds.forEach((id) => {
+          searchParams.append('inviteIds', id);
+        });
+
+        // append remaining numeric params pageNo, pageSize
+        Object.entries(restParams).forEach(([key, value]) => {
+          searchParams.append(key, String(value));
+        });
+
         return {
-          url: `hub/reports/api/v1/beat-plan-customer-summary/?sellerWorkspaceId=${sellerWorkspaceId}&profileCustomerId=${customerId}`,
-          method: 'POST',
-          body: body,
+          url: `/hub/reports/api/v1/beat-plan-customer-summary?${searchParams.toString()}`,
+          method: 'GET',
         };
       },
     }),
