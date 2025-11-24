@@ -1308,6 +1308,7 @@ export interface GetColumnMappingStatusResponse {
   unstructuredColumnMappingStats: {
     master: MasterEnum;
     isMapped: boolean;
+    lastUpdatedAt?: string | null;
   }[];
 }
 
