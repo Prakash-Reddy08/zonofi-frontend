@@ -41,9 +41,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     border: 'transparent',
     borderRadius: 8,
     cursor: 'pointer',
-    backgroundImage: `linear-gradient(165deg, ${Object.values(
-      theme.gradientButton
-    ).join(',')}`,
+    backgroundImage: `linear-gradient(165deg, ${Object.values(theme.gradientButton).join(',')}`,
   },
   buttonText: {
     color: colors.white.color,

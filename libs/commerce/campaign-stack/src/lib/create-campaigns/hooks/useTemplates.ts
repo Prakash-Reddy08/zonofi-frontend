@@ -60,8 +60,8 @@ export const useTemplates = (actionType: CampaignActionType) => {
       templateType === SelectedTemplate.CUSTOM
         ? approvedCampaigns?.filter((x) => x?.isCustomized)
         : templateType === SelectedTemplate.ALL
-        ? approvedCampaigns
-        : approvedCampaigns?.filter((x) => !x?.isCustomized);
+          ? approvedCampaigns
+          : approvedCampaigns?.filter((x) => !x?.isCustomized);
 
     const data =
       dataToUse?.map((campaign) => {
@@ -100,9 +100,9 @@ export const useTemplates = (actionType: CampaignActionType) => {
         const productView = campaign?.isCustomized
           ? 'CUSTOM'
           : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-            campaign?.name?.includes('carousel')
-          ? 'GALLERY'
-          : 'LIST';
+              campaign?.name?.includes('carousel')
+            ? 'GALLERY'
+            : 'LIST';
         const productList =
           carouselBody?.cards?.map((x) => {
             const imgUrl =
@@ -173,7 +173,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
     let filteredData = data;
 
-    if (!_.isEmpty(selectedLanguage)) {
+    if (!_.isEmpty(selectedLanguage) && selectedLanguage !== 'all') {
       filteredData = filteredData?.filter(
         (x) => x?.laguage === selectedLanguage
       );

@@ -9,22 +9,30 @@ abort_commit() {
 # Get staged files
 staged_files=$(git diff --cached --name-only --diff-filter=ACM)
 
-# === Check 1: remotes-map.json should not contain "localhost" ===
-if echo "$staged_files" | grep -q "apps/seller-web-app/remotes-map.json"; then
-  grep -q "localhost" apps/seller-web-app/remotes-map.json &&
-    abort_commit "'apps/seller-web-app/remotes-map.json' contains 'localhost'"
+# === Check 1: module-federation.manifest.json should not contain "localhost" ===
+if echo "$staged_files" | grep -q "apps/seller-web-app/src/assets/module-federation.manifest.json"; then
+  grep -q "localhost" apps/seller-web-app/src/assets/module-federation.manifest.json &&
+    abort_commit "'apps/seller-web-app/src/assets/module-federation.manifest.json' contains 'localhost'"
 fi
 
-# === Check 2: devRemotes must be empty ===
+# === Check 2: devRemotes and skipRemotes must not exist ===
 if echo "$staged_files" | grep -q "apps/seller-web-app/project.json"; then
   node -e "
-    const { targets: { serve: { options: { devRemotes = [] } = {} } = {} } = {} } = require('./apps/seller-web-app/project.json');
-    if (Array.isArray(devRemotes) && devRemotes.length > 0) {
-      console.error('devRemotes is not empty');
+    const config = require('./apps/seller-web-app/project.json');
+    const options = config?.targets?.serve?.options || {};
+
+    if ('devRemotes' in options) {
+      console.error('❌ devRemotes should not exist in project.json');
+      process.exit(1);
+    }
+
+    if ('skipRemotes' in options) {
+      console.error('❌ skipRemotes should not exist in project.json');
       process.exit(1);
     }
   "
 fi
+
 
 # # === Check 3: Disallowed imports ===
 # echo "🔍 Checking staged files for disallowed imports..."

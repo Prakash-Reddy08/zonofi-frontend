@@ -7,7 +7,7 @@ export const mapPOLineToProductVariant = (
   // Extract the filename from the UR
   const filename = getQueryParam(line?.assetUrl || '', 'fileName');
   return {
-    price: (line?.discountedUnitPrice || line?.unitPrice) * 100,
+    price: line?.discountedUnitPrice || line?.unitPrice,
     sku: line?.product?.sku,
     id: line?.productVariantId || line?.product?.productVariantId,
     name: line?.product?.name || line?.product?.description,

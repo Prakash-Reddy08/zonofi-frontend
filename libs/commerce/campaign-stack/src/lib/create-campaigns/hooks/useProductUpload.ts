@@ -175,10 +175,13 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
         })) ?? [];
 
       const fileConfig = uploadProductResponse?.data?.excelColumns
-        ? uploadProductResponse?.data?.excelColumns.reduce((acc, item) => {
-            acc[item] = { name: item };
-            return acc;
-          }, {} as Record<string, { name: string }>)
+        ? uploadProductResponse?.data?.excelColumns.reduce(
+            (acc, item) => {
+              acc[item] = { name: item };
+              return acc;
+            },
+            {} as Record<string, { name: string }>
+          )
         : {};
 
       setColumnData({

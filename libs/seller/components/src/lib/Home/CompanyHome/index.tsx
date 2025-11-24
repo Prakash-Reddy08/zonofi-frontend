@@ -105,7 +105,9 @@ export const CompanyHome: React.FC = () => {
       <Animated.ScrollView
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
-          { useNativeDriver: false }
+          {
+            useNativeDriver: false,
+          }
         )}
         contentInsetAdjustmentBehavior="automatic"
       >

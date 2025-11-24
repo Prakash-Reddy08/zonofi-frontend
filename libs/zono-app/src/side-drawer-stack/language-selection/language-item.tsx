@@ -1,18 +1,18 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { LanguageCode } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { AnimatedRadioButton } from '../../common/animated-radio-button';
 import { camelCase, startCase } from 'lodash';
+import { SupportedLanguage } from '@zonofi/i18n';
 export interface LanguageItemData {
   name: string;
   icon: string;
-  code: LanguageCode;
+  code: SupportedLanguage;
 }
 
 interface LanguageItemProps extends LanguageItemData {
   isSelected: boolean;
-  onPress: (code: LanguageCode) => void;
+  onPress: (code: SupportedLanguage) => void;
 }
 
 export const LanguageItem: React.FC<LanguageItemProps> = ({

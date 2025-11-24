@@ -40,10 +40,10 @@ export const useSwipeableCard = ({
     setIsDragging(false);
     if (translateX < -THRESHOLD) {
       setTranslateX(
-        -(rightButton ? rightButton?.buttonWidth ?? BUTTON_WIDTH : 0)
+        -(rightButton ? (rightButton?.buttonWidth ?? BUTTON_WIDTH) : 0)
       ); // Snap left for left action buttons
     } else if (translateX > BUTTON_WIDTH) {
-      setTranslateX(leftButton ? leftButton?.buttonWidth ?? BUTTON_WIDTH : 0); // Snap left for left action buttons
+      setTranslateX(leftButton ? (leftButton?.buttonWidth ?? BUTTON_WIDTH) : 0); // Snap left for left action buttons
     } else {
       setTranslateX(0); // Not enough swipe, snap back
     }

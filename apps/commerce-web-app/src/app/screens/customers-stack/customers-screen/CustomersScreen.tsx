@@ -67,12 +67,13 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   getTourDataFromFirbase,
+  updateTourItemsThroughNormalFlow,
+  useGetIsUserPermitted,
   DeleteStatusEnum,
   useLazyDataFlushQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
-  Avatar,
   CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -88,14 +89,10 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import {
-  useGetIsUserPermitted,
-  useUserViewPreferenceUtils,
-} from '@zonofi/seller-utilities';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -1176,10 +1173,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-              ? 'cfaCustomers'
-              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-              ? 'cfaSelectCustomer'
-              : 'customers',
+                ? 'cfaCustomers'
+                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+                  ? 'cfaSelectCustomer'
+                  : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1276,10 +1273,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                  ? 'Find Customer & add to cart'
-                  : isLedgerFlow
-                  ? 'Select Customer & Go to Ledger'
-                  : ''),
+                    ? 'Find Customer & add to cart'
+                    : isLedgerFlow
+                      ? 'Select Customer & Go to Ledger'
+                      : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1383,8 +1380,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                ? []
-                : []
+                  ? []
+                  : []
             }
           />
           <AppliedSmartFilterView

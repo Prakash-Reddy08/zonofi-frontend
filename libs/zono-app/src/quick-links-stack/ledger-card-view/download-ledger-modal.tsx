@@ -1,35 +1,22 @@
-import React, { Ref, forwardRef, useMemo } from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModalWrapper, DownloadView } from '../../common';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { DownloadFileUrlData } from '../../hooks';
 import moment from 'moment';
 import {
   getMobileAppliedFilterByScreen,
-  getQueryParams,
   getSelectedPrincipalAccount,
   MobileSiftScreen,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '../../styles';
+import { getQueryParams } from '@zonofi/common';
 import { Strings } from '../../locales';
 
 interface DownloadLedgerModalProps {}
 export const DownloadLedgerModal = forwardRef(
   (props: DownloadLedgerModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     const onClose = () => {
       ref?.current?.close();
     };
@@ -59,26 +46,19 @@ export const DownloadLedgerModal = forwardRef(
 
     const generateDownloadPayload = (_: string) =>
       ({
-        url: `invoiceservice/partyaccountbook/list/download?${getQueryParams(
-          params
-        )}`,
+        url: `invoiceservice/partyaccountbook/list/download?${getQueryParams(params)}`,
         filename: fileName,
         method: 'GET',
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        enableDynamicSizing
         handleIndicatorStyle={{ height: 0 }}
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
-        >
+        <BottomSheetView>
           <DownloadView
             title={Strings.DOWNLOAD_STATEMEMTS}
             data={[

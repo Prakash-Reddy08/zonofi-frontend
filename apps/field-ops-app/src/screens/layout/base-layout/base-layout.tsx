@@ -6,11 +6,7 @@ import {
 import { SideDrawer } from '../side-drawer/side-drawer';
 import { HeaderProps } from '../header/header';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
-
-export interface FilterProps {
-  chipFilters: React.ReactNode;
-  selectCheckbox?: React.ReactNode;
-}
+import { FilterProps } from '@zonofi/seller-hub';
 
 type BaseLayoutProps = PropsWithChildren<{
   headerProps: HeaderProps;

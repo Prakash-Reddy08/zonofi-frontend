@@ -1,40 +1,19 @@
+import React, { useState } from 'react';
 import {
-  ChipFilters,
-  ConversationList,
-  ConversationsModalGroup,
+  ConversationListContent,
   DateRangeFilter,
-  useGetCommonConverationFunctions,
-  useGetConversationList,
+  useCustomDateRange,
+  useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
-import React from 'react';
 import { DateRangeState } from '@zonofi/zono-money-store';
 
 export const ConversationListScreen: React.FC = () => {
-  const {
-    conversationsData,
-    onScroll,
-    lastItemRef,
-    isPageLoading,
-    isLoading,
-    updateConversations,
-    chips,
-    appliedDateRange,
-    applyNewDateRange,
-    filterPage,
-    setFilterPage,
-    showFilter,
-    setShowFilter,
-    isEndOfList,
-  } = useGetConversationList();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
 
-  const {
-    findStatusCategory,
-    onActionPress,
-    modalState,
-    onCloseModal,
-    findTagType,
-  } = useGetCommonConverationFunctions();
+  const [filterPage, setFilterPage] = useState<string>('');
+  const [showFilter, setShowFilter] = useState<boolean>(false);
 
   return (
     <BaseLayout
@@ -58,33 +37,13 @@ export const ConversationListScreen: React.FC = () => {
           },
         ],
       }}
-      screenProps={{ onScroll }}
-      filterProps={{
-        chipFilters: <ChipFilters sections={chips} />,
-      }}
+      screenProps={{ disableScroll: true }}
     >
-      <ConversationList
-        data={conversationsData}
-        onActionPress={onActionPress}
-        onScroll={onScroll}
-        lastItemRef={lastItemRef}
-        isPageLoading={isPageLoading}
-        isLoading={isLoading}
-        findStatusCategory={findStatusCategory}
-        findTagType={findTagType}
-        isEndOfList={isEndOfList}
-      />
-      <ConversationsModalGroup
-        modalState={modalState}
-        onCloseModal={onCloseModal}
-        updateConversations={updateConversations}
-        onActionPress={onActionPress}
-        findTagType={findTagType}
-        filterState={{
-          open: showFilter,
-          page: filterPage ?? '',
-          close: () => setShowFilter(false),
-        }}
+      <ConversationListContent
+        filterPage={filterPage}
+        setFilterPage={setFilterPage}
+        showFilter={showFilter}
+        setShowFilter={setShowFilter}
       />
     </BaseLayout>
   );

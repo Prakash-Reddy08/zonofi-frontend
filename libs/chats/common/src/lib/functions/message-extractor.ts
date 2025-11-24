@@ -27,8 +27,8 @@ export const extractMessageProperties = (
       (mType === MessageType.TYPEBOT
         ? intent
         : mType === MessageType.ISSUE
-        ? sType || mType
-        : mType) || MessageType.TEXT,
+          ? sType || mType
+          : mType) || MessageType.TEXT,
     media,
     inviteId,
     fileUrl,

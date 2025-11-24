@@ -208,8 +208,8 @@ export const ReactTable = (props: any) => {
                         hoveredItemId === rowId
                           ? theme.table.firstRow
                           : evenRow
-                          ? 'transparent'
-                          : theme.table.secondRow,
+                            ? 'transparent'
+                            : theme.table.secondRow,
                       alignItems: 'center',
                       cursor: 'pointer',
                       borderRadius: '6px',
@@ -223,8 +223,8 @@ export const ReactTable = (props: any) => {
                         hoveredItemId === rowId
                           ? theme.table.firstRow
                           : evenRow
-                          ? 'transparent'
-                          : theme.table.secondRow,
+                            ? 'transparent'
+                            : theme.table.secondRow,
                       justifyContent: 'center',
                       alignItems: 'center',
                       cursor: 'pointer',

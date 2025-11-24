@@ -14,7 +14,7 @@ import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '../helpers/responsive-native';
 import { SHARED_SVGS } from '../assets';
 import { colors } from '../colors/colors';
 import { ThemeContext } from '../contexts/ThemeContext';

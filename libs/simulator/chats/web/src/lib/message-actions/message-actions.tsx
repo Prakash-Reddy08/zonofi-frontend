@@ -93,10 +93,10 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(variant === 'sender'
               ? { right: 0 }
               : showGroupMessages
-              ? { right: 0 }
-              : msgCardWidth < pickerContainerWidth
-              ? { left: '33px' }
-              : { right: 0 }),
+                ? { right: 0 }
+                : msgCardWidth < pickerContainerWidth
+                  ? { left: '33px' }
+                  : { right: 0 }),
           }}
           ref={pickerContainerRef}
         >

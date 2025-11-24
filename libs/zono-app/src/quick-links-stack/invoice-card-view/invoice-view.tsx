@@ -209,18 +209,21 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     });
   };
 
-  const renderItem = React.useCallback(({ item, index }) => {
-    return (
-      <InvoiceInfoCard
-        key={index}
-        item={item}
-        screen={screen}
-        onInfoCardPress={
-          screen === 'payment' ? () => {} : () => onInfoCardPress(item)
-        }
-      />
-    );
-  }, []);
+  const renderItem = React.useCallback(
+    ({ item, index }: { item: Invoice; index: number }) => {
+      return (
+        <InvoiceInfoCard
+          key={`${item?.id}-${index}`}
+          item={item}
+          screen={screen}
+          onInfoCardPress={
+            screen === 'payment' ? () => {} : () => onInfoCardPress(item)
+          }
+        />
+      );
+    },
+    []
+  );
 
   return pageNo === 1 && config?.loading ? (
     <ListShimmerLoader paddingTop={paddingTop} />

@@ -1,5 +1,4 @@
 export * from './types/enum';
-export * from './Configurations';
 export * from './AcceptInviteModal';
 export * from './CompanyHome';
 export * from './MFAEnabledModal';

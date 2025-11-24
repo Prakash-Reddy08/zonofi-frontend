@@ -16,6 +16,7 @@ import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
+import { useSearchParams } from 'react-router-dom';
 
 export const InvoicePdfViewer: React.FC<{
   onBack: () => void;
@@ -25,11 +26,11 @@ export const InvoicePdfViewer: React.FC<{
   const {
     highlightPluginInstance,
     pdfUrl,
-    invoiceDetailsOptions,
-    getInvoiceTemplateAPIResponse,
+    pdfDetailsOptions,
+    getPdfTemplateAPIResponse,
     updateOptionsAndGetCoordinates,
     handleEditClick,
-    openInvoicePdfUpload,
+    openPdfUpload,
     zoomPluginInstance,
     pageNavigationPluginInstance,
     getCoordinatesAPIResponse,
@@ -41,7 +42,9 @@ export const InvoicePdfViewer: React.FC<{
     noOfMissingMandatoryFields,
     toastMessage,
     clearAllSelections,
+    label,
   } = useInvoicePDFViewer();
+  const [_, setSearchParams] = useSearchParams();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
   const { GoToPreviousPage, GoToNextPage, CurrentPageLabel, NumberOfPages } =
@@ -50,11 +53,17 @@ export const InvoicePdfViewer: React.FC<{
   return (
     <div className="invoice-pdf-viewer">
       <div className="invoice-pdf-viewer-heading">
-        <div className="invoice-pdf-viewer-heading-left" onClick={onBack}>
+        <div
+          className="invoice-pdf-viewer-heading-left"
+          onClick={() => {
+            setSearchParams({}, { replace: true });
+            onBack();
+          }}
+        >
           <img src={SHARED_SVGS.LeftArrowIcon} alt="" />
           <div className="invoice-pdf-viewer-heading-left-text">
             <div className="invoice-pdf-viewer-heading-left-text-primary primary-font-semibold">
-              Intelligent Invoice Processing
+              Intelligent {label} Processing
             </div>
             <div className="invoice-pdf-viewer-heading-left-text-secondary primary-font-regular">
               <img src={SHARED_SVGS.ZotokAppsLogo} alt="" width={16} />
@@ -87,7 +96,7 @@ export const InvoicePdfViewer: React.FC<{
           />
         </div>
       </div>
-      {getInvoiceTemplateAPIResponse?.isFetching ? (
+      {getPdfTemplateAPIResponse?.isFetching ? (
         <div
           className="primary-font-regular"
           style={{
@@ -108,7 +117,7 @@ export const InvoicePdfViewer: React.FC<{
                 <img src={SHARED_SVGS.PdfIcon} alt="" width={40} />
                 <span className="invoice-pdf-viewer-content-header-left-text">
                   <div className="invoice-pdf-viewer-content-header-left-text-primary primary-font-semibold">
-                    Invoice Sample
+                    {label} Sample
                   </div>
                   <div className="invoice-pdf-viewer-content-header-left-text-secondary primary-font-regular">
                     PDF Document
@@ -117,7 +126,7 @@ export const InvoicePdfViewer: React.FC<{
               </div>
               <div className="invoice-pdf-viewer-content-header-right">
                 <ZoButton
-                  onClick={openInvoicePdfUpload}
+                  onClick={openPdfUpload}
                   label={'Upload New'}
                   startIcon={<img src={SHARED_SVGS.UploadBlueIcon} alt="" />}
                   style={{
@@ -236,7 +245,7 @@ export const InvoicePdfViewer: React.FC<{
           <div className="invoice-pdf-viewer-right-panel">
             <div className="invoice-details-heading primary-font-bold">
               <div className="invoice-details-heading-left">
-                <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
+                <img src={SHARED_SVGS.InvoicePDF} alt="" /> {label} Details
               </div>
               {!isPreview && (
                 <div className="invoice-details-heading-right">
@@ -257,7 +266,7 @@ export const InvoicePdfViewer: React.FC<{
                 from the PDF.
               </div>
             )}
-            {invoiceDetailsOptions.map((option, index) => (
+            {pdfDetailsOptions.map((option, index) => (
               <CustomSelect
                 key={index}
                 label={option.label}

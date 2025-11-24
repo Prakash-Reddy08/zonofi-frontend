@@ -67,7 +67,10 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.ledger-data-table .generic-table.table tr:hover td:first-child {
+.fixActionColumn.ledger-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
   background-color: #ebf6fd !important;
 }
 

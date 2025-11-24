@@ -27,12 +27,12 @@ import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
-import { PaymentNudge } from '../../components/PaymentNudge';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import {
   BookSlotDrawer,
   EmbeddedSignupScreen,
   WabaSetupDrawerNew,
+  PaymentNudge,
 } from '@zonofi/seller-components';
 import {
   CountryCode,
@@ -40,6 +40,7 @@ import {
   SupportedCurrency,
   SupportedLanguage,
 } from '@zonofi/i18n';
+import { isPathNoAuth } from '../navigator/utils/determine-app-render';
 
 function Routes() {
   const location = useLocation();
@@ -53,6 +54,7 @@ function Routes() {
   const isEmbeddedSignupScreenOpen = useAppSelector(
     getIsEmbeddedSignupScreenOpen
   );
+  const isNoAuthPath = isPathNoAuth(location);
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
@@ -145,7 +147,9 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      {isAuthenticated && workspacesDetails?.role && <PaymentNudge />}
+      {!isNoAuthPath && isAuthenticated && workspacesDetails?.role && (
+        <PaymentNudge />
+      )}
       <Navigator />
       {isPaymentModalOpen && (
         <PaymentModal

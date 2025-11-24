@@ -145,8 +145,8 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                     ? rootType === 'SEGMENT'
                       ? 'Segments'
                       : rootType === 'CUSTOMER_LIFE_CYCLE'
-                      ? 'Customer Life Cycle'
-                      : 'Routes'
+                        ? 'Customer Life Cycle'
+                        : 'Routes'
                     : folder.name
                 }
                 fontStyle={isRoot ? 'semibold' : 'regular'}

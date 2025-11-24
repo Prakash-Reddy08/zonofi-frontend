@@ -114,8 +114,8 @@ export const useAssignMembers = ({
       checkboxIcon: !checkboxVariable.length
         ? SHARED_SVGS.DefaultCheckboxNew
         : checkboxVariable.length === dataForCheckbox.length
-        ? SHARED_SVGS.CheckedCheckboxNew
-        : SHARED_SVGS.NeutralCheckboxNew,
+          ? SHARED_SVGS.CheckedCheckboxNew
+          : SHARED_SVGS.NeutralCheckboxNew,
       handleCheckboxClick: () => {
         if (
           checkboxVariable.length ===

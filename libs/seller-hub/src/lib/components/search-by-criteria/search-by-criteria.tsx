@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from '../../common';
 import { SVGS } from '../../assets';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import './search-by-criteria.scss';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import Popover from '@mui/material/Popover';
+import { searchCriterias } from '../../order';
 
 export interface SearchCriteriaItems {
   id: string;
@@ -16,31 +16,27 @@ export interface SearchCriteriaItems {
 }
 
 interface SearchByCriteriaProps {
-  criterias: SearchCriteriaItems[];
-  onSelectCriteria: (id: string) => void;
-  selectedCriteria: string;
   onUpdateSearchParameter: (
     parmamId: string,
     value: string,
     updateSearchValue?: string
   ) => void;
   onSearchCancel: () => void;
-  searchKey?: string;
-  setSearchKey?: (val: string) => void;
   onRemoveSearchKey?: () => void;
+  color?: React.CSSProperties['color'];
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
-  criterias,
-  onSelectCriteria,
-  selectedCriteria,
   onUpdateSearchParameter,
   onSearchCancel,
-  searchKey = '',
-  setSearchKey = () => {},
   onRemoveSearchKey = () => {},
+  color = '' as React.CSSProperties['color'],
 }) => {
+  const [selectedCriteria, onSelectCriteria] = useState<string>(
+    searchCriterias?.[0]?.id
+  );
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
+  const [searchKey, setSearchKey] = useState<string>('');
   const open = Boolean(anchorEl);
 
   const handleClose = () => {
@@ -48,9 +44,9 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   };
 
   const currentCriteria = useMemo(() => {
-    const selected = criterias.find(({ id }) => id === selectedCriteria);
-    return selected ?? criterias[0];
-  }, [selectedCriteria, criterias]);
+    const selected = searchCriterias.find(({ id }) => id === selectedCriteria);
+    return selected ?? searchCriterias[0];
+  }, [selectedCriteria, searchCriterias]);
 
   const onChangeCriteria = (id: string) => {
     onSelectCriteria(id);
@@ -66,9 +62,12 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   }, [searchKey]);
 
   return (
-    <div className="search-by-criteria">
+    <div
+      className={`search-by-criteria`}
+      style={{ ...(color && { color: color }) }}
+    >
       <div className="font-regular">{`Search By ${currentCriteria.name}`}</div>
-      <View className="search-by-criteria-container">
+      <div className="search-by-criteria-container">
         <div className="search-by-criteria-search-bar">
           <div
             className="drop-down-arrow"
@@ -113,10 +112,11 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             setSearchKey('');
             onSearchCancel?.();
           }}
+          style={{ ...(color && { color: color }) }}
         >
           Cancel
         </div>
-      </View>
+      </div>
       <Popover
         open={open}
         anchorEl={anchorEl}
@@ -127,7 +127,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
       >
         <div className="criteria-dropdown">
           <div className="heading font-regular">Search By</div>
-          {criterias.map(({ id, name }) => (
+          {searchCriterias.map(({ id, name }) => (
             <div
               className="item font-regular"
               onClick={() => onChangeCriteria(id)}

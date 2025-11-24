@@ -36,13 +36,23 @@
 }
 
 @media screen and (max-width: 1440px) {
-  .assignTeamMemberSec #generic-table-cell-text .profileContainer .teamCol .teamRow .title {
+  .assignTeamMemberSec
+    #generic-table-cell-text
+    .profileContainer
+    .teamCol
+    .teamRow
+    .title {
     font-size: 14px !important;
   }
 }
 
 @media screen and (min-width: 1441px) {
-  .assignTeamMemberSec #generic-table-cell-text .profileContainer .teamCol .teamRow .title {
+  .assignTeamMemberSec
+    #generic-table-cell-text
+    .profileContainer
+    .teamCol
+    .teamRow
+    .title {
     font-size: 16px !important;
   }
 }

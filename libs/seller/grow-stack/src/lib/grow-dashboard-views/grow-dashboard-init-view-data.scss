@@ -68,8 +68,8 @@
         }
 
         .grow-dashboard-filter:first-child {
-          background-color: #CEEAF9;
-          border: 1px solid #32A7E8;
+          background-color: #ceeaf9;
+          border: 1px solid #32a7e8;
         }
       }
 
@@ -96,7 +96,6 @@
       align-items: center;
       gap: 16px;
     }
-
   }
 
   .grow-dashboard-init-bodySec {
@@ -117,7 +116,7 @@
       gap: 12px;
       min-width: 360px;
       box-sizing: border-box;
-      background: linear-gradient(180deg, #E1E5E9 -6.53%, #ffffff 45.45%);
+      background: linear-gradient(180deg, #e1e5e9 -6.53%, #ffffff 45.45%);
 
       .grow-dashboard-body-content {
         padding: 0;
@@ -134,7 +133,7 @@
           .left {
             display: flex;
             gap: 4px;
-            border-bottom: 8px solid #BFBFBF;
+            border-bottom: 8px solid #bfbfbf;
             padding-bottom: 12px;
             min-width: 108px;
           }
@@ -155,6 +154,4 @@
       }
     }
   }
-
-
 }

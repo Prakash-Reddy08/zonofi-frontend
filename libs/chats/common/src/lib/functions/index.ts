@@ -10,3 +10,4 @@ export * from './get-media-type';
 export * from './emoji-handler';
 export * from './check-media-payload';
 export * from './generate-tempate';
+export * from './parse-phone-from-vcard';

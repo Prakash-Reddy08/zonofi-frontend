@@ -127,8 +127,8 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
               error
                 ? 'input_text__error'
                 : isFocused
-                ? 'input_text__focused'
-                : ''
+                  ? 'input_text__focused'
+                  : ''
             }`}
           >
             {title}

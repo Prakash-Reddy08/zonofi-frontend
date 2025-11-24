@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  clearMobileAppliedFiltersByScreen,
+  dispatch,
   MobileSiftScreen,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -8,10 +10,17 @@ import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
 import { globalStyles } from '../../styles';
-import { ThreadsList } from '../threads-list';
-import { ThreadsScreenTabs } from '../../types';
-import { RoutesList } from '../threads-list/route-list/routes-list';
-import { CustomersList } from '../threads-list/customers-list/customers-list';
+import {
+  ConversationsList,
+  CustomersList,
+  RoutesList,
+  ThreadsList,
+} from '../threads-list';
+import {
+  FilterSelectionItemOptions,
+  InviteUserType,
+  ThreadsScreenTabs,
+} from '../../types';
 import { ChannelCustomType } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 180;
@@ -20,12 +29,22 @@ interface SellerThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
   onActiveCheckIn: () => void;
+  onMorePress: (val: { id: string; name: string; status: string }) => void;
+  onAssignMemberPress: (val: { id: string; name: string }) => void;
+  onFilterPress: () => void;
+  openAppliedFilters: (filter: FilterSelectionItemOptions) => void;
+  filterScreen?: MobileSiftScreen;
 }
 
 const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   selectedTab,
   setSelectedTab,
   onActiveCheckIn,
+  onMorePress,
+  onAssignMemberPress,
+  onFilterPress,
+  openAppliedFilters,
+  filterScreen,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -33,8 +52,9 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
 
   const threadTypes = useMemo(() => {
     const tabs = Object.values(ThreadsScreenTabs);
-    if (loggedInUser !== 'sales') return tabs.slice(1);
-    return tabs;
+    if (loggedInUser === InviteUserType.SALES_LOWER)
+      return tabs.filter((tab) => tab !== ThreadsScreenTabs.Conversations);
+    else return tabs.filter((tab) => tab !== ThreadsScreenTabs.Routes);
   }, [loggedInUser]);
 
   const onTabChange = useCallback(
@@ -70,25 +90,40 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   );
 
   const handleTabPress = useCallback(
-    (tab: number) => onTabChange(tab, true),
-    [onTabChange]
+    (tab: number) => {
+      if (filterScreen) {
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: filterScreen,
+          })
+        );
+      }
+      onTabChange(tab, true);
+    },
+    [onTabChange, filterScreen]
   );
 
   const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {
+    [ThreadsScreenTabs.Conversations]: (
+      <ConversationsList
+        onMorePress={(val) => onMorePress(val)}
+        onAssignMemberPress={(val) => onAssignMemberPress(val)}
+      />
+    ),
     [ThreadsScreenTabs.Routes]: <RoutesList />,
     [ThreadsScreenTabs.Customers]: (
       <CustomersList onActiveCheckIn={onActiveCheckIn} />
-    ),
-    [ThreadsScreenTabs.Issues]: (
-      <ThreadsList
-        type={ChannelCustomType.IssueThread}
-        screen={MobileSiftScreen.ISSUE_THREADS}
-      />
     ),
     [ThreadsScreenTabs.Groups]: (
       <ThreadsList
         type={ChannelCustomType.GroupThread}
         screen={undefined as unknown as MobileSiftScreen}
+      />
+    ),
+    [ThreadsScreenTabs.Issues]: (
+      <ThreadsList
+        type={ChannelCustomType.IssueThread}
+        screen={MobileSiftScreen.ISSUE_THREADS}
       />
     ),
   };
@@ -99,6 +134,8 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
         ref={tabViewRef}
         selectedTab={selectedTab}
         onTabPress={handleTabPress}
+        onFilterPress={onFilterPress}
+        openAppliedFilters={openAppliedFilters}
       />
       <PagerView
         initialPage={0}

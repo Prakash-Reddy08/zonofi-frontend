@@ -7,23 +7,18 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  colors,
   CustomFooter,
-  CustomSvg,
   globalStyles,
   SHARED_SVGS,
   TableSkeleton,
-  Tag,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
-  dispatch,
-  updateActionToastDataVisibility,
   CampaignActionType,
   CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
@@ -114,12 +109,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               !item?.enabled
                 ? SHARED_SVGS.NeutralGrey
                 : parsedSelectedProducts
-                ? SVGS.Checked
-                : assignedParsedProductIds?.includes(
-                    item?.productVariants?.[0]?.id ?? 0
-                  )
-                ? SVGS.Checked
-                : SVGS.DefaultCheck
+                  ? SVGS.Checked
+                  : assignedParsedProductIds?.includes(
+                        item?.productVariants?.[0]?.id ?? 0
+                      )
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
@@ -222,15 +217,47 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         extraJSXElements={[
           <div style={{ ...globalStyles.mR16 }}>
-            <CreateCampaignDropdown
+            {/* <CreateCampaignDropdown
               setOpenUploadDrawer={setOpenProductUploadDrawer}
               selectAndSearchClick={setOpenProductsDrawer}
               type={'Product'}
-            />
+            /> */}
+            <div
+              style={{
+                maxHeight: 32,
+                borderRadius: 4,
+                border: '1px solid #32A7E8',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                padding: '6px 12px',
+                margin: '0px, 4px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                setOpenProductsDrawer(true);
+              }}
+            >
+              <img
+                alt="add-circle"
+                src={SHARED_SVGS.AddCircle}
+                width="20px"
+                height="20px"
+                style={{ marginTop: '2px' }}
+              />
+              <div
+                style={{
+                  color: '#32A7E8',
+                  fontSize: 14,
+                }}
+                className="primary-font-bold"
+              >
+                &nbsp;&nbsp;Select&nbsp;&nbsp;
+              </div>
+            </div>
           </div>,
         ]}
       />
-      {/* <span style={{ marginBottom: '12px' }}>
+      <span style={{ marginBottom: '12px' }}>
         {((campaignData?.assignedParsedProductIds?.length ?? 0) > 0 ||
           parsedSelectedProducts) && (
           <SelectItemTag
@@ -251,7 +278,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
           />
         )}
-      </span> */}
+      </span>
       {/* <AppliedSmartFilterView /> */}
       {isCampaignProductLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>

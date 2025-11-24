@@ -96,8 +96,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 actionType === CampaignActionType.CAMPAIGN_EDIT
                   ? 'Edit Campaign'
                   : actionType === CampaignActionType.CUSTOMER_EDIT
-                  ? 'Edit Customer'
-                  : 'Edit Product'
+                    ? 'Edit Customer'
+                    : 'Edit Product'
               }
               fontSize="14px"
               fontColor="#595959"

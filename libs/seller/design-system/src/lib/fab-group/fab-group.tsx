@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { FAB, Portal } from 'react-native-paper';
+import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { FAB } from 'react-native-paper';
 import { IconSource } from 'react-native-paper/lib/typescript/components/Icon';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {} from '@zonofi/shared';
 import { colors } from '../colors/colors';
-import { fontConfig } from '@zonofi/shared';
+import { fontConfig, heightPercentageToDP as hp } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface FabGroupProps {

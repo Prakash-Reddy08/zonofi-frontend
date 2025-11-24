@@ -14,13 +14,13 @@ import {
   MobileSiftScreen,
   ListFilterKeys,
   SortDirection,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
 import { usePagination } from '../../../helpers';
-import { useGetIsUserPermitted } from '../../../hooks';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
@@ -61,7 +61,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
 
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignStatus
+    ListFilterKeys.CampaignByStatus
   );
   const imagePreview = getSelectedFilterIds(
     appliedFilters,
@@ -102,12 +102,12 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
     const range = appliedFilters?.dateRange;
     if (!customerId && range)
       return {
-        startDate: moment(range?.startDate).toString(),
-        endDate: moment(range?.endDate).toString(),
+        startDate: moment(range?.startDate).toISOString(),
+        endDate: moment(range?.endDate).toISOString(),
       };
     return {
-      startDate: moment().subtract(30, 'days').toString(),
-      endDate: moment().endOf('day').add(1, 'days').toString(),
+      startDate: moment().subtract(30, 'days').toISOString(),
+      endDate: moment().endOf('day').add(1, 'days').toISOString(),
     };
   }, [appliedFilters?.dateRange, customerId]);
 
@@ -122,12 +122,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
         order: sortField?.direction,
         ...(dateRange?.startDate && dateRange?.endDate
           ? {
-              startDate: `${moment(dateRange?.startDate).format(
-                'YYYY-MM-DD'
-              )} 00:00:00`,
-              endDate: `${moment(dateRange?.endDate).format(
-                'YYYY-MM-DD'
-              )} 23:59:59`,
+              startDate: `${moment(dateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
+              endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
             }
           : {}),
         ...(customerId ? { customerId } : {}),

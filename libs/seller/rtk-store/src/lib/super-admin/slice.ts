@@ -2,11 +2,9 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   GetWorkspaceRolesResponse,
   MappedWorskpaceForSupportResponse,
-  WorkspaceRoleEntry,
 } from '../auth';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { superAdminApi } from './api';
-import { update } from 'lodash';
 import { LastUpdated } from '../config';
 
 export const SUPER_ADMIN_FEATURE_KEY = 'supeAdmin';

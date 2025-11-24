@@ -1,10 +1,10 @@
 import { OrderLine } from '../orders';
 import {
-  OrderImportSourceEnum,
-  OrderStatusEnum,
+  ChatActionType,
+  MessageEnvelope,
   PnGcmMessageType,
-} from '../helpers';
-import { ChatActionType, MessageEnvelope } from '@zonofi/common';
+} from '@zonofi/common';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 interface ImageParameter {
   type: 'image';

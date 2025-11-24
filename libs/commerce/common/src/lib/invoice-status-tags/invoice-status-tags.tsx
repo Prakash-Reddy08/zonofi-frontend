@@ -22,8 +22,9 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
         {
           backgroundColor: background,
           borderColor: 'transparent',
-          borderRadius: 5,
-          paddingHorizontal: 4,
+          borderRadius: 4,
+          paddingHorizontal: 8,
+          paddingVertical: 4,
         },
         styles.tagContainer,
       ]}
@@ -31,7 +32,12 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
       <Text
         style={[
           styles.tagText,
-          { color: color, fontSize, ...theme.fontConfig.regular },
+          {
+            color: color,
+            fontSize,
+            ...theme.fontConfig.regular,
+            fontWeight: 500,
+          },
         ]}
       >
         {mainText}
@@ -57,7 +63,8 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
         return getTag(
           'Partially Paid',
           theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
+          // theme.orderStatusTags.waiting.text
+          '#734D00'
         );
       case PaymentCodes.OverDue:
         return getTag(
@@ -74,8 +81,10 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
       case PaymentCodes.Pending:
         return getTag(
           'Pending',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
+          // theme.orderStatusTags.waiting.backgroundColor,
+          '#FCEBE7',
+          // theme.orderStatusTags.waiting.text
+          '#631805'
         );
       case PaymentCodes.UnPaid:
         return getTag(
@@ -99,9 +108,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    height: 17,
+    // height: 17,
   },
   tagText: {
-    lineHeight: 25,
+    // lineHeight: 25,
   },
 });

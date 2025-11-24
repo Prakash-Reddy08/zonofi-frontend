@@ -109,7 +109,7 @@
         border-width: 1px;
         flex-direction: column;
         right: 0;
-
+        width: max-content;
         &-item {
           padding: 4px 12px;
           cursor: pointer;

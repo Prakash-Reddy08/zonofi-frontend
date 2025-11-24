@@ -87,7 +87,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         totalRecords={
           isSearchShow
             ? onEnterPagination?.totalRecords
-            : pagination?.totalRecords ?? 0
+            : (pagination?.totalRecords ?? 0)
         }
       />
       <div
@@ -105,13 +105,13 @@ export const SalesTeamCheckinReportScreen: React.FC<
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
-                : pagination?.startRecord ?? 0,
+                : (pagination?.startRecord ?? 0),
               endRecord: isSearchShow
                 ? onEnterPagination?.endRecord
-                : pagination?.endRecord ?? 0,
+                : (pagination?.endRecord ?? 0),
               totalRecords: isSearchShow
                 ? onEnterPagination?.totalRecords
-                : pagination?.totalRecords ?? 0,
+                : (pagination?.totalRecords ?? 0),
               setPageNo: setPageNo,
               pageNo: pageNo ?? 1,
               lastPage:
