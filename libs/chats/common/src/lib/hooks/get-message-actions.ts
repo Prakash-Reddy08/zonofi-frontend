@@ -159,7 +159,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     addTag: {
       title: i18nService.t('chats:ADD_TAG'),
       icon: 'Tag',
-      condition: !messageTag && !isOwn && !isWeb(),
+      condition: !isOwn && !hasTags,
       onPress: () => {
         if (isWeb()) {
           dispatch(

@@ -102,6 +102,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
     triggerToastMessage,
+    onOpenPdfPreview,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -235,10 +236,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
               <ZoSyncInstallView
                 onFileUpload={onFileUpload}
                 onZoSyncDownload={onDownloadZosync}
-                onClickInvoiceUpload={() => {
-                  setShowPdfParser(true);
-                  setIsPreview(true);
-                }}
+                onOpenPdfPreview={onOpenPdfPreview}
                 openPdfUpload={openPdfUpload}
                 isInvoiceUploaded={isInvoiceUploaded}
                 onClickGenerateSftpCredentials={onClickGenerateSftpCredentials}

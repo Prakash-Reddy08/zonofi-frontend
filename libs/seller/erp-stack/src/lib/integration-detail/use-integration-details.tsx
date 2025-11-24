@@ -130,7 +130,16 @@ export const useIntegrationDetail = ({
   const handleInstall = () => {
     setIsInstallModalOpen(true);
   };
-
+  const onOpenPdfPreview = (type: string) => {
+    setSearchParams(
+      {
+        pdfType: type,
+      },
+      { replace: true }
+    );
+    setShowPdfParser(true);
+    setIsPreview(true);
+  };
   const handleConfirmInstall = () => {
     console.log(appId);
     if (!appId) return;
@@ -665,5 +674,6 @@ export const useIntegrationDetail = ({
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
     triggerToastMessage,
+    onOpenPdfPreview,
   };
 };

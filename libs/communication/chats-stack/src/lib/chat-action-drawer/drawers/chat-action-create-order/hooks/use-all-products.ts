@@ -9,9 +9,11 @@ import {
   useEditOrderMutation,
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CurrentPage } from './interface';
+import { ALL_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
 
 interface useAllProductsProps {
@@ -26,6 +28,7 @@ export const useAllProducts = ({
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -44,18 +47,25 @@ export const useAllProducts = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
+      return CurrentPage.THREAD_GROUPS;
+    }
     return CurrentPage.THREADS;
   }, []);
+
+  console.log('currentPage', currentPage);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
         : [
-              CurrentPage.SEARCH_AND_ADD_PRODUCT,
-              CurrentPage.CUSTOMERS_PAGE,
-            ].includes(currentPage)
-          ? selectedCustomer?.id
-          : '',
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.id
+        : currentPage === CurrentPage.THREAD_GROUPS
+        ? actionDrawer?.customerId || ''
+        : '',
     [currentChannel, currentPage, selectedCustomer]
   );
 

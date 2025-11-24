@@ -39,6 +39,8 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
@@ -139,6 +141,8 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
@@ -146,9 +150,10 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: true,
+              open: isGroupThread ? false : true,
+              openCustomerSelectionDrawer: isGroupThread ? true : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId,
+              customerId: isGroupThread ? '' : customerId,
               orderText: text,
             })
           );
@@ -233,39 +238,35 @@ const MessageTemplateView = forwardRef(
                   }}
                 />
               )}
-            {messageTag?.tag && (
-              <div className="message-tags primary-font-semibold">
-                {tagValue && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                    trigger={
-                      <div
-                        style={{
-                          backgroundColor: getMessageTagColor(tagValue),
-                          color: 'white',
-                          padding: '2px 4px',
-                          gap: 2,
-                          borderRadius: 4,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                        className="comms-font-size-mini thread-tag"
-                      >
-                        <img
-                          src={SHARED_SVGS.TagWhiteIcon}
-                          style={{ width: 10, height: 10 }}
-                          alt=""
-                        />
-                        <span>{displayText}</span>
-                      </div>
-                    }
-                  />
-                )}
-                {subTagValue && <MessageTag tagKey={subTagValue} />}
-              </div>
-            )}
+            <div className="message-tags primary-font-semibold">
+              <ApplyTagPopover
+                envelope={envelope}
+                selectedTag={selectedTag}
+                setSelectedTag={setSelectedTag}
+                trigger={
+                  <div
+                    style={{
+                      backgroundColor: getMessageTagColor(tagValue),
+                      color: 'white',
+                      padding: '2px 4px',
+                      gap: 2,
+                      borderRadius: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                    className="comms-font-size-mini thread-tag"
+                  >
+                    <img
+                      src={SHARED_SVGS.TagWhiteIcon}
+                      style={{ width: 10, height: 10 }}
+                      alt=""
+                    />
+                    <span>{displayText}</span>
+                  </div>
+                }
+              />
+              {subTagValue && <MessageTag tagKey={subTagValue} />}
+            </div>
           </div>
         )}
         {isForwarded && (

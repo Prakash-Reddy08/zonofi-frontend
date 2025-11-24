@@ -37,7 +37,9 @@ export interface CheckoutScreenData {
 }
 
 export enum CurrentPage {
+  GROUP_THREADS = 'GROUP_THREADS',
   THREADS = 'THREADS',
+  THREAD_GROUPS = 'THREAD_GROUPS',
   SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
   CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
 }
