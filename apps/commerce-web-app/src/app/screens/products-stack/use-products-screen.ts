@@ -539,6 +539,7 @@ export const useProductScreen = ({ extraComponents }) => {
       params: {
         customerId: selectedPrincipal?.inviteId,
         pageSize: pageSize,
+        pageNo: 1,
       },
       body: {
         searchKey: searchKey,
@@ -966,41 +967,41 @@ export const useProductScreen = ({ extraComponents }) => {
     (window as any).setIsProductDetailsDrawerOpen = setIsOpenDeatilsDrawer;
   }, []);
 
-  useEffect(() => {
-    if (selectedTab === 0 && searchKey) {
-      setShowSearchCard(true);
-      salesView
-        ? searchKey
-          ? getProductSearch('searchTerm')
-          : productSearch({
-              workspaceId: selectedPrincipal?.sellerId || workspaceId,
-              params: { pageSize: pageSize },
-              body: {
-                searchKey: searchKey,
-                includeFacets: true,
-                includeDivisions: true,
-                includeCategoryCodesList: true,
-                includeCollections: true,
-                includeCfas: true,
-              },
-            })
-        : productSearch({
-            workspaceId: selectedPrincipal?.sellerId || workspaceId,
-            params: {
-              customerId: selectedPrincipal?.inviteId,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCollections: true,
-              includeCategoryCodesList: true,
-              includeCfas: true,
-            },
-          });
-    }
-  }, [searchKey]);
+  // useEffect(() => {
+  //   if (selectedTab === 0 && searchKey) {
+  //     setShowSearchCard(true);
+  //     salesView
+  //       ? searchKey
+  //         ? getProductSearch('searchTerm')
+  //         : productSearch({
+  //             workspaceId: selectedPrincipal?.sellerId || workspaceId,
+  //             params: { pageSize: pageSize },
+  //             body: {
+  //               searchKey: searchKey,
+  //               includeFacets: true,
+  //               includeDivisions: true,
+  //               includeCategoryCodesList: true,
+  //               includeCollections: true,
+  //               includeCfas: true,
+  //             },
+  //           })
+  //       : productSearch({
+  //           workspaceId: selectedPrincipal?.sellerId || workspaceId,
+  //           params: {
+  //             customerId: selectedPrincipal?.inviteId,
+  //             pageSize: pageSize,
+  //           },
+  //           body: {
+  //             searchKey: searchKey,
+  //             includeFacets: true,
+  //             includeDivisions: true,
+  //             includeCollections: true,
+  //             includeCategoryCodesList: true,
+  //             includeCfas: true,
+  //           },
+  //         });
+  //   }
+  // }, [searchKey]);
 
   //   useEffect(() => {
   //     setPageNo(1);
