@@ -25,6 +25,7 @@ import {
   useLazyTeamsSearchQuery,
   teamsSearchResponse,
   ChannelTypeEnum,
+  ThreadTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -36,6 +37,7 @@ import {
   fontConfig,
   Avatar as AvatarNew,
   SelectedTabEnum,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -47,6 +49,7 @@ import { appendCountryCode, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { MemberChip, MemberType } from './member-chip';
+import { useLocation } from 'react-router-dom';
 
 export interface TostMsg {
   toast: boolean;
@@ -79,6 +82,7 @@ interface threadListItemProps {
     phoneNumber: string
   ) => void;
   onAddCustomer?: () => void;
+  onAddMembersClick?: () => void;
 }
 
 interface Member {
@@ -119,7 +123,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   channelType,
   openSalesTeamMemberDrawer,
   onAddCustomer,
+  onAddMembersClick,
 }) => {
+  const location = useLocation();
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
   const userData = useAppSelector(getUserData);
@@ -161,6 +167,21 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const isAllowAddTeamMember = true;
   // (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
   // customer?.inviteId === channel?.customerId;
+
+  const getInitialValue = (): ThreadTypeEnum => {
+    if (location.pathname === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
+      return ChannelTypeEnum.GROUPTHREAD;
+    }
+    // For /admin/thread, use Redux state if it's a valid ThreadTypeEnum, otherwise default to CUSTOMERTHREAD
+    if (
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.GROUPTHREAD
+    ) {
+      return threadTabNavigationValue as ThreadTypeEnum;
+    }
+    return ChannelTypeEnum.CUSTOMERTHREAD;
+  };
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({
@@ -1119,7 +1140,39 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           className="thread-list-item-container"
           style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
         >
-          <div className="thread-list-item">{createTeamMemberPopup()}</div>
+          <div className="thread-list-item">
+            {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
+              <div
+                style={{
+                  ...globalStyles.flexRowAlCenter,
+                  ...globalStyles.displayFlex,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  alignSelf: 'stretch',
+                  width: '100%',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <p className=" addMember-container">
+                  Add members (
+                  {(channel?.teamMembers?.length ?? 0) +
+                    (channel?.customers?.length ?? 0) +
+                    (channel?.nonPlatformMembers?.length ?? 0)}
+                  )
+                </p>
+                <div
+                  className="add-button-container"
+                  onClick={onAddMembersClick}
+                >
+                  <span className="add-button-container-icon">+</span>
+                  <span className="add-button-container-text">Add</span>
+                </div>
+              </div>
+            ) : (
+              createTeamMemberPopup()
+            )}
+          </div>
           <div className="hr-line" />
           {/* <div className="thread-list-item">
             <div
