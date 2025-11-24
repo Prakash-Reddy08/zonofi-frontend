@@ -15,7 +15,6 @@ import { customerConfig } from './hooks/configs/customers-config';
 import {
   CustomerData,
   dispatch,
-  TeamMember,
   updateSelectedCustomerDetails,
   TeamMember,
   getCurrentChannel,
@@ -441,8 +440,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 if (addCustomersToRedux) {
                   dispatch(
                     updateSelectedCustomerDetails({
-                      id: selectedCustomers[0]?.id,
-                      name: selectedCustomers[0]?.name,
+                      id: allSelectedCustomers[0]?.id,
+                      name: allSelectedCustomers[0]?.name,
                     })
                   );
                 }
