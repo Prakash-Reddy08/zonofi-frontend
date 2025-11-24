@@ -432,10 +432,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 );
 
                 onAddCustomers?.(allSelectedCustomers || []);
-
                 // onClose();
               }}
-              label="Add"
+              label="Next"
               className="add-btn"
             />
           </div>
