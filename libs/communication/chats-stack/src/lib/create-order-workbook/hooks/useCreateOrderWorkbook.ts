@@ -751,7 +751,7 @@ export const useCreateOrderWorkbook = ({
               updateChatActionDrawer({
                 open: true,
                 type: ChatActionType.CREATE_ORDER,
-                customerId: customerId || actionDrawer?.customerId,
+                customerId: actionDrawer?.customerId || customerId,
                 orderText: undefined,
               })
             );
