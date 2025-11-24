@@ -19,6 +19,8 @@ import {
   TeamMember,
   getCurrentChannel,
   useAppSelector,
+  updateChatActionDrawer,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
 
@@ -50,6 +52,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   resetDrawerState,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const {
     clearPageSelection,
@@ -436,8 +439,14 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 );
 
                 onAddCustomers?.(allSelectedCustomers || []);
-
                 if (addCustomersToRedux) {
+                  dispatch(
+                    updateChatActionDrawer({
+                      ...actionDrawer,
+                      openCustomerSelectionDrawer: false,
+                      open: true,
+                    })
+                  );
                   dispatch(
                     updateSelectedCustomerDetails({
                       id: allSelectedCustomers[0]?.id,

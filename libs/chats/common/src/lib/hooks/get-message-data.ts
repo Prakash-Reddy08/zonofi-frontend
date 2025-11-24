@@ -50,6 +50,8 @@ import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
 import { ThreadInfo } from '../types';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 interface TextActionButtons {
   text: string;
@@ -280,9 +282,12 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         envelope,
       })
     );
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     dispatch(
       updateChatActionDrawer({
-        open: true,
+        open: isGroupThread ? false : true,
+        openCustomerSelectionDrawer: isGroupThread ? true : false,
         type: type as ChatActionType,
         customerId,
       })
@@ -488,6 +493,5 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
     isInternalNote,
-    
   };
 };
