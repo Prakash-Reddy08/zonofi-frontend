@@ -12,10 +12,16 @@ import { useAddMemberToGroupDrawer } from './hooks/use-add-member-to-group-drawe
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { teamMembersConfig } from './hooks/configs/team-member-config';
 import { customerConfig } from './hooks/configs/customers-config';
-import { CustomerData, TeamMember } from '@zonofi/seller-rtk-store';
+import {
+  CustomerData,
+  dispatch,
+  TeamMember,
+  updateSelectedCustomerDetails,
+} from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
 
 interface AddMemberToGroupDrawerProps {
+  addCustomersToRedux?: boolean;
   drawerVariant?: DrawerVariant;
   groupCustomers?: any[];
   groupTeamMembers?: any[];
@@ -29,6 +35,7 @@ interface AddMemberToGroupDrawerProps {
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
+  addCustomersToRedux = false,
   drawerVariant = 'teamMembers',
   groupCustomers = [],
   groupTeamMembers = [],
@@ -341,6 +348,15 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   })
                 );
                 onAddCustomers?.(selectedCustomers || []);
+
+                if (addCustomersToRedux) {
+                  dispatch(
+                    updateSelectedCustomerDetails({
+                      id: selectedCustomers[0]?.id,
+                      name: selectedCustomers[0]?.name,
+                    })
+                  );
+                }
 
                 // onClose();
               }}

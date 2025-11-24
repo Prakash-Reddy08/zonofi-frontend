@@ -443,6 +443,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         onClickClose={() => setShowOptInModal(false)}
       />
       <AddMemberToGroupDrawer
+        addCustomersToRedux={true}
         drawerVariant="customers"
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
