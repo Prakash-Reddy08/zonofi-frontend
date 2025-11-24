@@ -1,8 +1,8 @@
 export enum TEmplateFildUpload {
-  'INVOICE' = 'INVOICE',
-  'DISPACH_NOTE' = 'DISPACTH_NOTE',
-  'PAYMENT_RECEIPT' = 'PAYMENT_RECEIPT',
-  'CREDIT_NOTE' = 'CREDIT_NOTE',
-  'DEBIT_NOTE' = 'DEBIT_NOTE',
-  'LEDGER' = 'LEDGER',
+  'INVOICE' = 'invoice.html',
+  'DISPACH_NOTE' = 'dispach-note.html',
+  'PAYMENT_RECEIPT' = 'payment-receipt.html',
+  'CREDIT_NOTE' = 'credit-note-html',
+  'DEBIT_NOTE' = 'debit-note.html',
+  'LEDGER' = 'ledger.html',
 }
