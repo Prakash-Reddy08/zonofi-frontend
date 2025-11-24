@@ -448,7 +448,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
 
                 // onClose();
               }}
-              label="Add"
+              label="Next"
               className="add-btn"
             />
           </div>
