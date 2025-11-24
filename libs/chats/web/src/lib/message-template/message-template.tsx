@@ -87,37 +87,14 @@ const MessageTemplateView = forwardRef(
       customerId,
       isInternalNote,
       chnType,
+      locationData,
+      contactData,
     } = useGetMessageData(envelope);
 
     console.log('msgType + text', msgType, text, envelope);
 
     // Extract location data for location messages
     const message = envelope?.message as any;
-    const locationData = message?.location
-      ? {
-          thumbnail: message.location.thumbnail,
-          latitude: message.location.latitude,
-          longitude: message.location.longitude,
-        }
-      : undefined;
-
-    // Extract contact data for contact messages
-    const contactData = message?.contact
-      ? {
-          displayName: message.contact.displayName,
-          vcard: message.contact.vcard,
-          phoneNumber: parsePhoneFromVCard(message.contact.vcard),
-        }
-      : undefined;
-
-    console.log('Contact message check:', {
-      msgType,
-      msgTypeString: String(msgType),
-      isContact:
-        String(msgType) === 'contacts' || String(msgType) === 'contact',
-      contactData,
-      hasContact: !!message?.contact,
-    });
 
     const renderedComponents = useRenderTemplateUi(
       template,

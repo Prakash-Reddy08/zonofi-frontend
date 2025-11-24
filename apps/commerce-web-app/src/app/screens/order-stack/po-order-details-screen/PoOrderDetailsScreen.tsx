@@ -480,6 +480,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       color: '#5281B0',
+                      textAlign: 'center',
                     },
                   ]}
                 >
