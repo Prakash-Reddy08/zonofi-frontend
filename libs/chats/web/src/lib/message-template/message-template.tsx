@@ -39,6 +39,8 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
@@ -162,6 +164,8 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
@@ -169,7 +173,8 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: true,
+              open: isGroupThread ? false : true,
+              openCustomerSelectionDrawer: isGroupThread ? true : false,
               type: ChatActionType.CREATE_ORDER,
               customerId,
               orderText: text,

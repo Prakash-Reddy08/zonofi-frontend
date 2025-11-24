@@ -443,6 +443,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         onClickClose={() => setShowOptInModal(false)}
       />
       <AddMemberToGroupDrawer
+        addCustomersToRedux={true}
         drawerVariant="customers"
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
@@ -450,15 +451,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
           dispatch(closeChatActionDrawer());
         }}
         open={
-          !actionDrawer.customerId &&
-          actionDrawer.open &&
+          actionDrawer.openCustomerSelectionDrawer &&
           (actionDrawer.type === ChatActionType.SEND_LEDGER ||
             actionDrawer.type === ChatActionType.CREATE_ORDER)
         }
         resetDrawerState={
           !(
-            !actionDrawer.customerId &&
-            actionDrawer.open &&
+            actionDrawer.openCustomerSelectionDrawer &&
             (actionDrawer.type === ChatActionType.SEND_LEDGER ||
               actionDrawer.type === ChatActionType.CREATE_ORDER)
           )
