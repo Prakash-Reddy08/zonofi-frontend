@@ -176,7 +176,7 @@ const MessageTemplateView = forwardRef(
               open: isGroupThread ? false : true,
               openCustomerSelectionDrawer: isGroupThread ? true : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId,
+              customerId: isGroupThread ? '' : customerId,
               orderText: text,
             })
           );
