@@ -1,5 +1,6 @@
 .comms-threads-list-container {
   transition: all 0.5s;
+  position: relative;
 }
 
 .MuiInputBase-input .MuiInput-input {
@@ -425,6 +426,8 @@
   width: fit-content;
   margin-bottom: 12px;
   height: unset;
+  position: absolute;
+  bottom: 0;
 }
 
 @media screen and (max-width: 1366px) {
