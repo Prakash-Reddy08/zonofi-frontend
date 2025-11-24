@@ -94,6 +94,7 @@ export const CreateGroupThreadDrawer: React.FC<
                 onBlur={() => {}}
                 value={groupDetails?.groupName}
                 inputFieldProps={{
+                  placeholder: 'group name',
                   onChange: (e) => {
                     const value = e.currentTarget.value;
                     onUpdateValue('groupName', value);
@@ -114,6 +115,7 @@ export const CreateGroupThreadDrawer: React.FC<
                 title="Description"
                 constraintIndicator="Max 300 words"
                 minRows={4}
+                charLimit={300}
                 maxRows={4}
                 hideResize={true}
                 value={groupDetails?.description}

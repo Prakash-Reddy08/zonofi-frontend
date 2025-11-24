@@ -21,7 +21,7 @@ interface InputTextAreaProps {
   maxRows?: number;
 
   ref?: any;
-
+  charLimit?: number;
   // onBlur: (val: string) => void;
   onBlur?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
@@ -98,6 +98,7 @@ export const ZoInputTextArea = ({
   onChange = () => {},
   hideResize = false,
   constraintIndicator,
+  charLimit,
 }: InputTextAreaProps) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -148,6 +149,7 @@ export const ZoInputTextArea = ({
         disabled={disabled}
         minRows={minRows}
         maxRows={maxRows}
+        maxLength={charLimit}
         onFocus={(e) => {
           setIsFocused(true);
           onFocus && onFocus(e);
