@@ -17,6 +17,9 @@ interface PaymentsListProps {
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
   onOpenDetails: (id: string, name: string) => void;
+  selectedPaymentIds: string[];
+  setSelectedPaymentIds: React.Dispatch<React.SetStateAction<string[]>>;
+  checkBoxEnable: boolean;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -27,8 +30,26 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   setSortDirection,
   handleNavigate,
   onOpenDetails,
+  selectedPaymentIds,
+  setSelectedPaymentIds,
+  checkBoxEnable,
 }) => {
   const [toast, setToast] = useState(false);
+  const checkboxData = {
+    checkboxIcon:
+      selectedPaymentIds?.length === PaymentsList?.length
+        ? SHARED_SVGS.CheckBoxBlueSVG
+        : selectedPaymentIds?.length > 0
+          ? SHARED_SVGS.Neutral
+          : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (selectedPaymentIds?.length > 0) {
+        setSelectedPaymentIds([]);
+      } else {
+        setSelectedPaymentIds(paymentsList?.map(({ id }) => id) || []);
+      }
+    },
+  };
 
   React.useEffect(() => {
     if (toast) {
@@ -36,13 +57,45 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
     }
   }, [toast]);
 
-  // getMapOfPaymentsModeCode(item?.paymentMode)
+  // getMapOfPaymentsModeCode(item?.paymentMode)selectedPaymentIds
   const getRowCellDataMap = (PaymentsList: PaymentList[]) => {
     return PaymentsList.map((item: PaymentList) => {
       return {
         paymentId: {
-          title: item?.paymentRefCode || '<Not Available>',
-          image: null,
+          title: (
+            <span
+              onClick={() => {
+                onOpenDetails(item?.id, item?.customerName);
+              }}
+              className="payment-screen-title primary-font-regular"
+            >
+              {item?.paymentRefCode ? item?.paymentRefCode : '<Not Available>'}
+            </span>
+          ),
+          image: checkBoxEnable ? (
+            <img
+              src={
+                selectedPaymentIds.includes(item?.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              alt="selectedPayment"
+              width={'15px'}
+              height={'15px'}
+              onClick={() => {
+                if (selectedPaymentIds.includes(item?.id)) {
+                  setSelectedPaymentIds(
+                    selectedPaymentIds?.filter((each) => each !== item?.id)
+                  );
+                } else {
+                  setSelectedPaymentIds((prev) => [...prev, item?.id]);
+                }
+              }}
+              style={{
+                marginLeft: 4,
+              }}
+            />
+          ) : null,
           isHyperLink: true,
           navigate: () =>
             // handleNavigate(
@@ -177,7 +230,8 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
-    handleNavigate
+    handleNavigate,
+    checkBoxEnable ? checkboxData : undefined
   );
 
   return (

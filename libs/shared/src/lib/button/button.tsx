@@ -70,11 +70,25 @@ export const Button: React.FC<ButtonProps> = ({
             ) : icon ? (
               <View style={styles.alignmentStyle}>
                 {isLeftIcon && icon}
-                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+                <Text
+                  style={[
+                    textStyle ? textStyle : styles.text,
+                    { textAlign: 'center' },
+                  ]}
+                >
+                  {text}
+                </Text>
                 {!isLeftIcon && icon}
               </View>
             ) : (
-              <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+              <Text
+                style={[
+                  textStyle ? textStyle : styles.text,
+                  { textAlign: 'center' },
+                ]}
+              >
+                {text}
+              </Text>
             )}
           </LinearGradient>
         </TouchableOpacity>
@@ -97,10 +111,24 @@ export const Button: React.FC<ButtonProps> = ({
             ) : icon ? (
               <View style={styles.alignmentStyle}>
                 {icon}
-                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+                <Text
+                  style={[
+                    textStyle ? textStyle : styles.text,
+                    { textAlign: 'center' },
+                  ]}
+                >
+                  {text}
+                </Text>
               </View>
             ) : (
-              <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+              <Text
+                style={[
+                  textStyle ? textStyle : styles.text,
+                  { textAlign: 'center' },
+                ]}
+              >
+                {text}
+              </Text>
             )}
           </View>
         </TouchableOpacity>
@@ -118,7 +146,14 @@ export const Button: React.FC<ButtonProps> = ({
               { backgroundColor: plainColor },
             ]}
           >
-            <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            <Text
+              style={[
+                textStyle ? textStyle : styles.text,
+                { textAlign: 'center' },
+              ]}
+            >
+              {text}
+            </Text>
           </View>
         </TouchableOpacity>
       );

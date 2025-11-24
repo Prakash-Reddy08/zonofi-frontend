@@ -12,10 +12,21 @@ import { useAddMemberToGroupDrawer } from './hooks/use-add-member-to-group-drawe
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { teamMembersConfig } from './hooks/configs/team-member-config';
 import { customerConfig } from './hooks/configs/customers-config';
-import { CustomerData, TeamMember } from '@zonofi/seller-rtk-store';
+import {
+  CustomerData,
+  dispatch,
+  updateSelectedCustomerDetails,
+  TeamMember,
+  getCurrentChannel,
+  useAppSelector,
+  updateChatActionDrawer,
+  getChatActionDrawer,
+} from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
+import { ChatActionType } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
+  addCustomersToRedux?: boolean;
   drawerVariant?: DrawerVariant;
   groupCustomers?: any[];
   groupTeamMembers?: any[];
@@ -29,6 +40,7 @@ interface AddMemberToGroupDrawerProps {
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
+  addCustomersToRedux = false,
   drawerVariant = 'teamMembers',
   groupCustomers = [],
   groupTeamMembers = [],
@@ -40,6 +52,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   open,
   resetDrawerState,
 }) => {
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+
   const {
     clearPageSelection,
     clearSelection,
@@ -332,11 +347,29 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                     mobile: customer.mobile,
                   })
                 );
+
                 onAddCustomers?.(selectedCustomers || []);
+                if (addCustomersToRedux) {
+                  dispatch(
+                    updateChatActionDrawer({
+                      ...actionDrawer,
+                      customerId: allSelectedCustomers[0]?.id,
+                      openCustomerSelectionDrawer: false,
+                      open: true,
+                      type: ChatActionType.CREATE_ORDER,
+                    })
+                  );
+                  dispatch(
+                    updateSelectedCustomerDetails({
+                      id: selectedCustomers[0]?.id,
+                      name: selectedCustomers[0]?.name,
+                    })
+                  );
+                }
 
                 // onClose();
               }}
-              label="Add"
+              label="Next"
               className="add-btn"
             />
           </div>

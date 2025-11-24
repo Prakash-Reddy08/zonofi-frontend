@@ -580,7 +580,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={20}
           />
         </div>
       ) : null,
