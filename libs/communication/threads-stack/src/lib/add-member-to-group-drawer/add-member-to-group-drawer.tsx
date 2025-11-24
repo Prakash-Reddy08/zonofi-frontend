@@ -15,7 +15,6 @@ import { customerConfig } from './hooks/configs/customers-config';
 import {
   CustomerData,
   dispatch,
-  TeamMember,
   updateSelectedCustomerDetails,
   TeamMember,
   getCurrentChannel,
