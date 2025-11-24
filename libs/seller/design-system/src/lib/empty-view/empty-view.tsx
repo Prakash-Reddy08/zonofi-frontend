@@ -2,12 +2,11 @@ import React from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { Image, Text, View } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { TextStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
-  image: string;
+  image?: string;
   header: string;
   subHeader?: string | JSX.Element;
   action?: { text: string; function: () => void };

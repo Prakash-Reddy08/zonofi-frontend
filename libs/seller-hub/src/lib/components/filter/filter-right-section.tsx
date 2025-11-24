@@ -1,5 +1,4 @@
 import React, { ReactNode, useMemo } from 'react';
-import { View } from '../../common';
 import { isEmpty } from 'lodash';
 import { SortItem } from './sort-item';
 import { ListFilterItem } from './list-filter-item';
@@ -24,6 +23,7 @@ interface FilterRightSectionProps {
   dateRangeSelection?: DateRangeState | null;
   setDateRangeSelection?: (val: DateRangeState | null) => void;
   route?: FilterRoute;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
@@ -33,6 +33,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   dateRangeSelection,
   setDateRangeSelection,
   route,
+  dateSelectionMode = 'dateRange',
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
   const { dateRangeFromUrl } = useUrlDateRange();
@@ -102,6 +103,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
           setDateRangeSelection={
             setDateRangeSelection as (val: DateRangeState | null) => void
           }
+          dateSelectionMode={dateSelectionMode}
         />
       );
     }
@@ -109,5 +111,5 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     return filterPages;
   }, [listFilter, sortOptions, dateRangeFromUrl]);
 
-  return <View className="filter-modal-right-box">{pages[currentIndex]}</View>;
+  return <div className="filter-modal-right-box">{pages[currentIndex]}</div>;
 };

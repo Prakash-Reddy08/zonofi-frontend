@@ -4,24 +4,27 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { BottomSheetModalWrapper, GradientButton } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../locales';
-import { LanguageCode } from '../../types';
 import { SVGS } from '../../assets';
 import { LanguageItem, LanguageItemData } from './language-item';
 import { useLanguage } from '../../context';
+import { SupportedLanguage } from '@zonofi/i18n';
 
 interface LanguageSelectionModalProps {}
 
-const LanguageIcons: Record<LanguageCode, string> = {
-  [LanguageCode.ENGLISH]: SVGS.English,
-  [LanguageCode.HINDI]: SVGS.Hindi,
+const LanguageIcons: Record<SupportedLanguage, string> = {
+  [SupportedLanguage.ENGLISH]: SVGS.English,
+  [SupportedLanguage.HINDI]: SVGS.Hindi,
 };
 
-const languageData: LanguageItemData[] = Object.entries(LanguageCode).map(
-  ([key, value]) => ({
-    name: key,
-    icon: LanguageIcons[value],
-    code: value,
-  })
+const languageData: LanguageItemData[] = Object.entries(SupportedLanguage).map(
+  ([key, value]) => {
+    const lang = value as SupportedLanguage;
+    return {
+      name: key,
+      icon: LanguageIcons[lang],
+      code: lang,
+    };
+  }
 );
 
 export const LanguageSelectionModal = forwardRef(
@@ -30,13 +33,13 @@ export const LanguageSelectionModal = forwardRef(
     const { language, switchLanguage } = useLanguage();
 
     const [selectedLanguage, setSelectedLanguage] =
-      React.useState<LanguageCode>(language);
+      React.useState<SupportedLanguage>(language);
 
     const handleCloseModalPress = () => {
       ref?.current?.dismiss();
     };
 
-    const handleLanguageItemPress = (code: LanguageCode) => {
+    const handleLanguageItemPress = (code: SupportedLanguage) => {
       setSelectedLanguage(code);
     };
 

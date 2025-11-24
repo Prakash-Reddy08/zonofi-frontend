@@ -1,1 +1,1 @@
-export * from './field-ops-customers-list';
+export * from './field-ops-customer-list';

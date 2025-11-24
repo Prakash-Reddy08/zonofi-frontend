@@ -27,8 +27,8 @@ interface CartProps {
 
 export const ViewCart: React.FC<CartProps> = ({
   totalSkuCounts = 0,
-  totalOrderValue = '₹0',
-  schemeSavings = '₹0',
+  totalOrderValue = '0',
+  schemeSavings = '0',
   gradientColors = Object.values(colors['lightTheme'].shadowGreenGradient),
   topGradientStyles = [],
   gradientStyles = [],
@@ -39,20 +39,6 @@ export const ViewCart: React.FC<CartProps> = ({
   eventType,
 }) => {
   return (
-    // <LinearGradient
-    //   colors={Object.values(colors['lightTheme'].shadowWhiteGradient)}
-    //   start={{ x: 0, y: 0 }}
-    //   end={{ x: 1, y: 1 }}
-    //   style={[
-    //     {
-    //       width: ACTUAL_WIDTH,
-    //       height: isIos() ? ACTUAL_HEIGHT * 0.11 : ACTUAL_HEIGHT * 0.07,
-    //     },
-    //     globalStyles.posAbsolute,
-    //     isIos() ? { bottom: 0 } : globalStyles.posBottom10,
-    //     topGradientStyles,
-    //   ]}
-    // >
     <LinearGradient
       colors={gradientColors}
       start={{ x: 0, y: 1 }}
@@ -90,9 +76,9 @@ export const ViewCart: React.FC<CartProps> = ({
               ]}
             >
               <Text>{Strings.SAVINGS_FROM_SCHEME}</Text>
-              <Text style={[globalStyles.ttHovesBold10]}>
-                {` ${schemeSavings}`}
-              </Text>
+              <Text
+                style={[globalStyles.ttHovesBold10]}
+              >{` ${schemeSavings}`}</Text>
             </Text>
           </View>
         ) : screen === 'reorder' ? (
@@ -103,9 +89,7 @@ export const ViewCart: React.FC<CartProps> = ({
                 fonts.ttHovesMedium,
               ]}
             >
-              {`${totalSkuCounts} Product${
-                totalSkuCounts === 1 ? '' : 's'
-              } Selected`}
+              {`${totalSkuCounts} Product${totalSkuCounts === 1 ? '' : 's'} Selected`}
             </Text>
           </View>
         ) : null}
@@ -135,6 +119,5 @@ export const ViewCart: React.FC<CartProps> = ({
         </TouchableEvent>
       </View>
     </LinearGradient>
-    // </LinearGradient>
   );
 };

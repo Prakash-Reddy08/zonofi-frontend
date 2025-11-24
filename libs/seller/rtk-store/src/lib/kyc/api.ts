@@ -47,21 +47,6 @@ export const kycApi = Api.injectEndpoints({
       query(params) {
         return { url: `invoiceservice/kyc`, method: 'GET', params: params };
       },
-
-      // async onQueryStarted(id, { dispatch, queryFulfilled }) {
-      //   try {
-      //     const { data } = await queryFulfilled;
-      //     let workspaces = store.getState().workspace.workspaces;
-      //     workspaces = workspaces.map((x) =>
-      //       x.id === data.workspaceId
-      //         ? { ...x, isInZonoMoney: data.kycStatus === KYCStatus.APPROVED }
-      //         : x
-      //     );
-      //     dispatch(addWorkspace(workspaces));
-      //   } catch (err) {
-      //     console.log(err, 'dispatchErr');
-      //   }
-      // },
     }),
     getKycSummary: builder.query<KycSummary, { workspaceId: string }>({
       query(params) {

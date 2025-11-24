@@ -274,8 +274,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
@@ -594,6 +594,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
+    if (selectedCfa?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        cfaIds: selectedCfa.map((x) => x?.id),
+      };
+    }
 
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
@@ -642,8 +648,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
     const appliedFilterPayload = appliedFilterFn();
     payloadObj = { ...payloadObj, ...appliedFilterPayload };

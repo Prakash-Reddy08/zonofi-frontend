@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  ScreenWrapper,
-  ThreadsScreenTabs,
-  ThreadsStackNavProps,
-} from '@zonofi/zono-app';
+import { ScreenWrapper, ThreadsStackNavProps } from '@zonofi/zono-app';
 import {
   Strings,
   ThreadsList,
@@ -36,9 +32,7 @@ export const ClosedThreadScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.X_THREADS.replace('X', 'Closed')}
-        subHeaderText={`${closedIssueThreads.length || 0} ${
-          Strings.ISSUE_CLOSED
-        }`}
+        subHeaderText={`${closedIssueThreads.length || 0} ${Strings.ISSUE_CLOSED}`}
         onGoBack={onGoBack}
       />
       <Divider style={globalStyles.divider} />

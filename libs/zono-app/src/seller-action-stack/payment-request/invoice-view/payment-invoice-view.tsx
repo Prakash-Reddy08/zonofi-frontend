@@ -54,17 +54,16 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 
   const renderItem = useMemo(
     () =>
-      ({ item }: { item: Invoice }) =>
-        (
-          <InvoiceInfoCard
-            key={item.id}
-            item={item}
-            screen={'payment'}
-            onPaymentInvoicePress={(item: Invoice) => {
-              dispatch(updateAllSelectedItem(item));
-            }}
-          />
-        ),
+      ({ item, index }: { item: Invoice; index: number }) => (
+        <InvoiceInfoCard
+          key={`${item?.id}-${index}`}
+          item={item}
+          screen={'payment'}
+          onPaymentInvoicePress={(item: Invoice) => {
+            dispatch(updateAllSelectedItem(item));
+          }}
+        />
+      ),
     [screen]
   );
 

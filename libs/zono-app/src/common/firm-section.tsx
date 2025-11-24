@@ -15,8 +15,8 @@ import {
   dispatch,
   getFieldError,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '../hooks';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { AnimatedPicker } from './animated-picker';
@@ -171,7 +171,11 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                       ref={inputRef}
                       editable={isFieldEditable}
                       prefix={option?.prefix || undefined}
-                      value={option?.value === 'N.A.' ? '' : option?.value}
+                      value={
+                        ['N.A.', 'N.A', 'N/A'].includes(option?.value)
+                          ? ''
+                          : option?.value
+                      }
                       label={`${option?.label}`}
                       onChangeText={(text) => {
                         setFieldState((prev: any) => ({
@@ -218,11 +222,12 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                         },
                       ]}
                       autofocus={true}
+                      validateInput={option.validateInput}
                     />
                   )}
                 </View>
-                {fieldErrors?.[option?.field]?.isShow &&
-                  fieldErrors?.[option?.field]?.msg && (
+                {fieldErrors?.[option?.field as FieldErrorStateKeys]?.isShow &&
+                  fieldErrors?.[option?.field as FieldErrorStateKeys]?.msg && (
                     <View style={[globalStyles.pH20]} key={`error-${index}`}>
                       <Text
                         style={[
@@ -230,7 +235,10 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                           globalStyles.ttHovesMedium14,
                         ]}
                       >
-                        {fieldErrors?.[option?.field]?.msg}
+                        {
+                          fieldErrors?.[option?.field as FieldErrorStateKeys]
+                            ?.msg
+                        }
                       </Text>
                     </View>
                   )}

@@ -299,9 +299,9 @@ export function useBeatPlanCalendar({
     const route = `Routes: ${data?.route
       ?.slice(0, 3)
       ?.map((x) => x?.name)
-      ?.join(',')} ${
-      data && data?.route?.length > 3 ? `+ ${data?.route?.length - 3}` : ''
-    }`;
+      ?.join(
+        ','
+      )} ${data && data?.route?.length > 3 ? `+ ${data?.route?.length - 3}` : ''}`;
 
     setSelectedRoute(route);
 

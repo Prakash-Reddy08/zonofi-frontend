@@ -146,7 +146,6 @@ export const AttendanceScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="apply"
         label="Select Range"
       />
       <SalesClockInNOutModal

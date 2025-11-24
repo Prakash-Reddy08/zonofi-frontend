@@ -19,6 +19,7 @@ import {
   MessageEnvelope,
   TemplateButtons,
   getContactTemplate,
+  contactTemplateSchema,
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
@@ -50,7 +51,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { extractMessageProperties } from '../functions/message-extractor';
-import { contactTemplateSchema } from '@zonofi/common/schema/message/contact-message-schema';
 
 const determineMessageType = (
   formId: string | undefined,

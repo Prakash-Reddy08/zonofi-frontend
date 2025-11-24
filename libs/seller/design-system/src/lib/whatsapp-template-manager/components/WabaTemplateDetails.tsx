@@ -213,8 +213,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 {screen === 'add'
                   ? 'New Message Template'
                   : screen === 'edit'
-                  ? 'Edit Message Template'
-                  : 'Message Template'}
+                    ? 'Edit Message Template'
+                    : 'Message Template'}
               </span>
             </div>
             <ToggleSwitch isDevMode={isDevMode} setIsDevMode={setIsDevMode} />

@@ -280,7 +280,7 @@ export interface InvoicesEntity {
   pendingAmount?: number;
   amountCleared: number;
   status: string;
-  outStandingAmount?: Number;
+  outStandingAmount?: number;
 }
 export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;
@@ -999,33 +999,5 @@ export interface PaymentReminderItem {
 export interface GetInvoiceRemindersRes {
   data: PaymentReminderItem[];
 }
-
-export interface SendInvoiceRequest {
-  body: {
-    inviteIds: string[];
-    sellerWorkspaceId: string;
-    message: {
-      type: string;
-      _id: string;
-      cAt: string;
-      chnType: string;
-      _v: number;
-      source: string;
-      data: {
-        id: string;
-        docNumber: string;
-        dueDate: string;
-        invoiceAmount: number;
-        docs: string[];
-        invoiceDate: string;
-      }[];
-    };
-  };
-  params: {
-    sellerWorkspaceId: string;
-  };
-}
-
-export interface SendInvoiceResponse {}
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

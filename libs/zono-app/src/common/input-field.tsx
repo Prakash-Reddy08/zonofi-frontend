@@ -43,7 +43,10 @@ const LabelValueView: React.FC<LabelValueViewProps> = ({
         style={[
           globalStyles.ttHovesMedium16,
           globalStyles.mT2,
-          { color: colors['lightTheme'].textPrimary },
+          {
+            color: colors['lightTheme'].textPrimary,
+            maxWidth: ACTUAL_WIDTH * 0.7,
+          },
         ]}
       >
         {value}
@@ -54,7 +57,7 @@ const LabelValueView: React.FC<LabelValueViewProps> = ({
         style={[globalStyles.pR20]}
         activeOpacity={0.7}
         hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-        onPress={() => onCopy(label, value)}
+        onPress={() => onCopy?.(label, value)}
       >
         <Icon
           type={'material'}

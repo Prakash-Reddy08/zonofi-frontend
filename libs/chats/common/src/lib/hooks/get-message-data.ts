@@ -44,6 +44,7 @@ import {
   getMessageActionsData,
   getValidUnifiedId,
   isOwnMessage,
+  parsePhoneFromVCard,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
@@ -225,7 +226,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isWhatsapp = source === 'whatsapp';
 
   const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
-  console.log(timetoken, template, buttons, systemButtons);
+  // console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);
@@ -258,8 +259,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const variant = isInternalNote
     ? 'sender'
     : isIssue
-    ? 'receiver'
-    : getMessageVariant(sId || uuid || publisher, channel);
+      ? 'receiver'
+      : getMessageVariant(sId || uuid || publisher, channel);
 
   let label = '';
 
@@ -316,8 +317,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     const varName = val?.toLowerCase()?.includes('ledger')
       ? 'Legder balance'
       : val?.toLowerCase()?.includes('invoice')
-      ? 'Invoice records'
-      : 'Outstanding records';
+        ? 'Invoice records'
+        : 'Outstanding records';
 
     console.log('varName : ', varName);
 
@@ -440,6 +441,22 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     return payload;
   };
 
+  const locationData = message?.location
+    ? {
+        thumbnail: message.location.thumbnail,
+        latitude: message.location.latitude,
+        longitude: message.location.longitude,
+      }
+    : undefined;
+
+  const contactData = message?.contact
+    ? {
+        displayName: message.contact.displayName,
+        vcard: message.contact.vcard,
+        phoneNumber: parsePhoneFromVCard(message.contact.vcard || ''),
+      }
+    : undefined;
+
   return {
     deleted,
     variant,
@@ -493,5 +510,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
     isInternalNote,
+    locationData,
+    contactData,
   };
 };

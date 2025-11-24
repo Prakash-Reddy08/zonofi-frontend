@@ -26,7 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { isUndefined } from 'lodash';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -53,6 +53,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
   const isCustomerCheckedIn =
     !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
+  const sendText = i18nService.t('chats:SEND');
 
   const onUploadDoc = async (res: DocumentPickerResponse[]) => {
     const file = res?.[0];
@@ -148,25 +149,25 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         ({ id }) => !quickActionKeys.includes(id)
       );
       const sendActions = rest
-        .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
+        .filter(({ title }) => title.includes(sendText))
         .map((x) => ({
           ...x,
-          title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
+          title: x.title.replace(sendText, '').trim(),
         }));
       const otherActions = rest.filter(
-        ({ title }) => !title.includes(i18next.t('chats:SEND'))
+        ({ title }) => !title.includes(sendText)
       );
       return { quickActions, sendActions, otherActions };
     }
     const sendActions = chatActions
-      .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
+      .filter(({ title }) => title.includes(sendText))
       .map((x) => ({
         ...x,
-        title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
+        title: x.title.replace(sendText, '').trim(),
       }));
 
     const otherActions = chatActions.filter(
-      ({ title }) => !title.includes(i18next.t('chats:SEND'))
+      ({ title }) => !title.includes(sendText)
     );
     return { sendActions, otherActions };
   }, [chatActions, isCustomerCheckedIn, loggedInUser]);
@@ -194,7 +195,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-            {i18next.t('chats:SEND')}
+            {sendText}
           </Text>
           <OptionsList options={sendActions} onClose={onClose} />
         </>

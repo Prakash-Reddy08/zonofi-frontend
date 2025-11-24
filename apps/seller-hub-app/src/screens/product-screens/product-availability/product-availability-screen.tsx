@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  FilterButton,
-  ProductFilters,
-  ProductList,
-  useProductList,
-} from '@zonofi/seller-hub';
+import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import {
   dispatch,
@@ -89,17 +84,7 @@ export const ProductAvailablityScreen: React.FC = () => {
           },
         },
       }}
-      screenProps={{ onScroll }}
-      filterProps={{
-        chipFilters: (
-          <ProductFilters
-            segments={segmentFilters}
-            categories={categoryTree as CategoryTreeItem}
-            updateSelectedCategories={setSelectedCategories}
-            updateSelectedSegments={setSelectedSegment}
-          />
-        ),
-      }}
+      screenProps={{ disableScroll: true }}
     >
       <ProductList
         data={productsData}
@@ -119,6 +104,10 @@ export const ProductAvailablityScreen: React.FC = () => {
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
         isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
       />
     </BaseLayout>
   );

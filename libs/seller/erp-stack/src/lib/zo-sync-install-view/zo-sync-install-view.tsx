@@ -1,19 +1,42 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './zo-sync-install-view.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import {
+  AllInclusiveTable,
   SHARED_PNGS,
   SHARED_SVGS,
   getDocumentAsync,
   useOuterClick,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
   MasterEnum,
   getWorkspaceId,
   useAppSelector,
   useLazyGetColumnMappingStatusQuery,
   useLazyGetSFTPCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
+
+const pdfDropdownOptions = [
+  {
+    value: 'invoice',
+    label: 'Invoice',
+    icon: SHARED_SVGS.Invoice,
+  },
+  {
+    value: 'dispatch',
+    label: 'Dispatch Note',
+    icon: SHARED_SVGS.TruckDispatch,
+  },
+  {
+    value: 'payment',
+    label: 'Payment Receipt',
+    icon: SHARED_SVGS.PaymentReceiptOutline,
+  },
+];
 const dropdownOptions = [
   {
     value: MasterEnum.CUSTOMER_MASTER,
@@ -50,19 +73,20 @@ interface ZoSyncInstallViewProps {
   onFileUpload: (file: File, selectedOption?: MasterEnum) => void;
   onZoSyncDownload: () => void;
   isInvoiceUploaded?: boolean;
-  onClickInvoiceUpload: () => void;
+  onOpenPdfPreview: (type: string) => void;
   onClickGenerateSftpCredentials: () => void;
   getSFTPCredentialsAPIResponse?: ReturnType<
     typeof useLazyGetSFTPCredentialsQuery
   >[1];
+  openPdfUpload: (type: string) => void;
 }
 export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   onFileUpload,
   onZoSyncDownload,
-  isInvoiceUploaded,
-  onClickInvoiceUpload,
+  onOpenPdfPreview,
   onClickGenerateSftpCredentials,
   getSFTPCredentialsAPIResponse,
+  openPdfUpload,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isInvalidFile, setIsInvalidFile] = useState<boolean>(false);
@@ -72,11 +96,11 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   const noOfMappedStructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.structuredColumnMappingStats?.filter(
       (item) => item.isMapped
-    ).length || 0;
+    )?.length || 0;
   const noOfMappedUnstructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats?.filter(
       (item) => item.isMapped
-    ).length || 0;
+    )?.length || 0;
   const openFileSelector = (value: MasterEnum) => {
     getDocumentAsync({
       type: acceptedFileTypes.join(','),
@@ -137,6 +161,59 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         return '';
     }
   };
+  const columnConfig: Record<any, ColumnConfig> = {
+    masterName: {
+      name: 'Master',
+    },
+    lastUpdatedAt: {
+      name: 'Last Updated At',
+    },
+    viewAction: {
+      name: 'Action',
+      isComponent: true,
+    },
+  };
+  const columns = useReactTableCell(columnConfig);
+
+  const columnData = useMemo(() => {
+    return (
+      getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
+        ?.filter((item) => item.isMapped)
+        ?.map((item) => {
+          let type = '';
+          switch (item.master) {
+            case MasterEnum.INVOICE_INBOUND:
+              type = 'Invoice';
+              break;
+            case MasterEnum.DISPATCH_INBOUND:
+              type = 'Dispatch';
+              break;
+            case MasterEnum.LEDGER_DETAILS:
+              type = 'payment';
+              break;
+            default:
+              break;
+          }
+          return {
+            masterName: masterToName(item.master),
+            lastUpdatedAt: item?.lastUpdatedAt
+              ? moment(item?.lastUpdatedAt).format('DD-MM-YYYY')
+              : '-',
+            viewAction: (
+              <ZoButton
+                style={{ width: 'max-content', border: 'none' }}
+                label={'View Mapping'}
+                onClick={() => {
+                  onOpenPdfPreview(type);
+                }}
+                size="small"
+                variant="secondary"
+              />
+            ),
+          };
+        }) || []
+    );
+  }, [getColumnMappingStatusAPIResponse]);
   useEffect(() => {
     let timeout: any;
     if (isInvalidFile) {
@@ -242,29 +319,39 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 document-based data.
               </div>
             </div>
-            <ZoButton
-              onClick={onClickInvoiceUpload}
-              label={isInvoiceUploaded ? 'View Mapping' : 'Upload'}
-              startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
-              style={{ width: '120px' }}
-            />
-          </div>
-          <div className="zo-sync-install-view-card-divider"></div>
-          {noOfMappedUnstructuredColumns > 0 && (
-            <div className="zo-sync-install-view-card-bottom primary-font-regular">
-              <img src={SHARED_SVGS.ScannIcon} alt="" />
-              Scanning done for:
-              <div className="mapping-status-tags">
-                {getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
-                  ?.filter((data) => data?.isMapped)
-                  ?.map((data) => (
-                    <div className="mapping-status-tag primary-font-semibold">
-                      <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
-                      {masterToName(data?.master)}
-                    </div>
-                  ))}
+            <Popup
+              trigger={
+                <div className="upload-pdf-button primary-font-regular">
+                  <img src={SHARED_SVGS.UploadWhiteIcon} alt="" />
+                  Upload
+                </div>
+              }
+              position="bottom left"
+              on="click"
+              closeOnDocumentClick
+            >
+              <div className="upload-pdf-button-options">
+                {pdfDropdownOptions?.map((option) => (
+                  <div
+                    key={option.value}
+                    className="upload-pdf-button-options-option primary-font-regular"
+                    onClick={() => {
+                      openPdfUpload(option.value);
+                    }}
+                  >
+                    <img src={option.icon} alt="" width={24} />
+                    {option.label}
+                  </div>
+                ))}
               </div>
-            </div>
+            </Popup>
+          </div>
+          {(columnData?.length || 0) > 0 && (
+            <AllInclusiveTable
+              columns={columns}
+              data={columnData}
+              wrapperClassName={'fixActionColumn'}
+            />
           )}
         </div>
       </div>

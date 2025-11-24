@@ -1,5 +1,4 @@
 import { useState, useRef, useCallback, useEffect, ReactNode } from 'react';
-import { View, Text } from '../../common';
 import './expandable-menu.scss';
 
 export interface ExpandableMenuItem {
@@ -114,48 +113,48 @@ export const ExpandableMenu: React.FC<ExpandableMenuProps> = ({
     count: number,
     onToggle: (e: React.MouseEvent) => void
   ) => (
-    <View
+    <div
       ref={triggerRef}
       className={`trigger-wrapper ${triggerClassName}`}
-      onPress={onToggle}
+      onClick={onToggle}
     >
-      <Text className="extra-btn font-semibold">+{count}</Text>
-    </View>
+      <span className="extra-btn font-semibold">+{count}</span>
+    </div>
   );
 
   // Default popup item renderer
   const defaultRenderPopupItem = (item: ExpandableMenuItem, index: number) => (
-    <View className={`popup-item ${popupItemClassName}`} key={item.id}>
+    <div className={`popup-item ${popupItemClassName}`} key={item.id}>
       {item.content}
-    </View>
+    </div>
   );
 
   const renderTrigger = triggerComponent || defaultTriggerComponent;
   const renderItem = renderPopupItem || defaultRenderPopupItem;
 
   return (
-    <View className={`expandable-menu ${className}`}>
+    <div className={`expandable-menu ${className}`}>
       {mainContent}
 
       {hasAdditionalItems && (
         <>
-          <Text className="separator font-semibold">•</Text>
-          <View className="menu-wrapper">
-            <View ref={triggerRef}>
+          <span className="separator font-semibold">•</span>
+          <div className="menu-wrapper">
+            <div ref={triggerRef}>
               {renderTrigger(additionalItems.length, handleToggle)}
-            </View>
+            </div>
             {isExpanded && (
-              <View
+              <div
                 className={`popup ${popupClassName}`}
                 ref={popupRef}
                 key={uniqueKey}
               >
                 {additionalItems.map((item, index) => renderItem(item, index))}
-              </View>
+              </div>
             )}
-          </View>
+          </div>
         </>
       )}
-    </View>
+    </div>
   );
 };

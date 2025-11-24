@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ReturnOrder } from './model';
 
 export const RETURNS_FEATURE_KEY = 'returnsData';
@@ -8,7 +8,7 @@ interface SelectedValue {
   id: string;
   name: string;
 }
-interface ReturnsState {
+export interface ReturnsState {
   selectedCfa: SelectedValue;
   selectedHeadDivision: SelectedValue;
   selectedCategory: SelectedValue;

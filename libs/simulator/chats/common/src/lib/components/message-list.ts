@@ -20,7 +20,7 @@ import {
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
 } from '@zonofi/simulator-store';
-import { FetchMessagesResponse } from 'pubnub';
+import PubNub from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 // import { getPresignedUrl, groupMessagesByDay } from '../functions';
@@ -30,7 +30,7 @@ import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
 // import { getPresignedUrl } from '../functions/get-presigned-url';
 
-interface ProperFetchMessagesResponse extends FetchMessagesResponse {
+type ProperFetchMessagesResponse = PubNub.History.FetchMessagesResponse & {
   error: boolean;
   error_message: string;
   status: number;
@@ -39,7 +39,7 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
     start: string;
     url: string;
   };
-}
+};
 
 interface MessageListCoreProps {
   channelId: string;
@@ -175,16 +175,17 @@ export const useMessageListCore = ({
       const options = {
         channels: [channelId],
         count: 25,
-        start: (messages?.[0]?.timetoken as number) || undefined,
+        start: (messages?.[0]?.timetoken as string) || undefined,
         includeMessageActions: true,
       };
+
       const response = (await pubnub.fetchMessages(
         options
-      )) as ProperFetchMessagesResponse;
+      )) as unknown as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
           // setMessageDelivered(m);
-          return updateMediaUrl(m);
+          return updateMediaUrl(m as WidgetMessageEnvelope);
         }) as unknown as WidgetMessageEnvelope[]
       );
       const allMessages = [

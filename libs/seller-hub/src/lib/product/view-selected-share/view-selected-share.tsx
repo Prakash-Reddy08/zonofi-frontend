@@ -1,6 +1,5 @@
 import React from 'react';
 import './view-selected-share.scss';
-import { View, Text } from '../../common';
 import {
   getSelectedProducts,
   ProductCardVariant,
@@ -13,16 +12,17 @@ interface ViewShareSelectedProps {}
 
 export const ViewSelectedShare: React.FC<ViewShareSelectedProps> = () => {
   const selectedProducts = useAppSelector(getSelectedProducts);
+  console.log('View selected Share : ', selectedProducts);
   return (
-    <View className="view-selected-share">
-      <View className="view-selected-share-header">
+    <div className="view-selected-share">
+      <div className="view-selected-share-header">
         <img src={SVGS.Products} alt="products-icon" />
-        <Text className="view-selected-share-header-text font-bold">
+        <span className="view-selected-share-header-text font-bold">
           {selectedProducts?.length} items
-        </Text>
-      </View>
-      <View className="view-selected-share-wrapper">
-        <View className="view-selected-share-wrapper-content">
+        </span>
+      </div>
+      <div className="view-selected-share-wrapper">
+        <div className="view-selected-share-wrapper-content">
           {selectedProducts?.map((product) => {
             return (
               <ProductCard
@@ -32,8 +32,8 @@ export const ViewSelectedShare: React.FC<ViewShareSelectedProps> = () => {
               />
             );
           })}
-        </View>
-      </View>
-    </View>
+        </div>
+      </div>
+    </div>
   );
 };

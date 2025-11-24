@@ -31,8 +31,8 @@ export const IndividualHeader = ({
           {type === DeleteStatusEnum.INDIVIDUALPRODUCT
             ? 'Select Individual Products'
             : type === DeleteStatusEnum.INDIVIDUALCUSTOMER
-            ? 'Select Individual Customer'
-            : 'Preview & Delete'}
+              ? 'Select Individual Customer'
+              : 'Preview & Delete'}
         </span>
       </div>
       <img

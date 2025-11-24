@@ -40,9 +40,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
           <div className="delete-modal-text">
             <span className="delete-modal-text-heading primary-font-semibold">{`Delete ${deleteTexts[type]}`}</span>
             <span className="delete-modal-text-subheading">
-              {`Deleting this ${deleteTexts[
-                type
-              ].toLowerCase()} will permanently`}{' '}
+              {`Deleting this ${deleteTexts[type].toLowerCase()} will permanently`}{' '}
               {`remove it from your account.`}
               <br /> {`This cannot be undone.`}
             </span>

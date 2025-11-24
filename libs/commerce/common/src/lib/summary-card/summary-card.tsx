@@ -66,6 +66,8 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               fontFamily: theme.fontConfig.bold.fontFamily,
               marginRight: 4,
               fontSize,
+              display: 'flex',
+              alignItems: 'center',
             },
           ]}
           nativeID="summary-card-value-text"
@@ -73,15 +75,15 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           {isNotCurrency
             ? value
             : Number(value) <= 0
-            ? `${
-                heading === 'Opening Balance' ? 'DR ' : ''
-              }${getCalculatedAmount(
-                Math.abs(Number(value)).toString(),
-                isMajorCurrency
-              )}`
-            : `${
-                heading === 'Opening Balance' ? 'CR ' : ''
-              }${getCalculatedAmount(value, isMajorCurrency)}`}
+              ? `${
+                  heading === 'Opening Balance' ? 'DR ' : ''
+                }${getCalculatedAmount(
+                  Math.abs(Number(value)).toString(),
+                  isMajorCurrency
+                )}`
+              : `${
+                  heading === 'Opening Balance' ? 'CR ' : ''
+                }${getCalculatedAmount(value, isMajorCurrency)}`}
           {isNotCurrency ? null : (
             <TogglePopUp
               heading={heading}

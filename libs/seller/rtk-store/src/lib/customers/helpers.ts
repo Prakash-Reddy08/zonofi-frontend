@@ -1,6 +1,7 @@
 import { isEmpty } from 'lodash';
-import { mapDataToInputItems, TreeInput } from '../filter';
 import { CustomerGroupFilter } from './model';
+import { TreeInput } from '../filter/model';
+import { mapDataToInputItems } from '../filter/helpers';
 
 export const traverseFilterTree = (
   input: CustomerGroupFilter[],

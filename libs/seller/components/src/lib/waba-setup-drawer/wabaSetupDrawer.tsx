@@ -17,11 +17,11 @@ import {
   useEventTracking,
   useLazyGenerateEmbeddedSignupLinkQuery,
   updateIsWabaSetupDrawerOpen,
+  finService,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import { formatPhoneNumber, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import { finService } from '@zonofi/seller-rtk-store';
 import EmbeddedLinkCard from './components/embedded-signup-link';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
   isOpen: boolean;

@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { PriceListSearchResponse } from './model';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { isEmpty } from 'lodash';
 import { PriceProductListItem } from '../products';
 

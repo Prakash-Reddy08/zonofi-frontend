@@ -25,7 +25,7 @@ export const ZotokApisInstallView: React.FC<ZotokApisInstallViewProps> = ({
         <AllInclusiveTable
           columns={columns}
           data={data}
-          wrapperClassName="fixActionColumn"
+          wrapperClassName="fixActionColumn zotokapis-install-view-table"
         />
       )}
     </div>

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ALL_ROUTES,
   CustomBeacon,
   CustomSvg,
   globalStyles,
@@ -12,9 +11,6 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
-  getChecklistSidebarCompletionStatus,
-  getShowChecklistSidebar,
-  getUserId,
   PublishStatus,
   updateSearchActive,
   updateSearchKey,
@@ -26,18 +22,14 @@ import {
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
-
-import _, { template } from 'lodash';
+import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
-import { useNavigate } from 'react-router-dom';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -205,10 +197,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 actionType === CampaignActionType.UPLOAD_CUSTOMER
                   ? 'Upload from File'
                   : actionType === CampaignActionType.CAMPAIGN_EDIT
-                  ? 'Edit Campaign'
-                  : actionType === CampaignActionType.CUSTOMER_EDIT
-                  ? 'Edit Customer'
-                  : 'Edit Product'
+                    ? 'Edit Campaign'
+                    : actionType === CampaignActionType.CUSTOMER_EDIT
+                      ? 'Edit Customer'
+                      : 'Edit Product'
               }
               fontSize="16px"
               fontStyle="semibold"
@@ -303,16 +295,22 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     currentStep === 'Template'
                       ? 'Next'
                       : currentStep === 'Details'
-                      ? 'Next'
-                      : currentStep === 'Products'
-                      ? 'Next'
-                      : currentStep === 'Audience'
-                      ? 'Next'
-                      : currentStep === 'Settings'
-                      ? campaignData.scheduleEnable
-                        ? 'Schedule Campaign'
-                        : 'Publish Campaign'
-                      : 'Publish Campaign',
+                        ? 'Next'
+                        : currentStep === 'Products'
+                          ? 'Next'
+                          : currentStep === 'Audience'
+                            ? 'Next'
+                            : currentStep === 'Settings'
+                              ? campaignData.scheduleEnable
+                                ? 'Schedule Campaign'
+                                : campaignData?.audienceType === 'ctwa' ||
+                                    campaignData?.audienceType === 'events'
+                                  ? 'Activate Campaign'
+                                  : 'Publish Campaign'
+                              : campaignData?.audienceType === 'ctwa' ||
+                                  campaignData?.audienceType === 'events'
+                                ? 'Activate Campaign'
+                                : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);

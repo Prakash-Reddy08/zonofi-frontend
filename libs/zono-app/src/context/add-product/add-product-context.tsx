@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   Division,
+  ProductSegment,
   ProductVariants,
   updateSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
@@ -13,6 +14,7 @@ interface AddProductCategory {
   id: string;
 }
 interface IAddProduct {
+  segments: ProductSegment[];
   title: string;
   description: string;
   price: string;
@@ -92,6 +94,7 @@ const initialFormData = {
     id: '',
     ptr: '',
     pvId: '',
+    segments: [],
   },
   images: [],
   banners: [],
@@ -181,7 +184,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
 
   const onPopScreen = React.useCallback(() => {
     if (navigationStack.length) {
-      setCurrentScreen(navigationStack.at(-1)!);
+      setCurrentScreen(navigationStack?.at(-1)!);
       setNavigationStack((prev) => prev.slice(0, -1));
     } else {
       resetFormData();

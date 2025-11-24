@@ -197,8 +197,8 @@ const MessageTemplateView = forwardRef(
           background: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (

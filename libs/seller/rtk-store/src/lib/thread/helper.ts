@@ -2,7 +2,6 @@ import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   AppliedFiltersData,
   AppliedSectionFilterItem,
-  createListFiltersData,
   FiltersData,
   ListAppliedItem,
   ListFilterKeys,
@@ -14,7 +13,8 @@ import {
   TreeFilterInput,
   TreeFilterKeys,
   TreeInputData,
-} from '../filter';
+} from '../filter/model';
+import { createListFiltersData } from '../filter/helpers';
 import {
   ThreadFilterResponse,
   ThreadStatusFilter,
@@ -27,15 +27,13 @@ const traverseGroupData = (
   root: string,
   appliedFilterIds: string[]
 ): TreeInputData[] => {
-  return Object.entries(data[root]?.children || {}).map((item) => {
-    const [key, { count, children }] = item;
-    const updatedItem = Object.fromEntries([item]);
+  return Object.entries(data || {}).map(([key, { count, children }]) => {
     return {
-      id: key,
+      id: `${key}:_${(Math.random() * 10000).toFixed(0)}`,
       value: `${key} (${count})`,
       selected: appliedFilterIds.includes(key),
-      ...(!isEmpty(children)
-        ? { data: traverseGroupData(updatedItem, key, appliedFilterIds) }
+      ...(children && Object.keys(children).length > 0
+        ? { data: traverseGroupData(children, key, appliedFilterIds) }
         : {}),
     };
   });
@@ -83,13 +81,16 @@ const getAppliedSectionFilters = (
   appliedSectionFilter: Partial<AppliedSectionFilterItem>,
   key: SectionFilterKeys
 ): Record<string, string[]> => {
-  return (appliedSectionFilter[key] || []).reduce((acc, item) => {
-    if (!acc[item.section]) {
-      acc[item.section] = [];
-    }
-    acc[item.section].push(item.id);
-    return acc;
-  }, {} as Record<string, string[]>);
+  return (appliedSectionFilter[key] || []).reduce(
+    (acc, item) => {
+      if (!acc[item.section]) {
+        acc[item.section] = [];
+      }
+      acc[item.section].push(item.id);
+      return acc;
+    },
+    {} as Record<string, string[]>
+  );
 };
 
 const getAppliedTreeFilterIds = (
@@ -122,10 +123,7 @@ export const getThreadFilterItems = (
       idKey: 'inviteId',
       valueKey: 'employeeName',
       filterKey: ListFilterKeys.TeamMembers,
-      filterScreen: [
-        MobileSiftScreen.CUSTOMER_THREADS,
-        MobileSiftScreen.ISSUE_THREADS,
-      ],
+      filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
     },
     {
       dataKey: 'divisions',
@@ -133,20 +131,6 @@ export const getThreadFilterItems = (
       valueKey: 'name',
       filterKey: ListFilterKeys.Divisions,
       filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
-    },
-    {
-      dataKey: 'customers',
-      idKey: 'inviteId',
-      valueKey: 'name',
-      filterKey: ListFilterKeys.Customers,
-      filterScreen: [MobileSiftScreen.ISSUE_THREADS],
-    },
-    {
-      dataKey: 'transactionType',
-      idKey: '',
-      valueKey: '',
-      filterKey: ListFilterKeys.IssueType,
-      filterScreen: [MobileSiftScreen.ISSUE_THREADS],
     },
   ];
 
@@ -160,6 +144,16 @@ export const getThreadFilterItems = (
       data: data?.customerSegment,
       optionKey: TreeFilterKeys.Segments,
       root: 'Segments',
+    },
+    {
+      data: data?.dynamicSegment,
+      optionKey: TreeFilterKeys.DynamicSegments,
+      root: 'DynamicSegments',
+    },
+    {
+      data: data?.customerLifeCycle,
+      optionKey: TreeFilterKeys.CustomerLifeCycle,
+      root: 'CustomerLifeCycle',
     },
   ];
 

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { SHARED_PNGS } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
@@ -46,11 +46,44 @@ export const CreateCampaignEmptyProducts: React.FC<
           fontColor="#8C8C8C"
         />
       </div>
-      <CreateCampaignDropdown
+      {/* <CreateCampaignDropdown
         setOpenUploadDrawer={setOpenProductUploadDrawer}
         selectAndSearchClick={selectAndSearchProductsClick}
         type={'Product'}
-      />
+      /> */}
+      <div
+        style={{
+          maxHeight: 32,
+          borderRadius: 4,
+          border: '1px solid #32A7E8',
+          display: 'flex',
+          flexDirection: 'row',
+
+          padding: '6px 12px',
+          margin: '0px, 4px',
+          cursor: 'pointer',
+        }}
+        onClick={() => {
+          selectAndSearchProductsClick(true);
+        }}
+      >
+        <img
+          alt="add-circle"
+          src={SHARED_SVGS.AddCircle}
+          width="20px"
+          height="20px"
+          style={{ marginTop: '2px' }}
+        />
+        <div
+          style={{
+            color: '#32A7E8',
+            fontSize: 14,
+          }}
+          className="primary-font-bold"
+        >
+          &nbsp;&nbsp;Select&nbsp;&nbsp;
+        </div>
+      </div>
     </div>
   );
 };

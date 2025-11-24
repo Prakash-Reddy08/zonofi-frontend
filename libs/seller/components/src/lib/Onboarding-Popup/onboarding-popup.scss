@@ -38,7 +38,7 @@
       p {
         font-size: 16px;
         line-height: 22px;
-        color: #8C8C8C;
+        color: #8c8c8c;
         font-weight: 600;
         padding: 0;
         margin: 0;
@@ -77,7 +77,6 @@
             width: 60%;
             padding-right: 30px;
 
-
             h3 {
               padding: 0;
               margin: 0;
@@ -91,7 +90,7 @@
               padding: 0;
               margin: 0;
               font-size: 12px;
-              color: #BFBFBF;
+              color: #bfbfbf;
               line-height: 16px;
             }
           }
@@ -118,7 +117,11 @@
           margin-bottom: -8px;
 
           button {
-            background: linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%);
+            background: linear-gradient(
+              93.07deg,
+              #32a7e8 6.97%,
+              #8c3cff 113.11%
+            );
             cursor: pointer;
           }
         }
@@ -138,13 +141,11 @@
           }
 
           button {
-            border: 1px solid #32A7EB;
-            color: #32A7EB;
+            border: 1px solid #32a7eb;
+            color: #32a7eb;
             cursor: default;
           }
         }
-
-
       }
     }
   }

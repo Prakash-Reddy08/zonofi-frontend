@@ -1,6 +1,5 @@
 import React from 'react';
 import './payment-method-list.scss';
-import { View, Text } from '../../common';
 import {
   CommonButton,
   EmptyStateView,
@@ -31,23 +30,23 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
   } = usePaymentMethods();
 
   return (
-    <View className="payment-method-list">
+    <div className="payment-method-list">
       <HeaderCard
         title={upperCase('Receive Payment To')}
         subtitle={'Receive funds via UPI, bank account, or both'}
       />
 
-      <View className="payment-method-list-container">
-        <Text className="payment-method-list-container--title font-semibold">
+      <div className="payment-method-list-container">
+        <span className="payment-method-list-container--title font-semibold">
           {'UPI &  BANK ACCOUNTS'}
-        </Text>
+        </span>
 
-        <View className="payment-method-list-container--view">
+        <div className="payment-method-list-container--view">
           <InputInfo color="#000000" />
-          <Text className="payment-method-list-container--view-text font-regular">
+          <span className="payment-method-list-container--view-text font-regular">
             {'You can select only one UPI and one bank account.'}
-          </Text>
-        </View>
+          </span>
+        </div>
 
         {isLoading ? (
           <ListSkeleton height={50} className="list-skeleton-view" />
@@ -64,17 +63,17 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
             />
           ))
         )}
-      </View>
+      </div>
       {Object.keys(selectedMethods).length > 0 && (
-        <View className="view-payment-request-footer">
+        <div className="view-payment-request-footer">
           <CommonButton
             text={'Send Payment Request'}
             onPress={() => onSendPaymentRequest(selectedMethods)}
             loading={showLoading}
             spinnerColor={'white'}
           />
-        </View>
+        </div>
       )}
-    </View>
+    </div>
   );
 };

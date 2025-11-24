@@ -10,3 +10,4 @@ export * from './product-card-view';
 export * from './payment-card-view';
 export * from './invoice-card-view';
 export * from './ledger-card-view';
+export * from './segment-tag-list';

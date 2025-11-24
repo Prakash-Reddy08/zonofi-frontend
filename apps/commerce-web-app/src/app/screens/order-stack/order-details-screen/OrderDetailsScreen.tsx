@@ -57,6 +57,7 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -91,7 +92,6 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getFormattedAmount, toMinorCurrency } from '@zonofi/common';
 
 interface HandleDiscountPayload {
@@ -1712,7 +1712,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

@@ -1,17 +1,21 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
 import { ProductCardVariant } from '../product/product-model';
+import { OrderSearchParameter } from '../order';
 
 export const COMMON_FEATURE_KEY = 'commonData';
 
 export interface CommonDataState {
   searchKey: string;
   selectedItemIds: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   selectedItemsMap: Record<any, any>;
   isSimulation: boolean;
   extraDetails: {
     customerName: string;
+    companyName?: string;
     customerId: string;
+    mobile?: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
     productVariantId?: number;
@@ -21,6 +25,9 @@ export interface CommonDataState {
   };
   sendInvoiceType: string;
   isSelectedAll: boolean;
+  searchParameter?: OrderSearchParameter;
+  showSearchWindow?: boolean;
+  isOnline?: boolean;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -30,12 +37,21 @@ export const initialCommonDataState: CommonDataState = {
   isSimulation: false,
   extraDetails: {
     customerName: '',
+    companyName: '',
     orderRefCode: '',
+    mobile: '',
     customerId: '',
     variantType: ProductCardVariant.ORDER_ADD,
   },
   sendInvoiceType: '',
   isSelectedAll: false,
+  searchParameter: {
+    parameterId: '',
+    value: '',
+    updateSearchValue: '',
+  } as OrderSearchParameter,
+  showSearchWindow: false,
+  isOnline: false,
 };
 
 export const commonDataSlice = createSlice({
@@ -50,18 +66,26 @@ export const commonDataSlice = createSlice({
     },
     updateSelectedItemIds: (state, action: PayloadAction<string>) => {
       const id = action.payload;
-      const index = state.selectedItemIds.indexOf(id);
+      if (id) {
+        const index = state.selectedItemIds.indexOf(id);
 
-      if (index > -1) {
-        state.selectedItemIds.splice(index, 1);
-      } else {
-        state.selectedItemIds.push(id);
+        if (index > -1) {
+          state.selectedItemIds.splice(index, 1);
+        } else {
+          state.selectedItemIds.push(id);
+        }
       }
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateSelectedItemsMap: (state, action: PayloadAction<any>) => {
       if (Array.isArray(action.payload)) {
-        state.selectedItemIds = action.payload.map((item: any) => item.id);
-        state.selectedItemsMap = action.payload.reduce(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        state.selectedItemIds = action.payload
+          ?.filter(Boolean)
+          ?.map((item: any) => item.id);
+
+        state.selectedItemsMap = action.payload?.filter(Boolean)?.reduce(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (acc: any, item: any) => {
             acc[item.id] = item;
             return acc;
@@ -81,7 +105,7 @@ export const commonDataSlice = createSlice({
           (id) => id !== itemId
         );
         delete state.selectedItemsMap[itemId];
-      } else {
+      } else if (itemId) {
         state.selectedItemIds.push(itemId);
         state.selectedItemsMap[itemId] = item;
       }
@@ -99,7 +123,7 @@ export const commonDataSlice = createSlice({
       state,
       action: PayloadAction<CommonDataState['extraDetails']>
     ) => {
-      state.extraDetails = action.payload;
+      state.extraDetails = { ...state.extraDetails, ...action.payload };
     },
     clearExtraDetails: (state) => {
       state.extraDetails = initialCommonDataState.extraDetails;
@@ -109,6 +133,18 @@ export const commonDataSlice = createSlice({
     },
     updateIsSelectedAll: (state, action: PayloadAction<boolean>) => {
       state.isSelectedAll = action.payload;
+    },
+    updateSearchParameterInStore: (
+      state,
+      action: PayloadAction<OrderSearchParameter>
+    ) => {
+      state.searchParameter = { ...state.searchParameter, ...action.payload };
+    },
+    updateShowSearchWindow: (state, action: PayloadAction<boolean>) => {
+      state.showSearchWindow = action.payload;
+    },
+    updateIsOnline: (state, action: PayloadAction<boolean>) => {
+      state.isOnline = action.payload;
     },
   },
 });
@@ -127,6 +163,9 @@ export const {
   clearExtraDetails,
   updateSendInvoiceType,
   updateIsSelectedAll,
+  updateSearchParameterInStore,
+  updateShowSearchWindow,
+  updateIsOnline,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -166,4 +205,19 @@ export const getSendInvoiceType = createSelector(
 export const getIsSelectedAll = createSelector(
   getCommonDataSliceState,
   (state) => state.isSelectedAll
+);
+
+export const getSearchParameter = createSelector(
+  getCommonDataSliceState,
+  (state) => state.searchParameter
+);
+
+export const getShowSearchWindow = createSelector(
+  getCommonDataSliceState,
+  (state) => state.showSearchWindow
+);
+
+export const getIsOnline = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isOnline
 );

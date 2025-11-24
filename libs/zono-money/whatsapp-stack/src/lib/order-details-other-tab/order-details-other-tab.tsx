@@ -33,7 +33,7 @@ export const OrderDetailsOtherTab: React.FC<{
             <span className="order-other-details-body-item-value font-primary">
               {isEmpty(orderDetails?.shippingAddress?.fullName)
                 ? '-'
-                : orderDetails?.shippingAddress?.fullName ?? '-'}
+                : (orderDetails?.shippingAddress?.fullName ?? '-')}
             </span>
           </div>
         )}
@@ -78,7 +78,7 @@ export const OrderDetailsOtherTab: React.FC<{
                 {key}
               </span>
               <span className="order-other-details-body-item-value font-primary">
-                {value && value?.toString()?.length !== 0 ? value : '-' ?? '-'}
+                {value && value?.toString()?.length !== 0 ? value : '-'}
               </span>
             </div>
           );

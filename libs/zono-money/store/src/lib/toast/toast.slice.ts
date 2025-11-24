@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 import { ErrorVariants, Toast } from './toast-model';
 import { stat } from 'fs';
 
