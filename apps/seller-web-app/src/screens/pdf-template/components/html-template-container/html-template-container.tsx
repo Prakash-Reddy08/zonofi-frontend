@@ -1,24 +1,36 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 
 import { useHtmlTemplateContainer } from './use-html-template-container';
 import HtmlEditorNotepad from '../html-template-editor/html-template-view';
+import { ListZoFileResponse } from '@zonofi/seller-rtk-store';
 
-export const HtmlTemplateContainer: React.FC = () => {
-  const { activeTab, setActiveTab } = useHtmlTemplateContainer();
+interface HtmlTemplateContainerProps {
+  activeTemplate: ListZoFileResponse;
+  content: string;
+  setContent: (content: string) => void;
+}
+
+export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
+  activeTemplate,
+  content,
+  setContent,
+}) => {
+  const { activeTab, setActiveTab, isEdit, setIsEdit, handleSave } =
+    useHtmlTemplateContainer({ content, activeTemplate });
 
   return (
     <div className="html-template-details">
       <div className="html-template-details-header">
         <div className="html-template-details-header-left">
           <img
-            src={SHARED_SVGS.htmlIcon}
+            src={SHARED_SVGS.customHtmlIcon}
             alt="sharedhtml"
             className='className="html-template-details-header-left-img'
           />
           <span className='className="html-template-details-header-left-title primary-font-semibold'>
-            Delivery_note.html
+            {activeTemplate?.name}
           </span>
         </div>
         <div className="html-template-details-header-right">
@@ -45,15 +57,27 @@ export const HtmlTemplateContainer: React.FC = () => {
             />
           </div>
           <ZoButton
-            onClick={() => {}}
-            label="Clone Template"
+            onClick={() => {
+              if (!isEdit) {
+                setIsEdit(true);
+              } else {
+                handleSave();
+              }
+            }}
+            label={`${isEdit ? 'Save Changes' : 'Edit Change'}`}
             className="html-template-details-header-right-clone"
             startIcon={<SHARED_SVGS.EditIcon />}
           />
         </div>
       </div>
       <div>
-        <HtmlEditorNotepad activeTab={activeTab} />
+        <HtmlEditorNotepad
+          activeTab={activeTab}
+          activeLink={activeTemplate?.url}
+          setContent={setContent}
+          content={content}
+          isEdit={isEdit}
+        />
       </div>
     </div>
   );

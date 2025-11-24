@@ -5,10 +5,29 @@ import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 import { usePdfTemplate } from './components/usePdfTemplate';
 import { useNavigate } from 'react-router-dom';
 import { HtmlTemplateContainer } from './components/html-template-container/html-template-container';
+import { FileRenameModal } from './components/file-rename-modal/file-rename-modal';
 
 export const PdfTemplate: React.FC = () => {
-  const { items, isDropdownOpen, setIsDropdownOpen, dropdownOptions } =
-    usePdfTemplate();
+  const {
+    items,
+    isDropdownOpen,
+    setIsDropdownOpen,
+    dropdownOptions,
+    setActiveSelection,
+    handleUploadFile,
+    templateDetails,
+    setActiveTemplate,
+    activeTemplate,
+    content,
+    setContent,
+    downloadHtml,
+    handleZoFileDelete,
+    renameModal,
+    setRenameModal,
+    renameInput,
+    setRenameInput,
+    handleRenameFileName,
+  } = usePdfTemplate();
   const navigate = useNavigate();
   return (
     <div className="pdf-template-container">
@@ -41,7 +60,10 @@ export const PdfTemplate: React.FC = () => {
                 <div
                   key={option.value}
                   className="dropdown-option primary-font-regular"
-                  onClick={() => {
+                  onClick={async () => {
+                    await setActiveSelection(option);
+
+                    handleUploadFile();
                     //  handleDropdownSelect(option.value)
                   }}
                 >
@@ -67,7 +89,12 @@ export const PdfTemplate: React.FC = () => {
                     alt="htmlIcon"
                     className="default-template-container-list-each-con-img"
                   />
-                  <span className="default-template-container-list--each-con-name primary-font-regular">
+                  <span
+                    className="default-template-container-list-each-con-name primary-font-regular"
+                    onClick={() => {
+                      setActiveTemplate(null);
+                    }}
+                  >
                     {each?.name}
                   </span>
                 </div>
@@ -99,30 +126,118 @@ export const PdfTemplate: React.FC = () => {
           <span className="custom-template-container-title primary-font-semibold">
             Your Templates
           </span>
-          <span className="custom-template-container-description primary-font-regular">
+          {/* <span className="custom-template-container-description primary-font-regular">
             No PDF templates uploaded.Upload HTML templates to start generating
             PDFs
-          </span>
+          </span> */}
+          <div className="default-template-container-list">
+            {templateDetails?.map((each) => (
+              <div
+                key={each?.id}
+                className="default-template-container-list-each"
+                onClick={() => {
+                  setActiveTemplate(each);
+                }}
+              >
+                <div className="default-template-container-list-each-con">
+                  <img
+                    src={SHARED_SVGS.customHtmlIcon}
+                    alt="htmlIcon"
+                    className="default-template-container-list-each-con-img"
+                  />
+                  <span className="default-template-container-list-each-con-name primary-font-regular">
+                    {each?.name}
+                  </span>
+                </div>
+                <div className="default-template-container-list-each-icon">
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.Rename,
+                        text: 'Rename',
+                        onClick: () => {
+                          setRenameModal(true);
+                        },
+                        fontColor: 'black',
+                      },
+                      {
+                        icon: SHARED_SVGS.Download,
+                        text: 'Download',
+                        onClick: () => {
+                          downloadHtml();
+                        },
+                        fontColor: 'black',
+                      },
+                      {
+                        icon: SHARED_SVGS.DeleteIcon,
+                        text: 'Delete',
+                        onClick: () => {
+                          handleZoFileDelete(each?.id);
+                        },
+                        fontColor: 'red',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <div className="template-container-body">
-        {/* <div className="template-container-body-empty">
-          <img
-            src={SHARED_SVGS.htmlIcon}
-            alt="htmlIcon"
-            width={40}
-            height={40}
-            className="template-container-body-empty-img"
+        {activeTemplate?.url ? (
+          <HtmlTemplateContainer
+            activeTemplate={activeTemplate}
+            content={content}
+            setContent={setContent}
           />
-          <span className="template-container-body-empty-title primary-font-semibold">
-            No templates selected
-          </span>
-          <span className="template-container-body-empty-description primary-font-regular">
-            Pick a template from the list to view or edit it
-          </span>
-        </div> */}
-        <HtmlTemplateContainer />
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100vh',
+            }}
+          >
+            <div className="template-container-body-empty">
+              <img
+                src={SHARED_SVGS.htmlIcon}
+                alt="htmlIcon"
+                width={40}
+                height={40}
+                className="template-container-body-empty-img"
+              />
+              <span className="template-container-body-empty-title primary-font-semibold">
+                No templates selected
+              </span>
+              <span className="template-container-body-empty-description primary-font-regular">
+                Pick a template from the list to view or edit it
+              </span>
+            </div>
+          </div>
+        )}
       </div>
+      <FileRenameModal
+        fileName={activeTemplate?.name}
+        onClose={() => {
+          setRenameModal(false);
+        }}
+        onRename={() => {
+          handleRenameFileName();
+        }}
+        open={renameModal}
+        renameInput={renameInput}
+        setRenameInput={setRenameInput}
+      />
     </div>
   );
 };
