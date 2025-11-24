@@ -308,12 +308,13 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   ]}
                   onPress={() => onClickEdit && onClickEdit(inviteId)}
                 >
-                  <SHARED_SVGS.EditIcon
+                  <SHARED_SVGS.EditNewIconBlack
                     color="black"
                     style={{
-                      height: 20,
-                      width: 20,
-                      marginRight: 12,
+                      height: 18,
+                      width: 18,
+                      marginLeft: 2,
+                      marginRight: 10,
                     }}
                   />
                   <Text

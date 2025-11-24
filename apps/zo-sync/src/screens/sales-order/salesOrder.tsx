@@ -59,10 +59,9 @@ export const SalesOrder: React.FC = () => {
     const fetchMetaData = async () => {
       if (!erpSystemCode) return;
 
-      // @ts-ignore
-      const metaData: string[] = await window.electron.getMetaData(
-        erpSystemCode
-      );
+      const metaData: string[] =
+        // @ts-ignore
+        await window.electron.getMetaData(erpSystemCode);
       setTimestamps(metaData);
 
       if (metaData.length > 0) {
@@ -252,14 +251,14 @@ export const SalesOrder: React.FC = () => {
                             order.status === 'Successful'
                               ? '#4F9E52'
                               : order.status === 'Failed'
-                              ? '#c93631'
-                              : 'inherit',
+                                ? '#c93631'
+                                : 'inherit',
                           backgroundColor:
                             order.status === 'Successful'
                               ? '#e6f4ea'
                               : order.status === 'Failed'
-                              ? '#fdecea'
-                              : 'transparent',
+                                ? '#fdecea'
+                                : 'transparent',
                           padding: '2px 10px',
                           borderRadius: 8,
                           fontSize: 10,

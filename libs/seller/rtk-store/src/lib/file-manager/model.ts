@@ -21,6 +21,7 @@ export interface ListZoFileResponse {
   documentType: string;
   subType?: string;
   tags?: ZoFileTag[];
+  url?: string;
 }
 
 export interface ZoFileTag {

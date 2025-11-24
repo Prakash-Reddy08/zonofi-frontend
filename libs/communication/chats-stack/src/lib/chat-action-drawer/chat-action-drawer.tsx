@@ -20,7 +20,6 @@ import {
   ChatActionInvoicesDrawer,
   ChatActionProductDetails,
   ChatActionReviewInvoiceDrawer,
-  ChatActionSchemesDrawer,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
@@ -35,17 +34,26 @@ import {
   ChatActionSendOrderReceiptDrawer,
   ChatActionSendPaymentReceipt,
   SurveyDetailsDrawer,
+  CreateDispatchNote,
   TriggerBotDrawer,
 } from './drawers';
-
 import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
-
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
-import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
+
+const messageTypeEventTypeConfig: Partial<Record<MessageType, TrackEventType>> =
+  {
+    [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+    [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+    [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+    [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+    [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
+    [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+    [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
+  };
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -103,43 +111,21 @@ export const ChatActionDrawer: React.FC = () => {
         source: '',
       };
       if (!isBot)
-        await publishMessage({ channelId, message }).then(() => {
-          const messageTypeEventTypeConfig = {
-            [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
-            [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
-            [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
-            [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
-            [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
-            [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
-            [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
-          };
-          //@ts-ignore
-          const trackEventType = messageTypeEventTypeConfig[type];
-          if (trackEventType) {
-            finService.trackEvent(trackEventType);
-          }
-          if (timetoken)
-            pubnub.addMessageAction({
-              channel: channelId,
-              messageTimetoken: timetoken,
-              action: { type: type, value: messageId },
-            });
-        });
-      else {
-        const messageTypeEventTypeConfig = {
-          [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
-          [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
-          [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
-          [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
-          [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
-          [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
-          [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
-        };
-        const trackEventType = messageTypeEventTypeConfig[type];
-        if (trackEventType) {
-          finService.trackEvent(trackEventType);
+        if (channelId)
+          await publishMessage({ channelId, message }).then(() => {
+            if (timetoken)
+              pubnub.addMessageAction({
+                channel: channelId,
+                messageTimetoken: timetoken,
+                action: { type: type, value: messageId },
+              });
+          });
+        else {
+          await publishBotMessage(sellerWorkspaceId, data, onSuccess);
         }
-        await publishBotMessage(sellerWorkspaceId, data, onSuccess);
+      const trackEventType = messageTypeEventTypeConfig[type];
+      if (trackEventType) {
+        finService.trackEvent(trackEventType);
       }
     } catch (e) {
       console.error(e);
@@ -157,8 +143,6 @@ export const ChatActionDrawer: React.FC = () => {
   switch (type) {
     case ChatActionType.SEND_INVOICES:
       return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
-    case ChatActionType.SEND_SCHEMES:
-      return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.CREATE_INVOICE_ACTION:

@@ -218,7 +218,8 @@ export const LedgerCustomerScreen: React.FC = () => {
               dispatch(updateSearchActive(false));
               fetchLedgerList();
             },
-            placeholderText: 'Search by SKU and Product Title',
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
           }}
           pagination={{
             startRecord: ledgerCustomersData?.startRecord || 0,

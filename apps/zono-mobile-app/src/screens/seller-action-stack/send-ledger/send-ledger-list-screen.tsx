@@ -250,7 +250,6 @@ export const SendLedgerScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="apply"
       />
     </ScreenWrapper>
   );

@@ -14,7 +14,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Internal imports
-import { convertKebabToRegular } from '@zonofi/common';
+import { WhatsappTemplateData, convertKebabToRegular } from '@zonofi/common';
 import {
   getCampaignData,
   useAppSelector,
@@ -24,7 +24,6 @@ import {
   getIsTourActive,
   SelectedTemplate,
   useGetAllCampaignsMutation,
-  WhatsappTemplateData,
   CampaignMessage,
   dispatch,
   updateCampaignData,
@@ -33,12 +32,10 @@ import {
   updateCurrentChannel,
   getTourDataFromFirbase,
   getActiveChecklistItemIndex,
-} from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES } from '@zonofi/shared';
-import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 /**
  * Processes campaign templates and returns filtered template data
@@ -60,8 +57,8 @@ const getCampaignTemplateResponse = (
     templateType === SelectedTemplate.CUSTOM
       ? responseData?.filter((x) => x?.isCustomized)
       : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
+        ? responseData
+        : responseData?.filter((x) => !x?.isCustomized);
 
   // Process each template
   const data =
@@ -109,9 +106,9 @@ const getCampaignTemplateResponse = (
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       // Process product list for carousel
       const productList =

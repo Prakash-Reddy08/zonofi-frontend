@@ -265,8 +265,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                       ? metricsData?.data?.currTotal
                       : 0
                     : metricsData?.data?.currTotal
-                    ? metricsData?.data?.currTotal
-                    : 0
+                      ? metricsData?.data?.currTotal
+                      : 0
                 }
                 popupLabel={metricsData?.title}
                 isRupees={
@@ -323,15 +323,15 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     </div>
                     <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
                       {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                        ? getCalculatedAmount(metricsData?.data?.prevTotal) ??
-                          '0'
+                        ? (getCalculatedAmount(metricsData?.data?.prevTotal) ??
+                          '0')
                         : metricsData?.type ===
-                          BusinessMetricsEnum.NO_OF_INVOICES_SENT
-                        ? metricsData?.data?.prevTotal
-                        : getCalculatedAmount(
-                            metricsData?.data?.prevTotal,
-                            true
-                          ) ?? '0'}
+                            BusinessMetricsEnum.NO_OF_INVOICES_SENT
+                          ? metricsData?.data?.prevTotal
+                          : (getCalculatedAmount(
+                              metricsData?.data?.prevTotal,
+                              true
+                            ) ?? '0')}
                     </div>
                   </span>
                 </span>

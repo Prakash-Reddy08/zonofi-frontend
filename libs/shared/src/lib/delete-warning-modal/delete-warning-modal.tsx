@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from '../helpers/responsive-native';
 import { SHARED_SVGS } from '../assets';
 import { Modal } from '../modal';
 import { ThemeContext } from '../contexts/ThemeContext';

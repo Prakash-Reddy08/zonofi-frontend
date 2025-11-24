@@ -47,7 +47,9 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
 
   const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
-    useGetThreadsList({ screen });
+    useGetThreadsList({
+      screen,
+    });
 
   const [refreshing, setRefreshing] = React.useState<boolean>(false);
   const dataLength = useMemo(() => {

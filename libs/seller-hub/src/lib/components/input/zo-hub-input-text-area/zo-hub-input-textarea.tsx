@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import '../zo-hub-input/zo_hub_input.scss';
 import './zo-hub-input-textarea.scss';
 
@@ -117,9 +117,7 @@ export const ZoHubInputTextArea = ({
     <div className="input_text_area font-regular" style={containerStyles}>
       {title && (
         <span
-          className={`input_text_area__title ${
-            isFocused ? 'input_text_area__focused' : ''
-          }`}
+          className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}
         >
           {title}
           {required && <span className="input_text__asterisk">*</span>}

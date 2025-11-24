@@ -109,7 +109,19 @@ import LockIcon from './lock_icon.svg';
 import ErrorPurple from './error-purple.svg';
 import CartBlue from './cart-blue.svg';
 import PaymentGreen from './payment-green.svg';
+import NotepadOrange from './notepad-orange.svg';
+import MoveIcon from './move.svg';
+import RadioChecked from './radio-checked.svg';
+import RadioDefault from './radio-default.svg';
+import TrashIcon from './trash.svg';
+import PhoneIcon from './phone.svg';
+import DispatchNoteNotFound from './dispatch-note-not-found.svg';
+import UsersIcon from './users-icon.svg';
+import BillIcon from './bill.svg';
+import EmptyCart from './empty-cart.svg';
+
 export const SVGS = {
+  PhoneIcon,
   LockIcon,
   ArrowDown,
   ArrowDownBlack,
@@ -221,4 +233,13 @@ export const SVGS = {
   ErrorPurple,
   CartBlue,
   PaymentGreen,
+  DispatchNoteNotFound,
+  NotepadOrange,
+  MoveIcon,
+  RadioChecked,
+  RadioDefault,
+  TrashIcon,
+  UsersIcon,
+  BillIcon,
+  EmptyCart,
 };

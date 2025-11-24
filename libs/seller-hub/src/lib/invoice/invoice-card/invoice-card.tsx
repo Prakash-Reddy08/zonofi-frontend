@@ -62,8 +62,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   ];
 
   const messageStatus: MessageStatus | null = invoiceItem?.messageStatus
-    ? statusPriority.find(({ field }) => field in invoiceItem.messageStatus)
-        ?.status ?? null
+    ? (statusPriority.find(({ field }) => field in invoiceItem.messageStatus)
+        ?.status ?? null)
     : null;
 
   return (

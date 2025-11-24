@@ -1,6 +1,5 @@
 import { SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React from 'react';
 import Dialog from '@mui/material/Dialog';
 import './delete-file-modal.scss';
 

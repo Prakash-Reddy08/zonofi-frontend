@@ -4,10 +4,10 @@ import {
   getCatalogConfig,
   useGetLoggedInUserType,
   getSelectedIds,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { CatalogueView, ProductVariants } from '@zonofi/seller-rtk-store';
 import { InviteUserType, ProductCardType } from '../../types';
-import { useGetIsUserPermitted } from '../get-is-user-permitted';
 
 interface ProductCardChecksParams {
   item: ProductVariants;

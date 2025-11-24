@@ -6,6 +6,7 @@ import MenuItem from '@mui/material/MenuItem';
 import './CustomerKekbabMenu.scss';
 import { useNavigate } from 'react-router-dom';
 import { GetString } from '@zonofi/zo-components';
+import { height } from '@mui/system';
 
 export interface KebabMenuProps {
   options: {
@@ -16,6 +17,7 @@ export interface KebabMenuProps {
   CamId?: string;
   item?: any;
   width?: string;
+  height?: string;
 }
 
 export interface KebabMenuCampaignProps {
@@ -27,6 +29,7 @@ export interface KebabMenuCampaignProps {
   CamId?: string;
   item: any;
   width?: string;
+  height?: any;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -39,7 +42,7 @@ export interface KebabMenuCamapaignDetailsProps {
 
 export const CustomerKebabMenu: React.FC<
   KebabMenuProps | KebabMenuCampaignProps
-> = ({ options, CamId, item, width }) => {
+> = ({ options, CamId, item, width, height }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
   const open = Boolean(anchorEl);
@@ -70,7 +73,7 @@ export const CustomerKebabMenu: React.FC<
             style: {
               width: width ? width : '200px',
               left: '780px',
-              height: '120px',
+              height: height ? height : '120px',
             },
           },
         }}

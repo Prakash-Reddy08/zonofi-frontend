@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isUndefined } from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 export interface sellerActionState {
   allSelectedItem: any[];

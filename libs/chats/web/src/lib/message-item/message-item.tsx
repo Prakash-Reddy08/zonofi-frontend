@@ -225,9 +225,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                     color: '#555555',
                   }}
                 >
-                  {`Last reply ${displayDateTime(
-                    connectedThread?.latestMessageTimeToken || '0'
-                  )}`}
+                  {`Last reply ${displayDateTime(connectedThread?.latestMessageTimeToken || '0')}`}
                 </span>
                 <ChatSVGS.Redirect className="redirect" />
               </div>

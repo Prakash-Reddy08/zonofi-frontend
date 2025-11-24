@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ZoHubInputText } from '../zo-hub-input/zo_hub_input';
 import './login.scss';
 import { isEmpty } from 'lodash';
@@ -68,6 +68,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   verifyOTPApiReq,
 }) => {
   const navigator = useNavigate();
+  const mobileInputRef = useRef<HTMLDivElement | null>(null);
   const {
     loginVal,
     setLoginVal,
@@ -86,14 +87,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setErrorMessage,
     inputErrors,
     validateInput,
-    isLoginScreen,
     isLoading,
     selectedCountry,
     setSelectedCountry,
     countryDrawerOpen,
     openCountriesDrawer,
     closeCountriesDrawer,
-    mobileInputRef,
   } = useLogin({
     emailOtp,
     mobileOtp,
@@ -106,9 +105,45 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     verifyOTPApiReq,
   });
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (showOtpInput) {
+          onVerifyOtp();
+        } else {
+          onGenerateOtp();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const anchorEl = mobileInputRef.current;
+      const drawerEl = document.querySelector('.countries-list'); // Adjust selector if needed
+
+      if (
+        countryDrawerOpen &&
+        anchorEl &&
+        !anchorEl.contains(event.target as Node) &&
+        drawerEl &&
+        !drawerEl.contains(event.target as Node)
+      ) {
+        closeCountriesDrawer();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [countryDrawerOpen]);
+
   return (
     <SignUpContainer
-      isLoading={isLoading || areApisLoading}
+      isLoading={!isSellerApp && isLoading}
       isSellerApp={isSellerApp}
       otpScreen={showOtpInput}
     >
@@ -129,9 +164,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             <>
               <div ref={mobileInputRef} className="input-container">
                 <ZoHubInputText
-                  title={
-                    isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
-                  }
+                  title={'Mobile Number / Email Id'}
                   name={'email'}
                   required={true}
                   startAdornment={
@@ -172,15 +205,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                         value = e.target.value;
                       }
                       inputErrors?.isError && validateInput(value);
-                      if (!isLoginScreen && isNaN(Number(value))) {
-                        setErrorMessage('Please enter a valid mobile number');
-                      } else if (isLoginScreen) {
-                        setErrorMessage('');
-                        setLoginVal(value);
-                      } else if (!isLoginScreen && !isNaN(Number(value))) {
-                        setErrorMessage('');
-                        setLoginVal(value);
-                      }
+
+                      setErrorMessage('');
+                      setLoginVal(value);
                     },
                     maxLength: !isEmail
                       ? digitCounts[selectedCountry?.code]
@@ -345,10 +372,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               {isSellerApp ? (
                 <ZoButton
                   onClick={onVerifyOtp}
-                  isLoading={verifyOTPApiRes?.isLoading}
+                  isLoading={verifyOTPApiRes?.isLoading || areApisLoading}
                   label={'Verify OTP'}
                   className="sign-up-now-btn primary-font-semibold"
-                  disabled={isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading}
+                  disabled={isEmpty(otpToLogin)}
                   style={{
                     width: '100%',
                   }}

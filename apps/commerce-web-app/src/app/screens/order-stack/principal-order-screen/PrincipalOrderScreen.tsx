@@ -48,10 +48,10 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   ColumnConfig,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
-  useGetIsUserPermitted,
   UseTableConfigSelector,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -107,10 +107,10 @@ export const PrincipalOrderScreen: React.FC = () => {
     selectedTab === 0
       ? ScreenNameEnums.ORDER_LIST
       : selectedTab === 1
-      ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
-      : selectedTab === 2
-      ? ScreenNameEnums.DRAFT_ORDERS_LIST
-      : ScreenNameEnums.IMPORTED_ORDERS_LIST
+        ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
+        : selectedTab === 2
+          ? ScreenNameEnums.DRAFT_ORDERS_LIST
+          : ScreenNameEnums.IMPORTED_ORDERS_LIST
   );
   const [open, setOpen] = useState<boolean>(false);
   const [mode, setMode] = useState<Mode>(Mode.JSON);
@@ -190,9 +190,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     navigate(
-      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-        orderId
-      )}?customerId=${customerId}`,
+      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(orderId)}?customerId=${customerId}`,
       {
         state: { selectedTab, pageNo, pageSize, importSource },
       }
@@ -642,7 +640,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     {
       heading: 'Total Amount Saved',
       value: summaryData?.totalAmountSaved,
-      color: '#4F9E52',
+      color: '#2ABB7F',
     },
     {
       heading: 'Total Orders',
@@ -692,7 +690,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <div>
+        <div
+          style={{ paddingLeft: 12, paddingRight: 12, boxSizing: 'border-box' }}
+        >
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['newTabs']}
@@ -705,6 +705,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                     'columns',
                     'calendar',
                     'settings',
+                    'break',
                     'other',
                     'break',
                     'pagination',
@@ -755,8 +756,8 @@ export const PrincipalOrderScreen: React.FC = () => {
                   ? selectedTab === 0
                     ? fetchCfaOrdersList('enter')
                     : selectedTab === 1
-                    ? getWFCOrders('enter')
-                    : getDraftOrders('enter')
+                      ? getWFCOrders('enter')
+                      : getDraftOrders('enter')
                   : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {

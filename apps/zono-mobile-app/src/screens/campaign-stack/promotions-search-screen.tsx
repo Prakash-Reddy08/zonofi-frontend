@@ -13,12 +13,10 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const PromotionsSearchScreen: React.FC<
   CampaignStackNavProps<'PromotionsSearchScreen'>
 > = ({ navigation, route }) => {
-  const insets = useSafeAreaInsets();
   const onCancel = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -30,13 +28,8 @@ export const PromotionsSearchScreen: React.FC<
         exiting={SlideOutLeft.duration(300)}
         style={[
           globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].background,
-            marginTop: isIos() ? 0 : insets.top,
-          },
+          { backgroundColor: colors['lightTheme'].background },
           globalStyles.bottomBorderR12,
-          globalStyles.pT10,
-          globalStyles.pB20,
         ]}
       >
         <AnimatedSearchBar

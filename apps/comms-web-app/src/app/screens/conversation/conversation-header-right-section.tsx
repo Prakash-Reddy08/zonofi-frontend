@@ -63,6 +63,7 @@ export const ConversationHeaderRightSection: React.FC<
         issueStatus === IssueStatus.CLOSED
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
+      isActive: issueStatus !== IssueStatus.CLOSED,
     });
   };
 
@@ -230,8 +231,8 @@ export const ConversationHeaderRightSection: React.FC<
                   {cartSummaryResponse?.isLoading
                     ? '...'
                     : cartCount > 999
-                    ? '999+'
-                    : cartCount}
+                      ? '999+'
+                      : cartCount}
                 </span>
               </div>
             </div>

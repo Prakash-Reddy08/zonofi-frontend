@@ -1,36 +1,34 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  BackHandler,
-  TextInput,
-  View,
-  KeyboardAvoidingView,
-} from 'react-native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { BackHandler, View, Keyboard, Platform } from 'react-native';
 import {
   dispatch,
   useAppSelector,
   getCurrentChannel,
   TemplateComponent,
   updateTemplateCampaignData,
-  updateTemplateData,
+  getTemplateData,
+  getTemplateCampaignType,
+  updateCampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   Strings,
   globalStyles,
-  useCTWAState,
-  ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
   useBodyPartKeys,
-  useCampaignType,
   useTemplateBody,
   CampaignNameCard,
   useGetHeaderText,
   CustomMessageCard,
   useCampaignStates,
-  CreateCampaignType,
   AnimatedTextInputRef,
-  CampaignTrackingCTWA,
   CampaignStackNavProps,
   useUploadCampaignImage,
   useContinueButtonState,
@@ -39,6 +37,10 @@ import {
   highlightedMessageOptions,
   CampaignHighlightOptionModal,
   ScreenWrapper,
+  CampaignMediaHeader,
+  TemplateTypeEnum,
+  TemplateComponentTypeEnum,
+  useCreateCampaignApi,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -48,18 +50,18 @@ import { isIos } from '@zonofi/common';
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
-  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const { campaignId = '' } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const customInputRef = useRef<AnimatedTextInputRef>(null);
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<AnimatedTextInputRef>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
 
-  const [showLoader, setShowLoader] = useState(isEdit);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [skeletonLoader, setSkeletonLoader] = useState(true);
 
   const onGoBack = useCallback(() => {
-    dispatch(updateTemplateCampaignData({}));
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -77,26 +79,44 @@ export const CreateCampaignViaTemplate: React.FC<
     }, [onGoBack])
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateTemplateCampaignData({}));
+        dispatch(updateCampaignScheduleDetails(undefined));
+      };
+    }, [onGoBack])
+  );
+
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
-  const { template, templateBodyPart } = useTemplateBody(campaignDetails);
+  const { templateBodyPart } = useTemplateBody(campaignDetails);
+  const templateData = useAppSelector(getTemplateData);
+  const templateCampaignType = useAppSelector(getTemplateCampaignType);
 
   const bodyPartKeysData = useBodyPartKeys({
     bodyPartText: templateBodyPart as TemplateComponent,
     isEdit: !!campaignId,
   });
 
-  const {
-    ctwaInfo,
-    setCtwaInfo,
-    errors,
-    setErrors,
-    ctwaInputs,
-    isEnabled,
-    onCTWASwitch,
-  } = useCTWAState(campaignDetails);
-
-  const { campaignTypeData, onCampaignTypePress } =
-    useCampaignType(campaignDetails);
+  const showImageForTemplate = useMemo(() => {
+    if (templateData?.components) {
+      return (
+        templateData?.components?.some(
+          (item) =>
+            upperCase(item.type) === TemplateComponentTypeEnum.header &&
+            upperCase(item.format) === TemplateComponentTypeEnum.image
+        ) ?? false
+      );
+    } else if (campaignDetails?.template) {
+      return (
+        campaignDetails?.template?.components?.some(
+          (item) =>
+            upperCase(item.type) === TemplateComponentTypeEnum.header &&
+            upperCase(item.format) === TemplateComponentTypeEnum.image
+        ) ?? false
+      );
+    }
+  }, [templateData, campaignDetails?.template]);
 
   const { mediaFile, setMediaFile, onUploadImagePress } =
     useUploadCampaignImage(campaignDetails);
@@ -116,23 +136,36 @@ export const CreateCampaignViaTemplate: React.FC<
     campaignName,
     mediaFile,
     bodyPartKeysData,
-    ctwaInfo,
-    isCTWAEnabled: isEnabled,
   });
 
   useEffect(() => {
-    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
-      (data) =>
-        !bodyPartKeysData.some((templateBodyPart) => {
-          const ignoreEmptyCustom =
-            templateBodyPart.value === 'custom_message' &&
-            templateBodyPart.label === '';
-          return !ignoreEmptyCustom && templateBodyPart.value === data.label;
-        })
-    );
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
 
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
+      (data) => {
+        if (data.label === 'custom_message') {
+          return true;
+        }
+
+        return !bodyPartKeysData.some((templateBodyPart) => {
+          return templateBodyPart.value === data.label;
+        });
+      }
+    );
     setHighlightedMessageData(updatedHighlightedMessageData);
-  }, [bodyPartKeysData]);
+  }, [bodyPartKeysData, highlightedMessageOptions]);
 
   const onHighlightedDataUpdate = (item: {
     id: number;
@@ -160,7 +193,7 @@ export const CreateCampaignViaTemplate: React.FC<
             customMessageModal: true,
           }));
         },
-        isIos() ? 500 : 0
+        isIos() ? 300 : 0
       );
     }
   };
@@ -168,7 +201,10 @@ export const CreateCampaignViaTemplate: React.FC<
   const onCustomMessageChange = (text: string) => {
     if (text) {
       const updatedData = bodyPartKeysData?.map((item) => {
-        if (item.value === 'custom_message') {
+        if (
+          item.value === 'custom_message' &&
+          item.key === states.selectedHighlightedKey
+        ) {
           return { ...item, label: text };
         }
         return item;
@@ -181,35 +217,15 @@ export const CreateCampaignViaTemplate: React.FC<
     }
   };
 
-  const onContinuePress = () => {
-    const selectedCampaignType = campaignTypeData.find(
-      (item) => item.selected
-    )?.value;
-
-    dispatch(
-      updateTemplateCampaignData({
-        bodyPartKeysData,
-        ctwaInfo,
-        mediafile: mediaFile,
-        campaignType: selectedCampaignType,
-        campaignName,
-      })
-    );
-    if (isEdit) {
-      dispatch(updateTemplateData(JSON.parse(template as string)));
-    }
-
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
-      params: { campaignId, isEdit },
-    });
-  };
+  const { createLoadingState, onCreateCampaignPress } = useCreateCampaignApi({
+    campaignName,
+    mediaFile,
+  });
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setShowLoader(false);
-    }, 2000);
+      setSkeletonLoader(false);
+    }, 1000);
 
     return () => clearTimeout(timeout);
   }, []);
@@ -219,7 +235,7 @@ export const CreateCampaignViaTemplate: React.FC<
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
-        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
+        headerText={Strings.CREATE_CAMPAIGN}
         currentStep={2}
         onGoBack={onGoBack}
         subHeaderText={
@@ -231,79 +247,77 @@ export const CreateCampaignViaTemplate: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={isEnabled ? 200 : 5}
         enableAutomaticScroll={true}
       >
-        <View
-          style={[
-            globalStyles.pH16,
-            globalStyles.pT14,
-            !states.isKeyboardShow && globalStyles.pB100,
-          ]}
-        >
+        <View style={[globalStyles.pH16, globalStyles.pT14]}>
           {/* Campaign Name */}
           <CampaignNameCard
             title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
             inputRef={textInputRef}
             value={campaignName}
-            placeholderName={Strings.CAMPAIGN_NAME}
+            placeholderName={`${Strings.CAMPAIGN_NAME}*`}
             onChangeText={(text) => setCampaignName(text)}
             showError={campaignName.length >= 1 && campaignName.length < 3}
             errorMessage={Strings.CAMPAIGN_NAME_ERROR}
-            showLoader={showLoader}
+            showLoader={skeletonLoader}
           />
 
+          {showImageForTemplate &&
+            templateCampaignType === TemplateTypeEnum.ONE_FORM && (
+              <CampaignMediaHeader
+                mediaFile={mediaFile}
+                onCrossPress={() => setMediaFile(null)}
+                onUploadImagePress={onUploadImagePress}
+              />
+            )}
+        </View>
+        <View
+          style={[
+            globalStyles.pH16,
+            !states.isKeyboardShow && globalStyles.pB100,
+          ]}
+        >
           {/* Campaign details */}
           <CampaignTemplateBuilder
-            mediafile={mediaFile}
-            onCrossPress={() => setMediaFile(null)}
-            onUploadImagePress={onUploadImagePress}
             bodyPart={templateBodyPart}
             onMessagePartPress={onHighlightedMessagePress}
-            showLoader={showLoader}
-          />
-
-          {/* Campaign ctwa */}
-          <CampaignTrackingCTWA
-            onCTWASwitch={onCTWASwitch}
-            isEnabled={isEnabled}
-            ctwaInputs={ctwaInputs}
-            ctwaInfo={ctwaInfo}
-            onCtwaInfoChangeText={(key, text) =>
-              setCtwaInfo((prev) => ({
-                ...prev,
-                [key]: text,
-              }))
-            }
-            onValidate={(key, isValid) => {
-              if (isValid === errors[key]) {
-                setErrors((prev) => ({
-                  ...prev,
-                  [key]: !isValid,
-                }));
-              }
-            }}
-            showLoader={showLoader}
-          />
-
-          {/* Campaign Type */}
-          <CreateCampaignType
-            campaignTypeData={campaignTypeData}
-            onCampaignTypePress={onCampaignTypePress}
+            showLoader={skeletonLoader}
           />
         </View>
       </KeyboardAwareScrollView>
 
-      {states.customMessageModal && (
-        <KeyboardAvoidingView
-          style={{ justifyContent: 'flex-end' }}
-          behavior={isIos() ? 'padding' : 'height'}
-          keyboardVerticalOffset={60}
-        >
+      {states.customMessageModal &&
+        (Platform.OS === 'android' && Platform.Version > 34 ? (
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posLeft0,
+              globalStyles.posRight0,
+              {
+                bottom: keyboardHeight,
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <CustomMessageCard
+              inputRef={customInputRef}
+              value={''}
+              label={` ${Strings.CUSTOM_MESSAGE}* `}
+              onChangeText={onCustomMessageChange}
+              prefix={states.selectedHighlightedKey}
+              onSubmitEditing={() => {
+                setStates((prevState) => ({
+                  ...prevState,
+                  customMessageModal: false,
+                }));
+              }}
+            />
+          </View>
+        ) : (
           <CustomMessageCard
             inputRef={customInputRef}
             value={''}
-            label={` Custom Message * `}
+            label={` ${Strings.CUSTOM_MESSAGE}* `}
             onChangeText={onCustomMessageChange}
             prefix={states.selectedHighlightedKey}
             onSubmitEditing={() => {
@@ -313,10 +327,9 @@ export const CreateCampaignViaTemplate: React.FC<
               }));
             }}
           />
-        </KeyboardAvoidingView>
-      )}
+        ))}
 
-      {!states.customMessageModal && !states.isKeyboardShow && (
+      {!states.customMessageModal && !isContinueButtonDisabled && (
         <View
           style={[
             globalStyles.posAbsolute,
@@ -326,11 +339,10 @@ export const CreateCampaignViaTemplate: React.FC<
           ]}
         >
           <GradientButton
-            onPress={onContinuePress}
+            onPress={onCreateCampaignPress}
             text={Strings.CONTINUE}
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={isContinueButtonDisabled || showLoader}
-            isLoading={false}
+            isLoading={createLoadingState}
           />
         </View>
       )}

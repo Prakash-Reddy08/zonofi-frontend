@@ -25,10 +25,12 @@ export const messageInputStyles = StyleSheet.create({
   },
   replyMsg: { flexDirection: 'column' },
   inputBox: {
-    paddingHorizontal: 16,
-    marginHorizontal: 16,
+    paddingLeft: 6,
+    paddingRight: 10,
+    marginLeft: 8,
+    marginRight: 4,
     borderRadius: 8,
-    backgroundColor: theme.chat.input.background,
+    gap: 6,
   },
   optionsContainer: {
     paddingHorizontal: 16,
@@ -37,8 +39,6 @@ export const messageInputStyles = StyleSheet.create({
     minHeight: 50,
     maxHeight: ACTUAL_HEIGHT * 0.2,
     paddingVertical: 0,
-    paddingBottom: isIos() ? 10 : 0,
-    paddingTop: isIos() ? 15 : 0,
   },
   quickActionButton: {
     borderRadius: 12,

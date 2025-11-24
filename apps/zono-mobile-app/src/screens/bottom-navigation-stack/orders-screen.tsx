@@ -104,9 +104,7 @@ export const OrdersScreen: React.FC<
                 loggedInUserType === 'distributor'
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
-              startDate: `${moment(dateRange?.startDate).format(
-                'YYYY-MM-DD'
-              )}T00:00:00.000Z`,
+              startDate: `${moment(dateRange?.startDate).format('YYYY-MM-DD')}T00:00:00.000Z`,
               endDate: moment(dateRange?.endDate).format().toString(),
               cfaIds: orderCfaIds,
               status: orderStatus,

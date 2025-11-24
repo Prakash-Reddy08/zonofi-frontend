@@ -41,12 +41,25 @@ const fileSchema = z.object({
   caption: z.string().optional(),
 });
 
+const cardSchema = z.object({
+  components: z.array(
+    z.object({
+      type: z.string(),
+      example: exampleSchema.optional(),
+      format: formatTypeSchema.optional(),
+      text: z.string().optional(),
+      buttons: z.array(buttonSchema).optional(),
+    })
+  ),
+});
+
 export const componentSchema = z.object({
   type: z.string(),
   example: exampleSchema.optional(),
   format: formatTypeSchema.optional(),
   text: z.string().optional(),
   buttons: z.array(buttonSchema).optional(),
+  cards: z.array(cardSchema).optional(),
 });
 
 export const parameterSchema = z.object({
@@ -132,8 +145,8 @@ export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
         imageParameters?.length > 0
           ? 'IMAGE'
           : docParameters?.length > 0
-          ? 'DOCUMENT'
-          : 'TEXT',
+            ? 'DOCUMENT'
+            : 'TEXT',
     };
   });
 
@@ -161,15 +174,15 @@ export const transformSchemaV3toV1 = templateSchemaV3.transform((template) => {
       } else if (format === 'VIDEO') {
         parameters.push({
           type: 'video',
-          image: { link: example?.header_handle?.[0] || '' },
+          video: { link: example?.header_handle?.[0] || '' },
         });
       } else if (format === 'DOCUMENT') {
         parameters.push({
           type: 'document',
-          image: { link: example?.header_handle?.[0] || '' },
+          document: { link: example?.header_handle?.[0] || '' },
         });
       } else if (text) {
-        example?.body_text?.[0]?.forEach((text) =>
+        example?.body_text?.[0]?.forEach((text: string) =>
           parameters.push({
             type: 'text',
             text,
@@ -193,6 +206,12 @@ export const noIntentTemplateSchema = z.record(
 );
 
 export const messageTemplateSchema = z.record(z.string(), templateSchema);
+
+export const sendMsgTemplateSchema = z.object({
+  components: templateComponents.optional(),
+  language: z.string().optional(),
+  name: z.string(),
+});
 
 export const mappedTemplateSchema = z.array(
   z.object({

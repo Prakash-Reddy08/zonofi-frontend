@@ -74,3 +74,14 @@ export interface ConversationAssignmentNotificationData {
   conversationId: string;
   customerName: string;
 }
+
+export interface FilterProps {
+  chipFilters?: React.ReactNode;
+  selectCheckbox?: React.ReactNode;
+}
+
+export interface PaginationMeta {
+  startRecord: number;
+  endRecord: number;
+  totalCount: number;
+}

@@ -1,10 +1,9 @@
 import {
-  BannerTypeKeys,
   chatStyles,
   ChatSVGS,
-  MESSAGE_BANNER_DATA,
+  getMessageBannerData,
 } from '@zonofi/chats-common';
-import { colors, displayDateTime } from '@zonofi/common';
+import { BannerTypeKeys, colors, displayDateTime } from '@zonofi/common';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../text';
@@ -19,7 +18,7 @@ export const Banner: React.FC<BannerProps> = ({ type, timetoken }) => {
     displayText = '',
     icon = '',
     color = 'transparent',
-  } = MESSAGE_BANNER_DATA[type] || {};
+  } = getMessageBannerData()[type] || {};
   const Icon = ChatSVGS[icon as keyof typeof ChatSVGS];
   return (
     <View style={[styles.banner, { backgroundColor: color }]}>

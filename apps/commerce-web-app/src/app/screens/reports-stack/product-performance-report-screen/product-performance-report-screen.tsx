@@ -103,13 +103,13 @@ export const ProductPerformanceReportScreen: React.FC = () => {
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
-                : pagination?.startRecord ?? 0,
+                : (pagination?.startRecord ?? 0),
               endRecord: showSearchedResults
                 ? onEnterPagination?.endRecord
-                : pagination?.endRecord ?? 0,
+                : (pagination?.endRecord ?? 0),
               totalRecords: showSearchedResults
                 ? onEnterPagination?.totalRecords
-                : pagination?.totalRecords ?? 0,
+                : (pagination?.totalRecords ?? 0),
               setPageNo: setPageNo,
               pageNo: pageNo ?? 1,
               lastPage:

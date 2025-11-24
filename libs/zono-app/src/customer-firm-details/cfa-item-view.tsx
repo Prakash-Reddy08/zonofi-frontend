@@ -150,16 +150,16 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
               checDefaultCfa && defaultCfaSelected
                 ? 'checkbox-marked-circle'
                 : isItemSelected
-                ? 'checkbox-marked-circle'
-                : 'checkbox-blank-circle-outline'
+                  ? 'checkbox-marked-circle'
+                  : 'checkbox-blank-circle-outline'
             }
             size={20}
             color={
               checDefaultCfa && defaultCfaSelected
                 ? colors['lightTheme'].textSecondaryGRey
                 : isItemSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].textSecondaryGRey
             }
           />
         )}

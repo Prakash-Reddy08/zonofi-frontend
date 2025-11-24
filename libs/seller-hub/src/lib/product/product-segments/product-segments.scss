@@ -29,9 +29,9 @@ $segments-text: (
 }
 
 .product-segments {
-  gap: 4px;
   display: flex;
   flex-direction: row !important;
+  gap: 4px;
 
   .separator {
     display: none;

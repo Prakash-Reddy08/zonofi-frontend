@@ -2,11 +2,11 @@ import { MessageType } from '@zonofi/common';
 import {
   getWorkspace,
   getWorkspaceId,
-  SendInvoiceRequest,
+  PublishMessagePayload,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceDetailsQuery,
-  useSendInvoiceMutation,
+  usePublishMessageMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -77,7 +77,7 @@ export const useSendInvoiceDrawer = ({
     useLazyGetInvoiceDetailsQuery();
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
-  const [sendInvoiceReq, sendInvoiceRes] = useSendInvoiceMutation();
+  const [sendInvoiceReq, sendInvoiceRes] = usePublishMessageMutation();
 
   const sendInvoiceClick = () => {
     const messageId = uuidv4() as string;
@@ -92,22 +92,21 @@ export const useSendInvoiceDrawer = ({
       docs: [...invoice.docs],
       invoiceDate: invoice.invoiceDate,
     });
-    const payload: SendInvoiceRequest = {
-      body: {
-        inviteIds: inviteIds,
-        sellerWorkspaceId: workspaceId,
-        message: {
-          type: MessageType.INVOICE_LIST,
-          _id: messageId,
-          cAt: moment().valueOf().toString(),
-          chnType: 'C',
-          _v: 2,
-          source: 'system',
-          data: newData,
+    const payload: PublishMessagePayload = {
+      inviteIds: inviteIds,
+      sellerWorkspaceId: workspaceId,
+      message: {
+        type: MessageType.INVOICE_LIST,
+        sId: workspaceId,
+        _id: messageId,
+        user: {
+          id: workspaceData?.userId || '',
         },
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
+        cAt: moment().valueOf().toString(),
+        chnType: 'C',
+        _v: 2,
+        source: 'system',
+        data: newData,
       },
     };
     sendInvoiceReq(payload);

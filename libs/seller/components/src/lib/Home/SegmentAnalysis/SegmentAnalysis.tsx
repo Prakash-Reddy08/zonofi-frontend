@@ -10,7 +10,7 @@ import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard'
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import './SegmentAnalysis.scss';
 import { Box, Button, ButtonGroup } from '@mui/material';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import { ZoSelect } from '@zonofi/zo-components';
 import { capitalize } from 'lodash';
 interface SegmentAnalysisProps {

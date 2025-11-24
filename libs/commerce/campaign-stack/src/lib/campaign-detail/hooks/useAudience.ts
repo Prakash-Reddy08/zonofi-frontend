@@ -1,9 +1,7 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import '../../campaign-detail/campaign-detail.scss';
 import {
+  useGetIsUserPermitted,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
@@ -48,6 +46,7 @@ export const useAudienceList = (props: AudienceListProps) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignAudience, campaignAudienceResponse] =
     useLazyGetCampaignAudienceQuery();
+  const [isHovered, setIsHovered] = useState(false);
   // const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
   //   useCampaignCustomerReportDownloadMutation();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -161,25 +160,76 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-        )
-      ? 'Dynamic Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'SEGMENT'
-      ? 'Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'CUSTOMER_LIFE_CYCLE'
-      ? 'Life Cycles'
-      : 'Routes';
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : campaignAudienceResponse?.data?.data?.data?.[0]
+                ?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? 'Life Cycles'
+            : 'Routes';
 
   const checkboxData = {
     checkboxIcon: allCustomerSelection
       ? SHARED_SVGS.CheckBoxBlueSVG
       : selectedIds?.length > 0
-      ? currentPageIds?.every((x) => selectedIds?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+        ? currentPageIds?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+
+    handleCheckboxClick: () => {
+      if (allCustomerSelection) {
+        setAllCustomerSelection(false);
+        setSelectedIds([]);
+      } else {
+        if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
+          setSelectedIds(
+            selectedIds?.filter((x) => !currentPageIds?.includes(x))
+          );
+        } else {
+          if (currentPageIds) {
+            setSelectedIds((prev) =>
+              Array.from(new Set([...prev, ...currentPageIds]))
+            );
+          }
+        }
+      }
+    },
+    options:
+      audienceType === 'Customers'
+        ? [
+            {
+              text: 'Select this page',
+              onClick: () => {
+                setSelectedIds((prev) =>
+                  Array.from(new Set([...prev, ...currentPageIds]))
+                );
+
+                setAllCustomerSelection(false);
+              },
+            },
+            {
+              text: 'Select all customers',
+              onClick: () => {
+                setSelectedIds([]);
+                setAllCustomerSelection(true);
+              },
+            },
+          ]
+        : [],
+  };
+
+  const checkboxData = {
+    checkboxIcon: allCustomerSelection
+      ? SHARED_SVGS.CheckBoxBlueSVG
+      : selectedIds?.length > 0
+        ? currentPageIds?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
 
     handleCheckboxClick: () => {
       if (allCustomerSelection) {
@@ -404,5 +454,7 @@ export const useAudienceList = (props: AudienceListProps) => {
     onDeleteCampaignAudience,
     allCustomerSelection,
     setAllCustomerSelection,
+    isHovered,
+    setIsHovered,
   };
 };

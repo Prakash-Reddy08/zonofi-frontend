@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '../../assets';
 import {
   DrawerWrapperNew,
   GetString,

@@ -277,7 +277,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const kebabMenuOptions = [
     {
       text: 'Invoice Download',
-      icon: SVGS.DownloadBlue,
+      icon: SHARED_SVGS.Download,
       onClick: () => fetchDownload(),
     },
     {

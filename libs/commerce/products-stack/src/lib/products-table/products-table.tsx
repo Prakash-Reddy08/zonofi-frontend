@@ -90,7 +90,7 @@ export const ProductsTable: React.FC<{
                                 ? `SKU: ${subRow?.original?.parentSku}`
                                 : ''}
                             </span>
-                            {' - '}
+                            <span> - </span>
                             <div className="products-table-link">
                               <span>Preview </span>
                               <img src={SHARED_SVGS.ExternalLinkBlueIcon} />

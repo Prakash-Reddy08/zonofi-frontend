@@ -12,12 +12,7 @@ import { useAddMemberToGroupDrawer } from './hooks/use-add-member-to-group-drawe
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { teamMembersConfig } from './hooks/configs/team-member-config';
 import { customerConfig } from './hooks/configs/customers-config';
-import {
-  CustomerData,
-  TeamMember,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { CustomerData, TeamMember } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
 
 interface AddMemberToGroupDrawerProps {
@@ -45,8 +40,6 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   open,
   resetDrawerState,
 }) => {
-  const currentChannel = useAppSelector(getCurrentChannel);
-
   const {
     clearPageSelection,
     clearSelection,
@@ -56,11 +49,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     getSelectedObjects,
     isLoading,
     lastPage,
-    onSearchKeyEnter,
     pageNo,
     pageSize,
     recordRange,
-    selected,
     selectedTab,
     setPageNo,
     setPageSize,
@@ -78,21 +69,6 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     multiSelect,
     resetDrawerState,
   });
-
-  const suggestedCustomers = useMemo(() => {
-    if (!currentChannel?.customers || currentVariant !== 'customers') {
-      return [];
-    }
-    // Transform ChannelCustomer to CustomerData format
-    return currentChannel.customers.map((customer) => ({
-      id: customer.inviteId,
-      name: customer.name || '',
-      mobile: customer.phone || '',
-      distributorCode: customer.distributorCode || '',
-      isActive: 1,
-      _isSuggested: true, // Flag to identify suggested customers
-    })) as any[];
-  }, [currentChannel?.customers, currentVariant]);
 
   const selectAllInPage = () => {
     const customerIdsInPage = data
@@ -158,23 +134,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const getColumnData = () => {
-    // Combine suggested customers with regular data, with suggested customers at the top
-    const allData =
-      currentVariant === 'customers'
-        ? [
-            ...suggestedCustomers,
-            ...data.filter(
-              (item) =>
-                !suggestedCustomers.some(
-                  (suggested) => suggested.id === item.id
-                )
-            ),
-          ]
-        : data;
-
-    return allData.map((item) => {
+    return data.map((item) => {
       const isSelected = currentSelected.includes(item.id);
-      const isSuggested = (item as any)._isSuggested;
 
       if (currentVariant === 'teamMembers') {
         const teamItem = item as TeamMember;
@@ -239,25 +200,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 variant={AvatarSizeVariants.LARGE}
               />
               <div className="team-member-container-right primary-font-regular">
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <span>{customerItem.name}</span>
-                  {isSuggested && (
-                    <span
-                      style={{
-                        fontSize: '10px',
-                        color: '#1890ff',
-                        backgroundColor: '#e6f7ff',
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                        fontWeight: 500,
-                      }}
-                    >
-                      Suggested
-                    </span>
-                  )}
-                </div>
+                <span>{customerItem.name}</span>
               </div>
             </div>
           ),
@@ -336,13 +279,6 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 selectedTab: selectedTab,
                 tabContent: tabs,
               }}
-              search={{
-                placeholderText:
-                  currentVariant === 'teamMembers'
-                    ? 'Search Team Members'
-                    : 'Search Customers',
-                handleKeyEnter: onSearchKeyEnter,
-              }}
             />
           </div>
           <div className="members-table">
@@ -389,49 +325,14 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 );
                 onAddMembers?.(selectedMembers || []);
 
-                // Get selected customers from pageData
-                const selectedCustomersFromData =
-                  getSelectedObjects().customers.map((customer) => ({
+                const selectedCustomers = getSelectedObjects().customers.map(
+                  (customer) => ({
                     id: customer.id,
                     name: customer.name,
                     mobile: customer.mobile,
-                  }));
-
-                // Get all selected customer IDs from all pages
-                const allSelectedCustomerIds = new Set<string>();
-                Object.values(selected.customers).forEach(
-                  (pageIds: string[]) => {
-                    pageIds.forEach((id) => allSelectedCustomerIds.add(id));
-                  }
+                  })
                 );
-
-                // Get selected suggested customers
-                const selectedSuggestedCustomers = suggestedCustomers
-                  .filter((customer) => allSelectedCustomerIds.has(customer.id))
-                  .map((customer) => ({
-                    id: customer.id,
-                    name: customer.name,
-                    mobile: customer.mobile,
-                  }));
-
-                // Combine both, avoiding duplicates
-                const allSelectedCustomers = [
-                  ...selectedCustomersFromData,
-                  ...selectedSuggestedCustomers.filter(
-                    (suggested) =>
-                      !selectedCustomersFromData.some(
-                        (selected) => selected.id === suggested.id
-                      )
-                  ),
-                ];
-
-                console.log(
-                  'allSelectedCustomers',
-                  allSelectedCustomers,
-                  suggestedCustomers
-                );
-
-                onAddCustomers?.(allSelectedCustomers || []);
+                onAddCustomers?.(selectedCustomers || []);
 
                 // onClose();
               }}

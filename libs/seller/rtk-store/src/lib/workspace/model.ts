@@ -416,7 +416,10 @@ export interface ChatWidgetSettings {
     launcherLogo?: string;
     headerBackground: string;
   };
-  welcomeMessage: string;
+  launchMessage: {
+    enabled: boolean;
+    content: string;
+  };
   launcher: {
     position: string;
     sideSpacing: number;

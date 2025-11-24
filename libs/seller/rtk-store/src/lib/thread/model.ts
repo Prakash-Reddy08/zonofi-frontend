@@ -362,6 +362,7 @@ export interface ThreadsFilterRequest {
   customerStatus?: string[];
   whatsapp?: string[];
 }
+
 export interface ThreadStatusFilterRequest {
   Campaign?: string[];
   Order?: string[];

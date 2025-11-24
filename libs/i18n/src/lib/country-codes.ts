@@ -2335,7 +2335,7 @@ export const digitCounts: { [key: string]: number } = {
   TF: 9,
 };
 
-export type CountryCode = typeof COUNTRIES_DATA[number]['code'];
+export type CountryCode = (typeof COUNTRIES_DATA)[number]['code'];
 
 export const mobileNumberDigitsLimits: { [key: string]: [number, number] } = {
   // North America

@@ -44,9 +44,7 @@ export const ThreadsFilter: React.FC = () => {
                   fill: '#808285',
                 }
           }
-          className={`threads-filter-icon ${
-            open ? 'threads-filter-icon-active' : ''
-          }`}
+          className={`threads-filter-icon ${open ? 'threads-filter-icon-active' : ''}`}
         />
       </IconButton>
       <Popover

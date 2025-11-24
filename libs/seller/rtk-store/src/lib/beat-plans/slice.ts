@@ -1,9 +1,9 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 const BEAT_PLAN_FEATURE_KEY = 'beatPlan';
 
-interface BeatPlanState {
+export interface BeatPlanState {
   currentBeat: {
     beatPlanScheduleRouteId?: string;
     beatPlanScheduleCustomerId?: string;

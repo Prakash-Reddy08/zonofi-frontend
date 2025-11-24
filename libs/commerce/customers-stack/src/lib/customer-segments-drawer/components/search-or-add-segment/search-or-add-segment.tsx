@@ -42,9 +42,7 @@ export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
           onChange={(value) => {
             setSearchText(value);
           }}
-          placeHolder={`Search ${
-            selectedTab === 0 ? 'routes' : 'customer segment'
-          }`}
+          placeHolder={`Search ${selectedTab === 0 ? 'routes' : 'customer segment'}`}
           value={searchText}
         />
       ) : (
