@@ -6,21 +6,19 @@ import {
   SHARED_SVGS,
   ThemeContext,
   Tooltip,
-  useOuterClick,
 } from '@zonofi/shared';
 import './column-filter.scss';
 import { ZoInputText } from '@zonofi/zo-components';
+import Popup from 'reactjs-popup';
 
 export interface ColumnFilterProps {
   columns: any[];
   setColumns?: (val: { key: ColumnKey; value: boolean }) => void;
-  iconSize?: number;
 }
 
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   columns,
   setColumns,
-  iconSize = 24,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [initialColumns, setInitialColumns] = useState(columns);
@@ -53,80 +51,66 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
     setInitialColumns(columns);
   }, [columns]);
 
-  const wrapperRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.column-filter-icon')) return;
-    setOpen(!open);
-    setHighlight(!open);
-  });
+  // Popup will handle outside clicks; use onOpen/onClose to update local state
   return (
     <div className="column-filter-wrapper">
-      {/* <Tooltip title="Column Filter" arrow>
-        <div
-          className={`column-filter-icon`}
-          style={
-            highlight
-              ? theme.filterButton.selected
-              : theme.filterButton.unselected
-          }
-          onClick={() => {
-            setOpen(!open);
-            setHighlight(!open);
-          }}
-        >
-          <img
-            src={SHARED_SVGS.CustomColumnsNew}
-            alt="columns"
-            width={iconSize}
-            height={iconSize}
-          />
-        </div>
-      </Tooltip> */}
-      <Hoverable>
-        {(isHovered) => (
-          <div
-            style={{
-              backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
-              borderRadius: 4,
-              padding: 1,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            onClick={() => {
-              setOpen(!open);
-              setHighlight(!open);
-            }}
-          >
-            <Tooltip title="Column Filter" arrow>
+      <Popup
+        trigger={
+          <Hoverable>
+            {(isHovered) => (
               <div
-                className="column-filter-icon"
                 style={{
-                  ...(highlight
-                    ? theme.filterButton.selected
-                    : theme.filterButton.unselected),
+                  backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                  padding: 1,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <CustomSvg
-                  svg={SHARED_SVGS.CustomColumnsNew}
-                  colors={{ fill: open || isHovered ? '#32A7E8' : '#262626' }}
-                  height={20}
-                  width={20}
-                />
+                <Tooltip title="Column Filter" arrow>
+                  <div
+                    className="column-filter-icon"
+                    style={{
+                      ...(highlight
+                        ? theme.filterButton.selected
+                        : theme.filterButton.unselected),
+                    }}
+                  >
+                    <CustomSvg
+                      svg={SHARED_SVGS.CustomColumnsNew}
+                      colors={{
+                        fill: open || isHovered ? '#32A7E8' : '#262626',
+                      }}
+                      height={20}
+                      width={20}
+                    />
+                  </div>
+                </Tooltip>
               </div>
-            </Tooltip>
-          </div>
-        )}
-      </Hoverable>
-
-      {open && (
+            )}
+          </Hoverable>
+        }
+        position="bottom left"
+        closeOnDocumentClick
+        nested
+        arrow={false}
+        onOpen={() => {
+          setOpen(true);
+          setHighlight(true);
+        }}
+        onClose={() => {
+          setOpen(false);
+          setHighlight(false);
+        }}
+      >
         <div
           className="column-filter-popup"
           style={{
             backgroundColor: theme.communication.sideListBackground,
             borderColor: theme.columnFilter.border,
           }}
-          ref={wrapperRef}
         >
           <div
             className="column-filter-header"
@@ -174,7 +158,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             )}
           </div>
         </div>
-      )}
+      </Popup>
     </div>
   );
 };

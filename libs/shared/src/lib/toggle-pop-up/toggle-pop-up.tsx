@@ -35,20 +35,6 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
       ref={popupRef}
       trigger={
         <View style={[iconStyles, { marginTop: 2, marginLeft: 4, zIndex: 0 }]}>
-          {/* <Icon
-            name="info"
-            type="foundation"
-            size={16}
-            color={
-              color
-                ? modal
-                  ? '#33A7E8'
-                  : '#ca3530'
-                : modal
-                  ? colors.vividSkyBlue.color
-                  : '#707D92'
-            }
-          /> */}
           <img src={InfoIcon} width={20} height={20} />
         </View>
       }
