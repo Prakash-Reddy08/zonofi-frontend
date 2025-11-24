@@ -222,57 +222,6 @@ export const useAudienceList = (props: AudienceListProps) => {
         : [],
   };
 
-  const checkboxData = {
-    checkboxIcon: allCustomerSelection
-      ? SHARED_SVGS.CheckBoxBlueSVG
-      : selectedIds?.length > 0
-        ? currentPageIds?.every((x) => selectedIds?.includes(x))
-          ? SHARED_SVGS.CheckBoxBlueSVG
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
-
-    handleCheckboxClick: () => {
-      if (allCustomerSelection) {
-        setAllCustomerSelection(false);
-        setSelectedIds([]);
-      } else {
-        if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
-          setSelectedIds(
-            selectedIds?.filter((x) => !currentPageIds?.includes(x))
-          );
-        } else {
-          if (currentPageIds) {
-            setSelectedIds((prev) =>
-              Array.from(new Set([...prev, ...currentPageIds]))
-            );
-          }
-        }
-      }
-    },
-    options:
-      audienceType === 'Customers'
-        ? [
-            {
-              text: 'Select this page',
-              onClick: () => {
-                setSelectedIds((prev) =>
-                  Array.from(new Set([...prev, ...currentPageIds]))
-                );
-
-                setAllCustomerSelection(false);
-              },
-            },
-            {
-              text: 'Select all customers',
-              onClick: () => {
-                setSelectedIds([]);
-                setAllCustomerSelection(true);
-              },
-            },
-          ]
-        : [],
-  };
-
   const getConfig = () => {
     switch (audienceType) {
       case 'Customers':
