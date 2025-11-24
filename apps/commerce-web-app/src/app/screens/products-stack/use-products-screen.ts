@@ -567,7 +567,7 @@ export const useProductScreen = ({ extraComponents }) => {
   };
 
   const handleKeyEnter = () => {
-    setShowSearchCard(false);
+    updatePreferences({ pageNo: 1 });
     // dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
@@ -904,7 +904,7 @@ export const useProductScreen = ({ extraComponents }) => {
     ) {
       return;
     }
-    if (selectedTab === 0 && _.isEmpty(searchKey)) {
+    if (selectedTab === 0) {
       getProducts();
     }
   }, [
@@ -917,9 +917,16 @@ export const useProductScreen = ({ extraComponents }) => {
     sortBy,
     sortDirection,
     selectedTab,
-    searchKey,
   ]);
-
+  useEffect(() => {
+    if (_.isEmpty(searchKey)) {
+      if (pageNo === 1) {
+        getProducts();
+      } else {
+        updatePreferences({ pageNo: 1 });
+      }
+    }
+  }, [searchKey]);
   useEffect(() => {
     if (tab) {
       setSelectedTab(tab);
@@ -932,11 +939,11 @@ export const useProductScreen = ({ extraComponents }) => {
     setSelectedRows([]);
   }, [pageNo]);
 
-  useEffect(() => {
-    if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
-      getProducts();
-    }
-  }, [searchKey, pageNo, showSearchCard, pageSize]);
+  // useEffect(() => {
+  //   if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
+  //     getProducts();
+  //   }
+  // }, [searchKey, pageNo, showSearchCard, pageSize]);
   //   useEffect(() => {
   //     if (!searchActive) {
   //       updatePreferences({ pageNo: 1 });
@@ -968,12 +975,10 @@ export const useProductScreen = ({ extraComponents }) => {
   }, []);
 
   // useEffect(() => {
-  //   if (selectedTab === 0 && searchKey) {
+  //   if (selectedTab === 0 && searchKey && pageNo > 1) {
   //     setShowSearchCard(true);
   //     salesView
-  //       ? searchKey
-  //         ? getProductSearch('searchTerm')
-  //         : productSearch({
+  //       ?  productSearch({
   //             workspaceId: selectedPrincipal?.sellerId || workspaceId,
   //             params: { pageSize: pageSize },
   //             body: {
