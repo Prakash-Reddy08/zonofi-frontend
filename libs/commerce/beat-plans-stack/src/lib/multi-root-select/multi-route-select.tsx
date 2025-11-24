@@ -245,7 +245,10 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
     <Box className="fs-root-multi-container-select">
       {label && <div className="fs-label input_text__title">{label}</div>}
 
-      <Box className="fs-toggle" onClick={toggleDropdown}>
+      <Box
+        className={`fs-toggle ${open ? 'open' : ''}`}
+        onClick={toggleDropdown}
+      >
         <div
           style={{
             ...globalStyles.displayFlex,
@@ -254,6 +257,8 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
         >
           <CustomSvg
             svg={SHARED_SVGS.GroupTabIconComponent}
+            width={20}
+            height={20}
             colors={{
               fill: '#262626',
             }}
@@ -280,8 +285,8 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
           ref={refInput}
         />
         <img
-          src={open ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
-          style={{ width: 14 }}
+          src={open ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
+          style={{ width: 20, height: 20 }}
         />
       </Box>
 
@@ -299,7 +304,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
           },
         }}
       >
-        <Box p={1}>
+        <Box p={1} sx={{ display: 'flex' }}>
           <InputBase
             placeholder="Search folders"
             value={search}

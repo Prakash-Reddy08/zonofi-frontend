@@ -151,14 +151,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         status: <PaymentStatusTags paymentStatus={item?.status} />,
         action: (
           <div
-            className=""
-            style={{
-              cursor: 'pointer',
-              color: '#34a7e8',
-              display: 'flex',
-              gap: 10,
-              alignItems: 'center',
-            }}
+            className="acttionViewBtn"
             onClick={() => onOpenDetails(item?.id, item?.customerName)}
           >
             <span className="seller-font-size-medium primary-font-semibold">
