@@ -347,7 +347,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   })
                 );
 
-                onAddCustomers?.(allSelectedCustomers || []);
+                onAddCustomers?.(selectedCustomers || []);
                 if (addCustomersToRedux) {
                   dispatch(
                     updateChatActionDrawer({
@@ -358,8 +358,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   );
                   dispatch(
                     updateSelectedCustomerDetails({
-                      id: allSelectedCustomers[0]?.id,
-                      name: allSelectedCustomers[0]?.name,
+                      id: selectedCustomers[0]?.id,
+                      name: selectedCustomers[0]?.name,
                     })
                   );
                 }
