@@ -153,6 +153,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderStatus: item?.isFooter ? null : (
         <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
       ),
+      teamMemberNames: (item?.salesTeamMemberNames ?? []).join(', '),
       customerName: item?.isFooter ? (
         item?.customerName
       ) : (
