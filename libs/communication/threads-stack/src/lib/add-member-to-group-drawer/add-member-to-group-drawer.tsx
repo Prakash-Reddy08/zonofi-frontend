@@ -23,6 +23,7 @@ import {
   getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
+import { ChatActionType } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
@@ -352,8 +353,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   dispatch(
                     updateChatActionDrawer({
                       ...actionDrawer,
+                      customerId: allSelectedCustomers[0]?.id,
                       openCustomerSelectionDrawer: false,
                       open: true,
+                      type: ChatActionType.CREATE_ORDER,
                     })
                   );
                   dispatch(
